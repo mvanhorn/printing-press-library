@@ -57,6 +57,7 @@ func initLearn(ctx context.Context, db *sql.DB) error {
 			{Canonical: "gemini", Values: []string{"google gemini"}},
 			{Canonical: "aioverview", Values: []string{"ai overview", "aio", "google ai overview"}},
 			{Canonical: "google", Values: []string{"google search", "serp"}},
+			{Canonical: "meta-ai", Values: []string{"meta ai"}},
 		},
 	}
 	if _, err := lookups.SeedFromConfig(db, seeds); err != nil {
@@ -115,6 +116,7 @@ func learnResourceTypeFields() map[string][]string {
 		"gemini":      {"name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},
 		"google":      {"name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},
 		"goto":        {"url", "name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},
+		"meta-ai":     {"name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},
 		"news":        {"name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},
 		"product":     {"name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},
 		"states":      {"name", "title", "display_name", "full_name", "short_name", "label", "slug", "key", "code", "id", "address"},

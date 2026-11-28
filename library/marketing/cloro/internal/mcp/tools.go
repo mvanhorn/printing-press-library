@@ -227,6 +227,22 @@ func RegisterTools(s *server.MCPServer) {
 		),
 		makeAPIHandler("POST", "/v1/monitor/google/goto", true, false, map[string]string{client.ReplaySafeHeader: "false"}, mcpPageConfig{}, []mcpParamBinding{{PublicName: "url", WireName: "url", Location: "body"}}, []string{}),
 	)
+	// PATCH(meta-ai-endpoint-is-hand-wired-until-the-spec-lists-it): hand-written from the bing-aimode_bing_aimode tool.
+	s.AddTool(
+		mcplib.NewTool("meta-ai_meta_ai",
+			mcplib.WithDescription("Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills. Some \"best X\" product prompts end without an answer; those requests fail, and a retry does not help. Required: country, prompt. Optional: include, state. Returns the answer text, sources and citationPills, plus markdown and html when asked."),
+			mcplib.WithString("country", mcplib.Required(), mcplib.Description("Country/region code for localized response, using ISO 3166-1 alpha-2 country codes. All countries except CN and RU.")),
+			mcplib.WithBoolean("include-html", mcplib.Description("Include a URL to the full HTML of the response (default: false)")),
+			mcplib.WithBoolean("include-markdown", mcplib.Description("Include markdown-formatted response in the result. result.markdown is returned only when this is true. (default: false)")),
+			mcplib.WithString("prompt", mcplib.Required(), mcplib.Description("The prompt to send to Meta AI. Maximum 10,000 characters.")),
+			mcplib.WithString("state", mcplib.Description("State code for sub-country geo-targeting (e.g., 'CA'). Only valid with country 'US'.")),
+			mcplib.WithSchemaAdditionalProperties(false),
+			mcplib.WithReadOnlyHintAnnotation(true),
+			mcplib.WithDestructiveHintAnnotation(false),
+			mcplib.WithOpenWorldHintAnnotation(true),
+		),
+		makeAPIHandler("POST", "/v1/monitor/meta-ai", true, false, map[string]string{client.ReplaySafeHeader: "false"}, mcpPageConfig{}, []mcpParamBinding{{PublicName: "country", WireName: "country", Location: "body"}, {PublicName: "include-html", WireName: "html", Location: "body", BodyPath: []string{"include", "html"}}, {PublicName: "include-markdown", WireName: "markdown", Location: "body", BodyPath: []string{"include", "markdown"}}, {PublicName: "prompt", WireName: "prompt", Location: "body"}, {PublicName: "state", WireName: "state", Location: "body"}}, []string{}),
+	)
 	s.AddTool(
 		mcplib.NewTool("news_news",
 			mcplib.WithDescription("Extract structured news articles from Google News including titles, links, snippets, sources, dates, and thumbnails. Required: query. Optional: country, device (default: desktop), gl (plus 3 more). Returns the new GoogleNewsMonitorResponse."),
@@ -1602,6 +1618,12 @@ func handleContextResult(s *server.MCPServer, _ context.Context, _ mcplib.CallTo
 				"name":        "goto",
 				"description": "Manage goto",
 				"endpoints":   []string{"goto"},
+				"searchable":  true,
+			},
+			{
+				"name":        "meta-ai",
+				"description": "Manage meta-ai",
+				"endpoints":   []string{"meta_ai"},
 				"searchable":  true,
 			},
 			{

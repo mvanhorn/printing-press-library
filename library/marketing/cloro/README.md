@@ -2,7 +2,7 @@
 
 **ChatGPT, Google AI Mode and Gemini answers with their cited sources, Google results with the AI Overview, and a citation check across engines.**
 
-Each engine is a typed command and an MCP tool: chatgpt, aimode, bing-aimode, gemini, google and bing (each with --include-aioverview) and news, geo-targeted by country. The cited command runs one prompt on several engines in parallel and tells you which of them cite your domain, and at which source positions.
+Each engine is a typed command and an MCP tool: chatgpt, aimode, bing-aimode, gemini, meta-ai, google and bing (each with --include-aioverview) and news, geo-targeted by country. The cited command runs one prompt on several engines in parallel and tells you which of them cite your domain, and at which source positions.
 
 Learn more at [cloro](https://cloro.dev/?utm_source=printing-press-library&utm_medium=byok).
 
@@ -336,6 +336,12 @@ Manage goto
 - **`cloro-pp-cli goto`** - Resolve one Google redirect link to its destination URL. Send the `redirectLink` that ships beside a link on a [Google Search](https://cloro.dev/docs/api-reference/endpoint/monitor-google?utm_source=printing-press-library&utm_medium=byok), [Google News](https://cloro.dev/docs/api-reference/endpoint/monitor-google-news?utm_source=printing-press-library&utm_medium=byok), or [AI Mode](https://cloro.dev/docs/api-reference/endpoint/monitor-aimode?utm_source=printing-press-library&utm_medium=byok) response, and the response gives you the URL it points to.
 
 Costs 1 credit per request, with no sync surcharge, and only when the call returns the destination. Each request resolves one link. If the link does not resolve, the call returns `502`, and you can retry it later.
+
+### meta-ai
+
+Manage meta-ai
+
+- **`cloro-pp-cli meta-ai`** - Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills. The prompt can have a maximum of 10,000 characters. All countries except CN and RU. Logged out, Meta AI ends some "best X" product prompts without an answer; those requests fail, and a retry does not help. Costs 4 credits, plus 2 for a sync request and 2 for a US state. To check a domain on Meta AI with `cited`, add `meta-ai` to `--engines`.
 
 ### news
 
