@@ -192,6 +192,9 @@ func graphql(operation, query string, variables map[string]any) (map[string]any,
 
 func payloadErrors(v any) string {
 	errs := asSlice(v)
+	if m, ok := v.(map[string]any); ok {
+		errs = []any{m}
+	}
 	if len(errs) == 0 {
 		return ""
 	}
