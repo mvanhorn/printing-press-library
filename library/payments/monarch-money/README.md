@@ -147,6 +147,8 @@ The login flow requests Monarch's trusted-device `/auth/login/` token and refuse
 - `transactions set-tags` — replace all tags on a transaction; dry-run unless `--yes` is passed
 - `transactions delete` — delete a transaction by ID; dry-run unless `--yes` is passed
 - `transactions get` — show one transaction with splits, tags, notes, goal, and attachments as JSON
+- `goals` — list savings goals with balance and target
+- `transactions link-goal` — link a transaction to a savings goal (or `--unlink`); dry-run unless `--yes` is passed
 - `transactions split` — split a transaction into category lines or clear its splits; dry-run unless `--yes` is passed, and the splits must sum to `--expect-total`
 - `cashflow` — summarize income, expenses, net savings, and savings rate for a date range
 - `query` — run a read-only GraphQL query from a file; GraphQL mutations are refused

@@ -108,6 +108,7 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 - "Update this transaction note" → `monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'NOTE'`, then rerun with `--yes` after review
 - "What category IDs exist?" → `monarch-money-pp-cli categories`
 - "Show this transaction in full" → `monarch-money-pp-cli transactions get TRANSACTION_ID`
+- "Pay for this from a savings goal" → `monarch-money-pp-cli goals`, then `monarch-money-pp-cli transactions link-goal TRANSACTION_ID --goal-id GOAL_ID`, then rerun with `--yes` after review
 - "Split this transaction" → `monarch-money-pp-cli transactions split TRANSACTION_ID --file splits.json --expect-total AMOUNT`, then rerun with `--yes` after review
 - "Put these tags on this transaction" → `monarch-money-pp-cli transactions set-tags TRANSACTION_ID --tag-id TAG_ID`, then rerun with `--yes` after review
 - "Set this category's budget for a month" → `monarch-money-pp-cli budget set CATEGORY_ID --month YYYY-MM --amount AMOUNT`, then rerun with `--yes` after review
@@ -160,6 +161,10 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 
 - `monarch-money-pp-cli budget set CATEGORY_ID --month 2026-12 --amount 29` — Preview a December budget of $29.
 - Add `--apply-to-future` to also use the amount for later months. With `--yes`, refuses a category with no budget row, then reads the month back and prints `before` and `after`.
+
+**goals** — List savings goals with ID, name, current balance, and target.
+
+**transactions link-goal** — Link a transaction to a savings goal so the goal covers it; `--unlink` removes the link. Dry-runs unless `--yes` is passed. Verify with `transactions get` (`savingsGoalEvent`). Do not use `transactions update --goal-id`; that sets a legacy field the app ignores.
 
 **transactions get** — Show one transaction as JSON, including splits, tags, notes, goal, and attachment metadata.
 

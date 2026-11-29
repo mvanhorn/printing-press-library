@@ -50,6 +50,7 @@ const transactionDetailQuery = `query GetTransactionDrawer($id: UUID!, $redirect
     account { id displayName }
     category { id name }
     goal { id }
+    savingsGoalEvent { id amount type goal { id name } }
     merchant { id name }
     tags { id name }
   }
