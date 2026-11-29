@@ -581,6 +581,7 @@ See README.md or the bundled SKILL.md for recipes.`,
 	addNovelCommandIfAbsent(rootCmd, newNovelCourseCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelFoundingCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelInboxCmd(flags))
+	addNovelCommandIfAbsent(rootCmd, newNovelLlmsTxtCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelOnboardCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelSeatsCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelShowTellCmd(flags))
