@@ -584,6 +584,7 @@ See README.md or the bundled SKILL.md for recipes.`,
 	addNovelCommandIfAbsent(rootCmd, newNovelOnboardCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelSeatsCmd(flags))
 	addNovelCommandIfAbsent(rootCmd, newNovelShowTellCmd(flags))
+	addNovelCommandIfAbsent(rootCmd, newNovelSpecCmd(flags))
 	for _, hook := range novelCommandHooks {
 		hook(rootCmd, flags)
 	}
