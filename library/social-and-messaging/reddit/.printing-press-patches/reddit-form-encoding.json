@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "reddit-form-encoding",
+  "applied_at": "2026-11-29",
+  "base_run_id": "20261129-112928",
+  "base_printing_press_version": "4.35.1",
+  "summary": "Keep form URL encoding for Reddit write requests.",
+  "reason": "Reddit write and moderation endpoints expect form data.",
+  "files": [
+    "internal/client/client.go",
+    "internal/client/reddit_form.go",
+    "internal/client/reddit_form_test.go"
+  ],
+  "validated_outcome": "Go test suite passed."
+}

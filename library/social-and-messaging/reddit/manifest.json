@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.3",
+  "name": "reddit-pp-mcp",
+  "display_name": "Reddit",
+  "version": "0.1.0",
+  "description": "Every Reddit user and subreddit-moderator action from the command line, with a local mirror, offline search, and multi-account OAuth.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/reddit-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/reddit-pp-mcp",
+      "args": [],
+      "env": {
+        "REDDIT_CLIENT_ID": "${user_config.reddit_client_id}",
+        "REDDIT_CLIENT_SECRET": "${user_config.reddit_client_secret}",
+        "REDDIT_REFRESH_TOKEN": "${user_config.reddit_refresh_token}"
+      }
+    }
+  },
+  "user_config": {
+    "reddit_client_id": {
+      "type": "string",
+      "title": "REDDIT_CLIENT_ID",
+      "description": "Sets REDDIT_CLIENT_ID for the Reddit MCP server.",
+      "sensitive": true,
+      "required": true
+    },
+    "reddit_client_secret": {
+      "type": "string",
+      "title": "REDDIT_CLIENT_SECRET",
+      "description": "Sets REDDIT_CLIENT_SECRET for the Reddit MCP server.",
+      "sensitive": true,
+      "required": true
+    },
+    "reddit_refresh_token": {
+      "type": "string",
+      "title": "REDDIT_REFRESH_TOKEN",
+      "description": "Sets REDDIT_REFRESH_TOKEN for the Reddit MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

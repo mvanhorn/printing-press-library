@@ -1,0 +1,1538 @@
+name: reddit
+description: "Reddit as a user and subreddit moderator: browse, post, vote, and run a full mod workflow (queue, ban, modmail, modlog) with a local mirror."
+version: "0.1.0"
+category: social-and-messaging
+cli_description: "Every Reddit user and subreddit-moderator action from the command line, with a local mirror, offline search, and multi-account OAuth."
+base_url: "https://oauth.reddit.com"
+required_headers:
+  - name: User-Agent
+    value: "reddit-pp-cli/0.1.0 (by /u/reddit-pp-cli)"
+
+auth:
+  type: oauth2_refresh
+  header: "Authorization"
+  format: "Bearer {token}"
+  token_url: "https://www.reddit.com/api/v1/access_token"
+  scopes:
+    - identity
+    - read
+    - submit
+    - edit
+    - vote
+    - save
+    - history
+    - privatemessages
+    - subscribe
+    - modposts
+    - modflair
+    - modcontributors
+    - modmail
+    - modlog
+    - modconfig
+    - modwiki
+    - wikiread
+    - wikiedit
+  env_vars:
+    - REDDIT_REFRESH_TOKEN
+    - REDDIT_CLIENT_ID
+    - REDDIT_CLIENT_SECRET
+
+config:
+  format: toml
+  path: "~/.config/reddit-pp-cli/config.toml"
+
+# Local mirror: syncable resources land in the generated SQLite store and power
+# offline search + every transcendence command (rapsheet, triage, mod-audit...).
+cache:
+  enabled: true
+  stale_after: 24h
+
+learn:
+  entity_lookup_seeds:
+    listing_sort:
+      - canonical: hot
+        aliases: [trending, popular]
+      - canonical: "new"
+        aliases: [latest, recent]
+      - canonical: top
+        aliases: [best, highest]
+      - canonical: rising
+        aliases: [gaining]
+      - canonical: controversial
+        aliases: [disputed]
+    modqueue_location:
+      - canonical: modqueue
+        aliases: [queue, mod queue]
+      - canonical: reports
+        aliases: [reported]
+      - canonical: spam
+        aliases: [spammed]
+      - canonical: unmoderated
+        aliases: [unmod, unreviewed]
+      - canonical: edited
+        aliases: [changed]
+  ticker_patterns:
+    - "^t[1-6]_[a-z0-9]+$"   # Reddit fullnames: t1_comment, t3_link, t5_subreddit...
+  synonyms:
+    "most recent": "new"
+    "subreddit": "sub"
+    "moderator": "mod"
+
+resources:
+  # ---------------------------------------------------------------- identity
+  me:
+    description: "The authenticated account"
+    endpoints:
+      get:
+        method: GET
+        path: "/api/v1/me"
+        description: "Who am I: the current authenticated user"
+        response:
+          type: object
+          item: Account
+      karma:
+        method: GET
+        path: "/api/v1/me/karma"
+        description: "Per-subreddit karma breakdown for the current user"
+        response:
+          type: object
+          item: Thing
+      prefs:
+        method: GET
+        path: "/api/v1/me/prefs"
+        description: "Account preferences"
+        response:
+          type: object
+          item: Thing
+
+  # ---------------------------------------------------------------- read: listings
+  front:
+    description: "The authenticated user's front page / best listing"
+    endpoints:
+      best:
+        method: GET
+        path: "/best"
+        description: "Best posts from the user's subscriptions"
+        params:
+          - name: limit
+            type: integer
+            description: "Max items (1-100)"
+          - name: after
+            type: string
+            description: "Fullname cursor for the next page"
+        response:
+          type: object
+          item: Listing
+
+  subreddit:
+    description: "A subreddit: listings, about, rules, and settings"
+    endpoints:
+      listing:
+        method: GET
+        path: "/r/{subreddit}/{sort}"
+        description: "Posts in a subreddit by sort (hot, new, top, rising, controversial)"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+          - name: sort
+            type: string
+            required: true
+            positional: true
+            description: "hot | new | top | rising | controversial"
+          - name: t
+            flag_name: time
+            aliases: [t]
+            type: string
+            description: "Time window for top/controversial: hour|day|week|month|year|all"
+          - name: limit
+            type: integer
+            description: "Max items (1-100)"
+          - name: after
+            type: string
+            description: "Fullname cursor for the next page"
+        response:
+          type: object
+          item: Listing
+      about:
+        method: GET
+        path: "/r/{subreddit}/about"
+        description: "Subreddit metadata (subscribers, description, type)"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+        response:
+          type: object
+          item: Thing
+      rules:
+        method: GET
+        path: "/r/{subreddit}/about/rules"
+        description: "Subreddit rules (used for moderation context)"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+        response:
+          type: object
+          item: Thing
+      settings:
+        method: GET
+        path: "/r/{subreddit}/about/edit"
+        description: "Current subreddit settings (modconfig)"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+        response:
+          type: object
+          item: Thing
+
+  post:
+    description: "A single post and its comment tree"
+    endpoints:
+      comments:
+        method: GET
+        path: "/r/{subreddit}/comments/{article}"
+        description: "A post with its full comment tree"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+          - name: article
+            type: string
+            required: true
+            positional: true
+            description: "Post id (base36, no t3_ prefix)"
+          - name: sort
+            type: string
+            description: "Comment sort: confidence|top|new|controversial|old|qa"
+          - name: depth
+            type: integer
+            description: "Max comment tree depth"
+          - name: limit
+            type: integer
+            description: "Max comments"
+        response:
+          type: array
+          item: Thing
+
+  find:
+    description: "Search posts, subreddits, and users"
+    endpoints:
+      posts:
+        method: GET
+        path: "/search"
+        description: "Search posts site-wide"
+        params:
+          - name: q
+            flag_name: query
+            aliases: [q]
+            type: string
+            required: true
+            description: "Search query"
+          - name: sort
+            type: string
+            description: "relevance|hot|top|new|comments"
+          - name: t
+            flag_name: time
+            aliases: [t]
+            type: string
+            description: "Time window: hour|day|week|month|year|all"
+          - name: limit
+            type: integer
+            description: "Max items (1-100)"
+          - name: after
+            type: string
+            description: "Fullname cursor"
+        response:
+          type: object
+          item: Listing
+      in_subreddit:
+        method: GET
+        path: "/r/{subreddit}/search"
+        description: "Search posts within one subreddit"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+          - name: q
+            flag_name: query
+            aliases: [q]
+            type: string
+            required: true
+            description: "Search query"
+          - name: restrict_sr
+            flag_name: restrict
+            type: boolean
+            description: "Restrict to this subreddit only"
+          - name: sort
+            type: string
+            description: "relevance|hot|top|new|comments"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      subreddits:
+        method: GET
+        path: "/subreddits/search"
+        description: "Search for subreddits by name/topic"
+        params:
+          - name: q
+            flag_name: query
+            aliases: [q]
+            type: string
+            required: true
+            description: "Search query"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      users:
+        method: GET
+        path: "/users/search"
+        description: "Search for users"
+        params:
+          - name: q
+            flag_name: query
+            aliases: [q]
+            type: string
+            required: true
+            description: "Search query"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+
+  user:
+    description: "A Reddit user's public profile and history"
+    endpoints:
+      about:
+        method: GET
+        path: "/user/{username}/about"
+        description: "A user's public profile"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "Reddit username without u/"
+        response:
+          type: object
+          item: Thing
+      submitted:
+        method: GET
+        path: "/user/{username}/submitted"
+        description: "Posts submitted by a user"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "Reddit username without u/"
+          - name: sort
+            type: string
+            description: "new|hot|top|controversial"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      comments:
+        method: GET
+        path: "/user/{username}/comments"
+        description: "Comments posted by a user"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "Reddit username without u/"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      overview:
+        method: GET
+        path: "/user/{username}/overview"
+        description: "Combined posts and comments for a user"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "Reddit username without u/"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+
+  mine:
+    description: "Subreddits the authenticated user relates to"
+    endpoints:
+      subscriber:
+        method: GET
+        path: "/subreddits/mine/subscriber"
+        description: "Subreddits the user is subscribed to"
+        params:
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      moderator:
+        method: GET
+        path: "/subreddits/mine/moderator"
+        description: "Subreddits the user moderates"
+        params:
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+
+  inbox:
+    description: "Private messages and notifications"
+    endpoints:
+      list:
+        method: GET
+        path: "/message/inbox"
+        description: "All inbox messages"
+        params:
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      unread:
+        method: GET
+        path: "/message/unread"
+        description: "Unread inbox messages"
+        params:
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      sent:
+        method: GET
+        path: "/message/sent"
+        description: "Sent messages"
+        params:
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+
+  me_saved:
+    description: "The authenticated user's saved/voted/hidden history"
+    endpoints:
+      saved:
+        method: GET
+        path: "/user/{username}/saved"
+        description: "Posts and comments the user saved"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "The authenticated username"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      upvoted:
+        method: GET
+        path: "/user/{username}/upvoted"
+        description: "Posts the user upvoted"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "The authenticated username"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      downvoted:
+        method: GET
+        path: "/user/{username}/downvoted"
+        description: "Posts the user downvoted"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "The authenticated username"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      hidden:
+        method: GET
+        path: "/user/{username}/hidden"
+        description: "Posts the user hid"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "The authenticated username"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+
+  # ---------------------------------------------------------------- write (user)
+  submit:
+    description: "Submit a new post"
+    endpoints:
+      create:
+        method: POST
+        path: "/api/submit"
+        description: "Submit a self (text) or link post to a subreddit"
+        body:
+          - name: sr
+            flag_name: subreddit
+            aliases: [sr]
+            type: string
+            required: true
+            description: "Target subreddit name without r/"
+          - name: title
+            type: string
+            required: true
+            description: "Post title"
+          - name: kind
+            type: string
+            required: true
+            description: "self or link"
+          - name: text
+            type: string
+            description: "Body text for a self post"
+          - name: url
+            type: string
+            description: "URL for a link post"
+          - name: nsfw
+            type: boolean
+            description: "Mark as NSFW"
+          - name: sendreplies
+            flag_name: send-replies
+            type: boolean
+            description: "Send comment replies to the inbox"
+        response:
+          type: object
+          item: Thing
+
+  comment:
+    description: "Reply to a post or comment"
+    endpoints:
+      create:
+        method: POST
+        path: "/api/comment"
+        description: "Post a comment reply to a thing (post or comment fullname)"
+        body:
+          - name: thing_id
+            flag_name: parent
+            type: string
+            required: true
+            description: "Parent fullname (t3_ for post, t1_ for comment)"
+          - name: text
+            type: string
+            required: true
+            description: "Comment body (markdown)"
+        response:
+          type: object
+          item: Thing
+
+  vote:
+    description: "Vote on a post or comment"
+    endpoints:
+      cast:
+        method: POST
+        path: "/api/vote"
+        description: "Upvote (1), downvote (-1), or clear (0) a thing"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname (t3_/t1_)"
+          - name: dir
+            flag_name: direction
+            aliases: [dir]
+            type: integer
+            required: true
+            description: "1 up, -1 down, 0 clear"
+        response:
+          type: object
+          item: Thing
+
+  save:
+    description: "Save or unsave a thing"
+    endpoints:
+      add:
+        method: POST
+        path: "/api/save"
+        description: "Save a post or comment"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname"
+        response:
+          type: object
+          item: Thing
+      remove:
+        method: POST
+        path: "/api/unsave"
+        description: "Unsave a post or comment"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname"
+        response:
+          type: object
+          item: Thing
+
+  hide:
+    description: "Hide or unhide a post"
+    endpoints:
+      add:
+        method: POST
+        path: "/api/hide"
+        description: "Hide a post"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Post fullname (t3_)"
+        response:
+          type: object
+          item: Thing
+      remove:
+        method: POST
+        path: "/api/unhide"
+        description: "Unhide a post"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Post fullname (t3_)"
+        response:
+          type: object
+          item: Thing
+
+  edit:
+    description: "Edit your own post or comment text"
+    endpoints:
+      update:
+        method: POST
+        path: "/api/editusertext"
+        description: "Edit the body of your own self-post or comment"
+        body:
+          - name: thing_id
+            flag_name: id
+            type: string
+            required: true
+            description: "Thing fullname you authored"
+          - name: text
+            type: string
+            required: true
+            description: "New body text (markdown)"
+        response:
+          type: object
+          item: Thing
+
+  delete:
+    description: "Delete your own post or comment"
+    endpoints:
+      remove:
+        method: POST
+        path: "/api/del"
+        description: "Delete a thing you authored"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname"
+        response:
+          type: object
+          item: Thing
+
+  subscribe:
+    description: "Subscribe to or leave a subreddit"
+    endpoints:
+      set:
+        method: POST
+        path: "/api/subscribe"
+        description: "Subscribe (sub) or unsubscribe (unsub) from subreddits"
+        body:
+          - name: sr_name
+            flag_name: subreddit
+            type: string
+            required: true
+            description: "Subreddit name(s), comma-separated"
+          - name: action
+            type: string
+            required: true
+            description: "sub or unsub"
+        response:
+          type: object
+          item: Thing
+
+  message:
+    description: "Send and manage private messages"
+    endpoints:
+      send:
+        method: POST
+        path: "/api/compose"
+        description: "Send a private message to a user"
+        body:
+          - name: to
+            type: string
+            required: true
+            description: "Recipient username"
+          - name: subject
+            type: string
+            required: true
+            description: "Message subject"
+          - name: text
+            type: string
+            required: true
+            description: "Message body (markdown)"
+        response:
+          type: object
+          item: Thing
+      mark_read:
+        method: POST
+        path: "/api/read_message"
+        description: "Mark an inbox message as read"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Message fullname (t4_)"
+        response:
+          type: object
+          item: Thing
+
+  # ---------------------------------------------------------------- moderator: queues
+  modqueue:
+    description: "Moderator review queues for a subreddit"
+    endpoints:
+      list:
+        method: GET
+        path: "/r/{subreddit}/about/modqueue"
+        description: "Items awaiting moderator action"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+          - name: after
+            type: string
+            description: "Fullname cursor"
+        response:
+          type: object
+          item: Listing
+      reports:
+        method: GET
+        path: "/r/{subreddit}/about/reports"
+        description: "Reported items"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      spam:
+        method: GET
+        path: "/r/{subreddit}/about/spam"
+        description: "Items marked as spam"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      unmoderated:
+        method: GET
+        path: "/r/{subreddit}/about/unmoderated"
+        description: "Items no moderator has reviewed"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      edited:
+        method: GET
+        path: "/r/{subreddit}/about/edited"
+        description: "Items edited after posting"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+
+  # ---------------------------------------------------------------- moderator: actions
+  moderate:
+    description: "Core moderator actions on posts and comments"
+    endpoints:
+      remove:
+        method: POST
+        path: "/api/remove"
+        description: "Remove a post or comment (optionally as spam)"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname to remove"
+          - name: spam
+            type: boolean
+            description: "Remove as spam instead of a normal removal"
+        response:
+          type: object
+          item: Thing
+      approve:
+        method: POST
+        path: "/api/approve"
+        description: "Approve a post or comment"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname to approve"
+        response:
+          type: object
+          item: Thing
+      distinguish:
+        method: POST
+        path: "/api/distinguish"
+        description: "Distinguish or sticky a moderator comment"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Comment fullname"
+          - name: how
+            type: string
+            required: true
+            description: "yes|no|admin|special"
+          - name: sticky
+            type: boolean
+            description: "Sticky the distinguished comment"
+        response:
+          type: object
+          item: Thing
+      lock:
+        method: POST
+        path: "/api/lock"
+        description: "Lock a post or comment"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname"
+        response:
+          type: object
+          item: Thing
+      unlock:
+        method: POST
+        path: "/api/unlock"
+        description: "Unlock a post or comment"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Thing fullname"
+        response:
+          type: object
+          item: Thing
+      sticky:
+        method: POST
+        path: "/api/set_subreddit_sticky"
+        description: "Sticky or unsticky a post in its subreddit"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Post fullname (t3_)"
+          - name: state
+            type: boolean
+            required: true
+            description: "true to sticky, false to unsticky"
+          - name: num
+            type: integer
+            description: "Sticky slot (1 or 2)"
+        response:
+          type: object
+          item: Thing
+      marknsfw:
+        method: POST
+        path: "/api/marknsfw"
+        description: "Mark a post NSFW"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Post fullname (t3_)"
+        response:
+          type: object
+          item: Thing
+      unmarknsfw:
+        method: POST
+        path: "/api/unmarknsfw"
+        description: "Unmark a post NSFW"
+        body:
+          - name: id
+            type: string
+            required: true
+            description: "Post fullname (t3_)"
+        response:
+          type: object
+          item: Thing
+
+  flair:
+    description: "Manage user and post flair (moderator)"
+    endpoints:
+      assign:
+        method: POST
+        path: "/r/{subreddit}/api/flair"
+        description: "Assign flair to a user or post"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            description: "Username to flair (for user flair)"
+          - name: link
+            type: string
+            description: "Post fullname to flair (for post flair)"
+          - name: text
+            type: string
+            description: "Flair text"
+          - name: css_class
+            flag_name: css-class
+            type: string
+            description: "Flair CSS class"
+        response:
+          type: object
+          item: Thing
+      templates:
+        method: GET
+        path: "/r/{subreddit}/api/flairselector"
+        description: "List available flair templates"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        response:
+          type: object
+          item: Thing
+      template_create:
+        method: POST
+        path: "/r/{subreddit}/api/flairtemplate_v2"
+        description: "Create or update a flair template"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: text
+            type: string
+            required: true
+            description: "Flair template text"
+          - name: flair_type
+            flag_name: flair-type
+            type: string
+            description: "USER_FLAIR or LINK_FLAIR"
+          - name: css_class
+            flag_name: css-class
+            type: string
+            description: "CSS class"
+          - name: text_editable
+            flag_name: text-editable
+            type: boolean
+            description: "Allow users to edit the text"
+        response:
+          type: object
+          item: Thing
+      clear:
+        method: POST
+        path: "/r/{subreddit}/api/clearflairtemplates"
+        description: "Clear all flair templates of a type"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: flair_type
+            flag_name: flair-type
+            type: string
+            required: true
+            description: "USER_FLAIR or LINK_FLAIR"
+        response:
+          type: object
+          item: Thing
+
+  # ---------------------------------------------------------------- moderator: relationships
+  # Reddit models ban/mute/contributor/moderator-invite through /api/friend with a `type`.
+  access:
+    description: "Bans, mutes, contributors, and moderator invites"
+    endpoints:
+      ban:
+        method: POST
+        path: "/r/{subreddit}/api/friend"
+        description: "Ban a user from a subreddit"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to ban"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'banned'"
+          - name: ban_reason
+            flag_name: reason
+            type: string
+            description: "Public ban reason"
+          - name: ban_message
+            flag_name: message
+            type: string
+            description: "Message sent to the banned user"
+          - name: note
+            type: string
+            description: "Private mod note"
+          - name: duration
+            type: integer
+            description: "Ban length in days (omit for permanent)"
+        response:
+          type: object
+          item: Thing
+      unban:
+        method: POST
+        path: "/r/{subreddit}/api/unfriend"
+        description: "Unban a user"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to unban"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'banned'"
+        response:
+          type: object
+          item: Thing
+      mute:
+        method: POST
+        path: "/r/{subreddit}/api/friend"
+        description: "Mute a user in modmail"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to mute"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'muted'"
+          - name: note
+            type: string
+            description: "Private mod note"
+        response:
+          type: object
+          item: Thing
+      unmute:
+        method: POST
+        path: "/r/{subreddit}/api/unfriend"
+        description: "Unmute a user"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to unmute"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'muted'"
+        response:
+          type: object
+          item: Thing
+      contributor_add:
+        method: POST
+        path: "/r/{subreddit}/api/friend"
+        description: "Add an approved contributor"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to add"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'contributor'"
+        response:
+          type: object
+          item: Thing
+      contributor_remove:
+        method: POST
+        path: "/r/{subreddit}/api/unfriend"
+        description: "Remove an approved contributor"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to remove"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'contributor'"
+        response:
+          type: object
+          item: Thing
+      moderator_invite:
+        method: POST
+        path: "/r/{subreddit}/api/friend"
+        description: "Invite a user to moderate"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to invite"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'moderator_invite'"
+          - name: permissions
+            type: string
+            description: "Mod permissions, e.g. +all"
+        response:
+          type: object
+          item: Thing
+      moderator_remove:
+        method: POST
+        path: "/r/{subreddit}/api/unfriend"
+        description: "Remove a moderator"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: name
+            type: string
+            required: true
+            description: "Username to remove"
+          - name: type
+            type: string
+            required: true
+            description: "Relationship type; use 'moderator'"
+        response:
+          type: object
+          item: Thing
+
+  roster:
+    description: "List a subreddit's banned, muted, contributor, and moderator users"
+    endpoints:
+      banned:
+        method: GET
+        path: "/r/{subreddit}/about/banned"
+        description: "Banned users"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      muted:
+        method: GET
+        path: "/r/{subreddit}/about/muted"
+        description: "Muted users"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      contributors:
+        method: GET
+        path: "/r/{subreddit}/about/contributors"
+        description: "Approved contributors"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: limit
+            type: integer
+            description: "Max items"
+        response:
+          type: object
+          item: Listing
+      moderators:
+        method: GET
+        path: "/r/{subreddit}/about/moderators"
+        description: "Subreddit moderators"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        response:
+          type: object
+          item: Listing
+
+  modmail:
+    description: "New modmail conversations"
+    endpoints:
+      list:
+        method: GET
+        path: "/api/mod/conversations"
+        description: "List modmail conversations"
+        params:
+          - name: entity
+            type: string
+            description: "Comma-separated subreddit names to filter by"
+          - name: state
+            type: string
+            description: "all|new|inprogress|archived|highlighted|mod|notifications"
+          - name: limit
+            type: integer
+            description: "Max conversations"
+        response:
+          type: object
+          item: Thing
+      get:
+        method: GET
+        path: "/api/mod/conversations/{conversation_id}"
+        description: "Read one modmail conversation"
+        params:
+          - name: conversation_id
+            type: string
+            required: true
+            positional: true
+            description: "Modmail conversation id"
+        response:
+          type: object
+          item: Thing
+      reply:
+        method: POST
+        path: "/api/mod/conversations/{conversation_id}"
+        description: "Reply to a modmail conversation"
+        params:
+          - name: conversation_id
+            type: string
+            required: true
+            positional: true
+            description: "Modmail conversation id"
+        body:
+          - name: body
+            type: string
+            required: true
+            description: "Reply body (markdown)"
+          - name: isInternal
+            flag_name: internal
+            type: boolean
+            description: "Post as a private mod note"
+          - name: isAuthorHidden
+            flag_name: hide-author
+            type: boolean
+            description: "Hide your username from the user"
+        response:
+          type: object
+          item: Thing
+      archive:
+        method: POST
+        path: "/api/mod/conversations/{conversation_id}/archive"
+        description: "Archive a modmail conversation"
+        params:
+          - name: conversation_id
+            type: string
+            required: true
+            positional: true
+            description: "Modmail conversation id"
+        response:
+          type: object
+          item: Thing
+
+  modlog:
+    description: "Subreddit moderation log"
+    endpoints:
+      list:
+        method: GET
+        path: "/r/{subreddit}/about/log"
+        description: "Moderation actions taken in a subreddit"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+          - name: mod
+            type: string
+            description: "Filter by moderator username"
+          - name: type
+            type: string
+            description: "Filter by action type (e.g. removelink, banuser)"
+          - name: limit
+            type: integer
+            description: "Max items"
+          - name: after
+            type: string
+            description: "Fullname cursor"
+        response:
+          type: object
+          item: Listing
+
+  siteadmin:
+    description: "Subreddit settings (modconfig)"
+    endpoints:
+      edit:
+        method: POST
+        path: "/api/site_admin"
+        description: "Update subreddit settings"
+        body:
+          - name: sr
+            flag_name: subreddit-fullname
+            aliases: [sr]
+            type: string
+            required: true
+            description: "Subreddit fullname (t5_...)"
+          - name: title
+            type: string
+            description: "Subreddit title"
+          - name: public_description
+            flag_name: public-description
+            type: string
+            description: "Public sidebar description"
+          - name: description
+            type: string
+            description: "Full sidebar text (markdown)"
+          - name: submit_text
+            flag_name: submit-text
+            type: string
+            description: "Text shown on the submit page"
+        response:
+          type: object
+          item: Thing
+
+  wiki:
+    description: "Subreddit wiki (modwiki)"
+    endpoints:
+      get:
+        method: GET
+        path: "/r/{subreddit}/wiki/{page}"
+        description: "Read a wiki page"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit name without r/"
+          - name: page
+            type: string
+            required: true
+            positional: true
+            description: "Wiki page name"
+        response:
+          type: object
+          item: Thing
+      edit:
+        method: POST
+        path: "/r/{subreddit}/api/wiki/edit"
+        description: "Create or edit a wiki page"
+        params:
+          - name: subreddit
+            type: string
+            required: true
+            positional: true
+            description: "Subreddit you moderate"
+        body:
+          - name: page
+            type: string
+            required: true
+            description: "Wiki page name"
+          - name: content
+            type: string
+            required: true
+            description: "New page content (markdown)"
+          - name: reason
+            type: string
+            description: "Edit reason"
+        response:
+          type: object
+          item: Thing
+
+types:
+  Account:
+    fields:
+      - name: id
+        type: string
+      - name: name
+        type: string
+      - name: total_karma
+        type: integer
+      - name: link_karma
+        type: integer
+      - name: comment_karma
+        type: integer
+      - name: created_utc
+        type: number
+      - name: is_mod
+        type: boolean
+  Thing:
+    fields:
+      - name: kind
+        type: string
+      - name: id
+        type: string
+      - name: name
+        type: string
+  Listing:
+    fields:
+      - name: kind
+        type: string
+      - name: after
+        type: string
+      - name: before
+        type: string
+      - name: children
+        type: array

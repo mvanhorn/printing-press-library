@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "reddit-go-patch-baseline",
+  "applied_at": "2026-11-29",
+  "base_run_id": "20261129-112928",
+  "base_printing_press_version": "4.35.1",
+  "summary": "Raise the Go baseline to 1.26.11.",
+  "reason": "The previous Go patch level has reachable standard library vulnerability findings.",
+  "files": [
+    "go.mod"
+  ],
+  "validated_outcome": "Go test suite passed."
+}

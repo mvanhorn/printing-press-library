@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "id": "reddit-live-run-gaps-2026-08-28",
+  "applied_at": "2026-08-28",
+  "base_run_id": "20260828-140333-0d8dc478",
+  "base_printing_press_version": "4.29.0",
+  "summary": "fix(reddit): default mysubreddits scope; accept positional thing-id; wire --data-source local for mod-sync'd resources; add posts to mod-sync default",
+  "reason": "First live run against a real subreddit surfaced four gaps: moderated-sub auto-discovery 403'd because the default OAuth scope string omitted 'mysubreddits'; thing-id write commands silently ignored a positional argument and demanded --id; modlog/modqueue/roster/subreddit reads rejected --data-source local even though mod-sync had populated those mirror tables; and a bare mod-sync did not sync the 'posts' resource sub-digest depends on.",
+  "files": [
+    "internal/cli/reddit_auth.go",
+    "internal/cli/reddit_modsync.go",
+    "internal/cli/promoted_modlog.go",
+    "internal/cli/modqueue_list.go",
+    "internal/cli/roster_banned.go",
+    "internal/cli/subreddit_listing.go",
+    "internal/cli/save_add.go",
+    "internal/cli/save_remove.go",
+    "internal/cli/hide_add.go",
+    "internal/cli/hide_remove.go",
+    "internal/cli/moderate_approve.go",
+    "internal/cli/moderate_remove.go",
+    "internal/cli/moderate_lock.go",
+    "internal/cli/moderate_unlock.go",
+    "internal/cli/moderate_marknsfw.go",
+    "internal/cli/moderate_unmarknsfw.go",
+    "internal/cli/moderate_sticky.go",
+    "internal/cli/moderate_distinguish.go",
+    "internal/cli/message_mark_read.go",
+    "internal/cli/promoted_delete.go",
+    "internal/cli/promoted_vote.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "details": [
+    "F1 reddit_auth.go: added 'mysubreddits' to defaultAuthScopes. GET /subreddits/mine/moderator (used by mod-sync/triage/rapsheet for moderated-sub auto-discovery) returns HTTP 403 without it. Tokens minted before this change must re-run 'auth login' to pick up the scope; documented in README/SKILL Authentication.",
+    "F2 15 thing-id write commands (save/unsave, hide/unhide, vote, delete, the moderate_* actions, message mark-read): a positional argument was parsed by cobra but never read, so 'save add t3_x' silently sent an empty body and still demanded --id. Each RunE now maps args[0] onto the --id flag when --id was not passed (cmd.Flags().Set(\"id\", args[0])); a bare invocation with no id still errors. Generator-level bug — the command template should emit positional acceptance for flag-only body commands (see deferred_to_upstream).",
+    "F3 promoted_modlog.go, modqueue_list.go, roster_banned.go, subreddit_listing.go: the read call hardcoded strategy \"live\" and isList=false, so '--data-source local' hit validateDataSourceStrategy and errored 'no local data source for this command' even after mod-sync wrote rows to the matching mirror resource type. Changed to strategy \"auto\" + isList=true so --data-source selection is honored and local reads return the mirrored rows via resolveLocal's list path. roster_moderators.go is intentionally NOT changed: mod-sync mirrors only the banned roster under resource type 'roster', so a local 'roster moderators' would serve banned users.",
+    "F4 reddit_modsync.go: default --resources widened from 'modqueue,modlog,roster' to 'modqueue,modlog,roster,posts' (flag default and the empty-input fallback) so a bare 'mod-sync --sub <s>' also populates the 'subreddit' mirror that sub-digest reads."
+  ],
+  "validated_outcome": "go build ./... clean; go test ./... green except 4 pre-existing internal/config file-permission/symlink tests that also fail on the un-patched tree (environment-sensitive). Manual: 'save add t3_x --dry-run' now sends id=t3_x; 'modlog <sub> --data-source local' returns the mirrored modlog rows with source=local; 'mod-sync --help' shows the widened default; scope string compiled into the binary includes mysubreddits.",
+  "findings_addressed": ["F1", "F2", "F3", "F4"],
+  "deferred_to_upstream": [
+    {
+      "feature": "Generated command template for flag-only request-body commands should accept a positional argument as an alias for the primary body-id flag (or reject it with a usage error) instead of silently ignoring it.",
+      "reason": "F2 is a per-file hand patch across 15 generated commands; the fix belongs in the command generator so every printed CLI with thing-id body commands gets it."
+    }
+  ]
+}

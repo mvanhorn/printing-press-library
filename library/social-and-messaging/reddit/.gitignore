@@ -1,0 +1,5 @@
+/reddit-pp-cli
+/bin/
+/build/
+*.db
+.DS_Store

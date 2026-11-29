@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "reddit-config-test-isolation-2026-08-29",
+  "applied_at": "2026-08-29",
+  "base_run_id": "20260828-140333-0d8dc478",
+  "base_printing_press_version": "4.29.0",
+  "summary": "Isolate generated config permission tests from operator credentials",
+  "reason": "Config permission tests call Load with explicit temporary config files, but Load also reads cliutil credentials from DataDir. The test harness must point that secondary credential store at a throwaway directory so ambient operator credentials cannot affect assertions or leak into test output.",
+  "files": [
+    "internal/config/config_perms_test.go"
+  ],
+  "details": [
+    "clearCredEnv assigns REDDIT_DATA_DIR to a per-test temporary directory before clearing credential environment variables.",
+    "TestLoad_ReseedsFromEnvAfterOverPermissiveRefusal now uses the same helper before setting its intentional env credential and asserts CredentialSource, because OAuth refresh-token loading intentionally normalizes AuthSource to oauth2_refresh."
+  ],
+  "validated_outcome": "Focused internal/config tests, go vet ./..., and go test ./... pass with host access; the sandbox-only httptest listener restriction is avoided by the host-capable verification run."
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-29T11:29:28.877424Z",
+  "printing_press_version": "4.35.1",
+  "api_name": "reddit",
+  "display_name": "Reddit",
+  "cli_name": "reddit-pp-cli",
+  "creator": {
+    "name": "Mini",
+    "handle": "ElizabethcStone"
+  },
+  "owner": "mini",
+  "printer": "ElizabethcStone",
+  "printer_name": "Mini",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:a6a4bb2fa881d61ae0bb290cc57912a86f0ddd76f5b78bf1f2d44766dfc409ab",
+  "run_id": "20261129-112928",
+  "category": "social-and-messaging",
+  "description": "Every Reddit user and subreddit-moderator action from the command line, with a local mirror, offline search, and multi-account OAuth.",
+  "mcp_binary": "reddit-pp-mcp",
+  "mcp_tool_count": 75,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "oauth2_refresh",
+  "auth_env_vars": [
+    "REDDIT_REFRESH_TOKEN",
+    "REDDIT_CLIENT_ID",
+    "REDDIT_CLIENT_SECRET"
+  ],
+  "novel_features": [
+    {
+      "name": "User rap sheet",
+      "command": "rapsheet",
+      "description": "See a user's full moderation history across every subreddit you moderate before deciding to ban."
+    },
+    {
+      "name": "Mod-team audit",
+      "command": "mod-audit",
+      "description": "Aggregate each moderator's removes, approves, and bans over a window to review workload and consistency."
+    },
+    {
+      "name": "Queue aging / SLA",
+      "command": "queue-age",
+      "description": "Show how long each unactioned modqueue item has been waiting so nothing rots."
+    },
+    {
+      "name": "Expiring bans watch",
+      "command": "bans expiring",
+      "description": "List temporary bans nearing expiry across the subreddits you moderate."
+    },
+    {
+      "name": "Offline keyword watch",
+      "command": "watch",
+      "description": "Regex/keyword scan over synced new posts and comments to catch policy terms across subs."
+    },
+    {
+      "name": "Subreddit health digest",
+      "command": "sub-digest",
+      "description": "Posts per day, top authors, removal rate, and modqueue depth for a subreddit from the local mirror."
+    },
+    {
+      "name": "Personal footprint delta",
+      "command": "since",
+      "description": "Time-windowed diff of your own posts, comments, and karma from local snapshots."
+    },
+    {
+      "name": "Unified cross-sub triage",
+      "command": "triage",
+      "description": "Merge the modqueue across every subreddit you moderate (and across --account profiles) into one aged, sortable view."
+    }
+  ]
+}

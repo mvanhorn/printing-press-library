@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "reddit-command-template-compatibility",
+  "applied_at": "2026-11-29",
+  "base_run_id": "20261129-112928",
+  "base_printing_press_version": "4.35.1",
+  "summary": "Adapt Reddit command overrides to current error handling and pagination signatures.",
+  "reason": "Preserve existing command behavior through the generator upgrade.",
+  "files": [
+    "internal/cli/hide_add.go",
+    "internal/cli/modqueue_list.go",
+    "internal/cli/subreddit_listing.go"
+  ],
+  "validated_outcome": "Go test suite passed."
+}
