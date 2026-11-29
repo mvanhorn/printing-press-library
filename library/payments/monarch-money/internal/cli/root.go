@@ -26,6 +26,7 @@ func Execute() error {
 	rootCmd.AddCommand(newAccountsCmd())
 	rootCmd.AddCommand(newTagsCmd())
 	rootCmd.AddCommand(newCategoriesCmd())
+	rootCmd.AddCommand(newBudgetCmd())
 	rootCmd.AddCommand(newTransactionsCmd())
 	rootCmd.AddCommand(newCashflowCmd())
 	rootCmd.AddCommand(newQueryCmd())
