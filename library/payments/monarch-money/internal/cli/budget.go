@@ -284,27 +284,8 @@ func newCategoryRolloverCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if before["isSystemCategory"] == true {
-				return fmt.Errorf("%s is a system category; change its rollover in the Monarch app", str(before["name"]))
-			}
-			// ponytail: resend the current name, icon and group so the update can't blank them.
-			input := map[string]any{
-				"id":                args[0],
-				"name":              before["name"],
-				"icon":              before["icon"],
-				"group":             str(field(before, "group", "id")),
-				"excludeFromBudget": before["excludeFromBudget"],
-				"budgetVariability": before["budgetVariability"],
-			}
-			for k, v := range changes {
-				input[k] = v
-			}
-			data, err := graphql("Web_UpdateCategory", updateCategoryMutation, map[string]any{"input": input})
-			if err != nil {
+			if err := updateCategory(before, changes); err != nil {
 				return err
-			}
-			if msg := payloadErrors(field(asMap(data["updateCategory"]), "errors")); msg != "" {
-				return fmt.Errorf("update category failed: %s", msg)
 			}
 			after, err := fetchCategory(args[0])
 			if err != nil {
@@ -323,6 +304,80 @@ func newCategoryRolloverCmd() *cobra.Command {
 	cmd.Flags().StringVar(&start, "start", "", "First rollover month, YYYY-MM")
 	cmd.Flags().Float64Var(&balance, "starting-balance", 0, "Rollover starting balance")
 	cmd.Flags().BoolVar(&off, "off", false, "Turn rollover off")
+	cmd.Flags().BoolVar(&yes, "yes", false, "Apply the write; omitted means dry-run")
+	return cmd
+}
+
+// updateCategory sends changes on top of the category's current fields.
+func updateCategory(before map[string]any, changes map[string]any) error {
+	if before["isSystemCategory"] == true {
+		return fmt.Errorf("%s is a system category; change it in the Monarch app", str(before["name"]))
+	}
+	// ponytail: resend the current name, icon and group so the update can't blank them.
+	input := map[string]any{
+		"id":                before["id"],
+		"name":              before["name"],
+		"icon":              before["icon"],
+		"group":             str(field(before, "group", "id")),
+		"excludeFromBudget": before["excludeFromBudget"],
+		"budgetVariability": before["budgetVariability"],
+	}
+	for k, v := range changes {
+		input[k] = v
+	}
+	data, err := graphql("Web_UpdateCategory", updateCategoryMutation, map[string]any{"input": input})
+	if err != nil {
+		return err
+	}
+	if msg := payloadErrors(field(asMap(data["updateCategory"]), "errors")); msg != "" {
+		return fmt.Errorf("update category failed: %s", msg)
+	}
+	return nil
+}
+
+func newCategoryRenameCmd() *cobra.Command {
+	var name string
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "rename <category-id>",
+		Short: "Rename a category. Dry-runs unless --yes is passed.",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			name = strings.TrimSpace(name)
+			if name == "" {
+				return fmt.Errorf("--name is required")
+			}
+			if !yes {
+				return printDryRun("Web_UpdateCategory", map[string]any{"id": args[0], "changes": map[string]any{"name": name}})
+			}
+			data, err := graphql("GetCategories", categoriesQuery, nil)
+			if err != nil {
+				return err
+			}
+			for _, v := range asSlice(data["categories"]) {
+				c := asMap(v)
+				if str(c["id"]) != args[0] && c["isDisabled"] != true && strings.EqualFold(str(c["name"]), name) {
+					return fmt.Errorf("a category named %q already exists (%s)", str(c["name"]), str(c["id"]))
+				}
+			}
+			before, err := fetchCategory(args[0])
+			if err != nil {
+				return err
+			}
+			if err := updateCategory(before, map[string]any{"name": name}); err != nil {
+				return err
+			}
+			after, err := fetchCategory(args[0])
+			if err != nil {
+				return fmt.Errorf("rename sent, but reading it back failed: %w", err)
+			}
+			if str(after["name"]) != name {
+				return fmt.Errorf("rename sent, but Monarch shows the name %q", str(after["name"]))
+			}
+			return printJSON(map[string]any{"id": args[0], "before": before["name"], "after": after["name"]})
+		},
+	}
+	cmd.Flags().StringVar(&name, "name", "", "New category name")
 	cmd.Flags().BoolVar(&yes, "yes", false, "Apply the write; omitted means dry-run")
 	return cmd
 }

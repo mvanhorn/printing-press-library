@@ -139,6 +139,7 @@ The login flow requests Monarch's trusted-device `/auth/login/` token and refuse
 - `categories` — list transaction categories with group and ID
 - `categories create` — create a category, optionally with monthly rollover; dry-run unless `--yes` is passed, refuses duplicate names
 - `categories rollover` — turn monthly rollover on or off for a category; dry-run unless `--yes` is passed
+- `categories rename` — rename a category, refusing a name that already exists; dry-run unless `--yes` is passed
 - `budget set` — set one category's planned amount for a month; dry-run unless `--yes` is passed, and the new amount is read back
 - `transactions` — list recent transactions with merchant, category, account, amount, and tags
 - `transactions create` — create a manual transaction; dry-run unless `--yes` is passed
@@ -164,6 +165,7 @@ monarch-money-pp-cli transactions get TRANSACTION_ID
 monarch-money-pp-cli transactions split TRANSACTION_ID --file splits.json --expect-total -142.37
 monarch-money-pp-cli categories create --group-id GROUP_ID --name 'Payment Plans' --rollover-start 2026-10
 monarch-money-pp-cli categories rollover CATEGORY_ID --start 2026-08
+monarch-money-pp-cli categories rename CATEGORY_ID --name 'New Name'
 monarch-money-pp-cli budget set CATEGORY_ID --month 2026-12 --amount 29
 monarch-money-pp-cli cashflow --start 2026-01-01 --end 2026-01-31
 ```

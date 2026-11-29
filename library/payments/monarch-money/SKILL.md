@@ -111,6 +111,7 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 - "Split this transaction" → `monarch-money-pp-cli transactions split TRANSACTION_ID --file splits.json --expect-total AMOUNT`, then rerun with `--yes` after review
 - "Put these tags on this transaction" → `monarch-money-pp-cli transactions set-tags TRANSACTION_ID --tag-id TAG_ID`, then rerun with `--yes` after review
 - "Set this category's budget for a month" → `monarch-money-pp-cli budget set CATEGORY_ID --month YYYY-MM --amount AMOUNT`, then rerun with `--yes` after review
+- "Rename this category" → `monarch-money-pp-cli categories rename CATEGORY_ID --name 'NAME'`, then rerun with `--yes` after review
 - "Turn on rollover for this category" → `monarch-money-pp-cli categories rollover CATEGORY_ID --start YYYY-MM`, then rerun with `--yes` after review
 - "Make a new category" → `monarch-money-pp-cli categories create --group-id GROUP_ID --name NAME`, then rerun with `--yes` after review
 - "Need raw output for analysis" → add `--json`
@@ -149,6 +150,10 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 
 - `monarch-money-pp-cli categories rollover CATEGORY_ID --start 2026-08 --starting-balance 0` — Preview turning rollover on from August.
 - `monarch-money-pp-cli categories rollover CATEGORY_ID --off` — Preview turning it off.
+
+**categories rename** — Rename an existing category, refusing a name another category already uses. Dry-runs unless `--yes` is passed.
+
+- `monarch-money-pp-cli categories rename CATEGORY_ID --name 'New Name'` — Preview the rename.
 - With `--yes`, resends the category's current name, icon, and group with the change, refuses system categories, and prints `before` and `after`.
 
 **budget set** — Set one category's planned amount for one month. Dry-runs unless `--yes` is passed.

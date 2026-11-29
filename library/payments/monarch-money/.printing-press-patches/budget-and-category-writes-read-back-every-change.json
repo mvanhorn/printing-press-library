@@ -4,7 +4,7 @@
   "applied_at": "2026-11-29",
   "base_run_id": "manual-plan-20260509",
   "base_printing_press_version": "4.2.1",
-  "summary": "budget set, categories create and categories rollover write planned amounts and rollover settings; each dry-runs by default and reads the result back after --yes.",
+  "summary": "budget set, categories create, categories rollover and categories rename write planned amounts, rollover settings and names; each dry-runs by default and reads the result back after --yes.",
   "reason": "Monarch's updateCategory takes the whole category form, so rollover changes resend the current name, icon and group to avoid blanking them. Create refuses duplicate names, budget set refuses categories with no budget row, and every write is confirmed by re-reading Monarch.",
   "files": [
     "internal/cli/budget.go",
@@ -14,5 +14,5 @@
     "README.md",
     "SKILL.md"
   ],
-  "validated_outcome": "Live on a real account: created a category with October rollover, moved a charge into it, and set 13 monthly budget amounts, each read back from Monarch; the October overspend carried into November. Command tests confirm dry-runs send nothing, refused writes send no mutation, and rollover resends existing category fields."
+  "validated_outcome": "Live on a real account: created a category with October rollover, moved a charge into it, and set 13 monthly budget amounts, each read back from Monarch; renamed a category and read the new name back; the October overspend carried into November. Command tests confirm dry-runs send nothing, refused writes send no mutation, and rollover resends existing category fields."
 }

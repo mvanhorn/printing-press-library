@@ -111,3 +111,24 @@ func TestCategoryRolloverKeepsCategoryFields(t *testing.T) {
 		t.Fatalf("system category: err %v, requests %v", err, ops(*calls))
 	}
 }
+
+func TestCategoryRename(t *testing.T) {
+	cats := map[string]any{"categories": []any{
+		map[string]any{"id": "c1", "name": "Riley's Allowance"},
+		map[string]any{"id": "c2", "name": "Riley's Activities"},
+	}}
+	calls := fakeMonarchData(t, map[string]map[string]any{"GetCategories": cats})
+	if err := runCmd(t, newCategoryRenameCmd(), "c1", "--name", "riley's activities", "--yes"); err == nil || ops(*calls) != "GetCategories" {
+		t.Fatalf("duplicate: err %v, requests %v", err, ops(*calls))
+	}
+
+	cat := map[string]any{"id": "c1", "name": "Riley General Expenses", "icon": "💰", "group": map[string]any{"id": "g1"}}
+	calls = fakeMonarchData(t, map[string]map[string]any{"GetCategories": cats, "GetCategoryDetail": {"category": cat}})
+	if err := runCmd(t, newCategoryRenameCmd(), "c1", "--name", "Riley General Expenses", "--yes"); err != nil {
+		t.Fatal(err)
+	}
+	in := (*calls)[2].input
+	if ops(*calls) != "GetCategories,GetCategoryDetail,Web_UpdateCategory,GetCategoryDetail" || in["name"] != "Riley General Expenses" || in["icon"] != "💰" || in["group"] != "g1" {
+		t.Fatalf("requests %v, input %v", ops(*calls), in)
+	}
+}

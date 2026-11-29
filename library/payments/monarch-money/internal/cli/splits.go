@@ -117,7 +117,7 @@ func newCategoriesCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output raw JSON")
-	cmd.AddCommand(newCategoryCreateCmd(), newCategoryRolloverCmd())
+	cmd.AddCommand(newCategoryCreateCmd(), newCategoryRolloverCmd(), newCategoryRenameCmd())
 	return cmd
 }
 
