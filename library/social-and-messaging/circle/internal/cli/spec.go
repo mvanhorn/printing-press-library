@@ -9,7 +9,10 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/config"
 	"github.com/spf13/cobra"
 )
 
@@ -66,7 +69,7 @@ Use --deliver file:<path> to write the spec to a file instead of stdout.`,
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 
-			body, err := fetchAdminSwaggerYAMLFrom(ctx, url)
+			body, err := fetchAdminSwaggerYAMLFrom(ctx, flags, url)
 			if err != nil {
 				return err
 			}
@@ -89,12 +92,18 @@ Use --deliver file:<path> to write the spec to a file instead of stdout.`,
 // fetchAdminSwaggerYAML fetches the Circle Admin API V2 OpenAPI spec from the
 // canonical production URL. No authentication is required.
 func fetchAdminSwaggerYAML(ctx context.Context) ([]byte, error) {
-	return fetchAdminSwaggerYAMLFrom(ctx, circleAdminSwaggerURL)
+	return fetchAdminSwaggerYAMLFrom(ctx, nil, circleAdminSwaggerURL)
 }
 
 // fetchAdminSwaggerYAMLFrom fetches an OpenAPI spec from the given URL.
 // Tests redirect this to a local httptest.Server to avoid real network calls.
-func fetchAdminSwaggerYAMLFrom(ctx context.Context, url string) ([]byte, error) {
+// flags supplies --timeout, --ca-cert, and --tls-server-name. The request stays
+// unauthenticated: Circle API credentials are never attached.
+func fetchAdminSwaggerYAMLFrom(ctx context.Context, flags *rootFlags, url string) ([]byte, error) {
+	httpClient, err := specHTTPClient(flags)
+	if err != nil {
+		return nil, err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, fmt.Errorf("spec: build request: %w", err)
@@ -102,7 +111,7 @@ func fetchAdminSwaggerYAMLFrom(ctx context.Context, url string) ([]byte, error) 
 	req.Header.Set("Accept", "application/yaml, application/x-yaml, text/yaml, */*")
 	req.Header.Set("User-Agent", "circle-pp-cli")
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("spec: fetch %s: %w", url, err)
 	}
@@ -120,4 +129,27 @@ func fetchAdminSwaggerYAMLFrom(ctx context.Context, url string) ([]byte, error) 
 		return nil, fmt.Errorf("spec: empty response from %s", url)
 	}
 	return body, nil
+}
+
+// specHTTPClient is the public-spec transport. It reuses the plain client so
+// timeout and TLS trust match every other command, without API credentials.
+func specHTTPClient(flags *rootFlags) (*http.Client, error) {
+	var (
+		timeout time.Duration
+		cfg     *config.Config
+	)
+	if flags != nil {
+		timeout = flags.timeout
+		loaded, err := config.Load(flags.configPath)
+		if err != nil {
+			return nil, configErr(err)
+		}
+		flags.applyTLSFlags(loaded)
+		cfg = loaded
+	}
+	httpClient, err := client.NewPlainHTTPClient(timeout, cfg)
+	if err != nil {
+		return nil, configErr(err)
+	}
+	return httpClient, nil
 }

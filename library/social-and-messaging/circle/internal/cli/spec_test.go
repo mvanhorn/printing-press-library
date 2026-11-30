@@ -8,10 +8,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/cliutil/testenv"
 )
@@ -69,7 +73,7 @@ func TestFetchAdminSwaggerYAMLSuccess(t *testing.T) {
 	defer srv.Close()
 
 	// Redirect the constant to point at the test server for this test.
-	body, err := fetchAdminSwaggerYAMLFrom(context.Background(), srv.URL+"/api/admin/v2/swagger.yaml")
+	body, err := fetchAdminSwaggerYAMLFrom(context.Background(), nil, srv.URL+"/api/admin/v2/swagger.yaml")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -88,7 +92,7 @@ func TestFetchAdminSwaggerYAMLHTTPError(t *testing.T) {
 			}))
 			defer srv.Close()
 
-			_, err := fetchAdminSwaggerYAMLFrom(context.Background(), srv.URL+"/api/admin/v2/swagger.yaml")
+			_, err := fetchAdminSwaggerYAMLFrom(context.Background(), nil, srv.URL+"/api/admin/v2/swagger.yaml")
 			if err == nil {
 				t.Fatal("expected error, got nil")
 			}
@@ -106,7 +110,7 @@ func TestFetchAdminSwaggerYAMLEmptyBody(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := fetchAdminSwaggerYAMLFrom(context.Background(), srv.URL+"/api/admin/v2/swagger.yaml")
+	_, err := fetchAdminSwaggerYAMLFrom(context.Background(), nil, srv.URL+"/api/admin/v2/swagger.yaml")
 	if err == nil {
 		t.Fatal("expected error for empty body, got nil")
 	}
@@ -183,5 +187,90 @@ func TestNovelSpecAnnotations(t *testing.T) {
 	}
 	if cmd.Annotations["pp:data-source"] != "live" {
 		t.Error("pp:data-source annotation missing or not 'live'")
+	}
+}
+
+// TestNovelSpecUsesConfiguredClient proves spec dials with the unauthenticated
+// client: --ca-cert and --tls-server-name change trust, and a Circle API token
+// is not sent.
+func TestNovelSpecUsesConfiguredClient(t *testing.T) {
+	testenv.Isolate(t)
+	t.Setenv("CIRCLE_API_TOKEN", "super-secret-token")
+
+	const testYAML = "openapi: 3.0.1\ninfo:\n  title: Circle\n"
+	var sawAuth string
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sawAuth = r.Header.Get("Authorization")
+		w.Header().Set("Content-Type", "application/yaml")
+		_, _ = w.Write([]byte(testYAML))
+	}))
+	defer srv.Close()
+
+	cert := srv.Certificate()
+	if cert == nil {
+		t.Fatal("tls test server has no certificate")
+	}
+	caPath := filepath.Join(t.TempDir(), "ca.pem")
+	if err := os.WriteFile(caPath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	specURL := srv.URL + "/api/admin/v2/swagger.yaml"
+
+	flags := &rootFlags{timeout: 5 * time.Second}
+	if _, err := fetchAdminSwaggerYAMLFrom(context.Background(), flags, specURL); err == nil {
+		t.Fatal("expected TLS failure without --ca-cert")
+	}
+
+	flags.caCert = caPath
+	body, err := fetchAdminSwaggerYAMLFrom(context.Background(), flags, specURL)
+	if err != nil {
+		t.Fatalf("fetch with --ca-cert: %v", err)
+	}
+	if string(body) != testYAML {
+		t.Fatalf("body = %q, want %q", body, testYAML)
+	}
+	if sawAuth != "" {
+		t.Fatalf("Authorization = %q, spec fetch must stay unauthenticated", sawAuth)
+	}
+
+	flags.tlsServerName = "not-in-cert.example"
+	if _, err := fetchAdminSwaggerYAMLFrom(context.Background(), flags, specURL); err == nil {
+		t.Fatal("expected TLS name failure with --tls-server-name")
+	}
+
+	flags.tlsServerName = "example.com"
+	body, err = fetchAdminSwaggerYAMLFrom(context.Background(), flags, specURL)
+	if err != nil {
+		t.Fatalf("fetch with matching --tls-server-name: %v", err)
+	}
+	if string(body) != testYAML {
+		t.Fatalf("body = %q, want %q", body, testYAML)
+	}
+}
+
+// TestFetchAdminSwaggerYAMLHonorsTimeout proves --timeout is the HTTP client's
+// deadline, not only a context wrapped around http.DefaultClient.
+func TestFetchAdminSwaggerYAMLHonorsTimeout(t *testing.T) {
+	testenv.Isolate(t)
+	const hold = 4 * time.Second
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		timer := time.NewTimer(hold)
+		defer timer.Stop()
+		select {
+		case <-r.Context().Done():
+		case <-timer.C:
+			w.WriteHeader(http.StatusOK)
+		}
+	}))
+	defer srv.Close()
+
+	start := time.Now()
+	_, err := fetchAdminSwaggerYAMLFrom(context.Background(), &rootFlags{timeout: 200 * time.Millisecond}, srv.URL)
+	elapsed := time.Since(start)
+	if err == nil {
+		t.Fatal("expected timeout, got nil error")
+	}
+	if elapsed > 2*time.Second {
+		t.Fatalf("fetch took %s; --timeout was not applied to the HTTP client", elapsed)
 	}
 }
