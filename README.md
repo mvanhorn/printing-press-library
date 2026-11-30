@@ -836,4 +836,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). For deeper architecture, see [AGENTS.md]
 
 ## License
 
-The printed CLIs in this repository are licensed under the [Apache License 2.0](LICENSE), as each CLI's source headers state. The `@mvanhorn/printing-press-library` npm installer in `npm/` keeps its own MIT license ([npm/LICENSE](npm/LICENSE)).
+Printed CLIs in this repository are licensed under the [Apache License 2.0](LICENSE), as their source headers state, unless a CLI's folder includes its own `LICENSE` (for example `library/developer-tools/gfonts/` is MIT); that file governs that CLI. The `@mvanhorn/printing-press-library` npm installer in `npm/` keeps its own MIT license ([npm/LICENSE](npm/LICENSE)).
