@@ -6,51 +6,60 @@ package cli
 
 import (
 	"bufio"
-	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/mvanhorn/printing-press-library/library/marketing/vistasocial/internal/cliutil"
+	"github.com/mvanhorn/printing-press-library/library/marketing/vistasocial/internal/vista"
 	"github.com/spf13/cobra"
 )
 
 func newImportCmd(flags *rootFlags) *cobra.Command {
 	var inputFile string
 	var batchSize int
+	var confirm bool
 
 	cmd := &cobra.Command{
 		Use:   "import <resource>",
-		Short: "Import data from JSONL file via API create/upsert calls",
-		Long: `Import data from a JSONL file by issuing POST requests for each record.
-Each line must be a valid JSON object. Failed records are logged to stderr
-but do not stop the import.`,
-		Example: `  # Import from a JSONL file
-  vistasocial-pp-cli import <resource> --input data.jsonl
+		Short: "Import data from JSONL file via API create/save calls; previews by default",
+		Long: `Import data from a JSONL file by issuing POST requests to the resource's create/save operation.
+Each line must be a valid JSON object matching the operation schema. Writes preview by default
+without contacting the server until --yes or --confirm is explicitly supplied. Failed records are
+logged to stderr but do not stop the import.`,
+		Example: `  # Preview an import from a JSONL file without sending
+  vistasocial-pp-cli import media --input data.jsonl --agent
 
-  # Dry-run to preview without sending
-  vistasocial-pp-cli import <resource> --input data.jsonl --dry-run
+  # Execute an import after reviewing the preview
+  vistasocial-pp-cli import media --input data.jsonl --yes --agent
 
-  # Import from stdin
-  cat data.jsonl | vistasocial-pp-cli import <resource> --input -`,
+  # Preview an import from stdin
+  cat data.jsonl | vistasocial-pp-cli import media --input - --agent`,
 		Args: cobra.ExactArgs(1),
+		Annotations: map[string]string{
+			"pp:data-source":        "live",
+			"pp:preview-happy-path": "true",
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			resource := args[0]
 			path, err := resourceWritePath(resource)
 			if err != nil {
 				return usageErr(err)
 			}
-			// Root --dry-run reaches newClient. A command-local flag of the
-			// same name would leave flags.dryRun false and still deliver.
-			c, err := flags.newClient()
-			if err != nil {
-				return err
+			op, known := vista.Lookup(path)
+			if !known || op.ReadOnly {
+				return usageErr(fmt.Errorf("resource %q does not have a supported write import operation", resource))
+			}
+
+			if dryRunOK(flags) && (inputFile == "-" || inputFile == "") {
+				return writeDryRun(cmd.OutOrStdout(), flags, "preview import "+op.OperationID+" without reading stdin")
 			}
 
 			var reader io.Reader
 			if inputFile == "-" || inputFile == "" {
-				reader = os.Stdin
+				reader = cmd.InOrStdin()
 			} else {
 				f, err := os.Open(filepath.Clean(inputFile)) // #nosec G304 -- user-specified input file is this flag's documented purpose.
 				if err != nil {
@@ -63,27 +72,70 @@ but do not stop the import.`,
 			scanner := bufio.NewScanner(reader)
 			scanner.Buffer(make([]byte, 1024*1024), 1024*1024) // 1MB line buffer
 
-			var success, failed, skipped int
-			var terminalErr error
+			var records []map[string]any
+			var invalidCount, skipped int
 			for scanner.Scan() {
-				if terminalErr != nil {
-					skipped++
-					continue
-				}
 				line := strings.TrimSpace(scanner.Text())
 				if line == "" || line[0] == '#' {
 					skipped++
 					continue
 				}
 
-				var body map[string]any
-				if err := json.Unmarshal([]byte(line), &body); err != nil {
-					fmt.Fprintf(os.Stderr, "warning: skipping invalid JSON line: %v\n", err)
-					failed++
+				body, err := vistaInput(line)
+				if err != nil {
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: skipping invalid JSON line: %v\n", err)
+					invalidCount++
 					continue
 				}
+				if err := vista.ValidateInput(op, body); err != nil {
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: skipping invalid record for %s: %v\n", op.OperationID, err)
+					invalidCount++
+					continue
+				}
+				records = append(records, body)
+			}
 
-				_, status, err := c.Post(cmd.Context(), path, body)
+			if err := scanner.Err(); err != nil {
+				return fmt.Errorf("reading input: %w", err)
+			}
+
+			if dryRunOK(flags) || !(confirm || flags.yes) {
+				payload := map[string]any{
+					"preview":               true,
+					"resource":              resource,
+					"operation":             op.OperationID,
+					"tool":                  op.Tool,
+					"path":                  op.Path,
+					"records":               records,
+					"record_count":          len(records),
+					"invalid_records":       invalidCount,
+					"skipped":               skipped,
+					"requires_confirmation": true,
+				}
+				if dryRunOK(flags) {
+					payload["dry_run"] = true
+				}
+				return flags.printJSON(cmd, payload)
+			}
+
+			if cliutil.IsAnyHarness() {
+				return usageErr(fmt.Errorf("write execution is disabled under verification and dogfood harnesses"))
+			}
+
+			c, err := flags.newClient()
+			if err != nil {
+				return err
+			}
+
+			var success int
+			failed := invalidCount
+			var terminalErr error
+			for _, body := range records {
+				if terminalErr != nil {
+					skipped++
+					continue
+				}
+				_, status, err := c.Post(cmd.Context(), op.Path, body)
 				if err != nil {
 					failed++
 					// Stop the batch only when this status is actually an auth
@@ -97,14 +149,10 @@ but do not stop the import.`,
 							continue
 						}
 					}
-					fmt.Fprintf(os.Stderr, "warning: failed to import record: %v\n", err)
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: failed to import record: %v\n", err)
 					continue
 				}
 				success++
-			}
-
-			if err := scanner.Err(); err != nil {
-				return fmt.Errorf("reading input: %w", err)
 			}
 
 			// JSON envelope: {succeeded, failed, skipped}.
@@ -117,7 +165,7 @@ but do not stop the import.`,
 					return err
 				}
 			} else {
-				fmt.Fprintf(os.Stderr, "Import complete: %d succeeded, %d failed, %d skipped\n", success, failed, skipped)
+				fmt.Fprintf(cmd.ErrOrStderr(), "Import complete: %d succeeded, %d failed, %d skipped\n", success, failed, skipped)
 			}
 			if failed > 0 {
 				if terminalErr != nil {
@@ -136,6 +184,7 @@ but do not stop the import.`,
 	cmd.Flags().StringVarP(&inputFile, "input", "i", "", "Input JSONL file path (use - for stdin)")
 	_ = cmd.MarkFlagRequired("input")
 	cmd.Flags().IntVar(&batchSize, "batch-size", 1, "Records per batch (future: batch API support)")
+	cmd.Flags().BoolVar(&confirm, "confirm", false, "Execute the state-changing import after reviewing its preview")
 
 	return cmd
 }

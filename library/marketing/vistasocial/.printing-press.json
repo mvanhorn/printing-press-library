@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "generated_at": "2026-10-30T04:49:50.605781Z",
-  "printing_press_version": "4.33.9",
+  "printing_press_version": "4.35.4",
   "api_name": "vistasocial",
   "display_name": "Vista Social",
   "cli_name": "vistasocial-pp-cli",

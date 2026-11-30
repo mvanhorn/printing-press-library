@@ -29,24 +29,22 @@ var resourceDetailPaths = map[string]string{ // #nosec G101 -- endpoint paths, n
 
 var resourceWritePaths = map[string]string{ // #nosec G101 -- endpoint paths, not credentials.
 	"automations":      "/v2/automations/save",
-	"calendar":         "/v2/calendar/notes/delete",
-	"calendars":        "/v2/calendars/manage",
+	"calendar":         "/v2/calendar/notes/save",
 	"ideas":            "/v2/ideas/save",
-	"inbox":            "/v2/inbox/actions",
-	"knowledge":        "/v2/knowledge/content/delete",
+	"knowledge":        "/v2/knowledge/save",
 	"macros":           "/v2/macros/create",
 	"media":            "/v2/media/create",
 	"pages":            "/v2/pages/import",
-	"posts":            "/v2/posts/comments/add",
+	"posts":            "/v2/posts/save",
 	"profile-groups":   "/v2/profile-groups/create",
-	"projects":         "/v2/projects/duplicate",
-	"queues":           "/v2/queues/clear",
-	"shared-calendars": "/v2/shared-calendars/delete",
-	"tags":             "/v2/tags/manage",
+	"projects":         "/v2/projects/save",
+	"queues":           "/v2/queues/save",
+	"shared-calendars": "/v2/shared-calendars/save",
+	"tags":             "/v2/tags/save",
 	"tasks":            "/v2/tasks/create",
 	"trend-listeners":  "/v2/trend-listeners/create",
-	"users":            "/v2/users/delete",
-	"workflows":        "/v2/workflows/delete",
+	"users":            "/v2/users/save",
+	"workflows":        "/v2/workflows/save",
 }
 
 var resourceReadConfigs = map[string]resourceReadConfig{}

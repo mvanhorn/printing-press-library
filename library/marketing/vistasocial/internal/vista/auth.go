@@ -75,8 +75,8 @@ func LoadCredentials(configPath string) (*Credentials, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
-		return nil, fmt.Errorf("OAuth credential file must be a regular private file; chmod 600 %s", p)
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("OAuth credential file must be a regular private file: %s", p)
 	}
 	opened, err := cliutil.ReadOpenedConfig(p)
 	if err != nil {
@@ -99,9 +99,14 @@ func LoadCredentials(configPath string) (*Credentials, error) {
 }
 
 func saveCredentialsAt(path string, c *Credentials) error {
-	if fi, err := os.Lstat(path); err == nil && (!fi.Mode().IsRegular() || fi.Mode().Perm()&0077 != 0) {
-		return fmt.Errorf("refusing an unsafe OAuth credential file")
-	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
+	if fi, err := os.Lstat(path); err == nil {
+		if !fi.Mode().IsRegular() {
+			return fmt.Errorf("refusing an unsafe OAuth credential file")
+		}
+		if err := cliutil.VerifyCredsPerms(path); err != nil {
+			return fmt.Errorf("refusing an unsafe OAuth credential file: %w", err)
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	dir := filepath.Dir(path)
