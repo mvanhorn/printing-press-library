@@ -39,24 +39,109 @@ func TestProtoJSONEmptyListEnvelope(t *testing.T) {
 		}
 	})
 
-	t.Run("paginated list preserves nextPageToken on omitted array", func(t *testing.T) {
-		wrapped := responsePathPaginatedClient{
-			client:       stubResponsePathClient{body: json.RawMessage(`{"nextPageToken":"tok-2"}`)},
-			responsePath: "notebooks",
+	t.Run("paginated list preserves nextPageToken alongside rows without --all", func(t *testing.T) {
+		got, err := paginatedGetWithResponsePath(
+			context.Background(),
+			stubResponsePathClient{body: json.RawMessage(`{"notebooks":[{"name":"notebooks/n1","displayName":"Research"}],"nextPageToken":"tok-2"}`)},
+			"/v1/notebooks",
+			nil,
+			nil,
+			false,
+			"pageToken",
+			"page_token",
+			"pageSize",
+			0,
+			"nextPageToken",
+			"",
+			"notebooks",
+		)
+		if err != nil {
+			t.Fatalf("expected paginated response with nextPageToken to succeed, got %v", err)
 		}
-		got, err := wrapped.GetWithHeaders(context.Background(), "/v1/notebooks", nil, nil)
+
+		// Verify --json provenance envelope merges nextPageToken into meta while keeping results as an array.
+		wrapped, err := wrapWithProvenance(got, DataProvenance{Source: "live"})
+		if err != nil {
+			t.Fatalf("wrapWithProvenance: %v", err)
+		}
+		var out struct {
+			Meta    map[string]any   `json:"meta"`
+			Results []map[string]any `json:"results"`
+		}
+		if err := json.Unmarshal(wrapped, &out); err != nil {
+			t.Fatalf("unmarshal wrapped output: %v (%s)", err, string(wrapped))
+		}
+		if out.Meta["nextPageToken"] != "tok-2" {
+			t.Fatalf("expected meta.nextPageToken=tok-2, got %#v", out.Meta)
+		}
+		if len(out.Results) != 1 || out.Results[0]["name"] != "notebooks/n1" {
+			t.Fatalf("expected 1 notebook in results, got %#v", out.Results)
+		}
+
+		// Verify --compact and --select keep meta.nextPageToken intact.
+		compacted := compactFields(got, map[string]bool{"displayName": true, "name": true})
+		var compactOut struct {
+			Meta    map[string]any   `json:"meta"`
+			Results []map[string]any `json:"results"`
+		}
+		if err := json.Unmarshal(compacted, &compactOut); err != nil {
+			t.Fatalf("unmarshal compacted output: %v", err)
+		}
+		if compactOut.Meta["nextPageToken"] != "tok-2" || len(compactOut.Results) != 1 {
+			t.Fatalf("expected compact output to preserve nextPageToken and results, got %s", string(compacted))
+		}
+
+		selected, selErr := filterFieldsChecked(got, "name")
+		if selErr != nil {
+			t.Fatalf("filterFieldsChecked: %v", selErr)
+		}
+		var selectOut struct {
+			Meta    map[string]any   `json:"meta"`
+			Results []map[string]any `json:"results"`
+		}
+		if err := json.Unmarshal(selected, &selectOut); err != nil {
+			t.Fatalf("unmarshal selected output: %v", err)
+		}
+		if selectOut.Meta["nextPageToken"] != "tok-2" || len(selectOut.Results) != 1 || selectOut.Results[0]["name"] != "notebooks/n1" {
+			t.Fatalf("expected select output to preserve nextPageToken and selected field, got %s", string(selected))
+		}
+
+		// Verify table/csv item extraction still sees the array.
+		itemsRaw := collectionItemsForOutput(got, "/v1/notebooks")
+		var items []map[string]any
+		if err := json.Unmarshal(itemsRaw, &items); err != nil || len(items) != 1 {
+			t.Fatalf("expected collectionItemsForOutput to return 1 item array, got %s (err=%v)", string(itemsRaw), err)
+		}
+	})
+
+	t.Run("paginated list preserves nextPageToken on omitted array", func(t *testing.T) {
+		got, err := paginatedGetWithResponsePath(
+			context.Background(),
+			stubResponsePathClient{body: json.RawMessage(`{"nextPageToken":"tok-2"}`)},
+			"/v1/notebooks",
+			nil,
+			nil,
+			false,
+			"pageToken",
+			"page_token",
+			"pageSize",
+			0,
+			"nextPageToken",
+			"",
+			"notebooks",
+		)
 		if err != nil {
 			t.Fatalf("expected nextPageToken-only envelope to succeed, got %v", err)
 		}
-		var parsed map[string]json.RawMessage
-		if err := json.Unmarshal(got, &parsed); err != nil {
-			t.Fatalf("unmarshal wrapped envelope: %v", err)
+		var out struct {
+			Meta    map[string]any   `json:"meta"`
+			Results []map[string]any `json:"results"`
 		}
-		if string(parsed["notebooks"]) != "[]" {
-			t.Fatalf("expected notebooks=[], got %s", string(parsed["notebooks"]))
+		if err := json.Unmarshal(got, &out); err != nil {
+			t.Fatalf("unmarshal envelope: %v", err)
 		}
-		if string(parsed["nextPageToken"]) != `"tok-2"` {
-			t.Fatalf("expected nextPageToken preserved, got %s", string(parsed["nextPageToken"]))
+		if out.Meta["nextPageToken"] != "tok-2" || len(out.Results) != 0 {
+			t.Fatalf("expected empty results with nextPageToken=tok-2, got %s", string(got))
 		}
 	})
 

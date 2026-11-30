@@ -22,7 +22,7 @@
     "type": "bearer_token",
     "api_key_available": true
   },
-  "source_fingerprint": "32d5b6543b90d9352cd82a1b570fa9228c8b3f325e5baa71a5323a8f3fb5b5f4",
+  "source_fingerprint": "d6cbe12d451827896e7599f853ecbced05d75e5cd15a4bfaf75f35a97c65ba03",
   "source_files": {
     "cmd/gemini-notebook-pp-cli/main.go": "49454dc4e125ae334cd1ef183f487530da99408c8c98c1b529103b790376ba91",
     "cmd/gemini-notebook-pp-mcp/main.go": "e3881aae97a126f06ec54b9ca5eea1677e4090e9de0b0c89bdd4d4983c6087d8",
@@ -43,7 +43,7 @@
     "internal/cli/export.go": "9771ef511be77988ada00940219cd08870d6964a87e848c380b5b549262bc9ed",
     "internal/cli/export_perms_test.go": "fed54224aaf4259ec5aea8dc2b4feff560fe7adbd8fd47484e21df9f776ae127",
     "internal/cli/feedback.go": "48cd5755f5cd65981767b6b1e3b9864d730e65195033e1fdb83233830f34d764",
-    "internal/cli/helpers.go": "ae7f18843a011c34c7eff5c08e113d95c848fbfd0e35133c8aca32b0d4b672e6",
+    "internal/cli/helpers.go": "830175d23473a78429003ca4a3323075a55c072cddb9d531be702f7ae893c3d5",
     "internal/cli/import.go": "4e2349f484a96f61964698dabb4859c4348b23d3550e1666d611d7e358482985",
     "internal/cli/learn_init.go": "dafb74ab62c43a9878cf504b9e42304c26be31c2cd3001416aaa62e9c420a1f1",
     "internal/cli/learn_init_test.go": "ddc50ed7c614beb8baa4f53445056eed315e21d891c3f6bdf84e6bcfa56d0dc6",
@@ -56,7 +56,7 @@
     "internal/cli/notebook_inventory_diff.go": "54ac6bdc4797de937562a44592bbaefd02be417ad543de2ad853ba6aece9b7c4",
     "internal/cli/notebook_inventory_workflows.go": "7599ed05752a0ec3b54a051fea70aed89170feac2750a24226fd711c1c21004c",
     "internal/cli/notebook_media.go": "81dfd64d4f6ffc5274fd86f15d0348d0ad8a13b6dd69f075f17e42de111857e8",
-    "internal/cli/notebook_protojson_empty_list_test.go": "83198049148c9b15d1259f4f89c53c5d8a2795d0fd219047489f4ff276abc933",
+    "internal/cli/notebook_protojson_empty_list_test.go": "f3976dd6c865336de5d3f467d198292b5621c0a0a79aec757562a81939c39387",
     "internal/cli/notebook_resources.go": "f0791dfad498ed702758fd3b414e2dd106c7a5efcdb7a662cdf0059cb90a260c",
     "internal/cli/notebook_source_input.go": "f69db0187132055b0b525217e3904885b69fa06f081e0a8797d140fbfd2d5198",
     "internal/cli/notebook_source_workflows.go": "5c0acdaff0a98097da1d0783cc51b6074ceb6169191e82c1b0c4be952258f729",

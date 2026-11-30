@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "gemini-notebook-manifest-optional-auth",
+  "applied_at": "2026-11-30",
+  "base_run_id": "20261130-001927-34d85327",
+  "base_printing_press_version": "4.35.4",
+  "summary": "Remove Windows-only APPDATA from manifest.json and mark token, ADC path, and quota project user_config fields optional.",
+  "reason": "GEMINI_NOTEBOOK_TOKEN and Google ADC are mutually independent auth routes, ADC has a default file location and can supply quota_project_id, and APPDATA is a Windows OS variable rather than a user secret.",
+  "files": [
+    "manifest.json"
+  ],
+  "validated_outcome": "Verified against printing-press-library verify_manifest.py rules and manifest.json schema."
+}

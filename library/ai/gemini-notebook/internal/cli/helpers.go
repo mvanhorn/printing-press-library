@@ -1368,7 +1368,23 @@ func paginatedGetWithResponsePath(ctx context.Context, c interface {
 	if err != nil || fetchAll {
 		return data, err
 	}
-	return applyResponsePath(data, responsePath), nil
+	selected := applyResponsePath(data, responsePath)
+	if nextCursorPath != "" {
+		var obj map[string]json.RawMessage
+		if json.Unmarshal(data, &obj) == nil {
+			if tokenRaw, ok := rawAtPath(obj, nextCursorPath); ok {
+				if token := paginationCursorToken(tokenRaw); token != "" {
+					if preserved, err := json.Marshal(map[string]any{
+						"results": json.RawMessage(selected),
+						"meta":    map[string]any{nextCursorPath: token},
+					}); err == nil {
+						return preserved, nil
+					}
+				}
+			}
+		}
+	}
+	return selected, nil
 }
 
 // Generated commands stringify every flag, so an unset default and an
