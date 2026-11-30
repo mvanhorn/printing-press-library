@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.11.4 - 2026-11-30
+
+- feat(cloro): add the meta-ai command (#2499).
+
 ## 2026.11.3 - 2026-11-22
 
 - feat(cloro): add Bing Search (#2482).
