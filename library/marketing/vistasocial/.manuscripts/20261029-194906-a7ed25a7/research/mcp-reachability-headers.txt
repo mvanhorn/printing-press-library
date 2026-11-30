@@ -1,0 +1,13 @@
+HTTP/2 401 
+date: Fri, 30 Oct 2026 02:12:35 GMT
+content-type: application/json; charset=utf-8
+content-length: 67
+Set-Cookie: <REDACTED:unauthenticated-response-cookie>
+Set-Cookie: <REDACTED:unauthenticated-response-cookie>
+server: nginx/1.24.0 (Ubuntu)
+access-control-allow-origin: *
+cache-control: no-cache,no-store,must-revalidate
+www-authenticate: Bearer resource_metadata="https://mcp.vistasocial.com/.well-known/oauth-protected-resource"
+etag: W/"43-+mgOx4XuD2GA1VBFMhdNjKH/QWs"
+Set-Cookie: <REDACTED:unauthenticated-response-cookie>
+

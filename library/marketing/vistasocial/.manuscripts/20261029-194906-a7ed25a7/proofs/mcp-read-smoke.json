@@ -1,0 +1,11 @@
+{
+  "initialize": true,
+  "tool": "vistasocial_read",
+  "endpoint": "me.me",
+  "is_error": false,
+  "payload_keys": [
+    "data",
+    "ok"
+  ],
+  "identity_fields_present": true
+}

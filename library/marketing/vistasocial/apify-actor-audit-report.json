@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/vistasocial-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261029-194906-a7ed25a7",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

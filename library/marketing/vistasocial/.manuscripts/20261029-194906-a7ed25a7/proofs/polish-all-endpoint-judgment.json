@@ -1,0 +1,839 @@
+[
+  {
+    "name": "audit-log_list",
+    "path": "/v2/audit-log/list",
+    "description": "Shows who did what in your account: team changes, sign-ins, posts, settings and exports, with before and after values. Optional: action, actor_user_gid, category (plus 10 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "automations_get",
+    "path": "/v2/automations/get",
+    "description": "Gets a single DM automation's full configuration (triggers, actions, schedule). Required: automation_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "automations_results",
+    "path": "/v2/automations/results",
+    "description": "Reads a DM automation's performance: runs, DMs and comments sent, clicks, contacts, and a daily timeline. Required: automation_id. Optional: dateFrom, dateTo, include. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "automations_save",
+    "path": "/v2/automations/save",
+    "description": "Creates or updates a DM automation that auto-replies to comments, DMs, story replies, mentions, or reviews. Optional: actions, automation_id, days_of_week (plus 11 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "automations_search",
+    "path": "/v2/automations/search",
+    "description": "Lists DM automations with summary stats (runs, DMs, comments, clicks, contacts). Optional: page, profile_ids, q (plus 5 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "automations_status",
+    "path": "/v2/automations/status",
+    "description": "Activates, pauses, or deletes one or more DM automations. Required: automation_ids, status. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "boosts_list",
+    "path": "/v2/boosts/list",
+    "description": "Lists paid-promotion (boost) configurations available for a profile. Required: profile_id. Optional: include_configuration. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "calendar_notes-delete",
+    "path": "/v2/calendar/notes/delete",
+    "description": "Deletes a note from your content calendar, or a repeating note and every later one. Required: note_id. Optional: apply_to_following. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "calendar_notes-save",
+    "path": "/v2/calendar/notes/save",
+    "description": "Adds a note or event marker on your content calendar for a specific date, or changes an existing one. Optional: apply_to_following, color, date (plus 5 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "calendars_list",
+    "path": "/v2/calendars/list",
+    "description": "Lists external calendars (Google Calendar, ICS feeds) linked to your Vista Social content calendar. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "calendars_manage",
+    "path": "/v2/calendars/manage",
+    "description": "Connects or removes external calendar feeds (Google Calendar, ICS) so their events appear in your content calendar. Required: action, url. Optional: color, show_external_calendars. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "devices_list",
+    "path": "/v2/devices/list",
+    "description": "Lists mobile devices registered to your workspace for publishing with the Vista Social app. Optional: profile_group_ids. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "ideas_save",
+    "path": "/v2/ideas/save",
+    "description": "Saves a new post idea to your idea board or updates an existing one. Optional: create_tags, idea_id, media_url (plus 5 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "ideas_search",
+    "path": "/v2/ideas/search",
+    "description": "Browses saved post ideas and filters them by tag, folder, or id. Optional: entities, id, idea_path (plus 3 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "inbox_actions",
+    "path": "/v2/inbox/actions",
+    "description": "Tags, stars, completes, reports spam, replies to, or adjusts sentiment on inbox messages, comments, and reviews. Required: action. Optional: conversation_id, create_tags, inbox_id (plus 5 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "inbox_search",
+    "path": "/v2/inbox/search",
+    "description": "Browses inbox messages, comments, reviews, or mentions with filters for sender, tag, sentiment, or status. Required: profile_id. Optional: acknowledged, dark, full_text (plus 15 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "inbox_stats",
+    "path": "/v2/inbox/stats",
+    "description": "Counts inbox items (messages, comments, reviews, mentions) grouped by type, profile, or status. Required: profile_id. Optional: acknowledged, dark, group_by (plus 12 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "knowledge_content-delete",
+    "path": "/v2/knowledge/content/delete",
+    "description": "Deletes one piece of content, guidance, or escalation from an AI Training & Knowledge repo. Required: content_id, knowledge_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "knowledge_content-save",
+    "path": "/v2/knowledge/content/save",
+    "description": "Adds or replaces content in an AI Training & Knowledge repo: text, a webpage, a sitemap, documents or Zendesk articles, plus guidance and escalation rules. Required: knowledge_id, name, source. Optional: actions, content_id, content_type (plus 1 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "knowledge_delete",
+    "path": "/v2/knowledge/delete",
+    "description": "Deletes an AI Training & Knowledge repo and everything in it. Required: knowledge_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "knowledge_list",
+    "path": "/v2/knowledge/list",
+    "description": "Lists your AI Training & Knowledge repos, and the content, guidance and escalation rules inside one of them. Optional: content_type, knowledge_id, profile_group_ids. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "knowledge_save",
+    "path": "/v2/knowledge/save",
+    "description": "Creates or updates an AI Training & Knowledge repo: its name, description, and which profile groups can use it. Optional: description, knowledge_id, name (plus 1 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "macros_apply",
+    "path": "/v2/macros/apply",
+    "description": "Applies a saved inbox macro to a conversation or inbox item. Required: inbox_id, macro_id. Optional: conversation_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "macros_create",
+    "path": "/v2/macros/create",
+    "description": "Creates a new inbox macro (canned reply or workflow action). Required: actions, name, profile_group_ids. Optional: create_tags, description. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "macros_list",
+    "path": "/v2/macros/list",
+    "description": "Lists saved inbox macros (canned actions and replies). Required: type. Optional: profile_group_ids. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "me_me",
+    "path": "/v2/me",
+    "description": "Returns the name and email of the user whose API key is in use, so callers can confirm they are connected to the expected Vista Social account before performing actions.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "media_create",
+    "path": "/v2/media/create",
+    "description": "Uploads media (image, video, GIF) into your Vista Social media library, with optional video thumbnail_url or thumb_offset. Required: type. Optional: folder_name, media_url, name (plus 4 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "media_search",
+    "path": "/v2/media/search",
+    "description": "Searches your media library and stock libraries (Unsplash, Pexels, GIFs) for images or videos to use in posts. Required: path. Optional: created_by_user_ids, extensions, folder_name (plus 14 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "media_update",
+    "path": "/v2/media/update",
+    "description": "Updates an existing media library item's title, description, alt text, tags, or video thumbnail. Required: media_id. Optional: alt_text, create_tags, description (plus 5 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "networks_list",
+    "path": "/v2/networks/list",
+    "description": "Lists social networks supported by Vista Social. Returns the new ListNetworksResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "pages_import",
+    "path": "/v2/pages/import",
+    "description": "Imports an existing link-in-bio page (Linktree, Buffer Start Page, Bitly, etc.) into Vista Social, or generates a starter page with AI. Required: profile_group_id, type. Optional: instructions, url. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "pages_list",
+    "path": "/v2/pages/list",
+    "description": "Lists your Vista Pages (link-in-bio landing pages). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_comments-add",
+    "path": "/v2/posts/comments/add",
+    "description": "Leaves an internal collaboration comment on a post or inbox item. Required: message, post_id. Optional: internal, post_type. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_comments-list",
+    "path": "/v2/posts/comments/list",
+    "description": "Lists comments and replies on a published post. Required: post_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_delete",
+    "path": "/v2/posts/delete",
+    "description": "Delete one or more posts by `publication_id`. Pass a single id or an array of ids. Works for drafts, scheduled posts, and published posts: a published post is also removed from the social network on networks that support deletion, while a draft or scheduled post is cancelled so it never publishes. Deletion is permanent and cannot be undone. The caller must have authored the post or hold manage access to the target profile. Optionally include a `reason` that is stored in the post history and shared in deletion notifications. Required: publication_id. Optional: reason. Returns the new DeletePostResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_get",
+    "path": "/v2/posts/get",
+    "description": "Retrieves the full details of a specific post by id. Required: post_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_optimal-times",
+    "path": "/v2/posts/optimal-times",
+    "description": "Suggests the best times to publish to a profile based on historical audience activity. Optional: combined, profile_id, targets (plus 1 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_review",
+    "path": "/v2/posts/review",
+    "description": "Approves or rejects a post that's waiting in an approval workflow. Required: publication_ids, reject. Optional: reviewer_notes. Returns the new ApproveOrRejectPostResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_save",
+    "path": "/v2/posts/save",
+    "description": "Drafts, schedules, or edits a social post across one or more connected profiles. Optional: create_tags, customization, device_gid (plus 18 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "posts_search",
+    "path": "/v2/posts/search",
+    "description": "Retrieve posts from your publishing calendar. Select posts either by filters \u2014 one or more `status` values plus `profile_ids`, optionally narrowed by a `dateFrom`/`dateTo` range \u2014 or look up specific posts directly with `publication_ids`. Each row includes the post id, type, status, publish time, text, attached media, labels, author, and (when `include_insights` is true) performance metrics for published posts. Use `limit` to cap results, and `include_media_urls` / `include_full_message` to control payload size. Optional: dateFrom, dateTo, include_full_message (default: false) (plus 11 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "profile-groups_create",
+    "path": "/v2/profile-groups/create",
+    "description": "Creates a new profile group to organize connected profiles. Required: country, name, timezone, type. Optional: blocked_networks, max_profiles, max_users (plus 4 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "profile-groups_list",
+    "path": "/v2/profile-groups/list",
+    "description": "Lists or searches profile groups in your workspace. Optional: profile_group_id, profile_group_name. Returns array of ProfileGroupsListItem.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "profile-groups_search",
+    "path": "/v2/profile-groups/search",
+    "description": "Searches profile groups by name. Required: profile_group_name. Returns array of ProfileGroupsSearchItem.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "profile-groups_update",
+    "path": "/v2/profile-groups/update",
+    "description": "Updates a profile group's settings: name, timezone, brand voice (max 2,000 characters), limits (max users/profiles, disabled networks), publishing controls, and AI features. Required: profile_group_id. Optional: ai_caption_generator, ai_conversation_summary, ai_idea_generator (plus 17 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "profiles_search",
+    "path": "/v2/profiles/search",
+    "description": "Finds social profiles connected to your workspace by name, network, or profile group. Optional: fields (default: [id name status]), limit, offset (plus 4 more). Returns array of ProfilesSearchItem.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "projects_duplicate",
+    "path": "/v2/projects/duplicate",
+    "description": "Duplicates a Vista Work project and its tasks in the same profile group. Required: project_id. Optional: mode, name, options. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "projects_list",
+    "path": "/v2/projects/list",
+    "description": "Lists your Vista Work projects (task boards) with each project's statuses and members. Optional: archived, profile_group_ids. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "projects_save",
+    "path": "/v2/projects/save",
+    "description": "Creates a Vista Work project (task board) or updates an existing one. Optional: archived, color, description (plus 5 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "projects_statuses",
+    "path": "/v2/projects/statuses",
+    "description": "Customizes the status columns on a Vista Work project board. Required: project_id, statuses. Optional: status_migrations. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "queues_clear",
+    "path": "/v2/queues/clear",
+    "description": "Clears a profile's publishing queue, removing its posting times, queue labels and evergreen slots. One time slot is always kept. Required: profile_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "queues_duplicate",
+    "path": "/v2/queues/duplicate",
+    "description": "Copies one profile's publishing queue, including time slots, queue labels and evergreen slots, onto other profiles. Required: source_profile_id, target_profile_ids. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "queues_list",
+    "path": "/v2/queues/list",
+    "description": "Lists a profile's publishing queue: the weekly posting days, time slots, queue labels, evergreen slots, and the next available slot times. Required: profile_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "queues_save",
+    "path": "/v2/queues/save",
+    "description": "Sets a profile's weekly publishing queue: posting days and times, per-slot queue labels, and evergreen slots. Replaces the whole schedule. Required: profile_id, schedule. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "reports_inbox-performance",
+    "path": "/v2/reports/inbox-performance",
+    "description": "Reports on inbox response time, action rate, and community management performance over a period. Required: profile_id. Optional: dateFrom, dateTo, priorFrom (plus 3 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "reports_industry-benchmark",
+    "path": "/v2/reports/industry-benchmark",
+    "description": "Compares your profile's posting cadence, engagement, and growth to industry peers with percentile rankings. Required: profile_id. Optional: dateFrom, dateTo, priorFrom (plus 3 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "reports_post-performance",
+    "path": "/v2/reports/post-performance",
+    "description": "Ranks published posts by impressions, engagement, or other metrics, or totals them by day, week, month, profile, network, or post type. Required: date_from, date_to. Optional: fields, group_by, include_full_message (default: false) (plus 8 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "reports_profile-metrics",
+    "path": "/v2/reports/profile-metrics",
+    "description": "Returns daily follower, reach, impression, and engagement metrics for a profile or profile group, including Instagram organic, paid, and combined impression and engagement values when an ad account is connected. Optional: fields, from_date, latest_only (plus 4 more).",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "reports_sentiment",
+    "path": "/v2/reports/sentiment",
+    "description": "Reports on positive, neutral, and negative sentiment across inbox interactions. Required: profile_id. Optional: dateFrom, dateTo, priorFrom (plus 3 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "shared-calendars_delete",
+    "path": "/v2/shared-calendars/delete",
+    "description": "Revokes a shared calendar link so its public URL stops working. Optional: shared_calendar_id, shared_calendar_ids. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "shared-calendars_list",
+    "path": "/v2/shared-calendars/list",
+    "description": "Lists the public share links people use to view a filtered slice of your Vista Social publishing calendar. Optional: limit, offset, profile_ids (plus 2 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "shared-calendars_save",
+    "path": "/v2/shared-calendars/save",
+    "description": "Creates or edits a public share link so clients and reviewers can view a filtered slice of your publishing calendar. Required: from_date, profile_ids, timezone, title. Optional: advocacy_statuses, author_user_ids, auto_delete (plus 19 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tags_get",
+    "path": "/v2/tags/get",
+    "description": "Returns one tag in detail: where it sits in the hierarchy, its children, and how often it is used on each surface. Required: tag_id.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tags_manage",
+    "path": "/v2/tags/manage",
+    "description": "Re-nests a tag, merges duplicate tags into one, or deletes tags. Required: action. Optional: parent_id, source_ids, tag_id (plus 1 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tags_save",
+    "path": "/v2/tags/save",
+    "description": "Creates a tag or updates its name, color, description, aliases, visibility, or archived state. Optional: aliases, archived, background_color (plus 9 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tags_search",
+    "path": "/v2/tags/search",
+    "description": "Browses your tag vocabulary, including how tags are nested and how often each one is used. Optional: format, include_archived, parent_id (plus 4 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "task-fields_list",
+    "path": "/v2/task-fields/list",
+    "description": "Lists the custom fields that apply to Vista Work tasks, plus the tags Work uses. Optional: profile_group_ids, project_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_attachments-add",
+    "path": "/v2/tasks/attachments/add",
+    "description": "Attaches a file or link to a Vista Work task. Required: task_id. Optional: media_gid, name, url. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_attachments-remove",
+    "path": "/v2/tasks/attachments/remove",
+    "description": "Removes an attachment from a Vista Work task. Required: attachment_id, task_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_checklist-add",
+    "path": "/v2/tasks/checklist/add",
+    "description": "Adds a checklist item on a Vista Work task. Required: task_id, title. Optional: assignee_user_id, due_date. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_checklist-delete",
+    "path": "/v2/tasks/checklist/delete",
+    "description": "Deletes a checklist item from a Vista Work task. Required: checklist_item_id, task_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_checklist-update",
+    "path": "/v2/tasks/checklist/update",
+    "description": "Updates or completes a checklist item on a Vista Work task. Required: checklist_item_id, task_id. Optional: assignee_user_id, done, due_date (plus 2 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_comments-add",
+    "path": "/v2/tasks/comments/add",
+    "description": "Adds a comment to a Vista Work task, with optional @mentions. Required: message, task_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_comments-delete",
+    "path": "/v2/tasks/comments/delete",
+    "description": "Deletes a comment from a Vista Work task. Required: comment_id, task_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_comments-update",
+    "path": "/v2/tasks/comments/update",
+    "description": "Edits the text of your own comment on a Vista Work task. Required: comment_id, message, task_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_create",
+    "path": "/v2/tasks/create",
+    "description": "Creates a Vista Work task or updates an existing one, including status, assignees, and due date. Optional: assigned_to_group, assignee_user_ids, create_tags (plus 18 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_delete",
+    "path": "/v2/tasks/delete",
+    "description": "Deletes a Vista Work task and its subtasks. Required: task_id. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_get",
+    "path": "/v2/tasks/get",
+    "description": "Gets one Vista Work task in full, including its custom fields, subtasks, comments, and activity. Required: task_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_my",
+    "path": "/v2/tasks/my",
+    "description": "Lists the tasks assigned to you across all Vista Work projects, grouped by due date. Optional: profile_group_ids, timezone. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "tasks_search",
+    "path": "/v2/tasks/search",
+    "description": "Lists tasks in a Vista Work project, or searches tasks by title across projects. Optional: assignee_user_id, due, limit (plus 8 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "timezones_list",
+    "path": "/v2/timezones/list",
+    "description": "Lists the timezones you can use when scheduling posts or setting a session timezone. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "trend-listeners_create",
+    "path": "/v2/trend-listeners/create",
+    "description": "Creates a persistent trend listener that monitors a topic, brand, or vertical across the trend pipeline and saves matches you can review later. Required: name, sources. Optional: exclude_keywords, keywords, languages (plus 2 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "trend-listeners_list",
+    "path": "/v2/trend-listeners/list",
+    "description": "Lists all your active and paused trend listeners with their configuration and most recent match counts. Optional: enabled_only. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "trend-listeners_matches",
+    "path": "/v2/trend-listeners/matches",
+    "description": "Returns the trends a specific listener has caught, with first-seen / last-seen timestamps, match counts, and source attribution. Required: listener_gid. Optional: limit, min_composite_score, since (plus 1 more).",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "trend-listeners_update",
+    "path": "/v2/trend-listeners/update",
+    "description": "Updates an existing trend listener \u2014 change keywords, regions, sources, pause/resume, or delete. Required: listener_gid. Optional: add_keywords, enabled, notify (plus 1 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "trends_search",
+    "path": "/v2/trends/search",
+    "description": "Returns the top trending topics and stories aggregated across X (Twitter) Trends, X News, YouTube most-popular, and Google Trends, deduplicated and ranked. Optional: limit, platforms, region (plus 1 more).",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "users_delete",
+    "path": "/v2/users/delete",
+    "description": "Removes a teammate from one or more profile groups, or offboards them entirely. Required: profile_group_ids, user_id. Returns the new DeleteUserResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "users_get",
+    "path": "/v2/users/get",
+    "description": "Gets a single team member's profile groups, roles, and permissions. Optional: email, include_picture, user_id. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "users_groups-list",
+    "path": "/v2/users/groups/list",
+    "description": "Lists the team groups in your workspace and how many teammates are in each. Optional: include_members, q. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "users_list",
+    "path": "/v2/users/list",
+    "description": "Lists teammates in your Vista Social workspace. Optional: include_picture, profile_group_id, q (plus 1 more). Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "users_save",
+    "path": "/v2/users/save",
+    "description": "Invites a new teammate or updates an existing teammate's profile-group access and permissions. Required: access, email, first_name, last_name. Optional: labels, language, profile_groups (plus 1 more). Returns the new CreateOrUpdateUserResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "workflows_delete",
+    "path": "/v2/workflows/delete",
+    "description": "Deletes an approval workflow. Required: workflow_gid. Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "workflows_list",
+    "path": "/v2/workflows/list",
+    "description": "Lists approval workflows available for your profile groups, with each workflow's approval steps and approvers. Required: profile_group_ids. Returns the new ToolSuccessResponse.",
+    "read_only": true,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  },
+  {
+    "name": "workflows_save",
+    "path": "/v2/workflows/save",
+    "description": "Creates or updates an approval workflow: its name, profile group, ordered approval steps and approvers, plus its active and default state. Optional: active, is_default, name (plus 3 more). Returns the new ToolSuccessResponse.",
+    "read_only": false,
+    "catalog_agrees": true,
+    "runtime_cobra_classification_agrees": true,
+    "description_verdict": "Action, scope and key params provided from official operation; full schema discoverable via orchestration get; hidden endpoint mirrors."
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "source": "spec.json official provider; internal/vista/operations.json; runtime agent-context; shared typed bridge internal/cli/vista_writes.go; runtime orchestration internal/mcp/code_orch.go and internal/mcp/vista*.go",
+  "commands_checked": 174,
+  "help_checks_passed": 174,
+  "endpoint_entries_checked": 93,
+  "read_only_endpoints": 45,
+  "mutating_endpoints": 48,
+  "classification_mismatches": 0,
+  "mechanical_tools_findings_before": 0,
+  "mechanical_tools_findings_after": 0,
+  "judgment": "All typed entries identify action, scope and core parameters; detailed schemas and official prose are exposed by orchestration get. Dedicated per-endpoint tools remain hidden. Novel command Shorts communicate local evidence boundaries; sync/snapshot capture correctly carry local-write, ops/search/query and retained snapshot reads carry read-only. Generic api/remote calls intentionally stay may-write as mixed surfaces. Framework auth/profile/doctor/feedback are excluded from shell-out tool catalog by frameworkCommands.",
+  "metadata_observations": [
+    {
+      "tools": [
+        "inbox_actions",
+        "posts_save"
+      ],
+      "observation": "Generated tools-manifest flattens required children of optional nested sentiment/poll objects as required leaf params. Parent body required[] is authoritative. Hidden typed tools are not registered; shared bridge validates the full original nested schema and orchestrated get exposes original schema. Route emitter metadata discrepancy to generator retro."
+    },
+    {
+      "tools": "provider typed response summaries",
+      "observation": "Generator appends awkward Returns the new ToolSuccessResponse even for reads; provider action/description and full schema still make use clear. Future generator prose cleanup; no fabricated result fields added."
+    }
+  ],
+  "scorecard_review": {
+    "cache_freshness_3": "Custom snapshot completeness/freshness is explicit and tested; stock freshness helper is absent, so dimension cannot measure custom contract. No fake helper added.",
+    "auth_protocol_8": "Spec describes optional REST API key; private implementation also supports official OAuth MCP. Scorer measures baseline header compatibility, not OAuth bridge.",
+    "sync_correctness_7": "Custom bounded scoped sync replaces generated sync-resource wiring; repeat-page/partial guards are tested. No fake emitted sync metadata.",
+    "mcp_remote_transport_5": "Generated HTTP MCP transport is present as standard; no unsolicited remote deployment performed.",
+    "unscored": [
+      "mcp_description_quality",
+      "mcp_token_efficiency",
+      "live_api_verification"
+    ]
+  }
+}

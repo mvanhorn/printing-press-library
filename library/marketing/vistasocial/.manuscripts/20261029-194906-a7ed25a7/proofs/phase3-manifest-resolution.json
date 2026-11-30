@@ -1,0 +1,648 @@
+{
+  "total": 107,
+  "passed": 107,
+  "rows": [
+    {
+      "line": 7,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 8,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 9,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 10,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 11,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 12,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 13,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 14,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 15,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 16,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 17,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 18,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 19,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 20,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 21,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 22,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 23,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 24,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 25,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 26,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 27,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 28,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 29,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 30,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 31,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 32,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 33,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 34,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 35,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 36,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 37,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 38,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 39,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 40,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 41,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 42,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 43,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 44,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 45,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 46,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 47,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 48,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 49,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 50,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 51,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 52,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 53,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 54,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 55,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 56,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 57,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 58,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 59,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 60,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 61,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 62,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 63,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 64,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 65,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 66,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 67,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 68,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 69,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 70,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 71,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 72,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 73,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 74,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 75,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 76,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 77,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 78,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 79,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 80,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 81,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 82,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 83,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 84,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 85,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 86,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 87,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 88,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 89,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 90,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 91,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 92,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 93,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 94,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 95,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 96,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 97,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 98,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 99,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 100,
+      "command": "remote call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli remote call [tool] [flags]"
+    },
+    {
+      "line": 101,
+      "command": "remote tools",
+      "pass": true,
+      "usage": "vistasocial-pp-cli remote tools [flags]"
+    },
+    {
+      "line": 102,
+      "command": "auth login",
+      "pass": true,
+      "usage": "vistasocial-pp-cli auth login [flags]"
+    },
+    {
+      "line": 103,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 104,
+      "command": "api call",
+      "pass": true,
+      "usage": "vistasocial-pp-cli api call [operation] [flags]"
+    },
+    {
+      "line": 105,
+      "command": "search",
+      "pass": true,
+      "usage": "vistasocial-pp-cli search [text] [flags]"
+    },
+    {
+      "line": 106,
+      "command": "sync",
+      "pass": true,
+      "usage": "vistasocial-pp-cli sync [flags]"
+    },
+    {
+      "line": 107,
+      "command": "query",
+      "pass": true,
+      "usage": "vistasocial-pp-cli query [sql] [flags]"
+    },
+    {
+      "line": 108,
+      "command": "agent-context",
+      "pass": true,
+      "usage": "vistasocial-pp-cli agent-context [flags]"
+    },
+    {
+      "line": 123,
+      "command": "ops coverage",
+      "pass": true,
+      "usage": "vistasocial-pp-cli ops coverage [flags]"
+    },
+    {
+      "line": 124,
+      "command": "ops collisions",
+      "pass": true,
+      "usage": "vistasocial-pp-cli ops collisions [flags]"
+    },
+    {
+      "line": 125,
+      "command": "ops waiting",
+      "pass": true,
+      "usage": "vistasocial-pp-cli ops waiting [flags]"
+    },
+    {
+      "line": 126,
+      "command": "ops changes",
+      "pass": true,
+      "usage": "vistasocial-pp-cli ops changes [flags]"
+    },
+    {
+      "line": 127,
+      "command": "ops readiness",
+      "pass": true,
+      "usage": "vistasocial-pp-cli ops readiness [flags]"
+    }
+  ]
+}

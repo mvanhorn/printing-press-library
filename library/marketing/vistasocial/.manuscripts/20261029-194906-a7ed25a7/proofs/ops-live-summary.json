@@ -1,0 +1,84 @@
+[
+  {
+    "command": "ops coverage",
+    "exit": 0,
+    "row_count": 28,
+    "meta_keys": [
+      "complete",
+      "freshness",
+      "invalid_timestamps",
+      "matched_observed",
+      "observations",
+      "reason",
+      "source",
+      "statuses"
+    ],
+    "reason": "explicit_target_grid",
+    "complete": true
+  },
+  {
+    "command": "ops collisions",
+    "exit": 0,
+    "row_count": 0,
+    "meta_keys": [
+      "complete",
+      "freshness",
+      "invalid_rows",
+      "matched_observed",
+      "observations",
+      "reason",
+      "source"
+    ],
+    "reason": "no_matching_observed_records",
+    "complete": true
+  },
+  {
+    "command": "ops waiting",
+    "exit": 0,
+    "row_count": 56,
+    "meta_keys": [
+      "as_of",
+      "complete",
+      "freshness",
+      "invalid_rows",
+      "matched_observed",
+      "observations",
+      "reason",
+      "source"
+    ],
+    "reason": "partial_unanswered_scope; not a complete backlog count",
+    "complete": false
+  },
+  {
+    "command": "ops changes",
+    "exit": 0,
+    "row_count": 0,
+    "meta_keys": [
+      "complete",
+      "freshness",
+      "reason",
+      "source"
+    ],
+    "reason": "no_compatible_baseline; retain two snapshots with identical operation, filters and projection",
+    "complete": false
+  },
+  {
+    "command": "ops readiness",
+    "exit": 0,
+    "row_count": 0,
+    "meta_keys": [
+      "as_of",
+      "checked_future_scheduled",
+      "complete",
+      "freshness",
+      "invalid_timestamps",
+      "matched_observed",
+      "observations",
+      "reason",
+      "source",
+      "unknown_profile_states"
+    ],
+    "reason": "partial_or_unknown_scope; only observed exposures are reported",
+    "complete": false
+  }
+]

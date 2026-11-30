@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "id": "every-write-previews-and-harnesses-refuse",
+  "applied_at": "2026-10-29",
+  "base_run_id": "20261029-194906-a7ed25a7",
+  "base_printing_press_version": "4.33.8",
+  "summary": "All48 typed mutations preview until --yes, with final transport validation and harness refusal for REST/OAuth/MCP.",
+  "reason": "Generated endpoint bodies execute directly; preserve the common policy extension instead of patching48 handlers. Confirmed harness writes fail before dispatch; REST thumbnail validation shares the official operation schema. JSON input and OAuth adaptation preserve numeric precision. Common typed flag/JSON-stdin binding shares api call execution, avoiding float64 roundtrips in generated request handlers; original flags and all93 endpoints remain exposed. Auth overrides cannot change the wire identity independently of cache scope; harness auth set-token never reads or saves a token. Numeric flag lexemes remain exact before pflag conversion; CSV/single string-array forms remain supported.",
+  "files": [
+    "internal/cli/vista_api.go",
+    "internal/cli/vista_boundaries_test.go",
+    "internal/cli/vista_cache_test.go",
+    "internal/cli/vista_client.go",
+    "internal/cli/vista_test_fixtures.go",
+    "internal/cli/vista_test_fixtures_test.go",
+    "internal/cli/vista_writes.go",
+    "internal/cli/vista_writes_test.go",
+    "internal/vista/auth_config.go",
+    "internal/vista/auth_config_test.go",
+    "internal/vista/request_guard.go",
+    "internal/vista/request_guard_test.go",
+    "internal/vista/transport.go"
+  ],
+  "validated_outcome": "Focused behavioral/race regressions pass; final whole-tree review and live acceptance remain required."
+}

@@ -1,0 +1,46 @@
+{
+  "exit": 0,
+  "meta": {
+    "after_snapshot_id": 5,
+    "before_snapshot_id": 2,
+    "complete": false,
+    "departures_suppressed": true,
+    "freshness": "fresh",
+    "matched_observed": 0,
+    "observations": [
+      {
+        "age_seconds": 1504,
+        "complete": false,
+        "fetched_at": "2026-10-30T02:43:38.723944Z",
+        "id": 2,
+        "operation": "profilesSearch",
+        "projection": [
+          "id",
+          "name",
+          "status",
+          "status_detail"
+        ],
+        "scope": {},
+        "stale": false
+      },
+      {
+        "age_seconds": 2,
+        "complete": false,
+        "fetched_at": "2026-10-30T03:08:40.973777Z",
+        "id": 5,
+        "operation": "profilesSearch",
+        "projection": [
+          "id",
+          "name",
+          "status",
+          "status_detail"
+        ],
+        "scope": {},
+        "stale": false
+      }
+    ],
+    "reason": "no_observed_changes",
+    "source": "local"
+  },
+  "result_count": 0
+}

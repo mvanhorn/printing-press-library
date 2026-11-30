@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/vistasocial-pp-cli
+/vistasocial-pp-cli.exe
+/vistasocial-pp-mcp
+/vistasocial-pp-mcp.exe
+/bin/
+/build/
+/dist/

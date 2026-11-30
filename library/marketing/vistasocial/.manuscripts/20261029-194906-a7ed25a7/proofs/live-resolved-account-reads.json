@@ -1,0 +1,24 @@
+[
+  {
+    "operation": "queuesList",
+    "exit_code": 0,
+    "json_valid": true,
+    "root_keys": [
+      "data",
+      "ok"
+    ],
+    "ok": true,
+    "dry_run": false
+  },
+  {
+    "operation": "reportsPostPerformance",
+    "exit_code": 0,
+    "json_valid": true,
+    "root_keys": [
+      "data",
+      "ok"
+    ],
+    "ok": true,
+    "dry_run": false
+  }
+]

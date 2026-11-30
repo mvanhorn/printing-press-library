@@ -1,0 +1,59 @@
+[
+  {
+    "command": "search zz-not-present-749201",
+    "mode": "--help",
+    "exit": 0,
+    "has_usage": true
+  },
+  {
+    "command": "search zz-not-present-749201",
+    "mode": "--dry-run",
+    "exit": 0,
+    "valid_json": true,
+    "json_mode_checked": true
+  },
+  {
+    "command": "search zz-not-present-749201",
+    "mode": "--json",
+    "exit": 0,
+    "valid_json": true
+  },
+  {
+    "command": "snapshot list",
+    "mode": "--help",
+    "exit": 0,
+    "has_usage": true
+  },
+  {
+    "command": "snapshot list",
+    "mode": "--dry-run",
+    "exit": 0,
+    "valid_json": true,
+    "json_mode_checked": true
+  },
+  {
+    "command": "snapshot list",
+    "mode": "--json",
+    "exit": 0,
+    "valid_json": true
+  },
+  {
+    "command": "api call me",
+    "mode": "--help",
+    "exit": 0,
+    "has_usage": true
+  },
+  {
+    "command": "api call me",
+    "mode": "--dry-run",
+    "exit": 0,
+    "valid_json": true,
+    "json_mode_checked": true
+  },
+  {
+    "command": "api call me",
+    "mode": "--json",
+    "exit": 0,
+    "valid_json": true
+  }
+]

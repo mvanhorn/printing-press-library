@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "history-is-scoped-and-partial-is-unknown",
+  "applied_at": "2026-10-29",
+  "base_run_id": "20261029-194906-a7ed25a7",
+  "base_printing_press_version": "4.33.8",
+  "summary": "Local observations retain exact selection scope, projection, freshness, account identity and completeness.",
+  "reason": "Repeated pages and bounded results cannot establish absence; preserve history, token-free account partitioning and snapshot-backed search/SQL.",
+  "files": [
+    "internal/cli/vista_local.go",
+    "internal/cli/vista_scope.go",
+    "internal/cli/vista_snapshot.go",
+    "internal/cli/vista_snapshot_scope_test.go",
+    "internal/cli/vista_snapshot_test.go",
+    "internal/cli/vista_sync.go",
+    "internal/snapshots/capture.go",
+    "internal/snapshots/collections_test.go",
+    "internal/snapshots/normalize.go",
+    "internal/snapshots/snapshots_test.go",
+    "internal/snapshots/store.go"
+  ],
+  "validated_outcome": "Focused behavioral and race tests plus fresh build/vet; final shipcheck and read-only live matrix recorded in manuscripts."
+}

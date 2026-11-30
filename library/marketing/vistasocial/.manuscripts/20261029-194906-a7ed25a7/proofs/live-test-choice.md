@@ -1,0 +1,1 @@
+User selected Full dogfood on2026-10-29 and explicitly forbade publication in social accounts. Live matrix: full, officialOAuth via private normal config reference, no allow-destructive, no write confirmations. Every mutation remains preview-only; auth credential writes refuse under all harnesses. No API key is present.

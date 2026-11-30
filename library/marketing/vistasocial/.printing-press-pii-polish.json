@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-11-30T17:57:10.727347Z",
+  "cli_dir": "\u003ccli-dir\u003e/vistasocial",
+  "findings": [
+    {
+      "kind": "email",
+      "file": "internal/vista/openapi.json",
+      "line": 10111,
+      "column": 36,
+      "matched_span": "support@acme.com",
+      "status": "accepted",
+      "note": "Vendor-authored fictitious Acme support recipient in the official AI knowledge escalation example, preserved byte-for-byte with the embedded specification.",
+      "category": "api_provider_data",
+      "evidence_context": "Official provider OpenAPI https://vistasocial.com/openapi.json, /v2/knowledge/list example named \"Refund questions go to support\": actions contains type=email, user_ids=[4021], emails=[support@acme.com]; identical provider example is embedded from spec.json, not captured account data."
+    }
+  ],
+  "findings_count_before": 1
+}

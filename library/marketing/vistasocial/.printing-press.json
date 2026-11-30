@@ -1,0 +1,102 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-10-30T04:49:50.605781Z",
+  "printing_press_version": "4.33.9",
+  "api_name": "vistasocial",
+  "display_name": "Vista Social",
+  "cli_name": "vistasocial-pp-cli",
+  "creator": {
+    "handle": "bobeglz",
+    "name": "bobe"
+  },
+  "owner": "bobeglz",
+  "printer": "bobeglz",
+  "printer_name": "bobe",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:11a9d82355f03e08736fff4925c3345199e7dcb3b628ca10949907abbd58ea53",
+  "run_id": "20261029-194906-a7ed25a7",
+  "category": "marketing",
+  "description": "Vista Social from the terminal through official OAuth, with scoped local history and publishing checks.",
+  "mcp_binary": "vistasocial-pp-mcp",
+  "mcp_tool_count": 93,
+  "mcp_ready": "full",
+  "api_version": "2.0.0",
+  "auth_type": "api_key",
+  "auth_preference": "ApiKeyHeader",
+  "auth_env_vars": [
+    "VISTA_SOCIAL_API_KEY"
+  ],
+  "auth_key_url": "https://vistasocial.com/settings/preferences/integrations",
+  "auth_optional": true,
+  "novel_features": [
+    {
+      "name": "Publishing coverage matrix",
+      "command": "ops coverage",
+      "description": "Find profile/day publishing shortfalls against an explicit target."
+    },
+    {
+      "name": "Exact schedule collisions",
+      "command": "ops collisions",
+      "description": "Find distinct scheduled posts sharing a profile and instant."
+    },
+    {
+      "name": "Unanswered age ledger",
+      "command": "ops waiting",
+      "description": "List oldest unanswered inbound items with profile and evidence links."
+    },
+    {
+      "name": "Review-to-review change ledger",
+      "command": "ops changes",
+      "description": "Compare two compatible observations without confusing scope departure with deletion."
+    },
+    {
+      "name": "Scheduled delivery readiness",
+      "command": "ops readiness",
+      "description": "Find scheduled posts exposed to unhealthy or unknown profile connection status."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Publishing coverage matrix",
+      "command": "ops coverage",
+      "description": "Find profile/day publishing shortfalls against an explicit target."
+    },
+    {
+      "name": "Exact schedule collisions",
+      "command": "ops collisions",
+      "description": "Find distinct scheduled posts sharing a profile and instant."
+    },
+    {
+      "name": "Unanswered age ledger",
+      "command": "ops waiting",
+      "description": "List oldest unanswered inbound items with profile and evidence links."
+    },
+    {
+      "name": "Review-to-review change ledger",
+      "command": "ops changes",
+      "description": "Compare two compatible observations without confusing scope departure with deletion."
+    },
+    {
+      "name": "Scheduled delivery readiness",
+      "command": "ops readiness",
+      "description": "Find scheduled posts exposed to unhealthy or unknown profile connection status."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 63,
+    "total": 63,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 89,
+      "grade": "A",
+      "total": 89
+    }
+  }
+}

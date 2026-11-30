@@ -1,0 +1,6 @@
+=== RUN   TestReviewR3WhitespaceProfileFilter
+    review_r3_probe_test.go:11: accepted profile-ids="1,2" observed_collisions=1
+    review_r3_probe_test.go:11: accepted profile-ids="1, 2" observed_collisions=1
+--- PASS: TestReviewR3WhitespaceProfileFilter (0.01s)
+PASS
+ok  	vistasocial-pp-cli/internal/cli	0.350s

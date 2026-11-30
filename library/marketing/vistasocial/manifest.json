@@ -1,0 +1,38 @@
+{
+  "manifest_version": "0.3",
+  "name": "vistasocial-pp-mcp",
+  "display_name": "Vista Social",
+  "version": "2.0.0",
+  "description": "Vista Social from the terminal through official OAuth, with scoped local history and publishing checks.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/vistasocial-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/vistasocial-pp-mcp",
+      "args": [],
+      "env": {
+        "VISTA_SOCIAL_API_KEY": "${user_config.vista_social_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "vista_social_api_key": {
+      "type": "string",
+      "title": "VISTA_SOCIAL_API_KEY",
+      "description": "Optional. Sets VISTA_SOCIAL_API_KEY for the Vista Social MCP server. Get a credential from https://vistasocial.com/settings/preferences/integrations.",
+      "sensitive": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

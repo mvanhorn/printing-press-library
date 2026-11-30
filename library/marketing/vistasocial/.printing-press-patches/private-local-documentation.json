@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "private-local-documentation",
+  "applied_at": "2026-10-29",
+  "base_run_id": "20261029-194906-a7ed25a7",
+  "base_printing_press_version": "4.33.8",
+  "summary": "Documentation uses truthful OAuth, scope prerequisites, and canonical public-library install instructions.",
+  "reason": "Correct recipe operation and credential locations, document OAuth MCP alongside optional REST API key access, and avoid executable placeholder commands.",
+  "files": [
+    "README.md",
+    "SKILL.md",
+    "AGENTS.md"
+  ],
+  "validated_outcome": "Semantic and factual documentation audits pass; verify-skill reports39recipes and0findings."
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "readonly-store-and-mcp-scope",
+  "applied_at": "2026-10-29",
+  "base_run_id": "20261029-194906-a7ed25a7",
+  "base_printing_press_version": "4.33.8",
+  "summary": "MCP SQL reads the same OAuth/REST scoped mirror as snapshots, with escaped read-only SQLite URIs.",
+  "reason": "Generic MCP scope ignored OAuth and used a different REST hash. The generated SQLite DSN concatenated raw paths, allowing URI parameters to override read-only mode. Preserve the small call sites and safe helper; template-origin retro details remain in review proofs. Writable opens also preserve literal filenames; MCP metadata accepts all93POST endpoint schemas and describes OAuth/code-orchestration truthfully.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/cli/vista_mcp_path_test.go",
+    "internal/mcp/code_orch.go",
+    "internal/mcp/tools.go",
+    "internal/mcp/tools_test.go",
+    "internal/mcp/vista_metadata.go",
+    "internal/mcp/vista_metadata_test.go",
+    "internal/store/store.go",
+    "internal/store/vista_readonly.go",
+    "internal/store/vista_readonly_test.go"
+  ],
+  "validated_outcome": "Focused behavioral/race regressions pass; final whole-tree review and live acceptance remain required."
+}

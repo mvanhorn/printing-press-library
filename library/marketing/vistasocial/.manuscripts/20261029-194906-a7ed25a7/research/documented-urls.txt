@@ -1,0 +1,8 @@
+https://api.vistasocial.com
+https://mcp.vistasocial.com/mcp
+https://mcp.vistasocial.com/.well-known/oauth-authorization-server
+https://vistasocial.com/api/oauth/authorize
+https://vistasocial.com/api/oauth/token
+https://vistasocial.com/api/oauth/clients
+https://support.vistasocial.com/hc/en-us/articles/11511396179995-How-to-customize-your-video-thumbnail-or-cover
+https://support.vistasocial.com/hc/en-us/articles/5574842677659-How-to-publish-YouTube-Shorts-using-Vista-Social

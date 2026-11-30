@@ -1,0 +1,18 @@
+{
+  "client_id": "vista-social-printing-press-cli-a94ed5",
+  "client_name": "Vista Social Printing Press CLI",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "token_endpoint_auth_method": "none",
+  "scope": "",
+  "redirect_uris": [
+    "http://127.0.0.1:58726/callback"
+  ],
+  "grants": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "scopes": []
+}
