@@ -15,17 +15,43 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/marketing/cloro/internal/cliutil/testenv"
 )
 
-// metaAiFixture is the response example of the cloro Meta AI docs page,
-// trimmed to two sources and two citation pills.
-const metaAiFixture = `{"success":true,"result":{
-"text":"Short answer: HubSpot. HubSpot leads by customer count in the SMB segment.",
-"sources":[
- {"position":1,"label":"Best CRM for Agencies 2026 - Client Management Compared","url":"https://leadspark.questo.media/articles/best-crm-for-agencies-2026"},
- {"position":2,"label":"HubSpot Market Share 2026: CRM Share, Revenue & Customers | Resonate Blog","url":"https://www.resonatehq.com/blog/hubspot-market-share"}],
-"citationPills":[
- {"position":2,"label":"HubSpot Market Share 2026: CRM Share, Revenue & Customers | Resonate Blog","url":"https://www.resonatehq.com/blog/hubspot-market-share","domain":"resonatehq.com","citationPillId":1},
- {"position":1,"label":"Best CRM for Agencies 2026 - Client Management Compared","url":"https://leadspark.questo.media/articles/best-crm-for-agencies-2026","domain":"leadspark.questo.media","citationPillId":1}],
-"markdown":"Short answer: **HubSpot**."}}`
+// metaAiFixture is a live cloro Meta AI answer (2026-11-30, US, include.markdown),
+// trimmed to two sources, two citation pills and the first lines of text and markdown.
+const metaAiFixture = `{
+ "success": true,
+ "result": {
+  "text": "It depends on what kind of \"small agency\" you mean — there's no single winner, but there is a clear split:\nHubSpot is the most-used overall, especially for small marketing / creative agencies. GoHighLevel is the most-discussed / most-used among digital marketing agencies specifically.",
+  "sources": [
+   {
+    "label": "Best CRM for Small Marketing Agencies (2026) | Gilzor",
+    "url": "https://www.gilzor.com/insights/best-crm-for-agencies",
+    "position": 1
+   },
+   {
+    "label": "Best CRM for Agencies 2026 - Client Management Compared",
+    "url": "https://leadspark.questo.media/articles/best-crm-for-agencies-2026",
+    "position": 2
+   }
+  ],
+  "citationPills": [
+   {
+    "label": "Best CRM for Agencies 2026 - Client Management Compared",
+    "citationPillId": 1,
+    "url": "https://leadspark.questo.media/articles/best-crm-for-agencies-2026",
+    "domain": "leadspark.questo.media",
+    "position": 2
+   },
+   {
+    "label": "Best CRM for Small Marketing Agencies (2026) | Gilzor",
+    "citationPillId": 1,
+    "url": "https://www.gilzor.com/insights/best-crm-for-agencies",
+    "domain": "gilzor.com",
+    "position": 1
+   }
+  ],
+  "markdown": "It depends on what kind of \"small agency\" you mean — there's no single winner, but there is a clear split:\n\n**HubSpot is the most-used overall**, especially for small marketing / creative agencies. GoHighLevel is the most-discussed / most-used among *digital marketing* agencies specifically."
+ }
+}`
 
 // TestMetaAiSendsBodyToEndpoint checks the path and the request body,
 // and that the response reaches the JSON output.
@@ -70,7 +96,7 @@ func TestMetaAiSendsBodyToEndpoint(t *testing.T) {
 	if _, ok := include["html"]; ok {
 		t.Errorf("include = %v, html must not be sent when the flag is not set", include)
 	}
-	for _, want := range []string{"citationPills", "resonatehq.com", "HubSpot"} {
+	for _, want := range []string{"citationPills", "leadspark.questo.media", "HubSpot"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("output does not contain %q:\n%s", want, out.String())
 		}
@@ -107,7 +133,7 @@ func TestCitedReadsMetaAiSources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	res := matchCited("meta-ai", sources, "resonatehq.com")
+	res := matchCited("meta-ai", sources, "leadspark.questo.media")
 	if !res.Cited || res.Sources != 2 || len(res.Positions) != 1 || res.Positions[0] != 2 {
 		t.Fatalf("res = %+v, want cited at position 2 of 2 sources", res)
 	}
