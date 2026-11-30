@@ -1181,7 +1181,7 @@ func New(cfg *config.Config, timeout time.Duration, rateLimit float64) *Client {
 	guardHTTPClient(httpClient, c.BaseURL)
 	base, _ := url.Parse(c.BaseURL)
 	allowADC := config.IsGoogleNotebookOrigin(base) && !cfg.CredentialRouteBlocked() && !cfg.HasCredentialRefusals()
-	if config.IsGoogleNotebookOrigin(base) || os.Getenv("GEMINI_NOTEBOOK_QUOTA_PROJECT") != "" {
+	if config.IsGoogleNotebookOrigin(base) || strings.TrimSpace(cliutil.EnvOverride("GEMINI_NOTEBOOK_QUOTA_PROJECT")) != "" {
 		httpClient.Transport = newNotebookTransport(httpClient.Transport, allowADC)
 	}
 	if allowADC && !cfg.CredentialConfigured() {

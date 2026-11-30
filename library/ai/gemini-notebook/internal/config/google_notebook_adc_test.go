@@ -33,3 +33,17 @@ func TestNotebookADCStoreScopeChangesWithCredentialFile(t *testing.T) {
 		t.Fatal("ADC should not configure a foreign API origin")
 	}
 }
+
+func TestNotebookADCPathIgnoresUnresolvedMCPBPlaceholder(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("APPDATA", home)
+	t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "${user_config.google_application_credentials}")
+	got := notebookADCPath()
+	if got == "" || got == "${user_config.google_application_credentials}" {
+		t.Fatalf("expected default ADC path when placeholder is unresolved, got %q", got)
+	}
+	if !filepath.IsAbs(got) {
+		t.Fatalf("expected absolute default ADC path, got %q", got)
+	}
+}

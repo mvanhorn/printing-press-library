@@ -47,3 +47,15 @@ func TestNotebookADCRejectsChangedCredentialFile(t *testing.T) {
 		t.Fatal("replacement credential was accepted")
 	}
 }
+
+func TestNotebookTransportIgnoresUnresolvedMCPBQuotaProjectPlaceholder(t *testing.T) {
+	t.Setenv("GEMINI_NOTEBOOK_QUOTA_PROJECT", "${user_config.gemini_notebook_quota_project}")
+	transport := newNotebookTransport(http.DefaultTransport, true)
+	if transport.project != "" {
+		t.Fatalf("expected unresolved MCPB placeholder to be ignored, got %q", transport.project)
+	}
+	c := New(&config.Config{BaseURL: "https://example.org"}, time.Second, 0)
+	if _, wrapped := c.HTTPClient.Transport.(*notebookTransport); wrapped {
+		t.Fatal("unresolved MCPB quota project placeholder should not attach notebookTransport to foreign origins")
+	}
+}

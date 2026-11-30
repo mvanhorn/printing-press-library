@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"github.com/mvanhorn/printing-press-library/library/ai/gemini-notebook/internal/cliutil"
 )
 
 const googleNotebookHost = "notebook.googleapis.com"
@@ -22,7 +24,7 @@ func IsGoogleNotebookOrigin(u *url.URL) bool {
 const maxNotebookADCBytes = 4 << 20
 
 func notebookADCPath() string {
-	if path := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS"); path != "" {
+	if path := strings.TrimSpace(cliutil.EnvOverride("GOOGLE_APPLICATION_CREDENTIALS")); path != "" {
 		return path
 	}
 	if runtime.GOOS == "windows" {

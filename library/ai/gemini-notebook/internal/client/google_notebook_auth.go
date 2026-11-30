@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/ai/gemini-notebook/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/ai/gemini-notebook/internal/config"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
@@ -44,7 +44,7 @@ func newNotebookTransport(next http.RoundTripper, allowADC bool) *notebookTransp
 	return &notebookTransport{
 		next:     next,
 		allowADC: allowADC,
-		project:  strings.TrimSpace(os.Getenv("GEMINI_NOTEBOOK_QUOTA_PROJECT")),
+		project:  strings.TrimSpace(cliutil.EnvOverride("GEMINI_NOTEBOOK_QUOTA_PROJECT")),
 	}
 }
 
