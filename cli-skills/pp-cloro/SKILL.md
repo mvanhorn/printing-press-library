@@ -42,11 +42,11 @@ go install github.com/mvanhorn/printing-press-library/library/marketing/cloro/cm
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-Each engine is a typed command and an MCP tool: chatgpt, aimode, bing-aimode, gemini, google and bing (each with --include-aioverview) and news, geo-targeted by country. The cited command runs one prompt on several engines in parallel and tells you which of them cite your domain, and at which source positions.
+Each engine is a typed command and an MCP tool: chatgpt, aimode, bing-aimode, gemini, meta-ai, google and bing (each with --include-aioverview) and news, geo-targeted by country. The cited command runs one prompt on several engines in parallel and tells you which of them cite your domain, and at which source positions.
 
 ## When to Use This CLI
 
-Use this CLI when a task needs the live answer of ChatGPT, Google AI Mode, Bing AI Mode or Gemini with the sources it cites, Google or Bing results with the AI Overview, or Google News, for a given country. Use cited to check whether a domain is cited for a prompt across engines. Each scrape spends credits, so prefer one targeted call over many.
+Use this CLI when a task needs the live answer of ChatGPT, Google AI Mode, Bing AI Mode, Gemini or Meta AI with the sources it cites, Google or Bing results with the AI Overview, or Google News, for a given country. Use cited to check whether a domain is cited for a prompt across engines. Each scrape spends credits, so prefer one targeted call over many.
 
 ## Anti-triggers
 
@@ -110,6 +110,10 @@ Do not use this CLI for:
 **goto**: Manage goto
 
 - `cloro-pp-cli goto`: Resolve one Google redirect link to its destination URL.
+
+**meta-ai**: Manage meta-ai
+
+- `cloro-pp-cli meta-ai`: Extract structured data from Meta AI: answer text, cited sources and citation pills
 
 **news**: Manage news
 
