@@ -15,7 +15,6 @@
       "command": "${__dirname}/bin/gemini-notebook-pp-mcp",
       "args": [],
       "env": {
-        "APPDATA": "${user_config.appdata}",
         "GEMINI_NOTEBOOK_QUOTA_PROJECT": "${user_config.gemini_notebook_quota_project}",
         "GEMINI_NOTEBOOK_TOKEN": "${user_config.gemini_notebook_token}",
         "GOOGLE_APPLICATION_CREDENTIALS": "${user_config.google_application_credentials}"
@@ -23,33 +22,26 @@
     }
   },
   "user_config": {
-    "appdata": {
-      "type": "string",
-      "title": "APPDATA",
-      "description": "Sets APPDATA for the Gemini Notebook MCP server. Required by the generated client for credential refresh or hand-written auth flow.",
-      "sensitive": true,
-      "required": true
-    },
     "gemini_notebook_quota_project": {
       "type": "string",
       "title": "GEMINI_NOTEBOOK_QUOTA_PROJECT",
-      "description": "Sets GEMINI_NOTEBOOK_QUOTA_PROJECT for the Gemini Notebook MCP server. Required by the generated client for credential refresh or hand-written auth flow.",
-      "sensitive": true,
-      "required": true
+      "description": "Optional Google Cloud quota project ID override (otherwise read from the ADC file when using Application Default Credentials).",
+      "sensitive": false,
+      "required": false
     },
     "gemini_notebook_token": {
       "type": "string",
       "title": "GEMINI_NOTEBOOK_TOKEN",
-      "description": "Sets GEMINI_NOTEBOOK_TOKEN for the Gemini Notebook MCP server.",
+      "description": "Optional short-lived Google OAuth bearer token. Takes precedence over Application Default Credentials when set.",
       "sensitive": true,
-      "required": true
+      "required": false
     },
     "google_application_credentials": {
       "type": "string",
       "title": "GOOGLE_APPLICATION_CREDENTIALS",
-      "description": "Sets GOOGLE_APPLICATION_CREDENTIALS for the Gemini Notebook MCP server. Required by the generated client for credential refresh or hand-written auth flow.",
-      "sensitive": true,
-      "required": true
+      "description": "Optional path to a Google Application Default Credentials JSON file. Defaults to the standard gcloud ADC location when unset.",
+      "sensitive": false,
+      "required": false
     }
   },
   "compatibility": {
