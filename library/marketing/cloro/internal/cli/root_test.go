@@ -40,6 +40,7 @@ func TestDeclaredAPISurfaceReachable(t *testing.T) {
 		"gemini",
 		"google",
 		"goto",
+		"meta-ai",
 		"news",
 		"product",
 		"states",

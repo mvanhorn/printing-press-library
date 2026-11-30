@@ -88,8 +88,8 @@ func sourcesAt(path ...string) func(json.RawMessage) ([]citedSource, error) {
 
 // citedEngines lists the engines in their default order. The AI Overview
 // runs a Google search with the prompt as the query, and the Bing AI Overview
-// runs a Bing search the same way. Bing AI Mode and the Bing AI Overview are
-// not in the default list; name them in --engines to run them.
+// runs a Bing search the same way. Bing AI Mode, the Bing AI Overview and
+// Meta AI are not in the default list; name them in --engines to run them.
 var citedEngines = []citedEngine{
 	{Name: "chatgpt", Path: "/v1/monitor/chatgpt", Body: promptBody, Sources: sourcesAt()},
 	{Name: "aimode", Path: "/v1/monitor/aimode", Body: promptBody, Sources: sourcesAt()},
@@ -121,12 +121,15 @@ var citedEngines = []citedEngine{
 		},
 		Sources: sourcesAt("aioverview"),
 	},
+	// PATCH(meta-ai-endpoint-is-hand-wired-until-the-spec-lists-it): Meta AI,
+	// read like Bing AI Mode.
+	{Name: "meta-ai", Path: "/v1/monitor/meta-ai", Body: promptBody, Sources: sourcesAt()},
 }
 
 const citedDefaultEngines = "chatgpt,aimode,gemini,aioverview"
 
 // citedAllEngines names every engine that --engines accepts.
-const citedAllEngines = citedDefaultEngines + ",bing-aimode,bing-aioverview"
+const citedAllEngines = citedDefaultEngines + ",bing-aimode,bing-aioverview,meta-ai"
 
 // parseCitedEngines returns the engines named in a comma-separated list, in
 // the order given, without duplicates.
@@ -219,8 +222,9 @@ with an empty URL does not match; resolve its redirect link with 'goto'.
 The AI Overview check runs a Google search with the prompt as the query and
 reads the sources of the AI Overview. Each engine is one sync request at its
 sync price: ChatGPT 7 credits, AI Mode 6, Gemini 6, Google with the AI
-Overview 7. Use --engines to run fewer engines. Bing AI Mode (6 credits) and
-the Bing AI Overview (7 credits) run only when you name them in --engines.
+Overview 7. Use --engines to run fewer engines. Bing AI Mode (6 credits), the
+Bing AI Overview (7 credits) and Meta AI (6 credits) run only when you name
+them in --engines.
 
 Answers and their sources change between runs of the same prompt, so one run
 is a sample, not a rank.
@@ -335,7 +339,7 @@ instead.`, "\n"),
 	}
 	cmd.Flags().StringVar(&flagPrompt, "prompt", "", "Prompt to send to each engine (the search query for the AI Overview).")
 	cmd.Flags().StringVar(&flagCountry, "country", "US", "ISO 3166-1 alpha-2 country code the engines answer from.")
-	cmd.Flags().StringVar(&flagEngines, "engines", citedDefaultEngines, "Comma-separated engines to check: chatgpt, aimode, gemini, aioverview, bing-aimode, bing-aioverview.")
+	cmd.Flags().StringVar(&flagEngines, "engines", citedDefaultEngines, "Comma-separated engines to check: chatgpt, aimode, gemini, aioverview, bing-aimode, bing-aioverview, meta-ai.")
 	return cmd
 }
 

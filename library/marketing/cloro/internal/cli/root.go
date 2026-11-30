@@ -514,6 +514,7 @@ See README.md or the bundled SKILL.md for recipes.`,
 	rootCmd.AddCommand(newGeminiPromotedCmd(flags))
 	rootCmd.AddCommand(newGooglePromotedCmd(flags))
 	rootCmd.AddCommand(newGotoPromotedCmd(flags))
+	rootCmd.AddCommand(newMetaAiPromotedCmd(flags))
 	rootCmd.AddCommand(newNewsPromotedCmd(flags))
 	rootCmd.AddCommand(newProductPromotedCmd(flags))
 	rootCmd.AddCommand(newStatesPromotedCmd(flags))

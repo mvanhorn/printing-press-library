@@ -494,6 +494,48 @@
       ]
     },
     {
+      "name": "meta-ai_meta_ai",
+      "description": "Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills. Some \"best X\" product prompts end without an answer; those requests fail, and a retry does not help. Required: country, prompt. Optional: include, state. Returns the answer text, sources and citationPills, plus markdown and html when asked.",
+      "method": "POST",
+      "path": "/v1/monitor/meta-ai",
+      "params": [
+        {
+          "name": "country",
+          "type": "string",
+          "location": "body",
+          "description": "Country/region code for localized response, using ISO 3166-1 alpha-2 country codes. All countries except CN and RU.",
+          "required": true
+        },
+        {
+          "name": "include-html",
+          "wire_name": "include.html",
+          "type": "bool",
+          "location": "body",
+          "description": "Include a URL to the full HTML of the response"
+        },
+        {
+          "name": "include-markdown",
+          "wire_name": "include.markdown",
+          "type": "bool",
+          "location": "body",
+          "description": "Include markdown-formatted response in the result. result.markdown is returned only when this is true."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "location": "body",
+          "description": "The prompt to send to Meta AI. Maximum 10,000 characters.",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "location": "body",
+          "description": "State code for sub-country geo-targeting (e.g., 'CA'). Only valid with country 'US'. Paid add-on: +2 credits."
+        }
+      ]
+    },
+    {
       "name": "news_news",
       "description": "Extract structured news articles from Google News including titles, links, snippets, sources, dates, and thumbnails. Required: query. Optional: country, device (default: desktop), gl (plus 3 more). Returns the new GoogleNewsMonitorResponse.",
       "method": "POST",
