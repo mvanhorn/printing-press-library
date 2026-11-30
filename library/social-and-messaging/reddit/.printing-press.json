@@ -67,7 +67,7 @@
     {
       "name": "Unified cross-sub triage",
       "command": "triage",
-      "description": "Merge the modqueue across every subreddit you moderate (and across --account profiles) into one aged, sortable view."
+      "description": "Merge the modqueue across every subreddit you moderate into one aged, sortable view."
     }
   ]
 }

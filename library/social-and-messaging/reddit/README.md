@@ -165,12 +165,12 @@ These capabilities aren't available in any other tool for this API.
   ```bash
   reddit-pp-cli sub-digest mysubreddit --agent
   ```
-- **`triage`** — Merge the modqueue across every subreddit you moderate (and across --account profiles) into one aged, sortable view.
+- **`triage`** — Merge the modqueue across every subreddit you moderate into one aged, sortable view.
 
   _Use this as the one-stop queue when you moderate several subs; use 'modqueue' for a single sub._
 
   ```bash
-  reddit-pp-cli triage --all-accounts --agent
+  reddit-pp-cli triage --agent
   ```
 
 ### Local search and footprint
@@ -202,7 +202,7 @@ Cross-sub mod history for one user, assembled from the local mirror.
 ### Triage everything you moderate
 
 ```bash
-reddit-pp-cli triage --all-accounts --agent --select items.subreddit,items.age_hours,items.title
+reddit-pp-cli triage --agent --select items.subreddit,items.age_hours,items.title
 ```
 
 One aged queue across subs and accounts, narrowed to the fields an agent needs.

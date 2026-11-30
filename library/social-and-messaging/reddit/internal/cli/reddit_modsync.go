@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -41,6 +42,13 @@ var modSyncResources = map[string]modSyncSpec{
 	"roster":   {"/r/%s/about/banned", "roster"},
 	"posts":    {"/r/%s/hot", "subreddit"},
 }
+
+// snapshotResources are current-state lists: mod-sync follows every page and
+// replaces the subreddit's rows. modlog and posts are feeds and only upsert.
+var snapshotResources = map[string]bool{"modqueue": true, "roster": true}
+
+// maxSnapshotPages bounds cursor following; Reddit listings stop near 1000 items.
+const maxSnapshotPages = 50
 
 type modSyncResult struct {
 	Subreddits []string          `json:"subreddits"`
@@ -146,6 +154,21 @@ func newModSyncCmd(flags *rootFlags) *cobra.Command {
 					for _, r := range perSub {
 						spec := modSyncResources[r]
 						path := fmt.Sprintf(spec.path, sub)
+						if snapshotResources[r] {
+							// Current-state lists: fetch every page, then replace
+							// this sub's snapshot so resolved items and lifted bans drop out.
+							rows, err := fetchAllPages(ctx, c, path, pageLimit, spec.storeType, sub)
+							if err == nil {
+								err = db.ReplaceSubredditSnapshot(spec.storeType, sub, rows)
+							}
+							if err != nil {
+								res.Errors[sub+"/"+r] = err.Error()
+								continue
+							}
+							res.Synced[spec.storeType] += len(rows)
+							res.Total += len(rows)
+							continue
+						}
 						data, err := c.Get(ctx, path, map[string]string{"limit": fmt.Sprintf("%d", pageLimit)})
 						if err != nil {
 							res.Errors[sub+"/"+r] = err.Error()
@@ -174,7 +197,7 @@ func newModSyncCmd(flags *rootFlags) *cobra.Command {
 	// PATCH(amend-2026-08-28): default now includes "posts" so a bare
 	// `mod-sync --sub <s>` also feeds the subreddit mirror that sub-digest reads.
 	cmd.Flags().StringVar(&resources, "resources", "modqueue,modlog,roster,posts", "Comma-separated mod resources to sync")
-	cmd.Flags().IntVar(&limit, "limit", 100, "Max items per resource per subreddit")
+	cmd.Flags().IntVar(&limit, "limit", 100, "Items per request (Reddit max 100); modqueue and roster follow every page, modlog and posts fetch one page")
 	return cmd
 }
 
@@ -220,27 +243,84 @@ func syncMyOverview(ctx context.Context, c *client.Client, dbPath string) (int, 
 	return upsertListing(db, "user", "", data)
 }
 
+// fetchAllPages follows a Listing's after cursor and returns every row in
+// storage form. It fails rather than return a partial snapshot.
+func fetchAllPages(ctx context.Context, c *client.Client, path string, pageLimit int, resourceType, sub string) ([]store.SnapshotRow, error) {
+	var rows []store.SnapshotRow
+	after := ""
+	for page := 0; page < maxSnapshotPages; page++ {
+		params := map[string]string{"limit": fmt.Sprintf("%d", pageLimit)}
+		if after != "" {
+			params["after"] = after
+		}
+		data, err := c.Get(ctx, path, params)
+		if err != nil {
+			return nil, err
+		}
+		for _, child := range listingChildren(data) {
+			if id, raw, ok := listingRow(resourceType, sub, child, time.Now()); ok {
+				rows = append(rows, store.SnapshotRow{ID: id, Data: raw})
+			}
+		}
+		after = listingAfter(data)
+		if after == "" {
+			return rows, nil
+		}
+	}
+	return nil, fmt.Errorf("more than %d pages; snapshot not replaced", maxSnapshotPages)
+}
+
+// listingAfter returns a Listing's next-page cursor, or "" on the last page.
+func listingAfter(data json.RawMessage) string {
+	var env struct {
+		Data struct {
+			After *string `json:"after"`
+		} `json:"data"`
+	}
+	if json.Unmarshal(data, &env) != nil || env.Data.After == nil {
+		return ""
+	}
+	return *env.Data.After
+}
+
+// listingRow tags a Listing child with its subreddit and returns its storage
+// id and JSON. Ban rows key on subreddit+username because the same user can be
+// banned in several subs, and carry expires_utc because days_left goes stale.
+func listingRow(resourceType, sub string, child map[string]any, now time.Time) (string, json.RawMessage, bool) {
+	if _, ok := child["subreddit"]; !ok {
+		child["subreddit"] = sub
+	}
+	id := sVal(child, "name")
+	if id == "" {
+		id = sVal(child, "id")
+	}
+	if resourceType == "roster" {
+		if id == "" {
+			return "", nil, false
+		}
+		id = strings.ToLower(sVal(child, "subreddit")) + ":" + id
+		if dl, ok := child["days_left"].(float64); ok {
+			child["expires_utc"] = float64(now.Unix()) + dl*86400
+		}
+	}
+	if id == "" {
+		return "", nil, false
+	}
+	raw, err := json.Marshal(child)
+	if err != nil {
+		return "", nil, false
+	}
+	return id, raw, true
+}
+
 // upsertListing unwraps a Reddit Listing, tags each item with its subreddit,
 // and writes it to the mirror under resourceType. Returns the count written.
 func upsertListing(db *store.Store, resourceType, sub string, data json.RawMessage) (int, error) {
 	n := 0
+	now := time.Now()
 	for _, child := range listingChildren(data) {
-		if _, ok := child["subreddit"]; !ok {
-			child["subreddit"] = sub
-		}
-		id := sVal(child, "name")
-		if id == "" {
-			id = sVal(child, "id")
-		}
-		if id == "" {
-			// Roster (ban) rows key on the username.
-			id = sub + ":" + sVal(child, "name")
-			if id == sub+":" {
-				continue
-			}
-		}
-		raw, err := json.Marshal(child)
-		if err != nil {
+		id, raw, ok := listingRow(resourceType, sub, child, now)
+		if !ok {
 			continue
 		}
 		if err := db.Upsert(resourceType, id, raw); err != nil {

@@ -2738,16 +2738,15 @@ func (c *Client) refreshAccessToken(ctx context.Context) error {
 		params := url.Values{
 			"grant_type":    {"refresh_token"},
 			"refresh_token": {c.Config.RefreshToken},
-			"client_id":     {c.Config.ClientID},
-		}
-		if c.Config.ClientSecret != "" {
-			params.Set("client_secret", c.Config.ClientSecret)
 		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, tokenURL, strings.NewReader(params.Encode()))
 		if err != nil {
 			return fmt.Errorf("building refresh request: %w", err)
 		}
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		// Reddit's token endpoint requires HTTP Basic client auth; installed
+		// apps send an empty password.
+		req.SetBasicAuth(c.Config.ClientID, c.Config.ClientSecret)
 		req, err = guardOutbound(req, nil, "", []byte(params.Encode()))
 		if err != nil {
 			return err

@@ -6,8 +6,10 @@ package cli
 // pp:data-source local
 
 import (
+	"math"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -53,7 +55,7 @@ func newNovelBansExpiringCmd(flags *rootFlags) *cobra.Command {
 				if _, hasDL := m["days_left"]; !hasDL {
 					continue
 				}
-				dl := fVal(m, "days_left")
+				dl := banDaysLeft(m, time.Now())
 				if dl <= 0 || dl > float64(days) {
 					continue
 				}
@@ -76,4 +78,14 @@ func newNovelBansExpiringCmd(flags *rootFlags) *cobra.Command {
 	}
 	cmd.Flags().IntVar(&days, "days", 3, "Show temp bans expiring within this many days")
 	return cmd
+}
+
+// banDaysLeft counts down from the absolute expiry mod-sync stores; days_left
+// alone is relative to the sync time. Rows synced before expires_utc existed
+// fall back to days_left.
+func banDaysLeft(m map[string]any, now time.Time) float64 {
+	if exp, ok := m["expires_utc"].(float64); ok {
+		return math.Round((exp-float64(now.Unix()))/86400*10) / 10
+	}
+	return fVal(m, "days_left")
 }

@@ -1175,6 +1175,11 @@ func localStoredParentFieldKeys(parent localPathParent) []string {
 		seen[canon] = true
 		keys = append(keys, key)
 	}
+	// PATCH(reddit-review-2026-11-29): /r/{subreddit}/... rows carry their
+	// parent in Reddit's own "subreddit" field.
+	if parent.Type == "r" {
+		add("subreddit")
+	}
 	if parent.Type != "" {
 		add(parent.Type + "_id")
 		if singular := strings.TrimSuffix(parent.Type, "s"); singular != parent.Type && singular != "" {

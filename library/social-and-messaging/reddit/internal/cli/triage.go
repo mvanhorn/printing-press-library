@@ -30,11 +30,10 @@ type triageView struct {
 
 func newNovelTriageCmd(flags *rootFlags) *cobra.Command {
 	var limit int
-	var allAccounts bool
 	cmd := &cobra.Command{
 		Use:         "triage",
 		Short:       "Merge the modqueue across every subreddit you moderate into one aged, sortable view.",
-		Long:        "Use this command for one-stop queue triage across every sub you moderate (and, with --all-accounts, across account profiles). Do NOT use it to browse a single sub; use 'modqueue' for that. Reads the local mirror, so run 'mod-sync' first.",
+		Long:        "Use this command for one-stop queue triage across every sub you moderate. Do NOT use it to browse a single sub; use 'modqueue' for that. Reads the local mirror, so run 'mod-sync' first.",
 		Example:     "  reddit-pp-cli triage --agent --select items.subreddit,items.age_hours,items.title",
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -79,13 +78,9 @@ func newNovelTriageCmd(flags *rootFlags) *cobra.Command {
 			if len(items) == 0 {
 				view.Note = "modqueue mirror is empty; run 'reddit-pp-cli mod-sync' (or mod-sync --sub <sub>) for the subs you moderate"
 			}
-			if allAccounts {
-				view.Note = appendNote(view.Note, "--all-accounts merges only profiles synced into this mirror")
-			}
 			return emitMirror(cmd, flags, view)
 		},
 	}
 	cmd.Flags().IntVar(&limit, "limit", 0, "Maximum items to return (0 = all)")
-	cmd.Flags().BoolVar(&allAccounts, "all-accounts", false, "Merge across account profiles synced into the mirror")
 	return cmd
 }

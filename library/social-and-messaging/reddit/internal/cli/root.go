@@ -332,7 +332,7 @@ Highlights (not in the official API docs):
   • watch   Regex/keyword scan over synced new posts and comments to catch policy terms across subs.
   • sub-digest   Posts per day, top authors, removal rate, and modqueue depth for a subreddit from the local mirror.
   • since   Time-windowed diff of your own posts, comments, and karma from local snapshots.
-  • triage   Merge the modqueue across every subreddit you moderate (and across --account profiles) into one aged, sortable view.
+  • triage   Merge the modqueue across every subreddit you moderate into one aged, sortable view.
 
 Agent mode: add --agent to any command for JSON output + non-interactive mode.
 Health check: run 'reddit-pp-cli doctor' to verify auth and connectivity.

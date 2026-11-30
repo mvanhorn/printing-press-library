@@ -45,7 +45,7 @@ const (
 func init() {
 	registerNovelCommand(func(root *cobra.Command, flags *rootFlags) {
 		root.PersistentFlags().StringVar(&accountName, "account", "",
-			"Named account profile; reads/writes a separate refresh token under accounts/<name>.toml")
+			"Named account profile; reads/writes a separate refresh token under accounts/<name>/config.toml")
 
 		// Chain --account routing ahead of the generated PersistentPreRunE so
 		// config.Load sees the account's config path before any command runs.
@@ -75,7 +75,9 @@ func init() {
 	})
 }
 
-// accountConfigPath resolves ~/.config/reddit-pp-cli/accounts/<name>.toml.
+// accountConfigPath resolves ~/.config/reddit-pp-cli/accounts/<name>/config.toml.
+// Each account gets its own directory because credentials live in a data/
+// directory beside the config file; a shared directory would share tokens.
 func accountConfigPath(name string) (string, error) {
 	safe := filepath.Base(strings.TrimSpace(name))
 	if safe == "" || safe == "." || safe == ".." || strings.ContainsAny(safe, "/\\") {
@@ -85,7 +87,7 @@ func accountConfigPath(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "reddit-pp-cli", "accounts", safe+".toml"), nil
+	return filepath.Join(dir, "reddit-pp-cli", "accounts", safe, "config.toml"), nil
 }
 
 func newAuthLoginCmd(flags *rootFlags) *cobra.Command {
