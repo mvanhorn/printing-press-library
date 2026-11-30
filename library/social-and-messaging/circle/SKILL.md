@@ -118,6 +118,15 @@ Do not use this CLI for:
   circle-pp-cli founding --go-no-go 10 --agent
   ```
 
+- **`llms-txt`** — Fetch the Circle LLM context document from `api.circle.so/llms.txt`.
+
+  _No authentication required. Returns the full Circle developer documentation index as a machine-readable markdown document. Use `--json` for a structured envelope with `title`, `entries` (each with `text`, `url`, `description`, `section`), and the raw `content` string. Useful for agents that need to discover what Circle documentation is available._
+
+  ```bash
+  circle-pp-cli llms-txt --agent
+  circle-pp-cli llms-txt --json
+  ```
+
 ## Command Reference
 
 **access-groups** — Manage access groups
@@ -278,6 +287,10 @@ Do not use this CLI for:
 
 - `circle-pp-cli live get` — Returns the raw VTT transcripts for a given live room.
 - `circle-pp-cli live list` — Returns a paginated list of live rooms for the community.
+
+**llms-txt** — Fetch the Circle LLM context document
+
+- `circle-pp-cli llms-txt` — Fetches the public Circle developer documentation index from `api.circle.so/llms.txt`. No authentication required. Human output is the raw markdown text; `--json` returns a structured envelope with `source_url`, `title`, `entries` (each with `text`, `url`, `description`, `section`), and `content`.
 
 **locations** — Manage locations
 

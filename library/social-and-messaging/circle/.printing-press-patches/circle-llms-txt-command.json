@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "circle-llms-txt-command",
+  "applied_at": "2026-11-29",
+  "base_run_id": "20261105-112545-5c241c59",
+  "base_printing_press_version": "4.35.2",
+  "summary": "llms-txt fetches the public api.circle.so/llms.txt document with the CLI timeout and TLS settings and no Circle credentials, and non-200 responses keep their HTTP status on the existing exit codes.",
+  "reason": "No other command serves that unauthenticated document. A fixed client timeout and the default transport ignore --timeout, --ca-cert, and --tls-server-name, and a plain status error exits 1 instead of the documented rate-limit, not-found, auth, and API codes.",
+  "files": [
+    "internal/cli/llms_txt.go",
+    "internal/cli/llms_txt_test.go",
+    "internal/cli/root.go"
+  ]
+}
