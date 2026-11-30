@@ -62,7 +62,7 @@ func newNovelBansExpiringCmd(flags *rootFlags) *cobra.Command {
 				view.Bans = append(view.Bans, expiringBan{
 					User:      sVal(m, "name"),
 					Subreddit: sVal(m, "subreddit"),
-					DaysLeft:  dl,
+					DaysLeft:  math.Round(dl*10) / 10,
 					Note:      strings.TrimSpace(sVal(m, "note")),
 				})
 			}
@@ -85,7 +85,8 @@ func newNovelBansExpiringCmd(flags *rootFlags) *cobra.Command {
 // fall back to days_left.
 func banDaysLeft(m map[string]any, now time.Time) float64 {
 	if exp, ok := m["expires_utc"].(float64); ok {
-		return math.Round((exp-float64(now.Unix()))/86400*10) / 10
+		// Unrounded: rounding before the dl <= 0 filter would hide bans with minutes left.
+		return (exp - float64(now.Unix())) / 86400
 	}
 	return fVal(m, "days_left")
 }

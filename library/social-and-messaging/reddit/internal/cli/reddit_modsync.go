@@ -257,6 +257,10 @@ func fetchAllPages(ctx context.Context, c *client.Client, path string, pageLimit
 		if err != nil {
 			return nil, err
 		}
+		if !isListing(data) {
+			// An empty snapshot would wipe the saved rows; refuse a bad page.
+			return nil, fmt.Errorf("unexpected response (not a Listing); snapshot not replaced")
+		}
 		for _, child := range listingChildren(data) {
 			if id, raw, ok := listingRow(resourceType, sub, child, time.Now()); ok {
 				rows = append(rows, store.SnapshotRow{ID: id, Data: raw})
@@ -268,6 +272,17 @@ func fetchAllPages(ctx context.Context, c *client.Client, path string, pageLimit
 		}
 	}
 	return nil, fmt.Errorf("more than %d pages; snapshot not replaced", maxSnapshotPages)
+}
+
+// isListing reports whether data is a Listing with a children array (which
+// may be empty).
+func isListing(data json.RawMessage) bool {
+	var env struct {
+		Data struct {
+			Children *[]json.RawMessage `json:"children"`
+		} `json:"data"`
+	}
+	return json.Unmarshal(data, &env) == nil && env.Data.Children != nil
 }
 
 // listingAfter returns a Listing's next-page cursor, or "" on the last page.

@@ -45,6 +45,9 @@ func TestListingRowRosterKeyAndExpiry(t *testing.T) {
 	if got := banDaysLeft(m, now.Add(3*24*time.Hour)); got != 2 {
 		t.Fatalf("days left after 3 days = %v, want 2", got)
 	}
+	if got := banDaysLeft(m, now.Add(5*24*time.Hour-time.Hour)); got <= 0 {
+		t.Fatalf("ban with an hour left = %v, want > 0", got)
+	}
 	if got := banDaysLeft(map[string]any{"days_left": 4.0}, now); got != 4 {
 		t.Fatalf("legacy row fallback = %v, want 4", got)
 	}
@@ -107,5 +110,19 @@ func TestLocalParentMatchesSubredditField(t *testing.T) {
 	}
 	if localItemStoredParentMatches(obj, localPathParent{Type: "r", ID: "SubB"}) {
 		t.Fatal("row matched the wrong subreddit")
+	}
+}
+
+func TestFetchAllPagesRejectsNonListing(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"error":"unexpected"}`)
+	}))
+	defer srv.Close()
+	c := client.New(&config.Config{BaseURL: srv.URL, AccessToken: "test-token", Path: filepath.Join(t.TempDir(), "config.toml")}, 5*time.Second, 0)
+	c.HTTPClient = srv.Client()
+	c.NoCache = true
+	if _, err := fetchAllPages(context.Background(), c, "/r/SubA/about/modqueue", 100, "modqueue", "SubA"); err == nil {
+		t.Fatal("a non-Listing 200 must fail instead of yielding an empty snapshot")
 	}
 }
