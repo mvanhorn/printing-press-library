@@ -5195,9 +5195,9 @@
       "path": "library/social-and-messaging/circle",
       "release": {
         "cli_name": "circle-pp-cli",
-        "version": "2026.11.2",
-        "released_at": "2026-11-30T10:01:05Z",
-        "source_commit": "4e44a99d304710231b93b15b1fc34d2eb8fa358f"
+        "version": "2026.11.3",
+        "released_at": "2026-11-30T10:02:05Z",
+        "source_commit": "3b8c4976174459a4d5f3bd99c9cdddea4e7f049a"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
