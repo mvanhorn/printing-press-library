@@ -5671,7 +5671,7 @@
           "stdio",
           "http"
         ],
-        "tool_count": 16,
+        "tool_count": 17,
         "public_tool_count": 0,
         "auth_type": "bearer_token",
         "env_vars": [
