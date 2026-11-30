@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "circle-admin-swagger-spec",
+  "summary": "Add a top-level 'spec' command that fetches the Circle Admin API V2 OpenAPI specification from api-headless.circle.so/api/admin/v2/swagger.yaml.",
+  "reason": "No existing command exposes this public endpoint. The fetch must use the unauthenticated HTTP client so --timeout, --ca-cert, and --tls-server-name apply, and Circle API credentials are never attached.",
+  "files": [
+    "internal/cli/spec.go",
+    "internal/cli/spec_test.go",
+    "internal/cli/root.go"
+  ],
+  "markers": [
+    "circleAdminSwaggerURL",
+    "newNovelSpecCmd",
+    "fetchAdminSwaggerYAMLFrom",
+    "addNovelCommandIfAbsent(rootCmd, newNovelSpecCmd(flags))"
+  ],
+  "applied_at": "2026-11-29",
+  "base_run_id": "t_4fbe57c8"
+}
