@@ -6,12 +6,14 @@ package cli
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
-	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/config"
 	"github.com/spf13/cobra"
 )
 
@@ -35,31 +37,92 @@ type llmsTxtResult struct {
 	Content   string         `json:"content"`
 }
 
+// llmsTxtHTTPClient is the public, unauthenticated client. NewPlainHTTPClient
+// applies --timeout, --ca-cert, and --tls-server-name and does not attach
+// Circle API credentials.
+func llmsTxtHTTPClient(flags *rootFlags) (*http.Client, error) {
+	if flags == nil {
+		return nil, configErr(fmt.Errorf("missing flags"))
+	}
+	cfg, err := config.Load(flags.configPath)
+	if err != nil {
+		return nil, configErr(err)
+	}
+	flags.applyTLSFlags(cfg)
+	hc, err := client.NewPlainHTTPClient(flags.timeout, cfg)
+	if err != nil {
+		return nil, configErr(err)
+	}
+	return hc, nil
+}
+
 // fetchLlmsTxt fetches the llms.txt document from api.circle.so.
 // No authentication is required; the endpoint is public.
-func fetchLlmsTxt(ctx context.Context) (string, error) {
+func fetchLlmsTxt(ctx context.Context, flags *rootFlags) (string, error) {
+	hc, err := llmsTxtHTTPClient(flags)
+	if err != nil {
+		return "", err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, llmsTxtSourceURL, nil)
 	if err != nil {
 		return "", fmt.Errorf("building llms.txt request: %w", err)
 	}
 	req.Header.Set("User-Agent", "circle-pp-cli")
-	hc := &http.Client{
-		Timeout:   30 * time.Second,
-		Transport: http.DefaultTransport,
-	}
 	resp, err := hc.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("fetching %s: %w", llmsTxtSourceURL, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("unexpected status %d from %s", resp.StatusCode, llmsTxtSourceURL)
+		return "", llmsTxtStatusError(resp)
 	}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return "", fmt.Errorf("reading llms.txt response: %w", err)
 	}
 	return string(body), nil
+}
+
+// llmsTxtStatusError keeps the HTTP status on a typed API error so callers
+// can map it to the CLI exit codes without matching the error text.
+func llmsTxtStatusError(resp *http.Response) error {
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	return &client.APIError{
+		Method:     http.MethodGet,
+		Path:       llmsTxtSourceURL,
+		StatusCode: resp.StatusCode,
+		Body:       truncate(strings.TrimSpace(string(raw)), 512),
+	}
+}
+
+func classifyLlmsTxtError(w io.Writer, err error, flags *rootFlags) error {
+	if err == nil {
+		return nil
+	}
+	var typed *cliError
+	if errors.As(err, &typed) {
+		return err
+	}
+	var apiErrVal *client.APIError
+	if errors.As(err, &apiErrVal) {
+		classified := llmsTxtStatusExit(apiErrVal)
+		writeAPIErrorEnvelope(w, flags, classified, ExitCode(classified))
+		return classified
+	}
+	return classifyAPIError(w, err, flags)
+}
+
+func llmsTxtStatusExit(api *client.APIError) error {
+	switch api.StatusCode {
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return authErr(api)
+	case http.StatusNotFound:
+		return notFoundErr(api)
+	case http.StatusTooManyRequests:
+		return rateLimitErr(api)
+	default:
+		return apiErr(api)
+	}
 }
 
 // parseLlmsTxt parses the markdown-style llms.txt content into a structured
@@ -153,9 +216,9 @@ description, section), and the original content string.`,
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			content, err := fetchLlmsTxt(ctx)
+			content, err := fetchLlmsTxt(ctx, flags)
 			if err != nil {
-				return err
+				return classifyLlmsTxtError(cmd.OutOrStdout(), err, flags)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				result := parseLlmsTxt(content, llmsTxtSourceURL)

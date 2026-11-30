@@ -1,34 +1,14 @@
 {
+  "schema_version": 2,
   "id": "circle-llms-txt-command",
-  "created_at": "2026-11-29",
-  "description": "Add novel llms-txt command to fetch api.circle.so/llms.txt",
-  "motivation": "The api.circle.so/llms.txt public endpoint (Circle's LLM context document) was not covered by any existing command. This patch adds a read-only novel command `llms-txt` that fetches and parses the document, returning either the raw markdown text (human mode) or a structured JSON envelope with title, entries, and content fields.",
+  "applied_at": "2026-11-29",
+  "base_run_id": "20261105-112545-5c241c59",
+  "base_printing_press_version": "4.35.2",
+  "summary": "llms-txt fetches the public api.circle.so/llms.txt document with the CLI timeout and TLS settings and no Circle credentials, and non-200 responses keep their HTTP status on the existing exit codes.",
+  "reason": "No other command serves that unauthenticated document. A fixed client timeout and the default transport ignore --timeout, --ca-cert, and --tls-server-name, and a plain status error exits 1 instead of the documented rate-limit, not-found, auth, and API codes.",
   "files": [
     "internal/cli/llms_txt.go",
     "internal/cli/llms_txt_test.go",
-    "internal/cli/root.go",
-    "SKILL.md"
-  ],
-  "changes": [
-    {
-      "file": "internal/cli/llms_txt.go",
-      "kind": "add",
-      "summary": "New novel command implementation: newNovelLlmsTxtCmd, fetchLlmsTxt, parseLlmsTxt, parseLlmsTxtEntry. Uses net/http with http.DefaultTransport so tests can inject a mock transport. llmsTxtSourceURL is a var (not const) so tests can substitute a local test server address."
-    },
-    {
-      "file": "internal/cli/llms_txt_test.go",
-      "kind": "add",
-      "summary": "Tests: wiring smoke test, parseLlmsTxt fixture test, parseLlmsTxtEntry table test, fetchLlmsTxt mock-transport test, JSON round-trip test, full command output test (human + JSON), dry-run test, empty content edge cases."
-    },
-    {
-      "file": "internal/cli/root.go",
-      "kind": "modify",
-      "summary": "Registered newNovelLlmsTxtCmd in addNovelCommandIfAbsent block, alphabetically between newNovelInboxCmd and newNovelOnboardCmd."
-    },
-    {
-      "file": "SKILL.md",
-      "kind": "modify",
-      "summary": "Added llms-txt to Featured Operations section and Command Reference section."
-    }
+    "internal/cli/root.go"
   ]
 }

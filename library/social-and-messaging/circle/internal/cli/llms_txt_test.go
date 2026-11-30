@@ -8,12 +8,19 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/circle/internal/cliutil/testenv"
 )
 
@@ -162,30 +169,31 @@ func TestParseLlmsTxtEntry(t *testing.T) {
 	}
 }
 
-// llmsTxtRoundTripTransport is a minimal http.RoundTripper for unit tests that
-// serves a fixture body for any request to llmsTxtSourceURL.
-type llmsTxtRoundTripTransport struct {
-	body   string
-	status int
-	calls  int
-}
-
-func (t *llmsTxtRoundTripTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	t.calls++
-	status := t.status
-	if status == 0 {
-		status = http.StatusOK
-	}
-	body := io.NopCloser(strings.NewReader(t.body))
-	return &http.Response{
-		StatusCode: status,
-		Header:     http.Header{"Content-Type": {"text/plain"}},
-		Body:       body,
-		Request:    req,
-	}, nil
+func useLlmsTxtServer(t *testing.T, status int, body string) {
+	t.Helper()
+	var calls int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+			t.Errorf("public llms.txt request carried credentials: Authorization=%q Cookie=%q", r.Header.Get("Authorization"), r.Header.Get("Cookie"))
+		}
+		w.WriteHeader(status)
+		_, _ = io.WriteString(w, body)
+	}))
+	t.Cleanup(func() {
+		srv.Close()
+		if calls != 1 {
+			t.Errorf("expected 1 HTTP call, got %d", calls)
+		}
+	})
+	prev := llmsTxtSourceURL
+	llmsTxtSourceURL = srv.URL
+	t.Cleanup(func() { llmsTxtSourceURL = prev })
 }
 
 func TestFetchLlmsTxt(t *testing.T) {
+	testenv.Isolate(t)
+	t.Setenv("CIRCLE_API_TOKEN", "should-not-be-sent")
 	for _, tc := range []struct {
 		name    string
 		body    string
@@ -205,22 +213,126 @@ func TestFetchLlmsTxt(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			tr := &llmsTxtRoundTripTransport{body: tc.body, status: tc.status}
-			old := http.DefaultTransport
-			http.DefaultTransport = tr
-			defer func() { http.DefaultTransport = old }()
-
-			got, err := fetchLlmsTxt(context.Background())
+			useLlmsTxtServer(t, tc.status, tc.body)
+			got, err := fetchLlmsTxt(context.Background(), &rootFlags{timeout: 5 * time.Second})
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("error = %v, wantErr = %v", err, tc.wantErr)
 			}
 			if !tc.wantErr && got != tc.body {
 				t.Errorf("body mismatch: got %q, want %q", got, tc.body)
 			}
-			if tr.calls != 1 {
-				t.Errorf("expected 1 HTTP call, got %d", tr.calls)
+			if tc.wantErr {
+				var api *client.APIError
+				if !errors.As(err, &api) || api.StatusCode != tc.status {
+					t.Fatalf("error = %v, want APIError status %d", err, tc.status)
+				}
 			}
 		})
+	}
+}
+
+func TestLlmsTxtStatusExitCodes(t *testing.T) {
+	testenv.Isolate(t)
+	for _, tc := range []struct {
+		status int
+		code   int
+	}{
+		{http.StatusUnauthorized, 4},
+		{http.StatusForbidden, 4},
+		{http.StatusNotFound, 3},
+		{http.StatusTooManyRequests, 7},
+		{http.StatusInternalServerError, 5},
+	} {
+		t.Run(http.StatusText(tc.status), func(t *testing.T) {
+			useLlmsTxtServer(t, tc.status, "nope")
+			cmd := RootCmd()
+			cmd.SetArgs([]string{"llms-txt", "--json", "--no-learn"})
+			var out bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetErr(&out)
+			err := cmd.Execute()
+			if ExitCode(err) != tc.code {
+				t.Fatalf("ExitCode = %d, want %d; err = %v", ExitCode(err), tc.code, err)
+			}
+			var api *client.APIError
+			if !errors.As(err, &api) || api.StatusCode != tc.status {
+				t.Fatalf("error = %v, want APIError status %d", err, tc.status)
+			}
+		})
+	}
+}
+
+func TestLlmsTxtHonorsTimeout(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
+	}))
+	t.Cleanup(srv.Close)
+	prev := llmsTxtSourceURL
+	llmsTxtSourceURL = srv.URL
+	t.Cleanup(func() { llmsTxtSourceURL = prev })
+
+	_, err := fetchLlmsTxt(context.Background(), &rootFlags{timeout: 200 * time.Millisecond})
+	if err == nil {
+		t.Fatal("expected timeout")
+	}
+	if ExitCode(err) == 0 {
+		t.Fatalf("timeout exited 0: %v", err)
+	}
+}
+
+func TestLlmsTxtHonorsTLSFlags(t *testing.T) {
+	testenv.Isolate(t)
+	t.Setenv("CIRCLE_API_TOKEN", "should-not-be-sent")
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+			t.Errorf("public llms.txt request carried credentials")
+		}
+		_, _ = io.WriteString(w, llmsTxtFixture)
+	}))
+	t.Cleanup(srv.Close)
+	cert := srv.Certificate()
+	if cert == nil {
+		t.Fatal("tls test server has no certificate")
+	}
+	caPath := filepath.Join(t.TempDir(), "ca.pem")
+	if err := os.WriteFile(caPath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw}), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	prev := llmsTxtSourceURL
+	llmsTxtSourceURL = srv.URL
+	t.Cleanup(func() { llmsTxtSourceURL = prev })
+
+	flags := &rootFlags{timeout: 5 * time.Second, caCert: caPath, tlsServerName: "example.com"}
+	got, err := fetchLlmsTxt(context.Background(), flags)
+	if err != nil {
+		t.Fatalf("trusted fetch: %v", err)
+	}
+	if got != llmsTxtFixture {
+		t.Fatalf("body = %q", got)
+	}
+
+	flags.tlsServerName = "wrong.example"
+	if _, err := fetchLlmsTxt(context.Background(), flags); err == nil {
+		t.Fatal("expected TLS server name mismatch")
+	}
+
+	missing := &rootFlags{timeout: time.Second, caCert: filepath.Join(t.TempDir(), "missing.pem")}
+	_, err = fetchLlmsTxt(context.Background(), missing)
+	if ExitCode(err) != 10 {
+		t.Fatalf("missing CA ExitCode = %d, want 10; err = %v", ExitCode(err), err)
+	}
+
+	hc, err := llmsTxtHTTPClient(&rootFlags{timeout: time.Second, tlsServerName: "docs.example"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr, ok := hc.Transport.(*http.Transport)
+	if !ok || tr.TLSClientConfig == nil || tr.TLSClientConfig.ServerName != "docs.example" {
+		t.Fatalf("tls server name not applied: %#v", hc.Transport)
+	}
+	if tr.TLSClientConfig.InsecureSkipVerify {
+		t.Fatal("plain client skipped certificate verification")
 	}
 }
 
@@ -242,15 +354,37 @@ func TestLlmsTxtJSONRoundTrip(t *testing.T) {
 	}
 }
 
+// llmsTxtTerminal forces the human-output branch. A bytes.Buffer is not a
+// terminal, so wantsHumanTable would otherwise select JSON.
+type llmsTxtTerminal struct{ bytes.Buffer }
+
+func (*llmsTxtTerminal) TerminalOverride() bool { return true }
+
 func TestNovelLlmsTxtCommandOutput(t *testing.T) {
 	testenv.Isolate(t)
-	// Inject a fixture transport so the command doesn't dial the real network.
-	tr := &llmsTxtRoundTripTransport{body: llmsTxtFixture, status: http.StatusOK}
-	old := http.DefaultTransport
-	http.DefaultTransport = tr
-	defer func() { http.DefaultTransport = old }()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, llmsTxtFixture)
+	}))
+	t.Cleanup(srv.Close)
+	prev := llmsTxtSourceURL
+	llmsTxtSourceURL = srv.URL
+	t.Cleanup(func() { llmsTxtSourceURL = prev })
 
 	t.Run("human output", func(t *testing.T) {
+		cmd := RootCmd()
+		cmd.SetArgs([]string{"llms-txt"})
+		out := &llmsTxtTerminal{}
+		cmd.SetOut(out)
+		cmd.SetErr(out)
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("llms-txt error = %v", err)
+		}
+		if out.String() != llmsTxtFixture {
+			t.Fatalf("human output =\n%q\nwant fixture\n%q", out.String(), llmsTxtFixture)
+		}
+	})
+
+	t.Run("pipe defaults to json", func(t *testing.T) {
 		cmd := RootCmd()
 		cmd.SetArgs([]string{"llms-txt"})
 		var out bytes.Buffer
@@ -259,8 +393,15 @@ func TestNovelLlmsTxtCommandOutput(t *testing.T) {
 		if err := cmd.Execute(); err != nil {
 			t.Fatalf("llms-txt error = %v", err)
 		}
-		if !strings.Contains(out.String(), "Circle Developers") {
-			t.Errorf("output missing title; got: %q", out.String())
+		var got map[string]any
+		if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+			t.Fatalf("json.Unmarshal error = %v; output = %q", err, out.String())
+		}
+		if got["title"] != "Circle Developers" {
+			t.Errorf("json title = %q", got["title"])
+		}
+		if got["content"] != llmsTxtFixture {
+			t.Errorf("json content is not the fixture")
 		}
 	})
 
