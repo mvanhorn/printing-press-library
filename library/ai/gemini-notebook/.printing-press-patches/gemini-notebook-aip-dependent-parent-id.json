@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "gemini-notebook-aip-dependent-parent-id",
+  "applied_at": "2026-11-30",
+  "base_run_id": "20261130-001927-34d85327",
+  "base_printing_press_version": "4.35.4",
+  "summary": "Strip the notebooks/ AIP-122 resource prefix when substituting dependent {notebookId} path parameters during sync.",
+  "reason": "Google returns notebook names as notebooks/<id>; substituting the full resource name into /v1/notebooks/{notebookId}/sources produced 404 NOT_FOUND.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/notebook_protojson_empty_list_test.go"
+  ],
+  "validated_outcome": "Live sync --full synced notebooks and dependent sources with 0 errors and TestProtoJSONEmptyListEnvelope passed."
+}

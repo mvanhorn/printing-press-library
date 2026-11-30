@@ -1,0 +1,10 @@
+workflows:
+  - name: Check a file and compare two inventory captures
+    primary: true
+    steps:
+      - command: sources inspect-file --file=testdata/notebook-reference.txt
+        mode: local
+        expect_fields: [filename, mimeType, bytes]
+      - command: notebooks inventory-diff --before=testdata/inventory-before.json --after=testdata/inventory-after.json
+        mode: local
+        expect_fields: [changeCount, changes]

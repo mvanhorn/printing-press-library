@@ -1,0 +1,4 @@
+info: learn: defaulting self-learning loop on (opt out with learn.disabled: true)
+warning: novel feature command "notebooks" maps to generated command path; skipping novel stub
+warning: novel feature command "sources" maps to generated command path; skipping novel stub
+Generated gemini-notebook at <runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/pipeline/scaffold

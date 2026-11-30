@@ -1,0 +1,78 @@
+{
+  "live_check": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "features": [
+      {
+        "name": "Inventory comparison",
+        "command": "notebooks inventory-diff",
+        "example": "gemini-notebook-pp-cli notebooks inventory-diff --before=testdata/inventory-before.json --after=testdata/inventory-after.json --json",
+        "status": "pass",
+        "output_sample": "{\"changeCount\":1,\"changes\":[{\"after\":{\"kind\":\"source\",\"name\":\"\u003credacted\u003e\",\"state\":\"ACTIVE\"},\"before\":{\"kind\":\"source\",\"name\":\"\u003credacted\u003e\",\"state\":\"PROCESSING\"},\"change\":\"updated\",\"kind\":\"source\",\"name\":\"\u003credacted\u003e\"}],\"selection\":{\"ownership\":\"all\"}}"
+      },
+      {
+        "name": "Upload file inspection",
+        "command": "sources inspect-file",
+        "example": "gemini-notebook-pp-cli sources inspect-file --file=testdata/notebook-reference.txt --json",
+        "status": "pass",
+        "output_sample": "{\n  \"filename\": \"notebook-reference.txt\",\n  \"mimeType\": \"text/plain\",\n  \"bytes\": 67\n}\n"
+      }
+    ],
+    "binary_refresh": {
+      "action": "no_stage",
+      "binary_path": "<runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli/gemini-notebook-pp-cli",
+      "reason": "no staged binary found"
+    },
+    "ran_at": "2026-11-30T06:40:20.351202Z",
+    "status": "available",
+    "review_status": "pass",
+    "checked": 2,
+    "evaluated": 2,
+    "pass_rate_pct": 100
+  },
+  "scorecard": {
+    "api_name": "gemini-notebook",
+    "steinberger": {
+      "output_modes": 10,
+      "auth": 10,
+      "error_handling": 10,
+      "terminal_ux": 10,
+      "readme": 10,
+      "doctor": 8,
+      "agent_native": 10,
+      "mcp_quality": 8,
+      "mcp_description_quality": 0,
+      "mcp_token_efficiency": 0,
+      "mcp_remote_transport": 5,
+      "mcp_tool_design": 10,
+      "mcp_surface_strategy": 10,
+      "local_cache": 10,
+      "cache_freshness": 5,
+      "breadth": 9,
+      "vision": 10,
+      "workflows": 10,
+      "insight": 10,
+      "agent_workflow_readiness": 9,
+      "path_validity": 10,
+      "auth_protocol": 10,
+      "data_pipeline_integrity": 7,
+      "sync_correctness": 10,
+      "type_fidelity": 5,
+      "dead_code": 5,
+      "live_api_verification": 0,
+      "total": 92,
+      "percentage": 92
+    },
+    "competitor_scores": null,
+    "overall_grade": "A",
+    "gap_report": [
+      "MCP: 8 tools (0 public, 8 auth-required) — readiness: full"
+    ],
+    "unscored_dimensions": [
+      "mcp_description_quality",
+      "mcp_token_efficiency",
+      "live_api_verification"
+    ]
+  }
+}

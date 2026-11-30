@@ -1,0 +1,159 @@
+{
+  "api_name": "Gemini Notebook",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "notebooklm-py",
+      "url": "https://github.com/teng-lin/notebooklm-py",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "gemini-notebook-mcp-cli",
+      "url": "https://github.com/jacob-bd/gemini-notebook-mcp-cli",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-11-30T06:24:19.039818Z",
+  "novel_features": [
+    {
+      "name": "Source readiness",
+      "command": "sources readiness",
+      "description": "Check the processing states of every source in a notebook.",
+      "rationale": "Join every source page into one readiness summary.",
+      "why_it_matters": "Check the processing states of every source in a notebook.",
+      "group": "Source preparation"
+    },
+    {
+      "name": "Expected URL reconciliation",
+      "command": "sources reconcile",
+      "description": "Check which expected URLs are missing or duplicated.",
+      "rationale": "Compare local expected URLs against all remote source pages.",
+      "why_it_matters": "Check which expected URLs are missing or duplicated.",
+      "group": "Source preparation"
+    },
+    {
+      "name": "Notebook inventory",
+      "command": "notebooks inventory",
+      "description": "Export metadata for selected notebooks and their sources.",
+      "rationale": "Join notebook lists with each source collection.",
+      "why_it_matters": "Export metadata for selected notebooks and their sources.",
+      "group": "Inventory"
+    },
+    {
+      "name": "Inventory comparison",
+      "command": "notebooks inventory-diff",
+      "description": "Check what changed between two saved inventories.",
+      "rationale": "Compare snapshots by full resource names.",
+      "example": "gemini-notebook-pp-cli notebooks inventory-diff --before=testdata/inventory-before.json --after=testdata/inventory-after.json --json",
+      "why_it_matters": "Check what changed between two saved inventories.",
+      "group": "Inventory"
+    },
+    {
+      "name": "Upload file inspection",
+      "command": "sources inspect-file",
+      "description": "Validate the MIME type and byte size of a local file before uploading.",
+      "rationale": "Apply the upload contract to the local file.",
+      "example": "gemini-notebook-pp-cli sources inspect-file --file=testdata/notebook-reference.txt --json",
+      "why_it_matters": "Validate the MIME type and byte size of a local file before uploading.",
+      "group": "Source preparation"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Source readiness",
+      "command": "sources readiness",
+      "description": "Check the processing states of every source in a notebook.",
+      "rationale": "Join every source page into one readiness summary.",
+      "why_it_matters": "Check the processing states of every source in a notebook.",
+      "group": "Source preparation"
+    },
+    {
+      "name": "Expected URL reconciliation",
+      "command": "sources reconcile",
+      "description": "Check which expected URLs are missing or duplicated.",
+      "rationale": "Compare local expected URLs against all remote source pages.",
+      "why_it_matters": "Check which expected URLs are missing or duplicated.",
+      "group": "Source preparation"
+    },
+    {
+      "name": "Notebook inventory",
+      "command": "notebooks inventory",
+      "description": "Export metadata for selected notebooks and their sources.",
+      "rationale": "Join notebook lists with each source collection.",
+      "why_it_matters": "Export metadata for selected notebooks and their sources.",
+      "group": "Inventory"
+    },
+    {
+      "name": "Inventory comparison",
+      "command": "notebooks inventory-diff",
+      "description": "Check what changed between two saved inventories.",
+      "rationale": "Compare snapshots by full resource names.",
+      "example": "gemini-notebook-pp-cli notebooks inventory-diff --before=testdata/inventory-before.json --after=testdata/inventory-after.json --json",
+      "why_it_matters": "Check what changed between two saved inventories.",
+      "group": "Inventory"
+    },
+    {
+      "name": "Upload file inspection",
+      "command": "sources inspect-file",
+      "description": "Validate the MIME type and byte size of a local file before uploading.",
+      "rationale": "Apply the upload contract to the local file.",
+      "example": "gemini-notebook-pp-cli sources inspect-file --file=testdata/notebook-reference.txt --json",
+      "why_it_matters": "Validate the MIME type and byte size of a local file before uploading.",
+      "group": "Source preparation"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "GEMINI_NOTEBOOK_TOKEN"
+  },
+  "narrative": {
+    "display_name": "Gemini Notebook",
+    "headline": "Manage Gemini Notebook sources and check ingestion from the terminal.",
+    "value_prop": "Use Google OAuth to work with notebooks and sources. Capture inventories and compare source readiness across runs.",
+    "auth_narrative": "Use a personal Google Account that has opened Gemini Notebook at least once. Enable `notebook.googleapis.com` on a Google Cloud project you can use for quota.\n\n```bash\nexport GEMINI_NOTEBOOK_QUOTA_PROJECT=\"your-google-cloud-project\"\ngcloud auth application-default login --scopes=\"https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook.readonly\"\ngemini-notebook-pp-cli doctor --json\n```\n\nUse the `https://www.googleapis.com/auth/notebook` scope when you need to create, rename, or upload. The CLI finds ADC from the standard location or the file named in `GOOGLE_APPLICATION_CREDENTIALS`. For ADC requests, the CLI uses the file's quota project when `GEMINI_NOTEBOOK_QUOTA_PROJECT` is absent. A short-lived token in `GEMINI_NOTEBOOK_TOKEN` takes precedence over ADC. Set the quota project explicitly when supplying a token minted by gcloud.\n\nSee [Google's authentication guide](https://developers.google.com/notebook/docs/authentication) for preview eligibility and OAuth setup.",
+    "quickstart": [
+      {
+        "command": "gemini-notebook-pp-cli notebooks list --agent",
+        "comment": "List notebooks accessible to the authenticated account."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "ADC refresh failed",
+        "fix": "Repeat the ADC login with the Notebook OAuth scope and verify the quota project."
+      },
+      {
+        "symptom": "403 PERMISSION_DENIED",
+        "fix": "Verify personal-account eligibility, the Notebook scope, API enablement, and permission to use the quota project."
+      }
+    ],
+    "when_to_use": "Use this CLI to prepare notebooks, add sources, verify processing, or collect inventory using the official Gemini Notebook REST API.",
+    "recipes": [
+      {
+        "title": "List owned notebooks",
+        "command": "gemini-notebook-pp-cli notebooks list --filter 'notebook.is_owner = true' --agent",
+        "explanation": "Ask Google to return notebooks you own."
+      }
+    ],
+    "trigger_phrases": [
+      "List Gemini Notebook notebooks",
+      "Check Gemini Notebook source readiness",
+      "Upload a source to Gemini Notebook"
+    ]
+  },
+  "homepage": "https://notebook.google/"
+}
