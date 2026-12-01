@@ -17,6 +17,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/cookiejar"
@@ -50,6 +51,13 @@ var firefoxHeaders = []struct{ name, value string }{
 	{"User-Agent", firefoxUserAgent},
 	{"Accept", firefoxAccept},
 	{"Accept-Language", firefoxAcceptLanguage},
+}
+
+// firefoxProxyFunc reads the environment on each dial so HTTPS_PROXY and
+// NO_PROXY changes apply without rebuilding the client. Tests replace it
+// because the environment form never proxies loopback addresses.
+var firefoxProxyFunc = func() func(*url.URL) (*url.URL, error) {
+	return httpproxy.FromEnvironment().ProxyFunc()
 }
 
 var errFirefoxNotH2 = errors.New("firefox transport: server did not negotiate h2")
@@ -97,6 +105,11 @@ type firefoxTransport struct {
 	h1    *http.Transport
 	plain *http.Transport
 
+	// headerTimeout bounds the wait for response headers on the HTTP/2
+	// path; h1 and plain carry it as ResponseHeaderTimeout. Zero means no
+	// header-only deadline.
+	headerTimeout time.Duration
+
 	mu      sync.Mutex
 	h1Hosts map[string]bool
 }
@@ -129,7 +142,23 @@ func newFirefoxTransport(timeout time.Duration, insecure bool) (*firefoxTranspor
 		MaxDecoderHeaderTableSize: firefoxHeaderTableSize,
 		IdleConnTimeout:           firefoxIdleConnTimeout,
 	}
-	return &firefoxTransport{h2: h2, h1: h1, plain: plain, h1Hosts: map[string]bool{}}, nil
+	return &firefoxTransport{h2: h2, h1: h1, plain: plain, headerTimeout: timeout, h1Hosts: map[string]bool{}}, nil
+}
+
+// withResponseHeaderTimeout returns a copy of the client transport whose
+// header-only deadline is d. Streaming callers drop http.Client.Timeout so
+// long bodies can finish and rely on this to stop a server that never
+// answers. The copy shares the HTTP/2 connection pool.
+func (t firefoxHeaderTripper) withResponseHeaderTimeout(d time.Duration) http.RoundTripper {
+	ct, ok := t.next.(*firefoxTransport)
+	if !ok {
+		return t
+	}
+	h1 := ct.h1.Clone()
+	h1.ResponseHeaderTimeout = d
+	plain := ct.plain.Clone()
+	plain.ResponseHeaderTimeout = d
+	return firefoxHeaderTripper{next: &firefoxTransport{h2: ct.h2, h1: h1, plain: plain, headerTimeout: d, h1Hosts: map[string]bool{}}}
 }
 
 func (t *firefoxTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -143,7 +172,7 @@ func (t *firefoxTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	if useH1 {
 		return t.h1.RoundTrip(req)
 	}
-	resp, err := t.h2.RoundTrip(req)
+	resp, err := t.roundTripH2(req)
 	if !errors.Is(err, errFirefoxNotH2) {
 		return resp, err
 	}
@@ -151,6 +180,43 @@ func (t *firefoxTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	t.h1Hosts[host] = true
 	t.mu.Unlock()
 	return t.h1.RoundTrip(req)
+}
+
+// roundTripH2 cancels the request if headers do not arrive within
+// headerTimeout, then hands the body a cancel-on-close so the deadline never
+// cuts off a download that has started.
+func (t *firefoxTransport) roundTripH2(req *http.Request) (*http.Response, error) {
+	if t.headerTimeout <= 0 {
+		return t.h2.RoundTrip(req)
+	}
+	ctx, cancel := context.WithCancel(req.Context())
+	timer := time.AfterFunc(t.headerTimeout, cancel)
+	resp, err := t.h2.RoundTrip(req.WithContext(ctx))
+	fired := !timer.Stop()
+	if err == nil && fired {
+		_ = resp.Body.Close()
+		err = context.Canceled
+	}
+	if err != nil {
+		cancel()
+		if fired && req.Context().Err() == nil && !errors.Is(err, errFirefoxNotH2) {
+			return nil, fmt.Errorf("firefox transport: timeout awaiting response headers after %s: %w", t.headerTimeout, err)
+		}
+		return nil, err
+	}
+	resp.Body = &firefoxCancelOnClose{ReadCloser: resp.Body, cancel: cancel}
+	return resp, nil
+}
+
+type firefoxCancelOnClose struct {
+	io.ReadCloser
+	cancel context.CancelFunc
+}
+
+func (b *firefoxCancelOnClose) Close() error {
+	err := b.ReadCloser.Close()
+	b.cancel()
+	return err
 }
 
 func firefoxDialH2(ctx context.Context, addr string, insecure bool) (net.Conn, error) {
@@ -198,9 +264,7 @@ func firefoxDialTLS(ctx context.Context, addr string, alpn []string, insecure bo
 
 func firefoxDialTCP(ctx context.Context, addr string, insecure bool) (net.Conn, error) {
 	var dialer net.Dialer
-	// Read the environment on each dial so HTTPS_PROXY and NO_PROXY changes
-	// apply without rebuilding the client.
-	proxyURL, err := httpproxy.FromEnvironment().ProxyFunc()(&url.URL{Scheme: "https", Host: addr})
+	proxyURL, err := firefoxProxyFunc()(&url.URL{Scheme: "https", Host: addr})
 	if err != nil {
 		return nil, err
 	}

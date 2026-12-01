@@ -240,10 +240,13 @@ func StreamingHTTPClient(base *http.Client, headerTimeout time.Duration) *http.C
 	}
 	clone := *base
 	clone.Timeout = 0
-	if t, ok := base.Transport.(*http.Transport); ok {
+	switch t := base.Transport.(type) {
+	case *http.Transport:
 		tr := t.Clone()
 		tr.ResponseHeaderTimeout = headerTimeout
 		clone.Transport = tr
+	case chromeHeaderTripper:
+		clone.Transport = t.withResponseHeaderTimeout(headerTimeout)
 	}
 	return &clone
 }
