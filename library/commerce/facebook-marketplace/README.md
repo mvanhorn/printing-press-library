@@ -305,7 +305,7 @@ Environment variables:
 
 ## HTTP Transport
 
-This CLI uses Chrome-compatible HTTP transport over HTTP/3 for browser-facing endpoints. It does not require a resident browser process for normal API calls.
+This CLI uses Chrome-compatible HTTP transport (HTTP/2 with HTTP/1.1 fallback) for browser-facing endpoints. It does not require a resident browser process for normal API calls.
 
 ---
 
