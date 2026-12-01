@@ -11620,6 +11620,55 @@
       }
     },
     {
+      "name": "gemini-notebook",
+      "category": "ai",
+      "api": "Gemini Notebook",
+      "description": "Manage Gemini Notebook sources and check ingestion from the terminal.",
+      "homepage": "https://notebook.google/",
+      "search_terms": [
+        "gemini-notebook",
+        "Gemini Notebook",
+        "gemini-notebook-pp-cli",
+        "Manage Gemini Notebook sources and check ingestion from the terminal.",
+        "Source readiness",
+        "sources readiness",
+        "Check the processing states of every source in a notebook.",
+        "Expected URL reconciliation",
+        "sources reconcile",
+        "Check which expected URLs are missing or duplicated.",
+        "Notebook inventory",
+        "notebooks inventory",
+        "Export metadata for selected notebooks and their sources.",
+        "Inventory comparison",
+        "notebooks inventory-diff",
+        "Check what changed between two saved inventories.",
+        "Upload file inspection",
+        "sources inspect-file",
+        "Validate the MIME type and byte size of a local file before uploading."
+      ],
+      "path": "library/ai/gemini-notebook",
+      "printer": "bobeglz",
+      "printer_name": "bobe",
+      "creator": {
+        "handle": "bobeglz",
+        "name": "bobe"
+      },
+      "mcp": {
+        "binary": "gemini-notebook-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 8,
+        "public_tool_count": 0,
+        "auth_type": "bearer_token",
+        "env_vars": [
+          "GEMINI_NOTEBOOK_TOKEN"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "gfonts",
       "category": "developer-tools",
       "api": "Google Fonts Metadata",
