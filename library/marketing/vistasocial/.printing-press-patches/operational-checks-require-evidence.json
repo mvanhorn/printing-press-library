@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "id": "operational-checks-require-evidence",
+  "applied_at": "2026-10-29",
+  "base_run_id": "20261029-194906-a7ed25a7",
+  "base_printing_press_version": "4.33.8",
+  "summary": "The five ops commands compute observable calendar, inbox, connection and historical checks from compatible snapshots.",
+  "reason": "Never infer replied state from seen/completed, deletion from leaving a filtered scope, or healthy delivery from missing profile data.",
+  "files": [
+    "internal/cli/ops.go",
+    "internal/cli/ops_behavior_test.go",
+    "internal/cli/ops_changes.go",
+    "internal/cli/ops_changes_test.go",
+    "internal/cli/ops_collisions.go",
+    "internal/cli/ops_collisions_test.go",
+    "internal/cli/ops_coverage.go",
+    "internal/cli/ops_coverage_test.go",
+    "internal/cli/ops_readiness.go",
+    "internal/cli/ops_readiness_test.go",
+    "internal/cli/ops_waiting.go",
+    "internal/cli/ops_waiting_test.go",
+    "internal/ops/changes.go",
+    "internal/ops/collisions.go",
+    "internal/ops/coverage.go",
+    "internal/ops/helpers.go",
+    "internal/ops/ops_test.go",
+    "internal/ops/readiness.go",
+    "internal/ops/scope.go",
+    "internal/ops/scope_test.go",
+    "internal/ops/waiting.go"
+  ],
+  "validated_outcome": "Focused behavioral and race tests plus fresh build/vet; final shipcheck and read-only live matrix recorded in manuscripts."
+}

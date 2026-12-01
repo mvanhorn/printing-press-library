@@ -1,0 +1,11 @@
+=== RUN   TestReviewR2CredentialLockIgnoresCallerDeadline
+    review_r2_probe_test.go:9: 1ms credential deadline returned only after held lock was released, elapsed=81ms
+--- PASS: TestReviewR2CredentialLockIgnoresCallerDeadline (0.10s)
+PASS
+ok  	vistasocial-pp-cli/internal/vista	0.417s
+=== RUN   TestReviewR2WritableLiteralQuestionMarkPath
+    review_r2_probe_test.go:5: Open(literal?scope.db): literal_file_exists=false truncated_file_exists=true
+    review_r2_probe_test.go:6: read-only same requested path succeeds=false
+--- PASS: TestReviewR2WritableLiteralQuestionMarkPath (0.01s)
+PASS
+ok  	vistasocial-pp-cli/internal/store	0.507s

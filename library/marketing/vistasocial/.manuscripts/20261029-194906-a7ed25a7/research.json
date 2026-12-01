@@ -1,0 +1,194 @@
+{
+  "api_name": "vistasocial",
+  "novelty_score": 9,
+  "alternatives": [
+    {
+      "name": "vista-social-cli",
+      "url": "https://github.com/dawid-ai/vista-social-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 10,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [
+    "all-POST read/write classification",
+    "OAuth MCP primary; REST optional"
+  ],
+  "recommendation": "proceed",
+  "researched_at": "2026-10-30T02:06:30.18242Z",
+  "novel_features": [
+    {
+      "name": "Publishing coverage matrix",
+      "command": "ops coverage",
+      "description": "Find profile/day publishing shortfalls against an explicit target.",
+      "rationale": "Joins an explicit publishing target grid to scoped local publications.",
+      "example": "vistasocial-pp-cli ops coverage --from 2026-11-02 --to 2026-11-08 --timezone America/Monterrey --minimum 1 --agent",
+      "why_it_matters": "Weekly planning",
+      "group": "Publishing checks"
+    },
+    {
+      "name": "Exact schedule collisions",
+      "command": "ops collisions",
+      "description": "Find distinct scheduled posts sharing a profile and instant.",
+      "rationale": "Groups distinct publication IDs across retained local records.",
+      "example": "vistasocial-pp-cli ops collisions --agent",
+      "why_it_matters": "Before calendar approval",
+      "group": "Publishing checks"
+    },
+    {
+      "name": "Unanswered age ledger",
+      "command": "ops waiting",
+      "description": "List oldest unanswered inbound items with profile and evidence links.",
+      "rationale": "Validates the unanswered snapshot predicate and joins profile labels.",
+      "example": "vistasocial-pp-cli ops waiting --older-than 24h --agent",
+      "why_it_matters": "Daily community triage",
+      "group": "Account follow-up"
+    },
+    {
+      "name": "Review-to-review change ledger",
+      "command": "ops changes",
+      "description": "Compare two compatible observations without confusing scope departure with deletion.",
+      "rationale": "Retains historical snapshots unavailable from a current-list API call.",
+      "example": "vistasocial-pp-cli ops changes --agent",
+      "why_it_matters": "Review follow-up after two matching snapshots",
+      "group": "Account follow-up"
+    },
+    {
+      "name": "Scheduled delivery readiness",
+      "command": "ops readiness",
+      "description": "Find scheduled posts exposed to unhealthy or unknown profile connection status.",
+      "rationale": "Joins upcoming publications to exact vendor profile health states.",
+      "example": "vistasocial-pp-cli ops readiness --agent",
+      "why_it_matters": "Before publishing handoff",
+      "group": "Publishing checks"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Publishing coverage matrix",
+      "command": "ops coverage",
+      "description": "Find profile/day publishing shortfalls against an explicit target.",
+      "rationale": "Joins an explicit publishing target grid to scoped local publications.",
+      "example": "vistasocial-pp-cli ops coverage --from 2026-11-02 --to 2026-11-08 --timezone America/Monterrey --minimum 1 --agent",
+      "why_it_matters": "Weekly planning",
+      "group": "Publishing checks"
+    },
+    {
+      "name": "Exact schedule collisions",
+      "command": "ops collisions",
+      "description": "Find distinct scheduled posts sharing a profile and instant.",
+      "rationale": "Groups distinct publication IDs across retained local records.",
+      "example": "vistasocial-pp-cli ops collisions --agent",
+      "why_it_matters": "Before calendar approval",
+      "group": "Publishing checks"
+    },
+    {
+      "name": "Unanswered age ledger",
+      "command": "ops waiting",
+      "description": "List oldest unanswered inbound items with profile and evidence links.",
+      "rationale": "Validates the unanswered snapshot predicate and joins profile labels.",
+      "example": "vistasocial-pp-cli ops waiting --older-than 24h --agent",
+      "why_it_matters": "Daily community triage",
+      "group": "Account follow-up"
+    },
+    {
+      "name": "Review-to-review change ledger",
+      "command": "ops changes",
+      "description": "Compare two compatible observations without confusing scope departure with deletion.",
+      "rationale": "Retains historical snapshots unavailable from a current-list API call.",
+      "example": "vistasocial-pp-cli ops changes --agent",
+      "why_it_matters": "Review follow-up after two matching snapshots",
+      "group": "Account follow-up"
+    },
+    {
+      "name": "Scheduled delivery readiness",
+      "command": "ops readiness",
+      "description": "Find scheduled posts exposed to unhealthy or unknown profile connection status.",
+      "rationale": "Joins upcoming publications to exact vendor profile health states.",
+      "example": "vistasocial-pp-cli ops readiness --agent",
+      "why_it_matters": "Before publishing handoff",
+      "group": "Publishing checks"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "VISTA_SOCIAL_API_KEY"
+  },
+  "narrative": {
+    "display_name": "Vista Social",
+    "headline": "Vista Social from the terminal through official OAuth, with scoped local history and publishing checks.",
+    "value_prop": "Use the official MCP connection without an API add-on, or use REST when a workspace API key is available. Inspect typed platform operations and compare retained local snapshots with explicit freshness and completeness.",
+    "auth_narrative": "Live operations require OAuth login or a workspace API key. Run vistasocial-pp-cli auth login for the official hosted MCP using PKCE and a loopback callback, then auth status --agent. Optional REST reads VISTA_SOCIAL_API_KEY or auth set-token; the workspace plan must include API-key access. A configured REST key takes precedence; REST errors do not silently switch accounts or transports. OAuth credentials are stored privately next to config.toml in config.toml.oauth.json, separately from code, SQLite and manuscripts.",
+    "quickstart": [
+      {
+        "command": "vistasocial-pp-cli doctor --dry-run",
+        "comment": "Check setup safely before credentials."
+      },
+      {
+        "command": "vistasocial-pp-cli remote tools --agent",
+        "comment": "Discover the capabilities available to the authenticated account."
+      },
+      {
+        "command": "vistasocial-pp-cli api call me --agent",
+        "comment": "Confirm the active account without changing data."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "API key creation is blocked by the workspace plan.",
+        "fix": "Use auth login for official OAuth MCP; do not purchase an upgrade automatically."
+      },
+      {
+        "symptom": "A local check reports unknown or partial coverage.",
+        "fix": "Sync the requested profile/date scope and inspect snapshot completeness; absence from a bounded page is not proof of a gap."
+      },
+      {
+        "symptom": "audit-log returns feature_disabled.",
+        "fix": "Audit logging must be enabled for the account; OAuth does not enable a missing account feature. Do not buy or change a subscription automatically."
+      },
+      {
+        "symptom": "A read needs an opaque profile, tag or workflow identifier.",
+        "fix": "Resolve an existing identifier from the matching list operation. Synthetic documentation IDs are not account fixtures; a missing real fixture remains unverified."
+      },
+      {
+        "symptom": "A report rejects date_from/date_to under OAuth MCP.",
+        "fix": "Use YYYY-MM-DD calendar dates for the report tool, rather than timestamps from older examples."
+      }
+    ],
+    "when_to_use": "Use for Vista Social content planning, account-specific profile/post/inbox reads, explicit write previews and scoped local follow-up. Use ops checks after collecting compatible snapshots.",
+    "anti_triggers": [
+      "Do not use for billing, subscription upgrades or paid-ad reporting.",
+      "Do not publish, reply, email, invite or delete without an exact user request.",
+      "Do not use a partial local snapshot to claim complete workspace coverage.",
+      "Do not use Facebook Group connections for automatic posting, comment replies or analytics; groups only support planning and reminders."
+    ],
+    "recipes": [
+      {
+        "title": "Inspect a compact profile response",
+        "command": "vistasocial-pp-cli api call profilesSearch --input '{}' --agent --select data",
+        "explanation": "Narrow the live response before further analysis."
+      },
+      {
+        "title": "Find matching time slots",
+        "command": "vistasocial-pp-cli ops collisions --agent",
+        "explanation": "Inspect only observed distinct scheduled publications on the same profile."
+      },
+      {
+        "title": "Read an old unanswered queue",
+        "command": "vistasocial-pp-cli ops waiting --older-than 24h --agent",
+        "explanation": "Require a snapshot explicitly filtered to unanswered inbound items."
+      }
+    ],
+    "trigger_phrases": [
+      "revisa el calendario de Vista Social",
+      "busca mensajes sin respuesta",
+      "comprueba publicaciones programadas",
+      "use Vista Social",
+      "run Vista Social"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "comparison": "promoted source vs accepted working source, byte for byte",
+  "files_compared": 344,
+  "mismatches": [],
+  "acceptance_status": "pass",
+  "tests_passed": 415,
+  "tests_skipped": 277
+}

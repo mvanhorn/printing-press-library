@@ -1,0 +1,94 @@
+{
+  "version": {
+    "exit_code": 0,
+    "nonempty_output": true
+  },
+  "auth_status": {
+    "exit_code": 0,
+    "json_valid": true,
+    "root_keys": [
+      "auth_mode",
+      "authenticated",
+      "expired",
+      "expires_at",
+      "oauth_present",
+      "refresh_token_present",
+      "rest_api_key_present",
+      "scope",
+      "verified"
+    ],
+    "auth_mode": "oauth_mcp",
+    "authenticated": true
+  },
+  "doctor": {
+    "exit_code": 0,
+    "json_valid": true,
+    "root_keys": [
+      "agentcookie",
+      "api",
+      "auth",
+      "auth_hint",
+      "auth_mode",
+      "auth_source",
+      "base_url",
+      "config",
+      "config_path",
+      "credentials",
+      "credentials_location",
+      "env_vars",
+      "expires_at",
+      "paths",
+      "refresh_token_present",
+      "verified",
+      "verify_mode",
+      "version"
+    ],
+    "auth_mode": "oauth_mcp"
+  },
+  "mcp_initialize": {
+    "ok": true
+  },
+  "context": {
+    "is_error": false,
+    "jsonrpc_error": false,
+    "json_valid": true,
+    "root_keys": [
+      "api",
+      "archetype",
+      "auth",
+      "command_mirror_capabilities",
+      "description",
+      "endpoint_count",
+      "learn_protocol",
+      "paths",
+      "playbook",
+      "query_tips",
+      "resources",
+      "tool_count",
+      "tool_surface"
+    ]
+  },
+  "vistasocial_read": {
+    "is_error": false,
+    "jsonrpc_error": false,
+    "json_valid": true,
+    "root_keys": [
+      "data",
+      "ok"
+    ],
+    "identity_fields_present": true
+  },
+  "sql": {
+    "is_error": false,
+    "jsonrpc_error": false,
+    "json_valid": true,
+    "root_keys": [
+      "columns",
+      "count",
+      "resumable",
+      "rows",
+      "store_status",
+      "truncated"
+    ]
+  }
+}

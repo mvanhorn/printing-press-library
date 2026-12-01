@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "safe-build-floor-and-request-rate-units",
+  "applied_at": "2026-10-29",
+  "base_run_id": "20261029-194906-a7ed25a7",
+  "base_printing_press_version": "4.33.8",
+  "summary": "Verified builds use Go 1.26.11 and the CLI rate setting is expressed in requests per second.",
+  "reason": "The generator emitted an older vulnerable stdlib floor; the service REST budget of60/minute is1request/second, not60requests/second. Remove unused JSON/positional helpers and the hidden GET-only tail scaffold when the official API exposes no GET collection; no invented routes or unsupported polling promise.",
+  "files": [
+    "go.mod",
+    "internal/cli/root.go",
+    "internal/cli/helpers.go"
+  ],
+  "validated_outcome": "Focused behavioral and race tests plus fresh build/vet; final shipcheck and read-only live matrix recorded in manuscripts."
+}

@@ -1,0 +1,3855 @@
+{
+  "level": "full",
+  "verdict": "FAIL",
+  "matrix_size": 434,
+  "passed": 365,
+  "failed": 69,
+  "skipped": 262,
+  "unverified": 262,
+  "pass_rate": 84.10138248847926,
+  "ran_at": "2026-10-30T04:17:59.873559Z",
+  "tests": [
+    {
+      "command": "api",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "api",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "command does not honour --dry-run"
+    },
+    {
+      "command": "api call",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "api call",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "api call",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "api call",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "api call",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "api operations",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "api operations",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "api operations",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "api operations",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "api operations",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "audit-log",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "audit-log",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "audit-log",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "audit-log",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "audit-log",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "automations get",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "automations get",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "automations get",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "automations get",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "automations get",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "automations results",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "automations results",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "automations results",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "automations results",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "automations results",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "automations save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "automations save",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "automations save",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "automations save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "automations save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "automations search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "automations search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "automations search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "automations search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "automations search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "automations status",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "automations status",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "automations status",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "automations status",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "automations status",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "boosts",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "boosts",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "boosts",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "boosts",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "boosts",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "calendar notes-delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "calendar notes-delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "calendar notes-delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "calendar notes-delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "calendar notes-delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "calendar notes-save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "calendar notes-save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "calendar notes-save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "calendar notes-save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "calendar notes-save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "calendars list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "calendars list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "calendars list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "calendars list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "calendars list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "calendars manage",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "calendars manage",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "calendars manage",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "calendars manage",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "calendars manage",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "devices",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "devices",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "devices",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "devices",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "devices",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "doctor",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "doctor",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "doctor",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "feedback",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "feedback",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"text\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "feedback",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"text\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "feedback",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "feedback",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "non-id positional \"text\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "feedback",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "feedback list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "feedback list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "feedback list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "feedback list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "feedback list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "ideas save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ideas save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ideas save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ideas save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ideas save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "ideas search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ideas search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ideas search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ideas search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ideas search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "import",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "import",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"resource\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "import",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"resource\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "import",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "import",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "non-id positional \"resource\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "import",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "inbox actions",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "inbox actions",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "inbox actions",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "inbox actions",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "inbox actions",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "inbox search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "inbox search",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "inbox search",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "inbox search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "inbox search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "inbox stats",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "inbox stats",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "inbox stats",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "inbox stats",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "inbox stats",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "knowledge content-delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge content-delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge content-delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge content-delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "knowledge content-delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "knowledge content-save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge content-save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge content-save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge content-save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "knowledge content-save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "knowledge delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "knowledge delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "knowledge list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge list",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "knowledge list",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "knowledge list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "knowledge list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "knowledge save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "knowledge save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "knowledge save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "learnings candidates",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings candidates",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "learnings candidates",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "learnings candidates",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "learnings candidates",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "learnings confirm",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings confirm",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "blocked-fixture: required API parameter"
+    },
+    {
+      "command": "learnings confirm",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "blocked-fixture: required API parameter"
+    },
+    {
+      "command": "learnings confirm",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "learnings confirm",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "blocked-fixture: required API parameter"
+    },
+    {
+      "command": "learnings confirm",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "learnings forget",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings forget",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"query\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "learnings forget",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"query\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "learnings forget",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "learnings forget",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "non-id positional \"query\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "learnings forget",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "learnings list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "learnings list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "learnings list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "learnings list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "learnings purge",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings purge",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "learnings purge",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "learnings purge",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "learnings purge",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "learnings purge",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "learnings reject",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings reject",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "blocked-fixture: required API parameter"
+    },
+    {
+      "command": "learnings reject",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "blocked-fixture: required API parameter"
+    },
+    {
+      "command": "learnings reject",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "learnings reject",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "blocked-fixture: required API parameter"
+    },
+    {
+      "command": "learnings reject",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "learnings stats",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "learnings stats",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "learnings stats",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "learnings stats",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "learnings stats",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "macros apply",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "macros apply",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "macros apply",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "macros apply",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "macros apply",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "macros create",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "macros create",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "macros create",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "macros create",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "macros create",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "macros list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "macros list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "macros list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "macros list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "macros list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "me",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "me",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "me",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "me",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "me",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "media create",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "media create",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "media create",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "media create",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "media create",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "media search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "media search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "media search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "media search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "media search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "media update",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "media update",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "media update",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "media update",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "media update",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "networks",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "networks",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "networks",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "networks",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "networks",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "ops",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ops",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ops",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ops",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ops",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "ops changes",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ops changes",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ops changes",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ops changes",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ops changes",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "ops collisions",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ops collisions",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ops collisions",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ops collisions",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ops collisions",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "ops coverage",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ops coverage",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ops coverage",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ops coverage",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ops coverage",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "ops readiness",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ops readiness",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ops readiness",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ops readiness",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ops readiness",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "ops waiting",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "ops waiting",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "ops waiting",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "ops waiting",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "ops waiting",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "pages import",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "pages import",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "pages import",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "pages import",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "pages import",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "pages list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "pages list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "pages list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "pages list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "pages list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "playbook amend",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "playbook amend",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "playbook amend",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "playbook amend",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "playbook amend",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "playbook amend",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "playbook list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "playbook list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "playbook list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "playbook list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "playbook list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-add",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-add",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-add",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-add",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts comments-add",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "posts comments-list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts comments-list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts comments-list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "posts delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "posts get",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts get",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts get",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts get",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts get",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "posts optimal-times",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts optimal-times",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts optimal-times",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts optimal-times",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts optimal-times",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "posts review",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts review",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts review",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts review",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts review",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "posts save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "posts search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "posts search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "posts search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "posts search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "posts search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "profile delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile delete",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile delete",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "profile delete",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "profile list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "profile list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "profile save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile save",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile save",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "profile save",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "profile show",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile show",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile show",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile show",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 1
+    },
+    {
+      "command": "profile show",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": 1,
+      "reason": "no --dry-run short-circuit"
+    },
+    {
+      "command": "profile use",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile use",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile use",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile use",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "profile use",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile use",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "profile-groups create",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups create",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups create",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups create",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "profile-groups create",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "profile-groups list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "profile-groups list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "profile-groups search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "profile-groups search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "profile-groups update",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups update",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups update",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile-groups update",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "profile-groups update",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "profiles",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profiles",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profiles",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profiles",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "profiles",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "projects duplicate",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "projects duplicate",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "projects duplicate",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "projects duplicate",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "projects duplicate",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "projects list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "projects list",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "projects list",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "projects list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "projects list",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": 2,
+      "reason": "no --dry-run short-circuit"
+    },
+    {
+      "command": "projects save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "projects save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "projects save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "projects save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "projects save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "projects statuses",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "projects statuses",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "projects statuses",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "projects statuses",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "projects statuses",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "query",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "query",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "query",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "query",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 2
+    },
+    {
+      "command": "query",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "queues clear",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "queues clear",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "queues clear",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "queues clear",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "queues clear",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "queues duplicate",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "queues duplicate",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "queues duplicate",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "queues duplicate",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "queues duplicate",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "queues list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "queues list",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "queues list",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "queues list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "queues list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "queues save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "queues save",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "queues save",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "queues save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "queues save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "recall",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "recall",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "non-id positional \"query\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "recall",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "non-id positional \"query\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "recall",
+      "kind": "error_path",
+      "status": "pass"
+    },
+    {
+      "command": "recall",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "remote",
+      "kind": "help",
+      "status": "fail",
+      "reason": "missing Examples section"
+    },
+    {
+      "command": "remote",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "help check failed"
+    },
+    {
+      "command": "remote",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "help check failed"
+    },
+    {
+      "command": "remote",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "help check failed"
+    },
+    {
+      "command": "remote call",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "remote call",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "remote call",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "remote call",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "remote call",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "remote tools",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "remote tools",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "remote tools",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "remote tools",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "remote tools",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "reports inbox-performance",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "reports inbox-performance",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "reports inbox-performance",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "reports inbox-performance",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "reports inbox-performance",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "reports industry-benchmark",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "reports industry-benchmark",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "reports industry-benchmark",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "reports industry-benchmark",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "reports industry-benchmark",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "reports post-performance",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "reports post-performance",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "reports post-performance",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "reports post-performance",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "reports post-performance",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "reports profile-metrics",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "reports profile-metrics",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "reports profile-metrics",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "reports profile-metrics",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "reports profile-metrics",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "reports sentiment",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "reports sentiment",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "reports sentiment",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "reports sentiment",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "reports sentiment",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "error_path",
+      "status": "fail",
+      "reason": "expected non-zero exit for invalid argument"
+    },
+    {
+      "command": "search",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "shared-calendars delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "shared-calendars list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "shared-calendars list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "shared-calendars save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "shared-calendars save",
+      "kind": "happy_path",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "shared-calendars save",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "reason": "unsynthesizable-body"
+    },
+    {
+      "command": "shared-calendars save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "shared-calendars save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "snapshot capture",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot capture",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot capture",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot capture",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "mutating command; error_path would call live API without --dry-run"
+    },
+    {
+      "command": "snapshot capture",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "snapshot capture",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "snapshot list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "snapshot list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot show",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "snapshot show",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 3,
+      "reason": "exit 3"
+    },
+    {
+      "command": "snapshot show",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 3,
+      "reason": "exit 3"
+    },
+    {
+      "command": "snapshot show",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 2
+    },
+    {
+      "command": "snapshot show",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "sync",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "sync",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tags get",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tags get",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "tags get",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "tags get",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tags get",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "tags manage",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tags manage",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tags manage",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tags manage",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tags manage",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tags save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tags save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tags save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tags save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tags save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tags search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tags search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tags search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tags search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tags search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "task-fields",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "task-fields",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "task-fields",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "task-fields",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "task-fields",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "tasks attachments-add",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks attachments-add",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks attachments-add",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks attachments-add",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks attachments-add",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks attachments-remove",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks attachments-remove",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks attachments-remove",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks attachments-remove",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks attachments-remove",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks checklist-add",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-add",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-add",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-add",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks checklist-add",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks checklist-delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks checklist-delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks checklist-update",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks checklist-update",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "tasks checklist-update",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "tasks checklist-update",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks checklist-update",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks comments-add",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-add",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-add",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-add",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks comments-add",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks comments-delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks comments-delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks comments-update",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-update",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-update",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks comments-update",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks comments-update",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks create",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks create",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks create",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks create",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks create",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "tasks get",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks get",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks get",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks get",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks get",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "tasks my",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks my",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks my",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks my",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks my",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "tasks search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "tasks search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "tasks search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "tasks search",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "tasks search",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "teach",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "teach",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "teach",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "teach",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "teach",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "teach",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "teach-lookup",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "teach-lookup",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "teach-lookup",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "teach-lookup",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "teach-lookup",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "teach-lookup",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "teach-pattern",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "teach-pattern",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "teach-pattern",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "teach-pattern",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "teach-pattern",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "teach-pattern",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "teach-playbook",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "teach-playbook",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "teach-playbook",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "teach-playbook",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "teach-playbook",
+      "kind": "error_path_real",
+      "status": "skip",
+      "reason": "mutating command dry-run only"
+    },
+    {
+      "command": "teach-playbook",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "timezones",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "timezones",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "timezones",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "timezones",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "timezones",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "trend-listeners create",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners create",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners create",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners create",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "trend-listeners create",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "trend-listeners list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners list",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "trend-listeners list",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "trend-listeners list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "trend-listeners list",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": 2,
+      "reason": "no --dry-run short-circuit"
+    },
+    {
+      "command": "trend-listeners matches",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners matches",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners matches",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners matches",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "trend-listeners matches",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "trend-listeners update",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners update",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners update",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "trend-listeners update",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "trend-listeners update",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "trends",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "trends",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "trends",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "trends",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "trends",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "users delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "users delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "users delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "users delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "users delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "users get",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "users get",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "users get",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "users get",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "users get",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "users groups-list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "users groups-list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "users groups-list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "users groups-list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "users groups-list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "users list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "users list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "users list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "users list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "users list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "users save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "users save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "users save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "users save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "users save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "which",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 2
+    },
+    {
+      "command": "which",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "command does not honour --dry-run"
+    },
+    {
+      "command": "workflow status",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "workflow status",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "workflow status",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "workflow status",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "workflow status",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "command does not honour --dry-run"
+    },
+    {
+      "command": "workflows delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "workflows delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "workflows delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "workflows delete",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "workflows delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    },
+    {
+      "command": "workflows list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "workflows list",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "workflows list",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 5,
+      "reason": "exit 5"
+    },
+    {
+      "command": "workflows list",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "workflows list",
+      "kind": "dry_run_json",
+      "status": "fail",
+      "reason": "empty dry-run action"
+    },
+    {
+      "command": "workflows save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "workflows save",
+      "kind": "happy_path",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "workflows save",
+      "kind": "json_fidelity",
+      "status": "fail",
+      "exit_code": 2,
+      "reason": "exit 2"
+    },
+    {
+      "command": "workflows save",
+      "kind": "error_path",
+      "status": "skip",
+      "reason": "no positional argument"
+    },
+    {
+      "command": "workflows save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "reason": "mutating command requires --allow-destructive"
+    }
+  ]
+}

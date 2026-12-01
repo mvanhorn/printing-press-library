@@ -1,0 +1,653 @@
+[
+  {
+    "path": "/v2/posts/comments/add",
+    "operation_id": "postsCommentsAdd",
+    "tool": "addInternalComment",
+    "read_only": false,
+    "summary": "Add internal comment"
+  },
+  {
+    "path": "/v2/tasks/attachments/add",
+    "operation_id": "tasksAttachmentsAdd",
+    "tool": "addTaskAttachment",
+    "read_only": false,
+    "summary": "Attach a file or link to a Vista Work task"
+  },
+  {
+    "path": "/v2/tasks/checklist/add",
+    "operation_id": "tasksChecklistAdd",
+    "tool": "addTaskChecklistItem",
+    "read_only": false,
+    "summary": "Add a Vista Work checklist item"
+  },
+  {
+    "path": "/v2/tasks/comments/add",
+    "operation_id": "tasksCommentsAdd",
+    "tool": "addTaskComment",
+    "read_only": false,
+    "summary": "Comment on a Vista Work task"
+  },
+  {
+    "path": "/v2/macros/apply",
+    "operation_id": "macrosApply",
+    "tool": "applyMacro",
+    "read_only": false,
+    "summary": "Apply a macro to inbox items"
+  },
+  {
+    "path": "/v2/posts/review",
+    "operation_id": "postsReview",
+    "tool": "approveOrRejectPost",
+    "read_only": false,
+    "summary": "Approve or reject post(s)"
+  },
+  {
+    "path": "/v2/queues/clear",
+    "operation_id": "queuesClear",
+    "tool": "clearProfileQueue",
+    "read_only": false,
+    "summary": "Clear a publishing queue"
+  },
+  {
+    "path": "/v2/macros/create",
+    "operation_id": "macrosCreate",
+    "tool": "createMacro",
+    "read_only": false,
+    "summary": "Create a message macro"
+  },
+  {
+    "path": "/v2/media/create",
+    "operation_id": "mediaCreate",
+    "tool": "createMedia",
+    "read_only": false,
+    "summary": "Create media"
+  },
+  {
+    "path": "/v2/automations/save",
+    "operation_id": "automationsSave",
+    "tool": "createOrUpdateAutomation",
+    "read_only": false,
+    "summary": "Create or update a DM automation"
+  },
+  {
+    "path": "/v2/calendar/notes/save",
+    "operation_id": "calendarNotesSave",
+    "tool": "createOrUpdateCalendarNote",
+    "read_only": false,
+    "summary": "Create or update a calendar note"
+  },
+  {
+    "path": "/v2/ideas/save",
+    "operation_id": "ideasSave",
+    "tool": "createOrUpdateIdea",
+    "read_only": false,
+    "summary": "Create or update idea"
+  },
+  {
+    "path": "/v2/knowledge/save",
+    "operation_id": "knowledgeSave",
+    "tool": "createOrUpdateKnowledge",
+    "read_only": false,
+    "summary": "Create or update an AI Training & Knowledge repo"
+  },
+  {
+    "path": "/v2/knowledge/content/save",
+    "operation_id": "knowledgeContentSave",
+    "tool": "createOrUpdateKnowledgeContent",
+    "read_only": false,
+    "summary": "Add or replace content in an AI Training & Knowledge repo"
+  },
+  {
+    "path": "/v2/posts/save",
+    "operation_id": "postsSave",
+    "tool": "createOrUpdatePost",
+    "read_only": false,
+    "summary": "Create or update a post"
+  },
+  {
+    "path": "/v2/queues/save",
+    "operation_id": "queuesSave",
+    "tool": "createOrUpdateProfileQueue",
+    "read_only": false,
+    "summary": "Set a profile publishing queue"
+  },
+  {
+    "path": "/v2/projects/save",
+    "operation_id": "projectsSave",
+    "tool": "createOrUpdateProject",
+    "read_only": false,
+    "summary": "Create or update a Vista Work project"
+  },
+  {
+    "path": "/v2/shared-calendars/save",
+    "operation_id": "sharedCalendarsSave",
+    "tool": "createOrUpdateSharedCalendar",
+    "read_only": false,
+    "summary": "Create or update a shared calendar link"
+  },
+  {
+    "path": "/v2/tags/save",
+    "operation_id": "tagsSave",
+    "tool": "createOrUpdateTag",
+    "read_only": false,
+    "summary": "Create or update a tag"
+  },
+  {
+    "path": "/v2/tasks/create",
+    "operation_id": "tasksCreate",
+    "tool": "createOrUpdateTask",
+    "read_only": false,
+    "summary": "Create or update a Vista Work task"
+  },
+  {
+    "path": "/v2/users/save",
+    "operation_id": "usersSave",
+    "tool": "createOrUpdateUser",
+    "read_only": false,
+    "summary": "Create or update user"
+  },
+  {
+    "path": "/v2/workflows/save",
+    "operation_id": "workflowsSave",
+    "tool": "createOrUpdateWorkflow",
+    "read_only": false,
+    "summary": "Create or update an approval workflow"
+  },
+  {
+    "path": "/v2/profile-groups/create",
+    "operation_id": "profileGroupsCreate",
+    "tool": "createProfileGroup",
+    "read_only": false,
+    "summary": "Create profile group"
+  },
+  {
+    "path": "/v2/trend-listeners/create",
+    "operation_id": "trendListenersCreate",
+    "tool": "createTrendListener",
+    "read_only": false,
+    "summary": "Create a persistent trends listener"
+  },
+  {
+    "path": "/v2/calendar/notes/delete",
+    "operation_id": "calendarNotesDelete",
+    "tool": "deleteCalendarNote",
+    "read_only": false,
+    "summary": "Delete a calendar note"
+  },
+  {
+    "path": "/v2/knowledge/delete",
+    "operation_id": "knowledgeDelete",
+    "tool": "deleteKnowledge",
+    "read_only": false,
+    "summary": "Delete an AI Training & Knowledge repo"
+  },
+  {
+    "path": "/v2/knowledge/content/delete",
+    "operation_id": "knowledgeContentDelete",
+    "tool": "deleteKnowledgeContent",
+    "read_only": false,
+    "summary": "Delete one piece of AI Training & Knowledge content"
+  },
+  {
+    "path": "/v2/posts/delete",
+    "operation_id": "postsDelete",
+    "tool": "deletePost",
+    "read_only": false,
+    "summary": "Delete post(s)"
+  },
+  {
+    "path": "/v2/shared-calendars/delete",
+    "operation_id": "sharedCalendarsDelete",
+    "tool": "deleteSharedCalendar",
+    "read_only": false,
+    "summary": "Delete shared calendar links"
+  },
+  {
+    "path": "/v2/tasks/delete",
+    "operation_id": "tasksDelete",
+    "tool": "deleteTask",
+    "read_only": false,
+    "summary": "Delete a Vista Work task"
+  },
+  {
+    "path": "/v2/tasks/checklist/delete",
+    "operation_id": "tasksChecklistDelete",
+    "tool": "deleteTaskChecklistItem",
+    "read_only": false,
+    "summary": "Delete a Vista Work checklist item"
+  },
+  {
+    "path": "/v2/tasks/comments/delete",
+    "operation_id": "tasksCommentsDelete",
+    "tool": "deleteTaskComment",
+    "read_only": false,
+    "summary": "Delete a Vista Work task comment"
+  },
+  {
+    "path": "/v2/users/delete",
+    "operation_id": "usersDelete",
+    "tool": "deleteUser",
+    "read_only": false,
+    "summary": "Delete user"
+  },
+  {
+    "path": "/v2/workflows/delete",
+    "operation_id": "workflowsDelete",
+    "tool": "deleteWorkflow",
+    "read_only": false,
+    "summary": "Delete an approval workflow"
+  },
+  {
+    "path": "/v2/queues/duplicate",
+    "operation_id": "queuesDuplicate",
+    "tool": "duplicateProfileQueue",
+    "read_only": false,
+    "summary": "Copy a publishing queue to other profiles"
+  },
+  {
+    "path": "/v2/projects/duplicate",
+    "operation_id": "projectsDuplicate",
+    "tool": "duplicateProject",
+    "read_only": false,
+    "summary": "Duplicate a Vista Work project"
+  },
+  {
+    "path": "/v2/media/search",
+    "operation_id": "mediaSearch",
+    "tool": "findMedia",
+    "read_only": true,
+    "summary": "Find media (library or external)"
+  },
+  {
+    "path": "/v2/profile-groups/list",
+    "operation_id": "profileGroupsList",
+    "tool": "findProfileGroups",
+    "read_only": true,
+    "summary": "Find profile groups"
+  },
+  {
+    "path": "/v2/profiles/search",
+    "operation_id": "profilesSearch",
+    "tool": "findProfiles",
+    "read_only": true,
+    "summary": "Find profiles"
+  },
+  {
+    "path": "/v2/trends/search",
+    "operation_id": "trendsSearch",
+    "tool": "findTrendingNow",
+    "read_only": true,
+    "summary": "Find what is trending right now"
+  },
+  {
+    "path": "/v2/automations/get",
+    "operation_id": "automationsGet",
+    "tool": "getAutomation",
+    "read_only": true,
+    "summary": "Get a DM automation"
+  },
+  {
+    "path": "/v2/automations/results",
+    "operation_id": "automationsResults",
+    "tool": "getAutomationResults",
+    "read_only": true,
+    "summary": "Get DM automation results"
+  },
+  {
+    "path": "/v2/devices/list",
+    "operation_id": "devicesList",
+    "tool": "getDevices",
+    "read_only": true,
+    "summary": "Get publishing devices"
+  },
+  {
+    "path": "/v2/reports/inbox-performance",
+    "operation_id": "reportsInboxPerformance",
+    "tool": "getInboxResponsePerformanceReport",
+    "read_only": true,
+    "summary": "Get inbox response performance report"
+  },
+  {
+    "path": "/v2/inbox/stats",
+    "operation_id": "inboxStats",
+    "tool": "getInboxStats",
+    "read_only": true,
+    "summary": "Get inbox stats (counts and breakdowns)"
+  },
+  {
+    "path": "/v2/reports/industry-benchmark",
+    "operation_id": "reportsIndustryBenchmark",
+    "tool": "getIndustryBenchmark",
+    "read_only": true,
+    "summary": "Get industry benchmark report"
+  },
+  {
+    "path": "/v2/posts/optimal-times",
+    "operation_id": "postsOptimalTimes",
+    "tool": "getOptimalPublishTimes",
+    "read_only": true,
+    "summary": "Get optimal publishing times"
+  },
+  {
+    "path": "/v2/posts/get",
+    "operation_id": "postsGet",
+    "tool": "getPost",
+    "read_only": true,
+    "summary": "Get post by id"
+  },
+  {
+    "path": "/v2/reports/profile-metrics",
+    "operation_id": "reportsProfileMetrics",
+    "tool": "getProfileMetrics",
+    "read_only": true,
+    "summary": "Get daily profile metrics"
+  },
+  {
+    "path": "/v2/queues/list",
+    "operation_id": "queuesList",
+    "tool": "getProfileQueues",
+    "read_only": true,
+    "summary": "Get publishing queues"
+  },
+  {
+    "path": "/v2/reports/post-performance",
+    "operation_id": "reportsPostPerformance",
+    "tool": "getPublishedPostPerformance",
+    "read_only": true,
+    "summary": "Get published post performance"
+  },
+  {
+    "path": "/v2/reports/sentiment",
+    "operation_id": "reportsSentiment",
+    "tool": "getSentimentReport",
+    "read_only": true,
+    "summary": "Get sentiment analysis report"
+  },
+  {
+    "path": "/v2/tags/get",
+    "operation_id": "tagsGet",
+    "tool": "getTag",
+    "read_only": true,
+    "summary": "Get tag details"
+  },
+  {
+    "path": "/v2/tasks/get",
+    "operation_id": "tasksGet",
+    "tool": "getTask",
+    "read_only": true,
+    "summary": "Get a Vista Work task"
+  },
+  {
+    "path": "/v2/trend-listeners/matches",
+    "operation_id": "trendListenersMatches",
+    "tool": "getTrendListenerMatches",
+    "read_only": true,
+    "summary": "Read captured trend matches for a listener"
+  },
+  {
+    "path": "/v2/users/get",
+    "operation_id": "usersGet",
+    "tool": "getUser",
+    "read_only": true,
+    "summary": "Get user"
+  },
+  {
+    "path": "/v2/pages/list",
+    "operation_id": "pagesList",
+    "tool": "getVistaPages",
+    "read_only": true,
+    "summary": "List Vista Pages"
+  },
+  {
+    "path": "/v2/pages/import",
+    "operation_id": "pagesImport",
+    "tool": "importVistaPage",
+    "read_only": false,
+    "summary": "Import Vista Page"
+  },
+  {
+    "path": "/v2/inbox/actions",
+    "operation_id": "inboxActions",
+    "tool": "inboxAction",
+    "read_only": false,
+    "summary": "Perform an action on an inbox item or conversation"
+  },
+  {
+    "path": "/v2/audit-log/list",
+    "operation_id": "auditLogList",
+    "tool": "listAuditLog",
+    "read_only": true,
+    "summary": "List audit log"
+  },
+  {
+    "path": "/v2/automations/search",
+    "operation_id": "automationsSearch",
+    "tool": "listAutomations",
+    "read_only": true,
+    "summary": "List DM automations"
+  },
+  {
+    "path": "/v2/boosts/list",
+    "operation_id": "boostsList",
+    "tool": "listBoostConfigurations",
+    "read_only": true,
+    "summary": "List boost configurations for a profile"
+  },
+  {
+    "path": "/v2/calendars/list",
+    "operation_id": "calendarsList",
+    "tool": "listExternalCalendars",
+    "read_only": true,
+    "summary": "List external calendars"
+  },
+  {
+    "path": "/v2/ideas/search",
+    "operation_id": "ideasSearch",
+    "tool": "listIdeas",
+    "read_only": true,
+    "summary": "List ideas"
+  },
+  {
+    "path": "/v2/inbox/search",
+    "operation_id": "inboxSearch",
+    "tool": "listInboxItems",
+    "read_only": true,
+    "summary": "List inbox items (comments, messages, mentions, reviews, shares, IG collab invites)."
+  },
+  {
+    "path": "/v2/knowledge/list",
+    "operation_id": "knowledgeList",
+    "tool": "listKnowledge",
+    "read_only": true,
+    "summary": "List AI Training & Knowledge repos and their content"
+  },
+  {
+    "path": "/v2/macros/list",
+    "operation_id": "macrosList",
+    "tool": "listMacros",
+    "read_only": true,
+    "summary": "List available macros"
+  },
+  {
+    "path": "/v2/tasks/my",
+    "operation_id": "tasksMy",
+    "tool": "listMyTasks",
+    "read_only": true,
+    "summary": "List my Vista Work tasks"
+  },
+  {
+    "path": "/v2/networks/list",
+    "operation_id": "networksList",
+    "tool": "listNetworks",
+    "read_only": true,
+    "summary": "Get available networks"
+  },
+  {
+    "path": "/v2/posts/comments/list",
+    "operation_id": "postsCommentsList",
+    "tool": "listPostComments",
+    "read_only": true,
+    "summary": "Get post comments"
+  },
+  {
+    "path": "/v2/posts/search",
+    "operation_id": "postsSearch",
+    "tool": "listPosts",
+    "read_only": true,
+    "summary": "Search posts (calendar)"
+  },
+  {
+    "path": "/v2/projects/list",
+    "operation_id": "projectsList",
+    "tool": "listProjects",
+    "read_only": true,
+    "summary": "List Vista Work projects"
+  },
+  {
+    "path": "/v2/shared-calendars/list",
+    "operation_id": "sharedCalendarsList",
+    "tool": "listSharedCalendars",
+    "read_only": true,
+    "summary": "List shared calendar links"
+  },
+  {
+    "path": "/v2/tags/search",
+    "operation_id": "tagsSearch",
+    "tool": "listTags",
+    "read_only": true,
+    "summary": "List tags"
+  },
+  {
+    "path": "/v2/task-fields/list",
+    "operation_id": "taskFieldsList",
+    "tool": "listTaskFields",
+    "read_only": true,
+    "summary": "List Vista Work custom fields and tags"
+  },
+  {
+    "path": "/v2/tasks/search",
+    "operation_id": "tasksSearch",
+    "tool": "listTasks",
+    "read_only": true,
+    "summary": "List or search Vista Work tasks"
+  },
+  {
+    "path": "/v2/timezones/list",
+    "operation_id": "timezonesList",
+    "tool": "listTimezones",
+    "read_only": true,
+    "summary": "List timezones"
+  },
+  {
+    "path": "/v2/trend-listeners/list",
+    "operation_id": "trendListenersList",
+    "tool": "listTrendListeners",
+    "read_only": true,
+    "summary": "List trend listeners for the active entity"
+  },
+  {
+    "path": "/v2/users/groups/list",
+    "operation_id": "usersGroupsList",
+    "tool": "listUserGroups",
+    "read_only": true,
+    "summary": "List team groups"
+  },
+  {
+    "path": "/v2/users/list",
+    "operation_id": "usersList",
+    "tool": "listUsers",
+    "read_only": true,
+    "summary": "List users"
+  },
+  {
+    "path": "/v2/workflows/list",
+    "operation_id": "workflowsList",
+    "tool": "listWorkflows",
+    "read_only": true,
+    "summary": "Get workflows"
+  },
+  {
+    "path": "/v2/calendars/manage",
+    "operation_id": "calendarsManage",
+    "tool": "manageExternalCalendar",
+    "read_only": false,
+    "summary": "Manage external calendar"
+  },
+  {
+    "path": "/v2/projects/statuses",
+    "operation_id": "projectsStatuses",
+    "tool": "manageProjectStatuses",
+    "read_only": false,
+    "summary": "Manage Vista Work project statuses"
+  },
+  {
+    "path": "/v2/tags/manage",
+    "operation_id": "tagsManage",
+    "tool": "manageTags",
+    "read_only": false,
+    "summary": "Restructure or combine tags"
+  },
+  {
+    "path": "/v2/tasks/attachments/remove",
+    "operation_id": "tasksAttachmentsRemove",
+    "tool": "removeTaskAttachment",
+    "read_only": false,
+    "summary": "Remove a Vista Work task attachment"
+  },
+  {
+    "path": "/v2/profile-groups/search",
+    "operation_id": "profileGroupsSearch",
+    "tool": "searchProfileGroups",
+    "read_only": true,
+    "summary": "Search profile groups by name"
+  },
+  {
+    "path": "/v2/automations/status",
+    "operation_id": "automationsStatus",
+    "tool": "setAutomationStatus",
+    "read_only": false,
+    "summary": "Activate, pause, or delete DM automations"
+  },
+  {
+    "path": "/v2/media/update",
+    "operation_id": "mediaUpdate",
+    "tool": "updateMedia",
+    "read_only": false,
+    "summary": "Update media"
+  },
+  {
+    "path": "/v2/profile-groups/update",
+    "operation_id": "profileGroupsUpdate",
+    "tool": "updateProfileGroup",
+    "read_only": false,
+    "summary": "Update profile group settings"
+  },
+  {
+    "path": "/v2/tasks/checklist/update",
+    "operation_id": "tasksChecklistUpdate",
+    "tool": "updateTaskChecklistItem",
+    "read_only": false,
+    "summary": "Update a Vista Work checklist item"
+  },
+  {
+    "path": "/v2/tasks/comments/update",
+    "operation_id": "tasksCommentsUpdate",
+    "tool": "updateTaskComment",
+    "read_only": false,
+    "summary": "Edit a Vista Work task comment"
+  },
+  {
+    "path": "/v2/trend-listeners/update",
+    "operation_id": "trendListenersUpdate",
+    "tool": "updateTrendListener",
+    "read_only": false,
+    "summary": "Update a trend listener"
+  },
+  {
+    "path": "/v2/me",
+    "operation_id": "me",
+    "tool": "whoami",
+    "read_only": true,
+    "summary": "Get current user identity"
+  }
+]

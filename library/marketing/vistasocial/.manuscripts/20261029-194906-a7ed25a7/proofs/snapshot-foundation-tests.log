@@ -1,0 +1,112 @@
+=== RUN   TestNormalizeVendorShapes
+=== RUN   TestNormalizeVendorShapes/columnar_complete
+=== RUN   TestNormalizeVendorShapes/columnar_partial
+=== RUN   TestNormalizeVendorShapes/inbox_explicit_end
+=== RUN   TestNormalizeVendorShapes/unproven_short_array
+=== RUN   TestNormalizeVendorShapes/proven_empty
+=== RUN   TestNormalizeVendorShapes/has_more_wins
+=== RUN   TestNormalizeVendorShapes/single_report
+=== RUN   TestNormalizeVendorShapes/wrong_column_width
+=== RUN   TestNormalizeVendorShapes/duplicate_columns
+=== RUN   TestNormalizeVendorShapes/unsuccessful_API
+=== RUN   TestNormalizeVendorShapes/array_scalar
+=== RUN   TestNormalizeVendorShapes/trailing_JSON
+--- PASS: TestNormalizeVendorShapes (0.00s)
+    --- PASS: TestNormalizeVendorShapes/columnar_complete (0.00s)
+    --- PASS: TestNormalizeVendorShapes/columnar_partial (0.00s)
+    --- PASS: TestNormalizeVendorShapes/inbox_explicit_end (0.00s)
+    --- PASS: TestNormalizeVendorShapes/unproven_short_array (0.00s)
+    --- PASS: TestNormalizeVendorShapes/proven_empty (0.00s)
+    --- PASS: TestNormalizeVendorShapes/has_more_wins (0.00s)
+    --- PASS: TestNormalizeVendorShapes/single_report (0.00s)
+    --- PASS: TestNormalizeVendorShapes/wrong_column_width (0.00s)
+    --- PASS: TestNormalizeVendorShapes/duplicate_columns (0.00s)
+    --- PASS: TestNormalizeVendorShapes/unsuccessful_API (0.00s)
+    --- PASS: TestNormalizeVendorShapes/array_scalar (0.00s)
+    --- PASS: TestNormalizeVendorShapes/trailing_JSON (0.00s)
+=== RUN   TestSelectionScopeAndCompatibility
+=== RUN   TestSelectionScopeAndCompatibility/same_exact_selection
+=== RUN   TestSelectionScopeAndCompatibility/different_status
+=== RUN   TestSelectionScopeAndCompatibility/different_endpoint
+=== RUN   TestSelectionScopeAndCompatibility/different_fields
+--- PASS: TestSelectionScopeAndCompatibility (0.00s)
+    --- PASS: TestSelectionScopeAndCompatibility/same_exact_selection (0.00s)
+    --- PASS: TestSelectionScopeAndCompatibility/different_status (0.00s)
+    --- PASS: TestSelectionScopeAndCompatibility/different_endpoint (0.00s)
+    --- PASS: TestSelectionScopeAndCompatibility/different_fields (0.00s)
+=== RUN   TestCaptureCompletenessAndPagination
+=== RUN   TestCaptureCompletenessAndPagination/documented_offset_exhausted
+=== RUN   TestCaptureCompletenessAndPagination/max_page_stop
+=== RUN   TestCaptureCompletenessAndPagination/limit_only_partial
+=== RUN   TestCaptureCompletenessAndPagination/zero_result_proven
+=== RUN   TestCaptureCompletenessAndPagination/nonzero_start_stays_partial
+=== RUN   TestCaptureCompletenessAndPagination/metadata_total_proves_all
+--- PASS: TestCaptureCompletenessAndPagination (0.00s)
+    --- PASS: TestCaptureCompletenessAndPagination/documented_offset_exhausted (0.00s)
+    --- PASS: TestCaptureCompletenessAndPagination/max_page_stop (0.00s)
+    --- PASS: TestCaptureCompletenessAndPagination/limit_only_partial (0.00s)
+    --- PASS: TestCaptureCompletenessAndPagination/zero_result_proven (0.00s)
+    --- PASS: TestCaptureCompletenessAndPagination/nonzero_start_stays_partial (0.00s)
+    --- PASS: TestCaptureCompletenessAndPagination/metadata_total_proves_all (0.00s)
+=== RUN   TestStoreHistoryAndMirror
+=== RUN   TestStoreHistoryAndMirror/reject_access_token
+=== RUN   TestStoreHistoryAndMirror/reject_refresh_token
+=== RUN   TestStoreHistoryAndMirror/reject_api_key
+=== RUN   TestStoreHistoryAndMirror/reject_Authorization
+=== RUN   TestStoreHistoryAndMirror/reject_client_secret
+=== RUN   TestStoreHistoryAndMirror/reject_password
+=== RUN   TestStoreHistoryAndMirror/reject_cookie
+--- PASS: TestStoreHistoryAndMirror (0.10s)
+    --- PASS: TestStoreHistoryAndMirror/reject_access_token (0.00s)
+    --- PASS: TestStoreHistoryAndMirror/reject_refresh_token (0.00s)
+    --- PASS: TestStoreHistoryAndMirror/reject_api_key (0.00s)
+    --- PASS: TestStoreHistoryAndMirror/reject_Authorization (0.00s)
+    --- PASS: TestStoreHistoryAndMirror/reject_client_secret (0.00s)
+    --- PASS: TestStoreHistoryAndMirror/reject_password (0.00s)
+    --- PASS: TestStoreHistoryAndMirror/reject_cookie (0.00s)
+=== RUN   TestStableIDNeverInventsProfileIdentity
+=== RUN   TestStableIDNeverInventsProfileIdentity/numeric_id
+=== RUN   TestStableIDNeverInventsProfileIdentity/inbox_id
+=== RUN   TestStableIDNeverInventsProfileIdentity/profile_foreign_key
+=== RUN   TestStableIDNeverInventsProfileIdentity/missing
+--- PASS: TestStableIDNeverInventsProfileIdentity (0.00s)
+    --- PASS: TestStableIDNeverInventsProfileIdentity/numeric_id (0.00s)
+    --- PASS: TestStableIDNeverInventsProfileIdentity/inbox_id (0.00s)
+    --- PASS: TestStableIDNeverInventsProfileIdentity/profile_foreign_key (0.00s)
+    --- PASS: TestStableIDNeverInventsProfileIdentity/missing (0.00s)
+PASS
+ok  	vistasocial-pp-cli/internal/snapshots	1.532s
+=== RUN   TestVistaSnapshotCaptureMockPreservesScopedHistoryAndMirror
+--- PASS: TestVistaSnapshotCaptureMockPreservesScopedHistoryAndMirror (0.14s)
+=== RUN   TestVistaSnapshotDryRunAndEmptyListDoNotCreateMirror
+=== RUN   TestVistaSnapshotDryRunAndEmptyListDoNotCreateMirror/capture
+=== RUN   TestVistaSnapshotDryRunAndEmptyListDoNotCreateMirror/list
+--- PASS: TestVistaSnapshotDryRunAndEmptyListDoNotCreateMirror (0.00s)
+    --- PASS: TestVistaSnapshotDryRunAndEmptyListDoNotCreateMirror/capture (0.00s)
+    --- PASS: TestVistaSnapshotDryRunAndEmptyListDoNotCreateMirror/list (0.00s)
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_postsDelete
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_profiles_--resource-param_inbox:has_replies=false
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_inbox
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_profiles_--since_7d
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_profiles_--max-pages_0
+=== RUN   TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_unknownResource
+--- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork (0.02s)
+    --- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_postsDelete (0.00s)
+    --- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_profiles_--resource-param_inbox:has_replies=false (0.00s)
+    --- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_inbox (0.00s)
+    --- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_profiles_--since_7d (0.00s)
+    --- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_profiles_--max-pages_0 (0.00s)
+    --- PASS: TestVistaSyncRejectsUnsafeOrUnselectedInputsBeforeNetwork/--resources_unknownResource (0.00s)
+=== RUN   TestVistaSyncParameterParsingAndResourceSelection
+=== RUN   TestVistaSyncParameterParsingAndResourceSelection/profile_id=[12345]
+=== RUN   TestVistaSyncParameterParsingAndResourceSelection/has_replies=false
+=== RUN   TestVistaSyncParameterParsingAndResourceSelection/dateFrom=2026-11-02
+=== RUN   TestVistaSyncParameterParsingAndResourceSelection/q=summer=sale
+--- PASS: TestVistaSyncParameterParsingAndResourceSelection (0.02s)
+    --- PASS: TestVistaSyncParameterParsingAndResourceSelection/profile_id=[12345] (0.00s)
+    --- PASS: TestVistaSyncParameterParsingAndResourceSelection/has_replies=false (0.00s)
+    --- PASS: TestVistaSyncParameterParsingAndResourceSelection/dateFrom=2026-11-02 (0.00s)
+    --- PASS: TestVistaSyncParameterParsingAndResourceSelection/q=summer=sale (0.00s)
+PASS
+ok  	vistasocial-pp-cli/internal/cli	1.970s

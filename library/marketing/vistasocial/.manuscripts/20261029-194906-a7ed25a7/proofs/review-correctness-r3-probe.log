@@ -1,0 +1,5 @@
+=== RUN   TestReviewR3ScalarNumericFlagPrecision
+    review_r3_probe_test.go:5: scalar profile-id requested=9007199254740993 preview=9.007199254740992e+15
+--- PASS: TestReviewR3ScalarNumericFlagPrecision (0.07s)
+PASS
+ok  	vistasocial-pp-cli/internal/cli	0.481s

@@ -1,0 +1,13 @@
+{
+  "changed": [
+    {
+      "file": "mcp-unauth-headers.txt",
+      "headers_redacted": 3
+    },
+    {
+      "file": "mcp-reachability-headers.txt",
+      "headers_redacted": 3
+    }
+  ],
+  "scope": "Unauthenticated reachability response headers; cookie values removed before archiving."
+}

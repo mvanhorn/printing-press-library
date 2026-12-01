@@ -1,0 +1,20 @@
+=== RUN   TestReviewR1OfficialCollectionShapes
+    review_r1_probe_test.go:9: official automationsSearch observed=1 stable_ids=0 complete=true single_object=true
+    review_r1_probe_test.go:9: official ideasSearch observed=1 stable_ids=0 complete=true single_object=true
+    review_r1_probe_test.go:9: official projectsList observed=1 stable_ids=0 complete=true single_object=true
+    review_r1_probe_test.go:9: official tasksSearch observed=1 stable_ids=0 complete=false single_object=true
+    review_r1_probe_test.go:9: official sharedCalendarsList observed=1 stable_ids=0 complete=false single_object=true
+    review_r1_probe_test.go:9: official tagsSearch observed=2 stable_ids=0 complete=true single_object=<nil>
+--- PASS: TestReviewR1OfficialCollectionShapes (0.01s)
+=== RUN   TestReviewR1ScopeCompleteness
+    review_r1_probe_test.go:20: October-only posts, November request: collisions complete=true rows=0; readiness complete=true rows=0
+    review_r1_probe_test.go:21: Inbox since Nov1, older-than7d on Nov2: waiting complete=true rows=0
+--- PASS: TestReviewR1ScopeCompleteness (0.00s)
+=== RUN   TestReviewR1PartialMirrorCheckpoint
+    review_r1_probe_test.go:25: snapshot complete=false; persisted last_attempt_complete=1
+--- PASS: TestReviewR1PartialMirrorCheckpoint (0.01s)
+=== RUN   TestReviewR1UnsupportedPageControl
+    review_r1_probe_test.go:30: automationsSearch hasNextPage=true maxPages=5 -> calls=1 complete=true
+--- PASS: TestReviewR1UnsupportedPageControl (0.00s)
+PASS
+ok  	vistasocial-pp-cli/internal/ops	0.335s

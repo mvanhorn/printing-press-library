@@ -1,0 +1,387 @@
+{
+  "raw_before": 48,
+  "raw_after": 45,
+  "load_errors_before": {},
+  "load_errors_after": {},
+  "hand_authored_before": 3,
+  "hand_authored_after": 0,
+  "fixes": [
+    {
+      "file": "internal/vista/auth.go",
+      "rule": "G101",
+      "decision": "Narrow nosec: fixed public provider token endpoint URL is not a secret."
+    },
+    {
+      "file": "internal/vista/auth.go",
+      "rule": "G117",
+      "decision": "Narrow nosec: deliberate credential serialization solely into atomic private 0600 file with permission verification."
+    },
+    {
+      "file": "internal/snapshots/store.go",
+      "rule": "G104",
+      "decision": "Return both initialization and mirror-close errors via errors.Join."
+    }
+  ],
+  "generated_findings": [
+    {
+      "file": "internal/cliutil/darwin_acl.go",
+      "line": "230",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "212",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "167",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "155",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/cliutil/darwin_acl_darwin.go",
+      "line": "143",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/cliutil/creds_perms_unix.go",
+      "line": "71",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/cliutil/creds_perms_unix.go",
+      "line": "53",
+      "rule_id": "G115",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated native/OS integer conversions; upstream review of bounds and bit-pattern semantics required."
+    },
+    {
+      "file": "internal/platform/gate.go",
+      "line": "23",
+      "rule_id": "G101",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated status enum literal matched credential-name heuristic; upstream suppression review."
+    },
+    {
+      "file": "internal/cli/teach.go",
+      "line": "211",
+      "rule_id": "G703",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated learn-log rewrite takes a configured path; upstream path-hardening review, no local generated-file edit."
+    },
+    {
+      "file": "internal/cli/auth.go",
+      "line": "78",
+      "rule_id": "G204",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated browser launcher uses argv without a shell; upstream argument/URL scheme review."
+    },
+    {
+      "file": "internal/cli/auth.go",
+      "line": "76",
+      "rule_id": "G204",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated browser launcher uses argv without a shell; upstream argument/URL scheme review."
+    },
+    {
+      "file": "internal/cli/auth.go",
+      "line": "74",
+      "rule_id": "G204",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated browser launcher uses argv without a shell; upstream argument/URL scheme review."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "5623-5626",
+      "rule_id": "G201",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated dynamic SQL identifiers/JSON paths require upstream allowlist review; query values are bound separately in the cited code."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "5196-5199",
+      "rule_id": "G201",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated dynamic SQL identifiers/JSON paths require upstream allowlist review; query values are bound separately in the cited code."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "1765",
+      "rule_id": "G201",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated dynamic SQL identifiers/JSON paths require upstream allowlist review; query values are bound separately in the cited code."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "1741",
+      "rule_id": "G201",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated dynamic SQL identifiers/JSON paths require upstream allowlist review; query values are bound separately in the cited code."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "1270",
+      "rule_id": "G202",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated SQL fragments require upstream construction/escaping review."
+    },
+    {
+      "file": "internal/store/learnings.go",
+      "line": "610",
+      "rule_id": "G202",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated SQL fragments require upstream construction/escaping review."
+    },
+    {
+      "file": "internal/platform/migration.go",
+      "line": "158",
+      "rule_id": "G202",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated SQL fragments require upstream construction/escaping review."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "301",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/platform/ratelimit.go",
+      "line": "149",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/platform/profile.go",
+      "line": "511",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/learn/teach_log.go",
+      "line": "113",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/learn/playbooks.go",
+      "line": "74",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/config/config.go",
+      "line": "177",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/teach_playbook.go",
+      "line": "377",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/teach.go",
+      "line": "151",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/teach.go",
+      "line": "128",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "100",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/helpers.go",
+      "line": "4206",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/helpers.go",
+      "line": "4167",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/feedback.go",
+      "line": "209",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/cli/feedback.go",
+      "line": "67",
+      "rule_id": "G304",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated configured/selected filesystem paths trigger file-inclusion heuristic; upstream path/symlink protection review."
+    },
+    {
+      "file": "internal/learn/journal.go",
+      "line": "266",
+      "rule_id": "G117",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated local journal marshals a session correlation key; upstream naming/privacy review."
+    },
+    {
+      "file": "internal/platform/profile.go",
+      "line": "303",
+      "rule_id": "G302",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated directory chmod uses 0700, while detector expects file modes <=0600; upstream directory-aware suppression review."
+    },
+    {
+      "file": "internal/cliutil/testenv/testenv.go",
+      "line": "79",
+      "rule_id": "G302",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated directory chmod uses 0700, while detector expects file modes <=0600; upstream directory-aware suppression review."
+    },
+    {
+      "file": "internal/cliutil/testenv/sandbox_unix.go",
+      "line": "16",
+      "rule_id": "G302",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated directory chmod uses 0700, while detector expects file modes <=0600; upstream directory-aware suppression review."
+    },
+    {
+      "file": "internal/client/client.go",
+      "line": "1485",
+      "rule_id": "G302",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated directory chmod uses 0700, while detector expects file modes <=0600; upstream directory-aware suppression review."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "212",
+      "rule_id": "G103",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated Darwin process-info syscall bridge uses unsafe.Pointer with native structs; upstream ABI/buffer review."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "197",
+      "rule_id": "G103",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated Darwin process-info syscall bridge uses unsafe.Pointer with native structs; upstream ABI/buffer review."
+    },
+    {
+      "file": "internal/cli/store_adopt_darwin.go",
+      "line": "179",
+      "rule_id": "G103",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated Darwin process-info syscall bridge uses unsafe.Pointer with native structs; upstream ABI/buffer review."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "5287",
+      "rule_id": "G104",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated best-effort state/diagnostic or cleanup error ignored; upstream error-propagation review."
+    },
+    {
+      "file": "internal/store/store.go",
+      "line": "4923",
+      "rule_id": "G104",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated best-effort state/diagnostic or cleanup error ignored; upstream error-propagation review."
+    },
+    {
+      "file": "internal/learn/journal.go",
+      "line": "279",
+      "rule_id": "G104",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated best-effort state/diagnostic or cleanup error ignored; upstream error-propagation review."
+    },
+    {
+      "file": "internal/client/client.go",
+      "line": "2241",
+      "rule_id": "G104",
+      "generated_header_verified": true,
+      "disposition": "generator-retro-candidate",
+      "reason": "Generated best-effort state/diagnostic or cleanup error ignored; upstream error-propagation review."
+    }
+  ]
+}
