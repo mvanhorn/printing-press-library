@@ -26,7 +26,9 @@ func cmdNSF(args []string) int {
 		return 2
 	}
 
-	awards, stats, err := sources.SearchNSFRange(keyword, *rows, *minAmount, *maxAmount)
+	// rows 0: take the whole ranked list and cut it in selectNSFAwards, after
+	// the amount filter, so a filtered-out award never takes one of the rows.
+	awards, stats, err := sources.SearchNSFRange(keyword, 0, *minAmount, *maxAmount)
 	if errors.Is(err, sources.ErrInvalidAmountRange) {
 		fmt.Fprintln(os.Stderr, "--min-amount and --max-amount must be >= 0 and max >= min:", err)
 		return 2
@@ -51,7 +53,7 @@ func cmdNSF(args []string) int {
 			stats.PagesFetched, stats.PagesPlanned, stats.PoolError)
 	}
 
-	awards = filterNSFAmount(awards, *minAmount, *maxAmount)
+	awards = selectNSFAwards(awards, *rows, *minAmount, *maxAmount)
 
 	if *asJSON {
 		// incomplete/pages_* are top level on purpose: a JSON consumer must be
@@ -104,6 +106,19 @@ func cmdNSF(args []string) int {
 		return 1
 	}
 	return 0
+}
+
+// selectNSFAwards picks the rows to show from the full ranked list: the amount
+// filter first, then the cut to rows, keeping the rank order. Cutting first
+// would let an award of unknown amount that ranks high take a row and then be
+// filtered away, hiding an in-range match. rows <= 0 keeps every award, as
+// the ranking itself does.
+func selectNSFAwards(ranked []sources.NSFAward, rows int, minAmount, maxAmount int64) []sources.NSFAward {
+	selected := filterNSFAmount(ranked, minAmount, maxAmount)
+	if rows > 0 && len(selected) > rows {
+		selected = selected[:rows]
+	}
+	return selected
 }
 
 // filterNSFAmount keeps awards inside the inclusive [minAmount, maxAmount]
