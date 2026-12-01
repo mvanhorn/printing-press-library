@@ -34171,6 +34171,12 @@
         "Find scheduled posts exposed to unhealthy or unknown profile connection status."
       ],
       "path": "library/marketing/vistasocial",
+      "release": {
+        "cli_name": "vistasocial-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-01T09:49:00Z",
+        "source_commit": "95b37d921d51756af83a00987ba094cd4d381765"
+      },
       "printer": "bobeglz",
       "printer_name": "bobe",
       "creator": {
