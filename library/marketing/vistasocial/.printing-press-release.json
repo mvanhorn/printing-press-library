@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "vistasocial",
+  "cli_name": "vistasocial-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-01T09:49:00Z",
+  "source_commit": "ced1b513e43c77925bb0d0b674724c327f828b48",
+  "printing_press_version": "4.35.4",
+  "run_id": "20261029-194906-a7ed25a7",
+  "changes": [
+    {
+      "title": "feat(vistasocial): add vistasocial",
+      "pr": 2506,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2506",
+      "commit": "ced1b513e43c77925bb0d0b674724c327f828b48"
+    }
+  ]
+}
