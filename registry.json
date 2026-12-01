@@ -34139,6 +34139,54 @@
       }
     },
     {
+      "name": "vistasocial",
+      "category": "marketing",
+      "api": "Vista Social",
+      "description": "Vista Social from the terminal through official OAuth, with scoped local history and publishing checks.",
+      "search_terms": [
+        "vistasocial",
+        "Vista Social",
+        "vistasocial-pp-cli",
+        "Vista Social from the terminal through official OAuth, with scoped local history and publishing checks.",
+        "Publishing coverage matrix",
+        "ops coverage",
+        "Find profile/day publishing shortfalls against an explicit target.",
+        "Exact schedule collisions",
+        "ops collisions",
+        "Find distinct scheduled posts sharing a profile and instant.",
+        "Unanswered age ledger",
+        "ops waiting",
+        "List oldest unanswered inbound items with profile and evidence links.",
+        "Review-to-review change ledger",
+        "ops changes",
+        "Compare two compatible observations without confusing scope departure with deletion.",
+        "Scheduled delivery readiness",
+        "ops readiness",
+        "Find scheduled posts exposed to unhealthy or unknown profile connection status."
+      ],
+      "path": "library/marketing/vistasocial",
+      "printer": "bobeglz",
+      "printer_name": "bobe",
+      "creator": {
+        "handle": "bobeglz",
+        "name": "bobe"
+      },
+      "mcp": {
+        "binary": "vistasocial-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 93,
+        "public_tool_count": 0,
+        "auth_type": "api_key",
+        "env_vars": [
+          "VISTA_SOCIAL_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "wahoo",
       "category": "devices",
       "api": "Wahoo Cloud API",
