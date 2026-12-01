@@ -1,0 +1,38 @@
+{
+  "dir": "<runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli",
+  "workflows": [
+    {
+      "name": "Check a file and compare two inventory captures",
+      "primary": true,
+      "steps": [
+        {
+          "command": "sources inspect-file",
+          "status": "fail-cli-bug",
+          "output": "Error: --file is required\n",
+          "error": "command failed with non-zero exit"
+        },
+        {
+          "command": "notebooks inventory-diff",
+          "status": "fail-cli-bug",
+          "output": "Error: --before is required\n",
+          "error": "command failed with non-zero exit"
+        }
+      ],
+      "verdict": "workflow-fail"
+    },
+    {
+      "name": "List available notebooks",
+      "primary": false,
+      "steps": [
+        {
+          "command": "notebooks list",
+          "status": "fail-cli-bug",
+          "output": "{\"code\":4,\"error\":\"GET /v1/notebooks: Get \\\"https://notebook.googleapis.com/v1/notebooks\\\": Gemini Notebook OAuth credentials: sign in with gcloud auth application-default login or set GEMINI_NOTEBOOK_TOKEN: Get \\\"https://notebook.googleapis.com/v1/notebooks\\\": Gemini Notebook OAuth credentials: sign in with gcloud auth application-default login or set GEMINI_NOTEBOOK_TOKEN\"}\nError: GET /v1/notebooks: Get \"https://notebook.googleapis.com/v1/notebooks\": Gemini Notebook OAuth credentials: sign in with gcloud auth application-default login or set GEMINI_NOTEBOOK_TOKEN: Get \"https://notebook.googleapis.com/v1/notebooks\": Gemini Notebook OAuth credentials: sign in with gcloud auth application-default login or set GEMINI_NOTEBOOK_TOKEN\n",
+          "error": "command failed with non-zero exit"
+        }
+      ],
+      "verdict": "workflow-fail"
+    }
+  ],
+  "verdict": "workflow-fail"
+}

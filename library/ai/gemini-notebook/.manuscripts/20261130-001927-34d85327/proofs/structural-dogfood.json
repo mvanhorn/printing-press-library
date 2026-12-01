@@ -1,0 +1,104 @@
+{
+  "dir": "<runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli",
+  "spec_path": "<runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli/spec.json",
+  "spec_source": "bundled",
+  "verdict": "PASS",
+  "path_check": {
+    "tested": 0,
+    "valid": 0,
+    "valid_pct": 0
+  },
+  "auth_check": {
+    "spec_scheme": "bearer token format (expects \"Bearer \" prefix)",
+    "generated_format": "Bearer ",
+    "match": true,
+    "detail": "spec and generated client both use \"Bearer\""
+  },
+  "browser_session_check": {
+    "required": false,
+    "pass": true,
+    "detail": "browser-session auth not required"
+  },
+  "oauth_scope_coverage_check": {
+    "checked": 0,
+    "covered": 0,
+    "skipped": true,
+    "detail": "no OAuth-scoped endpoints in spec"
+  },
+  "dead_flags": {
+    "total": 28,
+    "dead": 0
+  },
+  "dead_functions": {
+    "total": 171,
+    "dead": 0
+  },
+  "pipeline_check": {
+    "sync_calls_domain": true,
+    "search_calls_domain": false,
+    "domain_tables": 4,
+    "sync_file_emitted": true,
+    "sync_resources_present": true,
+    "detail": "sync uses domain-specific Upsert methods; search uses generic Search only; 4 domain tables found"
+  },
+  "example_check": {
+    "tested": 8,
+    "with_examples": 8,
+    "valid_examples": 8,
+    "omitted_underivable": [
+      "notebooks get",
+      "sources get"
+    ],
+    "detail": "8/8 commands have examples"
+  },
+  "wiring_check": {
+    "command_tree": {
+      "defined": 71,
+      "registered": 71
+    },
+    "config_consistency": {
+      "consistent": true
+    },
+    "workflow_completeness": {
+      "total_steps": 3,
+      "mapped_steps": 3,
+      "detail": "3/3 workflow steps mapped to commands"
+    }
+  },
+  "novel_features_check": {
+    "planned": 5,
+    "found": 5
+  },
+  "mcp_surface_parity": {
+    "state": "runtime_walking",
+    "pass": true,
+    "detail": "MCP surface mirrors the Cobra tree at runtime"
+  },
+  "reimplementation_check": {
+    "checked": 5,
+    "exempted_via_store": 0,
+    "exempted_via_client_directive": 2,
+    "exempted_via_computed_data_source": 1,
+    "exempted_via_local_data_source": 1
+  },
+  "description_drift_check": {
+    "expected": "Manage Gemini Notebook sources and check ingestion from the terminal."
+  },
+  "source_client_check": {
+    "checked": 9
+  },
+  "print_json_filtered_check": {
+    "checked": 49
+  },
+  "test_presence": {
+    "checked": 2
+  },
+  "naming_check": {
+    "checked": 49
+  },
+  "sync_param_drop_check": {
+    "checked": 0,
+    "skipped": true
+  },
+  "issues": null
+}

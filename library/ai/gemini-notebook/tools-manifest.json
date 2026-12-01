@@ -1,0 +1,259 @@
+{
+  "api_name": "gemini-notebook",
+  "base_url": "https://notebook.googleapis.com",
+  "description": "Manage Gemini Notebook sources and check ingestion from the terminal.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "mcp": {
+    "endpoint_tools": "hidden",
+    "orchestration": "code"
+  },
+  "auth": {
+    "type": "bearer_token",
+    "header": "Authorization",
+    "env_vars": [
+      "GEMINI_NOTEBOOK_TOKEN"
+    ],
+    "env_var_specs": [
+      {
+        "name": "GEMINI_NOTEBOOK_TOKEN",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "notebooks_create",
+      "description": "Creates a new notebook. Optional: displayName. Returns the new Notebook.",
+      "method": "POST",
+      "path": "/v1/notebooks",
+      "params": [
+        {
+          "name": "displayName",
+          "type": "string",
+          "location": "body",
+          "description": "User-facing notebook title."
+        }
+      ]
+    },
+    {
+      "name": "notebooks_get",
+      "description": "Gets a specific notebook. Required: notebookId. Returns the Notebook.",
+      "method": "GET",
+      "path": "/v1/notebooks/{notebookId}",
+      "params": [
+        {
+          "name": "notebookId",
+          "type": "string",
+          "location": "path",
+          "description": "Notebook ID from its Google resource name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "notebooks_list",
+      "description": "Lists notebooks accessible to the authenticated user. This includes notebooks owned by the user as well as notebooks shared with them. Optional: pageToken, pageSize, filter. Returns array of Notebook.",
+      "method": "GET",
+      "path": "/v1/notebooks",
+      "params": [
+        {
+          "name": "pageToken",
+          "type": "string",
+          "location": "query",
+          "description": "Optional. A page token, received from a previous `ListNotebooks` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListNotebooks` must match the call that provided the page token."
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "location": "query",
+          "description": "Optional. The maximum number of notebooks to return. The service may return fewer than this value. If unspecified, at most 50 notebooks will be returned. The maximum value is 100; values above 100 will be coerced to 100."
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "location": "query",
+          "description": "Optional. A filter string to apply to the list of notebooks. Supported filters: * `notebook.is_owner = true`: Return only notebooks the caller owns. * `notebook.is_owner = false`: Return only notebooks shared with the caller. If the filter is empty, all notebooks accessible to the caller are returned (both owned and shared). Other filters are rejected with `INVALID_ARGUMENT`."
+        }
+      ]
+    },
+    {
+      "name": "notebooks_patch",
+      "description": "Updates an existing notebook. Required: notebookId. Optional: updateMask, displayName. Returns the updated Notebook.",
+      "method": "PATCH",
+      "path": "/v1/notebooks/{notebookId}",
+      "params": [
+        {
+          "name": "updateMask",
+          "type": "string",
+          "location": "query",
+          "description": "Optional. The list of fields to update. If omitted, all populated fields will be updated."
+        },
+        {
+          "name": "notebookId",
+          "type": "string",
+          "location": "path",
+          "description": "Notebook ID from its Google resource name.",
+          "required": true
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "location": "body",
+          "description": "User-facing notebook title."
+        }
+      ]
+    },
+    {
+      "name": "sources_create",
+      "description": "Creates a new source. Required: notebookId. Optional: displayName, mimeType, textContent (plus 1 more). Returns the new Source.",
+      "method": "POST",
+      "path": "/v1/notebooks/{notebookId}/sources",
+      "params": [
+        {
+          "name": "notebookId",
+          "type": "string",
+          "location": "path",
+          "description": "Notebook ID from its Google resource name.",
+          "required": true
+        },
+        {
+          "name": "displayName",
+          "type": "string",
+          "location": "body",
+          "description": "Display name"
+        },
+        {
+          "name": "mimeType",
+          "type": "string",
+          "location": "body",
+          "description": "Optional MIME type for inline text."
+        },
+        {
+          "name": "text-content-content",
+          "wire_name": "textContent.content",
+          "type": "string",
+          "location": "body",
+          "description": "Required. The text content. The format of this content (`text/plain` or `text/markdown`) should be specified in the Source.mime_type field.",
+          "required": true
+        },
+        {
+          "name": "web-content-url",
+          "wire_name": "webContent.url",
+          "type": "string",
+          "location": "body",
+          "description": "Required. The URL of the web page to process.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "sources_get",
+      "description": "Gets a specific source. Required: notebookId, sourceId. Returns the Source.",
+      "method": "GET",
+      "path": "/v1/notebooks/{notebookId}/sources/{sourceId}",
+      "params": [
+        {
+          "name": "notebookId",
+          "type": "string",
+          "location": "path",
+          "description": "Notebook ID from its Google resource name.",
+          "required": true
+        },
+        {
+          "name": "sourceId",
+          "type": "string",
+          "location": "path",
+          "description": "Source ID from its Google resource name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "sources_list",
+      "description": "Lists sources in a notebook. Required: notebookId. Optional: pageToken, pageSize. Returns array of Source.",
+      "method": "GET",
+      "path": "/v1/notebooks/{notebookId}/sources",
+      "params": [
+        {
+          "name": "pageToken",
+          "type": "string",
+          "location": "query",
+          "description": "Optional. A page token, received from a previous `ListSources` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListSources` must match the call that provided the page token. A page token is valid only for the notebook it was issued for; other page tokens are rejected with `INVALID_ARGUMENT`."
+        },
+        {
+          "name": "pageSize",
+          "type": "int",
+          "location": "query",
+          "description": "Optional. The maximum number of sources to return. The service may return fewer than this value. If unspecified, at most 50 sources will be returned. The maximum value is 100; values above 100 will be coerced to 100."
+        },
+        {
+          "name": "notebookId",
+          "type": "string",
+          "location": "path",
+          "description": "Notebook ID from its Google resource name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "sources_upload",
+      "description": "Upload a local file to a notebook. Required: notebookId, uploadType (default: media). Optional: source.displayName. Returns the new UploadSourceResponse.",
+      "method": "POST",
+      "path": "/upload/v1/notebooks/{notebookId}/sources:upload",
+      "params": [
+        {
+          "name": "notebookId",
+          "type": "string",
+          "location": "path",
+          "description": "Notebook ID from its Google resource name.",
+          "required": true
+        },
+        {
+          "name": "uploadType",
+          "type": "string",
+          "location": "query",
+          "description": "Upload type",
+          "required": true
+        },
+        {
+          "name": "source.displayName",
+          "type": "string",
+          "location": "query",
+          "description": "Source display name"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Source readiness",
+      "command": "sources readiness",
+      "description": "Check the processing states of every source in a notebook."
+    },
+    {
+      "name": "Expected URL reconciliation",
+      "command": "sources reconcile",
+      "description": "Check which expected URLs are missing or duplicated."
+    },
+    {
+      "name": "Notebook inventory",
+      "command": "notebooks inventory",
+      "description": "Export metadata for selected notebooks and their sources."
+    },
+    {
+      "name": "Inventory comparison",
+      "command": "notebooks inventory-diff",
+      "description": "Check what changed between two saved inventories."
+    },
+    {
+      "name": "Upload file inspection",
+      "command": "sources inspect-file",
+      "description": "Validate the MIME type and byte size of a local file before uploading."
+    }
+  ]
+}

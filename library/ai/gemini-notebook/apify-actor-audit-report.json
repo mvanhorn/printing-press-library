@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/gemini-notebook-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261130-001927-34d85327",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-30T13:39:21.136017Z",
+  "printing_press_version": "4.35.4",
+  "api_name": "gemini-notebook",
+  "display_name": "Gemini Notebook",
+  "cli_name": "gemini-notebook-pp-cli",
+  "creator": {
+    "handle": "bobeglz",
+    "name": "bobe"
+  },
+  "owner": "bobeglz",
+  "printer": "bobeglz",
+  "printer_name": "bobe",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:409be2f2edb17b9eb139f65c99e9453255472d1e84dc490209a481cf45a69032",
+  "run_id": "20261130-001927-34d85327",
+  "category": "ai",
+  "description": "Manage Gemini Notebook sources and check ingestion from the terminal.",
+  "homepage": "https://notebook.google/",
+  "mcp_binary": "gemini-notebook-pp-mcp",
+  "mcp_tool_count": 8,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "bearer_token",
+  "auth_preference": "googleOAuthToken",
+  "auth_env_vars": [
+    "GEMINI_NOTEBOOK_TOKEN"
+  ],
+  "novel_features": [
+    {
+      "name": "Source readiness",
+      "command": "sources readiness",
+      "description": "Check the processing states of every source in a notebook."
+    },
+    {
+      "name": "Expected URL reconciliation",
+      "command": "sources reconcile",
+      "description": "Check which expected URLs are missing or duplicated."
+    },
+    {
+      "name": "Notebook inventory",
+      "command": "notebooks inventory",
+      "description": "Export metadata for selected notebooks and their sources."
+    },
+    {
+      "name": "Inventory comparison",
+      "command": "notebooks inventory-diff",
+      "description": "Check what changed between two saved inventories."
+    },
+    {
+      "name": "Upload file inspection",
+      "command": "sources inspect-file",
+      "description": "Validate the MIME type and byte size of a local file before uploading."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Source readiness",
+      "command": "sources readiness",
+      "description": "Check the processing states of every source in a notebook."
+    },
+    {
+      "name": "Expected URL reconciliation",
+      "command": "sources reconcile",
+      "description": "Check which expected URLs are missing or duplicated."
+    },
+    {
+      "name": "Notebook inventory",
+      "command": "notebooks inventory",
+      "description": "Export metadata for selected notebooks and their sources."
+    },
+    {
+      "name": "Inventory comparison",
+      "command": "notebooks inventory-diff",
+      "description": "Check what changed between two saved inventories."
+    },
+    {
+      "name": "Upload file inspection",
+      "command": "sources inspect-file",
+      "description": "Validate the MIME type and byte size of a local file before uploading."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 41,
+    "total": 41,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 92,
+      "grade": "A",
+      "total": 92
+    }
+  }
+}

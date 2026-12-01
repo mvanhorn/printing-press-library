@@ -1,0 +1,695 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Gemini Notebook",
+    "version": "1.0.0",
+    "description": "Manage Gemini Notebook notebooks and sources using Google OAuth 2.0."
+  },
+  "externalDocs": {
+    "url": "https://developers.google.com/notebook/docs"
+  },
+  "servers": [
+    {
+      "url": "https://notebook.googleapis.com"
+    }
+  ],
+  "security": [
+    {
+      "googleOAuthToken": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "notebooks",
+      "description": "Manage notebooks."
+    },
+    {
+      "name": "sources",
+      "description": "Ingest and inspect notebook sources."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "googleOAuthToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "OAuth 2.0",
+        "x-auth-env-vars": [
+          "GEMINI_NOTEBOOK_TOKEN"
+        ]
+      }
+    },
+    "schemas": {
+      "Source": {
+        "description": "Represents a source resource in Gemini Notebook.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "description": "Output only. The current state of the source.",
+            "type": "string",
+            "readOnly": true,
+            "enum": [
+              "STATE_UNSPECIFIED",
+              "PROCESSING",
+              "ACTIVE",
+              "FAILED",
+              "DELETING"
+            ]
+          },
+          "originalUrl": {
+            "description": "Output only. The original URL of the source, if applicable.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "createTime": {
+            "description": "Output only. Timestamp when the source was created.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "name": {
+            "description": "Identifier. The resource name of the source. Format: `notebooks/{notebook}/sources/{source}`",
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Optional. The original MIME type of the source, as an [IANA media type](https://www.iana.org/assignments/media-types/media-types.xhtml). For `text_content` sources, supported values are `text/plain` and `text/markdown`; other values are rejected with `INVALID_ARGUMENT`. If unset, the format is detected automatically."
+          },
+          "textContent": {
+            "$ref": "#/components/schemas/TextContent"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Optional. The display name of the source."
+          },
+          "webContent": {
+            "$ref": "#/components/schemas/WebContent"
+          }
+        }
+      },
+      "Status": {
+        "description": "The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client."
+          },
+          "code": {
+            "format": "int32",
+            "description": "The status code, which should be an enum value of google.rpc.Code.",
+            "type": "integer"
+          },
+          "details": {
+            "description": "A list of messages that carry the error details. There is a common set of message types for APIs to use.",
+            "items": {
+              "additionalProperties": {
+                "description": "Properties of the object. Contains field @type with type URL."
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UploadSourceResponse": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "description": "Response message for NotebookService.UploadSource."
+      },
+      "ListSourcesResponse": {
+        "properties": {
+          "nextPageToken": {
+            "type": "string",
+            "description": "A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "description": "The sources from the specified notebook, in ascending order of creation time, with ties broken by source ID. Sources added during pagination appear on later pages."
+          }
+        },
+        "description": "Response message for NotebookService.ListSources.",
+        "type": "object"
+      },
+      "ListNotebooksResponse": {
+        "type": "object",
+        "properties": {
+          "nextPageToken": {
+            "type": "string",
+            "description": "A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+          },
+          "notebooks": {
+            "items": {
+              "$ref": "#/components/schemas/Notebook"
+            },
+            "description": "The notebooks accessible to the authenticated user.",
+            "type": "array"
+          }
+        },
+        "description": "Response message for NotebookService.ListNotebooks."
+      },
+      "TextContent": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Required. The text content. The format of this content (`text/plain` or `text/markdown`) should be specified in the Source.mime_type field."
+          }
+        },
+        "type": "object",
+        "description": "Models a source from text-based content.",
+        "required": [
+          "content"
+        ]
+      },
+      "WebContent": {
+        "type": "object",
+        "description": "Models a source from a web page.",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Required. The URL of the web page to process."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "Notebook": {
+        "type": "object",
+        "description": "Represents a notebook resource in Gemini Notebook.",
+        "properties": {
+          "name": {
+            "description": "Identifier. The resource name of the notebook. Format: `notebooks/{notebook}`",
+            "type": "string"
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Output only. The timestamp when the notebook was created.",
+            "readOnly": true
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Optional. The display name of the notebook."
+          }
+        }
+      },
+      "UploadSourceRequest": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "type": "object",
+        "description": "Request message for NotebookService.UploadSource."
+      },
+      "NotebookWrite": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "User-facing notebook title."
+          }
+        }
+      },
+      "SourceWrite": {
+        "type": "object",
+        "description": "Set one of webContent or textContent.",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Optional MIME type for inline text."
+          },
+          "textContent": {
+            "$ref": "#/components/schemas/TextContent"
+          },
+          "webContent": {
+            "$ref": "#/components/schemas/WebContent"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/notebooks/{notebookId}": {
+      "patch": {
+        "operationId": "notebooks_patch",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pp-resource": "notebooks",
+        "summary": "Updates an existing notebook.",
+        "parameters": [
+          {
+            "name": "updateMask",
+            "in": "query",
+            "description": "Optional. The list of fields to update. If omitted, all populated fields will be updated.",
+            "schema": {
+              "type": "string",
+              "format": "google-fieldmask"
+            }
+          },
+          {
+            "name": "notebookId",
+            "in": "path",
+            "required": true,
+            "description": "Notebook ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotebookWrite"
+              }
+            }
+          }
+        },
+        "x-pp-replay-safe": false
+      },
+      "get": {
+        "operationId": "notebooks_get",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pp-resource": "notebooks",
+        "summary": "Gets a specific notebook.",
+        "parameters": [
+          {
+            "name": "notebookId",
+            "in": "path",
+            "required": true,
+            "description": "Notebook ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook",
+          "https://www.googleapis.com/auth/notebook.readonly"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          }
+        },
+        "x-data-source-strategy": "live"
+      },
+      "x-resource-id": "name"
+    },
+    "/v1/notebooks": {
+      "get": {
+        "operationId": "notebooks_list",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pp-resource": "notebooks",
+        "summary": "Lists notebooks accessible to the authenticated user. This includes notebooks owned by the user as well as notebooks shared with them.",
+        "parameters": [
+          {
+            "name": "pageToken",
+            "in": "query",
+            "description": "Optional. A page token, received from a previous `ListNotebooks` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListNotebooks` must match the call that provided the page token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Optional. The maximum number of notebooks to return. The service may return fewer than this value. If unspecified, at most 50 notebooks will be returned. The maximum value is 100; values above 100 will be coerced to 100.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Optional. A filter string to apply to the list of notebooks. Supported filters: * `notebook.is_owner = true`: Return only notebooks the caller owns. * `notebook.is_owner = false`: Return only notebooks shared with the caller. If the filter is empty, all notebooks accessible to the caller are returned (both owned and shared). Other filters are rejected with `INVALID_ARGUMENT`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook",
+          "https://www.googleapis.com/auth/notebook.readonly"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListNotebooksResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-data-source-strategy": "live"
+      },
+      "post": {
+        "operationId": "notebooks_create",
+        "tags": [
+          "notebooks"
+        ],
+        "x-pp-resource": "notebooks",
+        "summary": "Creates a new notebook.",
+        "parameters": [],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotebookWrite"
+              }
+            }
+          }
+        },
+        "x-pp-replay-safe": false
+      },
+      "x-resource-id": "name"
+    },
+    "/v1/notebooks/{notebookId}/sources": {
+      "get": {
+        "operationId": "sources_list",
+        "tags": [
+          "sources"
+        ],
+        "x-pp-resource": "sources",
+        "summary": "Lists sources in a notebook.",
+        "parameters": [
+          {
+            "name": "pageToken",
+            "in": "query",
+            "description": "Optional. A page token, received from a previous `ListSources` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListSources` must match the call that provided the page token. A page token is valid only for the notebook it was issued for; other page tokens are rejected with `INVALID_ARGUMENT`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Optional. The maximum number of sources to return. The service may return fewer than this value. If unspecified, at most 50 sources will be returned. The maximum value is 100; values above 100 will be coerced to 100.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "notebookId",
+            "in": "path",
+            "required": true,
+            "description": "Notebook ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook",
+          "https://www.googleapis.com/auth/notebook.readonly"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSourcesResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-data-source-strategy": "live"
+      },
+      "post": {
+        "operationId": "sources_create",
+        "tags": [
+          "sources"
+        ],
+        "x-pp-resource": "sources",
+        "summary": "Creates a new source.",
+        "parameters": [
+          {
+            "name": "notebookId",
+            "in": "path",
+            "required": true,
+            "description": "Notebook ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceWrite"
+              }
+            }
+          }
+        },
+        "x-pp-replay-safe": false
+      },
+      "x-resource-id": "name"
+    },
+    "/v1/notebooks/{notebookId}/sources/{sourceId}": {
+      "get": {
+        "operationId": "sources_get",
+        "tags": [
+          "sources"
+        ],
+        "x-pp-resource": "sources",
+        "summary": "Gets a specific source.",
+        "parameters": [
+          {
+            "name": "notebookId",
+            "in": "path",
+            "required": true,
+            "description": "Notebook ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "description": "Source ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook",
+          "https://www.googleapis.com/auth/notebook.readonly"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                }
+              }
+            }
+          }
+        },
+        "x-data-source-strategy": "live"
+      },
+      "x-resource-id": "name"
+    },
+    "/upload/v1/notebooks/{notebookId}/sources:upload": {
+      "post": {
+        "operationId": "sources_upload",
+        "tags": [
+          "sources"
+        ],
+        "x-pp-resource": "sources",
+        "x-pp-mutation": true,
+        "x-google-oauth-scopes": [
+          "https://www.googleapis.com/auth/notebook"
+        ],
+        "summary": "Upload a local file to a notebook.",
+        "parameters": [
+          {
+            "name": "notebookId",
+            "in": "path",
+            "required": true,
+            "description": "Notebook ID from its Google resource name.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          {
+            "name": "uploadType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "media"
+              ],
+              "default": "media"
+            }
+          },
+          {
+            "name": "source.displayName",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload finished. Poll the returned source for processing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSourceResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-replay-safe": false
+      }
+    }
+  },
+  "x-mcp": {
+    "transport": [
+      "stdio"
+    ],
+    "orchestration": "code",
+    "endpoint_tools": "hidden"
+  },
+  "x-learn": {
+    "synonyms": {
+      "notebooklm": "gemini notebook",
+      "source ingestion": "source processing"
+    },
+    "entity_lookup_seeds": {
+      "source_state": [
+        {
+          "canonical": "ACTIVE",
+          "aliases": [
+            "ready"
+          ]
+        },
+        {
+          "canonical": "PROCESSING",
+          "aliases": [
+            "pending"
+          ]
+        },
+        {
+          "canonical": "FAILED",
+          "aliases": [
+            "ingestion error"
+          ]
+        }
+      ]
+    }
+  }
+}

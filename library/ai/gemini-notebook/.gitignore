@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/gemini-notebook-pp-cli
+/gemini-notebook-pp-cli.exe
+/gemini-notebook-pp-mcp
+/gemini-notebook-pp-mcp.exe
+/bin/
+/build/
+/dist/

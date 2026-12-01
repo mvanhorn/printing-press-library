@@ -1,0 +1,172 @@
+
+=== verify ===
+Runtime Verification: <runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli/gemini-notebook-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:export           static       PASS   PASS     PASS     3/3
+resource-path:import           static       PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+auth                           local        PASS   PASS     PASS     3/3
+doctor                         local        PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+import                         data-layer   PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+notebooks                      read         PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+search                         data-layer   PASS   PASS     PASS     3/3
+sources                        read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS notebooks get
+  PASS notebooks patch
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS sources create
+  PASS sources get
+  PASS sources list
+  PASS sources readiness
+  PASS sources reconcile
+  PASS sources upload
+  PASS sources wait
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources notebooks]
+Pass Rate: 100% (41/41 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 2 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/research/openapi.json overridden by bundled <runstate>/2026-11-30-printing-press-https-developers-google-e2412b6e-8048062b/runs/20261130-001927-34d85327/working/gemini-notebook-pp-cli/spec.json
+dogfood: synced README.md (Unique Features) from novel_features_built
+dogfood: synced SKILL.md (Unique Capabilities) from novel_features_built
+dogfood: synced README.md (Authentication) from research.json narrative
+dogfood: synced SKILL.md (Auth Setup) from research.json narrative
+Dogfood Report: gemini-notebook-pp-cli
+================================
+
+Path Validity:     0/0 valid (N/A)
+
+Auth Protocol:     MATCH
+  Spec: bearer token format (expects "Bearer " prefix)
+  Generated: Uses "Bearer" prefix
+  Detail: spec and generated client both use "Bearer"
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     PARTIAL
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: uses generic Search only or direct SQL
+  Domain tables: 4
+
+Examples:          8/8 commands have examples (PASS)
+
+Novel Features:    5/5 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: WARN
+  - 2 unmapped workflow steps: notebooks inventory-diff --before=testdata/inventory-before.json --after=testdata/inventory-after.json, sources inspect-file --file=testdata/notebook-reference.txt
+
+=== workflow-verify ===
+Workflow Verification: gemini-notebook-pp-cli
+================================
+
+Workflow: Check a file and compare two inventory captures (primary)
+  Verdict: workflow-pass
+  Step 1: sources inspect-file --file=testdata/notebook-reference.txt -> pass
+  Step 2: notebooks inventory-diff --before=testdata/inventory-before.json --after=testdata/inventory-after.json -> pass
+
+Overall Verdict: workflow-pass
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== gemini-notebook-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: gemini-notebook
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       10/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               8/10
+  Agent Native         10/10
+  MCP Quality          8/10
+  MCP Desc Quality     N/A
+  MCP Token Efficiency N/A
+  MCP Remote Transport 5/10
+  MCP Tool Design      10/10
+  MCP Surface Strategy 10/10
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              10/10
+  Vision               10/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           10/10
+  Data Pipeline Integrity 7/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 92/100 - Grade A
+  Denominator: infrastructure 180, domain 50
+  Note: omitted from denominator: mcp_description_quality, mcp_token_efficiency, live_api_verification
+
+Gaps:
+  - MCP: 8 tools (0 public, 8 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         4.946s
+  validate-narrative  PASS    0         50ms
+  dogfood           PASS    0         2.357s
+  workflow-verify   PASS    0         713ms
+  apify-audit       PASS    0         38ms
+  verify-skill      PASS    0         2.744s
+  scorecard         PASS    0         446ms
+
+Verdict: PASS (7/7 legs passed)

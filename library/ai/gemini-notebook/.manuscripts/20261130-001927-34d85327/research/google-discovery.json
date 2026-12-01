@@ -1,0 +1,571 @@
+{
+  "auth": {
+    "oauth2": {
+      "scopes": {
+        "https://www.googleapis.com/auth/notebook": {
+          "description": "See, edit, create, and delete all your notebooks and notebook sources across Google"
+        },
+        "https://www.googleapis.com/auth/notebook.readonly": {
+          "description": "See all your notebooks and notebook sources across Google"
+        }
+      }
+    }
+  },
+  "name": "notebook",
+  "batchPath": "batch",
+  "icons": {
+    "x32": "http://www.google.com/images/icons/product/search-32.gif",
+    "x16": "http://www.google.com/images/icons/product/search-16.gif"
+  },
+  "title": "Gemini Notebook API",
+  "rootUrl": "https://notebook.googleapis.com/",
+  "mtlsRootUrl": "https://notebook.mtls.googleapis.com/",
+  "baseUrl": "https://notebook.googleapis.com/",
+  "resources": {
+    "notebooks": {
+      "resources": {
+        "sources": {
+          "methods": {
+            "list": {
+              "response": {
+                "$ref": "ListSourcesResponse"
+              },
+              "path": "v1/{+parent}/sources",
+              "parameters": {
+                "parent": {
+                  "type": "string",
+                  "description": "Required. The parent, which owns this collection of sources. Format: `notebooks/{notebook}`",
+                  "pattern": "^notebooks/[^/]+$",
+                  "location": "path",
+                  "required": true
+                },
+                "pageToken": {
+                  "type": "string",
+                  "location": "query",
+                  "description": "Optional. A page token, received from a previous `ListSources` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListSources` must match the call that provided the page token. A page token is valid only for the notebook it was issued for; other page tokens are rejected with `INVALID_ARGUMENT`."
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "description": "Optional. The maximum number of sources to return. The service may return fewer than this value. If unspecified, at most 50 sources will be returned. The maximum value is 100; values above 100 will be coerced to 100.",
+                  "location": "query",
+                  "format": "int32"
+                }
+              },
+              "httpMethod": "GET",
+              "parameterOrder": [
+                "parent"
+              ],
+              "id": "notebook.notebooks.sources.list",
+              "flatPath": "v1/notebooks/{notebooksId}/sources",
+              "description": "Lists sources in a notebook.",
+              "scopes": [
+                "https://www.googleapis.com/auth/notebook",
+                "https://www.googleapis.com/auth/notebook.readonly"
+              ]
+            },
+            "create": {
+              "id": "notebook.notebooks.sources.create",
+              "scopes": [
+                "https://www.googleapis.com/auth/notebook"
+              ],
+              "description": "Creates a new source.",
+              "parameterOrder": [
+                "parent"
+              ],
+              "flatPath": "v1/notebooks/{notebooksId}/sources",
+              "httpMethod": "POST",
+              "parameters": {
+                "parent": {
+                  "pattern": "^notebooks/[^/]+$",
+                  "required": true,
+                  "location": "path",
+                  "description": "Required. The parent resource where this source will be created. Format: `notebooks/{notebook}`",
+                  "type": "string"
+                }
+              },
+              "request": {
+                "$ref": "Source"
+              },
+              "response": {
+                "$ref": "Source"
+              },
+              "path": "v1/{+parent}/sources"
+            },
+            "get": {
+              "response": {
+                "$ref": "Source"
+              },
+              "parameterOrder": [
+                "name"
+              ],
+              "httpMethod": "GET",
+              "parameters": {
+                "name": {
+                  "required": true,
+                  "type": "string",
+                  "description": "Required. The resource name of the source to retrieve. Format: `notebooks/{notebook}/sources/{source}`",
+                  "location": "path",
+                  "pattern": "^notebooks/[^/]+/sources/[^/]+$"
+                }
+              },
+              "description": "Gets a specific source.",
+              "scopes": [
+                "https://www.googleapis.com/auth/notebook",
+                "https://www.googleapis.com/auth/notebook.readonly"
+              ],
+              "flatPath": "v1/notebooks/{notebooksId}/sources/{sourcesId}",
+              "path": "v1/{+name}",
+              "id": "notebook.notebooks.sources.get"
+            }
+          }
+        }
+      },
+      "methods": {
+        "patch": {
+          "response": {
+            "$ref": "Notebook"
+          },
+          "description": "Updates an existing notebook.",
+          "path": "v1/{+name}",
+          "parameterOrder": [
+            "name"
+          ],
+          "id": "notebook.notebooks.patch",
+          "httpMethod": "PATCH",
+          "parameters": {
+            "name": {
+              "pattern": "^notebooks/[^/]+$",
+              "description": "Identifier. The resource name of the notebook. Format: `notebooks/{notebook}`",
+              "type": "string",
+              "required": true,
+              "location": "path"
+            },
+            "updateMask": {
+              "description": "Optional. The list of fields to update. If omitted, all populated fields will be updated.",
+              "type": "string",
+              "format": "google-fieldmask",
+              "location": "query"
+            }
+          },
+          "scopes": [
+            "https://www.googleapis.com/auth/notebook"
+          ],
+          "flatPath": "v1/notebooks/{notebooksId}",
+          "request": {
+            "$ref": "Notebook"
+          }
+        },
+        "get": {
+          "path": "v1/{+name}",
+          "parameters": {
+            "name": {
+              "pattern": "^notebooks/[^/]+$",
+              "type": "string",
+              "required": true,
+              "description": "Required. The resource name of the notebook to retrieve. Format: `notebooks/{notebook}`",
+              "location": "path"
+            }
+          },
+          "scopes": [
+            "https://www.googleapis.com/auth/notebook",
+            "https://www.googleapis.com/auth/notebook.readonly"
+          ],
+          "id": "notebook.notebooks.get",
+          "flatPath": "v1/notebooks/{notebooksId}",
+          "response": {
+            "$ref": "Notebook"
+          },
+          "parameterOrder": [
+            "name"
+          ],
+          "httpMethod": "GET",
+          "description": "Gets a specific notebook."
+        },
+        "list": {
+          "parameterOrder": [],
+          "flatPath": "v1/notebooks",
+          "id": "notebook.notebooks.list",
+          "description": "Lists notebooks accessible to the authenticated user. This includes notebooks owned by the user as well as notebooks shared with them.",
+          "path": "v1/notebooks",
+          "parameters": {
+            "pageToken": {
+              "type": "string",
+              "location": "query",
+              "description": "Optional. A page token, received from a previous `ListNotebooks` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListNotebooks` must match the call that provided the page token."
+            },
+            "pageSize": {
+              "type": "integer",
+              "format": "int32",
+              "location": "query",
+              "description": "Optional. The maximum number of notebooks to return. The service may return fewer than this value. If unspecified, at most 50 notebooks will be returned. The maximum value is 100; values above 100 will be coerced to 100."
+            },
+            "filter": {
+              "description": "Optional. A filter string to apply to the list of notebooks. Supported filters: * `notebook.is_owner = true`: Return only notebooks the caller owns. * `notebook.is_owner = false`: Return only notebooks shared with the caller. If the filter is empty, all notebooks accessible to the caller are returned (both owned and shared). Other filters are rejected with `INVALID_ARGUMENT`.",
+              "type": "string",
+              "location": "query"
+            }
+          },
+          "httpMethod": "GET",
+          "scopes": [
+            "https://www.googleapis.com/auth/notebook",
+            "https://www.googleapis.com/auth/notebook.readonly"
+          ],
+          "response": {
+            "$ref": "ListNotebooksResponse"
+          }
+        },
+        "create": {
+          "scopes": [
+            "https://www.googleapis.com/auth/notebook"
+          ],
+          "flatPath": "v1/notebooks",
+          "parameterOrder": [],
+          "parameters": {},
+          "path": "v1/notebooks",
+          "request": {
+            "$ref": "Notebook"
+          },
+          "httpMethod": "POST",
+          "response": {
+            "$ref": "Notebook"
+          },
+          "id": "notebook.notebooks.create",
+          "description": "Creates a new notebook."
+        }
+      }
+    },
+    "media": {
+      "methods": {
+        "upload": {
+          "parameterOrder": [
+            "parent"
+          ],
+          "mediaUpload": {
+            "maxSize": "209715200",
+            "accept": [
+              "*/*"
+            ],
+            "protocols": {
+              "resumable": {
+                "multipart": true,
+                "path": "/resumable/upload/v1/{+parent}/sources:upload"
+              },
+              "simple": {
+                "path": "/upload/v1/{+parent}/sources:upload",
+                "multipart": true
+              }
+            }
+          },
+          "httpMethod": "POST",
+          "id": "notebook.media.upload",
+          "flatPath": "v1/notebooks/{notebooksId}/sources:upload",
+          "path": "v1/{+parent}/sources:upload",
+          "request": {
+            "$ref": "UploadSourceRequest"
+          },
+          "response": {
+            "$ref": "UploadSourceResponse"
+          },
+          "description": "Uploads a source file.",
+          "parameters": {
+            "parent": {
+              "pattern": "^notebooks/[^/]+$",
+              "description": "Required. The parent resource where this source will be created. Format: `notebooks/{notebook}`",
+              "required": true,
+              "type": "string",
+              "location": "path"
+            }
+          },
+          "supportsMediaUpload": true,
+          "scopes": [
+            "https://www.googleapis.com/auth/notebook"
+          ]
+        }
+      }
+    }
+  },
+  "id": "notebook:v1",
+  "ownerDomain": "google.com",
+  "schemas": {
+    "Source": {
+      "description": "Represents a source resource in Gemini Notebook.",
+      "id": "Source",
+      "type": "object",
+      "properties": {
+        "state": {
+          "enumDescriptions": [
+            "State is unspecified.",
+            "The source is being processed.",
+            "The source is active and ready for use.",
+            "The source failed to be processed.",
+            "The source is being deleted."
+          ],
+          "description": "Output only. The current state of the source.",
+          "type": "string",
+          "readOnly": true,
+          "enum": [
+            "STATE_UNSPECIFIED",
+            "PROCESSING",
+            "ACTIVE",
+            "FAILED",
+            "DELETING"
+          ]
+        },
+        "originalUrl": {
+          "description": "Output only. The original URL of the source, if applicable.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "createTime": {
+          "description": "Output only. Timestamp when the source was created.",
+          "format": "google-datetime",
+          "readOnly": true,
+          "type": "string"
+        },
+        "error": {
+          "readOnly": true,
+          "$ref": "Status",
+          "description": "Output only. The error status of the source if it is in FAILED state."
+        },
+        "name": {
+          "description": "Identifier. The resource name of the source. Format: `notebooks/{notebook}/sources/{source}`",
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Optional. The original MIME type of the source, as an [IANA media type](https://www.iana.org/assignments/media-types/media-types.xhtml). For `text_content` sources, supported values are `text/plain` and `text/markdown`; other values are rejected with `INVALID_ARGUMENT`. If unset, the format is detected automatically."
+        },
+        "textContent": {
+          "description": "A source from plain text.",
+          "$ref": "TextContent"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional. The display name of the source."
+        },
+        "webContent": {
+          "description": "A source from a web page.",
+          "$ref": "WebContent"
+        }
+      }
+    },
+    "Status": {
+      "description": "The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).",
+      "id": "Status",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the google.rpc.Status.details field, or localized by the client."
+        },
+        "code": {
+          "format": "int32",
+          "description": "The status code, which should be an enum value of google.rpc.Code.",
+          "type": "integer"
+        },
+        "details": {
+          "description": "A list of messages that carry the error details. There is a common set of message types for APIs to use.",
+          "items": {
+            "additionalProperties": {
+              "description": "Properties of the object. Contains field @type with type URL.",
+              "type": "any"
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "UploadSourceResponse": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "The created source. Populated once the upload completes. The source is typically in the `PROCESSING` state; use `GetSource` to poll for completion.",
+          "$ref": "Source"
+        }
+      },
+      "description": "Response message for NotebookService.UploadSource.",
+      "id": "UploadSourceResponse"
+    },
+    "ListSourcesResponse": {
+      "properties": {
+        "nextPageToken": {
+          "type": "string",
+          "description": "A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "Source"
+          },
+          "description": "The sources from the specified notebook, in ascending order of creation time, with ties broken by source ID. Sources added during pagination appear on later pages."
+        }
+      },
+      "description": "Response message for NotebookService.ListSources.",
+      "type": "object",
+      "id": "ListSourcesResponse"
+    },
+    "ListNotebooksResponse": {
+      "type": "object",
+      "properties": {
+        "nextPageToken": {
+          "type": "string",
+          "description": "A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages."
+        },
+        "notebooks": {
+          "items": {
+            "$ref": "Notebook"
+          },
+          "description": "The notebooks accessible to the authenticated user.",
+          "type": "array"
+        }
+      },
+      "id": "ListNotebooksResponse",
+      "description": "Response message for NotebookService.ListNotebooks."
+    },
+    "TextContent": {
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "Required. The text content. The format of this content (`text/plain` or `text/markdown`) should be specified in the Source.mime_type field."
+        }
+      },
+      "type": "object",
+      "id": "TextContent",
+      "description": "Models a source from text-based content."
+    },
+    "WebContent": {
+      "type": "object",
+      "id": "WebContent",
+      "description": "Models a source from a web page.",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "Required. The URL of the web page to process."
+        }
+      }
+    },
+    "Notebook": {
+      "id": "Notebook",
+      "type": "object",
+      "description": "Represents a notebook resource in Gemini Notebook.",
+      "properties": {
+        "name": {
+          "description": "Identifier. The resource name of the notebook. Format: `notebooks/{notebook}`",
+          "type": "string"
+        },
+        "createTime": {
+          "type": "string",
+          "format": "google-datetime",
+          "description": "Output only. The timestamp when the notebook was created.",
+          "readOnly": true
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional. The display name of the notebook."
+        }
+      }
+    },
+    "UploadSourceRequest": {
+      "properties": {
+        "source": {
+          "$ref": "Source",
+          "description": "Optional. Metadata for the source to create. Only `display_name` is used; other fields are ignored. If `display_name` is unset, the uploaded filename is used, or `Untitled` with the file's extension (for example, `Untitled.pdf`) if no filename was provided."
+        }
+      },
+      "id": "UploadSourceRequest",
+      "type": "object",
+      "description": "Request message for NotebookService.UploadSource."
+    }
+  },
+  "parameters": {
+    "upload_protocol": {
+      "location": "query",
+      "type": "string",
+      "description": "Upload protocol for media (e.g. \"raw\", \"multipart\")."
+    },
+    "oauth_token": {
+      "description": "OAuth 2.0 token for the current user.",
+      "type": "string",
+      "location": "query"
+    },
+    "alt": {
+      "enum": [
+        "json",
+        "media",
+        "proto"
+      ],
+      "default": "json",
+      "description": "Data format for response.",
+      "location": "query",
+      "type": "string",
+      "enumDescriptions": [
+        "Responses with Content-Type of application/json",
+        "Media download with context-dependent Content-Type",
+        "Responses with Content-Type of application/x-protobuf"
+      ]
+    },
+    "quotaUser": {
+      "description": "Available to use for quota purposes for server-side applications. Can be any arbitrary string assigned to a user, but should not exceed 40 characters.",
+      "location": "query",
+      "type": "string"
+    },
+    "callback": {
+      "location": "query",
+      "description": "JSONP",
+      "type": "string"
+    },
+    "prettyPrint": {
+      "location": "query",
+      "default": "true",
+      "type": "boolean",
+      "description": "Returns response with indentations and line breaks."
+    },
+    "uploadType": {
+      "type": "string",
+      "description": "Legacy upload protocol for media (e.g. \"media\", \"multipart\").",
+      "location": "query"
+    },
+    "$.xgafv": {
+      "description": "V1 error format.",
+      "enum": [
+        "1",
+        "2"
+      ],
+      "enumDescriptions": [
+        "v1 error format",
+        "v2 error format"
+      ],
+      "type": "string",
+      "location": "query"
+    },
+    "key": {
+      "description": "API key. Your API key identifies your project and provides you with API access, quota, and reports. Required unless you provide an OAuth 2.0 token.",
+      "type": "string",
+      "location": "query"
+    },
+    "fields": {
+      "location": "query",
+      "description": "Selector specifying which fields to include in a partial response.",
+      "type": "string"
+    },
+    "access_token": {
+      "description": "OAuth access token.",
+      "location": "query",
+      "type": "string"
+    }
+  },
+  "description": "Build intelligent research workflows and agentic knowledge applications using the Gemini Notebook API. ",
+  "canonicalName": "Gemini Notebook",
+  "ownerName": "Google",
+  "documentationLink": "https://developers.google.com/notebook",
+  "kind": "discovery#restDescription",
+  "fullyEncodeReservedExpansion": true,
+  "servicePath": "",
+  "revision": "20261124",
+  "protocol": "rest",
+  "basePath": "",
+  "version": "v1",
+  "version_module": true,
+  "discoveryVersion": "v1"
+}

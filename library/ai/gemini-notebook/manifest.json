@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.3",
+  "name": "gemini-notebook-pp-mcp",
+  "display_name": "Gemini Notebook",
+  "version": "1.0.0",
+  "description": "Manage Gemini Notebook sources and check ingestion from the terminal.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/gemini-notebook-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/gemini-notebook-pp-mcp",
+      "args": [],
+      "env": {
+        "GEMINI_NOTEBOOK_QUOTA_PROJECT": "${user_config.gemini_notebook_quota_project}",
+        "GEMINI_NOTEBOOK_TOKEN": "${user_config.gemini_notebook_token}",
+        "GOOGLE_APPLICATION_CREDENTIALS": "${user_config.google_application_credentials}"
+      }
+    }
+  },
+  "user_config": {
+    "gemini_notebook_quota_project": {
+      "type": "string",
+      "title": "GEMINI_NOTEBOOK_QUOTA_PROJECT",
+      "description": "Optional Google Cloud quota project ID override (otherwise read from the ADC file when using Application Default Credentials).",
+      "sensitive": false,
+      "required": false
+    },
+    "gemini_notebook_token": {
+      "type": "string",
+      "title": "GEMINI_NOTEBOOK_TOKEN",
+      "description": "Optional short-lived Google OAuth bearer token. Takes precedence over Application Default Credentials when set.",
+      "sensitive": true,
+      "required": false
+    },
+    "google_application_credentials": {
+      "type": "string",
+      "title": "GOOGLE_APPLICATION_CREDENTIALS",
+      "description": "Optional path to a Google Application Default Credentials JSON file. Defaults to the standard gcloud ADC location when unset.",
+      "sensitive": false,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

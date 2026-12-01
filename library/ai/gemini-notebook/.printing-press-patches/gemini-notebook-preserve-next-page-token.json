@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "gemini-notebook-preserve-next-page-token",
+  "applied_at": "2026-11-30",
+  "base_run_id": "20261130-001927-34d85327",
+  "base_printing_press_version": "4.35.4",
+  "summary": "Preserve nextPageToken in meta alongside collection rows when response_path list commands run without --all.",
+  "reason": "Without --all, paginatedGetWithResponsePath previously returned only the extracted collection array and dropped nextPageToken, preventing page-by-page continuation with --page-token on notebooks list and sources list.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/cli/notebook_protojson_empty_list_test.go"
+  ],
+  "validated_outcome": "Unit tests in TestProtoJSONEmptyListEnvelope verify meta.nextPageToken is preserved across --json, --compact, --select, and table extraction."
+}

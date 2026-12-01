@@ -1,0 +1,19 @@
+?   	gemini-notebook-pp-cli/cmd/gemini-notebook-pp-cli	[no test files]
+?   	gemini-notebook-pp-cli/cmd/gemini-notebook-pp-mcp	[no test files]
+?   	gemini-notebook-pp-cli/internal/cache	[no test files]
+ok  	gemini-notebook-pp-cli/internal/cli	2.160s
+?   	gemini-notebook-pp-cli/internal/cli/playbooks	[no test files]
+ok  	gemini-notebook-pp-cli/internal/client	1.735s
+ok  	gemini-notebook-pp-cli/internal/cliutil	13.268s
+?   	gemini-notebook-pp-cli/internal/cliutil/testenv	[no test files]
+ok  	gemini-notebook-pp-cli/internal/config	2.001s
+ok  	gemini-notebook-pp-cli/internal/learn	0.974s
+ok  	gemini-notebook-pp-cli/internal/learn/entities	0.996s
+ok  	gemini-notebook-pp-cli/internal/learn/lookups	2.009s
+ok  	gemini-notebook-pp-cli/internal/learn/patterns	3.257s
+ok  	gemini-notebook-pp-cli/internal/mcp	2.867s
+ok  	gemini-notebook-pp-cli/internal/mcp/bound	2.489s
+ok  	gemini-notebook-pp-cli/internal/mcp/cobratree	11.804s
+ok  	gemini-notebook-pp-cli/internal/platform	3.594s
+ok  	gemini-notebook-pp-cli/internal/store	3.150s
+?   	gemini-notebook-pp-cli/internal/types	[no test files]
