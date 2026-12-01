@@ -14,7 +14,7 @@
 |---|---|---|
 | `search <keyword>` | open opportunities (Grants.gov) | `--closing-before YYYY-MM-DD`, `--agency CODE`, `--rows N`, `--details`, `--min-award N`, `--eligibility TEXT`, `--json` |
 | `nih <keyword>` | awarded NIH projects | `--min-amount N`, `--year YYYY`, `--rows N`, `--json` |
-| `nsf <keyword>` | awarded NSF grants | `--min-amount N`, `--rows N`, `--json` |
+| `nsf <keyword>` | awarded NSF grants | `--min-amount N`, `--max-amount N` (inclusive, applied by the NSF API), `--rows N`, `--json` |
 | `doctor` | are all three APIs up | — |
 
 Note: on `search`, `--min-award` / `--eligibility` automatically trigger a detail fetch

@@ -17,6 +17,10 @@ var ErrPartialPool = errors.New("NSF candidate pool is incomplete")
 // ErrNoSearchTerms indicates that normalization removed every search term.
 var ErrNoSearchTerms = errors.New("NSF search query has no searchable terms")
 
+// ErrInvalidAmountRange is returned by SearchNSFRange, before any request, for
+// a negative bound or a maximum below the minimum. Test for it with errors.Is.
+var ErrInvalidAmountRange = errors.New("invalid NSF amount range")
+
 // NSF Awards API — awarded NSF grants. Keyless.
 const nsfAwardsURL = "https://api.nsf.gov/services/v1/awards.json"
 
@@ -96,6 +100,11 @@ func nsfPIName(first, last string) string {
 type nsfResp struct {
 	Response struct {
 		Award []nsfAwardRaw `json:"award"`
+
+		// Metadata is optional: absent, the total stays 0.
+		Metadata struct {
+			TotalCount int `json:"totalCount"`
+		} `json:"metadata"`
 	} `json:"response"`
 }
 
@@ -117,6 +126,11 @@ type NSFStats struct {
 	// PoolError carries the error that stopped paging early, if any. Empty
 	// when paging ended because the results ran out, which is not a failure.
 	PoolError string `json:"pool_error,omitempty"`
+
+	// APITotalCount is the NSF API's own match count (metadata.totalCount of
+	// the first page) for the keyword and amount range. It counts differently
+	// from Matched, which requires every query word; 0 when the API sent none.
+	APITotalCount int `json:"api_total_count,omitempty"`
 }
 
 // Partial reports whether the candidate pool was cut short by an upstream
@@ -306,6 +320,18 @@ func nsfRank(pool []nsfAwardRaw, terms []string, rows int) ([]NSFAward, NSFStats
 // checked the error must not read that as a completed search. Callers can tell
 // "nothing came back" from "some pages came back" by the returned slice.
 func SearchNSF(keyword string, rows int) ([]NSFAward, NSFStats, error) {
+	return SearchNSFRange(keyword, rows, 0, 0)
+}
+
+// SearchNSFRange is SearchNSF with an inclusive amount range applied by the
+// NSF API (fundsObligatedAmtFrom/To) on every page request, so the candidate
+// pool is drawn from awards inside the range instead of being filtered after
+// the fact. A bound of 0 is unset. A negative bound or a maximum below the
+// minimum returns ErrInvalidAmountRange before any request.
+func SearchNSFRange(keyword string, rows int, minAmount, maxAmount int64) ([]NSFAward, NSFStats, error) {
+	if minAmount < 0 || maxAmount < 0 || (maxAmount > 0 && maxAmount < minAmount) {
+		return nil, NSFStats{}, fmt.Errorf("%w: min %d, max %d", ErrInvalidAmountRange, minAmount, maxAmount)
+	}
 	terms := nsfTerms(keyword)
 	if len(terms) == 0 {
 		return nil, NSFStats{}, fmt.Errorf("%w: %q", ErrNoSearchTerms, keyword)
@@ -314,6 +340,7 @@ func SearchNSF(keyword string, rows int) ([]NSFAward, NSFStats, error) {
 	var pool []nsfAwardRaw
 	var poolErr error
 	pagesFetched := 0
+	apiTotal := 0
 
 	// Sequential, never parallel: one keyless client should not fan out six
 	// concurrent requests at a public API.
@@ -323,6 +350,12 @@ func SearchNSF(keyword string, rows int) ([]NSFAward, NSFStats, error) {
 		q.Set("rpp", fmt.Sprint(nsfPageSize))
 		q.Set("offset", fmt.Sprint(page*nsfPageSize+1)) // 1-based: page two starts at 26
 		q.Set("printFields", "id,title,fundsObligatedAmt,awardeeName,startDate,expDate,abstractText,piFirstName,piLastName")
+		if minAmount > 0 {
+			q.Set("fundsObligatedAmtFrom", fmt.Sprint(minAmount))
+		}
+		if maxAmount > 0 {
+			q.Set("fundsObligatedAmtTo", fmt.Sprint(maxAmount))
+		}
 		var resp nsfResp
 		if err := getJSON(nsfAwardsURL+"?"+q.Encode(), &resp); err != nil {
 			if page == 0 {
@@ -330,6 +363,9 @@ func SearchNSF(keyword string, rows int) ([]NSFAward, NSFStats, error) {
 			}
 			poolErr = err
 			break
+		}
+		if page == 0 {
+			apiTotal = resp.Response.Metadata.TotalCount
 		}
 		pagesFetched++
 		pool = append(pool, resp.Response.Award...)
@@ -341,6 +377,7 @@ func SearchNSF(keyword string, rows int) ([]NSFAward, NSFStats, error) {
 	awards, stats := nsfRank(pool, terms, rows)
 	stats.PagesFetched = pagesFetched
 	stats.PagesPlanned = nsfPoolPages
+	stats.APITotalCount = apiTotal
 	if poolErr != nil {
 		stats.PoolError = poolErr.Error()
 		return awards, stats, fmt.Errorf("%w: %d of %d pages fetched: %w",

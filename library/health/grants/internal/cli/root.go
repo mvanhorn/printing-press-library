@@ -24,7 +24,7 @@ USAGE:
       --min-amount N  --year YYYY  --rows N  --json
 
   grants-pp-cli nsf <keyword>       awarded NSF grants
-      --min-amount N  --rows N (max 25)  --json
+      --min-amount N  --max-amount N  --rows N (max 25)  --json
 
   grants-pp-cli doctor              check reachability of all three APIs
   grants-pp-cli version | help

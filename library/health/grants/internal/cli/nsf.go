@@ -12,7 +12,8 @@ import (
 
 func cmdNSF(args []string) int {
 	fs := flag.NewFlagSet("nsf", flag.ContinueOnError)
-	minAmount := fs.Int64("min-amount", 0, "min. amount USD")
+	minAmount := fs.Int64("min-amount", 0, "min. amount USD (applied by the NSF API, inclusive)")
+	maxAmount := fs.Int64("max-amount", 0, "max. amount USD (applied by the NSF API, inclusive)")
 	rows := fs.Int("rows", 15, "number of results (max 25)")
 	asJSON := fs.Bool("json", false, "JSON output")
 	pos, err := parseFlexible(fs, args)
@@ -25,7 +26,11 @@ func cmdNSF(args []string) int {
 		return 2
 	}
 
-	awards, stats, err := sources.SearchNSF(keyword, *rows)
+	awards, stats, err := sources.SearchNSFRange(keyword, *rows, *minAmount, *maxAmount)
+	if errors.Is(err, sources.ErrInvalidAmountRange) {
+		fmt.Fprintln(os.Stderr, "--min-amount and --max-amount must be >= 0 and max >= min:", err)
+		return 2
+	}
 	// A partial pool is not fatal — the awards already fetched are worth
 	// showing — but it is still an error: the command keeps printing results
 	// and warnings below and then exits non-zero, so a script checking $?
@@ -46,24 +51,7 @@ func cmdNSF(args []string) int {
 			stats.PagesFetched, stats.PagesPlanned, stats.PoolError)
 	}
 
-	shownBeforeAmount := len(awards)
-	if *minAmount > 0 {
-		var kept []sources.NSFAward
-		for _, a := range awards {
-			if sources.ParseMoney(a.FundsObligated) >= *minAmount {
-				kept = append(kept, a)
-			}
-		}
-		awards = kept
-		// The amount filter runs on the rows we are about to show, not on the
-		// whole candidate pool. When those rows filled the requested page,
-		// matching awards below the cut almost certainly exist.
-		if shownBeforeAmount == *rows && stats.Matched > *rows {
-			fmt.Fprintf(os.Stderr,
-				"  (warn: --min-amount applies only to the top %d ranked NSF results of %d matches; increase --rows to fetch more)\n",
-				*rows, stats.Matched)
-		}
-	}
+	awards = filterNSFAmount(awards, *minAmount, *maxAmount)
 
 	if *asJSON {
 		// incomplete/pages_* are top level on purpose: a JSON consumer must be
@@ -94,6 +82,10 @@ func cmdNSF(args []string) int {
 	if len(awards) == 0 {
 		fmt.Println("  (no results)")
 	}
+	if *minAmount > 0 || *maxAmount > 0 {
+		fmt.Printf("  amount range applied by the NSF API before ranking (inclusive): %s\n",
+			nsfAmountRangeText(*minAmount, *maxAmount))
+	}
 
 	if stats.Partial() {
 		fmt.Printf("  searched %d recent NSF awards from %d of %d pages; %d mention every word of your query, %d in the title\n",
@@ -112,4 +104,36 @@ func cmdNSF(args []string) int {
 		return 1
 	}
 	return 0
+}
+
+// filterNSFAmount keeps awards inside the inclusive [minAmount, maxAmount]
+// range; a bound of 0 is unset. The NSF API already applies the range, so this
+// is defence in depth against an award the API returns anyway. Once any bound
+// is set, an award whose amount is unknown ("", "0", unparsable) is dropped:
+// otherwise a maximum-only search would keep it as "0 <= max".
+func filterNSFAmount(awards []sources.NSFAward, minAmount, maxAmount int64) []sources.NSFAward {
+	if minAmount <= 0 && maxAmount <= 0 {
+		return awards
+	}
+	var kept []sources.NSFAward
+	for _, a := range awards {
+		amount := sources.ParseMoney(a.FundsObligated)
+		if amount <= 0 || amount < minAmount || (maxAmount > 0 && amount > maxAmount) {
+			continue
+		}
+		kept = append(kept, a)
+	}
+	return kept
+}
+
+// nsfAmountRangeText describes the amount range for the text output.
+func nsfAmountRangeText(minAmount, maxAmount int64) string {
+	switch {
+	case minAmount > 0 && maxAmount > 0:
+		return FormatMoney(minAmount) + " to " + FormatMoney(maxAmount)
+	case minAmount > 0:
+		return "at least " + FormatMoney(minAmount)
+	default:
+		return "at most " + FormatMoney(maxAmount)
+	}
 }
