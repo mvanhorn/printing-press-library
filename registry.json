@@ -11647,6 +11647,12 @@
         "Validate the MIME type and byte size of a local file before uploading."
       ],
       "path": "library/ai/gemini-notebook",
+      "release": {
+        "cli_name": "gemini-notebook-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-01T09:48:07Z",
+        "source_commit": "8c1d6a19e527e7206fd41f2d8f7e0f5b887e9c6b"
+      },
       "printer": "bobeglz",
       "printer_name": "bobe",
       "creator": {
