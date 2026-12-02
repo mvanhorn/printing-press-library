@@ -12,9 +12,9 @@
 //
 // Usage:
 //
-//	go run ./tools/generate-registry             # write registry.json
-//	go run ./tools/generate-registry --check     # exit non-zero if drift detected
-//	go run ./tools/generate-registry --print     # print to stdout, do not write
+//	go run ./tools/generate-registry/main.go             # write registry.json
+//	go run ./tools/generate-registry/main.go --check     # exit non-zero if drift detected
+//	go run ./tools/generate-registry/main.go --print     # print to stdout, do not write
 package main
 
 import (
@@ -297,7 +297,7 @@ func main() {
 			drift = append(drift, readmePath)
 		}
 		if len(drift) > 0 {
-			fmt.Fprintf(os.Stderr, "drift detected in: %s\nRun `go run ./tools/generate-registry` and commit the result.\n", strings.Join(drift, ", "))
+			fmt.Fprintf(os.Stderr, "drift detected in: %s\nRun `go run ./tools/generate-registry/main.go` and commit the result.\n", strings.Join(drift, ", "))
 			os.Exit(1)
 		}
 		fmt.Fprintln(os.Stderr, "registry.json and README.md are in sync with library/")

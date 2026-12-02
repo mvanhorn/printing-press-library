@@ -9,6 +9,109 @@ import (
 	"testing"
 )
 
+func registryCommandFixture(t *testing.T) (string, []byte) {
+	t.Helper()
+	root := t.TempDir()
+	source, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := map[string][]byte{
+		"tools/generate-registry/main.go": source,
+		"library/productivity/example/.printing-press.json": []byte(`{
+			"api_name":"example","cli_name":"example-pp-cli","description":"Example catalog entry."
+		}`),
+		"README.md":     []byte("# Catalog\n\n<!-- catalog-counts:begin -->\n<!-- catalog-counts:end -->\n\n<!-- catalog:begin -->\n<!-- catalog:end -->\n"),
+		"registry.json": []byte(`{"schema_version":2,"entries":[]}`),
+	}
+	for name, data := range files {
+		path := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, args := range [][]string{
+		{"init", "-q"},
+		{"-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "fixture"},
+	} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = root
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	t.Setenv("GOWORK", "off")
+	t.Setenv("GO111MODULE", "on")
+	return root, source
+}
+
+func TestDocumentedCommandsRunFromRepositoryRoot(t *testing.T) {
+	root, source := registryCommandFixture(t)
+	cmd := exec.Command("go", "run", "./tools/generate-registry/main.go")
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("prepare synchronized fixture: %v\n%s", err, out)
+	}
+	header, _, _ := strings.Cut(string(source), "\npackage main")
+	for _, line := range strings.Split(header, "\n") {
+		usage := strings.TrimSpace(strings.TrimPrefix(line, "//"))
+		if !strings.HasPrefix(usage, "go run ") {
+			continue
+		}
+		usage, _, _ = strings.Cut(usage, "#")
+		args := strings.Fields(usage)
+		t.Run(strings.Join(args[2:], " "), func(t *testing.T) {
+			cmd := exec.Command(args[0], args[1:]...)
+			cmd.Dir = root
+			out, err := cmd.Output()
+			if err != nil {
+				t.Fatalf("documented command %q: %v", usage, err)
+			}
+			if args[len(args)-1] == "--print" {
+				var registry Registry
+				if err := json.Unmarshal(out, &registry); err != nil {
+					t.Fatalf("decode printed registry: %v\n%s", err, out)
+				}
+				if len(registry.Entries) != 1 || registry.Entries[0].Name != "example" {
+					t.Fatalf("printed entries = %#v, want the fixture entry", registry.Entries)
+				}
+			}
+		})
+	}
+}
+
+func TestDriftRecoveryCommandRunsFromRepositoryRoot(t *testing.T) {
+	root, _ := registryCommandFixture(t)
+	cmd := exec.Command("go", "run", "./tools/generate-registry/main.go", "--check")
+	cmd.Dir = root
+	out, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(out), "drift detected in:") {
+		t.Fatalf("expected drift diagnostic, got %v\n%s", err, out)
+	}
+	_, after, found := strings.Cut(string(out), "Run `")
+	if !found {
+		t.Fatalf("missing recovery command: %s", out)
+	}
+	recovery, _, found := strings.Cut(after, "`")
+	if !found || !strings.HasPrefix(recovery, "go run ") {
+		t.Fatalf("invalid recovery command: %s", out)
+	}
+	args := strings.Fields(recovery)
+	cmd = exec.Command(args[0], args[1:]...)
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("recovery command %q: %v\n%s", recovery, err, out)
+	}
+	cmd = exec.Command("go", "run", "./tools/generate-registry/main.go", "--check")
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("check after recovery: %v\n%s", err, out)
+	}
+}
+
 func TestBuildMCPBlockKeepsHTTPServerAuthSeparateFromAPIAuth(t *testing.T) {
 	var source printingPressManifest
 	if err := json.Unmarshal([]byte(`{
