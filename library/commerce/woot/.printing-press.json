@@ -6,12 +6,10 @@
   "display_name": "Woot",
   "cli_name": "woot-pp-cli",
   "creator": {
-    "handle": "TheFabulousMoolah",
-    "name": "Matthew Vassallo"
+    "handle": "TheFabulousMoolah"
   },
   "owner": "TheFabulousMoolah",
   "printer": "TheFabulousMoolah",
-  "printer_name": "Matthew Vassallo",
   "spec_path": "spec.yaml",
   "spec_format": "internal",
   "spec_source": "sniffed",
