@@ -32,6 +32,7 @@ type Article struct {
 type ClusterOutlet struct {
 	Title     string `json:"title"`
 	Publisher string `json:"publisher"`
+	Domain    string `json:"domain,omitempty"`
 	URL       string `json:"url"`
 }
 

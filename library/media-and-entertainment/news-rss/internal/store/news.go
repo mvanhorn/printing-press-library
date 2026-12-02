@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 )
@@ -84,6 +85,13 @@ type FeedAuditStat struct {
 	UnreadCount     int      `json:"unread_count"`
 	Recent7dCount   int      `json:"recent_7d_count"`
 	LatestPublished string   `json:"latest_published,omitempty"`
+}
+
+// ArticleFeedMembership records one feed/pack membership for a stored article.
+type ArticleFeedMembership struct {
+	ArticleID string
+	FeedID    string
+	Pack      string
 }
 
 // UpsertFeed inserts or updates a feed subscription while preserving conditional-GET headers
@@ -224,15 +232,30 @@ func (s *Store) ListFeeds(ctx context.Context, pack string, onlyEnabled bool) ([
 	return out, rows.Err()
 }
 
-// RemoveFeed deletes a feed by ID or exact URL.
+// RemoveFeed deletes a feed by ID or exact URL along with its article_feeds memberships.
 func (s *Store) RemoveFeed(ctx context.Context, idOrURL string) (int64, error) {
 	s.lockForWrite()
 	defer s.unlockAfterWrite()
-	res, err := s.db.ExecContext(ctx, `DELETE FROM feeds WHERE id = ? OR url = ?`, idOrURL, idOrURL)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, err
 	}
-	return res.RowsAffected()
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM article_feeds WHERE feed_id IN (SELECT id FROM feeds WHERE id = ? OR url = ?)`, idOrURL, idOrURL); err != nil {
+		return 0, err
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM feeds WHERE id = ? OR url = ?`, idOrURL, idOrURL)
+	if err != nil {
+		return 0, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return n, nil
 }
 
 // SetPackEnabled enables or disables all feeds in a pack.
@@ -284,6 +307,18 @@ func (s *Store) UpsertNewsArticles(ctx context.Context, items []NewsArticle) (in
 	}
 	defer stmtUpsert.Close()
 
+	stmtMembership, err := tx.PrepareContext(ctx, `
+		INSERT INTO article_feeds (article_id, feed_id, pack, fetched_at)
+		VALUES (?, ?, ?, ?)
+		ON CONFLICT(article_id, feed_id) DO UPDATE SET
+			pack = COALESCE(NULLIF(excluded.pack, ''), article_feeds.pack),
+			fetched_at = excluded.fetched_at
+	`)
+	if err != nil {
+		return 0, err
+	}
+	defer stmtMembership.Close()
+
 	stmtDelFTS, err := tx.PrepareContext(ctx, `DELETE FROM articles_fts WHERE article_id = ?`)
 	if err != nil {
 		return 0, err
@@ -292,7 +327,12 @@ func (s *Store) UpsertNewsArticles(ctx context.Context, items []NewsArticle) (in
 
 	stmtInsFTS, err := tx.PrepareContext(ctx, `
 		INSERT INTO articles_fts (article_id, clean_title, summary, content, publisher, pack)
-		SELECT id, clean_title, summary, content, publisher, pack FROM articles WHERE id = ?
+		SELECT a.id, a.clean_title, a.summary, a.content, a.publisher,
+		       COALESCE(
+		           NULLIF((SELECT group_concat(DISTINCT af.pack) FROM article_feeds af WHERE af.article_id = a.id AND af.pack != ''), ''),
+		           a.pack
+		       )
+		FROM articles a WHERE a.id = ?
 	`)
 	if err != nil {
 		return 0, err
@@ -325,6 +365,11 @@ func (s *Store) UpsertNewsArticles(ctx context.Context, items []NewsArticle) (in
 		); err != nil {
 			return 0, err
 		}
+		if a.FeedID != "" {
+			if _, err := stmtMembership.ExecContext(ctx, a.ID, a.FeedID, a.Pack, a.FetchedAt); err != nil {
+				return 0, err
+			}
+		}
 		if _, err := stmtDelFTS.ExecContext(ctx, a.ID); err != nil {
 			return 0, err
 		}
@@ -351,8 +396,8 @@ func (s *Store) SearchNewsArticles(ctx context.Context, query, pack, domain stri
 	conds := []string{"articles_fts MATCH ?"}
 	args := []any{ftsQuery}
 	if pack != "" {
-		conds = append(conds, "a.pack = ?")
-		args = append(args, pack)
+		conds = append(conds, "(a.pack = ? OR EXISTS (SELECT 1 FROM article_feeds af WHERE af.article_id = a.id AND af.pack = ?))")
+		args = append(args, pack, pack)
 	}
 	if domain != "" {
 		conds = append(conds, `(a.publisher_domain = ? OR a.publisher_domain LIKE ? ESCAPE '\')`)
@@ -392,8 +437,8 @@ func (s *Store) ListNewsArticles(ctx context.Context, pack string, unreadOnly bo
 	var conds []string
 	var args []any
 	if pack != "" {
-		conds = append(conds, "pack = ?")
-		args = append(args, pack)
+		conds = append(conds, "(pack = ? OR EXISTS (SELECT 1 FROM article_feeds af WHERE af.article_id = articles.id AND af.pack = ?))")
+		args = append(args, pack, pack)
 	}
 	if unreadOnly {
 		conds = append(conds, "is_read = 0")
@@ -418,6 +463,79 @@ func (s *Store) ListNewsArticles(ctx context.Context, pack string, unreadOnly bo
 	}
 	defer rows.Close()
 	return scanNewsArticles(rows)
+}
+
+// ListUnseenNewsArticlesForWatch returns stored articles not yet recorded in watch_seen for watchName,
+// applying optional pack membership and recency filters BEFORE the row limit so older unseen items are never skipped.
+func (s *Store) ListUnseenNewsArticlesForWatch(ctx context.Context, watchName, pack string, sinceHours, limit int) ([]NewsArticle, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	conds := []string{
+		"NOT EXISTS (SELECT 1 FROM watch_seen ws WHERE ws.watch_name = ? AND ws.article_key = articles.id)",
+	}
+	args := []any{watchName}
+	if pack != "" {
+		conds = append(conds, "(pack = ? OR EXISTS (SELECT 1 FROM article_feeds af WHERE af.article_id = articles.id AND af.pack = ?))")
+		args = append(args, pack, pack)
+	}
+	if sinceHours > 0 {
+		cutoff := time.Now().UTC().Add(-time.Duration(sinceHours) * time.Hour).Format(time.RFC3339)
+		conds = append(conds, "(published_at >= ? OR (published_at = '' AND fetched_at >= ?))")
+		args = append(args, cutoff, cutoff)
+	}
+	q := `SELECT id, title, clean_title, url, canonical_url, publisher, publisher_domain,
+	             source, feed_id, pack, topic, published_at, published_date, summary,
+	             content, cluster_count, cluster_outlets, is_read, fetched_at
+	      FROM articles WHERE ` + strings.Join(conds, " AND ") + ` ORDER BY published_at DESC, fetched_at DESC LIMIT ?`
+	args = append(args, limit)
+	rows, err := s.db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanNewsArticles(rows)
+}
+
+// ListArticleMemberships returns all recorded (feed_id, pack) memberships for the given article IDs.
+func (s *Store) ListArticleMemberships(ctx context.Context, articleIDs []string) (map[string][]ArticleFeedMembership, error) {
+	out := make(map[string][]ArticleFeedMembership, len(articleIDs))
+	if len(articleIDs) == 0 {
+		return out, nil
+	}
+	const chunkSize = 400
+	for start := 0; start < len(articleIDs); start += chunkSize {
+		end := start + chunkSize
+		if end > len(articleIDs) {
+			end = len(articleIDs)
+		}
+		chunk := articleIDs[start:end]
+		placeholders := make([]string, len(chunk))
+		args := make([]any, len(chunk))
+		for i, id := range chunk {
+			placeholders[i] = "?"
+			args[i] = id
+		}
+		q := `SELECT article_id, feed_id, pack FROM article_feeds WHERE article_id IN (` + strings.Join(placeholders, ",") + `) ORDER BY article_id, feed_id`
+		rows, err := s.db.QueryContext(ctx, q, args...)
+		if err != nil {
+			return nil, err
+		}
+		for rows.Next() {
+			var m ArticleFeedMembership
+			if err := rows.Scan(&m.ArticleID, &m.FeedID, &m.Pack); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			out[m.ArticleID] = append(out[m.ArticleID], m)
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		rows.Close()
+	}
+	return out, nil
 }
 
 // GetNewsArticle fetches one article by ID (or the newest article when id is "latest").
@@ -469,7 +587,7 @@ func (s *Store) SetArticleRead(ctx context.Context, id, pack string, read bool) 
 		return res.RowsAffected()
 	}
 	if pack != "" {
-		res, err := s.db.ExecContext(ctx, `UPDATE articles SET is_read = ? WHERE pack = ?`, v, pack)
+		res, err := s.db.ExecContext(ctx, `UPDATE articles SET is_read = ? WHERE (pack = ? OR EXISTS (SELECT 1 FROM article_feeds af WHERE af.article_id = articles.id AND af.pack = ?))`, v, pack, pack)
 		if err != nil {
 			return 0, err
 		}
@@ -487,8 +605,8 @@ func (s *Store) CountNewsArticles(ctx context.Context, pack string) (total int, 
 	q := `SELECT COUNT(*), COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0) FROM articles`
 	var args []any
 	if pack != "" {
-		q += " WHERE pack = ?"
-		args = append(args, pack)
+		q += " WHERE (pack = ? OR EXISTS (SELECT 1 FROM article_feeds af WHERE af.article_id = articles.id AND af.pack = ?))"
+		args = append(args, pack, pack)
 	}
 	err = s.db.QueryRowContext(ctx, q, args...).Scan(&total, &unread)
 	return total, unread, err
@@ -583,14 +701,14 @@ func (s *Store) FeedAuditStats(ctx context.Context, pack string) ([]FeedAuditSta
 	}
 	cutoff7d := time.Now().UTC().AddDate(0, 0, -7).Format(time.RFC3339)
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT feed_id,
+		SELECT af.feed_id,
 		       COUNT(*),
-		       COALESCE(SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END), 0),
-		       COALESCE(SUM(CASE WHEN published_at >= ? THEN 1 ELSE 0 END), 0),
-		       COALESCE(MAX(published_at), '')
-		FROM articles
-		WHERE feed_id != ''
-		GROUP BY feed_id
+		       COALESCE(SUM(CASE WHEN a.is_read = 0 THEN 1 ELSE 0 END), 0),
+		       COALESCE(SUM(CASE WHEN a.published_at >= ? THEN 1 ELSE 0 END), 0),
+		       COALESCE(MAX(a.published_at), '')
+		FROM article_feeds af
+		JOIN articles a ON a.id = af.article_id
+		GROUP BY af.feed_id
 	`, cutoff7d)
 	if err != nil {
 		return nil, err
@@ -704,69 +822,161 @@ func (s *Store) RemoveWatch(ctx context.Context, name string) (int64, error) {
 	return n, nil
 }
 
-// FilterAndMarkWatchSeen returns the subset of keys not yet seen for watchName, and marks them seen if markSeen is true.
+// FilterAndMarkWatchSeen returns the subset of keys not yet seen for watchName.
+// When markSeen is true, keys are atomically claimed inside a single write transaction using
+// INSERT OR IGNORE and only keys actually inserted by this transaction are returned, preventing
+// concurrent watch runs from delivering duplicate stories.
 func (s *Store) FilterAndMarkWatchSeen(ctx context.Context, watchName string, keys []string, markSeen bool) (map[string]bool, error) {
-	seen := make(map[string]bool)
-	rows, err := s.db.QueryContext(ctx, `SELECT article_key FROM watch_seen WHERE watch_name = ?`, watchName)
-	if err != nil {
-		return nil, err
-	}
-	for rows.Next() {
-		var k string
-		if err := rows.Scan(&k); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		seen[k] = true
-	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
-		return nil, err
-	}
-	rows.Close()
-
-	newKeys := make(map[string]bool)
-	var toInsert []string
-	for _, k := range keys {
-		if k == "" || seen[k] {
-			continue
-		}
-		if !newKeys[k] {
-			newKeys[k] = true
-			toInsert = append(toInsert, k)
-		}
-	}
-
-	if markSeen {
-		s.lockForWrite()
-		defer s.unlockAfterWrite()
-		now := time.Now().UTC().Format(time.RFC3339)
-		tx, err := s.db.BeginTx(ctx, nil)
+	if !markSeen {
+		seen := make(map[string]bool)
+		rows, err := s.db.QueryContext(ctx, `SELECT article_key FROM watch_seen WHERE watch_name = ?`, watchName)
 		if err != nil {
 			return nil, err
 		}
-		defer func() { _ = tx.Rollback() }()
-		if len(toInsert) > 0 {
-			stmt, err := tx.PrepareContext(ctx, `INSERT OR IGNORE INTO watch_seen (watch_name, article_key, seen_at) VALUES (?, ?, ?)`)
+		for rows.Next() {
+			var k string
+			if err := rows.Scan(&k); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			seen[k] = true
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		rows.Close()
+
+		newKeys := make(map[string]bool)
+		for _, k := range keys {
+			if k != "" && !seen[k] {
+				newKeys[k] = true
+			}
+		}
+		return newKeys, nil
+	}
+
+	claimedByWatch, err := s.ClaimWatchSeenBatch(ctx, map[string][]string{watchName: keys})
+	if err != nil {
+		return nil, err
+	}
+	if err := s.TouchWatchesLastRun(ctx, []string{watchName}); err != nil {
+		return nil, err
+	}
+	if claimed := claimedByWatch[watchName]; claimed != nil {
+		return claimed, nil
+	}
+	return make(map[string]bool), nil
+}
+
+// ClaimWatchSeenBatch atomically claims unseen (watch_name, article_key) pairs inside one write transaction.
+// Only keys newly inserted by this transaction (RowsAffected > 0) are returned so overlapping processes never
+// deliver the same story twice. Call TouchWatchesLastRun after output/delivery succeeds, or ReleaseWatchSeenBatch on failure.
+func (s *Store) ClaimWatchSeenBatch(ctx context.Context, watchKeys map[string][]string) (map[string]map[string]bool, error) {
+	claimed := make(map[string]map[string]bool, len(watchKeys))
+	if len(watchKeys) == 0 {
+		return claimed, nil
+	}
+	names := make([]string, 0, len(watchKeys))
+	for name := range watchKeys {
+		names = append(names, name)
+		claimed[name] = make(map[string]bool)
+	}
+	sort.Strings(names)
+
+	s.lockForWrite()
+	defer s.unlockAfterWrite()
+	now := time.Now().UTC().Format(time.RFC3339)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	stmt, err := tx.PrepareContext(ctx, `INSERT OR IGNORE INTO watch_seen (watch_name, article_key, seen_at) VALUES (?, ?, ?)`)
+	if err != nil {
+		return nil, err
+	}
+	defer stmt.Close()
+
+	for _, name := range names {
+		seenInBatch := make(map[string]bool)
+		for _, k := range watchKeys[name] {
+			if k == "" || seenInBatch[k] {
+				continue
+			}
+			seenInBatch[k] = true
+			res, err := stmt.ExecContext(ctx, name, k, now)
 			if err != nil {
 				return nil, err
 			}
-			for _, k := range toInsert {
-				if _, err := stmt.ExecContext(ctx, watchName, k, now); err != nil {
-					stmt.Close()
-					return nil, err
-				}
+			n, err := res.RowsAffected()
+			if err != nil {
+				return nil, err
 			}
-			stmt.Close()
-		}
-		if _, err := tx.ExecContext(ctx, `UPDATE watches SET last_run_at = ? WHERE name = ?`, now, watchName); err != nil {
-			return nil, err
-		}
-		if err := tx.Commit(); err != nil {
-			return nil, err
+			if n > 0 {
+				claimed[name][k] = true
+			}
 		}
 	}
-	return newKeys, nil
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return claimed, nil
+}
+
+// ReleaseWatchSeenBatch removes the exact (watch_name, article_key) rows previously claimed by this run,
+// used to roll back seen state if writing or delivering results fails.
+func (s *Store) ReleaseWatchSeenBatch(ctx context.Context, claimed map[string]map[string]bool) error {
+	if len(claimed) == 0 {
+		return nil
+	}
+	s.lockForWrite()
+	defer s.unlockAfterWrite()
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	stmt, err := tx.PrepareContext(ctx, `DELETE FROM watch_seen WHERE watch_name = ? AND article_key = ?`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+	for name, keys := range claimed {
+		for k := range keys {
+			if _, err := stmt.ExecContext(ctx, name, k); err != nil {
+				return err
+			}
+		}
+	}
+	return tx.Commit()
+}
+
+// TouchWatchesLastRun updates watches.last_run_at for each named watch after output and delivery succeed.
+func (s *Store) TouchWatchesLastRun(ctx context.Context, watchNames []string) error {
+	if len(watchNames) == 0 {
+		return nil
+	}
+	s.lockForWrite()
+	defer s.unlockAfterWrite()
+	now := time.Now().UTC().Format(time.RFC3339)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	stmt, err := tx.PrepareContext(ctx, `UPDATE watches SET last_run_at = ? WHERE name = ?`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+	for _, name := range watchNames {
+		if _, err := stmt.ExecContext(ctx, now, name); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }
 
 // LastFeedSyncTime returns the most recent feed sync timestamp or zero time if never synced.

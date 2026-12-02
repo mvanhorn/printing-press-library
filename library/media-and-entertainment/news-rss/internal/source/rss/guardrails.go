@@ -407,7 +407,97 @@ func ApplyGuardrails(raw []Article, opts SearchOptions) ([]Article, int) {
 	return out, dropped
 }
 
+func articlePrimaryOutlet(a Article) (ClusterOutlet, bool) {
+	u := a.CanonicalURL
+	if u == "" {
+		u = a.URL
+	}
+	dom := NormalizeDomain(a.PublisherDomain)
+	if dom == "" && u != "" && !strings.Contains(u, "news.google.com") {
+		dom = NormalizeDomain(u)
+	}
+	pub := strings.TrimSpace(a.Publisher)
+	if pub == "" {
+		pub = dom
+	}
+	if pub == "" && dom == "" && u == "" {
+		return ClusterOutlet{}, false
+	}
+	return ClusterOutlet{
+		Title:     a.CleanTitle,
+		Publisher: pub,
+		Domain:    dom,
+		URL:       u,
+	}, true
+}
+
+func outletIdentityKeys(o ClusterOutlet) (domKey, nameKey, stemKey string) {
+	dom := NormalizeDomain(o.Domain)
+	if dom == "" {
+		dom = NormalizeDomain(o.URL)
+		if strings.Contains(dom, "news.google.com") {
+			dom = ""
+		}
+	}
+	if dom == "" && strings.Contains(o.Publisher, ".") {
+		dom = NormalizeDomain(o.Publisher)
+	}
+	return dom, normalizePublisherKey(o.Publisher), domainRootLabel(dom)
+}
+
+func mergeArticleOutlets(dst *Article, src Article) {
+	combined := make([]ClusterOutlet, 0, len(dst.ClusterOutlets)+len(src.ClusterOutlets)+2)
+	if o, ok := articlePrimaryOutlet(*dst); ok {
+		combined = append(combined, o)
+	}
+	combined = append(combined, dst.ClusterOutlets...)
+	if o, ok := articlePrimaryOutlet(src); ok {
+		combined = append(combined, o)
+	}
+	combined = append(combined, src.ClusterOutlets...)
+
+	seenDom := make(map[string]bool)
+	seenName := make(map[string]bool)
+	deduped := make([]ClusterOutlet, 0, len(combined))
+	nonSyndCount := 0
+	for _, o := range combined {
+		dom, nameKey, stemKey := outletIdentityKeys(o)
+		if dom == "" && nameKey == "" {
+			continue
+		}
+		if (dom != "" && seenDom[dom]) || (nameKey != "" && seenName[nameKey]) || (stemKey != "" && seenName[stemKey]) {
+			continue
+		}
+		if dom != "" {
+			seenDom[dom] = true
+		}
+		if nameKey != "" {
+			seenName[nameKey] = true
+		}
+		if stemKey != "" {
+			seenName[stemKey] = true
+		}
+		deduped = append(deduped, o)
+		if !IsEvergreenDomain(dom) && !IsSyndicationDomain(dom) && !IsSyndicationDomain(o.Publisher) {
+			nonSyndCount++
+		}
+	}
+
+	if len(dst.ClusterOutlets) > 0 || len(src.ClusterOutlets) > 0 || len(deduped) > 1 {
+		dst.ClusterOutlets = deduped
+	}
+	if src.ClusterCount > dst.ClusterCount {
+		dst.ClusterCount = src.ClusterCount
+	}
+	if nonSyndCount > dst.ClusterCount {
+		dst.ClusterCount = nonSyndCount
+	}
+}
+
 func mergeArticle(dst *Article, src Article) {
+	// Merge contributing outlets before potentially swapping dst's primary publisher.
+	mergeArticleOutlets(dst, src)
+
 	if dst.CanonicalURL == "" && src.CanonicalURL != "" {
 		dst.CanonicalURL = src.CanonicalURL
 	}
@@ -416,10 +506,6 @@ func mergeArticle(dst *Article, src Article) {
 	}
 	if len(src.Content) > len(dst.Content) {
 		dst.Content = src.Content
-	}
-	if src.ClusterCount > dst.ClusterCount {
-		dst.ClusterCount = src.ClusterCount
-		dst.ClusterOutlets = src.ClusterOutlets
 	}
 	if dst.IsSyndicator && !src.IsSyndicator && src.PublisherDomain != "" {
 		dst.IsSyndicator = false

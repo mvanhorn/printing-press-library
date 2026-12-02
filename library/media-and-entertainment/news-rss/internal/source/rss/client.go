@@ -461,15 +461,31 @@ func ComputeCorroboration(query string, days, minOutlets int, articles []Article
 
 	for _, a := range articles {
 		dom := NormalizeDomain(a.PublisherDomain)
-		if IsEvergreenDomain(dom) {
-			continue
+		primaryIndependent := false
+		if !IsEvergreenDomain(dom) {
+			if IsSyndicationDomain(dom) || IsSyndicationDomain(a.Publisher) {
+				syndStripped++
+			} else {
+				addOutlet(dom, a.Publisher)
+				primaryIndependent = true
+			}
 		}
-		if IsSyndicationDomain(dom) || IsSyndicationDomain(a.Publisher) {
-			syndStripped++
-			continue
+		anyIndependent := primaryIndependent
+		for _, co := range a.ClusterOutlets {
+			coDom := NormalizeDomain(co.Domain)
+			if coDom == "" {
+				coDom = NormalizeDomain(co.URL)
+				if strings.Contains(coDom, "news.google.com") {
+					coDom = ""
+				}
+			}
+			if IsEvergreenDomain(coDom) || IsSyndicationDomain(coDom) || IsSyndicationDomain(co.Publisher) {
+				continue
+			}
+			addOutlet(coDom, co.Publisher)
+			anyIndependent = true
 		}
-		addOutlet(dom, a.Publisher)
-		if len(leads) < 10 {
+		if anyIndependent && len(leads) < 10 {
 			leads = append(leads, a)
 		}
 	}

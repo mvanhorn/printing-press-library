@@ -10,7 +10,6 @@ import (
 	"io"
 	"os"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/news-rss/internal/cliutil"
@@ -114,18 +113,11 @@ func classifyNewsError(cmd *cobra.Command, flags *rootFlags, err error) error {
 
 // readRegularFileLimited safely opens a regular file without following symlinks or blocking on FIFOs.
 func readRegularFileLimited(path string, maxBytes int64) ([]byte, error) {
-	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	f, err := openRegularFileReadNoFollow(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	fi, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if !fi.Mode().IsRegular() {
-		return nil, fmt.Errorf("%q is not a regular file", path)
-	}
 	data, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
 	if err != nil {
 		return nil, err
@@ -138,21 +130,8 @@ func readRegularFileLimited(path string, maxBytes int64) ([]byte, error) {
 
 // writeFileNoFollow0600 writes bytes to a regular file without following symlinks or blocking on FIFOs and enforces 0600 permissions.
 func writeFileNoFollow0600(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0o600)
+	f, err := openRegularFileWriteNoFollow0600(path)
 	if err != nil {
-		return err
-	}
-	fi, err := f.Stat()
-	if err != nil {
-		_ = f.Close()
-		return err
-	}
-	if !fi.Mode().IsRegular() {
-		_ = f.Close()
-		return fmt.Errorf("%q is not a regular file", path)
-	}
-	if err := f.Chmod(0o600); err != nil {
-		_ = f.Close()
 		return err
 	}
 	if err := f.Truncate(0); err != nil {

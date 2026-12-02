@@ -4,10 +4,12 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/news-rss/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/news-rss/internal/source/rss"
@@ -295,17 +297,25 @@ func newWatchRunCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			client := newRSSClient(flags)
-			entries := make([]watchRunEntry, 0, len(targets))
+			type collectedWatch struct {
+				watch       store.NewsWatch
+				candidates  []rss.Article
+				failures    []rss.FetchFailure
+				fetchFailed bool
+			}
+			collected := make([]collectedWatch, 0, len(targets))
 			var allFailures []rss.FetchFailure
 			totalAttempted := 0
 
+			// Phase 1: fetch/collect candidates for all target watches before mutating watch_seen.
+			// If any watch fails fatally (e.g. rate limit), exit cleanly without consuming unseen stories.
 			for _, w := range targets {
 				var candidates []rss.Article
 				var failures []rss.FetchFailure
 				fetchFailed := false
 				isPackOnly := w.Pack != "" && w.Query == "" && w.Site == ""
 				if isPackOnly {
-					localRows, lerr := st.ListNewsArticles(ctx, w.Pack, false, w.Days*24, 50)
+					localRows, lerr := st.ListUnseenNewsArticlesForWatch(ctx, w.Name, w.Pack, w.Days*24, 50)
 					if lerr != nil {
 						return lerr
 					}
@@ -321,7 +331,7 @@ func newWatchRunCmd(flags *rootFlags) *cobra.Command {
 						if w.Query != "" {
 							localHits = localSearchIfPresent(ctx, dbPath, w.Query, w.Pack, w.Site, w.Days, 25)
 						} else if w.Site != "" {
-							localRows, lerr := st.ListNewsArticles(ctx, w.Pack, false, w.Days*24, 100)
+							localRows, lerr := st.ListUnseenNewsArticlesForWatch(ctx, w.Name, w.Pack, w.Days*24, 100)
 							if lerr == nil {
 								siteNorm := rss.NormalizeDomain(w.Site)
 								for _, lr := range localRows {
@@ -359,50 +369,119 @@ func newWatchRunCmd(flags *rootFlags) *cobra.Command {
 						}
 					}
 				}
+				allFailures = append(allFailures, failures...)
+				collected = append(collected, collectedWatch{
+					watch:       w,
+					candidates:  candidates,
+					failures:    failures,
+					fetchFailed: fetchFailed,
+				})
+			}
 
-				keys := make([]string, 0, len(candidates))
-				for _, a := range candidates {
-					keys = append(keys, a.ID)
+			// Phase 2: atomically claim unseen IDs in one write transaction (or filter read-only if --no-mark-seen).
+			claimInput := make(map[string][]string)
+			touchedWatches := make([]string, 0, len(collected))
+			for _, cw := range collected {
+				if !noMarkSeen && !cw.fetchFailed {
+					keys := make([]string, 0, len(cw.candidates))
+					for _, a := range cw.candidates {
+						keys = append(keys, a.ID)
+					}
+					claimInput[cw.watch.Name] = keys
+					touchedWatches = append(touchedWatches, cw.watch.Name)
 				}
-				newKeySet, derr := st.FilterAndMarkWatchSeen(ctx, w.Name, keys, !noMarkSeen && !fetchFailed)
-				if derr != nil {
-					return derr
+			}
+
+			var claimedByWatch map[string]map[string]bool
+			if len(claimInput) > 0 {
+				var cerr error
+				claimedByWatch, cerr = st.ClaimWatchSeenBatch(ctx, claimInput)
+				if cerr != nil {
+					return cerr
+				}
+			}
+
+			entries := make([]watchRunEntry, 0, len(collected))
+			for _, cw := range collected {
+				var newKeySet map[string]bool
+				if !noMarkSeen && !cw.fetchFailed {
+					newKeySet = claimedByWatch[cw.watch.Name]
+				} else {
+					keys := make([]string, 0, len(cw.candidates))
+					for _, a := range cw.candidates {
+						keys = append(keys, a.ID)
+					}
+					var derr error
+					newKeySet, derr = st.FilterAndMarkWatchSeen(ctx, cw.watch.Name, keys, false)
+					if derr != nil {
+						if len(claimedByWatch) > 0 {
+							rbCtx, rbCancel := context.WithTimeout(context.Background(), 5*time.Second)
+							_ = st.ReleaseWatchSeenBatch(rbCtx, claimedByWatch)
+							rbCancel()
+						}
+						return derr
+					}
 				}
 				newArts := make([]rss.Article, 0, len(newKeySet))
-				for _, a := range candidates {
+				for _, a := range cw.candidates {
 					if newKeySet[a.ID] {
 						newArts = append(newArts, a)
 					}
 				}
-				allFailures = append(allFailures, failures...)
 				entries = append(entries, watchRunEntry{
-					Watch:         w,
+					Watch:         cw.watch,
 					NewCount:      len(newArts),
 					NewArticles:   newArts,
-					FetchFailures: failures,
+					FetchFailures: cw.failures,
 				})
 			}
 
+			// Phase 3: render output and run any configured --deliver sink before finalizing seen state.
 			warnFetchFailures(cmd, allFailures, totalAttempted)
+			var outErr error
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), entries, flags)
-			}
-			rows := make([]map[string]any, 0)
-			for _, e := range entries {
-				for _, a := range e.NewArticles {
-					rows = append(rows, map[string]any{
-						"watch":     e.Watch.Name,
-						"date":      a.PublishedDate,
-						"publisher": a.Publisher,
-						"title":     a.CleanTitle,
-					})
+				outErr = printJSONFiltered(cmd.OutOrStdout(), entries, flags)
+			} else {
+				rows := make([]map[string]any, 0)
+				for _, e := range entries {
+					for _, a := range e.NewArticles {
+						rows = append(rows, map[string]any{
+							"watch":     e.Watch.Name,
+							"date":      a.PublishedDate,
+							"publisher": a.Publisher,
+							"title":     a.CleanTitle,
+						})
+					}
+				}
+				if len(rows) == 0 {
+					_, outErr = fmt.Fprintf(cmd.OutOrStdout(), "Checked %d watch(es): 0 new articles since last run.\n", len(entries))
+				} else {
+					outErr = printAutoTable(cmd.OutOrStdout(), rows)
 				}
 			}
-			if len(rows) == 0 {
-				fmt.Fprintf(cmd.OutOrStdout(), "Checked %d watch(es): 0 new articles since last run.\n", len(entries))
-				return nil
+
+			if outErr == nil && flags.deliverBuf != nil {
+				outErr = deliverCapturedOutput(flags)
+				flags.deliverBuf = nil
+			} else if outErr != nil {
+				flags.deliverBuf = nil
 			}
-			return printAutoTable(cmd.OutOrStdout(), rows)
+
+			// Phase 4: roll back claimed seen keys if writing or delivering failed; otherwise advance last_run_at.
+			if outErr != nil {
+				if len(claimedByWatch) > 0 {
+					rbCtx, rbCancel := context.WithTimeout(context.Background(), 5*time.Second)
+					_ = st.ReleaseWatchSeenBatch(rbCtx, claimedByWatch)
+					rbCancel()
+				}
+				return outErr
+			}
+			if len(touchedWatches) > 0 {
+				if terr := st.TouchWatchesLastRun(ctx, touchedWatches); terr != nil {
+					return terr
+				}
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "", "Run only one named watch (default: all saved watches)")

@@ -57,6 +57,17 @@ func (s *Store) migrateExtras(ctx context.Context, conn *sql.Conn) error {
 		`CREATE INDEX IF NOT EXISTS idx_articles_feed_id ON articles(feed_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_articles_domain ON articles(publisher_domain)`,
 		`CREATE INDEX IF NOT EXISTS idx_articles_is_read ON articles(is_read)`,
+		`CREATE TABLE IF NOT EXISTS article_feeds (
+			article_id TEXT NOT NULL,
+			feed_id TEXT NOT NULL,
+			pack TEXT NOT NULL DEFAULT '',
+			fetched_at TEXT NOT NULL DEFAULT '',
+			PRIMARY KEY (article_id, feed_id)
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_article_feeds_feed_id ON article_feeds(feed_id)`,
+		`CREATE INDEX IF NOT EXISTS idx_article_feeds_pack ON article_feeds(pack)`,
+		`INSERT OR IGNORE INTO article_feeds (article_id, feed_id, pack, fetched_at)
+		 SELECT id, feed_id, pack, fetched_at FROM articles WHERE feed_id != ''`,
 		`CREATE VIRTUAL TABLE IF NOT EXISTS articles_fts USING fts5(
 			article_id UNINDEXED,
 			clean_title,

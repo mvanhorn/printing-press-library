@@ -80,8 +80,16 @@ Do NOT use this command for live web-wide corroboration of an arbitrary query (u
 			defer st.Close()
 			hintNewsSyncState(ctx, cmd, st, flags.maxAge)
 
-			// Drain-first reads from articles and clusters.
+			// Drain-first reads from articles, feed memberships, and clusters.
 			articles, err := st.ListNewsArticles(ctx, pack, false, hours, 500)
+			if err != nil {
+				return err
+			}
+			articleIDs := make([]string, 0, len(articles))
+			for _, a := range articles {
+				articleIDs = append(articleIDs, a.ID)
+			}
+			memberships, err := st.ListArticleMemberships(ctx, articleIDs)
 			if err != nil {
 				return err
 			}
@@ -128,15 +136,30 @@ Do NOT use this command for live web-wide corroboration of an arbitrary query (u
 					}
 					groups = append(groups, matched)
 				}
-				feedKey := a.FeedID
-				if feedKey == "" {
-					feedKey = a.PublisherDomain
+				addedMembership := false
+				for _, m := range memberships[a.ID] {
+					if pack != "" && m.Pack != pack {
+						continue
+					}
+					if m.FeedID != "" {
+						matched.feeds[m.FeedID] = true
+						addedMembership = true
+					}
+					if m.Pack != "" {
+						matched.packs[m.Pack] = true
+					}
 				}
-				if feedKey != "" {
-					matched.feeds[feedKey] = true
-				}
-				if a.Pack != "" {
-					matched.packs[a.Pack] = true
+				if !addedMembership {
+					feedKey := a.FeedID
+					if feedKey == "" {
+						feedKey = a.PublisherDomain
+					}
+					if feedKey != "" {
+						matched.feeds[feedKey] = true
+					}
+					if a.Pack != "" {
+						matched.packs[a.Pack] = true
+					}
 				}
 				if a.Publisher != "" {
 					matched.publishers[a.Publisher] = true

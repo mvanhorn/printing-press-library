@@ -249,4 +249,67 @@ func TestClientMultiSourceRateLimitAndAnalytics(t *testing.T) {
 			t.Fatalf("unexpected timeline: buckets=%d spikes=%v", len(tl.Buckets), tl.SpikePeriods)
 		}
 	})
+
+	t.Run("MergedOutletsPreservedForCorroboration", func(t *testing.T) {
+		now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+		// Two independent outlets with nearly identical headlines (Jaccard >= 0.72) merge in ApplyGuardrails.
+		raw := []Article{
+			{
+				ID:              "a1",
+				CleanTitle:      "Anthropic launches major Claude safety research update",
+				URL:             "https://www.reuters.com/tech/anthropic-safety-update",
+				CanonicalURL:    "https://www.reuters.com/tech/anthropic-safety-update",
+				Publisher:       "Reuters",
+				PublisherDomain: "reuters.com",
+				Source:          "google",
+				PublishedAt:     "2026-12-01T10:00:00Z",
+				PublishedDate:   "2026-12-01",
+				ClusterCount:    1,
+			},
+			{
+				ID:              "a2",
+				CleanTitle:      "Anthropic launches major Claude safety research update today",
+				URL:             "https://www.bloomberg.com/news/anthropic-safety-update",
+				CanonicalURL:    "https://www.bloomberg.com/news/anthropic-safety-update",
+				Publisher:       "Bloomberg",
+				PublisherDomain: "bloomberg.com",
+				Source:          "bing",
+				PublishedAt:     "2026-12-01T10:05:00Z",
+				PublishedDate:   "2026-12-01",
+				ClusterCount:    1,
+			},
+		}
+		deduped, _ := ApplyGuardrails(raw, SearchOptions{Days: 7, Limit: 20, Now: now, IncludeSyndicators: true})
+		if len(deduped) != 1 {
+			t.Fatalf("expected 1 merged story, got %d", len(deduped))
+		}
+		if len(deduped[0].ClusterOutlets) != 2 || deduped[0].ClusterCount != 2 {
+			t.Fatalf("expected merged story to preserve 2 outlets, got count=%d outlets=%+v", deduped[0].ClusterCount, deduped[0].ClusterOutlets)
+		}
+		v := ComputeCorroboration("Anthropic Claude safety", 7, 2, deduped, nil, nil)
+		if v.Verdict != "multi-outlet" || v.IndependentOutlets != 2 {
+			t.Fatalf("expected multi-outlet (2 independent outlets), got verdict=%q count=%d outlets=%v", v.Verdict, v.IndependentOutlets, v.Outlets)
+		}
+
+		// Same publisher returned by both Google and Bing must NOT inflate outlet count.
+		samePub := []Article{
+			raw[0],
+			{
+				ID:              "a3",
+				CleanTitle:      "Anthropic launches major Claude safety research update",
+				URL:             "https://news.google.com/rss/articles/CBMi12345",
+				Publisher:       "Reuters",
+				PublisherDomain: "reuters.com",
+				Source:          "google",
+				PublishedAt:     "2026-12-01T10:01:00Z",
+				PublishedDate:   "2026-12-01",
+				ClusterCount:    1,
+			},
+		}
+		dedupedSame, _ := ApplyGuardrails(samePub, SearchOptions{Days: 7, Limit: 20, Now: now, IncludeSyndicators: true})
+		vSame := ComputeCorroboration("Anthropic Claude safety", 7, 2, dedupedSame, nil, nil)
+		if vSame.Verdict != "single-source" || vSame.IndependentOutlets != 1 {
+			t.Fatalf("expected single-source (1 outlet) for same-publisher merge, got verdict=%q count=%d outlets=%v", vSame.Verdict, vSame.IndependentOutlets, vSame.Outlets)
+		}
+	})
 }

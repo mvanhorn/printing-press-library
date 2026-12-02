@@ -12,10 +12,8 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
-	"os"
 	"regexp"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -488,20 +486,13 @@ func truncateSummary(s string, maxLen int) string {
 	return strings.TrimSpace(string(runes[:maxLen-3])) + "..."
 }
 
-// ParseOPMLFile reads an OPML file using O_NOFOLLOW|O_NONBLOCK (symlink and FIFO safe) and parses all feed outlines.
+// ParseOPMLFile reads an OPML file safely (rejecting symlinks and non-regular files) and parses all feed outlines.
 func ParseOPMLFile(path string) ([]OPMLOutline, error) {
-	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	f, err := openRegularFileNoFollow(path)
 	if err != nil {
 		return nil, fmt.Errorf("opening OPML file %q: %w", path, err)
 	}
 	defer f.Close()
-	fi, err := f.Stat()
-	if err != nil {
-		return nil, fmt.Errorf("stat OPML file %q: %w", path, err)
-	}
-	if !fi.Mode().IsRegular() {
-		return nil, fmt.Errorf("OPML path %q is not a regular file", path)
-	}
 	data, err := io.ReadAll(io.LimitReader(f, MaxFeedBodyBytes+1))
 	if err != nil {
 		return nil, fmt.Errorf("reading OPML file: %w", err)
