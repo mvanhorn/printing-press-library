@@ -20541,6 +20541,12 @@
         "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise."
       ],
       "path": "library/media-and-entertainment/news-rss",
+      "release": {
+        "cli_name": "news-rss-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-02T07:44:45Z",
+        "source_commit": "c511d152aa07135f3cbf100e9da6e2c7d1dc9ede"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
