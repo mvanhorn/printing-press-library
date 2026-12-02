@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "thesportsdb-default-sync",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-034600-51f0a85a",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Default sync uses sports, countries and all leagues.",
+  "reason": "Only these lists need no filter; generated defaults picked lists that fail without a league.",
+  "files": [
+    "internal/cli/sync.go"
+  ],
+  "markers": [
+    "TheSportsDB: the catalogue lists are the only lists that need no filter."
+  ]
+}

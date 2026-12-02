@@ -1,0 +1,38 @@
+{
+  "manifest_version": "0.3",
+  "name": "thesportsdb-pp-mcp",
+  "display_name": "TheSportsDB",
+  "version": "1.0.0",
+  "description": "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/thesportsdb-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/thesportsdb-pp-mcp",
+      "args": [],
+      "env": {
+        "THESPORTSDB_APIKEY": "${user_config.thesportsdb_apikey}"
+      }
+    }
+  },
+  "user_config": {
+    "thesportsdb_apikey": {
+      "type": "string",
+      "title": "THESPORTSDB_APIKEY",
+      "description": "Sets THESPORTSDB_APIKEY for the endpoint template variable {apikey}.",
+      "default": "123"
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

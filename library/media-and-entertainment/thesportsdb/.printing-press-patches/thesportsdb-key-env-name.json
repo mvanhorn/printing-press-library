@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "thesportsdb-key-env-name",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-034600-51f0a85a",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Name THESPORTSDB_API_KEY in URL-placeholder error messages.",
+  "reason": "The generator ignored the env name from x-path-template-env-vars and derived THESPORTSDB_APIKEY.",
+  "files": [
+    "internal/client/url.go"
+  ],
+  "markers": [
+    "\"apikey\": \"THESPORTSDB_API_KEY\""
+  ]
+}

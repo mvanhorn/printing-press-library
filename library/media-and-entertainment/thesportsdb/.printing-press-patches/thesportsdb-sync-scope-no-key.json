@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "thesportsdb-sync-scope-no-key",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-034600-51f0a85a",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Leave the API key out of sync_state scope keys.",
+  "reason": "The key is a credential; as a scope var it would be stored in plain text in SQLite.",
+  "files": [
+    "internal/cli/helpers.go"
+  ],
+  "markers": [
+    "var syncScopeTemplateVars = []string{}"
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "api_name": "thesportsdb",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "TralahM/thesportsdb",
+      "url": "https://github.com/TralahM/thesportsdb",
+      "language": "Python",
+      "install_method": "",
+      "stars": 43,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "nkl-kst/the-sports-db",
+      "url": "https://github.com/nkl-kst/the-sports-db",
+      "language": "PHP",
+      "install_method": "",
+      "stars": 30,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "enen92/script.module.thesportsdb",
+      "url": "https://github.com/enen92/script.module.thesportsdb",
+      "language": "Python",
+      "install_method": "",
+      "stars": 20,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-02T02:57:44Z",
+  "novel_features": [
+    {
+      "name": "Team ID resolver",
+      "command": "resolve",
+      "description": "Turn team names into TheSportsDB team IDs, one at a time or in bulk, with the reason each one matched; it never guesses on near-misses.",
+      "rationale": "Ranks synced teams by main, alternate and short names; the free search returns one row that can be the wrong club.",
+      "example": "thesportsdb-pp-cli resolve Arsenal --sport Soccer --country England --agent",
+      "why_it_matters": "Reach for this when joining team names from another data source to TheSportsDB IDs.",
+      "group": "Schedules and results"
+    },
+    {
+      "name": "Fixtures view",
+      "command": "fixtures",
+      "description": "Upcoming and recent games for a team or league in one list, with UTC and local kickoff, status, score and W/D/L. On the free key a team's lists hold home games only.",
+      "rationale": "Merges two endpoints and normalizes kickoff times and results in one view.",
+      "example": "thesportsdb-pp-cli fixtures --team 133604 --agent",
+      "why_it_matters": "Use this for 'when does X play next' and 'how did X do' in one call.",
+      "group": "Schedules and results"
+    },
+    {
+      "name": "Settlement check",
+      "command": "settle",
+      "description": "Check whether finished games have a final score, or were postponed, cancelled or abandoned; checks up to 25 games per run.",
+      "rationale": "Picks overdue games from the local store and checks each one at a pace the free rate limit allows.",
+      "example": "thesportsdb-pp-cli settle --ids 2052711 --agent",
+      "why_it_matters": "Use this before trusting a result for settlement or grading.",
+      "group": "Schedules and results"
+    },
+    {
+      "name": "Day slate",
+      "command": "day",
+      "description": "Every game on a date for the leagues you pass with --league (all by default); on the free key each league returns at most 3 games and is flagged truncated.",
+      "rationale": "Reads synced season events; the free day endpoint returns only 3 games.",
+      "example": "thesportsdb-pp-cli day 2026-12-06 --league 4328 --agent",
+      "why_it_matters": "Use this for 'what is on today' across several leagues.",
+      "group": "Change tracking"
+    },
+    {
+      "name": "Kickoff and status changes",
+      "command": "moved",
+      "description": "Find games whose kickoff time, venue or status changed since the last saved copy.",
+      "rationale": "The API has no change feed; this compares live fixtures with the stored copy.",
+      "example": "thesportsdb-pp-cli moved --league 4328 --agent",
+      "why_it_matters": "Use this to catch reschedules and postponements early.",
+      "group": "Change tracking"
+    },
+    {
+      "name": "Next TV and highlights",
+      "command": "tv-next",
+      "description": "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only.",
+      "rationale": "Joins team, event, TV and highlight lookups that use three different ID types.",
+      "example": "thesportsdb-pp-cli tv-next --team 133604 --agent",
+      "why_it_matters": "Use this for 'when and where can I watch my team'.",
+      "group": "Schedules and results"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Team ID resolver",
+      "command": "resolve",
+      "description": "Turn team names into TheSportsDB team IDs, one at a time or in bulk, with the reason each one matched; it never guesses on near-misses.",
+      "rationale": "Ranks synced teams by main, alternate and short names; the free search returns one row that can be the wrong club.",
+      "example": "thesportsdb-pp-cli resolve Arsenal --sport Soccer --country England --agent",
+      "why_it_matters": "Reach for this when joining team names from another data source to TheSportsDB IDs.",
+      "group": "Schedules and results"
+    },
+    {
+      "name": "Fixtures view",
+      "command": "fixtures",
+      "description": "Upcoming and recent games for a team or league in one list, with UTC and local kickoff, status, score and W/D/L. On the free key a team's lists hold home games only.",
+      "rationale": "Merges two endpoints and normalizes kickoff times and results in one view.",
+      "example": "thesportsdb-pp-cli fixtures --team 133604 --agent",
+      "why_it_matters": "Use this for 'when does X play next' and 'how did X do' in one call.",
+      "group": "Schedules and results"
+    },
+    {
+      "name": "Settlement check",
+      "command": "settle",
+      "description": "Check whether finished games have a final score, or were postponed, cancelled or abandoned; checks up to 25 games per run.",
+      "rationale": "Picks overdue games from the local store and checks each one at a pace the free rate limit allows.",
+      "example": "thesportsdb-pp-cli settle --ids 2052711 --agent",
+      "why_it_matters": "Use this before trusting a result for settlement or grading.",
+      "group": "Schedules and results"
+    },
+    {
+      "name": "Day slate",
+      "command": "day",
+      "description": "Every game on a date for the leagues you pass with --league (all by default); on the free key each league returns at most 3 games and is flagged truncated.",
+      "rationale": "Reads synced season events; the free day endpoint returns only 3 games.",
+      "example": "thesportsdb-pp-cli day 2026-12-06 --league 4328 --agent",
+      "why_it_matters": "Use this for 'what is on today' across several leagues.",
+      "group": "Change tracking"
+    },
+    {
+      "name": "Kickoff and status changes",
+      "command": "moved",
+      "description": "Find games whose kickoff time, venue or status changed since the last saved copy.",
+      "rationale": "The API has no change feed; this compares live fixtures with the stored copy.",
+      "example": "thesportsdb-pp-cli moved --league 4328 --agent",
+      "why_it_matters": "Use this to catch reschedules and postponements early.",
+      "group": "Change tracking"
+    },
+    {
+      "name": "Next TV and highlights",
+      "command": "tv-next",
+      "description": "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only.",
+      "rationale": "Joins team, event, TV and highlight lookups that use three different ID types.",
+      "example": "thesportsdb-pp-cli tv-next --team 133604 --agent",
+      "why_it_matters": "Use this for 'when and where can I watch my team'.",
+      "group": "Schedules and results"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "THESPORTSDB_API_KEY"
+  },
+  "narrative": {
+    "display_name": "TheSportsDB",
+    "headline": "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further.",
+    "value_prop": "Every TheSportsDB v1 method as a command, plus resolve for team IDs, fixtures and day for schedules, settle for final results and moved for kickoff changes. Works with the free shared key; set THESPORTSDB_API_KEY for premium limits.",
+    "auth_narrative": "No sign-up needed: the CLI uses TheSportsDB's free shared key 123 by default. The free key caps rows per call (for example one team per search) and allows 30 requests a minute. Set THESPORTSDB_API_KEY to your premium key to lift those caps. On the free key, team schedules (fixtures --team, tv-next, teams next/last) list home games only.",
+    "quickstart": [
+      {
+        "command": "thesportsdb-pp-cli doctor --dry-run",
+        "comment": "Check config without calling the API"
+      },
+      {
+        "command": "thesportsdb-pp-cli teams search --name Arsenal",
+        "comment": "Find a team and its ID"
+      },
+      {
+        "command": "thesportsdb-pp-cli fixtures --team 133604",
+        "comment": "Next and last games for that team"
+      },
+      {
+        "command": "thesportsdb-pp-cli leagues table --league 4328",
+        "comment": "League table"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 Too Many Requests",
+        "fix": "Wait one minute; the free key allows 30 requests a minute. Lower --rate-limit for long runs."
+      },
+      {
+        "symptom": "Search or day returns only one or a few rows",
+        "fix": "That is the free-key cap; run 'fixtures --league \u003cid\u003e' for the leagues you need to save more games, or set THESPORTSDB_API_KEY to a premium key."
+      },
+      {
+        "symptom": "A team's next or last game is missing away games",
+        "fix": "The free key lists only home games for a team; use 'fixtures --league \u003cid\u003e' or a premium key."
+      }
+    ],
+    "when_to_use": "Use this CLI to look up sports fixtures, results, league tables, team and player details and their TheSportsDB IDs. It suits scripts and agents that need kickoff times, final scores or ID matching across leagues.",
+    "anti_triggers": [
+      "Live in-play scores on the free key (livescores are v2 premium only)",
+      "Betting odds or prices (TheSportsDB has none)"
+    ],
+    "recipes": [
+      {
+        "title": "Resolve team IDs in bulk",
+        "command": "thesportsdb-pp-cli resolve Arsenal Chelsea --sport Soccer --agent",
+        "explanation": "Maps several names to IDs with a match reason for each."
+      },
+      {
+        "title": "Narrow a large event payload",
+        "command": "thesportsdb-pp-cli leagues next --id 4328 --agent --select idEvent,strEvent,strTimestamp,strStatus",
+        "explanation": "Keeps only ID, name, kickoff and status from the next league events."
+      },
+      {
+        "title": "Check results before settling",
+        "command": "thesportsdb-pp-cli settle --league 4328 --overdue 3h --agent",
+        "explanation": "Checks games saved by an earlier fixtures or day run that kicked off 3 hours to 14 days ago and have no final result; run 'fixtures --league 4328' first."
+      }
+    ],
+    "trigger_phrases": [
+      "when does Arsenal play next",
+      "premier league table",
+      "find TheSportsDB team id",
+      "did the game finish",
+      "use thesportsdb",
+      "run thesportsdb"
+    ]
+  },
+  "homepage": "https://www.thesportsdb.com"
+}

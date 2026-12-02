@@ -1,0 +1,748 @@
+{
+  "api_name": "thesportsdb",
+  "base_url": "https://www.thesportsdb.com/api/v1/json/{apikey}",
+  "description": "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "countries_list",
+      "description": "List all the countries supported on the website. Returns array of CountrySchema.",
+      "method": "GET",
+      "path": "/all_countries.php",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "events_day",
+      "description": "See the events on a specific day in the future, past or present. Required: date. Optional: sport, league. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/eventsday.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "date",
+          "wire_name": "d",
+          "type": "string",
+          "location": "query",
+          "description": "Date to search for events (format `YYYY-MM-DD`).",
+          "required": true
+        },
+        {
+          "name": "sport",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the sport to filter events (optional)."
+        },
+        {
+          "name": "league",
+          "wire_name": "l",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the league to filter events (optional)."
+        }
+      ]
+    },
+    {
+      "name": "events_get",
+      "description": "Get information about a specific event by its unique identifier. Required: id. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/lookupevent.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the event.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_highlights",
+      "description": "YouTube highlight links for events on a date, optionally filtered by league ID or sport. Required: date. Optional: league, sport. Returns array of TvHighlightsSchema.",
+      "method": "GET",
+      "path": "/eventshighlights.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "date",
+          "wire_name": "d",
+          "type": "string",
+          "location": "query",
+          "description": "Date to search for event highlights (format `YYYY-MM-DD`).",
+          "required": true
+        },
+        {
+          "name": "league",
+          "wire_name": "l",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the league to filter highlights (optional)."
+        },
+        {
+          "name": "sport",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the sport to filter highlights (optional)."
+        }
+      ]
+    },
+    {
+      "name": "events_lineup",
+      "description": "Get information about the lineup of a specific event by its unique identifier. Required: id. Returns array of LineupSchema.",
+      "method": "GET",
+      "path": "/lookuplineup.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the event.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_results",
+      "description": "Get results of events based on search criteria. Required: id. Returns array of EventResultSchema.",
+      "method": "GET",
+      "path": "/eventresults.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the event.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_search",
+      "description": "Search for any sports event by its title with extra filters for season, date or filename. Required: name. Optional: season, date, filename. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/searchevents.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "wire_name": "e",
+          "type": "string",
+          "location": "query",
+          "description": "Event's title.",
+          "required": true
+        },
+        {
+          "name": "season",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Season of the event."
+        },
+        {
+          "name": "date",
+          "wire_name": "d",
+          "type": "string",
+          "location": "query",
+          "description": "Date of the event."
+        },
+        {
+          "name": "filename",
+          "wire_name": "f",
+          "type": "string",
+          "location": "query",
+          "description": "Filename of the event."
+        }
+      ]
+    },
+    {
+      "name": "events_season",
+      "description": "See all the events for a particular season and filter by league ID. Required: id, season. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/eventsseason.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the league.",
+          "required": true
+        },
+        {
+          "name": "season",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the season to filter events.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_stats",
+      "description": "Get statistics for a specific event by its unique identifier. Required: id. Returns array of EventStatSchema.",
+      "method": "GET",
+      "path": "/lookupeventstats.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the event.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_timeline",
+      "description": "Get information about the timeline of a specific event by its unique identifier. Required: id. Returns array of TimelineSchema.",
+      "method": "GET",
+      "path": "/lookuptimeline.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the event.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_tv",
+      "description": "TV channels showing an event, by event ID. Required: id. Returns array of TvEventSchema.",
+      "method": "GET",
+      "path": "/lookuptv.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the event.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "events_tv-schedule",
+      "description": "See all the events for a particular TV station and filter by league ID. A date is required: without filters TheSportsDB returns an empty body.",
+      "method": "GET",
+      "path": "/eventstv.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "date",
+          "wire_name": "d",
+          "type": "string",
+          "location": "query",
+          "description": "Date to search for events (format `YYYY-MM-DD`).",
+          "required": true
+        },
+        {
+          "name": "country",
+          "wire_name": "a",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the country."
+        },
+        {
+          "name": "sport",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the sport to filter events (optional)."
+        },
+        {
+          "name": "channel",
+          "wire_name": "c",
+          "type": "string",
+          "location": "query",
+          "description": "Channel name, for example Peacock_Premium."
+        },
+        {
+          "name": "channel_id",
+          "wire_name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Channel ID."
+        }
+      ]
+    },
+    {
+      "name": "leagues_all",
+      "description": "List all the leagues supported on the website. Returns array of LeagueSchema.",
+      "method": "GET",
+      "path": "/all_leagues.php",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "leagues_get",
+      "description": "Get information about a specific league by its unique identifier. Required: id. Returns array of LeaguesSchema.",
+      "method": "GET",
+      "path": "/lookupleague.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the league.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_list",
+      "description": "Search for leagues by country and sport name. Required: sport, country. Returns array of FullCountrySchema.",
+      "method": "GET",
+      "path": "/search_all_leagues.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "sport",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the sport to search for leagues.",
+          "required": true
+        },
+        {
+          "name": "country",
+          "wire_name": "c",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the country to search for leagues.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_next",
+      "description": "See the next few upcoming events for a league using the League ID. Required: id. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/eventsnextleague.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the league.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_past",
+      "description": "See the last few events for a league using the League ID. Required: id. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/eventspastleague.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the league.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_seasons",
+      "description": "List all the seasons available for a specific league ID. Required: id. Optional: poster, badge. Returns array of SeasonSchema.",
+      "method": "GET",
+      "path": "/search_all_seasons.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "Unique identifier for the league.",
+          "required": true
+        },
+        {
+          "name": "poster",
+          "type": "int",
+          "location": "query",
+          "description": "Whether to include poster images in the response (1 for yes, 0 for no)."
+        },
+        {
+          "name": "badge",
+          "type": "int",
+          "location": "query",
+          "description": "Whether to include badge images in the response (1 for yes, 0 for no)."
+        }
+      ]
+    },
+    {
+      "name": "leagues_table",
+      "description": "League table for a league ID, optionally for a season (seasons only for featured soccer leagues). Required: league. Optional: season. Returns array of TableSchema.",
+      "method": "GET",
+      "path": "/lookuptable.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "league",
+          "wire_name": "l",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the table.",
+          "required": true
+        },
+        {
+          "name": "season",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Season of the table."
+        }
+      ]
+    },
+    {
+      "name": "players_contracts",
+      "description": "Contracts of a player, by player ID. Required: id. Returns array of ContractSchema.",
+      "method": "GET",
+      "path": "/lookupcontracts.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the player.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_former-teams",
+      "description": "Teams a player played for before, by player ID. Required: id. Returns array of FormerTeamSchema.",
+      "method": "GET",
+      "path": "/lookupformerteams.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the player.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_get",
+      "description": "Get information about a specific player by their unique identifier. Required: id. Returns array of PlayersDataItems.",
+      "method": "GET",
+      "path": "/lookupplayer.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the player.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_honours",
+      "description": "Honours a player won, by player ID. Required: id. Returns array of HonourSchema.",
+      "method": "GET",
+      "path": "/lookuphonours.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the honour.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_milestones",
+      "description": "Milestones of a player, by player ID. Required: id. Returns array of MilestoneSchema.",
+      "method": "GET",
+      "path": "/lookupmilestones.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the player.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_results",
+      "description": "All results for a player by player ID. Required: id. Returns the PlayersResultsResponse.",
+      "method": "GET",
+      "path": "/playerresults.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the player.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_search",
+      "description": "Search for any sports person by their main or alternate name. Required: name. Returns array of PlayerSchema.",
+      "method": "GET",
+      "path": "/searchplayers.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "wire_name": "p",
+          "type": "string",
+          "location": "query",
+          "description": "Player's name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_stats",
+      "description": "Statistics for a player by player ID. Required: id. Returns the PlayersStatsResponse.",
+      "method": "GET",
+      "path": "/lookupplayerstats.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the player.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "sports_list",
+      "description": "List all the sport categories supported on the website. Returns array of SportSchema.",
+      "method": "GET",
+      "path": "/all_sports.php",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "teams_equipment",
+      "description": "Current and past kits of a team, by team ID. Required: id. Returns array of EquipmentSchema.",
+      "method": "GET",
+      "path": "/lookupequipment.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the equipment.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_get",
+      "description": "Get information about a specific team by its unique identifier. Required: id. Returns array of TeamInfo.",
+      "method": "GET",
+      "path": "/lookupteam.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the team.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_last",
+      "description": "Last events for a team, by team ID. The free key lists home games only. Required: id. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/eventslast.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the team.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_list",
+      "description": "List all the teams in a specific league by the leagues name, country and sport or ID. Optional: league, country, sport. Returns array of TeamInfo.",
+      "method": "GET",
+      "path": "/search_all_teams.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "league",
+          "wire_name": "l",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the league to search for teams."
+        },
+        {
+          "name": "country",
+          "wire_name": "c",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the country to search for teams (optional)."
+        },
+        {
+          "name": "sport",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the sport to search for teams (optional)."
+        }
+      ]
+    },
+    {
+      "name": "teams_next",
+      "description": "Next events for a team, by team ID. The free key lists home games only. Required: id. Returns array of EventSchema.",
+      "method": "GET",
+      "path": "/eventsnext.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the team.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_players",
+      "description": "List all the Players who play for a team by the teams ID. Required: id. Returns array of PlayersDataItems.",
+      "method": "GET",
+      "path": "/lookup_all_players.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the team.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_search",
+      "description": "Search for any sports team by its main or alternate name. Required: name. Returns array of TeamInfo.",
+      "method": "GET",
+      "path": "/searchteams.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "wire_name": "t",
+          "type": "string",
+          "location": "query",
+          "description": "Team's main or alternate name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "venues_get",
+      "description": "Details of a venue, by venue ID. Required: id. Returns array of VenueSchema.",
+      "method": "GET",
+      "path": "/lookupvenue.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Unique identifier for the venue.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "venues_search",
+      "description": "Search any venue by its name or alternate name. Required: name. Returns array of VenueSchema.",
+      "method": "GET",
+      "path": "/searchvenues.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "wire_name": "v",
+          "type": "string",
+          "location": "query",
+          "description": "Venue's name.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Team ID resolver",
+      "command": "resolve",
+      "description": "Turn team names into TheSportsDB team IDs, one at a time or in bulk, with the reason each one matched; it never guesses on near-misses."
+    },
+    {
+      "name": "Fixtures view",
+      "command": "fixtures",
+      "description": "Upcoming and recent games for a team or league in one list, with UTC and local kickoff, status, score and W/D/L. On the free key a team's lists hold home games only."
+    },
+    {
+      "name": "Settlement check",
+      "command": "settle",
+      "description": "Check whether finished games have a final score, or were postponed, cancelled or abandoned; checks up to 25 games per run."
+    },
+    {
+      "name": "Day slate",
+      "command": "day",
+      "description": "Every game on a date for the leagues you pass with --league (all by default); on the free key each league returns at most 3 games and is flagged truncated."
+    },
+    {
+      "name": "Kickoff and status changes",
+      "command": "moved",
+      "description": "Find games whose kickoff time, venue or status changed since the last saved copy."
+    },
+    {
+      "name": "Next TV and highlights",
+      "command": "tv-next",
+      "description": "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only."
+    }
+  ]
+}

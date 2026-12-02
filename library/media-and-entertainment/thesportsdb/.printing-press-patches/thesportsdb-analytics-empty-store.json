@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "thesportsdb-analytics-empty-store",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-034600-51f0a85a",
+  "base_printing_press_version": "4.36.1",
+  "summary": "analytics on a missing store prints an empty result and exits 0.",
+  "reason": "Generated analytics errored on a missing store, against the empty-local-cache rule.",
+  "files": [
+    "internal/cli/analytics.go"
+  ],
+  "markers": [
+    "A missing store is an empty result, not a failure"
+  ]
+}

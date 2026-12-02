@@ -1,0 +1,55 @@
+version: 2
+project_name: thesportsdb-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: thesportsdb-pp-cli
+    main: ./cmd/thesportsdb-pp-cli
+    binary: thesportsdb-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/thesportsdb/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: thesportsdb-pp-mcp
+    main: ./cmd/thesportsdb-pp-mcp
+    binary: thesportsdb-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: thesportsdb-pp-cli
+    repository:
+      owner: surgeongg
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further."
+    install: |
+      bin.install "thesportsdb-pp-cli"
+      bin.install "thesportsdb-pp-mcp"
