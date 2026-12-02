@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "news-rss",
+  "cli_name": "news-rss-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-02T07:44:45Z",
+  "source_commit": "2dacec9379fdea4a8f7ec30642d469a583590cdc",
+  "printing_press_version": "4.36.1",
+  "run_id": "20261201-163745-70969d87",
+  "changes": [
+    {
+      "title": "feat(news-rss): add news-rss",
+      "pr": 2511,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2511",
+      "commit": "2dacec9379fdea4a8f7ec30642d469a583590cdc"
+    }
+  ]
+}
