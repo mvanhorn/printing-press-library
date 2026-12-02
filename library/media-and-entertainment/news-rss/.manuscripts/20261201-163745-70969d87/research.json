@@ -1,0 +1,338 @@
+{
+  "api_name": "news-rss",
+  "novelty_score": 9,
+  "alternatives": [
+    {
+      "name": "miniflux/v2",
+      "url": "https://github.com/miniflux/v2",
+      "language": "Go",
+      "install_method": "",
+      "stars": 9995,
+      "last_updated": "",
+      "command_count": 5,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "newsboat/newsboat",
+      "url": "https://github.com/newsboat/newsboat",
+      "language": "C++",
+      "install_method": "",
+      "stars": 3957,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mmcdole/gofeed",
+      "url": "https://github.com/mmcdole/gofeed",
+      "language": "Go",
+      "install_method": "",
+      "stars": 2888,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "kotartemiy/pygooglenews",
+      "url": "https://github.com/kotartemiy/pygooglenews",
+      "language": "Python",
+      "install_method": "",
+      "stars": 1393,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "ranahaani/GNews",
+      "url": "https://github.com/ranahaani/GNews",
+      "language": "Python",
+      "install_method": "",
+      "stars": 1017,
+      "last_updated": "",
+      "command_count": 5,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "ccw7463/google-rss-mcp",
+      "url": "https://github.com/ccw7463/google-rss-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "moltrus/google-news-mcp",
+      "url": "https://github.com/moltrus/google-news-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 7,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "max1ab/rss-news",
+      "url": "https://github.com/max1ab/rss-news",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-02T00:47:00Z",
+  "novel_features": [
+    {
+      "name": "Multi-outlet corroboration scorer",
+      "command": "corroborate",
+      "description": "Count independent non-syndicated outlets covering a topic or claim and emit a deterministic corroboration verdict.",
+      "rationale": "Combines Google News multi-outlet clusters, Bing unwrapped publisher domains, editorial rivers, and local feeds while stripping syndication echoes.",
+      "example": "news-rss-pp-cli corroborate \"Anthropic\" --days 7 --agent",
+      "why_it_matters": "Reach for this when checking whether a rumor or breaking claim actually crossed into multiple independent mainstream outlets.",
+      "group": "Cross-source news intelligence"
+    },
+    {
+      "name": "Multi-query batch research sweep",
+      "command": "sweep",
+      "description": "Run multiple news queries concurrently and return one globally deduplicated, domain-capped research payload.",
+      "rationale": "Enforces a shared per-publisher cap and cross-query provenance across Google, Bing, and synced OPML packs in one call.",
+      "example": "news-rss-pp-cli sweep \"Anthropic\" \"OpenAI\" --days 14 --agent",
+      "why_it_matters": "Use this instead of looping single-query searches when gathering mainstream news across several related entities for a research dossier.",
+      "group": "Cross-source news intelligence"
+    },
+    {
+      "name": "Chronological story timeline and velocity",
+      "command": "timeline",
+      "description": "Reconstruct a chronological daily or weekly story arc with volume counts and spike detection.",
+      "rationale": "Normalizes Google News timestamps, strips stale Bing dates, and computes mechanical coverage spikes no raw RSS feed provides.",
+      "example": "news-rss-pp-cli timeline \"NVIDIA\" --days 30 --bucket day --agent",
+      "why_it_matters": "Use this when you need to see when a story broke and which days coverage spiked rather than a relevance-sorted list.",
+      "group": "Cross-source news intelligence"
+    },
+    {
+      "name": "Saved beat watchlists with incremental diff",
+      "command": "watch",
+      "description": "Save recurring topic, domain, or pack beats in SQLite and return only newly arrived stories since the previous check.",
+      "rationale": "Persists beat definitions and seen-article cursors locally across both live news queries and synced OPML packs.",
+      "aliases": [
+        "watch run",
+        "watch list"
+      ],
+      "example": "news-rss-pp-cli watch run --agent",
+      "why_it_matters": "Use this in morning briefings or cron jobs to avoid re-reading headlines you already processed on earlier runs.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Offline full-text newsletter reader and link extractor",
+      "command": "read",
+      "description": "Render stored full-text Substack and engineering RSS bodies cleanly in the terminal and extract cited outbound links.",
+      "rationale": "Reads full-text content:encoded bodies stored in local SQLite via a 4 MiB streaming XML parser without leaving the terminal or re-fetching.",
+      "example": "news-rss-pp-cli read latest --links --agent",
+      "why_it_matters": "Use this to inspect full newsletter prose or extract referenced links from synced feeds without scraping external web pages.",
+      "group": "Full-text feed workflows"
+    },
+    {
+      "name": "Cross-feed and pack-to-mainstream convergence",
+      "command": "overlap",
+      "description": "Find stories echoed across multiple subscribed feeds or crossing from niche packs into mainstream front-page clusters.",
+      "rationale": "Joins local SQLite articles, feeds, and clusters using canonical URL and normalized title-token matching.",
+      "example": "news-rss-pp-cli overlap --hours 48 --agent",
+      "why_it_matters": "Use this after syncing packs to spot stories gaining traction across independent newsletters and mainstream outlets.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Feed portfolio health, staleness, and noise audit",
+      "command": "audit",
+      "description": "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise.",
+      "rationale": "Aggregates historical sync status, publish cadence, and unread ratios across local SQLite feeds and articles tables.",
+      "example": "news-rss-pp-cli audit --stale-days 30 --agent",
+      "why_it_matters": "Use this to diagnose broken or noisy OPML subscriptions from local sync history rather than running one-off reachability pings.",
+      "group": "Full-text feed workflows"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Multi-outlet corroboration scorer",
+      "command": "corroborate",
+      "description": "Count independent non-syndicated outlets covering a topic or claim and emit a deterministic corroboration verdict.",
+      "rationale": "Combines Google News multi-outlet clusters, Bing unwrapped publisher domains, editorial rivers, and local feeds while stripping syndication echoes.",
+      "example": "news-rss-pp-cli corroborate \"Anthropic\" --days 7 --agent",
+      "why_it_matters": "Reach for this when checking whether a rumor or breaking claim actually crossed into multiple independent mainstream outlets.",
+      "group": "Cross-source news intelligence"
+    },
+    {
+      "name": "Multi-query batch research sweep",
+      "command": "sweep",
+      "description": "Run multiple news queries concurrently and return one globally deduplicated, domain-capped research payload.",
+      "rationale": "Enforces a shared per-publisher cap and cross-query provenance across Google, Bing, and synced OPML packs in one call.",
+      "example": "news-rss-pp-cli sweep \"Anthropic\" \"OpenAI\" --days 14 --agent",
+      "why_it_matters": "Use this instead of looping single-query searches when gathering mainstream news across several related entities for a research dossier.",
+      "group": "Cross-source news intelligence"
+    },
+    {
+      "name": "Chronological story timeline and velocity",
+      "command": "timeline",
+      "description": "Reconstruct a chronological daily or weekly story arc with volume counts and spike detection.",
+      "rationale": "Normalizes Google News timestamps, strips stale Bing dates, and computes mechanical coverage spikes no raw RSS feed provides.",
+      "example": "news-rss-pp-cli timeline \"NVIDIA\" --days 30 --bucket day --agent",
+      "why_it_matters": "Use this when you need to see when a story broke and which days coverage spiked rather than a relevance-sorted list.",
+      "group": "Cross-source news intelligence"
+    },
+    {
+      "name": "Saved beat watchlists with incremental diff",
+      "command": "watch",
+      "description": "Save recurring topic, domain, or pack beats in SQLite and return only newly arrived stories since the previous check.",
+      "rationale": "Persists beat definitions and seen-article cursors locally across both live news queries and synced OPML packs.",
+      "aliases": [
+        "watch run",
+        "watch list"
+      ],
+      "example": "news-rss-pp-cli watch run --agent",
+      "why_it_matters": "Use this in morning briefings or cron jobs to avoid re-reading headlines you already processed on earlier runs.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Offline full-text newsletter reader and link extractor",
+      "command": "read",
+      "description": "Render stored full-text Substack and engineering RSS bodies cleanly in the terminal and extract cited outbound links.",
+      "rationale": "Reads full-text content:encoded bodies stored in local SQLite via a 4 MiB streaming XML parser without leaving the terminal or re-fetching.",
+      "example": "news-rss-pp-cli read latest --links --agent",
+      "why_it_matters": "Use this to inspect full newsletter prose or extract referenced links from synced feeds without scraping external web pages.",
+      "group": "Full-text feed workflows"
+    },
+    {
+      "name": "Cross-feed and pack-to-mainstream convergence",
+      "command": "overlap",
+      "description": "Find stories echoed across multiple subscribed feeds or crossing from niche packs into mainstream front-page clusters.",
+      "rationale": "Joins local SQLite articles, feeds, and clusters using canonical URL and normalized title-token matching.",
+      "example": "news-rss-pp-cli overlap --hours 48 --agent",
+      "why_it_matters": "Use this after syncing packs to spot stories gaining traction across independent newsletters and mainstream outlets.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Feed portfolio health, staleness, and noise audit",
+      "command": "audit",
+      "description": "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise.",
+      "rationale": "Aggregates historical sync status, publish cadence, and unread ratios across local SQLite feeds and articles tables.",
+      "example": "news-rss-pp-cli audit --stale-days 30 --agent",
+      "why_it_matters": "Use this to diagnose broken or noisy OPML subscriptions from local sync history rather than running one-off reachability pings.",
+      "group": "Full-text feed workflows"
+    }
+  ],
+  "narrative": {
+    "display_name": "News RSS",
+    "headline": "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI.",
+    "value_prop": "News RSS unifies Google News RSS, Bing News RSS, editorial news rivers, and curated or custom OPML feeds with built-in anti-spam guardrails and local SQLite FTS5 caching. Run single queries with news, globally deduplicated multi-query batches with sweep, independent-outlet checks with corroborate, and incremental beat diffs with watch without a single API key.",
+    "auth_narrative": "No API keys, user accounts, or browser cookies are required. Google News RSS, Bing News RSS, Memeorandum, Mediagazer, and the bundled curated OPML packs are all public keyless XML feeds. SEC EDGAR Atom feeds automatically use a compliant User-Agent header.",
+    "quickstart": [
+      {
+        "command": "news-rss-pp-cli doctor --dry-run",
+        "comment": "Verify local CLI setup and configuration without making network calls"
+      },
+      {
+        "command": "news-rss-pp-cli news \"Anthropic\" --days 7 --limit 10",
+        "comment": "Run a keyless multi-source news search with strict date filtering and domain caps"
+      },
+      {
+        "command": "news-rss-pp-cli top --topic TECHNOLOGY --limit 10",
+        "comment": "Check mainstream front-page clusters ranked by independent outlet corroboration"
+      },
+      {
+        "command": "news-rss-pp-cli sync",
+        "comment": "Sync subscribed OPML packs into the local SQLite FTS5 cache using conditional GETs"
+      },
+      {
+        "command": "news-rss-pp-cli corroborate \"Anthropic\" --days 7 --agent",
+        "comment": "Score independent mainstream outlet corroboration on a topic for downstream pipelines"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Bing News returns old articles from prior years on quiet topics",
+        "fix": "Pass --days 30 (or --days 7) on news, sweep, corroborate, or timeline; client-side date enforcement drops out-of-window items automatically."
+      },
+      {
+        "symptom": "A single SEO blog dominates search results for a niche keyword",
+        "fix": "Lower the per-publisher domain cap with --max-per-domain 2 on news or sweep."
+      },
+      {
+        "symptom": "Local commands like search, inbox, overlap, or audit report empty results",
+        "fix": "Run news-rss-pp-cli sync to populate the local SQLite store from enabled curated packs or imported OPML feeds."
+      },
+      {
+        "symptom": "SEC EDGAR or custom feeds fail with HTTP 403 during sync",
+        "fix": "Set a descriptive contact User-Agent in ~/.config/news-rss-pp-cli/config.toml or verify the feed URL with news-rss-pp-cli feeds preview \u003curl\u003e."
+      }
+    ],
+    "when_to_use": "Use News RSS whenever you need keyless mainstream press coverage, multi-outlet corroboration scoring, chronological news timelines, or fast offline SQLite FTS5 search over Substacks, newsletters, engineering blogs, and OPML subscriptions. It is built for both human terminal triage and automated research pipelines that need clean, deduplicated JSON without paying for Brave, Exa, or NewsAPI keys.",
+    "anti_triggers": [
+      "Do not use this CLI to scrape full paywalled article HTML behind publisher login walls.",
+      "Do not use this CLI for historical news archives older than roughly one year on Google News RSS.",
+      "Do not use this CLI for real-time financial tick data, stock quotes, or social media discussion threads on Reddit or X."
+    ],
+    "recipes": [
+      {
+        "title": "Compact agent-ready multi-source topic sweep",
+        "command": "news-rss-pp-cli news \"Anthropic\" --days 14 --limit 15 --agent --select items.title,items.publisher,items.published_date,items.canonical_url,items.source",
+        "explanation": "Narrows the JSON payload to the five essential story fields so agents get clean mainstream coverage without burning context tokens."
+      },
+      {
+        "title": "Verify whether a rumor reached mainstream press",
+        "command": "news-rss-pp-cli corroborate \"OpenClaw\" --days 14 --agent",
+        "explanation": "Counts independent non-syndicated outlets across Google clusters, Bing News, and synced packs to emit a deterministic corroboration verdict."
+      },
+      {
+        "title": "Run a deduplicated multi-entity research sweep",
+        "command": "news-rss-pp-cli sweep \"Anthropic\" \"OpenAI\" \"DeepMind\" --days 30 --max-per-domain 2 --agent",
+        "explanation": "Fetches all entities concurrently, deduplicates overlapping articles globally, and enforces a shared per-publisher cap."
+      },
+      {
+        "title": "Search full-text synced newsletters offline",
+        "command": "news-rss-pp-cli search \"SQLite\" --limit 10 --agent",
+        "explanation": "Runs instant local SQLite FTS5 BM25 search across full-text newsletter bodies synced via conditional GETs."
+      }
+    ],
+    "trigger_phrases": [
+      "check mainstream news for",
+      "corroborate this story across news outlets",
+      "search RSS feeds and Substacks",
+      "show top tech news clusters",
+      "build a news timeline for",
+      "use news-rss",
+      "run news-rss"
+    ]
+  },
+  "homepage": "https://news.google.com",
+  "data_sources": [
+    {
+      "name": "Google News",
+      "homepage": "https://news.google.com"
+    },
+    {
+      "name": "Bing News",
+      "homepage": "https://www.bing.com/news"
+    },
+    {
+      "name": "Memeorandum",
+      "homepage": "https://www.memeorandum.com"
+    },
+    {
+      "name": "Mediagazer",
+      "homepage": "https://www.mediagazer.com"
+    }
+  ]
+}

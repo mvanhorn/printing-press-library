@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/news-rss-pp-cli
+/news-rss-pp-cli.exe
+/news-rss-pp-mcp
+/news-rss-pp-mcp.exe
+/bin/
+/build/
+/dist/

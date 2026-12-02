@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-02T01:39:23.450096Z",
+  "printing_press_version": "4.36.1",
+  "api_name": "news-rss",
+  "display_name": "News RSS",
+  "cli_name": "news-rss-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:33b2313146b9d761f5e1b447d8bbec320b6d053a728033e0d6ab8e1742246070",
+  "run_id": "20261201-163745-70969d87",
+  "category": "media-and-entertainment",
+  "description": "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI.",
+  "homepage": "https://news.google.com",
+  "data_sources": [
+    {
+      "name": "Google News",
+      "homepage": "https://news.google.com"
+    },
+    {
+      "name": "Bing News",
+      "homepage": "https://www.bing.com/news"
+    },
+    {
+      "name": "Memeorandum",
+      "homepage": "https://www.memeorandum.com"
+    },
+    {
+      "name": "Mediagazer",
+      "homepage": "https://www.mediagazer.com"
+    }
+  ],
+  "mcp_binary": "news-rss-pp-mcp",
+  "mcp_tool_count": 6,
+  "mcp_public_tool_count": 6,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Multi-outlet corroboration scorer",
+      "command": "corroborate",
+      "description": "Count independent non-syndicated outlets covering a topic or claim and emit a deterministic corroboration verdict."
+    },
+    {
+      "name": "Multi-query batch research sweep",
+      "command": "sweep",
+      "description": "Run multiple news queries concurrently and return one globally deduplicated, domain-capped research payload."
+    },
+    {
+      "name": "Chronological story timeline and velocity",
+      "command": "timeline",
+      "description": "Reconstruct a chronological daily or weekly story arc with volume counts and spike detection."
+    },
+    {
+      "name": "Saved beat watchlists with incremental diff",
+      "command": "watch",
+      "description": "Save recurring topic, domain, or pack beats in SQLite and return only newly arrived stories since the previous check."
+    },
+    {
+      "name": "Offline full-text newsletter reader and link extractor",
+      "command": "read",
+      "description": "Render stored full-text Substack and engineering RSS bodies cleanly in the terminal and extract cited outbound links."
+    },
+    {
+      "name": "Cross-feed and pack-to-mainstream convergence",
+      "command": "overlap",
+      "description": "Find stories echoed across multiple subscribed feeds or crossing from niche packs into mainstream front-page clusters."
+    },
+    {
+      "name": "Feed portfolio health, staleness, and noise audit",
+      "command": "audit",
+      "description": "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Multi-outlet corroboration scorer",
+      "command": "corroborate",
+      "description": "Count independent non-syndicated outlets covering a topic or claim and emit a deterministic corroboration verdict."
+    },
+    {
+      "name": "Multi-query batch research sweep",
+      "command": "sweep",
+      "description": "Run multiple news queries concurrently and return one globally deduplicated, domain-capped research payload."
+    },
+    {
+      "name": "Chronological story timeline and velocity",
+      "command": "timeline",
+      "description": "Reconstruct a chronological daily or weekly story arc with volume counts and spike detection."
+    },
+    {
+      "name": "Saved beat watchlists with incremental diff",
+      "command": "watch",
+      "description": "Save recurring topic, domain, or pack beats in SQLite and return only newly arrived stories since the previous check."
+    },
+    {
+      "name": "Offline full-text newsletter reader and link extractor",
+      "command": "read",
+      "description": "Render stored full-text Substack and engineering RSS bodies cleanly in the terminal and extract cited outbound links."
+    },
+    {
+      "name": "Cross-feed and pack-to-mainstream convergence",
+      "command": "overlap",
+      "description": "Find stories echoed across multiple subscribed feeds or crossing from niche packs into mainstream front-page clusters."
+    },
+    {
+      "name": "Feed portfolio health, staleness, and noise audit",
+      "command": "audit",
+      "description": "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 47,
+    "total": 47,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 88,
+      "grade": "A",
+      "total": 88
+    }
+  }
+}

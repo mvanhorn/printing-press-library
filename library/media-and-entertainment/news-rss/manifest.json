@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "news-rss-pp-mcp",
+  "display_name": "News RSS",
+  "version": "0.1.0",
+  "description": "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/news-rss-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/news-rss-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

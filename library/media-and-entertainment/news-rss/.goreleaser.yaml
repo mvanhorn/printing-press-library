@@ -1,0 +1,55 @@
+version: 2
+project_name: news-rss-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: news-rss-pp-cli
+    main: ./cmd/news-rss-pp-cli
+    binary: news-rss-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/news-rss/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: news-rss-pp-mcp
+    main: ./cmd/news-rss-pp-mcp
+    binary: news-rss-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: news-rss-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI."
+    install: |
+      bin.install "news-rss-pp-cli"
+      bin.install "news-rss-pp-mcp"
