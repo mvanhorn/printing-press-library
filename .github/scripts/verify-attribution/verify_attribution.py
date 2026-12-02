@@ -4,10 +4,13 @@
 This check is intentionally PR-scoped. It compares the pull request head to
 the base branch and enforces three rules:
 
-1. Every touched CLI manifest in the PR head must include non-empty printer fields.
+1. Every touched CLI manifest must identify its printer. A structured creator
+   with the same handle may intentionally omit optional display names.
 2. Existing CLIs may not change attribution fields in the same PR that changes
    the CLI surface. Attribution corrections are allowed, but they must be
-   reviewable as attribution-only changes.
+   reviewable as attribution-only changes. Reducing display names to the same
+   existing creator handle is allowed alongside other changes; ownership
+   transfers and unrelated author substitutions remain protected.
 3. Newly-added CLIs must carry explicit printer attribution in
    .printing-press.json.
 
@@ -28,7 +31,7 @@ from typing import Any
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-ATTRIBUTION_FIELDS = {"printer", "printer_name"}
+ATTRIBUTION_FIELDS = {"creator", "owner", "owner_name", "printer", "printer_name"}
 PLACEHOLDER_PRINTERS = {"", "USER", "user"}
 SWEEP_CANONICAL_PATH = "tools/sweep-canonical/main.go"
 
@@ -167,6 +170,19 @@ def manifest_without_attribution(manifest: dict[str, Any] | None) -> dict[str, A
     return {k: v for k, v in manifest.items() if k not in ATTRIBUTION_FIELDS}
 
 
+def has_handle_only_creator(manifest: dict[str, Any]) -> bool:
+    creator = manifest.get("creator")
+    handle = manifest.get("printer")
+    return (
+        isinstance(creator, dict)
+        and isinstance(handle, str)
+        and handle not in PLACEHOLDER_PRINTERS
+        and creator.get("handle") == handle
+        and creator.get("name") in (None, "", handle)
+        and manifest.get("printer_name") in (None, "", handle)
+    )
+
+
 MAP_BLOCK_RE = re.compile(
     r"var\s+cliAuthorByAPIName\s*=\s*map\[string\]string\s*\{(?P<body>.*?)\n\}",
     re.DOTALL,
@@ -207,6 +223,45 @@ def add_attribution_change(changes: dict[str, CLIChange], api: str, detail: str)
         change = CLIChange(api_name=api, root=f"library/*/{api}", existing=True)
         changes[api] = change
     change.attribution_changes.append(detail)
+
+
+def is_handle_only_correction(base: str, head: str, change: CLIChange) -> bool:
+    """Allow a privacy correction only when every original ownership key stays put."""
+    if any(
+        detail.startswith((SWEEP_CANONICAL_PATH, "cli-skills/"))
+        for detail in change.attribution_changes
+    ):
+        return False
+    path = f"{change.root}/.printing-press.json"
+    before = read_json(base, path)
+    after = read_json(head, path)
+    if before is None or after is None or not has_handle_only_creator(after):
+        return False
+    original_creator = before.get("creator")
+    if not isinstance(original_creator, dict):
+        return False
+    handle = after["printer"]
+    if any(before.get(key) != after.get(key) for key in ("printer", "owner")):
+        return False
+    if {k: v for k, v in original_creator.items() if k != "name"} != {
+        k: v for k, v in after["creator"].items() if k != "name"
+    }:
+        return False
+    if after.get("owner_name") not in (None, "", handle):
+        return False
+    skill_path = f"{change.root}/SKILL.md"
+    original_author = skill_author(read_file(base, skill_path))
+    original_names = (
+        handle,
+        original_creator.get("name"),
+        before.get("printer_name"),
+        before.get("owner_name"),
+    )
+    return (
+        original_author is not None
+        and original_author in original_names
+        and skill_author(read_file(head, skill_path)) == handle
+    )
 
 
 def analyze_library_file(
@@ -256,7 +311,7 @@ def validate_new_cli(head: str, change: CLIChange) -> list[str]:
         problems.append(
             f"::error file={manifest_path}::new CLI {api_name} must set .printing-press.json printer to a real GitHub handle"
         )
-    if printer_name in PLACEHOLDER_PRINTERS:
+    if printer_name in PLACEHOLDER_PRINTERS and not has_handle_only_creator(manifest):
         problems.append(
             f"::error file={manifest_path}::new CLI {api_name} must set .printing-press.json printer_name to the printer display name"
         )
@@ -282,6 +337,8 @@ def validate_manifest_attribution_presence(head: str, roots: list[str]) -> list[
             continue
         api_name = str(manifest.get("api_name") or Path(manifest_path).parent.name)
         for field_name in ("printer", "printer_name"):
+            if field_name == "printer_name" and has_handle_only_creator(manifest):
+                continue
             value = str(manifest.get(field_name) or "")
             if value in PLACEHOLDER_PRINTERS:
                 problems.append(
@@ -355,7 +412,11 @@ def run(base: str, head: str) -> int:
         if not path_exists(head, f"{change.root}/.printing-press.json"):
             continue
 
-        if change.attribution_changes and change.surface_changes:
+        if (
+            change.attribution_changes
+            and change.surface_changes
+            and not is_handle_only_correction(base, head, change)
+        ):
             detail = "; ".join(change.attribution_changes)
             surface = ", ".join(change.surface_changes[:5])
             if len(change.surface_changes) > 5:

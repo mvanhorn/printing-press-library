@@ -12,6 +12,8 @@ import verify_attribution as verifier
 
 
 class AttributionVerifierTest(unittest.TestCase):
+    CREATOR_ROOT = "library/other/example"
+
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="verify-attribution-"))
         self.addCleanup(lambda: shutil.rmtree(self.tmp))
@@ -55,6 +57,117 @@ class AttributionVerifierTest(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-m", "base")
         return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def commit(self, message: str) -> str:
+        self.git("add", ".")
+        self.git("commit", "-m", message)
+        return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def creator_manifest(self, *, handle_only: bool = False) -> dict[str, object]:
+        creator = {"handle": "original-creator"}
+        manifest: dict[str, object] = {
+            "api_name": "example",
+            "cli_name": "example-pp-cli",
+            "creator": creator,
+            "owner": "original-creator",
+            "printer": "original-creator",
+        }
+        if not handle_only:
+            creator["name"] = "Original Creator"
+            manifest["printer_name"] = "Original Creator"
+        return manifest
+
+    def write_creator(self, *, handle_only: bool = False) -> None:
+        self.write(
+            f"{self.CREATOR_ROOT}/.printing-press.json",
+            json.dumps(self.creator_manifest(handle_only=handle_only)),
+        )
+        author = "original-creator" if handle_only else "Original Creator"
+        self.write(f"{self.CREATOR_ROOT}/SKILL.md", f'---\nname: pp-example\nauthor: "{author}"\n---\n# Example\n')
+        self.write(f"{self.CREATOR_ROOT}/NOTICE", f"Copyright 2026 {author} and contributors\n")
+
+    def test_existing_handle_only_creator_does_not_require_a_display_name(self) -> None:
+        self.write_creator(handle_only=True)
+        base = self.commit("handle-only creator")
+        self.write(f"{self.CREATOR_ROOT}/README.md", "# Updated documentation\n")
+        self.commit("update docs")
+
+        self.assertEqual(0, verifier.run(base, "HEAD"))
+
+    def test_handle_only_correction_can_accompany_a_runtime_repair(self) -> None:
+        self.write_creator()
+        self.write(f"{self.CREATOR_ROOT}/go.mod", "module example\n")
+        base = self.commit("original creator")
+        self.write_creator(handle_only=True)
+        self.write(f"{self.CREATOR_ROOT}/go.mod", "module example\nrequire example.org/dependency v1.0.0\n")
+        self.commit("honor handle-only identity and repair dependency")
+
+        self.assertEqual(0, verifier.run(base, "HEAD"))
+
+    def test_new_cli_accepts_explicit_handle_only_creator(self) -> None:
+        self.write("README.md", "# Library\n")
+        base = self.commit("base")
+        self.write_creator(handle_only=True)
+        self.commit("new handle-only cli")
+
+        self.assertEqual(0, verifier.run(base, "HEAD"))
+
+    def test_creator_handle_change_with_runtime_change_is_rejected(self) -> None:
+        self.write_creator()
+        base = self.commit("original creator")
+        manifest = self.creator_manifest()
+        manifest["creator"] = {"handle": "different-creator", "name": "Original Creator"}
+        self.write(f"{self.CREATOR_ROOT}/.printing-press.json", json.dumps(manifest))
+        self.write(f"{self.CREATOR_ROOT}/main.go", "package main\n")
+        self.commit("change canonical owner and runtime")
+
+        self.assertEqual(1, verifier.run(base, "HEAD"))
+
+    def test_handle_only_correction_does_not_allow_owner_transfer(self) -> None:
+        self.write_creator()
+        base = self.commit("original creator")
+        self.write_creator(handle_only=True)
+        manifest = self.creator_manifest(handle_only=True)
+        manifest["owner"] = "different-creator"
+        self.write(f"{self.CREATOR_ROOT}/.printing-press.json", json.dumps(manifest))
+        self.write(f"{self.CREATOR_ROOT}/main.go", "package main\n")
+        self.commit("attempt owner transfer with privacy correction")
+
+        self.assertEqual(1, verifier.run(base, "HEAD"))
+
+    def test_handle_only_correction_does_not_allow_an_unrelated_skill_author(self) -> None:
+        self.write_creator()
+        base = self.commit("original creator")
+        self.write_creator(handle_only=True)
+        self.write(f"{self.CREATOR_ROOT}/SKILL.md", '---\nauthor: "different-creator"\n---\n# Example\n')
+        self.commit("change skill authorship")
+
+        self.assertEqual(1, verifier.run(base, "HEAD"))
+
+    def test_display_name_change_to_another_person_with_runtime_is_rejected(self) -> None:
+        self.write_creator()
+        base = self.commit("original creator")
+        manifest = self.creator_manifest()
+        manifest["creator"] = {"handle": "original-creator", "name": "Another Person"}
+        manifest["printer_name"] = "Another Person"
+        self.write(f"{self.CREATOR_ROOT}/.printing-press.json", json.dumps(manifest))
+        self.write(f"{self.CREATOR_ROOT}/main.go", "package main\n")
+        self.commit("attempt unrelated display-name change")
+
+        self.assertEqual(1, verifier.run(base, "HEAD"))
+
+    def test_handle_only_creator_does_not_exempt_a_generated_mirror_author_change(self) -> None:
+        self.write_creator(handle_only=True)
+        manifest = self.creator_manifest(handle_only=True)
+        manifest["printer_name"] = "original-creator"
+        self.write(f"{self.CREATOR_ROOT}/.printing-press.json", json.dumps(manifest))
+        self.write("cli-skills/pp-example/SKILL.md", '---\nauthor: "original-creator"\n---\n')
+        base = self.commit("handle-only creator and generated mirror")
+        self.write("cli-skills/pp-example/SKILL.md", '---\nauthor: "unrelated-author"\n---\n')
+        self.write(f"{self.CREATOR_ROOT}/main.go", "package main\n")
+        self.commit("attempt mirror author change with runtime change")
+
+        self.assertEqual(1, verifier.run(base, "HEAD"))
 
     def test_non_library_pr_ignores_unrelated_baseline_attribution_gaps(self) -> None:
         base = self.commit_base_with_stale_manifest()
