@@ -20508,6 +20508,60 @@
       }
     },
     {
+      "name": "news-rss",
+      "category": "media-and-entertainment",
+      "api": "News RSS",
+      "description": "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI.",
+      "homepage": "https://news.google.com",
+      "search_terms": [
+        "news-rss",
+        "News RSS",
+        "news-rss-pp-cli",
+        "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI.",
+        "Multi-outlet corroboration scorer",
+        "corroborate",
+        "Count independent non-syndicated outlets covering a topic or claim and emit a deterministic corroboration verdict.",
+        "Multi-query batch research sweep",
+        "sweep",
+        "Run multiple news queries concurrently and return one globally deduplicated, domain-capped research payload.",
+        "Chronological story timeline and velocity",
+        "timeline",
+        "Reconstruct a chronological daily or weekly story arc with volume counts and spike detection.",
+        "Saved beat watchlists with incremental diff",
+        "watch",
+        "Save recurring topic, domain, or pack beats in SQLite and return only newly arrived stories since the previous check.",
+        "Offline full-text newsletter reader and link extractor",
+        "read",
+        "Render stored full-text Substack and engineering RSS bodies cleanly in the terminal and extract cited outbound links.",
+        "Cross-feed and pack-to-mainstream convergence",
+        "overlap",
+        "Find stories echoed across multiple subscribed feeds or crossing from niche packs into mainstream front-page clusters.",
+        "Feed portfolio health, staleness, and noise audit",
+        "audit",
+        "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise."
+      ],
+      "path": "library/media-and-entertainment/news-rss",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "news-rss-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 6,
+        "public_tool_count": 6,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "nhc",
       "category": "other",
       "api": "National Hurricane Center",
