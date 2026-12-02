@@ -166,7 +166,7 @@ Inspect changed sources and content between two saved runs.
 
 ## Auth Setup
 
-Set KEEENABLE_API_KEY for authenticated organization-scoped usage. Keenable also exposes keyless public endpoints that require an X-Keenable-Title application header and share an IP-based pool.
+Set KEENABLE_API_KEY for authenticated organization-scoped usage. Keenable also exposes keyless public endpoints that require an X-Keenable-Title application header and share an IP-based pool.
 
 Run `keenable-pp-cli doctor` to verify setup.
 
