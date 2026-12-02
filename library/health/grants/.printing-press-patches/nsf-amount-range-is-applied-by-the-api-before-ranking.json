@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "nsf-amount-range-is-applied-by-the-api-before-ranking",
+  "applied_at": "2026-12-01",
+  "base_run_id": "20260705-183000",
+  "base_printing_press_version": "4.25.0",
+  "summary": "The nsf --min-amount/--max-amount range is sent to the NSF Awards API as fundsObligatedAmtFrom/To on every page request, so the candidate pool is drawn inside the range before ranking; SearchNSF without a range sends exactly the old requests.",
+  "reason": "The pool is the ~150 newest keyword matches, so a filter applied afterwards showed only the few in-range awards among them. The client-side filter stays as defence in depth: it drops an out-of-range award the API returns anyway, and an unknown amount once any bound is set, which a max-only search would otherwise keep as 0. The top-N truncation warning no longer applies because the range is applied before ranking.",
+  "files": ["internal/sources/nsf.go", "internal/sources/nsf_amount_test.go", "internal/cli/nsf.go", "internal/cli/nsf_amount_test.go"],
+  "validated_outcome": "Measured 2026-12-01, keyword quantum, From 50000 To 100000: offsets 1 and 26 both all in range, no overlap, 50000 and 100000 returned (inclusive), response.metadata.totalCount 2184."
+}
