@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "grants",
   "cli_name": "grants-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-01T21:26:00Z",
-  "source_commit": "519e12f88e997a8b5d9c0218d7c1dd042e739504",
+  "version": "2026.12.1",
+  "released_at": "2026-12-02T09:51:30Z",
+  "source_commit": "bbcac9828c9f980a2fd4a6cbbb4722c899a1810e",
   "printing_press_version": "4.25.0",
   "run_id": "20260705-183000",
   "changes": [
     {
-      "title": "Preserve short NSF acronym search intent",
-      "pr": 2131,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2131",
-      "commit": "519e12f88e997a8b5d9c0218d7c1dd042e739504"
+      "title": "feat(grants): apply NSF amount range in the API before ranking",
+      "pr": 2510,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2510",
+      "commit": "bbcac9828c9f980a2fd4a6cbbb4722c899a1810e"
     }
   ]
 }

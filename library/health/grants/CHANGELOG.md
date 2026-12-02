@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-02
+
+- feat(grants): apply NSF amount range in the API before ranking (#2510).
+
 ## 2026.10.1 - 2026-10-01
 
 - Preserve short NSF acronym search intent (#2131).

@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-var version = "2026.10.1"
+var version = "2026.12.1"
 
 const usage = `grants-pp-cli %s — open research grants, keyless
 
