@@ -1,0 +1,206 @@
+name: news-rss
+display_name: News RSS
+category: media-and-entertainment
+description: "Keyless mainstream news, trade press, newsletter, and OPML RSS aggregator combining Google News RSS, Bing News RSS, and curated/user feeds with local SQLite FTS5 caching."
+cli_description: "Keyless mainstream news and RSS aggregator combining Google News RSS, Bing News RSS, and curated/user OPML feeds with anti-spam guardrails and local SQLite FTS5 search."
+version: "0.1.0"
+base_url: "https://news.google.com"
+health_check_path: "/rss?hl=en-US&gl=US&ceid=US:en"
+
+auth:
+  type: none
+
+config:
+  format: toml
+  path: "~/.config/news-rss-pp-cli/config.toml"
+
+cache:
+  enabled: true
+  stale_after: 6h
+  refresh_timeout: 30s
+
+learn:
+  entity_lookup_seeds:
+    news_topic:
+      - canonical: WORLD
+        aliases: [world, global, international, geopolitics]
+      - canonical: BUSINESS
+        aliases: [business, finance, markets, economy, wall street]
+      - canonical: TECHNOLOGY
+        aliases: [tech, technology, ai, software, startups, silicon valley]
+      - canonical: SPORTS
+        aliases: [sports, nfl, nba, mlb, soccer, athletics]
+      - canonical: ENTERTAINMENT
+        aliases: [entertainment, movies, tv, music, hollywood, culture]
+      - canonical: SCIENCE
+        aliases: [science, space, climate, research, physics, biology]
+    feed_pack:
+      - canonical: mainstream-news
+        aliases: [mainstream, news, press, wire, general]
+      - canonical: tech-ai
+        aliases: [tech, ai, engineering, dev, tech-blogs]
+      - canonical: newsletters-substacks
+        aliases: [substacks, newsletters, essays, deep-dives]
+      - canonical: security
+        aliases: [infosec, cyber, cybersecurity, vulnerabilities, cve]
+      - canonical: sports-entertainment
+        aliases: [sports, entertainment, media, pop-culture]
+      - canonical: filings-releases
+        aliases: [filings, sec, edgar, press-releases, pr]
+  synonyms:
+    "front page": "top"
+    "headlines": "top"
+    "breaking": "top"
+    "blogs": "feeds"
+    "substacks": "newsletters-substacks"
+    "rss": "feeds"
+
+resources:
+  google:
+    description: "Google News RSS public endpoints (primary keyless news source: search with when:Nd, top stories, and topic headline clusters)"
+    endpoints:
+      search:
+        method: GET
+        path: "/rss/search"
+        description: "Fetch Google News RSS search results for a query (supports when:Nd recency window and site:domain filters)"
+        params:
+          - name: q
+            flag_name: query
+            aliases: [q]
+            type: string
+            required: true
+            description: "Search query string (supports Google operators such as when:30d and site:substack.com)"
+          - name: hl
+            flag_name: lang
+            aliases: [hl]
+            type: string
+            default: "en-US"
+            description: "Interface language tag (for example en-US, en-GB)"
+          - name: gl
+            flag_name: country
+            aliases: [gl]
+            type: string
+            default: "US"
+            description: "Two-letter country edition code (for example US, GB, CA)"
+          - name: ceid
+            flag_name: edition
+            aliases: [ceid]
+            type: string
+            default: "US:en"
+            description: "Google News edition identifier (COUNTRY:lang, for example US:en)"
+        response:
+          type: object
+          item: RawFeedXML
+
+      top:
+        method: GET
+        path: "/rss"
+        description: "Fetch Google News Top Stories RSS feed with multi-outlet story clusters"
+        params:
+          - name: hl
+            flag_name: lang
+            aliases: [hl]
+            type: string
+            default: "en-US"
+            description: "Interface language tag (for example en-US)"
+          - name: gl
+            flag_name: country
+            aliases: [gl]
+            type: string
+            default: "US"
+            description: "Two-letter country edition code (for example US)"
+          - name: ceid
+            flag_name: edition
+            aliases: [ceid]
+            type: string
+            default: "US:en"
+            description: "Google News edition identifier (COUNTRY:lang)"
+        response:
+          type: object
+          item: RawFeedXML
+
+      topic:
+        method: GET
+        path: "/rss/headlines/section/topic/{topic}"
+        description: "Fetch Google News RSS headlines for a section topic (WORLD, BUSINESS, TECHNOLOGY, SPORTS, ENTERTAINMENT, SCIENCE)"
+        params:
+          - name: topic
+            type: string
+            required: true
+            positional: true
+            description: "Section topic name: WORLD, BUSINESS, TECHNOLOGY, SPORTS, ENTERTAINMENT, or SCIENCE"
+          - name: hl
+            flag_name: lang
+            aliases: [hl]
+            type: string
+            default: "en-US"
+            description: "Interface language tag (for example en-US)"
+          - name: gl
+            flag_name: country
+            aliases: [gl]
+            type: string
+            default: "US"
+            description: "Two-letter country edition code (for example US)"
+          - name: ceid
+            flag_name: edition
+            aliases: [ceid]
+            type: string
+            default: "US:en"
+            description: "Google News edition identifier (COUNTRY:lang)"
+        response:
+          type: object
+          item: RawFeedXML
+
+  bing:
+    description: "Bing News RSS search endpoint (secondary keyless source providing 1-2 sentence summaries, direct unwrapped publisher URLs, same-day updates, and failover)"
+    base_url: "https://www.bing.com"
+    endpoints:
+      search:
+        method: GET
+        path: "/news/search"
+        description: "Fetch Bing News RSS search results with article descriptions and direct publisher URLs"
+        params:
+          - name: q
+            flag_name: query
+            aliases: [q]
+            type: string
+            required: true
+            description: "Search query string"
+          - name: format
+            type: string
+            default: "rss"
+            description: "Response format (must be rss)"
+        response:
+          type: object
+          item: RawFeedXML
+
+  aggregators:
+    description: "Curated editorial news aggregator RSS feeds (Memeorandum and Mediagazer)"
+    base_url: "https://www.memeorandum.com"
+    endpoints:
+      memeorandum:
+        method: GET
+        path: "/feed.xml"
+        description: "Fetch Memeorandum political and general news river RSS feed"
+        params: []
+        response:
+          type: object
+          item: RawFeedXML
+
+      mediagazer:
+        method: GET
+        base_url: "https://www.mediagazer.com"
+        path: "/feed.xml"
+        description: "Fetch Mediagazer media industry news river RSS feed"
+        params: []
+        response:
+          type: object
+          item: RawFeedXML
+
+types:
+  RawFeedXML:
+    description: "Raw RSS 2.0 or Atom XML payload parsed by the CLI aggregator into normalized Article and Cluster rows."
+    fields:
+      - name: body
+        type: string
+        description: "Raw XML response body"

@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/news-rss-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261201-163745-70969d87",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

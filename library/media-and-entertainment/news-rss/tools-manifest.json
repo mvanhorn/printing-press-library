@@ -1,0 +1,230 @@
+{
+  "api_name": "news-rss",
+  "base_url": "https://news.google.com",
+  "description": "Keyless mainstream news, multi-outlet corroboration, and full-text OPML RSS search in one fast terminal CLI.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "aggregators_mediagazer",
+      "description": "Fetch Mediagazer media industry news river RSS feed. Returns the RawFeedXML.",
+      "method": "GET",
+      "path": "/feed.xml",
+      "base_url": "https://www.mediagazer.com",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "aggregators_memeorandum",
+      "description": "Fetch Memeorandum political and general news river RSS feed. Returns the RawFeedXML.",
+      "method": "GET",
+      "path": "/feed.xml",
+      "base_url": "https://www.memeorandum.com",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "bing_search",
+      "description": "Fetch Bing News RSS search results with article descriptions and direct publisher URLs. Required: query. Optional: format (default: rss). Returns the RawFeedXML.",
+      "method": "GET",
+      "path": "/news/search",
+      "base_url": "https://www.bing.com",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search query string",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (must be rss)"
+        }
+      ]
+    },
+    {
+      "name": "google_search",
+      "description": "Fetch Google News RSS search results for a query (supports when:Nd recency window and site:domain filters). Required: query. Optional: lang (default: en-US), country (default: US), edition (default: US:en). Returns the RawFeedXML.",
+      "method": "GET",
+      "path": "/rss/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search query string (supports Google operators such as when:30d and site:substack.com)",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "lang",
+          "wire_name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Interface language tag (for example en-US, en-GB)",
+          "aliases": [
+            "hl"
+          ]
+        },
+        {
+          "name": "country",
+          "wire_name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Two-letter country edition code (for example US, GB, CA)",
+          "aliases": [
+            "gl"
+          ]
+        },
+        {
+          "name": "edition",
+          "wire_name": "ceid",
+          "type": "string",
+          "location": "query",
+          "description": "Google News edition identifier (COUNTRY:lang, for example US:en)",
+          "aliases": [
+            "ceid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "google_top",
+      "description": "Fetch Google News Top Stories RSS feed with multi-outlet story clusters. Optional: lang (default: en-US), country (default: US), edition (default: US:en). Returns the RawFeedXML.",
+      "method": "GET",
+      "path": "/rss",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "lang",
+          "wire_name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Interface language tag (for example en-US)",
+          "aliases": [
+            "hl"
+          ]
+        },
+        {
+          "name": "country",
+          "wire_name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Two-letter country edition code (for example US)",
+          "aliases": [
+            "gl"
+          ]
+        },
+        {
+          "name": "edition",
+          "wire_name": "ceid",
+          "type": "string",
+          "location": "query",
+          "description": "Google News edition identifier (COUNTRY:lang)",
+          "aliases": [
+            "ceid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "google_topic",
+      "description": "Fetch Google News RSS headlines for a section topic (WORLD, BUSINESS, TECHNOLOGY, SPORTS, ENTERTAINMENT, SCIENCE). Required: topic. Optional: lang (default: en-US), country (default: US), edition (default: US:en). Returns the RawFeedXML.",
+      "method": "GET",
+      "path": "/rss/headlines/section/topic/{topic}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "topic",
+          "type": "string",
+          "location": "path",
+          "description": "Section topic name: WORLD, BUSINESS, TECHNOLOGY, SPORTS, ENTERTAINMENT, or SCIENCE",
+          "required": true
+        },
+        {
+          "name": "lang",
+          "wire_name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Interface language tag (for example en-US)",
+          "aliases": [
+            "hl"
+          ]
+        },
+        {
+          "name": "country",
+          "wire_name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Two-letter country edition code (for example US)",
+          "aliases": [
+            "gl"
+          ]
+        },
+        {
+          "name": "edition",
+          "wire_name": "ceid",
+          "type": "string",
+          "location": "query",
+          "description": "Google News edition identifier (COUNTRY:lang)",
+          "aliases": [
+            "ceid"
+          ]
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Multi-outlet corroboration scorer",
+      "command": "corroborate",
+      "description": "Count independent non-syndicated outlets covering a topic or claim and emit a deterministic corroboration verdict."
+    },
+    {
+      "name": "Multi-query batch research sweep",
+      "command": "sweep",
+      "description": "Run multiple news queries concurrently and return one globally deduplicated, domain-capped research payload."
+    },
+    {
+      "name": "Chronological story timeline and velocity",
+      "command": "timeline",
+      "description": "Reconstruct a chronological daily or weekly story arc with volume counts and spike detection."
+    },
+    {
+      "name": "Saved beat watchlists with incremental diff",
+      "command": "watch",
+      "description": "Save recurring topic, domain, or pack beats in SQLite and return only newly arrived stories since the previous check."
+    },
+    {
+      "name": "Offline full-text newsletter reader and link extractor",
+      "command": "read",
+      "description": "Render stored full-text Substack and engineering RSS bodies cleanly in the terminal and extract cited outbound links."
+    },
+    {
+      "name": "Cross-feed and pack-to-mainstream convergence",
+      "command": "overlap",
+      "description": "Find stories echoed across multiple subscribed feeds or crossing from niche packs into mainstream front-page clusters."
+    },
+    {
+      "name": "Feed portfolio health, staleness, and noise audit",
+      "command": "audit",
+      "description": "Audit subscribed OPML and pack feeds for sync errors, staleness, firehose volume, and unread noise."
+    }
+  ]
+}
