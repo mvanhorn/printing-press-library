@@ -8,6 +8,8 @@ Learn more at [Woot All Deals](https://www.woot.com/alldeals).
 
 Created by [@TheFabulousMoolah](https://github.com/TheFabulousMoolah).
 
+Contributors: [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn).
+
 ## Install
 
 The recommended path installs both the `woot-pp-cli` binary and the `pp-woot` agent skill (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents supported by the upstream [`skills`](https://github.com/vercel-labs/skills) CLI) in one shot:

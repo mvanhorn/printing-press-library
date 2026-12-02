@@ -8,6 +8,12 @@
   "creator": {
     "handle": "TheFabulousMoolah"
   },
+  "contributors": [
+    {
+      "handle": "mvanhorn",
+      "name": "Matt Van Horn"
+    }
+  ],
   "owner": "TheFabulousMoolah",
   "printer": "TheFabulousMoolah",
   "spec_path": "spec.yaml",
