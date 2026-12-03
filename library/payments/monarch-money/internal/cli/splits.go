@@ -22,6 +22,7 @@ const categoriesQuery = `query GetCategories {
     isDisabled
     group { id name type }
   }
+  categoryGroups { id name type }
 }`
 
 const transactionDetailQuery = `query GetTransactionDrawer($id: UUID!, $redirectPosted: Boolean) {

@@ -220,11 +220,13 @@ func newCategoryCreateCmd() *cobra.Command {
 				return err
 			}
 			groupFound := false
-			for _, v := range asSlice(data["categories"]) {
-				c := asMap(v)
-				if str(field(c, "group", "id")) == groupID {
+			for _, v := range asSlice(data["categoryGroups"]) {
+				if str(asMap(v)["id"]) == groupID {
 					groupFound = true
 				}
+			}
+			for _, v := range asSlice(data["categories"]) {
+				c := asMap(v)
 				if c["isDisabled"] != true && strings.EqualFold(str(c["name"]), name) {
 					return fmt.Errorf("a category named %q already exists (%s)", str(c["name"]), str(c["id"]))
 				}

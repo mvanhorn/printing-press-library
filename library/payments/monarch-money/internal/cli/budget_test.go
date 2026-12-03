@@ -97,6 +97,24 @@ func TestCategoryCreateRefusesDuplicate(t *testing.T) {
 	}
 }
 
+func TestCategoryCreateChecksGroups(t *testing.T) {
+	cats := map[string]any{"categories": []any{}, "categoryGroups": []any{map[string]any{"id": "empty"}}}
+	created := map[string]any{"createCategory": map[string]any{"category": map[string]any{"id": "c9"}}}
+	calls := fakeMonarchData(t, map[string]map[string]any{"GetCategories": cats, "Web_CreateCategory": created,
+		"GetCategoryDetail": {"category": map[string]any{"id": "c9"}}})
+	if err := runCmd(t, newCategoryCreateCmd(), "--group-id", "empty", "--name", "First", "--yes"); err != nil {
+		t.Fatal(err)
+	}
+	if ops(*calls) != "GetCategories,Web_CreateCategory,GetCategoryDetail" {
+		t.Fatalf("requests %v", ops(*calls))
+	}
+
+	calls = fakeMonarchData(t, map[string]map[string]any{"GetCategories": cats})
+	if err := runCmd(t, newCategoryCreateCmd(), "--group-id", "nope", "--name", "First", "--yes"); err == nil || !strings.Contains(err.Error(), "not found") || ops(*calls) != "GetCategories" {
+		t.Fatalf("unknown group: err %v, requests %v", err, ops(*calls))
+	}
+}
+
 func TestCategoryRolloverKeepsCategoryFields(t *testing.T) {
 	cat := map[string]any{"id": "c1", "name": "Books & Toys", "icon": "📚", "group": map[string]any{"id": "g1"},
 		"excludeFromBudget": false, "budgetVariability": "flexible",
