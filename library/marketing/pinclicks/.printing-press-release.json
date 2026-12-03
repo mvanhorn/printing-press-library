@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "pinclicks",
+  "cli_name": "pinclicks-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-03T10:11:47Z",
+  "source_commit": "c605d389dc84b6709ef8d88f2c38fb08f5f32cf2",
+  "printing_press_version": "4.36.1",
+  "run_id": "20261202-162944-cc0a8242",
+  "changes": [
+    {
+      "title": "feat(pinclicks): add pinclicks",
+      "pr": 2520,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2520",
+      "commit": "c605d389dc84b6709ef8d88f2c38fb08f5f32cf2"
+    }
+  ]
+}
