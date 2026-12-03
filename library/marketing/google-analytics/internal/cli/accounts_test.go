@@ -195,3 +195,69 @@ func TestExclusiveCredentialPublication(t *testing.T) {
 		t.Fatal("credential permissions", err)
 	}
 }
+
+func TestSavedAuthorizedUserADC(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("GOOGLE_ANALYTICS_ACCOUNT", "")
+	t.Setenv("GOOGLE_ANALYTICS_ADC", "")
+	t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
+	t.Setenv("GA4_PROPERTY_ID", "")
+	t.Setenv("GA4_PROPERTY_IDS", "")
+
+	var sawRefreshGrant bool
+	old := http.DefaultTransport
+	http.DefaultTransport = accountTransport(func(r *http.Request) (*http.Response, error) {
+		body := ""
+		if r.URL.Host == "oauth2.googleapis.com" {
+			if err := r.ParseForm(); err != nil {
+				t.Fatal(err)
+			}
+			if r.Form.Get("grant_type") != "refresh_token" || r.Form.Get("refresh_token") != "1//synthetic-refresh" {
+				t.Fatalf("unexpected oauth form: %v", r.Form)
+			}
+			sawRefreshGrant = true
+			body = `{"access_token":"synthetic-adc-token"}`
+		} else {
+			if r.Header.Get("Authorization") != "Bearer synthetic-adc-token" {
+				t.Fatalf("unexpected auth header: %q", r.Header.Get("Authorization"))
+			}
+			body = `{"accountSummaries":[{"propertySummaries":[{"property":"properties/12345","displayName":"Demo"}]}]}`
+		}
+		return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	t.Cleanup(func() { http.DefaultTransport = old })
+
+	adcPath := filepath.Join(t.TempDir(), "adc.json")
+	adcPayload := `{"type":"authorized_user","client_id":"123.apps.googleusercontent.com","client_secret":"synthetic-secret","refresh_token":"1//synthetic-refresh"}`
+	if err := os.WriteFile(adcPath, []byte(adcPayload), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	run := func(args ...string) (string, error) {
+		var out bytes.Buffer
+		root := RootCmd()
+		root.SetArgs(args)
+		root.SetOut(&out)
+		root.SetErr(&out)
+		err := root.Execute()
+		if strings.Contains(out.String(), "synthetic-secret") || strings.Contains(out.String(), "synthetic-refresh") || strings.Contains(out.String(), "synthetic-adc-token") {
+			t.Fatal("secret leaked")
+		}
+		return out.String(), err
+	}
+
+	out, err := run("auth", "add", "analytics-adc", "--from-credentials", adcPath)
+	if err != nil || !strings.Contains(out, `"credential_kind": "authorized_user"`) {
+		t.Fatalf("auth add adc failed: out=%q err=%v", out, err)
+	}
+	if _, err := run("auth", "set-default", "analytics-adc"); err != nil {
+		t.Fatalf("auth set-default failed: %v", err)
+	}
+	out, err = run("doctor", "--agent")
+	if err != nil {
+		t.Fatalf("doctor failed: %v", err)
+	}
+	if !sawRefreshGrant || !strings.Contains(out, `"ok": true`) || !strings.Contains(out, `"active_account": "analytics-adc"`) || !strings.Contains(out, `"credential_kind": "authorized_user"`) || !strings.Contains(out, `"12345"`) {
+		t.Fatalf("unexpected doctor output: %s", out)
+	}
+}

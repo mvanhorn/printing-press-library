@@ -16,6 +16,15 @@ import (
 
 var accountNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,62}$`)
 
+func expandHome(p string) string {
+	if strings.HasPrefix(p, "~/") {
+		if home, err := os.UserHomeDir(); err == nil {
+			return filepath.Join(home, strings.TrimPrefix(p, "~/"))
+		}
+	}
+	return p
+}
+
 func accountPath(name string) (string, error) {
 	if !accountNamePattern.MatchString(name) || strings.Contains(name, "..") || name == "default-account" || name == "config.toml" {
 		return "", fmt.Errorf("invalid account name: use 1-63 lowercase letters, digits, dots, underscores or hyphens")
@@ -60,7 +69,7 @@ func resolveAccount(f *rootFlags) (string, string, error) {
 		if name != "" {
 			return "", "", fmt.Errorf("--credentials cannot be combined with --account/GOOGLE_ANALYTICS_ACCOUNT")
 		}
-		return f.credentials, "default", nil
+		return expandHome(f.credentials), "default", nil
 	}
 	if name == "" {
 		var err error
@@ -70,7 +79,10 @@ func resolveAccount(f *rootFlags) (string, string, error) {
 		}
 	}
 	if name == "default" {
-		return os.Getenv("GOOGLE_APPLICATION_CREDENTIALS"), name, nil
+		if p := os.Getenv("GOOGLE_ANALYTICS_ADC"); p != "" {
+			return expandHome(p), name, nil
+		}
+		return expandHome(os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")), name, nil
 	}
 	p, err := accountPath(name)
 	return p, name, err
@@ -99,16 +111,16 @@ func writePrivate(p string, b []byte, exclusive bool) error {
 }
 
 func newAuthCmd(f *rootFlags) *cobra.Command {
-	auth := &cobra.Command{Use: "auth", Short: "Manage named saved Google service accounts"}
+	auth := &cobra.Command{Use: "auth", Short: "Manage named saved Google accounts (service account or ADC authorized_user)"}
 	auth.AddCommand(newAuthAddCmd(f), newAuthAccountsCmd(f), newAuthSetDefaultCmd(f), newAuthRemoveCmd(f))
 	return auth
 }
 
 func newAuthAddCmd(f *rootFlags) *cobra.Command {
 	var source string
-	cmd := &cobra.Command{Use: "add <name>", Aliases: []string{"login"}, Short: "Save a Google service-account JSON key locally (no browser login)", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+	cmd := &cobra.Command{Use: "add <name>", Aliases: []string{"login"}, Short: "Save a Google service-account or ADC authorized_user JSON locally (no browser login)", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		if args[0] == "default" {
-			return fmt.Errorf("default is reserved for existing --credentials/GOOGLE_APPLICATION_CREDENTIALS usage")
+			return fmt.Errorf("default is reserved for existing --credentials/GOOGLE_ANALYTICS_ADC/GOOGLE_APPLICATION_CREDENTIALS usage")
 		}
 		p, err := accountPath(args[0])
 		if err != nil {
@@ -120,13 +132,13 @@ func newAuthAddCmd(f *rootFlags) *cobra.Command {
 		if _, err := os.Lstat(p); !os.IsNotExist(err) {
 			return fmt.Errorf("account already exists or cannot be accessed")
 		}
-		b, err := os.ReadFile(source)
+		b, err := os.ReadFile(expandHome(source))
 		if err != nil {
 			return err
 		}
-		var key ga4.ServiceAccountKey
+		var key ga4.Credentials
 		if err := json.Unmarshal(b, &key); err != nil {
-			return fmt.Errorf("invalid service-account JSON")
+			return fmt.Errorf("invalid credentials JSON")
 		}
 		if err := ga4.ValidateKey(key); err != nil {
 			return err
@@ -134,9 +146,9 @@ func newAuthAddCmd(f *rootFlags) *cobra.Command {
 		if err := writePrivate(p, b, true); err != nil {
 			return err
 		}
-		return printJSON(cmd.OutOrStdout(), map[string]any{"added": args[0]})
+		return printJSON(cmd.OutOrStdout(), map[string]any{"added": args[0], "credential_kind": key.Kind()})
 	}}
-	cmd.Flags().StringVar(&source, "from-credentials", "", "Service-account JSON key to copy into the named account")
+	cmd.Flags().StringVar(&source, "from-credentials", "", "Service-account or ADC authorized_user JSON file to copy into the named account")
 	return cmd
 }
 
@@ -163,7 +175,7 @@ func newAuthAccountsCmd(f *rootFlags) *cobra.Command {
 				names = append(names, e.Name())
 			}
 		}
-		if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") != "" {
+		if os.Getenv("GOOGLE_ANALYTICS_ADC") != "" || os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") != "" {
 			names = append(names, "default")
 		}
 		sort.Strings(names)

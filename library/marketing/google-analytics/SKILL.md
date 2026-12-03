@@ -34,24 +34,24 @@ Use `google-analytics-pp-cli` for GA4-only analytics work. Search Console is cov
 
 ## Auth and property selection
 
-- Service account key: `--credentials`, else `GOOGLE_APPLICATION_CREDENTIALS`.
-- Saved accounts: `--account` > `GOOGLE_ANALYTICS_ACCOUNT` > saved default > legacy `default`. Named accounts ignore the ambient credential path; explicit `--credentials` bypasses the saved default and conflicts with account selectors.
-- Scope: `https://www.googleapis.com/auth/analytics.readonly`.
+- Credentials: accepts either a Google service-account JSON key or an ADC `authorized_user` JSON (`client_id` + `client_secret` + `refresh_token`), via `--credentials`, saved named account (`--account` / `GOOGLE_ANALYTICS_ACCOUNT` / default), `GOOGLE_ANALYTICS_ADC`, or `GOOGLE_APPLICATION_CREDENTIALS`.
+- Saved accounts: `--account` > `GOOGLE_ANALYTICS_ACCOUNT` > saved default > legacy `default`. Named accounts ignore ambient `GOOGLE_ANALYTICS_ADC` / `GOOGLE_APPLICATION_CREDENTIALS`; explicit `--credentials` bypasses the saved default and conflicts with account selectors.
+- Scopes: reads request `https://www.googleapis.com/auth/analytics.readonly`; Admin writes request `https://www.googleapis.com/auth/analytics.edit` (and require Editor or Administrator on the property).
 - Property: pass `--property`, or set `GA4_PROPERTY_ID`.
-- Fleet health checks: `health --properties $GA4_PROPERTY_IDS --agent` or set `GA4_PROPERTY_IDS`.
+- Fleet health checks: `health --properties "$GA4_PROPERTY_IDS" --agent` or set `GA4_PROPERTY_IDS`.
 
-Durable gotcha: Google Cloud API access is not GA4 property access. The service account must be granted Viewer access inside the GA4 property. If `health` shows token/admin OK but a property check is 403/404, fix the GA4 property grant rather than rotating credentials.
+Durable gotcha: Google Cloud API access is not GA4 property access. The service account or user must be granted Viewer (reads) or Editor/Administrator (writes) inside the GA4 property. If `health` shows token/admin OK but a property check is 403/404, fix the GA4 property grant rather than rotating credentials.
 
 ```bash
 google-analytics-pp-cli auth add bestself --from-credentials /path/to/bestself.json
-google-analytics-pp-cli auth add littlemight --from-credentials /path/to/littlemight.json
+google-analytics-pp-cli auth add littlemight --from-credentials /path/to/littlemight-adc.json
 google-analytics-pp-cli auth accounts
 google-analytics-pp-cli auth set-default bestself
 google-analytics-pp-cli channels --account littlemight --property PROPERTY_ID --agent
 google-analytics-pp-cli auth remove littlemight --yes
 ```
 
-`auth login` aliases key import, with no browser flow. Saved keys have mode 0600 and mint fresh tokens automatically per command. Imports never overwrite an account; switch defaults before removing the current named default. Removal preserves the original imported file and does not revoke the key. `auth set-default default` restores legacy credential-path selection.
+`auth login` aliases credential import, with no browser flow. Saved credentials have mode 0600 and mint fresh tokens automatically per command. Imports never overwrite an account; switch defaults before removing the current named default. Removal preserves the original imported file and does not revoke the key. `auth set-default default` restores legacy credential-path selection.
 
 ## Best commands for agents
 
@@ -65,6 +65,20 @@ google-analytics-pp-cli compare --property "$GA4_PROPERTY_ID" --metric sessions,
 google-analytics-pp-cli whats-changed --property "$GA4_PROPERTY_ID" --agent
 google-analytics-pp-cli revenue --property "$GA4_PROPERTY_ID" --by channel --agent
 google-analytics-pp-cli funnel --property "$GA4_PROPERTY_ID" --steps view_item,add_to_cart,begin_checkout,purchase --agent
+```
+
+## Admin writes (explicit confirmation for destructive calls)
+
+Destructive mutations (`delete` and `archive`) require a typed `--yes` flag on the command line (`--agent` alone does not authorize destruction).
+
+```bash
+google-analytics-pp-cli key-events list --property "$GA4_PROPERTY_ID" --agent
+google-analytics-pp-cli key-events create --property "$GA4_PROPERTY_ID" --event generate_lead --agent
+google-analytics-pp-cli key-events delete --name "properties/$GA4_PROPERTY_ID/keyEvents/123" --agent --yes
+google-analytics-pp-cli custom-dimensions list --property "$GA4_PROPERTY_ID" --agent
+google-analytics-pp-cli custom-metrics list --property "$GA4_PROPERTY_ID" --agent
+google-analytics-pp-cli data-streams list --property "$GA4_PROPERTY_ID" --agent
+google-analytics-pp-cli admin GET "properties/$GA4_PROPERTY_ID/accessBindings" --api v1alpha --agent
 ```
 
 ## Raw wrappers
