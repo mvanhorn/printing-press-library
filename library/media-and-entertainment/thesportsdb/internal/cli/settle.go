@@ -5,7 +5,6 @@ package cli
 
 import (
 	"fmt"
-	"sort"
 	"strings"
 	"time"
 
@@ -55,6 +54,7 @@ func newNovelSettleCmd(flags *rootFlags) *cobra.Command {
 			"postponed game is never final, even with a score. after_extra_time marks scores that include extra time or " +
 			"penalties, and those get no W/D/L. At most --limit games are looked up per run to stay inside the free key's " +
 			"30 calls a minute. The command exits non-zero when any lookup fails, after printing what it did check. " +
+			"With --league, games refreshed longest ago come first, so repeated runs reach every game. " +
 			"With --data-source local it labels the saved copies without calling the API.",
 		Example: strings.Trim(`
   thesportsdb-pp-cli settle --ids 2494129,2494112
@@ -116,7 +116,10 @@ func newNovelSettleCmd(flags *rootFlags) *cobra.Command {
 				if db == nil {
 					ids = nil
 				} else {
-					events, err := queryStoredEvents(ctx, db, `json_extract(data, '$.idLeague') = ?`, flagLeague)
+					// Least recently refreshed first: every lookup saves the game, which
+					// moves it to the back, so repeated runs work through the whole
+					// backlog instead of checking the same first --limit games.
+					events, err := queryStoredEvents(ctx, db, `json_extract(data, '$.idLeague') = ? ORDER BY updated_at ASC, id ASC`, flagLeague)
 					if err != nil {
 						return err
 					}
@@ -128,7 +131,6 @@ func newNovelSettleCmd(flags *rootFlags) *cobra.Command {
 						ids = append(ids, e.IDEvent)
 						stored[e.IDEvent] = e
 					}
-					sort.Strings(ids)
 				}
 			} else if db != nil && flags.dataSource == "local" {
 				for _, id := range ids {

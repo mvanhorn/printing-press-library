@@ -9,6 +9,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"strings"
 	"text/tabwriter"
@@ -132,45 +134,33 @@ func openTSDBStoreIfExists(ctx context.Context) (*store.Store, error) {
 // saveEvents writes events to the local store so later local reads see them.
 // It does nothing when db is nil (local data turned off).
 func saveEvents(db *store.Store, evs []sportsdb.RawEvent) error {
-	for _, ev := range evs {
-		if err := replaceResource(db, tsdbEventsResource, ev.Event.IDEvent, ev.Raw); err != nil {
-			return fmt.Errorf("saving event %s: %w", ev.Event.IDEvent, err)
-		}
+	if err := replaceAllInTx(db, tsdbEventsResource, evs); err != nil {
+		return fmt.Errorf("saving events: %w", err)
 	}
 	return nil
 }
 
-// replaceResource stores raw as the whole new copy of a row. store.Upsert alone
-// merges and keeps old values where the new copy has null, but in TheSportsDB a
-// null means cleared (a removed score or a kickoff now to be decided).
+// replaceResource stores raw as the whole new copy of one row (see
+// store.ReplaceResources for why it does not merge). Nil db is a no-op.
 func replaceResource(db *store.Store, resourceType, id string, raw json.RawMessage) error {
 	if db == nil {
 		return nil
 	}
-	if _, err := db.DB().Exec(`DELETE FROM resources WHERE resource_type = ? AND id = ?`, resourceType, id); err != nil {
-		return err
-	}
-	return db.Upsert(resourceType, id, raw)
+	return db.ReplaceResources(resourceType, []store.ResourceRow{{ID: id, Data: raw}})
 }
 
-// replaceAllInTx stores each event as the whole new copy of its row, all in one
-// transaction: either every row is replaced or none is. It writes the resources
-// table directly, so the rows are not added to search indexes.
+// replaceAllInTx stores each event as the whole new copy of its row, with its
+// search entry, in one transaction: either every row is replaced or none is.
+// Nil db is a no-op.
 func replaceAllInTx(db *store.Store, resourceType string, evs []sportsdb.RawEvent) error {
-	tx, err := db.DB().Begin()
-	if err != nil {
-		return err
+	if db == nil {
+		return nil
 	}
-	defer tx.Rollback()
+	rows := make([]store.ResourceRow, 0, len(evs))
 	for _, ev := range evs {
-		if _, err := tx.Exec(`DELETE FROM resources WHERE resource_type = ? AND id = ?`, resourceType, ev.Event.IDEvent); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(`INSERT INTO resources (id, resource_type, data) VALUES (?, ?, ?)`, ev.Event.IDEvent, resourceType, string(ev.Raw)); err != nil {
-			return err
-		}
+		rows = append(rows, store.ResourceRow{ID: ev.Event.IDEvent, Data: ev.Raw})
 	}
-	return tx.Commit()
+	return db.ReplaceResources(resourceType, rows)
 }
 
 // storedEvent returns the stored copy of an event, or false when none is stored.
@@ -274,4 +264,18 @@ func printEventTable(w io.Writer, events []eventView) {
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", e.KickoffLocal, e.Event, e.State, score, e.ID)
 	}
 	_ = tw.Flush()
+}
+
+// liveUnavailable reports whether err means TheSportsDB could not be reached
+// or refused for rate limit, as opposed to answering with bad data. In auto
+// mode such errors fall back to saved data; bad data still fails the command.
+func liveUnavailable(err error) bool {
+	if err == nil {
+		return false
+	}
+	var rl *cliutil.RateLimitError
+	var ue *url.Error
+	var ne net.Error
+	return errors.As(err, &rl) || errors.As(err, &ue) || errors.As(err, &ne) ||
+		errors.Is(err, context.DeadlineExceeded)
 }

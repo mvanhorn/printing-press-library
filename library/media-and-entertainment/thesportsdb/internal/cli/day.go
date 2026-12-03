@@ -24,7 +24,10 @@ type dayView struct {
 	Events    []eventView `json:"events"`
 	Truncated []string    `json:"truncated,omitempty"`
 	Sources   []string    `json:"sources"`
-	Note      string      `json:"note,omitempty"`
+	// LiveErrors lists live calls that failed in auto mode; their leagues show
+	// saved games only.
+	LiveErrors []string `json:"live_errors,omitempty"`
+	Note       string   `json:"note,omitempty"`
 }
 
 func newNovelDayCmd(flags *rootFlags) *cobra.Command {
@@ -119,6 +122,15 @@ func newNovelDayCmd(flags *rootFlags) *cobra.Command {
 					}
 					evs, err := fetchEvents(ctx, c, "/eventsday.php", params)
 					if err != nil {
+						if flags.dataSource == "auto" && liveUnavailable(err) {
+							name := league
+							if name == "" {
+								name = "all"
+							}
+							view.LiveErrors = append(view.LiveErrors, name+": "+err.Error())
+							fmt.Fprintf(cmd.ErrOrStderr(), "warning: live call failed for %s; showing saved games only: %v\n", name, err)
+							continue
+						}
 						return err
 					}
 					if err := saveEvents(db, evs); err != nil {
@@ -149,7 +161,9 @@ func newNovelDayCmd(flags *rootFlags) *cobra.Command {
 						}
 					}
 				}
-				view.Sources = append(view.Sources, "live")
+				if len(view.LiveErrors) < len(calls) {
+					view.Sources = append(view.Sources, "live")
+				}
 			}
 
 			for _, e := range byID {
@@ -162,6 +176,8 @@ func newNovelDayCmd(flags *rootFlags) *cobra.Command {
 				return view.Events[i].ID < view.Events[j].ID
 			})
 			switch {
+			case len(view.LiveErrors) > 0:
+				view.Note = "TheSportsDB could not be reached for some leagues; those show saved games only and may be incomplete or out of date"
 			case len(view.Truncated) > 0:
 				view.Note = "the free key returns at most 3 games per call; more games may exist for: " + strings.Join(view.Truncated, ", ")
 			case len(view.Events) == 0 && flags.dataSource == "local":

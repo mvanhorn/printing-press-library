@@ -53,16 +53,24 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	return base.RoundTrip(req)
 }
 
-// nextSlot returns how long to sleep, given the last request time and now.
+// maxAhead bounds how far in the future a stored booking may be. A larger
+// value means a broken file or a clock jump, and is treated as one gap.
+const maxAhead = 10 * time.Minute
+
+// nextSlot returns how long to wait from now: until gap after the last booked
+// request, which may itself be in the future when other processes queued.
 func nextSlot(last, now time.Time, gap time.Duration) time.Duration {
-	if last.IsZero() || now.Sub(last) >= gap {
+	if last.IsZero() {
 		return 0
 	}
-	if now.Before(last) {
-		// The clock went back; wait one gap rather than an unbounded time.
+	if last.Sub(now) > maxAhead {
 		return gap
 	}
-	return gap - now.Sub(last)
+	d := last.Add(gap).Sub(now)
+	if d < 0 {
+		return 0
+	}
+	return d
 }
 
 // readLast parses the stored time; an empty or broken file means "never".

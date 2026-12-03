@@ -38,9 +38,12 @@ type resolveResult struct {
 	Ambiguous   bool   `json:"ambiguous"`
 	// Confident is true only for exactly one exact, alternate or short-name match.
 	// Prefix and whole-word matches are never confident.
-	Confident  bool               `json:"confident"`
-	Candidates []resolveCandidate `json:"candidates"`
-	Note       string             `json:"note,omitempty"`
+	Confident bool `json:"confident"`
+	// LiveUnavailable is true when the live search failed in auto mode and
+	// only saved teams were matched.
+	LiveUnavailable bool               `json:"live_unavailable,omitempty"`
+	Candidates      []resolveCandidate `json:"candidates"`
+	Note            string             `json:"note,omitempty"`
 }
 
 func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
@@ -123,7 +126,14 @@ func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
 				if useLive {
 					found, err := searchTeamsLive(ctx, flags, db, name)
 					if err != nil {
-						return err
+						if flags.dataSource != "auto" || !liveUnavailable(err) {
+							return err
+						}
+						// Keep the saved answer, but never call it confident: the live
+						// check that could reveal a same-named team did not run.
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: live team search failed for %q; using saved teams only: %v\n", name, err)
+						res.MatchedFrom = "local (live unavailable)"
+						res.LiveUnavailable = true
 					}
 					if len(found) > 0 {
 						res.MatchedFrom = "local+live"
@@ -144,7 +154,7 @@ func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
 					})
 				}
 				res.Ambiguous = sportsdb.Ambiguous(matches)
-				res.Confident = sportsdb.Confident(matches)
+				res.Confident = sportsdb.Confident(matches) && !res.LiveUnavailable
 				if len(res.Candidates) == 0 {
 					res.Note = "no team matched; try the full club name, drop --sport/--country, or sync the league's teams"
 				}
