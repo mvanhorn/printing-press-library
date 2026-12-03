@@ -16,12 +16,29 @@ type fakeCall struct {
 // fakeMonarchData answers every operation with data[op] and records each call.
 func fakeMonarchData(t *testing.T, data map[string]map[string]any) *[]fakeCall {
 	t.Helper()
+	seq := map[string][]map[string]any{}
+	for op, d := range data {
+		seq[op] = []map[string]any{d}
+	}
+	return fakeMonarchSeq(t, seq)
+}
+
+// fakeMonarchSeq answers each call to an operation with its next response, repeating the last one.
+func fakeMonarchSeq(t *testing.T, data map[string][]map[string]any) *[]fakeCall {
+	t.Helper()
 	var calls []fakeCall
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req gqlRequest
 		_ = json.NewDecoder(r.Body).Decode(&req)
 		calls = append(calls, fakeCall{req.OperationName, asMap(req.Variables["input"])})
-		_ = json.NewEncoder(w).Encode(map[string]any{"data": data[req.OperationName]})
+		var resp map[string]any
+		if q := data[req.OperationName]; len(q) > 0 {
+			resp = q[0]
+			if len(q) > 1 {
+				data[req.OperationName] = q[1:]
+			}
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": resp})
 	}))
 	t.Cleanup(srv.Close)
 	old := graphqlURL
@@ -76,9 +93,11 @@ func TestBudgetSet(t *testing.T) {
 		t.Fatalf("write: requests %v, input %v", ops(*calls), (*calls)[1].input)
 	}
 
-	fakeMonarchData(t, map[string]map[string]any{"GetCategoryBudget": budgetRow(0)})
-	if err := runCmd(t, newBudgetSetCmd(), "c1", "--month", "2026-11", "--amount", "0", "--yes"); err == nil || !strings.Contains(err.Error(), "no budget row") {
-		t.Fatalf("missing row: err %v", err)
+	noRow := map[string]any{"budgetData": map[string]any{"monthlyAmountsByCategory": []any{}}}
+	calls = fakeMonarchSeq(t, map[string][]map[string]any{"GetCategoryBudget": {budgetRow(5), noRow}})
+	err = runCmd(t, newBudgetSetCmd(), "c1", "--month", "2026-12", "--amount", "0", "--yes")
+	if err == nil || !strings.Contains(err.Error(), "reading it back found no budget row") || ops(*calls) != "GetCategoryBudget,Common_UpdateBudgetItem,GetCategoryBudget" {
+		t.Fatalf("missing row on read-back: err %v, requests %v", err, ops(*calls))
 	}
 
 	fakeMonarchData(t, map[string]map[string]any{"GetCategoryBudget": budgetRow(10)})
