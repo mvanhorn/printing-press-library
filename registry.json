@@ -18879,9 +18879,9 @@
       "path": "library/marketing/meta-ads",
       "release": {
         "cli_name": "meta-ads-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-24T08:50:29Z",
-        "source_commit": "f59b2421650edf7eaeb1fe36a181eb0759e0a270"
+        "version": "2026.12.1",
+        "released_at": "2026-12-03T10:04:45Z",
+        "source_commit": "f630541ff0cbf0a3a90b78e4b033a8994b26b06c"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
