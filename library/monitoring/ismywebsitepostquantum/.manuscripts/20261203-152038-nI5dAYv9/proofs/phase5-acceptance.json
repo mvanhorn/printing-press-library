@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "229211f1db00b45c05e7c21fcd59aad18775b43fccc28c4a4bae64382c4164aa",
+  "source_fingerprint": "951129a42a8a3a95eb892c4a9cbc033a81bd6869161d501909290605c9fb4341",
   "source_files": {
     "cmd/ismywebsitepostquantum-pp-cli/main.go": "97e5125d936db86c1ccabde2668376d92958f6a11e394e7bcc484e04647aee8b",
     "cmd/ismywebsitepostquantum-pp-mcp/http_auth_test.go": "13eb6d28ee809fa771bafe6b62b8168ac42155cf8d3e48a5a1b5590a2296bc90",
@@ -46,7 +46,8 @@
     "internal/cli/playbooks/embed.go": "bb6d5e33b65c49e8c7f8a3aa6f69e5037b7f3707d24bf3fbb46db9b621141998",
     "internal/cli/profile.go": "1d3d55cd2635e415f92485cecd32e7af51e6d26f032653cf1e556203af1352e3",
     "internal/cli/promoted_check.go": "672076c5b127baf14093497fef6b8f366df5502dbe0b6d1bfc85aec682c69b31",
-    "internal/cli/report_workflow.go": "9352797e5e1216af4e9bae4ff1208d013f367d9e5edec4b41e335b38b496009e",
+    "internal/cli/report_workflow.go": "2b9cf493a09fbff75025bb01ddf27299bf16cbffd121a8f071dd9008a1bfb38d",
+    "internal/cli/report_workflow_test.go": "2ef17809be9dfebf5787508058d85d28f33d83846b64642ac43e89a8bacf0f80",
     "internal/cli/root.go": "832a33a86fbe6e221c90808b3f73776e0dbccf0d4a62e8befdc40fa1431c0f46",
     "internal/cli/root_test.go": "8436b8d497b93531671772bfa6186b885a1de435553a1c91548bcb3e68b42cb2",
     "internal/cli/teach.go": "24e01bec0e190119ddb467c16e3fd7f517ded30e7fd2a91fc44764971a575807",

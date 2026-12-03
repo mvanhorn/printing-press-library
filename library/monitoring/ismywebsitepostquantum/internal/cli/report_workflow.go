@@ -168,7 +168,9 @@ func newDiffCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return usageErr(err)
 			}
-			return printJSONFilteredKeep(cmd.OutOrStdout(), result, flags, "domain", "beforeScannedAt", "afterScannedAt", "changes")
+			// Keep sparse change values even when most rows omit one side.
+			return printJSONFilteredKeep(cmd.OutOrStdout(), result, flags,
+				"domain", "beforeScannedAt", "afterScannedAt", "changes", "field", "before", "after")
 		},
 	}
 }
