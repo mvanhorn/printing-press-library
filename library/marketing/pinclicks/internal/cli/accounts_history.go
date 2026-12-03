@@ -31,6 +31,9 @@ func newNovelAccountsHistoryCmd(flags *rootFlags) *cobra.Command {
 		}
 		ctx, cancel := boundCtx(cmd.Context(), flags)
 		defer cancel()
+		var liveJSON json.RawMessage
+		var liveErr error
+		liveAt := time.Now().UTC().Truncate(time.Second)
 		if flags.dataSource != "local" {
 			var a map[string]any
 			c, e := flags.newClient()
@@ -44,10 +47,11 @@ func newNovelAccountsHistoryCmd(flags *rootFlags) *cobra.Command {
 					return e
 				}
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: live account fetch failed (%v); showing saved snapshots\n", e)
+				liveErr = e
 			} else {
-				b, _ := json.Marshal(a)
+				liveJSON, _ = json.Marshal(a)
 				captureBestEffort(cmd, flags, func(s *store.Store) error {
-					return s.SaveResourceSnapshot(ctx, "account", args[0], b, time.Now().UTC())
+					return s.SaveResourceSnapshot(ctx, "account", args[0], liveJSON, liveAt)
 				})
 			}
 		}
@@ -55,17 +59,21 @@ func newNovelAccountsHistoryCmd(flags *rootFlags) *cobra.Command {
 		if e != nil {
 			return e
 		}
-		if db == nil {
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"username": args[0], "current_at": nil, "baseline_at": nil, "current": nil, "baseline": nil, "delta": nil, "note": "no account snapshots in the window"}, flags)
+		snaps := []store.ResourceSnapshot{}
+		if db != nil {
+			defer db.Close()
+			if snaps, e = db.ListResourceSnapshots(cmd.Context(), "account", args[0], time.Now().Add(-dur)); e != nil {
+				return e
+			}
+			if flags.dataSource == "local" {
+				hintIfUnsynced(cmd, db, "")
+				hintIfStale(cmd, db, "", flags.maxAge)
+			}
 		}
-		defer db.Close()
-		snaps, e := db.ListResourceSnapshots(cmd.Context(), "account", args[0], time.Now().Add(-dur))
-		if e != nil {
-			return e
-		}
-		if flags.dataSource == "local" {
-			hintIfUnsynced(cmd, db, "")
-			hintIfStale(cmd, db, "", flags.maxAge)
+		snaps = mergeLiveSnapshot(snaps, "account", args[0], liveJSON, liveAt)
+		if len(snaps) == 0 && liveErr != nil {
+			// Nothing saved to fall back to: report the live failure instead of an empty success.
+			return liveErr
 		}
 		out := map[string]any{"username": args[0], "current_at": nil, "baseline_at": nil, "current": nil, "baseline": nil, "delta": nil}
 		if len(snaps) == 0 {

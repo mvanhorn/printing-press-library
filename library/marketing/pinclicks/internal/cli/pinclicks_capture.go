@@ -250,3 +250,18 @@ func hasStubPin(pins []map[string]any) bool {
 	}
 	return false
 }
+
+// mergeLiveSnapshot adds a live result as the newest snapshot when it is not
+// already stored, so history commands use current data even when the save was
+// skipped (PINCLICKS_NO_LOCAL_DATA) or failed.
+func mergeLiveSnapshot(snaps []store.ResourceSnapshot, kind, key string, live json.RawMessage, at time.Time) []store.ResourceSnapshot {
+	if len(live) == 0 {
+		return snaps
+	}
+	for _, s := range snaps {
+		if s.CapturedAt.Equal(at) {
+			return snaps
+		}
+	}
+	return append(snaps, store.ResourceSnapshot{Kind: kind, Key: key, CapturedAt: at, Data: live})
+}

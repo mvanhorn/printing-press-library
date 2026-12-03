@@ -29,6 +29,9 @@ func newNovelRankingsHistoryCmd(flags *rootFlags) *cobra.Command {
 		ctx, cancel := boundCtx(cmd.Context(), flags)
 		defer cancel()
 		var liveRows []map[string]any
+		var liveJSON json.RawMessage
+		var liveErr error
+		liveAt := time.Now().UTC().Truncate(time.Second)
 		if flags.dataSource != "local" {
 			c, e := flags.newClient()
 			if e == nil {
@@ -40,27 +43,31 @@ func newNovelRankingsHistoryCmd(flags *rootFlags) *cobra.Command {
 					return e
 				}
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: live rankings fetch failed (%v); showing saved snapshots\n", e)
-				liveRows = nil
+				liveErr = e
 			} else {
-				b, _ := json.Marshal(liveRows)
-				captureBestEffort(cmd, flags, func(s *store.Store) error { return s.SaveResourceSnapshot(ctx, "rankings", "all", b, time.Now().UTC()) })
+				liveJSON, _ = json.Marshal(liveRows)
+				captureBestEffort(cmd, flags, func(s *store.Store) error { return s.SaveResourceSnapshot(ctx, "rankings", "all", liveJSON, liveAt) })
 			}
 		}
 		db, e := openStoreForRead(cmd.Context(), "pinclicks-pp-cli") // local read: not bounded by the live --timeout
 		if e != nil {
 			return e
 		}
-		if db == nil {
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"since": since, "snapshots": 0, "current_at": nil, "baseline_at": nil, "movers": make([]map[string]any, 0), "note": "no rankings snapshots in the window"}, flags)
+		snaps := []store.ResourceSnapshot{}
+		if db != nil {
+			defer db.Close()
+			if snaps, e = db.ListResourceSnapshots(cmd.Context(), "rankings", "all", time.Now().Add(-dur)); e != nil {
+				return e
+			}
+			if flags.dataSource == "local" {
+				hintIfUnsynced(cmd, db, "")
+				hintIfStale(cmd, db, "", flags.maxAge)
+			}
 		}
-		defer db.Close()
-		snaps, e := db.ListResourceSnapshots(cmd.Context(), "rankings", "all", time.Now().Add(-dur))
-		if e != nil {
-			return e
-		}
-		if flags.dataSource == "local" {
-			hintIfUnsynced(cmd, db, "")
-			hintIfStale(cmd, db, "", flags.maxAge)
+		snaps = mergeLiveSnapshot(snaps, "rankings", "all", liveJSON, liveAt)
+		if len(snaps) == 0 && liveErr != nil {
+			// Nothing saved to fall back to: report the live failure instead of an empty success.
+			return liveErr
 		}
 		if len(args) == 1 {
 			series := make([]map[string]any, 0)
