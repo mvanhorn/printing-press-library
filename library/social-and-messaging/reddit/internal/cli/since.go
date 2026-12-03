@@ -38,13 +38,13 @@ func newNovelSinceCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Time-windowed diff of your own posts, comments, and karma from local snapshots.",
 		Long:        "Use this command to see what changed on your own account recently (accepts 24h, 7d, 2w). Do NOT use it for others; use 'user overview'. Reads the local mirror; run 'mod-sync --resources me' first.",
 		Example:     "  reddit-pp-cli since 24h --agent",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:happy-args": "duration=24h"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "since")
 			}
 			if len(args) < 1 {
 				_ = cmd.Usage()

@@ -38,7 +38,7 @@ func newNovelTriageCmd(flags *rootFlags) *cobra.Command {
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "triage")
 			}
 			db, ok := openMirror(cmd, flags, "mod-sync --sub <sub>")
 			if !ok {

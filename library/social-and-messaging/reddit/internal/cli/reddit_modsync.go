@@ -72,8 +72,7 @@ func newModSyncCmd(flags *rootFlags) *cobra.Command {
 		Annotations: map[string]string{"pp:endpoint": "mod.sync"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would fetch moderator resources and populate the local mirror")
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "mod-sync")
 			}
 			if cliutil.IsVerifyEnv() {
 				fmt.Fprintln(cmd.OutOrStdout(), "would fetch moderator resources and populate the local mirror")

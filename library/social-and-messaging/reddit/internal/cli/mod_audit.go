@@ -40,7 +40,7 @@ func newNovelModAuditCmd(flags *rootFlags) *cobra.Command {
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "mod-audit")
 			}
 			db, ok := openMirror(cmd, flags, "mod-sync --resources modlog --sub <sub>")
 			if !ok {

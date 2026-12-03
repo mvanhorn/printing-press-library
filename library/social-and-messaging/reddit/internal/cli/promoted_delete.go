@@ -105,6 +105,14 @@ func newDeletePromotedCmd(flags *rootFlags) *cobra.Command {
 				if wrapErr != nil {
 					return wrapErr
 				}
+				// Stamp after provenance wrapping so dry_run and action stay top-level.
+				if flags.dryRun {
+					stamped, stampErr := stampDryRunEnvelope(wrapped, "post", false)
+					if stampErr != nil {
+						return stampErr
+					}
+					wrapped = stamped
+				}
 				return printOutput(cmd.OutOrStdout(), wrapped, true)
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {

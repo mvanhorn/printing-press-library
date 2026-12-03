@@ -39,13 +39,13 @@ func newNovelWatchCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Regex/keyword scan over synced new posts and comments to catch policy terms across subs.",
 		Long:        "Use this command to catch policy or spam terms across synced content (the pattern is a Go regular expression). Do NOT use it for live streaming; sync first. Reads posts, subreddit listings, and comments from the local mirror.",
 		Example:     "  reddit-pp-cli watch 'buy now|discord\\.gg' --agent",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:happy-args": "pattern=buy now", "pp:no-error-path-probe": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "watch")
 			}
 			if len(args) < 1 {
 				_ = cmd.Usage()

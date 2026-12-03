@@ -36,7 +36,7 @@ func newNovelQueueAgeCmd(flags *rootFlags) *cobra.Command {
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "queue-age")
 			}
 			db, ok := openMirror(cmd, flags, "mod-sync --resources modqueue --sub <sub>")
 			if !ok {

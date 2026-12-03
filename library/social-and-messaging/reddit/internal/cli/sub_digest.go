@@ -7,11 +7,14 @@ package cli
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
 )
+
+var subredditName = regexp.MustCompile(`^[A-Za-z0-9_]{1,21}$`)
 
 type authorCount struct {
 	Author string `json:"author"`
@@ -36,19 +39,23 @@ func newNovelSubDigestCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Posts per day, top authors, removal rate, and modqueue depth for a subreddit from the local mirror.",
 		Long:        "Use this command for a quick health read on a subreddit you moderate, joined from synced posts, modqueue, and modlog. Run 'mod-sync --resources posts,modqueue,modlog --sub <sub>' first.",
 		Example:     "  reddit-pp-cli sub-digest mysubreddit --agent",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:happy-args": "subreddit=test"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "sub-digest")
 			}
 			if len(args) < 1 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("a subreddit name is required"))
 			}
 			sub := strings.TrimPrefix(args[0], "r/")
+
+			if !subredditName.MatchString(sub) {
+				return usageErr(fmt.Errorf("invalid subreddit name %q", args[0]))
+			}
 
 			db, ok := openMirror(cmd, flags, "mod-sync --resources posts,modqueue,modlog --sub "+sub)
 			if !ok {

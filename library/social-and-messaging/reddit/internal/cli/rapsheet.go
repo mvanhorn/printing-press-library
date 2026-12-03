@@ -7,11 +7,15 @@ package cli
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
 )
+
+// Reddit usernames: 3-20 of letters, digits, _ or - (some old ones are shorter).
+var redditUsername = regexp.MustCompile(`^[A-Za-z0-9_-]{1,20}$`)
 
 type rapsheetAction struct {
 	Subreddit string  `json:"subreddit"`
@@ -37,19 +41,23 @@ func newNovelRapsheetCmd(flags *rootFlags) *cobra.Command {
 		Short:       "See a user's full moderation history across every subreddit you moderate before deciding to ban.",
 		Long:        "Use this command when weighing a ban and you need one user's cross-sub mod history, joined locally from mod_actions and bans across every sub you moderate. Do NOT use it for public karma; use 'user about' for that. Run 'mod-sync' first.",
 		Example:     "  reddit-pp-cli rapsheet spammer_account --agent",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:happy-args": "user=example_user"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				return nil
+				return writeDryRun(cmd.OutOrStdout(), flags, "rapsheet")
 			}
 			if len(args) < 1 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("a username is required"))
 			}
 			user := strings.TrimPrefix(strings.ToLower(args[0]), "u/")
+
+			if !redditUsername.MatchString(user) {
+				return usageErr(fmt.Errorf("invalid username %q", args[0]))
+			}
 
 			db, ok := openMirror(cmd, flags, "mod-sync --sub <sub>")
 			if !ok {
