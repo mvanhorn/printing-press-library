@@ -1,0 +1,9 @@
+{
+  "domain": "example.com",
+  "scannedAt": "2026-01-02T00:00:00Z",
+  "overallScore": 90,
+  "grade": "A",
+  "traffic": { "score": 60, "status": "post-quantum" },
+  "certificates": { "score": 30, "status": "interim" },
+  "raw": { "tlsVersion": "TLSv1.3", "keyExchangeGroup": "X25519MLKEM768" }
+}

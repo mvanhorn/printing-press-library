@@ -1,0 +1,36 @@
+{
+  "api_name": "ismywebsitepostquantum",
+  "base_url": "https://ismywebsitepostquantum.vercel.app",
+  "description": "Check post-quantum TLS posture and compare saved reports",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "check_get-report",
+      "description": "Read a recent result by domain. On HTTP 403, run the scan in the upstream web app and retry or use its JSON export. Required: domain. Returns the Report.",
+      "method": "GET",
+      "path": "/api/check",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Public DNS name, for example vercel.com. The scanner assesses HTTPS on port 443.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Compare saved reports",
+      "command": "diff",
+      "description": "Compare changes in TLS settings and scores across two saved reports for the same domain."
+    }
+  ]
+}
