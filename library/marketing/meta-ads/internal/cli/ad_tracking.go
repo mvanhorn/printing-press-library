@@ -229,3 +229,15 @@ func appendUniqueURL(urls []string, candidate string) []string {
 	}
 	return append(urls, c)
 }
+
+// outputFlagsForExplicitFields turns off --compact for the shared output path
+// when the caller passed an explicit --fields list, so CSV, plain, and table
+// output keep the requested fields the same way the JSON branch does.
+func outputFlagsForExplicitFields(flags *rootFlags, explicitFields string) *rootFlags {
+	if explicitFields == "" || flags == nil || !flags.compact {
+		return flags
+	}
+	out := *flags
+	out.compact = false
+	return &out
+}

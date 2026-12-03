@@ -95,7 +95,7 @@ func newAdsPromotedCmd(flags *rootFlags) *cobra.Command {
 					return nil
 				}
 			}
-			return printOutputWithFlags(cmd.OutOrStdout(), data, flags)
+			return printOutputWithFlags(cmd.OutOrStdout(), data, outputFlagsForExplicitFields(flags, flagFields))
 		},
 	}
 	cmd.Flags().StringVar(&flagFields, "fields", "", "Comma-separated Graph API fields to request (defaults to ad metadata + creative url_tags & destination specs)")

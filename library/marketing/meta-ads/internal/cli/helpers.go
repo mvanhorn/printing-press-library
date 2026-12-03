@@ -1021,7 +1021,8 @@ func compactListFields(items []map[string]any) json.RawMessage {
 		"objective": true, "object_type": true, "call_to_action_type": true,
 		// Communication & tracking destinations
 		"url": true, "email": true,
-		"url_tags": true, "destination_url": true, "link_url": true, "object_url": true,
+		"url_tags": true, "destination_url": true, "destination_urls": true,
+		"link_url": true, "object_url": true,
 		// Monetary
 		"price": true, "amount": true, "cost": true, "fare": true,
 		"rate": true, "currency": true,

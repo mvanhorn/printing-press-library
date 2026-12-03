@@ -188,3 +188,45 @@ func TestAdcreativesCommandExplicitFieldsSkipsCompactStrip(t *testing.T) {
 		t.Fatalf("explicit --fields should preserve object_story_spec and destination_url: %s", stdout.String())
 	}
 }
+
+func TestCompactListFieldsKeepsDestinationURLs(t *testing.T) {
+	items := []map[string]any{
+		{"id": "ad-1", "destination_url": "https://a.example.com/", "destination_urls": []any{"https://a.example.com/", "https://b.example.com/"}},
+		{"id": "ad-2"},
+	}
+	var rows []map[string]any
+	if err := json.Unmarshal(compactListFields(items), &rows); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	urls, ok := rows[0]["destination_urls"].([]any)
+	if !ok || len(urls) != 2 {
+		t.Fatalf("compact dropped destination_urls: %#v", rows[0])
+	}
+}
+
+func TestAdsCommandExplicitFieldsSkipsCompactStripInCSV(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"data":[{"id":"ad-1","creative":{"id":"cr-1"}}]}`)
+	}))
+	defer srv.Close()
+
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("META_ADS_BASE_URL", srv.URL)
+	t.Setenv("META_ACCESS_TOKEN", "test-token")
+
+	flags := &rootFlags{csv: true, compact: true, noCache: true, dataSource: "live"}
+	cmd := newAdsPromotedCmd(flags)
+	var stdout, stderr bytes.Buffer
+	cmd.SetOut(&stdout)
+	cmd.SetErr(&stderr)
+	cmd.SetArgs([]string{"act_123", "--all", "--fields", "id,creative"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("ads execute: %v\nstderr: %s", err, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "creative") {
+		t.Fatalf("explicit --fields should keep creative in CSV output: %s", stdout.String())
+	}
+	if !flags.compact {
+		t.Fatalf("outputFlagsForExplicitFields must not mutate the shared root flags")
+	}
+}

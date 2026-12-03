@@ -89,7 +89,7 @@ func newAdcreativesPromotedCmd(flags *rootFlags) *cobra.Command {
 					return nil
 				}
 			}
-			return printOutputWithFlags(cmd.OutOrStdout(), data, flags)
+			return printOutputWithFlags(cmd.OutOrStdout(), data, outputFlagsForExplicitFields(flags, flagFields))
 		},
 	}
 	cmd.Flags().StringVar(&flagFields, "fields", "", "Comma-separated Graph API fields to request (defaults to creative metadata, url_tags, and destination specs)")
