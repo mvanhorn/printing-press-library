@@ -23628,6 +23628,12 @@
         "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, title lengths, colors, domains and pinners (pin grades are usually not provided by PinClicks and show as unknown)."
       ],
       "path": "library/marketing/pinclicks",
+      "release": {
+        "cli_name": "pinclicks-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-03T10:11:47Z",
+        "source_commit": "5cbe0f4e0811f9610d7cdedc3a512c85c88af4c3"
+      },
       "printer": "ElizabethcStone",
       "printer_name": "ElizabethcStone",
       "creator": {
