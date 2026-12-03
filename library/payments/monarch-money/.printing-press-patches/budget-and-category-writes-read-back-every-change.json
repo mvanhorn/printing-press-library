@@ -18,5 +18,5 @@
     "README.md",
     "SKILL.md"
   ],
-  "validated_outcome": "Live on a real account: created a category with October rollover, moved a charge into it, and set 13 monthly budget amounts, each read back from Monarch; renamed a category and read the new name back; the October overspend carried into November. Linked two charges to a savings goal and read the goal balance back. Command tests confirm dry-runs send nothing, refused writes send no mutation, and rollover resends existing category fields. A single-object payload error is reported as a failure."
+  "validated_outcome": "Live on a real account: created a category with October rollover, moved a charge into it, and set 13 monthly budget amounts, each read back from Monarch; renamed a category and read the new name back; the October overspend carried into November. Linked two charges to a savings goal and read the goal balance back. Command tests confirm dry-runs send nothing, refused writes send no mutation, a missing read-back fails, a category can be created in an empty group, goal links are read back, and rollover resends existing category fields. A single-object payload error is reported as a failure."
 }

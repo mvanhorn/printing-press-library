@@ -164,7 +164,7 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 
 **goals** — List savings goals with ID, name, current balance, and target.
 
-**transactions link-goal** — Link a transaction to a savings goal so the goal covers it; `--unlink` removes the link. Dry-runs unless `--yes` is passed. Verify with `transactions get` (`savingsGoalEvent`). Do not use `transactions update --goal-id`; that sets a legacy field the app ignores.
+**transactions link-goal** — Link a transaction to a savings goal so the goal covers it; `--unlink` removes the link. Dry-runs unless `--yes` is passed; with `--yes`, reads the transaction back and checks `savingsGoalEvent`. Do not use `transactions update --goal-id`; that sets a legacy field the app ignores.
 
 **transactions get** — Show one transaction as JSON, including splits, tags, notes, goal, and attachment metadata.
 

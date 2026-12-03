@@ -1,9 +1,6 @@
 package cli
 
 import (
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -16,8 +13,11 @@ func TestPayloadErrorsObject(t *testing.T) {
 }
 
 func TestTransactionLinkGoal(t *testing.T) {
+	linked := map[string]any{"getTransaction": map[string]any{"id": "123", "savingsGoalEvent": map[string]any{"goal": map[string]any{"id": "g1", "name": "G"}}}}
+	unlinked := map[string]any{"getTransaction": map[string]any{"id": "123", "savingsGoalEvent": nil}}
 	cases := map[string]struct {
 		args     []string
+		readBack map[string]any
 		wantErr  string
 		wantGoal any
 		sent     bool
@@ -25,40 +25,36 @@ func TestTransactionLinkGoal(t *testing.T) {
 		"needs goal or unlink":  {args: nil, wantErr: "exactly one"},
 		"not both":              {args: []string{"--goal-id", "g1", "--unlink"}, wantErr: "exactly one"},
 		"dry-run sends nothing": {args: []string{"--goal-id", "g1"}},
-		"link":                  {args: []string{"--goal-id", "g1", "--yes"}, wantGoal: "g1", sent: true},
-		"unlink sends null":     {args: []string{"--unlink", "--yes"}, wantGoal: nil, sent: true},
+		"link":                  {args: []string{"--goal-id", "g1", "--yes"}, readBack: linked, wantGoal: "g1", sent: true},
+		"link json":             {args: []string{"--goal-id", "g1", "--yes", "--json"}, readBack: linked, wantGoal: "g1", sent: true},
+		"link not saved":        {args: []string{"--goal-id", "g1", "--yes"}, readBack: unlinked, wantErr: "Monarch shows", wantGoal: "g1", sent: true},
+		"unlink sends null":     {args: []string{"--unlink", "--yes"}, readBack: unlinked, wantGoal: nil, sent: true},
+		"unlink not saved":      {args: []string{"--unlink", "--yes"}, readBack: linked, wantErr: "still shows", wantGoal: nil, sent: true},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			var got map[string]any
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				var req struct {
-					Variables map[string]any `json:"variables"`
-				}
-				_ = json.NewDecoder(r.Body).Decode(&req)
-				got = asMap(req.Variables["input"])
-				_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"linkTransactionToGoal": map[string]any{"goalEvent": map[string]any{"goal": map[string]any{"name": "G"}}}}})
-			}))
-			defer srv.Close()
-			old := graphqlURL
-			graphqlURL = srv.URL
-			defer func() { graphqlURL = old }()
-			t.Setenv("MONARCH_TOKEN", "test")
-
+			calls := fakeMonarchData(t, map[string]map[string]any{
+				"Common_LinkTransactionToGoal": {"linkTransactionToGoal": map[string]any{}},
+				"GetTransactionDrawer":         tc.readBack,
+			})
 			cmd := newTransactionLinkGoalCmd()
-			cmd.SetArgs(append([]string{"123"}, tc.args...))
 			cmd.SilenceUsage, cmd.SilenceErrors = true, true
-			err := cmd.Execute()
+			err := runCmd(t, cmd, append([]string{"123"}, tc.args...)...)
 			if tc.wantErr == "" && err != nil || tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
 				t.Fatalf("want error %q, got %v", tc.wantErr, err)
 			}
-			if (got != nil) != tc.sent {
-				t.Fatalf("sent=%v, want %v", got != nil, tc.sent)
-			}
-			if tc.sent {
-				if v, ok := got["goalId"]; !ok || v != tc.wantGoal || got["transactionId"] != "123" {
-					t.Fatalf("bad input %v", got)
+			if !tc.sent {
+				if len(*calls) != 0 {
+					t.Fatalf("sent %v", ops(*calls))
 				}
+				return
+			}
+			if ops(*calls) != "Common_LinkTransactionToGoal,GetTransactionDrawer" {
+				t.Fatalf("requests %v", ops(*calls))
+			}
+			got := (*calls)[0].input
+			if v, ok := got["goalId"]; !ok || v != tc.wantGoal || got["transactionId"] != "123" {
+				t.Fatalf("bad input %v", got)
 			}
 		})
 	}

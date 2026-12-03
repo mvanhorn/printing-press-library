@@ -88,15 +88,25 @@ func newTransactionLinkGoalCmd() *cobra.Command {
 			if msg := payloadErrors(root["errors"]); msg != "" {
 				return fmt.Errorf("link transaction to goal failed: %s", msg)
 			}
+			txn, err := fetchTransaction(args[0])
+			if err != nil {
+				return fmt.Errorf("goal link sent, but reading it back failed: %w", err)
+			}
+			event := asMap(txn["savingsGoalEvent"])
+			if unlink && event != nil {
+				return fmt.Errorf("unlink sent, but Monarch still shows goal %s", str(field(event, "goal", "name")))
+			}
+			if !unlink && str(field(event, "goal", "id")) != goalID {
+				return fmt.Errorf("goal link sent, but Monarch shows savingsGoalEvent %v", txn["savingsGoalEvent"])
+			}
 			if jsonOut {
-				return printJSON(data)
+				return printJSON(txn)
 			}
 			if unlink {
 				fmt.Printf("unlinked transaction %s from its goal\n", args[0])
 				return nil
 			}
-			event := asMap(root["goalEvent"])
-			fmt.Printf("linked transaction %s to %s (%v)\n", args[0], str(asMap(event["goal"])["name"]), event["amount"])
+			fmt.Printf("linked transaction %s to %s (%v)\n", args[0], str(field(event, "goal", "name")), event["amount"])
 			return nil
 		},
 	}
@@ -104,6 +114,6 @@ func newTransactionLinkGoalCmd() *cobra.Command {
 	cmd.Flags().StringVar(&accountID, "account-id", "", "Account the goal money comes from; Monarch picks one when omitted")
 	cmd.Flags().BoolVar(&unlink, "unlink", false, "Remove the transaction's goal link")
 	cmd.Flags().BoolVar(&yes, "yes", false, "Apply the write; omitted means dry-run")
-	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output raw JSON after applying")
+	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output the read-back transaction as JSON after applying")
 	return cmd
 }
