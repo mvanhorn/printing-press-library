@@ -23,7 +23,7 @@ func hintAdminError(err error) error {
 	if errors.As(err, &ae) {
 		switch ae.Status {
 		case 403:
-			return fmt.Errorf("%v\nhint: token carries the scope but the account lacks the required role (Editor or Administrator) on that property/account", err)
+			return fmt.Errorf("%v\nhint: verify that the account has Editor or Administrator access on that GA4 property/account, and for authorized_user ADC credentials verify that the OAuth grant includes the analytics.edit scope (re-mint if it was granted read-only)", err)
 		case 404:
 			return fmt.Errorf("%v\nhint: check the path, or the resource may only exist in v1alpha (retry with --api v1alpha)", err)
 		}
@@ -534,8 +534,8 @@ func newAdminCmd(flags *rootFlags) *cobra.Command {
 				}
 				return output(cmd, flags, raw, "")
 			}
-			if method == "DELETE" {
-				if err := requireExplicitYes(cmd, "admin DELETE "+path); err != nil {
+			if isDestructiveAdminRequest(method, path) {
+				if err := requireExplicitYes(cmd, "admin "+method+" "+path); err != nil {
 					return err
 				}
 			}
@@ -562,4 +562,29 @@ func newAdminCmd(flags *rootFlags) *cobra.Command {
 	c.Flags().StringVar(&api, "api", "v1beta", "Admin API version: v1beta|v1alpha")
 	c.Flags().BoolVar(&noPaginate, "no-paginate", false, "Disable pagination for GET")
 	return c
+}
+
+// isDestructiveAdminRequest reports whether a generic admin escape-hatch call
+// targets a destructive operation: any DELETE, or a POST invoking a
+// destructive GA4 Admin custom action (such as :archive, :delete, or
+// :batchDelete).
+func isDestructiveAdminRequest(method, rawPath string) bool {
+	if method == "DELETE" {
+		return true
+	}
+	if method != "POST" {
+		return false
+	}
+	clean := rawPath
+	if i := strings.IndexAny(clean, "?#"); i >= 0 {
+		clean = clean[:i]
+	}
+	clean = strings.TrimRight(clean, "/")
+	lower := strings.ToLower(clean)
+	for _, suffix := range []string{":archive", ":delete", ":batchdelete"} {
+		if strings.HasSuffix(lower, suffix) {
+			return true
+		}
+	}
+	return false
 }

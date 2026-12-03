@@ -23,7 +23,7 @@ func newAgentContextCmd(f *rootFlags) *cobra.Command {
 			"destructive_gate":    "Every delete, plus custom-dimensions archive and custom-metrics archive, requires --yes to appear on the command line. --agent expands to include --yes but does NOT satisfy this gate; a human must add --yes explicitly.",
 			"gotchas": []string{
 				"accessBindings exists only in Admin API v1alpha; v1beta returns 404 with an HTML page instead of JSON. Use: admin GET properties/<id>/accessBindings --api v1alpha",
-				"A 403 on a write means the token carried the scope but the account lacks Editor/Administrator on the property.",
+				"A 403 on a write means either the account lacks Editor/Administrator on the property or, for authorized_user ADC credentials, the original OAuth grant lacks the analytics.edit scope (re-mint with write scopes).",
 				"To prove write access without mutating anything, create a key event that already exists and expect 409 ALREADY_EXISTS.",
 				"An authorized_user token carries whatever its original grant allowed; health reports scope_requested, not scope granted.",
 			},

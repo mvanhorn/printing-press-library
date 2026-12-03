@@ -63,7 +63,10 @@ Property resolution for data commands: --property, then GA4_PROPERTY_ID. The CLI
 	cmd.PersistentFlags().DurationVar(&flags.timeout, "timeout", 30*time.Second, "HTTP request timeout")
 	cmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
 		if flags.agent {
-			flags.asJSON, flags.compact, flags.noInput, flags.yes = true, true, true, true
+			flags.asJSON, flags.compact, flags.noInput = true, true, true
+			if !cmd.Flags().Changed("yes") {
+				flags.yes = true
+			}
 		}
 		_, active, err := resolveAccount(flags)
 		if err != nil {
