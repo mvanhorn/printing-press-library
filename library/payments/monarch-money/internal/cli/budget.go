@@ -166,9 +166,12 @@ func newBudgetSetCmd() *cobra.Command {
 			if _, err := graphql("Common_UpdateBudgetItem", updateBudgetItemMutation, vars); err != nil {
 				return err
 			}
-			after, _, err := plannedAmount(args[0], start)
+			after, found, err := plannedAmount(args[0], start)
 			if err != nil {
 				return fmt.Errorf("budget write sent, but reading it back failed: %w", err)
+			}
+			if !found {
+				return fmt.Errorf("budget write sent, but reading it back found no budget row for category %s in %s", args[0], start)
 			}
 			if math.Abs(after-amount) >= 0.005 {
 				return fmt.Errorf("budget write sent, but Monarch now shows %s for %s instead of %s", money(after), start, money(amount))

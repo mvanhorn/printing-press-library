@@ -76,6 +76,11 @@ func TestBudgetSet(t *testing.T) {
 		t.Fatalf("write: requests %v, input %v", ops(*calls), (*calls)[1].input)
 	}
 
+	fakeMonarchData(t, map[string]map[string]any{"GetCategoryBudget": budgetRow(0)})
+	if err := runCmd(t, newBudgetSetCmd(), "c1", "--month", "2026-11", "--amount", "0", "--yes"); err == nil || !strings.Contains(err.Error(), "no budget row") {
+		t.Fatalf("missing row: err %v", err)
+	}
+
 	fakeMonarchData(t, map[string]map[string]any{"GetCategoryBudget": budgetRow(10)})
 	if err := runCmd(t, newBudgetSetCmd(), "c1", "--month", "2026-12", "--amount", "29", "--yes"); err == nil || !strings.Contains(err.Error(), "instead of") {
 		t.Fatalf("read-back mismatch: err %v", err)
