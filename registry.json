@@ -23596,6 +23596,59 @@
       }
     },
     {
+      "name": "pinclicks",
+      "category": "marketing",
+      "api": "PinClicks",
+      "description": "PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.",
+      "homepage": "https://www.pinclicks.com/",
+      "search_terms": [
+        "pinclicks",
+        "pinclicks-pp-cli",
+        "PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.",
+        "Cross-keyword annotation frequency",
+        "annotations top",
+        "See which Pinterest interest annotations the top pins share across several keywords at once.",
+        "Domain presence in top pins",
+        "pins presence",
+        "Find where your own sites appear in any keyword's top pins without using Rank Tracker slots.",
+        "Rank history and movers",
+        "rankings history",
+        "See how every tracked keyword moved since last week (each run records a snapshot; movement shows once two or more runs exist).",
+        "Annotation gap for an existing pin",
+        "annotations gap",
+        "List the winning annotations one of your pins (a https://www.pinterest.com/pin/ URL or pin id) is missing for a target keyword.",
+        "Keyword opportunity",
+        "keywords opportunity",
+        "Rank candidate keywords by search volume against how strong their current top pins are.",
+        "Account performance history",
+        "accounts history",
+        "See how an account's ranking keywords and top-25 gains and losses changed over time (each run records a snapshot; the first run is the baseline).",
+        "Single-keyword pin brief",
+        "pins brief",
+        "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, title lengths, colors, domains and pinners (pin grades are usually not provided by PinClicks and show as unknown)."
+      ],
+      "path": "library/marketing/pinclicks",
+      "printer": "ElizabethcStone",
+      "printer_name": "ElizabethcStone",
+      "creator": {
+        "handle": "ElizabethcStone",
+        "name": "ElizabethcStone"
+      },
+      "mcp": {
+        "binary": "pinclicks-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 11,
+        "public_tool_count": 0,
+        "auth_type": "cookie",
+        "env_vars": [],
+        "mcp_ready": "partial",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "pinecone",
       "category": "ai",
       "api": "Pinecone",
