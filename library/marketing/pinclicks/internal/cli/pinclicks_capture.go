@@ -288,3 +288,23 @@ func mergeLiveSnapshot(snaps []store.ResourceSnapshot, kind, key string, live js
 	}
 	return append(snaps, store.ResourceSnapshot{Kind: kind, Key: key, CapturedAt: at, Data: live})
 }
+
+// liveCapReachedErr reports a keyword that was skipped because --max-live was
+// already spent.
+func liveCapReachedErr(capLive int) error {
+	return fmt.Errorf("skipped: --max-live %d reached", capLive)
+}
+
+// capLiveDataSource picks the data source for the next keyword once live
+// fetches are counted against --max-live. Auto mode falls back to saved data
+// when the cap is reached; explicit live mode skips the keyword instead of
+// quietly answering from saved snapshots.
+func capLiveDataSource(dataSource string, live, capLive int) (string, error) {
+	if dataSource == "local" || live < capLive {
+		return dataSource, nil
+	}
+	if dataSource == "live" {
+		return "", liveCapReachedErr(capLive)
+	}
+	return "local", nil
+}

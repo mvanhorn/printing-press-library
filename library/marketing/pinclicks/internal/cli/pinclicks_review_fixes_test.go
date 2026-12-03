@@ -266,3 +266,18 @@ func TestPinsPromotedDryRunEmitsDryRunEnvelope(t *testing.T) {
 		t.Fatalf("expected dry_run=true and success=true envelope, got %s", out.String())
 	}
 }
+
+func TestCapLiveDataSourceKeepsLiveModeStrict(t *testing.T) {
+	if ds, err := capLiveDataSource("auto", 10, 10); err != nil || ds != "local" {
+		t.Fatalf("auto at cap = %q, %v; want local fallback", ds, err)
+	}
+	if _, err := capLiveDataSource("live", 10, 10); err == nil {
+		t.Fatalf("live at cap must skip instead of reading saved data")
+	}
+	if ds, err := capLiveDataSource("live", 3, 10); err != nil || ds != "live" {
+		t.Fatalf("live under cap = %q, %v; want live", ds, err)
+	}
+	if ds, err := capLiveDataSource("local", 99, 10); err != nil || ds != "local" {
+		t.Fatalf("local = %q, %v; want local", ds, err)
+	}
+}

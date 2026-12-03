@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "pinclicks-strict-live-cap",
+  "applied_at": "2026-12-03",
+  "base_run_id": "20261202-162944-cc0a8242",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Once --max-live is spent, --data-source live skips the remaining keywords with a reported reason instead of answering from saved snapshots; auto mode still falls back to saved data.",
+  "reason": "annotations top, pins presence, and keywords opportunity switched to local data after the live cap, so an explicit live request could silently return stale saved pins.",
+  "files": [
+    "internal/cli/pinclicks_capture.go",
+    "internal/cli/annotations_top.go",
+    "internal/cli/pins_presence.go",
+    "internal/cli/keywords_opportunity.go",
+    "internal/cli/pinclicks_review_fixes_test.go"
+  ],
+  "call_sites": [
+    "capLiveDataSource(",
+    "liveCapReachedErr("
+  ],
+  "validated_outcome": "go build, go vet, and go test ./... pass; TestCapLiveDataSourceKeepsLiveModeStrict covers auto fallback, live skip, and local passthrough."
+}

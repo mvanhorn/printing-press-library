@@ -114,16 +114,20 @@ func newNovelKeywordsOpportunityCmd(flags *rootFlags) *cobra.Command {
 					}
 				}
 			}
+			if !gotMetric && flags.dataSource == "live" && live >= capLive {
+				reasons = append(reasons, liveCapReachedErr(capLive).Error())
+			}
 			if !gotMetric && haveSavedMetric && flags.dataSource != "live" {
 				fmt.Fprintf(cmd.ErrOrStderr(), "note: live request cap reached; using search volume for %q captured %s ago\n", kw, time.Since(savedMetric.CapturedAt).Round(time.Second))
 				volume = savedMetric.SearchVolume
 				gotMetric = true
 			}
-			ds := flags.dataSource
-			if ds != "local" && live >= capLive {
-				ds = "local"
+			var pins []map[string]any
+			var pinSource string
+			ds, err := capLiveDataSource(flags.dataSource, live, capLive)
+			if err == nil {
+				pins, _, pinSource, err = loadOrFetchTopPins(&itemCmd, flags, c, kw, refresh, ds)
 			}
-			pins, _, pinSource, err := loadOrFetchTopPins(&itemCmd, flags, c, kw, refresh, ds)
 			itemCancel()
 			if pinSource == "live" {
 				live++

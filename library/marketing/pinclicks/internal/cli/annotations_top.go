@@ -47,11 +47,12 @@ func newNovelAnnotationsTopCmd(flags *rootFlags) *cobra.Command {
 			itemCtx, itemCancel := perItemCtx(ctx, flags)
 			itemCmd := *cmd
 			itemCmd.SetContext(itemCtx)
-			ds := flags.dataSource
-			if ds != "local" && live >= capLive {
-				ds = "local"
+			var pins []map[string]any
+			var src string
+			ds, err := capLiveDataSource(flags.dataSource, live, capLive)
+			if err == nil {
+				pins, _, src, err = loadOrFetchTopPins(&itemCmd, flags, nil, k, refresh, ds)
 			}
-			pins, _, src, err := loadOrFetchTopPins(&itemCmd, flags, nil, k, refresh, ds)
 			itemCancel()
 			if err != nil {
 				fail = append(fail, map[string]any{"keyword": k, "reason": err.Error()})

@@ -8,6 +8,7 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/cliutil"
 	"github.com/spf13/cobra"
 	"strings"
+	"time"
 )
 
 func newNovelPinsPresenceCmd(flags *rootFlags) *cobra.Command {
@@ -51,11 +52,13 @@ func newNovelPinsPresenceCmd(flags *rootFlags) *cobra.Command {
 			itemCtx, itemCancel := perItemCtx(ctx, flags)
 			itemCmd := *cmd
 			itemCmd.SetContext(itemCtx)
-			ds := flags.dataSource
-			if ds != "local" && live >= capLive {
-				ds = "local"
+			var pins []map[string]any
+			var at time.Time
+			var src string
+			ds, e := capLiveDataSource(flags.dataSource, live, capLive)
+			if e == nil {
+				pins, at, src, e = loadOrFetchTopPins(&itemCmd, flags, nil, kw, refresh, ds)
 			}
-			pins, at, src, e := loadOrFetchTopPins(&itemCmd, flags, nil, kw, refresh, ds)
 			itemCancel()
 			if e != nil {
 				fail = append(fail, map[string]any{"keyword": kw, "reason": e.Error()})
