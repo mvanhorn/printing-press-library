@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -28,10 +29,15 @@ func newAccountsSearchCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			if cmd.Flags().Changed("query") || flagSearch != "" {
-				params["search"] = formatCLIParamValue(flagSearch)
+			strategy := "auto"
+			if q := strings.TrimSpace(flagSearch); q != "" {
+				params["search"] = formatCLIParamValue(q)
+				// Query searches return arbitrary Pinterest accounts, not just followed
+				// accounts; keep them live-only so they never pollute the followed-accounts
+				// local cache read by no-query `accounts search`.
+				strategy = "live"
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "accounts", true, path, params, nil, "rows", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, strategy, "accounts", true, path, params, nil, "rows", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

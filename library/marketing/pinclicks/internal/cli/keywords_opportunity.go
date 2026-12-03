@@ -30,7 +30,10 @@ func newNovelKeywordsOpportunityCmd(flags *rootFlags) *cobra.Command {
 		var c *client.Client
 		db, e := openStoreForRead(ctx, "pinclicks-pp-cli")
 		if e != nil {
-			return e
+			if flags.dataSource == "local" {
+				return e
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "warning: could not open local store (%v); fetching live\n", e)
 		}
 		if db != nil {
 			defer db.Close()
@@ -52,20 +55,29 @@ func newNovelKeywordsOpportunityCmd(flags *rootFlags) *cobra.Command {
 			reasons := make([]string, 0, 2)
 			var volume any
 			var gotMetric bool
-			if db != nil && flags.dataSource != "live" && (flags.dataSource == "local" || !refresh) {
+			var savedMetric store.KeywordMetric
+			var haveSavedMetric bool
+			if db != nil && flags.dataSource != "live" {
 				m, ok, err := db.LatestKeywordMetric(ctx, kw)
 				if err != nil {
-					itemCancel()
-					return err
-				}
-				stale := ok && flags.maxAge > 0 && time.Since(m.CapturedAt) > flags.maxAge
-				if ok && stale && flags.dataSource == "local" {
-					fmt.Fprintf(cmd.ErrOrStderr(), "note: search volume for %q captured %s ago\n", kw, time.Since(m.CapturedAt).Round(time.Minute))
-				}
-				// In auto mode a metric older than --max-age is refetched so old volume is not mixed with fresh pins.
-				if ok && (!stale || flags.dataSource == "local") {
-					volume = m.SearchVolume
-					gotMetric = true
+					if flags.dataSource == "local" {
+						itemCancel()
+						return err
+					}
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: could not read saved keyword metric (%v); fetching live\n", err)
+				} else if ok {
+					savedMetric = m
+					haveSavedMetric = true
+					stale := flags.maxAge > 0 && time.Since(m.CapturedAt) > flags.maxAge
+					if stale && flags.dataSource == "local" {
+						fmt.Fprintf(cmd.ErrOrStderr(), "note: search volume for %q captured %s ago\n", kw, time.Since(m.CapturedAt).Round(time.Minute))
+					}
+					// In auto mode a metric older than --max-age is refetched so old volume is not mixed with fresh pins,
+					// while remaining available as a warned fallback if the live fetch fails.
+					if (!stale && !refresh) || flags.dataSource == "local" {
+						volume = m.SearchVolume
+						gotMetric = true
+					}
 				}
 			}
 			if !gotMetric && flags.dataSource != "local" && live < capLive {
@@ -73,22 +85,39 @@ func newNovelKeywordsOpportunityCmd(flags *rootFlags) *cobra.Command {
 					var err error
 					c, err = flags.newClient()
 					if err != nil {
-						itemCancel()
-						return err
+						if haveSavedMetric && flags.dataSource != "live" {
+							fmt.Fprintf(cmd.ErrOrStderr(), "warning: %v; using search volume for %q captured %s ago\n", err, kw, time.Since(savedMetric.CapturedAt).Round(time.Second))
+							volume = savedMetric.SearchVolume
+							gotMetric = true
+						} else {
+							itemCancel()
+							return err
+						}
 					}
 				}
-				m, _, err := fetchKeywordMetric(itemCtx, c, kw)
-				if err == nil {
-					volume = m.SearchVolume
-					m.CapturedAt = time.Now().UTC()
-					if m.InterestID != "" || m.SearchVolume != nil || m.FollowerCount != nil {
-						captureBestEffort(&itemCmd, flags, func(s *store.Store) error { return s.SaveKeywordMetrics(itemCtx, m) })
+				if !gotMetric {
+					m, _, err := fetchKeywordMetric(itemCtx, c, kw)
+					if err == nil {
+						volume = m.SearchVolume
+						m.CapturedAt = time.Now().UTC()
+						if m.InterestID != "" || m.SearchVolume != nil || m.FollowerCount != nil {
+							captureBestEffort(&itemCmd, flags, func(s *store.Store) error { return s.SaveKeywordMetrics(itemCtx, m) })
+						}
+						live++
+						gotMetric = true
+					} else if haveSavedMetric && flags.dataSource != "live" {
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: live keyword metric fetch failed (%v); using search volume for %q captured %s ago\n", err, kw, time.Since(savedMetric.CapturedAt).Round(time.Second))
+						volume = savedMetric.SearchVolume
+						gotMetric = true
+					} else {
+						reasons = append(reasons, err.Error())
 					}
-					live++
-					gotMetric = true
-				} else {
-					reasons = append(reasons, err.Error())
 				}
+			}
+			if !gotMetric && haveSavedMetric && flags.dataSource != "live" {
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: live request cap reached; using search volume for %q captured %s ago\n", kw, time.Since(savedMetric.CapturedAt).Round(time.Second))
+				volume = savedMetric.SearchVolume
+				gotMetric = true
 			}
 			ds := flags.dataSource
 			if ds != "local" && live >= capLive {

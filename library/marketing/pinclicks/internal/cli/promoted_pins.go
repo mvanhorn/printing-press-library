@@ -27,11 +27,6 @@ func newPinsPromotedCmd(flags *rootFlags) *cobra.Command {
 		},
 		Annotations: map[string]string{"pp:endpoint": "pins.top", "pp:method": "GET", "pp:path": "/pins", "mcp:read-only": "true", "pp:no-error-path-probe": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			c, err := flags.newClient()
-			if err != nil {
-				return err
-			}
-
 			if len(args) < 1 {
 				// JSON envelope: {error, usage}. Written first; the
 				// usageErr return preserves exit code 2 across modes.
@@ -44,6 +39,13 @@ func newPinsPromotedCmd(flags *rootFlags) *cobra.Command {
 					}
 				}
 				return usageErr(fmt.Errorf("search is required\nUsage: %s <%s>", cmd.CommandPath(), "search"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "pins")
+			}
+			c, err := flags.newClient()
+			if err != nil {
+				return err
 			}
 			var pins []map[string]any
 			var source string

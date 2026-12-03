@@ -11,6 +11,13 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/livewire"
 )
 
+// ProbeGetRaw performs a single uncached GET request and returns the raw
+// response body alongside its HTTP status code. Used by browser-session
+// validation so the CLI can extract a verified account identity when present.
+func (c *Client) ProbeGetRaw(ctx context.Context, path string) ([]byte, int, error) {
+	return c.doInternal(ctx, "GET", path, nil, nil, map[string]string{HTMLResponseHeader: "true"}, true, false)
+}
+
 func (c *Client) LivewireCall(ctx context.Context, pagePath string, params map[string]string, updates map[string]any, calls []livewire.Call) (json.RawMessage, error) {
 	if c.DryRun {
 		b, _ := json.Marshal(map[string]any{"dry_run": true, "method": "POST", "path": "/livewire/update", "page": pagePath})

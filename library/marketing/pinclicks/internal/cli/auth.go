@@ -274,6 +274,8 @@ profile by name when the installed backend supports it.`,
 			if err != nil {
 				return configErr(err)
 			}
+			prevScope := cfg.StoreScopeCredential()
+			prevLegacyCred := cfg.StoreScopeLegacyCredential()
 			cfg.ChromeProfile = loginProfileLocation
 			cfg.CredentialDomain = "app.pinclicks.com"
 
@@ -303,6 +305,11 @@ profile by name when the installed backend supports it.`,
 					return cfgErr
 				}
 				return authErr(fmt.Errorf("browser session validation failed: %w", err))
+			}
+			if prevScope != "" && prevScope == cfg.StoreScopeCredential() {
+				adoptPinclicksStoreScope(cfg, prevLegacyCred)
+			} else {
+				adoptPinclicksStoreScope(cfg)
 			}
 			fmt.Fprintf(w, " %s\n", green("valid"))
 
@@ -342,6 +349,8 @@ func newAuthRefreshCmd(flags *rootFlags) *cobra.Command {
 			}
 			waitForCookieRefreshBrowser(cmd, flags, targetURL, w)
 
+			prevScope := cfg.StoreScopeCredential()
+			prevLegacyCred := cfg.StoreScopeLegacyCredential()
 			if err := refreshStoredBrowserCookies(cfg, w); err != nil {
 				return authErr(err)
 			}
@@ -353,6 +362,11 @@ func newAuthRefreshCmd(flags *rootFlags) *cobra.Command {
 					return cfgErr
 				}
 				return authErr(fmt.Errorf("browser session validation failed: %w", err))
+			}
+			if prevScope != "" && prevScope == cfg.StoreScopeCredential() {
+				adoptPinclicksStoreScope(cfg, prevLegacyCred)
+			} else {
+				adoptPinclicksStoreScope(cfg)
 			}
 			fmt.Fprintf(w, " %s\n", green("valid"))
 			fmt.Fprintf(w, "Browser session proof refreshed at %s\n", browserSessionProofPath(cfg))
@@ -1651,13 +1665,16 @@ func validateAndWriteBrowserSessionProof(ctx context.Context, cfg *config.Config
 		return configErr(tlsErr)
 	}
 	c.NoCache = true
-	status, err := c.ProbeGet(ctx, validationPath)
+	body, status, err := c.ProbeGetRaw(ctx, validationPath)
 	if err != nil {
 		return err
 	}
 	if status < 200 || status >= 300 {
 		return fmt.Errorf("validation endpoint returned HTTP %d", status)
 	}
+	// Pin a stable store scope key for this verified account/remember cookie so
+	// routine session refreshes keep the same SQLite database and history.
+	pinPinclicksAccountScope(extractVerifiedAccountIdentity(body), cfg.CookieCredential())
 
 	proof := browserSessionProof{
 		APIName:               "pinclicks",

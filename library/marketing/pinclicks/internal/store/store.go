@@ -3183,14 +3183,14 @@ func (s *Store) UpsertSearches(data json.RawMessage) error {
 // Includes both flat resources and dependent (parent-child) resources so a
 // child path-item annotated with x-resource-id resolves the same as a flat
 // path-item.
-var resourceIDFieldOverrides = map[string]string{}
+var resourceIDFieldOverrides = map[string]string{
+	"accounts": "username",
+}
 
 // Only typed resources with no identity field may be stored under a
 // parameter fingerprint. Unlisted resources still increment extractFailures
 // when an item has no usable id.
-var parameterKeyedResources = map[string]bool{
-	"accounts": true,
-}
+var parameterKeyedResources = map[string]bool{}
 
 // Generic ID fields are split around the resource-specific suffix probe.
 // Stable vendor identifiers win first; then fields derived from the resource
