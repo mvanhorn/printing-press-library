@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "keenable",
   "cli_name": "keenable-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-01T23:02:46Z",
-  "source_commit": "f9ddc1da31762f98c0df2bf3f4e8a2bad0b65843",
+  "version": "2026.12.1",
+  "released_at": "2026-12-03T09:52:03Z",
+  "source_commit": "48f0c60eb149aa0968bb17c918a7a5c6e4d4268f",
   "printing_press_version": "4.31.1",
   "run_id": "20260826-081431-1a97062b",
   "changes": [
     {
-      "title": "fix(keenable): keep research snapshots complete and compare distinct runs",
-      "pr": 2166,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2166",
-      "commit": "f9ddc1da31762f98c0df2bf3f4e8a2bad0b65843"
+      "title": "keenable: fix the API key env var name in SKILL.md and README (KEENABLE_API_KEY)",
+      "pr": 2512,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2512",
+      "commit": "48f0c60eb149aa0968bb17c918a7a5c6e4d4268f"
     }
   ]
 }
