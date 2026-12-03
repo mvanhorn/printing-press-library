@@ -123,7 +123,7 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 ## Authentication
 
-Set KEEENABLE_API_KEY for authenticated organization-scoped usage. Keenable also exposes keyless public endpoints that require an X-Keenable-Title application header and share an IP-based pool.
+Set KEENABLE_API_KEY for authenticated organization-scoped usage. Keenable also exposes keyless public endpoints that require an X-Keenable-Title application header and share an IP-based pool.
 
 ## Quick Start
 
@@ -381,8 +381,8 @@ If you use agentcookie to sync secrets across machines, this CLI auto-adopts age
 - Run the `list` command to see available items
 
 ### API-specific
-- **400 Missing app identifier on a keyless request** — Use KEEENABLE_API_KEY or set the generated CLI's application title so it sends X-Keenable-Title.
-- **401 or 403 authentication failure** — Rotate the Keenable key and export it as KEEENABLE_API_KEY; do not paste it into command arguments.
+- **400 Missing app identifier on a keyless request** — Use KEENABLE_API_KEY or set the generated CLI's application title so it sends X-Keenable-Title.
+- **401 or 403 authentication failure** — Rotate the Keenable key and export it as KEENABLE_API_KEY; do not paste it into command arguments.
 - **429 rate limit exceeded** — Retry after the server's Retry-After value or use authenticated organization-scoped access.
 - **Fetch returns not indexed** — Retry with the fetch live=true option when the source permits direct retrieval.
 
