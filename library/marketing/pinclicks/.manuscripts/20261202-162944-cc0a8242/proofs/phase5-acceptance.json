@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "cookie"
   },
-  "source_fingerprint": "7bec6569f03d69527fe1441c888505ca94eb3c674a9908778c53b35b6f8666d4",
+  "source_fingerprint": "36384759e5a1f80276302c969d9e65c5b0afd0b45a66ca1e27f81f44e7398de3",
   "source_files": {
     "cmd/pinclicks-pp-cli/main.go": "a4fa6cc1d0a30440d71ba9b592d2d4606891399616af8e925d102d40b5481c3a",
     "cmd/pinclicks-pp-mcp/http_auth_test.go": "7b47aa1532edde3d7ea498e8653d383474b6105d8c38ff97722fc7a6ec740bf2",
@@ -61,7 +61,7 @@
     "internal/cli/pagecursor.go": "34ab54b7ba80212ac754843a913024e85899530352e64f13003683402103daf2",
     "internal/cli/pinclicks_analysis.go": "8e6bba113a77b50d6a7d51c3bb71af8e736ef92e47629a71a3510c2f11a0c02f",
     "internal/cli/pinclicks_analysis_test.go": "1eefd1432d26096715c113ee0ade33d1038cbad9821e76ea0da1b6af667df18f",
-    "internal/cli/pinclicks_capture.go": "86463de00f1f9dba5a6ef63ec6e7ce4b8af5284c3a63d35540d0a8e7faeb45d9",
+    "internal/cli/pinclicks_capture.go": "045b463212f019aaa16ae068f38ca99352b47bb50185075f24806d350a49fbed",
     "internal/cli/pinclicks_capture_optout_test.go": "c65241c41162e05896c475900d597db9921e9297cfb8009b9ed9d95fc19329c5",
     "internal/cli/pins_brief.go": "cf13dd64ee08013fb4a912e61dd1e82a73d58e75f9091b27d9eaca65870296e8",
     "internal/cli/pins_brief_test.go": "c5d0f2783c13b2432780374690fc7a52f26be70ece2675306f5be4e5744cb8dc",

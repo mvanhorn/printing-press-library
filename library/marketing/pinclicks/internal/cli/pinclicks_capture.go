@@ -161,20 +161,30 @@ func loadOrFetchTopPins(cmd *cobra.Command, flags *rootFlags, c *client.Client, 
 	var storedAt time.Time
 	haveStored := false
 	if dataSource != "live" {
+		var localErr error
 		if db, e := openStoreForRead(ctx, "pinclicks-pp-cli"); e == nil && db != nil {
 			defer db.Close()
 			raw, at, found, e := db.LatestTopPins(ctx, keyword)
-			if e != nil {
-				return nil, time.Time{}, "", e
-			}
-			if found {
+			switch {
+			case e != nil:
+				localErr = e
+			case found:
 				if e = json.Unmarshal(raw, &stored); e != nil {
-					return nil, time.Time{}, "", e
+					localErr = e
+				} else {
+					storedAt, haveStored = at, true
 				}
-				storedAt, haveStored = at, true
 			}
 		} else if e != nil {
-			return nil, time.Time{}, "", e
+			localErr = e
+		}
+		if localErr != nil {
+			// local mode must report a broken store; auto mode treats it as no fallback and goes live.
+			if dataSource == "local" {
+				return nil, time.Time{}, "", localErr
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "warning: could not read saved top pins (%v); fetching live\n", localErr)
+			stored, haveStored = nil, false
 		}
 	}
 	stale := haveStored && flags.maxAge > 0 && time.Since(storedAt) > flags.maxAge
