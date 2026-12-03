@@ -164,7 +164,6 @@ func extractCreativeDestinationURLs(m map[string]any) []string {
 			for _, lu := range linkURLs {
 				if lm, ok := lu.(map[string]any); ok {
 					add(stringField(lm, "website_url"))
-					add(stringField(lm, "display_url"))
 				}
 			}
 		}

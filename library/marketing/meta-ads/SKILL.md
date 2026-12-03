@@ -211,7 +211,7 @@ meta-ads-pp-cli ads act_4327210487520472 --effective-status '["ACTIVE"]' --all -
 meta-ads-pp-cli adcreatives 23847265001 --agent --select id,name,url_tags,destination_url,destination_urls
 ```
 
-`ads` and `adcreatives` request creative tracking fields (`url_tags`, `link_url`, `object_url`, `object_story_spec`, `asset_feed_spec`) by default and surface `url_tags`, `destination_url`, `destination_urls`, and `creative_id` cleanly under `--agent`. Pass `--fields` on `ads`, `adcreatives`, `adsets`, `campaigns`, `customaudiences`, or `me` for custom Graph field sets.
+`ads` and `adcreatives` request creative tracking fields (`url_tags`, `link_url`, `object_url`, `object_story_spec`, `asset_feed_spec`) by default and surface `url_tags`, `destination_url`, and `destination_urls` cleanly under `--agent` (`ads` rows also get `creative_id`). Pass `--fields` on `ads`, `adcreatives`, `adsets`, `campaigns`, `customaudiences`, or `me` for custom Graph field sets.
 
 ## Auth Setup
 
