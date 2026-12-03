@@ -209,6 +209,15 @@ meta-ads-pp-cli reconcile --account act_4327210487520472 --since 30d --threshold
 
 Per-day diff between Meta-reported account spend and sum-of-insights spend over the last 30 days. Flags days where drift exceeds 5%.
 
+### Audit active ad UTMs (`url_tags`) and destination URLs
+
+```bash
+meta-ads-pp-cli ads act_4327210487520472 --effective-status '["ACTIVE"]' --all --agent --select id,name,creative_id,url_tags,destination_url
+meta-ads-pp-cli adcreatives 23847265001 --agent --select id,name,url_tags,destination_url,destination_urls
+```
+
+`ads` and `adcreatives` request creative tracking fields (`url_tags`, `link_url`, `object_url`, `object_story_spec`, `asset_feed_spec`) by default and surface `url_tags`, `destination_url`, and `destination_urls` cleanly under `--agent` (`ads` rows also get `creative_id`). Pass `--fields` on `ads`, `adcreatives`, `adsets`, `campaigns`, `customaudiences`, or `me` for custom Graph field sets.
+
 ## Auth Setup
 
 Authenticate with a Meta access token in the META_ACCESS_TOKEN env var. Generate from Graph API Explorer (User Access Token, 1-2h lifespan) for ad-hoc use, or Business Manager System Users (no expiry) for repeat use. Grant ads_read scope only — never ads_management or any write permission. Token discovery via /me/adaccounts lists every account accessible to the token; no account ID configuration required.
