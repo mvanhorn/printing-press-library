@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -32,5 +34,20 @@ func TestMergeLiveSnapshot(t *testing.T) {
 	}
 	if none := mergeLiveSnapshot(old, "rankings", "all", nil, at); len(none) != 1 {
 		t.Fatalf("empty live payload should not be appended")
+	}
+}
+
+func TestAccountsShowDryRunDoesNotFetch(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	cmd := RootCmd()
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&out)
+	cmd.SetArgs([]string{"accounts", "show", "example_user", "--dry-run", "--json"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("accounts show --dry-run failed: %v\n%s", err, out.String())
+	}
+	if !strings.Contains(out.String(), `"dry_run"`) {
+		t.Fatalf("expected a dry-run envelope, got %s", out.String())
 	}
 }

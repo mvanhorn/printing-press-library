@@ -157,7 +157,10 @@ func captureBestEffort(cmd *cobra.Command, flags *rootFlags, save func(*store.St
 }
 func loadOrFetchTopPins(cmd *cobra.Command, flags *rootFlags, c *client.Client, keyword string, refresh bool, dataSource string) ([]map[string]any, time.Time, string, error) {
 	ctx := cmd.Context()
-	if dataSource != "live" && (dataSource == "local" || !refresh) {
+	var stored []map[string]any
+	var storedAt time.Time
+	haveStored := false
+	if dataSource != "live" {
 		if db, e := openStoreForRead(ctx, "pinclicks-pp-cli"); e == nil && db != nil {
 			defer db.Close()
 			raw, at, found, e := db.LatestTopPins(ctx, keyword)
@@ -165,35 +168,45 @@ func loadOrFetchTopPins(cmd *cobra.Command, flags *rootFlags, c *client.Client, 
 				return nil, time.Time{}, "", e
 			}
 			if found {
-				var p []map[string]any
-				if e = json.Unmarshal(raw, &p); e != nil {
+				if e = json.Unmarshal(raw, &stored); e != nil {
 					return nil, time.Time{}, "", e
 				}
-				if dataSource == "local" && flags.maxAge > 0 && time.Since(at) > flags.maxAge {
-					fmt.Fprintf(cmd.ErrOrStderr(), "note: top pins for %q captured %s ago\n", keyword, time.Since(at).Round(time.Second))
-				}
-				if dataSource != "local" && flags.maxAge > 0 && time.Since(at) > flags.maxAge {
-					found = false
-				} else {
-					return p, at, "local", nil
-				}
+				storedAt, haveStored = at, true
 			}
 		} else if e != nil {
 			return nil, time.Time{}, "", e
 		}
 	}
+	stale := haveStored && flags.maxAge > 0 && time.Since(storedAt) > flags.maxAge
 	if dataSource == "local" {
-		return []map[string]any{}, time.Time{}, "local", nil
+		if !haveStored {
+			return []map[string]any{}, time.Time{}, "local", nil
+		}
+		if stale {
+			fmt.Fprintf(cmd.ErrOrStderr(), "note: top pins for %q captured %s ago\n", keyword, time.Since(storedAt).Round(time.Second))
+		}
+		return stored, storedAt, "local", nil
+	}
+	if haveStored && !refresh && !stale {
+		return stored, storedAt, "local", nil
 	}
 	if c == nil {
 		var e error
-		c, e = flags.newClient()
-		if e != nil {
+		if c, e = flags.newClient(); e != nil {
+			if haveStored {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %v; using top pins for %q captured %s ago\n", e, keyword, time.Since(storedAt).Round(time.Second))
+				return stored, storedAt, "local", nil
+			}
 			return nil, time.Time{}, "", e
 		}
 	}
 	pins, metrics, e := fetchTopPins(ctx, c, keyword, true)
 	if e != nil {
+		// auto mode: an existing local answer beats a failed live read.
+		if haveStored && dataSource != "live" {
+			fmt.Fprintf(cmd.ErrOrStderr(), "warning: live top pins fetch failed (%v); using top pins for %q captured %s ago\n", e, keyword, time.Since(storedAt).Round(time.Second))
+			return stored, storedAt, "local", nil
+		}
 		return nil, time.Time{}, "", e
 	}
 	at := time.Now().UTC().Truncate(time.Second)

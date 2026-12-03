@@ -72,7 +72,7 @@ func (c *Client) LivewireFollowInits(ctx context.Context, pagePath string, param
 	if err != nil {
 		return nil, fmt.Errorf("livewire: extract csrf: %w", err)
 	}
-	match := func(name string) bool { return strings.HasPrefix(name, "app.domains.") }
+	match := livewire.IsPageComponent
 	referer := strings.TrimRight(c.BaseURL, "/") + pagePath
 	if len(params) > 0 {
 		q := url.Values{}

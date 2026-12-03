@@ -43,6 +43,9 @@ func newAccountsShowCmd(flags *rootFlags) *cobra.Command {
 			if len(args) < 1 || args[0] == "" {
 				return usageErr(fmt.Errorf("username is required\nUsage: %s <%s>", cmd.CommandPath(), "username"))
 			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "accounts show")
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err

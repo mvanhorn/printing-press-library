@@ -45,8 +45,16 @@ func IsPage(b []byte) bool {
 	n, e := doc(b)
 	return e == nil && walk(n, func(x *xhtml.Node) bool { return attr(x, "wire:snapshot") != "" }) != nil
 }
+
+// IsPageComponent reports whether a Livewire component is a PinClicks page
+// (Filament "app.domains.*" pages, or the Top Pins "top-pins" page) rather than
+// a layout component such as a topbar that may render first.
+func IsPageComponent(name string) bool {
+	return strings.HasPrefix(name, "app.domains.") || name == "top-pins"
+}
+
 func ExtractSnapshot(b []byte) (string, error) {
-	return ExtractSnapshotFor(b, func(name string) bool { return strings.HasPrefix(name, "app.domains.") })
+	return ExtractSnapshotFor(b, IsPageComponent)
 }
 func ExtractSnapshotFor(b []byte, match func(string) bool) (string, error) {
 	n, e := doc(b)
@@ -68,7 +76,7 @@ func ExtractSnapshotFor(b []byte, match func(string) bool) (string, error) {
 					Name string `json:"name"`
 				} `json:"memo"`
 			}
-			if json.Unmarshal([]byte(stdhtml.UnescapeString(raw)), &snap) == nil && match(snap.Memo.Name) && chosen == nil {
+			if json.Unmarshal([]byte(raw), &snap) == nil && match(snap.Memo.Name) && chosen == nil {
 				chosen = x
 			}
 		}
@@ -81,7 +89,9 @@ func ExtractSnapshotFor(b []byte, match func(string) bool) (string, error) {
 	if x == nil {
 		return "", fmt.Errorf("livewire: snapshot not found")
 	}
-	return stdhtml.UnescapeString(attr(x, "wire:snapshot")), nil
+	// x/net/html already decoded the attribute's entities; decoding again would
+	// corrupt literal "&quot;"/"&amp;" text inside the signed snapshot.
+	return attr(x, "wire:snapshot"), nil
 }
 func ExtractCSRF(b []byte) (string, error) {
 	n, e := doc(b)
@@ -166,7 +176,7 @@ func normalize(v any, source string) any {
 	return v
 }
 func Convert(b []byte) (json.RawMessage, error) {
-	return ConvertFor(b, func(name string) bool { return strings.HasPrefix(name, "app.domains.") })
+	return ConvertFor(b, IsPageComponent)
 }
 func ConvertFor(b []byte, match func(string) bool) (json.RawMessage, error) {
 	snap, e := ExtractSnapshotFor(b, match)
@@ -372,7 +382,7 @@ func BuildUpdateBody(csrf, raw string, updates map[string]any, calls []Call) ([]
 	return json.Marshal(map[string]any{"_token": csrf, "components": []any{map[string]any{"snapshot": raw, "updates": updates, "calls": cs}}})
 }
 func ConvertUpdateResponse(b []byte) (json.RawMessage, error) {
-	return ConvertUpdateResponseFor(b, func(name string) bool { return strings.HasPrefix(name, "app.domains.") })
+	return ConvertUpdateResponseFor(b, IsPageComponent)
 }
 func ConvertUpdateResponseFor(b []byte, match func(string) bool) (json.RawMessage, error) {
 	var r struct {

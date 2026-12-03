@@ -184,7 +184,7 @@
       },
       {
         "symptom": "rankings history or accounts history shows no changes",
-        "fix": "History needs two or more snapshots; run pinclicks-pp-cli sync --resources rankings,accounts on a schedule"
+        "fix": "History needs two or more snapshots; run pinclicks-pp-cli rankings history and pinclicks-pp-cli accounts history <username> on a schedule (each run records a snapshot; sync does not)"
       },
       {
         "symptom": "Top pins show empty titles or unresolved records",

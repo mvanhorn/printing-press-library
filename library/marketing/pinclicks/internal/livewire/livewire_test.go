@@ -114,3 +114,30 @@ func TestExtractInits(t *testing.T) {
 		t.Fatal("expected no inits")
 	}
 }
+
+func TestExtractSnapshotKeepsLiteralEntities(t *testing.T) {
+	// The pin title literally contains the text `&quot;` (escaped once more in the attribute).
+	page := []byte(`<div wire:snapshot="{&quot;data&quot;:{&quot;title&quot;:&quot;a &amp;quot;b&amp;quot; &amp;amp; c&quot;},&quot;memo&quot;:{&quot;name&quot;:&quot;app.domains.x&quot;}}"></div>`)
+	got, err := ExtractSnapshot(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, `a &quot;b&quot; &amp; c`) {
+		t.Fatalf("snapshot was decoded twice: %s", got)
+	}
+	if !json.Valid([]byte(got)) {
+		t.Fatalf("snapshot is not valid JSON: %s", got)
+	}
+}
+
+func TestConvertPicksTopPinsAfterTopbar(t *testing.T) {
+	page := []byte(`<div wire:snapshot="{&quot;data&quot;:{&quot;q&quot;:1},&quot;memo&quot;:{&quot;name&quot;:&quot;topbar&quot;}}"></div>` +
+		`<div wire:snapshot="{&quot;data&quot;:{&quot;pins&quot;:[[{&quot;id&quot;:&quot;image:a&quot;,&quot;position&quot;:1}],{&quot;s&quot;:&quot;arr&quot;}]},&quot;memo&quot;:{&quot;name&quot;:&quot;top-pins&quot;}}"></div>`)
+	out, err := Convert(page)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), `"component":"top-pins"`) || !strings.Contains(string(out), `"position":1`) {
+		t.Fatalf("Convert picked the wrong component: %s", out)
+	}
+}

@@ -490,7 +490,7 @@ Static request headers can be configured under `headers`; per-command header ove
 
 ### API-specific
 - **Commands return 'session expired' or redirect to /login** — Sign in at app.pinclicks.com in Chrome, then run pinclicks-pp-cli auth login --chrome
-- **rankings history or accounts history shows no changes** — History needs two or more snapshots; run pinclicks-pp-cli sync --resources rankings,accounts on a schedule
+- **rankings history or accounts history shows no changes** — History needs two or more snapshots; run pinclicks-pp-cli rankings history and pinclicks-pp-cli accounts history <username> on a schedule (each run records a snapshot; sync does not)
 - **Top pins show empty titles or unresolved records** — Pins resolve by default; if some still show null saves, rerun pinclicks-pp-cli pins "<keyword>" a minute later (PinClicks is still fetching them)
 
 ## Discovery Signals
