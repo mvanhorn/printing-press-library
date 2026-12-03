@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "pinclicks-review-round3-fixes",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-162944-cc0a8242",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Page-component matcher includes top-pins for plain GETs; snapshot attributes are decoded once; top pins fall back to a saved snapshot when an auto-mode live read fails; accounts show honors --dry-run before fetching. In auto mode an unreadable local store is treated as no fallback and the live fetch proceeds.",
+  "reason": "Public-library review (P1 x3, P2): wrong component when a layout component renders first, double entity decoding corrupting signed snapshots, no offline fallback for top pins, dry-run fetched and exited 3.",
+  "files": [
+    "internal/livewire/livewire.go",
+    "internal/client/livewire_update.go",
+    "internal/cli/pinclicks_capture.go",
+    "internal/cli/accounts_show.go"
+  ],
+  "markers": [
+    "IsPageComponent",
+    "using top pins for",
+    "writeDryRun(cmd.OutOrStdout(), flags, \"accounts show\")",
+    "could not read saved top pins"
+  ],
+  "validated_outcome": "Unit tests for literal entities, topbar-before-top-pins, and accounts show dry-run; live pins/pins stats/accounts show/rankings and an offline top-pins fallback."
+}

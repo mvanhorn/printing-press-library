@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "pinclicks-stable-store-scope",
+  "applied_at": "2026-12-03",
+  "base_run_id": "20261202-162944-cc0a8242",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Key the local SQLite store on a stable PinClicks account scope instead of the raw cookie header, and pin that scope on auth login and auth refresh.",
+  "reason": "pinclicks_session and XSRF-TOKEN rotate on every refresh, so the generated cookie-hash store scope opened a fresh database and dropped snapshot history after each re-login. The scope now prefers a verified account identity (user id or email from the validation response), then the durable remember_web_* cookie, and records the mapping in a private ledger (.pinclicks-account-scopes.json, 0600) under the data dir. Only credentials tied to the same verified account or the same remember_web cookie share a scope, so different PinClicks accounts never share a store. Login and refresh migrate a legacy cookie-scoped database to the stable scope when the previous scope matched.",
+  "files": [
+    "internal/cli/pinclicks_store_scope.go",
+    "internal/cli/auth.go",
+    "internal/config/config.go",
+    "internal/cli/pinclicks_review_fixes_test.go"
+  ],
+  "call_sites": [
+    "config.StoreScopeIdentity = pinclicksStoreScopeIdentity",
+    "pinPinclicksAccountScope(extractVerifiedAccountIdentity(body), cfg.CookieCredential())",
+    "adoptPinclicksStoreScope("
+  ],
+  "validated_outcome": "TestStoreScopeStableAcrossSessionRefreshAndMigratesLegacyDB covers session/XSRF rotation keeping the same store, a legacy cookie-scoped DB migrating to the stable scope, a rotated remember_web cookie for the same verified account keeping its scope, and different accounts staying isolated."
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "pinclicks-review-gate-fixes",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-162944-cc0a8242",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Snapshot capture honors PINCLICKS_NO_LOCAL_DATA; history commands fall back to saved snapshots when the live read fails in auto mode; keywords opportunity refetches search volume older than --max-age. History commands merge the live result in memory and return the live error when no saved history exists.",
+  "reason": "Public-library review (Greptile P1/P1/P2): opted-out data was still written, offline history was unreadable, and stale volume could misrank keywords.",
+  "files": [
+    "internal/cli/accounts_history.go",
+    "internal/cli/keywords_opportunity.go",
+    "internal/cli/pinclicks_capture.go",
+    "internal/cli/rankings_history.go"
+  ],
+  "markers": [
+    "localDataDisabled()",
+    "showing saved snapshots",
+    "captured %s ago",
+    "mergeLiveSnapshot"
+  ],
+  "validated_outcome": "Offline (unreachable base URL) auto mode returns saved history; live mode fails; PINCLICKS_NO_LOCAL_DATA=1 leaves the snapshot count unchanged; unit test for the opt-out."
+}

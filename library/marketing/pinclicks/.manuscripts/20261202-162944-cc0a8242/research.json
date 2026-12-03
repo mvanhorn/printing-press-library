@@ -1,0 +1,239 @@
+{
+  "api_name": "pinclicks",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "mcp-pinterest",
+      "url": "https://github.com/terryso/mcp-pinterest",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [
+    "Pinterest pin URLs have the form https://www.pinterest.com/pin/\u003cid\u003e/ (pinterest.com); PinClicks Pin Stats accepts them as input and Top Pins records link to them"
+  ],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-02T23:44:38Z",
+  "novel_features": [
+    {
+      "name": "Cross-keyword annotation frequency",
+      "command": "annotations top",
+      "description": "See which Pinterest interest annotations the top pins share across several keywords at once.",
+      "rationale": "Aggregates annotations across stored top-pin snapshots for many keywords; PinClicks shows them one pin at a time.",
+      "example": "pinclicks-pp-cli annotations top \"self care\" \"self care routine\" --agent",
+      "why_it_matters": "Reach for this when writing pin titles, descriptions or board copy that must match what Pinterest already rewards.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Domain presence in top pins",
+      "command": "pins presence",
+      "description": "Find where your own sites appear in any keyword's top pins without using Rank Tracker slots.",
+      "rationale": "Joins each keyword's top pins against your domains, outside PinClicks' rank-tracking limit.",
+      "example": "pinclicks-pp-cli pins presence --domain allrecipes \"dinner ideas\" --agent",
+      "why_it_matters": "Use it to check rankings for keywords that are not tracked in PinClicks.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Rank history and movers",
+      "command": "rankings history",
+      "description": "See how every tracked keyword moved since last week (each run records a snapshot; movement shows once two or more runs exist).",
+      "rationale": "PinClicks shows only current positions; history exists only in our local snapshots.",
+      "example": "pinclicks-pp-cli rankings history --since 7d --agent",
+      "why_it_matters": "Use it for weekly rank reviews instead of comparing screenshots.",
+      "group": "Rank and account history"
+    },
+    {
+      "name": "Annotation gap for an existing pin",
+      "command": "annotations gap",
+      "description": "List the winning annotations one of your pins (a https://www.pinterest.com/pin/ URL or pin id) is missing for a target keyword.",
+      "rationale": "Joins a live Pin Stats lookup with the keyword's stored top-pin annotation frequencies.",
+      "example": "pinclicks-pp-cli annotations gap 191051209189753405 --keyword \"self care\" --agent",
+      "why_it_matters": "Use it before rewriting or re-pinning an existing pin.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Keyword opportunity",
+      "command": "keywords opportunity",
+      "description": "Rank candidate keywords by search volume against how strong their current top pins are.",
+      "rationale": "Joins Keyword Explorer volume with Top Pins competition, which live on separate pages.",
+      "example": "pinclicks-pp-cli keywords opportunity \"self care\" \"self care routine\" \"self care ideas\" --agent",
+      "why_it_matters": "Use it to shortlist keywords for boards and ads instead of picking by volume alone.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Account performance history",
+      "command": "accounts history",
+      "description": "See how an account's ranking keywords and top-25 gains and losses changed over time (each run records a snapshot; the first run is the baseline).",
+      "rationale": "Diffs stored account performance snapshots; PinClicks shows only the current state.",
+      "example": "pinclicks-pp-cli accounts history allrecipes --since 30d --agent",
+      "why_it_matters": "Use it for weekly account health checks across several Pinterest accounts.",
+      "group": "Rank and account history"
+    },
+    {
+      "name": "Single-keyword pin brief",
+      "command": "pins brief",
+      "description": "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, title lengths, colors, domains and pinners (pin grades are usually not provided by PinClicks and show as unknown).",
+      "rationale": "Computes aggregates over the keyword's top pins that the UI never totals.",
+      "example": "pinclicks-pp-cli pins brief \"self care\" --agent",
+      "why_it_matters": "Use it as the input brief before generating new pins for a keyword.",
+      "group": "Pin content intelligence"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Cross-keyword annotation frequency",
+      "command": "annotations top",
+      "description": "See which Pinterest interest annotations the top pins share across several keywords at once.",
+      "rationale": "Aggregates annotations across stored top-pin snapshots for many keywords; PinClicks shows them one pin at a time.",
+      "example": "pinclicks-pp-cli annotations top \"self care\" \"self care routine\" --agent",
+      "why_it_matters": "Reach for this when writing pin titles, descriptions or board copy that must match what Pinterest already rewards.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Domain presence in top pins",
+      "command": "pins presence",
+      "description": "Find where your own sites appear in any keyword's top pins without using Rank Tracker slots.",
+      "rationale": "Joins each keyword's top pins against your domains, outside PinClicks' rank-tracking limit.",
+      "example": "pinclicks-pp-cli pins presence --domain allrecipes \"dinner ideas\" --agent",
+      "why_it_matters": "Use it to check rankings for keywords that are not tracked in PinClicks.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Rank history and movers",
+      "command": "rankings history",
+      "description": "See how every tracked keyword moved since last week (each run records a snapshot; movement shows once two or more runs exist).",
+      "rationale": "PinClicks shows only current positions; history exists only in our local snapshots.",
+      "example": "pinclicks-pp-cli rankings history --since 7d --agent",
+      "why_it_matters": "Use it for weekly rank reviews instead of comparing screenshots.",
+      "group": "Rank and account history"
+    },
+    {
+      "name": "Annotation gap for an existing pin",
+      "command": "annotations gap",
+      "description": "List the winning annotations one of your pins (a https://www.pinterest.com/pin/ URL or pin id) is missing for a target keyword.",
+      "rationale": "Joins a live Pin Stats lookup with the keyword's stored top-pin annotation frequencies.",
+      "example": "pinclicks-pp-cli annotations gap 191051209189753405 --keyword \"self care\" --agent",
+      "why_it_matters": "Use it before rewriting or re-pinning an existing pin.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Keyword opportunity",
+      "command": "keywords opportunity",
+      "description": "Rank candidate keywords by search volume against how strong their current top pins are.",
+      "rationale": "Joins Keyword Explorer volume with Top Pins competition, which live on separate pages.",
+      "example": "pinclicks-pp-cli keywords opportunity \"self care\" \"self care routine\" \"self care ideas\" --agent",
+      "why_it_matters": "Use it to shortlist keywords for boards and ads instead of picking by volume alone.",
+      "group": "Pin content intelligence"
+    },
+    {
+      "name": "Account performance history",
+      "command": "accounts history",
+      "description": "See how an account's ranking keywords and top-25 gains and losses changed over time (each run records a snapshot; the first run is the baseline).",
+      "rationale": "Diffs stored account performance snapshots; PinClicks shows only the current state.",
+      "example": "pinclicks-pp-cli accounts history allrecipes --since 30d --agent",
+      "why_it_matters": "Use it for weekly account health checks across several Pinterest accounts.",
+      "group": "Rank and account history"
+    },
+    {
+      "name": "Single-keyword pin brief",
+      "command": "pins brief",
+      "description": "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, title lengths, colors, domains and pinners (pin grades are usually not provided by PinClicks and show as unknown).",
+      "rationale": "Computes aggregates over the keyword's top pins that the UI never totals.",
+      "example": "pinclicks-pp-cli pins brief \"self care\" --agent",
+      "why_it_matters": "Use it as the input brief before generating new pins for a keyword.",
+      "group": "Pin content intelligence"
+    }
+  ],
+  "narrative": {
+    "display_name": "PinClicks",
+    "headline": "PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.",
+    "value_prop": "Returns JSON for PinClicks Keyword Explorer, Top Pins, Pin Stats, Account Explorer, Rank Tracker, Search Tracker and Link Explorer. A local snapshot store adds rank and account history, cross-keyword annotation frequency (annotations top), domain presence beyond the tracking limit (pins presence) and keyword opportunity scoring.",
+    "auth_narrative": "PinClicks has no API key. The CLI reuses your logged-in app.pinclicks.com browser session: run auth login --chrome while signed in to PinClicks in Chrome. It imports the Laravel remember-me and session cookies and talks to the site over plain HTTPS, with no browser at runtime. auth login --chrome needs a cookie extractor (pycookiecheat, cookies, or cookie-scoop-cli); without one, export the cookies and run auth login --cookies-file \u003cfile\u003e (Playwright storage-state JSON or a raw Cookie header). auth status shows the session. When the session expires, sign in again in Chrome and repeat the login.",
+    "quickstart": [
+      {
+        "command": "pinclicks-pp-cli doctor --dry-run",
+        "comment": "Confirm the binary and config paths before touching your account"
+      },
+      {
+        "command": "pinclicks-pp-cli keywords search \"self care\" --agent --select keyword,search_volume",
+        "comment": "Related keywords and Pinterest search volume for a seed"
+      },
+      {
+        "command": "pinclicks-pp-cli pins \"self care\" --agent",
+        "comment": "Top ranking pins with saves, Pin Score and annotations"
+      },
+      {
+        "command": "pinclicks-pp-cli annotations top \"self care\" \"self care routine\" --agent",
+        "comment": "Annotations the winners share across keywords"
+      },
+      {
+        "command": "pinclicks-pp-cli rankings history --since 7d --agent",
+        "comment": "Weekly rank movers from stored snapshots"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Commands return 'session expired' or redirect to /login",
+        "fix": "Sign in at app.pinclicks.com in Chrome, then run pinclicks-pp-cli auth login --chrome"
+      },
+      {
+        "symptom": "rankings history or accounts history shows no changes",
+        "fix": "History needs two or more snapshots; run pinclicks-pp-cli rankings history and pinclicks-pp-cli accounts history <username> on a schedule (each run records a snapshot; sync does not)"
+      },
+      {
+        "symptom": "Top pins show empty titles or unresolved records",
+        "fix": "Pins resolve by default; if some still show null saves, rerun pinclicks-pp-cli pins \"\u003ckeyword\u003e\" a minute later (PinClicks is still fetching them)"
+      }
+    ],
+    "when_to_use": "Use this CLI for Pinterest SEO research backed by a PinClicks subscription: keyword volume, top ranking pins and their interest annotations, pin stats, competitor accounts, and rank tracking. It is the data source for writing pin titles, descriptions, board copy and ad keyword lists, and for weekly rank and account reviews.",
+    "anti_triggers": [
+      "Do not use it to create, schedule or publish pins; use the Pinterest or Pin Generator CLIs",
+      "Do not use it for your own Pinterest account analytics (impressions, outbound clicks); use pinterest-pp-cli analytics",
+      "Do not use it to add tracked keywords, save pins or follow accounts; v1 is read-only",
+      "Do not use it for Google search keyword volume; use the Keyword Planner CLI"
+    ],
+    "recipes": [
+      {
+        "title": "Shortlist keywords for a board",
+        "command": "pinclicks-pp-cli keywords opportunity \"self care\" \"self care routine\" \"self care ideas\" --agent",
+        "explanation": "Ranks candidates by volume against the strength of their current top pins."
+      },
+      {
+        "title": "Brief a pin batch",
+        "command": "pinclicks-pp-cli pins brief \"self care\" --agent",
+        "explanation": "Annotations, median saves, title lengths and formats that win for the keyword."
+      },
+      {
+        "title": "Narrow top pins to what an agent needs",
+        "command": "pinclicks-pp-cli pins \"self care\" --agent --select position,title,total_saves,pin_score,visual_annotation",
+        "explanation": "Cuts the large pin record down to ranking, engagement and annotations."
+      },
+      {
+        "title": "Audit an existing pin",
+        "command": "pinclicks-pp-cli annotations gap 191051209189753405 --keyword \"self care\" --agent",
+        "explanation": "Lists winning annotations the pin is missing."
+      },
+      {
+        "title": "Where do my sites rank",
+        "command": "pinclicks-pp-cli pins presence --domain allrecipes \"dinner ideas\" \"easy dinner recipes\" --agent",
+        "explanation": "Finds your domains in each keyword's top pins without Rank Tracker slots."
+      }
+    ],
+    "trigger_phrases": [
+      "pinterest keyword volume for",
+      "what are the top pins for",
+      "which annotations should this pin use",
+      "how did my pinterest rankings move",
+      "check pinclicks",
+      "use pinclicks",
+      "run pinclicks-pp-cli"
+    ]
+  },
+  "homepage": "https://www.pinclicks.com/"
+}

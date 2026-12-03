@@ -1,0 +1,6 @@
+{"schema_version": 2, "id": "pinclicks-staged-account-load", "applied_at": "2026-12-02", "base_run_id": "20261202-162944-cc0a8242", "base_printing_press_version": "4.36.1",
+ "summary": "Follow each page's wire:init methods in order (loadEntryViewAccount then refreshPerformance), carrying the returned snapshot, and report unknown accounts as not found.",
+ "reason": "Account pages load in stages; calling refreshPerformance directly returns HTTP 419 for every account that is not the operator's own.",
+ "files": ["internal/client/livewire_update.go", "internal/livewire/livewire.go", "internal/cli/pinclicks_capture.go"],
+ "call_sites": ["LivewireFollowInits", "ExtractInits", "UpdateResponsePage"],
+ "validated_outcome": "accounts show/history live for owned, followed and public accounts; httptest chain test; unknown username exits 3."}

@@ -1,0 +1,6 @@
+{"schema_version": 2, "id": "pinclicks-xnet-html-cve", "applied_at": "2026-12-02", "base_run_id": "20261202-162944-cc0a8242", "base_printing_press_version": "4.36.1",
+ "summary": "Upgrade golang.org/x/net to v0.63.0 and gorilla/websocket past v1.5.3.",
+ "reason": "The Livewire HTML parser uses golang.org/x/net/html (GO-2026-6860, GO-2026-5030); the generator-pinned websocket version fails govulncheck (GO-2026-6278).",
+ "files": ["go.mod", "go.sum"],
+ "markers": ["golang.org/x/net v0.63.0"],
+ "validated_outcome": "govulncheck: 0 reachable vulnerabilities."}

@@ -1,0 +1,57 @@
+{
+  "api_name": "pinclicks",
+  "base_url": "https://app.pinclicks.com",
+  "description": "PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.",
+  "mcp_ready": "partial",
+  "http_transport": "standard",
+  "auth": {
+    "type": "cookie",
+    "header": "Cookie",
+    "key_url": "https://app.pinclicks.com/login",
+    "cookie_domain": "app.pinclicks.com",
+    "cookies": [
+      "remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d",
+      "pinclicks_session",
+      "XSRF-TOKEN"
+    ]
+  },
+  "required_headers": [],
+  "tools": [],
+  "novel_features": [
+    {
+      "name": "Cross-keyword annotation frequency",
+      "command": "annotations top",
+      "description": "See which Pinterest interest annotations the top pins share across several keywords at once."
+    },
+    {
+      "name": "Domain presence in top pins",
+      "command": "pins presence",
+      "description": "Find where your own sites appear in any keyword's top pins without using Rank Tracker slots."
+    },
+    {
+      "name": "Rank history and movers",
+      "command": "rankings history",
+      "description": "See how every tracked keyword moved since last week (each run records a snapshot; movement shows once two or more runs exist)."
+    },
+    {
+      "name": "Annotation gap for an existing pin",
+      "command": "annotations gap",
+      "description": "List the winning annotations one of your pins (a https://www.pinterest.com/pin/ URL or pin id) is missing for a target keyword."
+    },
+    {
+      "name": "Keyword opportunity",
+      "command": "keywords opportunity",
+      "description": "Rank candidate keywords by search volume against how strong their current top pins are."
+    },
+    {
+      "name": "Account performance history",
+      "command": "accounts history",
+      "description": "See how an account's ranking keywords and top-25 gains and losses changed over time (each run records a snapshot; the first run is the baseline)."
+    },
+    {
+      "name": "Single-keyword pin brief",
+      "command": "pins brief",
+      "description": "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, title lengths, colors, domains and pinners (pin grades are usually not provided by PinClicks and show as unknown)."
+    }
+  ]
+}
