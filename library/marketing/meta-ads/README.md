@@ -256,6 +256,14 @@ meta-ads-pp-cli reconcile --account act_4327210487520472 --since 30d --threshold
 
 Per-day diff between Meta-reported account spend and sum-of-insights spend over the last 30 days. Flags days where drift exceeds 5%.
 
+### Audit active ad UTMs (`url_tags`) and destination URLs
+
+```bash
+meta-ads-pp-cli ads act_4327210487520472 --effective-status '["ACTIVE"]' --all --agent --select id,name,creative_id,url_tags,destination_url
+```
+
+Requests ad metadata plus nested creative tracking specs (`url_tags`, `link_url`, `object_url`, `object_story_spec`, `asset_feed_spec`) by default and surfaces `url_tags`, `destination_url`, `destination_urls`, and (on `ads`) `creative_id` cleanly even in `--agent` compact mode. Pass `--fields` to request any custom Graph field list without compact stripping.
+
 ## Usage
 
 Run `meta-ads-pp-cli --help` for the full command reference and flag list.

@@ -7,18 +7,22 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 )
 
 func newAdsPromotedCmd(flags *rootFlags) *cobra.Command {
+	var flagFields string
+	var flagLimit int
+	var flagEffectiveStatus string
 	var flagAll bool
 
 	cmd := &cobra.Command{
 		Use:         "ads <adAccountId>",
-		Short:       "List ads in an ad account",
-		Long:        "List ads in an ad account",
-		Example:     "  meta-ads-pp-cli ads 550e8400-e29b-41d4-a716-446655440000",
+		Short:       "List ads in an ad account (including creative url_tags and destination URLs)",
+		Long:        "List ads in an ad account. Defaults to requesting ad metadata plus nested creative tracking fields (url_tags, link_url, object_url, object_story_spec, asset_feed_spec) and surfaces url_tags, destination_url, destination_urls, and creative_id.",
+		Example:     "  meta-ads-pp-cli ads act_123456789 --effective-status '[\"ACTIVE\"]' --agent",
 		Annotations: map[string]string{"pp:endpoint": "ads.list", "pp:method": "GET", "pp:path": "/{adAccountId}/ads", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := flags.newClient()
@@ -41,33 +45,36 @@ func newAdsPromotedCmd(flags *rootFlags) *cobra.Command {
 				return usageErr(fmt.Errorf("adAccountId is required\nUsage: %s <%s>", cmd.CommandPath(), "adAccountId"))
 			}
 			path = replacePathParam(path, "adAccountId", args[0])
-			data, prov, err := resolvePaginatedReadWithStrategy(cmd.Context(), c, flags, "auto", "ads", path, map[string]string{}, nil, flagAll, "", "offset", "limit", "", "", cmd.ErrOrStderr())
+			fieldsParam := flagFields
+			if fieldsParam == "" {
+				fieldsParam = defaultAdsFields
+			}
+			params := map[string]string{
+				"fields": fieldsParam,
+			}
+			if flagLimit > 0 {
+				params["limit"] = strconv.Itoa(flagLimit)
+			}
+			if flagEffectiveStatus != "" {
+				params["effective_status"] = flagEffectiveStatus
+			}
+			data, prov, err := resolvePaginatedReadWithStrategy(cmd.Context(), c, flags, "auto", "ads", path, params, nil, flagAll, "", "offset", "limit", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
-			// Print provenance to stderr for human-facing output only.
-			// Machine-format flags (--json, --csv, --compact, --quiet, --plain,
-			// --select) and piped stdout suppress this line; the JSON envelope
-			// already carries meta.source for those consumers.
-			// SYNC: keep this gate aligned with command_endpoint.go.tmpl.
+			data = enrichAdTrackingFields(data)
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				var countItems []json.RawMessage
 				if json.Unmarshal(data, &countItems) != nil {
-					// Single object, not an array
 					countItems = []json.RawMessage{data}
 				}
 				printProvenance(cmd, len(countItems), prov)
 			}
-			// For JSON output, wrap with provenance envelope. --select wins over
-			// --compact when both are set; --compact only runs when no explicit
-			// fields were requested. Explicit format flags (--csv, --quiet, --plain)
-			// opt out of the auto-JSON path so piped consumers that asked for a
-			// non-JSON format reach the standard pipeline below.
 			if flags.asJSON || (!isTerminal(cmd.OutOrStdout()) && !flags.csv && !flags.quiet && !flags.plain) {
 				filtered := data
 				if flags.selectFields != "" {
 					filtered = filterFields(filtered, flags.selectFields)
-				} else if flags.compact {
+				} else if flags.compact && flagFields == "" {
 					filtered = compactFields(filtered)
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)
@@ -88,12 +95,13 @@ func newAdsPromotedCmd(flags *rootFlags) *cobra.Command {
 					return nil
 				}
 			}
-			return printOutputWithFlags(cmd.OutOrStdout(), data, flags)
+			return printOutputWithFlags(cmd.OutOrStdout(), data, outputFlagsForExplicitFields(flags, flagFields))
 		},
 	}
+	cmd.Flags().StringVar(&flagFields, "fields", "", "Comma-separated Graph API fields to request (defaults to ad metadata + creative url_tags & destination specs)")
+	cmd.Flags().IntVar(&flagLimit, "limit", 0, "Maximum items per page")
+	cmd.Flags().StringVar(&flagEffectiveStatus, "effective-status", "", `Filter by effective status array, e.g. '["ACTIVE","PAUSED"]'`)
 	cmd.Flags().BoolVar(&flagAll, "all", false, "Fetch all pages")
-
-	// Wire sibling endpoints and sub-resources as subcommands
 
 	return cmd
 }

@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "id": "meta-ads-default-fields-url-tags",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20260528-183943",
+  "base_printing_press_version": "4.18.1",
+  "summary": "Add --fields and --limit (plus --effective-status on ads/adsets) with rich default Graph fields on promoted list commands, and surface url_tags, destination_url, destination_urls, and creative_id on ads and adcreatives.",
+  "reason": "Meta Graph API returns only {id} when the fields query parameter is omitted. Promoted commands (ads, adcreatives, adsets, campaigns, customaudiences, me) sent no fields param and exposed no --fields flag, making url_tags and ad destination URLs unreachable via CLI and stripping them under --agent/--compact.",
+  "files": [
+    "internal/cli/ad_tracking.go",
+    "internal/cli/ad_tracking_test.go",
+    "internal/cli/helpers.go",
+    "internal/cli/promoted_ads.go",
+    "internal/cli/promoted_adcreatives.go",
+    "internal/cli/promoted_adsets.go",
+    "internal/cli/promoted_campaigns.go",
+    "internal/cli/promoted_customaudiences.go",
+    "internal/cli/promoted_me.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "call_sites": [
+    "enrichAdTrackingFields(",
+    "defaultAdsFields",
+    "defaultAdcreativesFields"
+  ],
+  "validated_outcome": "go test ./..., go vet ./..., and verify_skill.py pass; offline tests cover Advantage+ asset_feed_spec, link_data/carousel, video_data CTA, default fields, --effective-status, --limit, explicit --fields bypass of compact stripping, and compactListFields retention of url_tags and destination_url; compactListFields also keeps the destination_urls array, and explicit --fields disables compact stripping on the CSV/plain output path too."
+}

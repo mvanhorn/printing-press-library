@@ -1014,10 +1014,15 @@ func compactListFields(items []map[string]any) json.RawMessage {
 		// Identity
 		"id": true, "name": true, "title": true, "identifier": true,
 		"code": true, "slug": true, "key": true,
+		"account_id": true, "campaign_id": true, "adset_id": true, "creative_id": true,
 		// Categorization
-		"status": true, "state": true, "type": true, "kind": true, "priority": true,
-		// Communication
+		"status": true, "effective_status": true, "configured_status": true, "account_status": true,
+		"state": true, "type": true, "kind": true, "priority": true,
+		"objective": true, "object_type": true, "call_to_action_type": true,
+		// Communication & tracking destinations
 		"url": true, "email": true,
+		"url_tags": true, "destination_url": true, "destination_urls": true,
+		"link_url": true, "object_url": true,
 		// Monetary
 		"price": true, "amount": true, "cost": true, "fare": true,
 		"rate": true, "currency": true,
