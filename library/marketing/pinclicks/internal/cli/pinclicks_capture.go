@@ -142,7 +142,8 @@ func fetchAccount(ctx context.Context, c *client.Client, username string) (map[s
 	return out, nil
 }
 func captureBestEffort(cmd *cobra.Command, flags *rootFlags, save func(*store.Store) error) {
-	if flags.dryRun || cliutil.IsVerifyEnv() {
+	// Honor PINCLICKS_NO_LOCAL_DATA: never write snapshots when the operator opted out.
+	if flags.dryRun || cliutil.IsVerifyEnv() || localDataDisabled() {
 		return
 	}
 	db, e := store.OpenWithContext(cmd.Context(), defaultDBPath("pinclicks-pp-cli"))

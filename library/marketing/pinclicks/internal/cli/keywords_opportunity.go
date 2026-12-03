@@ -58,7 +58,12 @@ func newNovelKeywordsOpportunityCmd(flags *rootFlags) *cobra.Command {
 					itemCancel()
 					return err
 				}
-				if ok {
+				stale := ok && flags.maxAge > 0 && time.Since(m.CapturedAt) > flags.maxAge
+				if ok && stale && flags.dataSource == "local" {
+					fmt.Fprintf(cmd.ErrOrStderr(), "note: search volume for %q captured %s ago\n", kw, time.Since(m.CapturedAt).Round(time.Minute))
+				}
+				// In auto mode a metric older than --max-age is refetched so old volume is not mixed with fresh pins.
+				if ok && (!stale || flags.dataSource == "local") {
 					volume = m.SearchVolume
 					gotMetric = true
 				}

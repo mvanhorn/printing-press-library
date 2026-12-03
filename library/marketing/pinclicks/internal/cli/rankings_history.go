@@ -31,17 +31,22 @@ func newNovelRankingsHistoryCmd(flags *rootFlags) *cobra.Command {
 		var liveRows []map[string]any
 		if flags.dataSource != "local" {
 			c, e := flags.newClient()
-			if e != nil {
-				return e
+			if e == nil {
+				liveRows, e = fetchRankings(ctx, c)
 			}
-			liveRows, e = fetchRankings(ctx, c)
 			if e != nil {
-				return e
+				// auto mode falls back to saved snapshots; live mode reports the failure.
+				if flags.dataSource == "live" {
+					return e
+				}
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: live rankings fetch failed (%v); showing saved snapshots\n", e)
+				liveRows = nil
+			} else {
+				b, _ := json.Marshal(liveRows)
+				captureBestEffort(cmd, flags, func(s *store.Store) error { return s.SaveResourceSnapshot(ctx, "rankings", "all", b, time.Now().UTC()) })
 			}
-			b, _ := json.Marshal(liveRows)
-			captureBestEffort(cmd, flags, func(s *store.Store) error { return s.SaveResourceSnapshot(ctx, "rankings", "all", b, time.Now().UTC()) })
 		}
-		db, e := openStoreForRead(ctx, "pinclicks-pp-cli")
+		db, e := openStoreForRead(cmd.Context(), "pinclicks-pp-cli") // local read: not bounded by the live --timeout
 		if e != nil {
 			return e
 		}
@@ -49,7 +54,7 @@ func newNovelRankingsHistoryCmd(flags *rootFlags) *cobra.Command {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"since": since, "snapshots": 0, "current_at": nil, "baseline_at": nil, "movers": make([]map[string]any, 0), "note": "no rankings snapshots in the window"}, flags)
 		}
 		defer db.Close()
-		snaps, e := db.ListResourceSnapshots(ctx, "rankings", "all", time.Now().Add(-dur))
+		snaps, e := db.ListResourceSnapshots(cmd.Context(), "rankings", "all", time.Now().Add(-dur))
 		if e != nil {
 			return e
 		}

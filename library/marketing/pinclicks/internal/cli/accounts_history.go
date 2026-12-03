@@ -5,6 +5,7 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/store"
@@ -31,20 +32,26 @@ func newNovelAccountsHistoryCmd(flags *rootFlags) *cobra.Command {
 		ctx, cancel := boundCtx(cmd.Context(), flags)
 		defer cancel()
 		if flags.dataSource != "local" {
+			var a map[string]any
 			c, e := flags.newClient()
-			if e != nil {
-				return e
+			if e == nil {
+				a, e = fetchAccount(ctx, c, args[0])
 			}
-			a, e := fetchAccount(ctx, c, args[0])
 			if e != nil {
-				return e
+				// An unknown account stays a hard miss; other failures fall back to saved snapshots in auto mode.
+				var ce *cliError
+				if flags.dataSource == "live" || (errors.As(e, &ce) && ce.code == 3) {
+					return e
+				}
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: live account fetch failed (%v); showing saved snapshots\n", e)
+			} else {
+				b, _ := json.Marshal(a)
+				captureBestEffort(cmd, flags, func(s *store.Store) error {
+					return s.SaveResourceSnapshot(ctx, "account", args[0], b, time.Now().UTC())
+				})
 			}
-			b, _ := json.Marshal(a)
-			captureBestEffort(cmd, flags, func(s *store.Store) error {
-				return s.SaveResourceSnapshot(ctx, "account", args[0], b, time.Now().UTC())
-			})
 		}
-		db, e := openStoreForRead(ctx, "pinclicks-pp-cli")
+		db, e := openStoreForRead(cmd.Context(), "pinclicks-pp-cli") // local read: not bounded by the live --timeout
 		if e != nil {
 			return e
 		}
@@ -52,7 +59,7 @@ func newNovelAccountsHistoryCmd(flags *rootFlags) *cobra.Command {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"username": args[0], "current_at": nil, "baseline_at": nil, "current": nil, "baseline": nil, "delta": nil, "note": "no account snapshots in the window"}, flags)
 		}
 		defer db.Close()
-		snaps, e := db.ListResourceSnapshots(ctx, "account", args[0], time.Now().Add(-dur))
+		snaps, e := db.ListResourceSnapshots(cmd.Context(), "account", args[0], time.Now().Add(-dur))
 		if e != nil {
 			return e
 		}
