@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/pinclicks-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261202-162944-cc0a8242",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

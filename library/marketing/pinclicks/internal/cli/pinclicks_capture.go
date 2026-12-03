@@ -1,0 +1,251 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/cliutil"
+	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/livewire"
+	"github.com/mvanhorn/printing-press-library/library/marketing/pinclicks/internal/store"
+	"github.com/spf13/cobra"
+)
+
+func decodeMap(raw json.RawMessage) map[string]any {
+	m := map[string]any{}
+	_ = json.Unmarshal(raw, &m)
+	return m
+}
+func nestedMap(m map[string]any, key string) map[string]any {
+	v, _ := m[key].(map[string]any)
+	if v == nil {
+		return map[string]any{}
+	}
+	return v
+}
+func maps(v any) []map[string]any {
+	a, _ := v.([]any)
+	out := []map[string]any{}
+	for _, x := range a {
+		if m, ok := x.(map[string]any); ok {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+func fetchTopPins(ctx context.Context, c *client.Client, keyword string, resolve bool) ([]map[string]any, map[string]any, error) {
+	raw, err := c.Get(ctx, "/pins", map[string]string{"search": keyword})
+	if err != nil {
+		return nil, nil, err
+	}
+	root := decodeMap(raw)
+	data := nestedMap(root, "data")
+	pins := maps(data["pins"])
+	metrics := nestedMap(data, "metrics")
+	for n := 0; resolve && n < 3 && pinsNeedResolve(pins); n++ {
+		raw, err = c.LivewireCall(ctx, "/pins", map[string]string{"search": keyword}, nil, []livewire.Call{{Method: "refreshPinData", Params: []any{}}})
+		if err != nil {
+			return nil, nil, err
+		}
+		data = nestedMap(decodeMap(raw), "data")
+		pins = maps(data["pins"])
+		if m := nestedMap(data, "metrics"); len(m) > 0 {
+			metrics = m
+		}
+	}
+	return pins, metrics, nil
+}
+func pinsNeedResolve(pins []map[string]any) bool {
+	for _, p := range pins {
+		if s, _ := p["resolve_status"].(string); s == "loading" || s == "unresolved" {
+			return true
+		}
+	}
+	return false
+}
+func fetchKeywordMetric(ctx context.Context, c *client.Client, keyword string) (store.KeywordMetric, []map[string]any, error) {
+	raw, e := c.Get(ctx, "/keyword-explorer", map[string]string{"search": keyword})
+	if e != nil {
+		return store.KeywordMetric{}, nil, e
+	}
+	d := nestedMap(decodeMap(raw), "data")
+	m := nestedMap(d, "metrics")
+	out := store.KeywordMetric{Keyword: keyword}
+	out.InterestID = idString(m["interest_id"])
+	out.SearchVolume = number(m["search_volume"])
+	out.FollowerCount = number(m["follower_count"])
+	return out, maps(decodeMap(raw)["rows"]), nil
+}
+func idString(v any) string {
+	switch n := v.(type) {
+	case string:
+		return n
+	case float64:
+		return strconv.FormatFloat(n, 'f', -1, 64)
+	case json.Number:
+		return n.String()
+	case nil:
+		return ""
+	}
+	return ""
+}
+func number(v any) *int64 {
+	switch n := v.(type) {
+	case float64:
+		i := int64(n)
+		return &i
+	case int64:
+		return &n
+	case json.Number:
+		i, err := n.Int64()
+		if err == nil {
+			return &i
+		}
+	}
+	return nil
+}
+func fetchRankings(ctx context.Context, c *client.Client) ([]map[string]any, error) {
+	r, e := c.LivewireCall(ctx, "/rankings", nil, map[string]any{"data.tables.default.records_per_page": "all"}, nil)
+	if e != nil {
+		return nil, e
+	}
+	return maps(decodeMap(r)["rows"]), nil
+}
+func fetchSearches(ctx context.Context, c *client.Client) ([]map[string]any, error) {
+	r, e := c.LivewireCall(ctx, "/searches", nil, map[string]any{"data.tables.default.records_per_page": "all"}, nil)
+	if e != nil {
+		return nil, e
+	}
+	return maps(decodeMap(r)["rows"]), nil
+}
+func fetchAccount(ctx context.Context, c *client.Client, username string) (map[string]any, error) {
+	// Account pages load in stages (loadEntryViewAccount, then refreshPerformance); follow them.
+	r, e := c.LivewireFollowInits(ctx, "/accounts/"+url.PathEscape(username), nil)
+	if e != nil {
+		return nil, e
+	}
+	d := nestedMap(decodeMap(r), "data")
+	a := nestedMap(d, "account")
+	if a["id"] == nil && a["username"] == nil {
+		return nil, notFoundErr(fmt.Errorf("pinterest account %q not found in PinClicks", username))
+	}
+	p := nestedMap(d, "performance")
+	out := map[string]any{"username": username, "full_name": a["full_name"], "following": d["following"], "performance": map[string]any{}}
+	for _, k := range []string{"keywords", "first", "top", "ranking", "newTop25", "lostTop25", "improved", "declined"} {
+		out["performance"].(map[string]any)[k] = p[k]
+	}
+	return out, nil
+}
+func captureBestEffort(cmd *cobra.Command, flags *rootFlags, save func(*store.Store) error) {
+	if flags.dryRun || cliutil.IsVerifyEnv() {
+		return
+	}
+	db, e := store.OpenWithContext(cmd.Context(), defaultDBPath("pinclicks-pp-cli"))
+	if e == nil {
+		defer db.Close()
+		e = save(db)
+	}
+	if e != nil {
+		fmt.Fprintf(cmd.ErrOrStderr(), "warning: snapshot capture failed: %v\n", e)
+	}
+}
+func loadOrFetchTopPins(cmd *cobra.Command, flags *rootFlags, c *client.Client, keyword string, refresh bool, dataSource string) ([]map[string]any, time.Time, string, error) {
+	ctx := cmd.Context()
+	if dataSource != "live" && (dataSource == "local" || !refresh) {
+		if db, e := openStoreForRead(ctx, "pinclicks-pp-cli"); e == nil && db != nil {
+			defer db.Close()
+			raw, at, found, e := db.LatestTopPins(ctx, keyword)
+			if e != nil {
+				return nil, time.Time{}, "", e
+			}
+			if found {
+				var p []map[string]any
+				if e = json.Unmarshal(raw, &p); e != nil {
+					return nil, time.Time{}, "", e
+				}
+				if dataSource == "local" && flags.maxAge > 0 && time.Since(at) > flags.maxAge {
+					fmt.Fprintf(cmd.ErrOrStderr(), "note: top pins for %q captured %s ago\n", keyword, time.Since(at).Round(time.Second))
+				}
+				if dataSource != "local" && flags.maxAge > 0 && time.Since(at) > flags.maxAge {
+					found = false
+				} else {
+					return p, at, "local", nil
+				}
+			}
+		} else if e != nil {
+			return nil, time.Time{}, "", e
+		}
+	}
+	if dataSource == "local" {
+		return []map[string]any{}, time.Time{}, "local", nil
+	}
+	if c == nil {
+		var e error
+		c, e = flags.newClient()
+		if e != nil {
+			return nil, time.Time{}, "", e
+		}
+	}
+	pins, metrics, e := fetchTopPins(ctx, c, keyword, true)
+	if e != nil {
+		return nil, time.Time{}, "", e
+	}
+	at := time.Now().UTC().Truncate(time.Second)
+	b, _ := json.Marshal(pins)
+	captureBestEffort(cmd, flags, func(s *store.Store) error {
+		if !pinsNeedResolve(pins) {
+			if e := s.SaveTopPins(ctx, keyword, b, at); e != nil {
+				return e
+			}
+		}
+		if len(metrics) == 0 {
+			return nil
+		}
+		return s.SaveKeywordMetrics(ctx, store.KeywordMetric{Keyword: keyword, InterestID: idString(metrics["interest_id"]), SearchVolume: number(metrics["search_volume"]), FollowerCount: number(metrics["follower_count"]), CapturedAt: at})
+	})
+	return pins, at, "live", nil
+}
+
+func perItemCtx(parent context.Context, flags *rootFlags) (context.Context, context.CancelFunc) {
+	if flags != nil && flags.timeout > 0 {
+		return context.WithTimeout(parent, flags.timeout)
+	}
+	return context.WithCancel(parent)
+}
+
+// fetchPinStats runs Pin Stats for up to 50 pin URLs. PinClicks answers a
+// first lookup of an unseen pin with a stub (no title, no annotations) while it
+// fetches the pin, so stub records are re-requested up to twice.
+func fetchPinStats(ctx context.Context, c *client.Client, urls []string) ([]map[string]any, error) {
+	var pins []map[string]any
+	for attempt := 0; attempt < 3; attempt++ {
+		r, err := c.LivewireCall(ctx, "/stats", nil, map[string]any{"search": strings.Join(urls, "\n")}, nil)
+		if err != nil {
+			return nil, err
+		}
+		pins = maps(nestedMap(decodeMap(r), "data")["pins"])
+		if !hasStubPin(pins) || attempt == 2 {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
+	return pins, nil
+}
+
+func hasStubPin(pins []map[string]any) bool {
+	for _, p := range pins {
+		if p["title"] == nil && len(annotationStrings(p["visual_annotation"])) == 0 && p["saves"] == nil {
+			return true
+		}
+	}
+	return false
+}

@@ -1,0 +1,361 @@
+name: pinclicks
+display_name: PinClicks
+description: PinClicks Pinterest keyword research, top pins, pin stats, account explorer and rank tracking (app.pinclicks.com, Laravel Livewire web app; reverse-engineered, no public API).
+cli_description: PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.
+version: 0.1.0
+spec_source: browser-sniffed
+base_url: https://app.pinclicks.com
+http_transport: standard
+health_check_path: /keyword-explorer
+category: marketing
+
+# Every page is an authenticated Livewire HTML document. The client converts
+# text/html Livewire responses to JSON before commands see them:
+#   {"component": <memo.name>, "data": <unwrapped wire:snapshot data>, "rows": [<Filament table rows>]}
+# so response_path below addresses that converted shape.
+auth:
+  type: cookie
+  header: Cookie
+  cookie_domain: "app.pinclicks.com"
+  cookies:
+    - remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d
+    - pinclicks_session
+    - XSRF-TOKEN
+  key_url: "https://app.pinclicks.com/login"
+
+config:
+  format: toml
+  path: "~/.config/pinclicks-pp-cli/config.toml"
+
+resources:
+  keywords:
+    description: Pinterest keyword research (Keyword Explorer, keyword detail, categories)
+    endpoints:
+      search:
+        method: GET
+        path: /keyword-explorer
+        description: Related keywords with Pinterest monthly search volume for a seed keyword (Keyword Explorer)
+        example: "  pinclicks-pp-cli keywords search \"self care\""
+        params:
+          - name: search
+            flag_name: keyword
+            type: string
+            required: true
+            positional: true
+            description: Seed keyword or topic, e.g. "self care"
+            example: self care
+        response:
+          type: array
+          item: KeywordRow
+        response_path: rows
+      categories:
+        method: GET
+        path: /keyword-explorer
+        description: Top Pinterest interest categories with search volume
+        response:
+          type: array
+          item: Category
+        response_path: data.topCategories
+      show:
+        method: GET
+        path: /keyword/{slug}/{interest_id}
+        description: Keyword detail - related interests, ancestor categories, search volume, followers and top pins
+        happy_args: "slug=self-care;interest_id=902295127269"
+        params:
+          - name: slug
+            type: string
+            required: true
+            positional: true
+            description: Keyword slug as shown in PinClicks URLs, e.g. self-care
+            example: self-care
+          - name: interest_id
+            type: string
+            required: true
+            positional: true
+            description: Pinterest interest id, e.g. 902295127269 (from keywords search)
+            example: "902295127269"
+        response:
+          type: object
+          item: KeywordDetail
+        response_path: data
+  pins:
+    description: Top ranking pins per keyword (Top Pins)
+    endpoints:
+      top:
+        method: GET
+        path: /pins
+        description: Top ranking Pinterest pins for a keyword with saves, Pin Score, grade and interest annotations
+        example: "  pinclicks-pp-cli pins top \"self care\""
+        params:
+          - name: search
+            flag_name: keyword
+            type: string
+            required: true
+            positional: true
+            description: Keyword to see top pins for, e.g. "self care"
+            example: self care
+        response:
+          type: array
+          item: Pin
+        response_path: data.pins
+  accounts:
+    description: Pinterest accounts (Account Explorer)
+    endpoints:
+      search:
+        method: GET
+        path: /accounts
+        description: Search Pinterest accounts, or list followed accounts when no search is given, with monthly views, reach, followers, pins and boards
+        params:
+          - name: search
+            flag_name: query
+            type: string
+            description: Username or name to search; omit to list followed accounts
+            example: allrecipes
+        response:
+          type: array
+          item: AccountRow
+        response_path: rows
+      show:
+        method: GET
+        path: /accounts/{username}
+        description: Account detail and keyword ranking performance (ranking keywords, top-25 gained/lost, improved/declined)
+        happy_args: "username=allrecipes"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: Pinterest username without @, e.g. allrecipes
+            example: allrecipes
+        response:
+          type: object
+          item: AccountDetail
+        response_path: data
+  rankings:
+    description: Tracked keyword rankings (Rank Tracker)
+    endpoints:
+      list:
+        method: GET
+        path: /rankings
+        description: Tracked keywords with current position, change, volume and followers
+        response:
+          type: array
+          item: RankingRow
+        response_path: rows
+  searches:
+    description: Tracked Pinterest search-suggestion changes (Search Tracker)
+    endpoints:
+      list:
+        method: GET
+        path: /searches
+        description: Tracked keywords with dropdown-suggestion and guided-search change status, volume and followers
+        response:
+          type: array
+          item: SearchRow
+        response_path: rows
+  links:
+    description: Pins linking to a domain (Link Explorer)
+    endpoints:
+      explore:
+        method: GET
+        path: /link-explorer
+        description: Pins that link to a website domain, with Pin Score, saves, repins, reactions and comments
+        example: "  pinclicks-pp-cli links explore allrecipes.com"
+        params:
+          - name: search
+            flag_name: domain
+            type: string
+            required: true
+            positional: true
+            description: Website domain, e.g. allrecipes.com
+            example: allrecipes.com
+        response:
+          type: array
+          item: LinkPinRow
+        response_path: rows
+  saved:
+    description: Saved keywords and saved pins
+    endpoints:
+      keywords:
+        method: GET
+        path: /saved-keywords
+        description: Keywords saved in PinClicks
+        response:
+          type: array
+          item: KeywordRow
+        response_path: rows
+      pins:
+        method: GET
+        path: /saved
+        description: Pins saved in PinClicks
+        response:
+          type: array
+          item: LinkPinRow
+        response_path: rows
+
+types:
+  KeywordRow:
+    fields:
+      - name: id
+        type: string
+        description: Pinterest interest id
+      - name: keyword
+        type: string
+      - name: volume
+        type: int
+        description: Pinterest monthly search volume
+      - name: url
+        type: string
+  Category:
+    fields:
+      - name: id
+        type: string
+      - name: label
+        type: string
+      - name: search_volume
+        type: int
+      - name: search_volume_display
+        type: string
+      - name: has_child
+        type: bool
+  KeywordDetail:
+    fields:
+      - name: id
+        type: string
+      - name: label
+        type: string
+      - name: ref
+        type: string
+      - name: related
+        type: array
+      - name: ancestors
+        type: array
+      - name: metrics
+        type: object
+      - name: pins
+        type: array
+  Pin:
+    fields:
+      - name: id
+        type: string
+      - name: numeric_pin_id
+        type: string
+      - name: position
+        type: int
+      - name: title
+        type: string
+      - name: description
+        type: string
+      - name: total_saves
+        type: int
+      - name: total_comments
+        type: int
+      - name: total_reactions
+        type: int
+      - name: pin_score
+        type: int
+      - name: pin_grade
+        type: int
+      - name: visual_annotation
+        type: array
+      - name: domain
+        type: string
+      - name: pinner_username
+        type: string
+      - name: board_name
+        type: string
+      - name: board_url
+        type: string
+      - name: dominant_color
+        type: string
+      - name: is_promoted
+        type: bool
+      - name: created_at
+        type: int
+      - name: resolve_status
+        type: string
+  AccountRow:
+    fields:
+      - name: username
+        type: string
+      - name: monthly_views
+        type: int
+      - name: monthly_reach
+        type: int
+      - name: followers
+        type: int
+      - name: pins
+        type: int
+      - name: boards
+        type: int
+  AccountDetail:
+    fields:
+      - name: account
+        type: object
+      - name: performance
+        type: object
+      - name: following
+        type: bool
+  RankingRow:
+    fields:
+      - name: id
+        type: string
+      - name: keyword
+        type: string
+      - name: position
+        type: string
+      - name: change
+        type: string
+      - name: volume
+        type: int
+      - name: followers
+        type: int
+      - name: updated
+        type: string
+  SearchRow:
+    fields:
+      - name: id
+        type: string
+      - name: keyword
+        type: string
+      - name: dropdown_suggestions
+        type: string
+      - name: guided_searches
+        type: string
+      - name: volume
+        type: int
+      - name: followers
+        type: int
+      - name: updated
+        type: string
+  LinkPinRow:
+    fields:
+      - name: id
+        type: string
+      - name: pin
+        type: string
+      - name: pin_url
+        type: string
+      - name: pin_score
+        type: int
+      - name: created
+        type: string
+      - name: appearances
+        type: int
+      - name: saves
+        type: int
+      - name: repins
+        type: int
+      - name: reactions
+        type: int
+      - name: comments
+        type: int
+
+# learn: keywords and accounts are open-ended (millions of Pinterest keywords),
+# so there is no finite entity seed set; only id shapes are seeded.
+learn:
+  ticker_patterns:
+    - "^[0-9]{12}$"
+    - "^https://www\\.pinterest\\.com/pin/[0-9]+/?$"
+  synonyms:
+    "search volume": "volume"

@@ -1,0 +1,511 @@
+{
+  "version": "1",
+  "summary": {
+    "target_url": "https://app.pinclicks.com/keyword-explorer?search=self+care",
+    "entry_count": 13,
+    "api_entry_count": 2,
+    "noise_entry_count": 11,
+    "host_distribution": {
+      "app.pinclicks.com": 13
+    },
+    "http_version_distribution": {
+      "http/1.1": 13
+    },
+    "time_start": "2026-12-02T23:37:43.917145Z",
+    "time_end": "2026-12-02T23:38:06.465179Z"
+  },
+  "reachability": {
+    "mode": "browser_clearance_http",
+    "confidence": 0.82,
+    "reasons": [
+      "browser session cookies or login redirect observed"
+    ],
+    "evidence": [
+      {
+        "entry_index": 0,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/keyword-explorer",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 1,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/keyword/self-care/902295127269",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 2,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/pins",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 3,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/accounts",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 4,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/accounts/example_account",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 5,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/rankings",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 6,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/searches",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 7,
+        "method": "GET",
+        "host": "app.pinclicks.com",
+        "path": "/link-explorer",
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "reason": "Cloudflare header or challenge marker"
+      },
+      {
+        "entry_index": 11,
+        "method": "POST",
+        "host": "app.pinclicks.com",
+        "path": "/livewire/update",
+        "status": 200,
+        "content_type": "application/json",
+        "reason": "cookie header"
+      }
+    ]
+  },
+  "protocols": [
+    {
+      "label": "rest_json",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "entry_index": 11,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 12,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        }
+      ]
+    },
+    {
+      "label": "html_scrape",
+      "confidence": 0.55,
+      "evidence": [
+        {
+          "entry_index": 0,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/keyword-explorer",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 1,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/keyword/self-care/902295127269",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 2,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/pins",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 3,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/accounts",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 4,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/accounts/example_account",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 5,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/rankings",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 6,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/searches",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 7,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/link-explorer",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 8,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/saved-keywords",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 9,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/saved",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 10,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/stats",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "HTML response observed"
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "candidates": [
+      {
+        "type": "cookie",
+        "confidence": 0.8,
+        "cookie_names": [
+          "\u003credacted: pinclicks_session",
+          "XSRF-TOKEN",
+          "remember_web_*\u003e"
+        ],
+        "evidence": [
+          {
+            "entry_index": 11,
+            "method": "POST",
+            "host": "app.pinclicks.com",
+            "path": "/livewire/update",
+            "status": 200,
+            "content_type": "application/json",
+            "reason": "cookie header"
+          },
+          {
+            "entry_index": 12,
+            "method": "POST",
+            "host": "app.pinclicks.com",
+            "path": "/livewire/update",
+            "status": 200,
+            "content_type": "application/json",
+            "reason": "cookie header"
+          }
+        ]
+      }
+    ]
+  },
+  "protections": [
+    {
+      "label": "cloudflare",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "entry_index": 0,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/keyword-explorer",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 1,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/keyword/self-care/902295127269",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 2,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/pins",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 3,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/accounts",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 4,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/accounts/example_account",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 5,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/rankings",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 6,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/searches",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 7,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/link-explorer",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 8,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/saved-keywords",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 9,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/saved",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        },
+        {
+          "entry_index": 10,
+          "method": "GET",
+          "host": "app.pinclicks.com",
+          "path": "/stats",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "reason": "Cloudflare header or challenge marker"
+        }
+      ]
+    }
+  ],
+  "endpoint_clusters": [
+    {
+      "host": "app.pinclicks.com",
+      "method": "POST",
+      "path": "/livewire/update",
+      "count": 2,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json"
+      ],
+      "size_class": "large",
+      "request_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "_token",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "components",
+            "type": "array",
+            "required": true
+          }
+        ]
+      },
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "assets",
+            "type": "array"
+          },
+          {
+            "name": "components",
+            "type": "array",
+            "required": true
+          }
+        ]
+      },
+      "observed_auth": [
+        "cookie"
+      ],
+      "normalization_flags": [
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 11,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "endpoint cluster member"
+        },
+        {
+          "entry_index": 12,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    }
+  ],
+  "request_sequences": [
+    {
+      "label": "observed_api_flow",
+      "confidence": 0.65,
+      "evidence": [
+        {
+          "entry_index": 11,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 12,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "observed API request order"
+        }
+      ],
+      "notes": [
+        "HAR timing available for at least one request."
+      ]
+    }
+  ],
+  "candidate_commands": [
+    {
+      "name": "create_update",
+      "resource": "update",
+      "confidence": 0.55,
+      "rationale": "Derived from observed POST /livewire/update traffic.",
+      "evidence": [
+        {
+          "entry_index": 11,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "endpoint cluster member"
+        },
+        {
+          "entry_index": 12,
+          "method": "POST",
+          "host": "app.pinclicks.com",
+          "path": "/livewire/update",
+          "status": 200,
+          "content_type": "application/json",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    }
+  ],
+  "generation_hints": [
+    "browser_clearance_required",
+    "requires_browser_auth",
+    "requires_protected_client"
+  ]
+}

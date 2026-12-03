@@ -1,0 +1,6 @@
+{"schema_version": 2, "id": "pinclicks-not-found-exits", "applied_at": "2026-12-02", "base_run_id": "20261202-162944-cc0a8242", "base_printing_press_version": "4.36.1",
+ "summary": "Snapshot commands print their JSON result then exit 3 when no data exists; search-style novel commands opt out of the invalid-argument probe.",
+ "reason": "Agents need a miss to be distinguishable from an empty success; Pinterest search fuzzy-matches any string, so arbitrary keywords are valid input.",
+ "files": ["internal/cli/annotations_top.go", "internal/cli/pins_brief.go", "internal/cli/keywords_opportunity.go", "internal/cli/rankings_history.go"],
+ "call_sites": ["notFoundErr"],
+ "validated_outcome": "live dogfood 147/147 including error_path rows."}

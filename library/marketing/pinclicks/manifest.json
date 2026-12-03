@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "pinclicks-pp-mcp",
+  "display_name": "PinClicks",
+  "version": "0.1.0",
+  "description": "PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/pinclicks-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/pinclicks-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

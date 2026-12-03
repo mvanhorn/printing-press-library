@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-03T02:29:06.561409Z",
+  "printing_press_version": "4.36.1",
+  "api_name": "pinclicks",
+  "display_name": "PinClicks",
+  "cli_name": "pinclicks-pp-cli",
+  "creator": {
+    "handle": "ElizabethcStone",
+    "name": "ElizabethcStone"
+  },
+  "owner": "elizabethcstone",
+  "printer": "ElizabethcStone",
+  "printer_name": "ElizabethcStone",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_source": "sniffed",
+  "spec_checksum": "sha256:ae7397167b3ef19cf4b81f04dda9dff0ee39994051237ccae3c9cb82f1c14229",
+  "run_id": "20261202-162944-cc0a8242",
+  "category": "marketing",
+  "description": "PinClicks keyword volume, top pins and annotations from the terminal, plus rank history and cross-keyword annotation analysis the web app can't do.",
+  "homepage": "https://www.pinclicks.com/",
+  "mcp_binary": "pinclicks-pp-mcp",
+  "mcp_tool_count": 11,
+  "mcp_ready": "partial",
+  "api_version": "0.1.0",
+  "auth_type": "cookie",
+  "auth_key_url": "https://app.pinclicks.com/login",
+  "novel_features": [
+    {
+      "name": "Cross-keyword annotation frequency",
+      "command": "annotations top",
+      "description": "See which Pinterest interest annotations the top pins share across several keywords at once."
+    },
+    {
+      "name": "Domain presence in top pins",
+      "command": "pins presence",
+      "description": "Find where your own sites appear in any keyword's top pins without using Rank Tracker slots."
+    },
+    {
+      "name": "Rank history and movers",
+      "command": "rankings history",
+      "description": "See how every tracked keyword moved since last week (each run records a snapshot; movement shows once two or more runs exist)."
+    },
+    {
+      "name": "Annotation gap for an existing pin",
+      "command": "annotations gap",
+      "description": "List the winning annotations one of your pins (a https://www.pinterest.com/pin/ URL or pin id) is missing for a target keyword."
+    },
+    {
+      "name": "Keyword opportunity",
+      "command": "keywords opportunity",
+      "description": "Rank candidate keywords by search volume against how strong their current top pins are."
+    },
+    {
+      "name": "Account performance history",
+      "command": "accounts history",
+      "description": "See how an account's ranking keywords and top-25 gains and losses changed over time (each run records a snapshot; the first run is the baseline)."
+    },
+    {
+      "name": "Single-keyword pin brief",
+      "command": "pins brief",
+      "description": "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, title lengths, colors, domains and pinners (pin grades are usually not provided by PinClicks and show as unknown)."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Cross-keyword annotation frequency",
+      "command": "annotations top",
+      "description": "See which Pinterest interest annotations the top pins share across several keywords at once."
+    },
+    {
+      "name": "Domain presence in top pins",
+      "command": "pins presence",
+      "description": "Find where your own sites appear in any keyword's top pins without using Rank Tracker slots."
+    },
+    {
+      "name": "Rank history and movers",
+      "command": "rankings history",
+      "description": "See how every tracked keyword moved since last week."
+    },
+    {
+      "name": "Annotation gap for an existing pin",
+      "command": "annotations gap",
+      "description": "List the winning annotations one of your pins (a https://www.pinterest.com/pin/ URL or pin id) is missing for a target keyword."
+    },
+    {
+      "name": "Keyword opportunity",
+      "command": "keywords opportunity",
+      "description": "Rank candidate keywords by search volume against how strong their current top pins are."
+    },
+    {
+      "name": "Account performance history",
+      "command": "accounts history",
+      "description": "See how an account's ranking keywords and top-25 gains and losses changed over time."
+    },
+    {
+      "name": "Single-keyword pin brief",
+      "command": "pins brief",
+      "description": "Get a compact profile of what wins for a keyword: annotations, median saves, Pin Score, grades, formats, title lengths, colors and domains."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 45,
+    "total": 45,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 95,
+      "grade": "A",
+      "total": 95
+    }
+  }
+}
