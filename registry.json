@@ -17030,9 +17030,9 @@
       "path": "library/ai/keenable",
       "release": {
         "cli_name": "keenable-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T23:02:46Z",
-        "source_commit": "26100c56385f0c44e531b1d4659a147c927decc4"
+        "version": "2026.12.1",
+        "released_at": "2026-12-03T09:52:03Z",
+        "source_commit": "407c6388eb2cc83375ecbe382661ab64d02bdf4b"
       },
       "printer": "SomSamantray",
       "printer_name": "Som Samantray",
