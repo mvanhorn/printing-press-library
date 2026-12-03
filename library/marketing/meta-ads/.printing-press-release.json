@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "meta-ads",
   "cli_name": "meta-ads-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-24T08:50:29Z",
-  "source_commit": "469460cb10aeff441f8d8aa9cad6f63f0d8fa3c6",
+  "version": "2026.12.1",
+  "released_at": "2026-12-03T10:04:45Z",
+  "source_commit": "1dc5fedc2d53ecbfcf3378697200079e2b84cda9",
   "printing_press_version": "4.18.1",
   "run_id": "20260528-183943",
   "changes": [
     {
-      "title": "fix(meta-ads): target Graph/Marketing API v26.0 (v19.0 is expired)",
-      "pr": 2371,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2371",
-      "commit": "469460cb10aeff441f8d8aa9cad6f63f0d8fa3c6"
+      "title": "feat(meta-ads): add --fields/--limit defaults and surface creative url_tags and destination URLs",
+      "pr": 2519,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2519",
+      "commit": "1dc5fedc2d53ecbfcf3378697200079e2b84cda9"
     }
   ]
 }
