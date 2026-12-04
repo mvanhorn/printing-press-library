@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "thesportsdb-premium-key-mask",
+  "applied_at": "2026-12-02",
+  "base_run_id": "20261202-034600-51f0a85a",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Mask a premium API key in all printed URLs, errors and dry-run output.",
+  "reason": "The key travels in the URL path, which generated masking does not cover; there is no hook to register extra secrets.",
+  "files": [
+    "internal/client/client.go"
+  ],
+  "markers": [
+    "addCredential(c.Config.PremiumKey())"
+  ]
+}

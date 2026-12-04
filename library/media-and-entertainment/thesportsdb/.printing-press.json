@@ -1,0 +1,115 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-02T11:27:37.283734275Z",
+  "printing_press_version": "4.36.1",
+  "api_name": "thesportsdb",
+  "display_name": "TheSportsDB",
+  "cli_name": "thesportsdb-pp-cli",
+  "creator": {
+    "handle": "surGeonGG",
+    "name": "surgeongg"
+  },
+  "owner": "surgeongg",
+  "printer": "surGeonGG",
+  "printer_name": "surgeongg",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:9b89bf23e81f06fd72ca3f120d80d252665080d565b9b5e7f080b859fe2e9bd1",
+  "run_id": "20261202-034600-51f0a85a",
+  "category": "media-and-entertainment",
+  "description": "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further.",
+  "homepage": "https://www.thesportsdb.com",
+  "mcp_binary": "thesportsdb-pp-mcp",
+  "mcp_tool_count": 37,
+  "mcp_public_tool_count": 37,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "endpoint_template_vars": [
+    "apikey"
+  ],
+  "endpoint_template_var_defaults": {
+    "apikey": "123"
+  },
+  "novel_features": [
+    {
+      "name": "Team ID resolver",
+      "command": "resolve",
+      "description": "Turn team names into TheSportsDB team IDs, one at a time or in bulk, with the reason each one matched; it never guesses on near-misses."
+    },
+    {
+      "name": "Fixtures view",
+      "command": "fixtures",
+      "description": "Upcoming and recent games for a team or league in one list, with UTC and local kickoff, status, score and W/D/L. On the free key a team's lists hold home games only."
+    },
+    {
+      "name": "Settlement check",
+      "command": "settle",
+      "description": "Check whether finished games have a final score, or were postponed, cancelled or abandoned; checks up to 25 games per run."
+    },
+    {
+      "name": "Day slate",
+      "command": "day",
+      "description": "Every game on a date for the leagues you pass with --league (all by default); on the free key each league returns at most 3 games and is flagged truncated."
+    },
+    {
+      "name": "Kickoff and status changes",
+      "command": "moved",
+      "description": "Find games whose kickoff time, venue or status changed since the last saved copy."
+    },
+    {
+      "name": "Next TV and highlights",
+      "command": "tv-next",
+      "description": "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Team ID resolver",
+      "command": "resolve",
+      "description": "Turn team names into TheSportsDB team IDs, one at a time or in bulk, with the reason each one matched; it never guesses on near-misses."
+    },
+    {
+      "name": "Fixtures view",
+      "command": "fixtures",
+      "description": "Upcoming and recent games for a team or league in one list, with UTC and local kickoff, status, score and W/D/L. On the free key a team's lists hold home games only."
+    },
+    {
+      "name": "Settlement check",
+      "command": "settle",
+      "description": "Check whether finished games have a final score, or were postponed, cancelled or abandoned; checks up to 25 games per run."
+    },
+    {
+      "name": "Day slate",
+      "command": "day",
+      "description": "Every game on a date for the leagues you pass with --league (all by default); on the free key each league returns at most 3 games and is flagged truncated."
+    },
+    {
+      "name": "Kickoff and status changes",
+      "command": "moved",
+      "description": "Find games whose kickoff time, venue or status changed since the last saved copy."
+    },
+    {
+      "name": "Next TV and highlights",
+      "command": "tv-next",
+      "description": "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 97.61904761904762,
+    "passed": 41,
+    "total": 42,
+    "failed": 1,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 92,
+      "grade": "A",
+      "total": 92
+    }
+  }
+}

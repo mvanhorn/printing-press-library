@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/thesportsdb-pp-cli
+/thesportsdb-pp-cli.exe
+/thesportsdb-pp-mcp
+/thesportsdb-pp-mcp.exe
+/bin/
+/build/
+/dist/
