@@ -137,12 +137,18 @@ The login flow requests Monarch's trusted-device `/auth/login/` token and refuse
 - `accounts` — list accounts with balances, type, and institution
 - `tags` — list household transaction tags and counts
 - `categories` — list transaction categories with group and ID
+- `categories create` — create a category, optionally with monthly rollover; dry-run unless `--yes` is passed, refuses duplicate names
+- `categories rollover` — turn monthly rollover on or off for a category; dry-run unless `--yes` is passed
+- `categories rename` — rename a category, refusing a name that already exists; dry-run unless `--yes` is passed
+- `budget set` — set one category's planned amount for a month; dry-run unless `--yes` is passed, and the new amount is read back
 - `transactions` — list recent transactions with merchant, category, account, amount, and tags
 - `transactions create` — create a manual transaction; dry-run unless `--yes` is passed
 - `transactions update` — update a transaction by ID; dry-run unless `--yes` is passed
 - `transactions set-tags` — replace all tags on a transaction; dry-run unless `--yes` is passed
 - `transactions delete` — delete a transaction by ID; dry-run unless `--yes` is passed
 - `transactions get` — show one transaction with splits, tags, notes, goal, and attachments as JSON
+- `goals` — list savings goals with balance and target
+- `transactions link-goal` — link a transaction to a savings goal (or `--unlink`); dry-run unless `--yes` is passed, and the link is read back
 - `transactions split` — split a transaction into category lines or clear its splits; dry-run unless `--yes` is passed, and the splits must sum to `--expect-total`
 - `cashflow` — summarize income, expenses, net savings, and savings rate for a date range
 - `query` — run a read-only GraphQL query from a file; GraphQL mutations are refused
@@ -159,12 +165,16 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --category-id CATEGORY_I
 monarch-money-pp-cli transactions set-tags TRANSACTION_ID --tag-id TAG_ID --tag-id ANOTHER_TAG_ID
 monarch-money-pp-cli transactions get TRANSACTION_ID
 monarch-money-pp-cli transactions split TRANSACTION_ID --file splits.json --expect-total -142.37
+monarch-money-pp-cli categories create --group-id GROUP_ID --name 'Payment Plans' --rollover-start 2026-10
+monarch-money-pp-cli categories rollover CATEGORY_ID --start 2026-08
+monarch-money-pp-cli categories rename CATEGORY_ID --name 'New Name'
+monarch-money-pp-cli budget set CATEGORY_ID --month 2026-12 --amount 29
 monarch-money-pp-cli cashflow --start 2026-01-01 --end 2026-01-31
 ```
 
 ## Safety model
 
-GraphQL writes are exposed through explicit commands with narrow inputs. Transaction write commands print a dry-run payload by default and require `--yes` before sending a mutation to Monarch.
+GraphQL writes are exposed through explicit commands with narrow inputs. Transaction, category, and budget write commands print a dry-run payload by default and require `--yes` before sending a mutation to Monarch.
 
 `query` performs a safety check and refuses query files containing `mutation`; it is not a raw write escape hatch.
 

@@ -197,6 +197,7 @@ func newTransactionsCmd() *cobra.Command {
 	cmd.AddCommand(newTransactionSetTagsCmd())
 	cmd.AddCommand(newTransactionGetCmd())
 	cmd.AddCommand(newTransactionSplitCmd())
+	cmd.AddCommand(newTransactionLinkGoalCmd())
 	return cmd
 }
 

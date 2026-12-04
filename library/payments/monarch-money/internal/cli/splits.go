@@ -22,6 +22,7 @@ const categoriesQuery = `query GetCategories {
     isDisabled
     group { id name type }
   }
+  categoryGroups { id name type }
 }`
 
 const transactionDetailQuery = `query GetTransactionDrawer($id: UUID!, $redirectPosted: Boolean) {
@@ -50,6 +51,7 @@ const transactionDetailQuery = `query GetTransactionDrawer($id: UUID!, $redirect
     account { id displayName }
     category { id name }
     goal { id }
+    savingsGoalEvent { id amount type goal { id name } }
     merchant { id name }
     tags { id name }
   }
@@ -117,6 +119,7 @@ func newCategoriesCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output raw JSON")
+	cmd.AddCommand(newCategoryCreateCmd(), newCategoryRolloverCmd(), newCategoryRenameCmd())
 	return cmd
 }
 
