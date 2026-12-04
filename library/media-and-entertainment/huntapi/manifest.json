@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "huntapi-pp-mcp",
+  "display_name": "HuntAPI",
+  "version": "1.0.0",
+  "description": "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/huntapi-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/huntapi-pp-mcp",
+      "args": [],
+      "env": {
+        "HUNTAPI_API_KEY": "${user_config.huntapi_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "huntapi_api_key": {
+      "type": "string",
+      "title": "HUNTAPI_API_KEY",
+      "description": "Sets HUNTAPI_API_KEY for the HuntAPI MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

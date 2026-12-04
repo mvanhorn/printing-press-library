@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "huntapi-promoted-command-prose",
+  "applied_at": "2026-12-04",
+  "base_run_id": "20261204-120111-63d3d2d4",
+  "base_printing_press_version": "4.35.6",
+  "summary": "Short, Long and Example text of the promoted video, audio, media and stats commands rewritten, with the brand spelled HuntAPI.",
+  "reason": "The spec-derived text read 'Manage <resource>' and 'Huntapi'; examples needed a quoted URL, metadata.* selects and the 403 note for stats.",
+  "files": [
+    "internal/cli/promoted_video.go",
+    "internal/cli/promoted_audio.go",
+    "internal/cli/promoted_media.go",
+    "internal/cli/promoted_stats.go"
+  ],
+  "validated_outcome": "verify-skill and validate-narrative pass in shipcheck; live dogfood 121/121."
+}

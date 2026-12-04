@@ -1,0 +1,111 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-04T18:52:17.981188Z",
+  "printing_press_version": "4.35.6",
+  "api_name": "huntapi",
+  "display_name": "HuntAPI",
+  "cli_name": "huntapi-pp-cli",
+  "creator": {
+    "handle": "josselinlbe",
+    "name": "Josselin"
+  },
+  "owner": "josselinlbe",
+  "printer": "josselinlbe",
+  "printer_name": "Josselin",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:e0e919bfc4cdea4b96ae0de7194e61e7347289fae4f8e1aa2dbc59650d65416e",
+  "run_id": "20261204-120111-63d3d2d4",
+  "category": "media-and-entertainment",
+  "description": "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history.",
+  "homepage": "https://www.huntapi.com",
+  "mcp_binary": "huntapi-pp-mcp",
+  "mcp_tool_count": 6,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "api_key",
+  "auth_preference": "ApiKeyAuth",
+  "auth_env_vars": [
+    "HUNTAPI_API_KEY"
+  ],
+  "novel_features": [
+    {
+      "name": "One-shot download",
+      "command": "download",
+      "description": "Turn a media URL into a saved video or audio file in one command: submit, wait with progress, save."
+    },
+    {
+      "name": "Free pre-flight",
+      "command": "preflight",
+      "description": "Check a list of URLs for free and drop unavailable, too long, too large or already-downloaded items before spending credits."
+    },
+    {
+      "name": "Local job history",
+      "command": "history",
+      "description": "List the download jobs this CLI submitted or polled, with status, title and hosted file URL, even after a webhook was lost."
+    },
+    {
+      "name": "Reconcile jobs",
+      "command": "reconcile",
+      "description": "Refresh every unfinished job at once, save finished files and optionally retry failures under a credit cap."
+    },
+    {
+      "name": "Spend and runway",
+      "command": "spend",
+      "description": "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal."
+    },
+    {
+      "name": "Download manifest",
+      "command": "manifest",
+      "description": "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "One-shot download",
+      "command": "download",
+      "description": "Turn a media URL into a saved video or audio file in one command: submit, wait with progress, save."
+    },
+    {
+      "name": "Free pre-flight",
+      "command": "preflight",
+      "description": "Check a list of URLs for free and drop unavailable, too long, too large or already-downloaded items before spending credits."
+    },
+    {
+      "name": "Local job history",
+      "command": "history",
+      "description": "List the download jobs this CLI submitted or polled, with status, title and hosted file URL, even after a webhook was lost."
+    },
+    {
+      "name": "Reconcile jobs",
+      "command": "reconcile",
+      "description": "Refresh every unfinished job at once, save finished files and optionally retry failures under a credit cap."
+    },
+    {
+      "name": "Spend and runway",
+      "command": "spend",
+      "description": "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal."
+    },
+    {
+      "name": "Download manifest",
+      "command": "manifest",
+      "description": "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 38,
+    "total": 38,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 89,
+      "grade": "A",
+      "total": 89
+    }
+  }
+}

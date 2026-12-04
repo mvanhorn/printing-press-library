@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/huntapi-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261204-120111-63d3d2d4",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

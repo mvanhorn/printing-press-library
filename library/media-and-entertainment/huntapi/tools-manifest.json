@@ -1,0 +1,272 @@
+{
+  "api_name": "huntapi",
+  "base_url": "https://api.huntapi.com",
+  "description": "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "api_key",
+    "header": "x-api-key",
+    "in": "header",
+    "env_vars": [
+      "HUNTAPI_API_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "HUNTAPI_API_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "audio_download",
+      "description": "Download audio from a URL via HuntAPI and receive a job id. **Credit cost:** 1 credit per call **Async:** This endpoint runs asynchronously. Use the jobs endpoint to poll for results. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false) (plus 6 more). Returns the new AudioDownloadResponse.",
+      "method": "POST",
+      "path": "/v1/audio/download",
+      "params": [
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "audio_format",
+          "type": "string",
+          "location": "body",
+          "description": "Desired output format for the audio. Available options: - `mp3`: MP3 format (default option) - `m4a`: MPEG-4 Audio format - `wav`: Waveform Audio File Format **Note:** This is a format preference. While we will do our best to provide the requested format, due to technical limitations or conversion issues, the final output format may differ from the requested one."
+        },
+        {
+          "name": "audio_quality",
+          "type": "string",
+          "location": "body",
+          "description": "Desired audio quality. Available options: - `best`: Best available quality (default) - `320kbps`: High quality - `256kbps`: Standard quality - `128kbps`: Low quality"
+        },
+        {
+          "name": "download_type",
+          "type": "string",
+          "location": "body",
+          "description": "Desired download type. Supported values: `audio` (default)."
+        },
+        {
+          "name": "max_duration",
+          "type": "float",
+          "location": "body",
+          "description": "Maximum duration of the downloaded content in seconds. If the audio is longer than this value, only the content up to this duration will be downloaded."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "location": "body",
+          "description": "URL to download audio from. **Notes:** Some audios cannot be downloaded for the following reasons: - **Private content:** If the content is set as private by its owner - **Unavailable content:** If the content has been deleted or is no longer accessible - **Age restricted content:** If the content is age restricted In these cases, the API will return an explanatory error message.",
+          "required": true
+        },
+        {
+          "name": "webhook_authorization",
+          "type": "string",
+          "location": "body",
+          "description": "Authorization header for the webhook. This parameter allows you to add authentication to your webhook endpoint. This value will be included in the **`Authorization`** header when making the webhook request to your server. Example: ``` Authorization: Bearer \u003cREDACTED_BEARER_TOKEN_EXAMPLE\u003e ```"
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "URL of the webhook where results will be sent. When specified, the system will attempt to send the response to this URL up to 3 times with a 5-second delay between each attempt. The results will be sent as a POST request. The payload will be sent in JSON format with one of the following structures: On **success**: ```json { 'id': 'string', // the job id, 'status': 'CompletedJob', // the job status, 'result': { 'metadata': { // filtered metadata object }, 'response': 'https://s3.huntapi.com/audios/audio_id.mp3' } } ``` On **error**: ```json { 'id': 'string', // the job id, 'status': 'Error', // the job status, 'error': 'string' // the error message (private, unavailable, age restricted, etc.) } ```"
+        }
+      ]
+    },
+    {
+      "name": "huntapi-jobs_id",
+      "description": "Poll status, progress (0–100), and result of an async HuntAPI job. Required: id. Returns the HuntapiJobsIdResponse.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Job UUID returned as `job_id` by async endpoints such as `/v1/video/download` and `/v1/audio/download`. Poll this endpoint until `status` is terminal (`CompletedJob`, `Error`, `NotFound`, or `BadRequest`). While the job runs, use `progress` (0–100) to show a progress bar.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "media_metadata",
+      "description": "Free: get a media URL's file size and full metadata without downloading the file. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false). Returns the MediaMetadataResponse.",
+      "method": "GET",
+      "path": "/v1/media/metadata",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Public media URL to inspect: YouTube (videos, Shorts, lives), TikTok, Instagram, Facebook, X, Vimeo, Twitch, Reddit, Dailymotion, SoundCloud and many other video and audio sites, plus Gemini, ChatGPT, Claude and NotebookLM share links. Returns the **file size** (`filesize`, `filesize_human`) and full metadata (title, duration, channel, engagement, codecs, resolution, chapters, subtitles…) **without downloading** the file. **Free: 0 credits.** **Notes:** Some URLs cannot be inspected: - **Private content** - **Unavailable / deleted content** - **Age restricted content** In these cases, the API returns an explanatory error message.",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "stats_stats",
+      "description": "Infrastructure health for an engine or endpoint over the last hour. Not scoped to your account or tenant. Enabled per account: HTTP 403 means contact support to activate it. Optional: engine, path. Returns the StatsStatsResponse.",
+      "method": "GET",
+      "path": "/v1/stats",
+      "params": [
+        {
+          "name": "engine",
+          "type": "string",
+          "location": "query",
+          "description": "API family to check, for example `video`. Provide at least `engine` or `path`."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "Specific endpoint to check, for example `/v1/video/download`. If you also pass `engine`, use an endpoint from that API."
+        }
+      ]
+    },
+    {
+      "name": "usage_usage",
+      "description": "Retrieve real-time usage statistics and credit balance for your Huntapi account. Returns the UsageUsageResponse.",
+      "method": "GET",
+      "path": "/v1/usage",
+      "params": []
+    },
+    {
+      "name": "video_download",
+      "description": "**Credit cost:** 1 credit per call **Async:** This endpoint runs asynchronously. Use the jobs endpoint to poll for results. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false) (plus 6 more). Returns the new VideoDownloadResponse.",
+      "method": "POST",
+      "path": "/v1/video/download",
+      "params": [
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "download_type",
+          "type": "string",
+          "location": "body",
+          "description": "Desired download type. You have three options: - `audio_video`: Downloads the complete video with audio (default option) - `audio`: Downloads only the audio track of the video (useful for extracting music or podcasts) - `video`: Downloads only the video part, without sound (ideal for visual content only)"
+        },
+        {
+          "name": "max_duration",
+          "type": "float",
+          "location": "body",
+          "description": "Maximum duration of the downloaded content in seconds. If the video/audio is longer than this value, only the content up to this duration will be downloaded."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "location": "body",
+          "description": "Video URL to download. **Notes:** Some videos cannot be downloaded for the following reasons: - **Private videos:** If the video is set as private by its owner - **Unavailable videos:** If the video has been deleted or is no longer accessible - **Age restricted videos:** If the video is age restricted. In these cases, the API will return an explanatory error message.",
+          "required": true
+        },
+        {
+          "name": "video_format",
+          "type": "string",
+          "location": "body",
+          "description": "Desired output format for the video. Available options: - `mp4`: MP4 format (default option) - `webm`: WebM format - `mkv`: Matroska Video format **Note:** This is a format preference. While we will do our best to provide the requested format, due to technical limitations or conversion issues, the final output format may differ from the requested one. In such cases, the video will be provided in the most compatible format available."
+        },
+        {
+          "name": "video_quality",
+          "type": "string",
+          "location": "body",
+          "description": "Desired video quality. Available options: - `best`: Best available quality (default) - `1080p`: Full HD quality (1920x1080) - `720p`: HD quality (1280x720) - `480p`: SD quality (854x480) - `360p`: Low quality (640x360) **Note:** If the video is **longer than 1 hour**, we automatically lower it to `720p`."
+        },
+        {
+          "name": "webhook_authorization",
+          "type": "string",
+          "location": "body",
+          "description": "Authorization header for the webhook. This parameter allows you to add authentication to your webhook endpoint. This value will be included in the `Authorization` header when making the webhook request to your server. Example: ``` Authorization: Bearer \u003cREDACTED_BEARER_TOKEN_EXAMPLE\u003e ```"
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "URL of the webhook where results will be sent. When specified, the system will attempt to send the response to this URL up to 3 times with a 5-second delay between each attempt. The results will be sent as a POST request. The payload will be sent in JSON format with one of the following structures: On success: ```json { 'id': 'string', // the job id, 'status': 'CompletedJob', // the job status, 'result': { 'metadata': { // filtered metadata object }, 'response': 'https://s3.huntapi.com/videos/video_id.mp4' } } ``` On error: ```json { 'id': 'string', // the job id, 'status': 'Error', // the job status, 'error': 'string' // the error message (private, unavailable, age restricted, etc.) } ```"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "One-shot download",
+      "command": "download",
+      "description": "Turn a media URL into a saved video or audio file in one command: submit, wait with progress, save."
+    },
+    {
+      "name": "Free pre-flight",
+      "command": "preflight",
+      "description": "Check a list of URLs for free and drop unavailable, too long, too large or already-downloaded items before spending credits."
+    },
+    {
+      "name": "Local job history",
+      "command": "history",
+      "description": "List the download jobs this CLI submitted or polled, with status, title and hosted file URL, even after a webhook was lost."
+    },
+    {
+      "name": "Reconcile jobs",
+      "command": "reconcile",
+      "description": "Refresh every unfinished job at once, save finished files and optionally retry failures under a credit cap."
+    },
+    {
+      "name": "Spend and runway",
+      "command": "spend",
+      "description": "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal."
+    },
+    {
+      "name": "Download manifest",
+      "command": "manifest",
+      "description": "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved."
+    }
+  ]
+}
