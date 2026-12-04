@@ -47,8 +47,8 @@ var modSyncResources = map[string]modSyncSpec{
 // replaces the subreddit's rows. modlog and posts are feeds and only upsert.
 var snapshotResources = map[string]bool{"modqueue": true, "roster": true}
 
-// maxSnapshotPages bounds cursor following; Reddit listings stop near 1000 items.
-const maxSnapshotPages = 50
+// maxListingPages bounds cursor following; Reddit listings stop near 1000 items.
+const maxListingPages = 50
 
 type modSyncResult struct {
 	Subreddits []string          `json:"subreddits"`
@@ -189,7 +189,13 @@ func newModSyncCmd(flags *rootFlags) *cobra.Command {
 			if res.Total == 0 && res.Errors == nil {
 				res.Note = "no moderator items returned; the queues may be empty or the account may lack mod permissions on these subs"
 			}
-			return emitMirror(cmd, flags, res)
+			if err := emitMirror(cmd, flags, res); err != nil {
+				return err
+			}
+			if len(res.Errors) > 0 {
+				return fmt.Errorf("mod-sync failed for %d requested resources", len(res.Errors))
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringSliceVar(&subs, "sub", nil, "Subreddit(s) to sync (repeatable or comma-separated); default: all subs you moderate")
@@ -202,15 +208,14 @@ func newModSyncCmd(flags *rootFlags) *cobra.Command {
 
 // fetchModeratedSubs pulls the display names of subreddits the account moderates.
 func fetchModeratedSubs(ctx context.Context, c *client.Client) ([]string, error) {
-	data, err := c.Get(ctx, "/subreddits/mine/moderator", map[string]string{"limit": "100"})
-	if err != nil {
-		return nil, err
-	}
 	var subs []string
-	for _, child := range listingChildren(data) {
+	err := walkListingPages(ctx, c, "/subreddits/mine/moderator", 100, func(child map[string]any) {
 		if name := sVal(child, "display_name"); name != "" {
 			subs = append(subs, name)
 		}
+	})
+	if err != nil {
+		return nil, err
 	}
 	return subs, nil
 }
@@ -246,31 +251,40 @@ func syncMyOverview(ctx context.Context, c *client.Client, dbPath string) (int, 
 // storage form. It fails rather than return a partial snapshot.
 func fetchAllPages(ctx context.Context, c *client.Client, path string, pageLimit int, resourceType, sub string) ([]store.SnapshotRow, error) {
 	var rows []store.SnapshotRow
+	err := walkListingPages(ctx, c, path, pageLimit, func(child map[string]any) {
+		if id, raw, ok := listingRow(resourceType, sub, child, time.Now()); ok {
+			rows = append(rows, store.SnapshotRow{ID: id, Data: raw})
+		}
+	})
+	if err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+func walkListingPages(ctx context.Context, c *client.Client, path string, pageLimit int, visit func(map[string]any)) error {
 	after := ""
-	for page := 0; page < maxSnapshotPages; page++ {
+	for page := 0; page < maxListingPages; page++ {
 		params := map[string]string{"limit": fmt.Sprintf("%d", pageLimit)}
 		if after != "" {
 			params["after"] = after
 		}
 		data, err := c.Get(ctx, path, params)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if !isListing(data) {
-			// An empty snapshot would wipe the saved rows; refuse a bad page.
-			return nil, fmt.Errorf("unexpected response (not a Listing); snapshot not replaced")
+			return fmt.Errorf("unexpected response (not a Listing)")
 		}
 		for _, child := range listingChildren(data) {
-			if id, raw, ok := listingRow(resourceType, sub, child, time.Now()); ok {
-				rows = append(rows, store.SnapshotRow{ID: id, Data: raw})
-			}
+			visit(child)
 		}
 		after = listingAfter(data)
 		if after == "" {
-			return rows, nil
+			return nil
 		}
 	}
-	return nil, fmt.Errorf("more than %d pages; snapshot not replaced", maxSnapshotPages)
+	return fmt.Errorf("listing exceeds %d pages", maxListingPages)
 }
 
 // isListing reports whether data is a Listing with a children array (which

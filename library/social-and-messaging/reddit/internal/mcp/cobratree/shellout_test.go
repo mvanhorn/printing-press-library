@@ -1267,6 +1267,7 @@ func TestCLIArgsFromMCPSkipsStructuredPositionals(t *testing.T) {
 
 func TestToolOptionsHideBlockedRootFlagsButKeepLocalCollisions(t *testing.T) {
 	root := &cobra.Command{Use: "root"}
+	root.PersistentFlags().String("account", "", "root account")
 	root.PersistentFlags().String("audit-dir", "", "root audit dir")
 	root.PersistentFlags().String("config", "", "root config")
 	root.PersistentFlags().Bool("json", false, "json output")
@@ -1293,13 +1294,13 @@ func TestToolOptionsHideBlockedRootFlagsButKeepLocalCollisions(t *testing.T) {
 	if _, ok := props["query"]; !ok {
 		t.Fatalf("positional <query> missing from schema: %#v", props)
 	}
-	for _, hidden := range []string{"args", "audit-dir", "db", "o", "output", "receipt-file", "yes"} {
+	for _, hidden := range []string{"account", "args", "audit-dir", "db", "o", "output", "receipt-file", "yes"} {
 		if _, ok := props[hidden]; ok {
 			t.Fatalf("blocked parameter %q should not be exposed as a flag schema: %#v", hidden, props)
 		}
 	}
 	allowed := allowedStructuredArgsForCommand(child, blocked, positionals, true)
-	for _, hidden := range []string{"audit-dir", "db", "o", "output", "receipt-file", "yes"} {
+	for _, hidden := range []string{"account", "audit-dir", "db", "o", "output", "receipt-file", "yes"} {
 		if allowed[hidden] {
 			t.Fatalf("blocked parameter %q should not be accepted by structured args: %#v", hidden, allowed)
 		}

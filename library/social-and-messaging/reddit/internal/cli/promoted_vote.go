@@ -48,7 +48,8 @@ func newVotePromotedCmd(flags *rootFlags) *cobra.Command {
 			if !cmd.Flags().Changed("id") && !flags.dryRun {
 				return fmt.Errorf("required flag \"%s\" not set", "id")
 			}
-			if !(cmd.Flags().Changed("direction") || cmd.Flags().Changed("dir")) && !flags.dryRun {
+			directionSet := cmd.Flags().Changed("direction") || cmd.Flags().Changed("dir")
+			if !directionSet && !flags.dryRun {
 				return fmt.Errorf("required flag \"%s\" not set", "direction")
 			}
 			c, err := flags.newClient()
@@ -67,7 +68,7 @@ func newVotePromotedCmd(flags *rootFlags) *cobra.Command {
 			if bodyId != "" {
 				bodyMap["id"] = bodyId
 			}
-			if bodyDir != 0 {
+			if directionSet {
 				bodyMap["dir"] = bodyDir
 			}
 			data, statusCode, err := c.PostWithParams(cmd.Context(), path, params, body)

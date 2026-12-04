@@ -279,6 +279,7 @@ var confirmationBypassRootFlags = map[string]bool{
 // rate limits, or stretch the operator's request timeout, all of which sit
 // outside the per-command surface the agent is supposed to be calling.
 var blockedRootFlags = map[string]bool{
+	"account":                 true,
 	"audit-dir":               true,
 	"base-url":                true,
 	"ca-cert":                 true,

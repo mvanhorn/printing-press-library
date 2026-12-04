@@ -5,16 +5,19 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/reddit/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/reddit/internal/cliutil/testenv"
 	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/reddit/internal/config"
 	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/reddit/internal/store"
 )
@@ -85,10 +88,10 @@ func TestFetchAllPagesFollowsCursor(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Query().Get("after") == "" {
-			fmt.Fprint(w, `{"kind":"Listing","data":{"after":"t3_p1","children":[{"kind":"t3","data":{"name":"t3_p1","author":"test-a"}}]}}`)
+			fmt.Fprint(w, `{"kind":"Listing","data":{"after":"t3_p1","children":[{"data":{"name":"t3_p1","display_name":"SubA"}}]}}`)
 			return
 		}
-		fmt.Fprint(w, `{"kind":"Listing","data":{"after":null,"children":[{"kind":"t3","data":{"name":"t3_p2","author":"test-b"}}]}}`)
+		fmt.Fprint(w, `{"kind":"Listing","data":{"after":null,"children":[{"data":{"name":"t3_p2","display_name":"SubB"}}]}}`)
 	}))
 	defer srv.Close()
 	c := client.New(&config.Config{BaseURL: srv.URL, AccessToken: "test-token", Path: filepath.Join(t.TempDir(), "config.toml")}, 5*time.Second, 0)
@@ -100,6 +103,74 @@ func TestFetchAllPagesFollowsCursor(t *testing.T) {
 	}
 	if len(rows) != 2 {
 		t.Fatalf("got %d rows, want 2 across both pages", len(rows))
+	}
+	subs, err := fetchModeratedSubs(context.Background(), c)
+	if err != nil || !slices.Equal(subs, []string{"SubA", "SubB"}) {
+		t.Fatalf("moderated subreddits = %v, %v; want both pages", subs, err)
+	}
+}
+
+func TestModSyncReportsPartialFailureAndKeepsSuccessfulModlog(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/r/SubA/about/log":
+			fmt.Fprint(w, `{"data":{"children":[{"data":{"id":"ban","mod":"test-mod","action":"banuser","subreddit":"SubA"}},{"data":{"id":"unban","mod":"test-mod","action":"unbanuser","subreddit":"SubA"}}]}}`)
+		case "/r/SubA/about/banned":
+			http.Error(w, `{"message":"Forbidden","error":403}`, http.StatusForbidden)
+		default:
+			t.Errorf("unexpected request: %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("REDDIT_BASE_URL", srv.URL)
+
+	var out bytes.Buffer
+	cmd := RootCmd()
+	cmd.SetArgs([]string{"mod-sync", "--sub", "SubA", "--resources", "modlog,roster", "--json"})
+	cmd.SetOut(&out)
+	if err := cmd.Execute(); err == nil {
+		t.Fatal("partial sync returned success")
+	}
+	var syncResult modSyncResult
+	if err := json.Unmarshal(out.Bytes(), &syncResult); err != nil || syncResult.Total != 2 || syncResult.Errors["SubA/roster"] == "" {
+		t.Fatalf("expected successful modlog and roster error in report: %s (%v)", &out, err)
+	}
+
+	out.Reset()
+	cmd = RootCmd()
+	cmd.SetArgs([]string{"mod-audit", "--weeks", "0", "--json"})
+	cmd.SetOut(&out)
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	var audit modAuditView
+	if err := json.Unmarshal(out.Bytes(), &audit); err != nil || len(audit.Moderators) != 1 || audit.Moderators[0].Bans != 1 || audit.Moderators[0].Other != 1 {
+		t.Fatalf("expected one ban and one other action: %s (%v)", &out, err)
+	}
+}
+
+func TestVoteSendsExplicitZeroDirection(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/api/vote" || r.FormValue("dir") != "0" {
+			t.Errorf("expected a vote request with dir=0, got %s %s with dir=%q", r.Method, r.URL.Path, r.FormValue("dir"))
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, "{}")
+	}))
+	defer srv.Close()
+	t.Setenv("REDDIT_BASE_URL", srv.URL)
+
+	for _, directionFlag := range []string{"--direction", "--dir"} {
+		cmd := RootCmd()
+		cmd.SetOut(&bytes.Buffer{})
+		cmd.SetArgs([]string{"vote", "--id", "t3_sample", directionFlag, "0", "--yes", "--json"})
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("%s: %v", directionFlag, err)
+		}
 	}
 }
 

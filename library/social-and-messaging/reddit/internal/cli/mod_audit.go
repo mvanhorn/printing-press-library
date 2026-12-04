@@ -76,7 +76,7 @@ func newNovelModAuditCmd(flags *rootFlags) *cobra.Command {
 					st.Approves++
 				case strings.Contains(action, "remove") || strings.Contains(action, "spam"):
 					st.Removes++
-				case strings.Contains(action, "ban"):
+				case action == "banuser":
 					st.Bans++
 				default:
 					st.Other++
