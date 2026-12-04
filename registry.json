@@ -16026,6 +16026,41 @@
       }
     },
     {
+      "name": "ismywebsitepostquantum",
+      "category": "monitoring",
+      "api": "Is My Website",
+      "description": "Check post-quantum TLS posture and compare saved reports",
+      "search_terms": [
+        "ismywebsitepostquantum",
+        "Is My Website",
+        "ismywebsitepostquantum-pp-cli",
+        "Check post-quantum TLS posture and compare saved reports",
+        "Compare saved reports",
+        "diff",
+        "Compare changes in TLS settings and scores across two saved reports for the same domain."
+      ],
+      "path": "library/monitoring/ismywebsitepostquantum",
+      "printer": "bobeglz",
+      "printer_name": "bobe",
+      "creator": {
+        "handle": "bobeglz",
+        "name": "bobe"
+      },
+      "mcp": {
+        "binary": "ismywebsitepostquantum-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 1,
+        "public_tool_count": 1,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "jalan",
       "category": "travel",
       "api": "Jalan",
@@ -32164,6 +32199,55 @@
       }
     },
     {
+      "name": "thesportsdb",
+      "category": "media-and-entertainment",
+      "api": "TheSportsDB",
+      "description": "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further.",
+      "homepage": "https://www.thesportsdb.com",
+      "search_terms": [
+        "thesportsdb",
+        "thesportsdb-pp-cli",
+        "Fixtures, results, tables and team IDs from TheSportsDB, with a local cache that makes the free key go further.",
+        "Team ID resolver",
+        "resolve",
+        "Turn team names into TheSportsDB team IDs, one at a time or in bulk, with the reason each one matched; it never guesses on near-misses.",
+        "Fixtures view",
+        "fixtures",
+        "Upcoming and recent games for a team or league in one list, with UTC and local kickoff, status, score and W/D/L. On the free key a team's lists hold home games only.",
+        "Settlement check",
+        "settle",
+        "Check whether finished games have a final score, or were postponed, cancelled or abandoned; checks up to 25 games per run.",
+        "Day slate",
+        "day",
+        "Every game on a date for the leagues you pass with --league (all by default); on the free key each league returns at most 3 games and is flagged truncated.",
+        "Kickoff and status changes",
+        "moved",
+        "Find games whose kickoff time, venue or status changed since the last saved copy.",
+        "Next TV and highlights",
+        "tv-next",
+        "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only."
+      ],
+      "path": "library/media-and-entertainment/thesportsdb",
+      "printer": "surGeonGG",
+      "printer_name": "surgeongg",
+      "creator": {
+        "handle": "surGeonGG",
+        "name": "surgeongg"
+      },
+      "mcp": {
+        "binary": "thesportsdb-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 37,
+        "public_tool_count": 37,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "thunderbird",
       "category": "productivity",
       "api": "Thunderbird",
@@ -35471,9 +35555,9 @@
       "path": "library/commerce/woot",
       "release": {
         "cli_name": "woot-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-04T09:55:00Z",
+        "source_commit": "e92b5e3f91c49779a65f6475551ee92864ebcd00"
       },
       "printer": "TheFabulousMoolah",
       "printer_name": "TheFabulousMoolah",
