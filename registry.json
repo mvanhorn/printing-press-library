@@ -12557,9 +12557,9 @@
       "path": "library/marketing/google-analytics",
       "release": {
         "cli_name": "google-analytics-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-22T18:32:20Z",
-        "source_commit": "af586b981494ec7c2e3674fd2c321d7b92ec1e20"
+        "version": "2026.12.1",
+        "released_at": "2026-12-04T09:55:57Z",
+        "source_commit": "58959eaf3ba6eee997697312bdcda1ee0f7d89a2"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -16040,6 +16040,12 @@
         "Compare changes in TLS settings and scores across two saved reports for the same domain."
       ],
       "path": "library/monitoring/ismywebsitepostquantum",
+      "release": {
+        "cli_name": "ismywebsitepostquantum-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-04T09:55:57Z",
+        "source_commit": "58959eaf3ba6eee997697312bdcda1ee0f7d89a2"
+      },
       "printer": "bobeglz",
       "printer_name": "bobe",
       "creator": {
@@ -19466,9 +19472,9 @@
       "path": "library/payments/monarch-money",
       "release": {
         "cli_name": "monarch-money-pp-cli",
-        "version": "2026.11.1",
-        "released_at": "2026-11-24T09:48:15Z",
-        "source_commit": "68ff07b912c903d419015833b730913dfb7ad807"
+        "version": "2026.12.1",
+        "released_at": "2026-12-04T09:55:57Z",
+        "source_commit": "58959eaf3ba6eee997697312bdcda1ee0f7d89a2"
       },
       "printer": "count",
       "printer_name": "Count",
@@ -32228,6 +32234,12 @@
         "TV channels for a team's next game and highlight links for its last game. On the free key a team's games are home games only."
       ],
       "path": "library/media-and-entertainment/thesportsdb",
+      "release": {
+        "cli_name": "thesportsdb-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-04T09:55:57Z",
+        "source_commit": "58959eaf3ba6eee997697312bdcda1ee0f7d89a2"
+      },
       "printer": "surGeonGG",
       "printer_name": "surgeongg",
       "creator": {
