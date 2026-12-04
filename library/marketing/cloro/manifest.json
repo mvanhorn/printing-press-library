@@ -23,7 +23,7 @@
     "cloro_api_key": {
       "type": "string",
       "title": "CLORO_API_KEY",
-      "description": "cloro API key, sent as a bearer token. Create one at https://dashboard.cloro.dev/api-keys?utm_source=printing-press-library&utm_medium=byok (the free plan has 500 credits a month).",
+      "description": "cloro API key, sent as a bearer token. Create one at https://dashboard.cloro.dev/api-keys?utm_source=printing-press-library&utm_medium=byok (the free plan has up to 3,000 free credits a month).",
       "sensitive": true,
       "required": true
     }
