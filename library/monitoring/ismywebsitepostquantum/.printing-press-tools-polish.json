@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-03T21:26:03.284137Z",
+  "cli_dir": "\u003ccli-dir\u003e/ismywebsitepostquantum-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-03T21:25:02.537706Z"
+  }
+}

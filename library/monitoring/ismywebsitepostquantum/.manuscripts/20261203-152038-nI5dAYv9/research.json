@@ -1,0 +1,50 @@
+{
+  "api_name": "ismywebsitepostquantum",
+  "novelty_score": 0,
+  "alternatives": [],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-03T21:23:08Z",
+  "novel_features": [
+    {
+      "name": "Compare saved reports",
+      "command": "diff",
+      "description": "Compare changes in TLS settings and scores across two saved reports for the same domain.",
+      "rationale": "The upstream cache retains one recent observation per domain.",
+      "example": "ismywebsitepostquantum-pp-cli diff --json testdata/before.json testdata/after.json",
+      "why_it_matters": "Check changes between observations without making a network request.",
+      "group": "Saved reports"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Compare saved reports",
+      "command": "diff",
+      "description": "Compare changes in TLS settings and scores across two saved reports for the same domain.",
+      "rationale": "The upstream cache retains one recent observation per domain.",
+      "example": "ismywebsitepostquantum-pp-cli diff --json testdata/before.json testdata/after.json",
+      "why_it_matters": "Check changes between observations without making a network request.",
+      "group": "Saved reports"
+    }
+  ],
+  "narrative": {
+    "display_name": "Is my website post-quantum?",
+    "headline": "Check post-quantum TLS posture and compare saved reports",
+    "value_prop": "Query the upstream scoring report, run a check through a local instance, and compare two observations.",
+    "auth_narrative": "The hosted service provides cached reports without credentials. For uncached checks, use the upstream web app or an operator-run local instance.",
+    "quickstart": [
+      {
+        "command": "ismywebsitepostquantum-pp-cli check --domain vercel.com --json",
+        "comment": "Request a recent public report."
+      }
+    ]
+  },
+  "homepage": "https://ismywebsitepostquantum.vercel.app",
+  "data_sources": [
+    {
+      "name": "Is my website post-quantum?",
+      "homepage": "https://ismywebsitepostquantum.vercel.app"
+    }
+  ]
+}

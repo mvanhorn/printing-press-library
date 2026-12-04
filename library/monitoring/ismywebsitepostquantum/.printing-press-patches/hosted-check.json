@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "hosted-check",
+  "files": [
+    "internal/cli/promoted_check.go"
+  ],
+  "call_sites": [
+    "reportCheckError(cmd, flags, c, domain, err)",
+    "c.NoCache = true",
+    "strings.TrimSpace(flagDomain)"
+  ],
+  "applied_at": "2026-12-03",
+  "base_run_id": "20261203-152038-nI5dAYv9",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Preserve the selected scanner's report freshness and explain hosted cache misses.",
+  "reason": "The hosted scanner requires a browser for uncached checks, while a local upstream instance can initiate a scan. Always expose the upstream observation time.",
+  "validated_outcome": "Hosted cache hit, hosted cache miss, and newly observed loopback scan each verified."
+}

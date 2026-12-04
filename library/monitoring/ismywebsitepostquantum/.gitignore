@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/ismywebsitepostquantum-pp-cli
+/ismywebsitepostquantum-pp-cli.exe
+/ismywebsitepostquantum-pp-mcp
+/ismywebsitepostquantum-pp-mcp.exe
+/bin/
+/build/
+/dist/

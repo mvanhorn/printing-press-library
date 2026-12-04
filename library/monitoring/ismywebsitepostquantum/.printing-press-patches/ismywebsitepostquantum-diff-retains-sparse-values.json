@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "ismywebsitepostquantum-diff-retains-sparse-values",
+  "applied_at": "2026-12-03",
+  "base_run_id": "20261203-152038-nI5dAYv9",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Retain sparse before and after values in compact comparison output.",
+  "reason": "A TLS field can be absent from either observation. Compact output must preserve existing values independently of how often each side is present.",
+  "files": [
+    "internal/cli/report_workflow.go",
+    "internal/cli/report_workflow_test.go"
+  ],
+  "call_sites": [
+    "\"changes\", \"field\", \"before\", \"after\""
+  ]
+}

@@ -1,0 +1,161 @@
+openapi: 3.0.3
+info:
+  title: Is my website post-quantum?
+  version: '0.1.0'
+  description: Read the upstream post-quantum TLS and certificate score for a domain. The public deployment serves recent cached results.
+  license:
+    name: MIT
+    url: https://github.com/rauchg/ismywebsitepostquantum/blob/53f1d38b17f7b0a13410f3a2403274453f230355/LICENSE
+externalDocs:
+  description: Upstream documentation and scoring rubric
+  url: https://github.com/rauchg/ismywebsitepostquantum#scoring-algorithm-100-points
+servers:
+  - url: https://ismywebsitepostquantum.vercel.app
+paths:
+  /api/check:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get the upstream TLS and certificate report
+      description: Read a recent result by domain. On HTTP 403, run the scan in the upstream web app and retry or use its JSON export.
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          description: Public DNS name, for example vercel.com. The scanner assesses HTTPS on port 443.
+          schema:
+            type: string
+          example: vercel.com
+      responses:
+        '200':
+          description: The upstream domain report
+          headers:
+            X-Cache:
+              description: Whether the upstream served the report from its application cache.
+              schema:
+                type: string
+                enum: [HIT, MISS]
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Missing or invalid domain
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: The public deployment requires a scan from its web app
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '502':
+          description: Upstream scan failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Report:
+      type: object
+      required: [domain, resolvedIp, scannedAt, durationMs, provider, noActionNeeded, overallScore, grade, verdict, summary, traffic, certificates, chain, recommendations, raw]
+      properties:
+        domain: { type: string }
+        resolvedIp: { type: string }
+        scannedAt: { type: string, format: date-time }
+        durationMs: { type: integer }
+        provider:
+          type: object
+          nullable: true
+          required: [id, name]
+          properties:
+            id: { type: string }
+            name: { type: string }
+        noActionNeeded: { type: boolean }
+        overallScore: { type: integer, minimum: 0, maximum: 100 }
+        grade: { type: string, enum: ['A+', A, 'A-', 'B+', B, C, D, F] }
+        verdict: { type: string }
+        summary: { type: string }
+        traffic: { $ref: '#/components/schemas/Pillar' }
+        certificates: { $ref: '#/components/schemas/Pillar' }
+        chain:
+          type: array
+          items: { $ref: '#/components/schemas/Certificate' }
+        recommendations:
+          type: array
+          items:
+            type: object
+            required: [priority, title, detail]
+            properties:
+              priority: { type: string, enum: [now, next, good] }
+              title: { type: string }
+              detail: { type: string }
+        raw: { $ref: '#/components/schemas/TlsEvidence' }
+    Pillar:
+      type: object
+      required: [score, maxScore, status, label, headline, summary, checks]
+      properties:
+        score: { type: integer }
+        maxScore: { type: integer }
+        status: { type: string, enum: [post-quantum, interim, classical, weak] }
+        label: { type: string }
+        headline: { type: string }
+        summary: { type: string }
+        checks:
+          type: array
+          items:
+            type: object
+            required: [label, value, status]
+            properties:
+              label: { type: string }
+              value: { type: string }
+              mono: { type: boolean }
+              status: { type: string, enum: [pass, info, warn, fail] }
+    Certificate:
+      type: object
+      required: [role, subject, issuer, validFrom, validTo, lifetimeDays, daysRemaining, isExpired, fingerprint256, crypto]
+      properties:
+        role: { type: string, enum: [leaf, intermediate, root] }
+        subject: { type: string }
+        issuer: { type: string }
+        validFrom: { type: string }
+        validTo: { type: string }
+        lifetimeDays: { type: integer }
+        daysRemaining: { type: integer }
+        isExpired: { type: boolean }
+        fingerprint256: { type: string }
+        crypto:
+          type: object
+          required: [signatureAlgorithmOid, signatureAlgorithm, isSignaturePostQuantum, isSignatureWeak, publicKeyType, publicKeyLabel, publicKeyBits, curve, isKeyPostQuantum]
+          properties:
+            signatureAlgorithmOid: { type: string }
+            signatureAlgorithm: { type: string }
+            isSignaturePostQuantum: { type: boolean }
+            isSignatureWeak: { type: boolean }
+            publicKeyType: { type: string }
+            publicKeyLabel: { type: string }
+            publicKeyBits: { type: integer, nullable: true }
+            curve: { type: string, nullable: true }
+            isKeyPostQuantum: { type: boolean }
+    TlsEvidence:
+      type: object
+      properties:
+        tlsVersion: { type: string }
+        minTlsVersion: { type: string }
+        acceptsRsaKeyExchange: { type: string, enum: [accepted, rejected, inconclusive] }
+        rsaKeyExchangeCipher: { type: string, nullable: true }
+        cipherSuite: { type: string }
+        keyExchangeGroup: { type: string, nullable: true }
+        keyExchangeHex: { type: string, nullable: true }
+        helloRetryRequest: { type: boolean }
+        forwardSecrecy: { type: boolean }
+        authorized: { type: boolean }
+        authorizationError: { type: string, nullable: true }
+        certificatesAvailable: { type: boolean }
+        serverHeader: { type: string, nullable: true }
+        probeMethod: { type: string }

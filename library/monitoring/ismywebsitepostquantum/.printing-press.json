@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-03T21:26:20.679046Z",
+  "printing_press_version": "4.36.1",
+  "api_name": "ismywebsitepostquantum",
+  "display_name": "Is My Website",
+  "cli_name": "ismywebsitepostquantum-pp-cli",
+  "creator": {
+    "handle": "bobeglz",
+    "name": "bobe"
+  },
+  "owner": "bobeglz",
+  "printer": "bobeglz",
+  "printer_name": "bobe",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "docs",
+  "spec_checksum": "sha256:f1579d5f3b742b2813ea8724187fb7fed09208692cc725020b6d18d896542e5f",
+  "run_id": "20261203-152038-nI5dAYv9",
+  "category": "monitoring",
+  "description": "Check post-quantum TLS posture and compare saved reports",
+  "mcp_binary": "ismywebsitepostquantum-pp-mcp",
+  "mcp_tool_count": 1,
+  "mcp_public_tool_count": 1,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Compare saved reports",
+      "command": "diff",
+      "description": "Compare changes in TLS settings and scores across two saved reports for the same domain."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Compare saved reports",
+      "command": "diff",
+      "description": "Compare changes in TLS settings and scores across two saved reports for the same domain."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 23,
+    "total": 23,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 80,
+      "grade": "A",
+      "total": 80
+    }
+  }
+}
