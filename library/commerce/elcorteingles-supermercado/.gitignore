@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/elcorteingles-supermercado-pp-cli
+/elcorteingles-supermercado-pp-cli.exe
+/elcorteingles-supermercado-pp-mcp
+/elcorteingles-supermercado-pp-mcp.exe
+/bin/
+/build/
+/dist/

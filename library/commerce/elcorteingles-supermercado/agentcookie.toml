@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "elcorteingles-supermercado-pp-cli"
+display_name = "El Corte Inglés Supermercado"
+description = "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/elcorteingles-supermercado-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+ECI_SUPERMERCADO_COOKIES = true

@@ -1,0 +1,64 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-04T12:54:25.93603Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "elcorteingles-supermercado",
+  "display_name": "El Corte Inglés Supermercado",
+  "cli_name": "elcorteingles-supermercado-pp-cli",
+  "creator": {
+    "handle": "lamelas",
+    "name": "André Lamelas"
+  },
+  "owner": "lamelas",
+  "printer": "lamelas",
+  "printer_name": "André Lamelas",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_source": "sniffed",
+  "spec_checksum": "sha256:fb2f3e61b1431f1fdd1f063b8bb88298b0d8e5f2970f5e5bf75f9856ad0d6567",
+  "run_id": "20261204-114231-8b8b1cf5",
+  "category": "commerce",
+  "description": "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first.",
+  "homepage": "https://www.elcorteingles.pt/supermercado/",
+  "mcp_binary": "elcorteingles-supermercado-pp-mcp",
+  "mcp_tool_count": 11,
+  "mcp_public_tool_count": 1,
+  "mcp_ready": "partial",
+  "api_version": "0.1.0",
+  "auth_type": "cookie",
+  "auth_env_vars": [
+    "ECI_SUPERMERCADO_COOKIES"
+  ],
+  "novel_features": [
+    {
+      "name": "Deterministic product resolver",
+      "command": "products match",
+      "description": "Turn free text like '2 kg laranjas' into ranked concrete products with reasons and a valid quantity, without touching the cart."
+    },
+    {
+      "name": "Text to shopping list",
+      "command": "lists add-text",
+      "description": "Say 'add azeite and leite to the shopping list' and each line lands on your ECI list, with a matched/ambiguous/unmatched report."
+    },
+    {
+      "name": "The usual",
+      "command": "usual",
+      "description": "See and re-add the products you add most often through this CLI, ranked by frequency and recency."
+    },
+    {
+      "name": "Cart preflight",
+      "command": "cart check",
+      "description": "One readiness report before checkout: stock at your store, promotions, the free-shipping gap and the earliest delivery slot."
+    },
+    {
+      "name": "Swap a cart line",
+      "command": "cart swap",
+      "description": "Replace an out-of-stock line with the closest in-stock alternative, or with --cheaper a lower price-per-unit one (own brand first)."
+    },
+    {
+      "name": "My deals",
+      "command": "deals",
+      "description": "Your usual products (from this CLI's add history) that are on promotion now, against the lowest price seen before."
+    }
+  ]
+}

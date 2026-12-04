@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-04",
+  "base_run_id": "20261204-114231-8b8b1cf5",
+  "base_printing_press_version": "4.36.2",
+  "id": "elcorteingles-supermercado-site-list-scope",
+  "summary": "Generated list endpoints swap the Portuguese list scope for the active site's scope (supermarket on .es).",
+  "reason": "The spec path hardcodes supermarketPortugal; the Spanish site uses the same API with scope 'supermarket'.",
+  "files": [
+    "internal/cli/lists_list.go",
+    "internal/cli/lists_get.go",
+    "internal/cli/lists_create.go",
+    "internal/cli/eci_site.go"
+  ],
+  "markers": [
+    "path = eciScoped(c, path)",
+    "bodyListScope = eciSiteOf(c).Scope"
+  ],
+  "validated_outcome": "lists create/list/get/add-text/remove verified live on elcorteingles.es."
+}

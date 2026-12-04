@@ -1,0 +1,215 @@
+name: elcorteingles-supermercado
+description: "El Corte Inglés Supermercado (Portugal) - search, cart, and shopping lists from the terminal or an agent"
+version: "0.1.0"
+category: commerce
+base_url: "https://www.elcorteingles.pt"
+http_transport: standard
+health_check_path: "/supermercado/"
+required_headers:
+  - name: User-Agent
+    value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+  - name: Accept
+    value: "application/json, text/plain, */*"
+
+auth:
+  type: cookie
+  cookie_domain: ".elcorteingles.pt"
+  cookies: [msh.sid]
+  login_url: "https://www.elcorteingles.pt/supermercado/"
+  env_vars:
+    - ECI_SUPERMERCADO_COOKIES
+
+learn:
+  synonyms:
+    "shopping list": "lista de compras"
+    "cart": "cesto"
+  entity_lookup_seeds:
+    list_scope:
+      - canonical: supermarketPortugal
+        aliases: [supermercado, supermarket, pt]
+
+resources:
+  products:
+    description: "Find products: search, browse, match free text, suggestions, stock"
+    endpoints:
+      suggest:
+        method: GET
+        path: "/api/food-firefly/typeahead_related_terms/supermercado/"
+        description: "Typeahead related search terms for a partial query"
+        no_auth: true
+        params:
+          - name: question
+            flag_name: query
+            aliases: [question]
+            type: string
+            required: true
+            description: "Partial search text, e.g. 'leite'"
+        response:
+          type: array
+      stock:
+        method: GET
+        path: "/api/food-firefly/status_flow/"
+        description: "Stock and availability per delivery center for one or more product sales references"
+        params:
+          - name: status_flow_query
+            flag_name: refs
+            aliases: [status-flow-query]
+            type: string
+            required: true
+            description: "Comma-separated sales references with trailing underscores, e.g. 052020616600043___"
+        response:
+          type: object
+
+  cart:
+    description: "Shopping cart: show, add, set, remove, clear, check, swap"
+    endpoints:
+      show:
+        method: GET
+        path: "/api/food-firefly/get-cart/"
+        description: "Show the current cart: lines, quantities, totals"
+        example: "  elcorteingles-supermercado-pp-cli cart show --agent --select products.offer.item_offered.is_variant_of.description,products.order_quantity.value,price_specification.total_amount"
+        response:
+          type: object
+          item: Cart
+      remove:
+        method: DELETE
+        path: "/api/food-firefly/delete-from-cart/"
+        description: "Remove one cart line by its line identifier (from 'cart show')"
+        body:
+          - name: productId
+            flag_name: line-id
+            aliases: [product-id]
+            type: string
+            required: true
+            description: "Cart line identifier (products[].identifier from 'cart show')"
+          - name: loyaltyPromotionId
+            flag_name: loyalty-promotion-id
+            type: string
+            default: ""
+            description: "Loyalty promotion id; empty for normal lines"
+        response:
+          type: object
+
+  lists:
+    description: "Favourite / shopping lists (As Minhas Listas)"
+    endpoints:
+      list:
+        method: GET
+        path: "/api/food-firefly/get-lists/supermarketPortugal"
+        description: "List all your shopping lists with item counts"
+        response:
+          type: array
+          item: ShoppingList
+      get:
+        method: GET
+        path: "/api/food-firefly/get-list/{list_id}/supermarketPortugal"
+        description: "Show one list grouped by category, with prices and availability"
+        params:
+          - name: list_id
+            type: string
+            positional: true
+            required: true
+            description: "List identifier (from 'lists list')"
+        response:
+          type: object
+      create:
+        method: POST
+        path: "/api/food-firefly/create-list"
+        description: "Create a new list (letters, digits and spaces only)"
+        body:
+          properties:
+            list:
+              type: object
+              required: true
+              properties:
+                name:
+                  type: string
+                  required: true
+                  description: "List name, e.g. 'Lista de compras'"
+                scope:
+                  type: string
+                  default: supermarketPortugal
+                  description: "List scope"
+                is_default_list:
+                  type: bool
+                  default: false
+                  description: "Make this the default list"
+        response:
+          type: object
+      delete:
+        method: DELETE
+        path: "/api/food-firefly/delete-list/{list_id}"
+        description: "Delete a list (the default list cannot be deleted)"
+        params:
+          - name: list_id
+            type: string
+            positional: true
+            required: true
+            description: "List identifier"
+
+  orders:
+    description: "Past orders"
+    endpoints:
+      list:
+        method: GET
+        path: "/api/food-firefly/get-previous-orders"
+        description: "List previous orders with date, total and item counts"
+        response:
+          type: array
+          item: Order
+      get:
+        method: POST
+        path: "/api/food-firefly/get-previous-order-details"
+        mutation: false
+        description: "Show items of a previous order"
+        body:
+          - name: previous_order
+            flag_name: order-id
+            aliases: [previous-order]
+            type: string
+            required: true
+            description: "Order identifier (from 'orders list')"
+        response:
+          type: object
+
+  delivery:
+    description: "Delivery center and slots"
+    endpoints:
+      first-slot:
+        method: GET
+        path: "/api/food-firefly/get-first-delivery-slot/"
+        description: "Earliest available delivery slot and current delivery center/address"
+        response:
+          type: object
+
+types:
+  Cart:
+    fields:
+      - name: products
+        type: array
+      - name: price_specification
+        type: object
+  ShoppingList:
+    fields:
+      - name: identifier
+        type: string
+      - name: name
+        type: string
+      - name: scope
+        type: string
+      - name: num_products
+        type: int
+      - name: is_default_list
+        type: bool
+  Order:
+    fields:
+      - name: identifier
+        type: string
+      - name: name
+        type: string
+      - name: price
+        type: string
+      - name: num_products
+        type: int
+      - name: origin
+        type: string
