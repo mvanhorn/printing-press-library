@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "id": "ga4-admin-write-surface",
+  "applied_at": "2026-12-02",
+  "base_run_id": "ga4-20260612",
+  "base_printing_press_version": "4.20.1",
+  "summary": "Accept ADC authorized_user credentials alongside service-account keys (including in saved accounts) and add a gated GA4 Admin write surface.",
+  "reason": "The CLI previously rejected ADC authorized_user credentials (requiring a service-account RSA private_key PEM) and had no commands to manage GA4 Admin resources (key events, custom dimensions, custom metrics, data streams, or generic v1beta/v1alpha Admin paths).",
+  "files": [
+    "internal/ga4/types.go",
+    "internal/ga4/auth.go",
+    "internal/ga4/client.go",
+    "internal/ga4/admin.go",
+    "internal/ga4/admin_test.go",
+    "internal/cli/accounts.go",
+    "internal/cli/accounts_test.go",
+    "internal/cli/root.go",
+    "internal/cli/health.go",
+    "internal/cli/confirm.go",
+    "internal/cli/admin_write_commands.go",
+    "internal/cli/admin_write_commands_test.go",
+    "internal/cli/agent_context.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "call_sites": [
+    "mintRefreshToken(",
+    "requireExplicitYes(",
+    "newKeyEventsCmd("
+  ],
+  "validated_outcome": "go test ./..., go vet ./..., and verify_skill.py pass; offline tests cover saved service-account and authorized_user ADC credentials, GOOGLE_ANALYTICS_ADC resolution order, Admin API pagination, and explicit --yes gating on destructive mutations."
+}

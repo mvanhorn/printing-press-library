@@ -26,8 +26,8 @@ type rootFlags struct {
 	credentials string
 	accountName string
 	timeout     time.Duration
-	client      *ga4.Client
-	key         ga4.ServiceAccountKey
+	clients     map[string]*ga4.Client
+	key         ga4.Credentials
 }
 
 func RootCmd() *cobra.Command { var f rootFlags; return newRootCmd(&f) }
@@ -38,8 +38,18 @@ func newRootCmd(flags *rootFlags) *cobra.Command {
 
 Raw wrappers: report, pivot, batch, realtime, metadata, compatibility, properties, property, streams.
 Novel commands: health/doctor, channels, sources, top-pages, events, conversions, funnel, compare, whats-changed, revenue, audience, cohort.
+Admin writes: key-events, custom-dimensions, custom-metrics, data-streams, plus the admin escape hatch.
 
-Auth: uses a Google service-account JSON key. Set GOOGLE_APPLICATION_CREDENTIALS, or pass --credentials. Scope: analytics.readonly.
+Auth: accepts either a Google service-account JSON key or an ADC authorized_user JSON
+(client_id + client_secret + refresh_token). Resolution: --credentials, then --account /
+GOOGLE_ANALYTICS_ACCOUNT or saved default account ('auth add' + 'auth set-default'),
+then GOOGLE_ANALYTICS_ADC, then GOOGLE_APPLICATION_CREDENTIALS.
+Reads request analytics.readonly; writes request analytics.edit and additionally need
+Editor or Administrator on the property.
+
+Destructive writes (every delete, and custom-dimension/custom-metric archive) require a typed --yes.
+--agent implies --yes for prompts but deliberately does not authorize destruction on its own.
+
 Property resolution for data commands: --property, then GA4_PROPERTY_ID. The CLI never hard-codes a brand property for reads.`, SilenceUsage: true, Version: version}
 	cmd.SetVersionTemplate("google-analytics-pp-cli {{ .Version }}\n")
 	cmd.PersistentFlags().BoolVar(&flags.asJSON, "json", false, "Output JSON")
@@ -48,12 +58,15 @@ Property resolution for data commands: --property, then GA4_PROPERTY_ID. The CLI
 	cmd.PersistentFlags().BoolVar(&flags.yes, "yes", false, "Assume yes for safe non-mutating confirmations")
 	cmd.PersistentFlags().BoolVar(&flags.agent, "agent", false, "Agent mode: --json --compact --no-input --yes")
 	cmd.PersistentFlags().StringVar(&flags.propertyID, "property", "", "GA4 numeric property ID (defaults to GA4_PROPERTY_ID)")
-	cmd.PersistentFlags().StringVar(&flags.credentials, "credentials", "", "Service-account JSON key path (defaults to GOOGLE_APPLICATION_CREDENTIALS)")
+	cmd.PersistentFlags().StringVar(&flags.credentials, "credentials", "", "Service-account or ADC authorized_user JSON path (defaults to saved account, GOOGLE_ANALYTICS_ADC, or GOOGLE_APPLICATION_CREDENTIALS)")
 	cmd.PersistentFlags().StringVar(&flags.accountName, "account", "", "Saved Google account (or GOOGLE_ANALYTICS_ACCOUNT)")
 	cmd.PersistentFlags().DurationVar(&flags.timeout, "timeout", 30*time.Second, "HTTP request timeout")
 	cmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
 		if flags.agent {
-			flags.asJSON, flags.compact, flags.noInput, flags.yes = true, true, true, true
+			flags.asJSON, flags.compact, flags.noInput = true, true, true
+			if !cmd.Flags().Changed("yes") {
+				flags.yes = true
+			}
 		}
 		_, active, err := resolveAccount(flags)
 		if err != nil {
@@ -68,37 +81,52 @@ Property resolution for data commands: --property, then GA4_PROPERTY_ID. The CLI
 	cmd.AddCommand(newHealthCmd(flags), newDoctorCmd(flags))
 	cmd.AddCommand(newReportCmd(flags), newPivotCmd(flags), newBatchCmd(flags), newRealtimeCmd(flags), newMetadataCmd(flags), newCompatibilityCmd(flags))
 	cmd.AddCommand(newPropertiesCmd(flags), newPropertyCmd(flags), newStreamsCmd(flags))
+	cmd.AddCommand(newKeyEventsCmd(flags), newCustomDimensionsCmd(flags), newCustomMetricsCmd(flags), newDataStreamsCmd(flags), newAdminCmd(flags))
 	cmd.AddCommand(newChannelsCmd(flags), newSourcesCmd(flags), newTopPagesCmd(flags), newEventsCmd(flags), newConversionsCmd(flags))
 	cmd.AddCommand(newFunnelCmd(flags), newCompareCmd(flags), newWhatsChangedCmd(flags), newRevenueCmd(flags), newAudienceCmd(flags), newCohortCmd(flags))
 	return cmd
 }
 
-func (f *rootFlags) newClient() (*ga4.Client, ga4.ServiceAccountKey, error) {
-	if f.client != nil {
-		return f.client, f.key, nil
+// mint loads credentials and returns a per-scope cached client. Read and write
+// commands in one process therefore keep distinct clients so they never clobber
+// each other. For authorized_user both scope keys resolve to the same token,
+// which is correct: the grant, not the request, decides the scope.
+func (f *rootFlags) mint(scope string) (*ga4.Client, ga4.Credentials, error) {
+	if f.clients == nil {
+		f.clients = map[string]*ga4.Client{}
 	}
-	var key ga4.ServiceAccountKey
+	if c, ok := f.clients[scope]; ok {
+		return c, f.key, nil
+	}
+	var key ga4.Credentials
 	path, _, err := resolveAccount(f)
 	if err != nil {
 		return nil, key, err
 	}
 	if path == "" {
-		return nil, key, fmt.Errorf("missing credentials: set GOOGLE_APPLICATION_CREDENTIALS or pass --credentials")
+		return nil, key, fmt.Errorf("missing credentials: save an account with 'auth add', set GOOGLE_ANALYTICS_ADC or GOOGLE_APPLICATION_CREDENTIALS, or pass --credentials")
 	}
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, key, err
 	}
 	if err := jsonDecode(b, &key); err != nil {
-		return nil, key, fmt.Errorf("invalid service-account JSON")
+		return nil, key, fmt.Errorf("invalid credentials JSON")
 	}
-	tok, err := ga4.MintToken(key)
+	tok, err := ga4.MintToken(key, scope)
 	if err != nil {
 		return nil, key, err
 	}
-	f.client = ga4.NewClient(tok, f.timeout)
+	f.clients[scope] = ga4.NewClient(tok, f.timeout)
 	f.key = key
-	return f.client, key, nil
+	return f.clients[scope], key, nil
+}
+
+func (f *rootFlags) newClient() (*ga4.Client, ga4.ServiceAccountKey, error) {
+	return f.mint(ga4.AnalyticsReadonlyScope)
+}
+func (f *rootFlags) newWriteClient() (*ga4.Client, ga4.Credentials, error) {
+	return f.mint(ga4.AnalyticsEditScope)
 }
 
 func output(cmd *cobra.Command, f *rootFlags, v any, human string) error {

@@ -41,6 +41,9 @@ func TestRequirePropertyError(t *testing.T) {
 }
 
 func TestCredentialPathUsesExplicitThenEnvOnly(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("GOOGLE_ANALYTICS_ACCOUNT", "")
+	t.Setenv("GOOGLE_ANALYTICS_ADC", "")
 	t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", "/tmp/from-env.json")
 	if got := credentialPath(&rootFlags{credentials: "/tmp/from-flag.json"}); got != "/tmp/from-flag.json" {
 		t.Fatalf("explicit credential path not preferred: %q", got)
