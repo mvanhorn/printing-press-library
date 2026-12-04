@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-04
+
+- feat(monarch-money): add budget, category, and savings goal writes (#2522).
+
 ## 2026.11.1 - 2026-11-24
 
 - feat(monarch-money): add transaction splits (#2489).

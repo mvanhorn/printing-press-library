@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "ismywebsitepostquantum",
+  "cli_name": "ismywebsitepostquantum-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-04T09:55:57Z",
+  "source_commit": "e35d9f68ce94e0d337f8ae1227c3eb5490d95e1c",
+  "printing_press_version": "4.36.1",
+  "run_id": "20261203-152038-nI5dAYv9",
+  "changes": [
+    {
+      "title": "feat(ismywebsitepostquantum): add ismywebsitepostquantum",
+      "pr": 2521,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2521",
+      "commit": "e35d9f68ce94e0d337f8ae1227c3eb5490d95e1c"
+    }
+  ]
+}

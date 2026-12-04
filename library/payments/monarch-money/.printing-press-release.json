@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "monarch-money",
   "cli_name": "monarch-money-pp-cli",
-  "version": "2026.11.1",
-  "released_at": "2026-11-24T09:48:15Z",
-  "source_commit": "41284569d3d70dc67c28da12b7f8f0c1608eec7c",
+  "version": "2026.12.1",
+  "released_at": "2026-12-04T09:55:57Z",
+  "source_commit": "87b7fee7419a7e28ac2178b317ca7c4612eb7dd2",
   "printing_press_version": "4.2.1",
   "run_id": "manual-plan-20260509",
   "changes": [
     {
-      "title": "feat(monarch-money): add transaction splits",
-      "pr": 2489,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2489",
-      "commit": "41284569d3d70dc67c28da12b7f8f0c1608eec7c"
+      "title": "feat(monarch-money): add budget, category, and savings goal writes",
+      "pr": 2522,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2522",
+      "commit": "87b7fee7419a7e28ac2178b317ca7c4612eb7dd2"
     }
   ]
 }

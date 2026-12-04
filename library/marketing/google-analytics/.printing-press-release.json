@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "google-analytics",
   "cli_name": "google-analytics-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-22T18:32:20Z",
-  "source_commit": "caa18ca7e89394d16603a7c880fcb62ad3e1c93d",
+  "version": "2026.12.1",
+  "released_at": "2026-12-04T09:55:57Z",
+  "source_commit": "b3a7ec4ace879f8ae6ed43ef5eceae5c339b8f55",
   "printing_press_version": "4.20.1",
   "run_id": "ga4-20260612",
   "changes": [
     {
-      "title": "feat(google-analytics): support multiple saved Google accounts",
-      "pr": 2361,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2361",
-      "commit": "caa18ca7e89394d16603a7c880fcb62ad3e1c93d"
+      "title": "feat(google-analytics): support ADC authorized_user credentials and gated Admin write surface",
+      "pr": 2516,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2516",
+      "commit": "b3a7ec4ace879f8ae6ed43ef5eceae5c339b8f55"
     }
   ]
 }

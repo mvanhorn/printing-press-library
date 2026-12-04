@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.1 - 2026-12-04
+
+- feat(google-analytics): support ADC authorized_user credentials and gated Admin write surface (#2516).
+
 ## 2026.10.1 - 2026-10-22
 
 - feat(google-analytics): support multiple saved Google accounts (#2361).
