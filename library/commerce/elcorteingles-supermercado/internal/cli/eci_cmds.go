@@ -208,8 +208,12 @@ func printWrite(cmd *cobra.Command, flags *rootFlags, r writeResult) error {
 	}
 	for _, m := range r.Results {
 		switch {
+		case m.Outcome == "failed":
+			fmt.Fprintf(w, "✗ %-28s failed: %s\n", trunc(m.Line, 28), m.Error)
 		case m.Best == nil:
 			fmt.Fprintf(w, "✗ %-28s no match\n", trunc(m.Line, 28))
+		case m.Outcome == "skipped":
+			fmt.Fprintf(w, "- %-28s skipped (%s) %s\n", trunc(m.Line, 28), m.Status, trunc(m.Best.Description, 45))
 		default:
 			flag := ""
 			if m.Status == "ambiguous" {
@@ -231,6 +235,17 @@ func printWrite(cmd *cobra.Command, flags *rootFlags, r writeResult) error {
 		fmt.Fprintf(w, "%d written, %d skipped\n", r.Written, r.Skipped)
 	}
 	return nil
+}
+
+// finishWrite prints per-item outcomes and fails the command when any
+// requested item was not written, so an agent never treats a partial order
+// as done.
+func finishWrite(cmd *cobra.Command, flags *rootFlags, res writeResult) error {
+	perr := printWrite(cmd, flags, res)
+	if len(res.Errors) == 0 || flags.dryRun && len(res.Results) > 0 {
+		return perr
+	}
+	return eciErr(fmt.Errorf("%d item(s) not written (%d written): %s", len(res.Errors), res.Written, strings.Join(res.Errors, "; ")))
 }
 
 // addLines resolves free-text lines and writes them to the cart or a list.
@@ -266,6 +281,7 @@ func addLines(cmd *cobra.Command, flags *rootFlags, lines []string, listID strin
 			p, ferr := findProduct(cmd.Context(), c, db, id, "")
 			if ferr != nil {
 				res.Errors = append(res.Errors, ferr.Error())
+				res.Results = append(res.Results, matchResult{Line: line, Query: id, Status: "unmatched", Outcome: "failed", Error: ferr.Error(), Candidates: []matchCandidate{}})
 				res.Skipped++
 				continue
 			}
@@ -280,37 +296,51 @@ func addLines(cmd *cobra.Command, flags *rootFlags, lines []string, listID strin
 					return eciErr(err)
 				}
 				res.Errors = append(res.Errors, fmt.Sprintf("%s: %v", line, err))
+				res.Results = append(res.Results, matchResult{Line: line, Status: "unmatched", Outcome: "failed", Error: err.Error(), Candidates: []matchCandidate{}})
 				res.Skipped++
 				continue
 			}
 			recordProducts(db, seen)
 		}
 		res.Results = append(res.Results, m)
-		if m.Best == nil || strict && m.Status == "ambiguous" {
+		r := &res.Results[len(res.Results)-1]
+		if m.Best == nil {
+			r.Outcome, r.Error = "failed", "no matching product"
+			res.Errors = append(res.Errors, fmt.Sprintf("%s: no matching product", m.Line))
+			res.Skipped++
+			continue
+		}
+		if strict && m.Status == "ambiguous" {
+			r.Outcome = "skipped"
 			res.Skipped++
 			continue
 		}
 		if flags.dryRun {
+			r.Outcome = "would add"
 			continue
 		}
 		if listID != "" {
-			err = eciAddToList(cmd.Context(), c, *m.Best, listID)
+			if m.Qty != 1 {
+				// The site's shopping lists keep one of each product; say so
+				// instead of reporting a quantity that is not stored.
+				r.QtyNote = fmt.Sprintf("lists keep one of each product; quantity %g not stored", m.Qty)
+				r.Qty, m.Qty = 1, 1
+			}
+			err = eciAddToList(cmd.Context(), c, *m.Best, listID, m.Qty)
 		} else {
 			err = eciAddToCart(cmd.Context(), c, *m.Best, m.Qty)
 		}
 		if err != nil {
+			r.Outcome, r.Error = "failed", err.Error()
 			res.Errors = append(res.Errors, fmt.Sprintf("%s: %v", m.Line, err))
 			res.Skipped++
 			continue
 		}
+		r.Outcome = "added"
 		recordEvent(db, *m.Best, m.Qty, target)
 		res.Written++
 	}
-	if len(res.Errors) > 0 && res.Written == 0 && (!flags.dryRun || len(res.Results) == 0) {
-		_ = printWrite(cmd, flags, res)
-		return eciErr(fmt.Errorf("%d item(s) failed", len(res.Errors)))
-	}
-	return printWrite(cmd, flags, res)
+	return finishWrite(cmd, flags, res)
 }
 
 func newCartAddCmd(flags *rootFlags) *cobra.Command {
@@ -562,6 +592,46 @@ func newListsAddCmd(flags *rootFlags) *cobra.Command {
 	return cmd
 }
 
+// findListItem resolves an item id or sales reference exactly, else a name
+// containing every query word. Several name matches are an error, never a guess.
+func findListItem(items []listItem, ref string) (*listItem, error) {
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return nil, usageErr(fmt.Errorf("an item id or name is required"))
+	}
+	for i, it := range items {
+		if it.ItemID == ref || it.SalesRef == ref {
+			return &items[i], nil
+		}
+	}
+	want := stems(ref)
+	var hits []int
+	for i, it := range items {
+		have := map[string]bool{}
+		for _, t := range stems(it.Name) {
+			have[t] = true
+		}
+		all := len(want) > 0
+		for _, t := range want {
+			all = all && have[t]
+		}
+		if all {
+			hits = append(hits, i)
+		}
+	}
+	switch len(hits) {
+	case 0:
+		return nil, notFoundErr(fmt.Errorf("no list item matches %q", ref))
+	case 1:
+		return &items[hits[0]], nil
+	}
+	names := make([]string, 0, len(hits))
+	for _, i := range hits {
+		names = append(names, items[i].ItemID+" ("+items[i].Name+")")
+	}
+	return nil, usageErr(fmt.Errorf("%q matches %d list items; use an item id: %s", ref, len(hits), strings.Join(names, "; ")))
+}
+
 func newListsRemoveCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "remove <list> <item-id|name>",
@@ -594,20 +664,14 @@ func newListsRemoveCmd(flags *rootFlags) *cobra.Command {
 			ref := strings.Join(args[1:], " ")
 			db := ledger(cmd)
 			defer closeLedger(db)
-			var hit *listItem
 			for i, it := range items {
-				name := it.Name
 				if p, ok := storedProduct(db, it.SalesRef); ok {
-					name = p.Description
-				}
-				if it.ItemID == ref || it.SalesRef == ref || strings.Contains(fold(name), fold(ref)) {
-					hit = &items[i]
-					hit.Name = name
-					break
+					items[i].Name = p.Description
 				}
 			}
-			if hit == nil {
-				return notFoundErr(fmt.Errorf("no item matching %q on list %q", ref, l.Name))
+			hit, err := findListItem(items, ref)
+			if err != nil {
+				return err
 			}
 			if !flags.dryRun {
 				if err := eciRemoveFromList(cmd.Context(), c, l.ID, hit.ItemID); err != nil {
@@ -720,20 +784,23 @@ func newListsToCartCmd(flags *rootFlags) *cobra.Command {
 					q = 1
 				}
 				m.Status, m.Best, m.Line = "matched", &p, p.Description
-				m.Qty, m.QtyNote = normalizeQty(itemRequest{Qty: q}, p)
+				m.Qty, m.QtyNote = snapQty(q, p) // list quantities are already cart steps
+				m.Outcome = "would add"
+				if !flags.dryRun {
+					if err := eciAddToCart(cmd.Context(), c, p, m.Qty); err != nil {
+						m.Outcome, m.Error = "failed", err.Error()
+						res.Errors = append(res.Errors, fmt.Sprintf("%s: %v", p.Description, err))
+						res.Skipped++
+						res.Results = append(res.Results, m)
+						continue
+					}
+					m.Outcome = "added"
+					recordEvent(db, p, m.Qty, "cart")
+					res.Written++
+				}
 				res.Results = append(res.Results, m)
-				if flags.dryRun {
-					continue
-				}
-				if err := eciAddToCart(cmd.Context(), c, p, m.Qty); err != nil {
-					res.Errors = append(res.Errors, fmt.Sprintf("%s: %v", p.Description, err))
-					res.Skipped++
-					continue
-				}
-				recordEvent(db, p, m.Qty, "cart")
-				res.Written++
 			}
-			return printWrite(cmd, flags, res)
+			return finishWrite(cmd, flags, res)
 		},
 	}
 	return cmd

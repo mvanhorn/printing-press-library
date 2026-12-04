@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 
+	"github.com/mvanhorn/printing-press-library/library/commerce/elcorteingles-supermercado/internal/client"
 	"github.com/spf13/cobra"
 )
 
@@ -73,7 +74,8 @@ func newCartRemoveCmd(flags *rootFlags) *cobra.Command {
 					bodyMap["loyaltyPromotionId"] = bodyLoyaltyPromotionId
 				}
 			}
-			data, statusCode, err := c.DeleteWithBody(cmd.Context(), path, body)
+			// Cart line ids are positional; never replay this delete.
+			data, statusCode, err := c.DeleteWithBodyAndHeaders(cmd.Context(), path, body, map[string]string{client.ReplaySafeHeader: "false"})
 			if err != nil {
 				return classifyDeleteError(cmd.OutOrStdout(), err, flags)
 			}

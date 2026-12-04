@@ -379,6 +379,19 @@ func normalizeQty(req itemRequest, p eciProduct) (float64, string) {
 		note = fmt.Sprintf("package holds %g; %g package(s) for %g", n, boxes, q)
 		q = boxes
 	}
+	sq, snote := snapQty(q, p)
+	if snote != "" {
+		note = snote
+	}
+	return sq, note
+}
+
+// snapQty fits a cart-step quantity (packs, boxes, kg) to the product's
+// minimum, increment and maximum. Quantities already in cart steps (ledger
+// history, list items, cart lines) go through this, never normalizeQty, so
+// pack conversion is not applied twice.
+func snapQty(q float64, p eciProduct) (float64, string) {
+	note := ""
 	step := p.StepQty
 	if step <= 0 {
 		step = 1
@@ -414,6 +427,8 @@ type matchResult struct {
 	Status     string           `json:"status"` // matched | ambiguous | unmatched
 	Qty        float64          `json:"qty"`
 	QtyNote    string           `json:"qty_note,omitempty"`
+	Outcome    string           `json:"outcome,omitempty"` // writes: added | would add | skipped | failed
+	Error      string           `json:"error,omitempty"`
 	Best       *eciProduct      `json:"best,omitempty"`
 	Candidates []matchCandidate `json:"candidates"`
 }
@@ -597,12 +612,15 @@ func eciUpdateCart(ctx context.Context, c *client.Client, p eciProduct, lineID s
 }
 
 func eciDeleteCartLine(ctx context.Context, c *client.Client, lineID string) error {
-	_, _, err := c.DeleteWithBody(ctx, eciAPI+"/delete-from-cart/", map[string]any{"productId": lineID, "loyaltyPromotionId": ""})
+	// Line ids are positional and renumber after a delete: a replayed request
+	// after a lost response would remove the next product.
+	_, _, err := c.DeleteWithBodyAndHeaders(ctx, eciAPI+"/delete-from-cart/", map[string]any{"productId": lineID, "loyaltyPromotionId": ""},
+		map[string]string{client.ReplaySafeHeader: "false"})
 	return err
 }
 
-func eciAddToList(ctx context.Context, c *client.Client, p eciProduct, listID string) error {
-	body, err := withQty(p.Raw, 0, nil)
+func eciAddToList(ctx context.Context, c *client.Client, p eciProduct, listID string, qty float64) error {
+	body, err := withQty(p.Raw, qty, nil)
 	if err != nil {
 		return err
 	}

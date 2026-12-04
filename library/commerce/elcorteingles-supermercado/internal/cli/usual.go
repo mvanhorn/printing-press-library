@@ -108,20 +108,24 @@ func newNovelUsualCmd(flags *rootFlags) *cobra.Command {
 						res.Skipped++
 						continue
 					}
-					q, note := normalizeQty(itemRequest{Qty: u.AvgQty}, p)
-					res.Results = append(res.Results, matchResult{Line: u.Description, Query: u.ProductID, Status: "matched", Qty: q, QtyNote: note, Best: &p, Candidates: []matchCandidate{}})
-					if flags.dryRun {
-						continue
+					// History holds cart-step quantities (packs, boxes): snap, don't reconvert.
+					q, note := snapQty(u.AvgQty, p)
+					m := matchResult{Line: u.Description, Query: u.ProductID, Status: "matched", Qty: q, QtyNote: note, Best: &p, Outcome: "would add", Candidates: []matchCandidate{}}
+					if !flags.dryRun {
+						if err := eciAddToCart(cmd.Context(), c, p, q); err != nil {
+							m.Outcome, m.Error = "failed", err.Error()
+							res.Errors = append(res.Errors, fmt.Sprintf("%s: %v", p.Description, err))
+							res.Skipped++
+							res.Results = append(res.Results, m)
+							continue
+						}
+						m.Outcome = "added"
+						recordEvent(db, p, q, "cart")
+						res.Written++
 					}
-					if err := eciAddToCart(cmd.Context(), c, p, q); err != nil {
-						res.Errors = append(res.Errors, fmt.Sprintf("%s: %v", p.Description, err))
-						res.Skipped++
-						continue
-					}
-					recordEvent(db, p, q, "cart")
-					res.Written++
+					res.Results = append(res.Results, m)
 				}
-				return printWrite(cmd, flags, res)
+				return finishWrite(cmd, flags, res)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), items, flags)

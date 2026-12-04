@@ -224,3 +224,26 @@ func TestRankPrefersLessSpecific(t *testing.T) {
 		t.Fatalf("top = %s, want plain natural yogurt", r[0].Product.Description)
 	}
 }
+
+func TestFindListItem(t *testing.T) {
+	items := []listItem{
+		{ItemID: "i1", SalesRef: "r1", Name: "Leite Meio Gordo embalagem 1 L"},
+		{ItemID: "i2", SalesRef: "r2", Name: "Leite Magro embalagem 1 L"},
+	}
+	if _, err := findListItem(items, "leite"); err == nil {
+		t.Fatal("ambiguous name must error")
+	}
+	if it, err := findListItem(items, "leite magro"); err != nil || it.ItemID != "i2" {
+		t.Fatalf("leite magro -> %v %v", it, err)
+	}
+	if it, err := findListItem(items, "i1"); err != nil || it.ItemID != "i1" {
+		t.Fatalf("id lookup -> %v %v", it, err)
+	}
+}
+
+func TestSnapQtyNoReconversion(t *testing.T) {
+	milk := eciProduct{Description: "leche entera brik 1 l", PackUnits: 6, MinQty: 1, StepQty: 1, MaxQty: 99}
+	if q, _ := snapQty(2, milk); q != 2 {
+		t.Fatalf("2 packs from history must stay 2, got %v", q)
+	}
+}
