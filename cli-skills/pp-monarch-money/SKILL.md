@@ -53,7 +53,7 @@ Use this CLI when the user asks about:
 - creating, updating, tagging, or deleting a specific Monarch transaction
 - a specific read-only Monarch GraphQL query
 
-Do not use it for rule changes, account refreshes, budgeting mutations, or broad remote writes. Transaction writes are available only through explicit first-class commands that dry-run by default and require `--yes` to apply.
+Do not use it for rule changes, account refreshes, or broad remote writes. Transaction, category, and budget writes are available only through explicit first-class commands that dry-run by default and require `--yes` to apply.
 
 ## Authentication
 
@@ -113,8 +113,13 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 - "Update this transaction note" → `monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'NOTE'`, then rerun with `--yes` after review
 - "What category IDs exist?" → `monarch-money-pp-cli categories`
 - "Show this transaction in full" → `monarch-money-pp-cli transactions get TRANSACTION_ID`
+- "Pay for this from a savings goal" → `monarch-money-pp-cli goals`, then `monarch-money-pp-cli transactions link-goal TRANSACTION_ID --goal-id GOAL_ID`, then rerun with `--yes` after review
 - "Split this transaction" → `monarch-money-pp-cli transactions split TRANSACTION_ID --file splits.json --expect-total AMOUNT`, then rerun with `--yes` after review
 - "Put these tags on this transaction" → `monarch-money-pp-cli transactions set-tags TRANSACTION_ID --tag-id TAG_ID`, then rerun with `--yes` after review
+- "Set this category's budget for a month" → `monarch-money-pp-cli budget set CATEGORY_ID --month YYYY-MM --amount AMOUNT`, then rerun with `--yes` after review
+- "Rename this category" → `monarch-money-pp-cli categories rename CATEGORY_ID --name 'NAME'`, then rerun with `--yes` after review
+- "Turn on rollover for this category" → `monarch-money-pp-cli categories rollover CATEGORY_ID --start YYYY-MM`, then rerun with `--yes` after review
+- "Make a new category" → `monarch-money-pp-cli categories create --group-id GROUP_ID --name NAME`, then rerun with `--yes` after review
 - "Need raw output for analysis" → add `--json`
 
 ## Command reference
@@ -141,6 +146,30 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 
 - `monarch-money-pp-cli categories` — List enabled categories by group.
 - `monarch-money-pp-cli categories --json` — Return the raw payload, including disabled categories.
+
+**categories create** — Create a category. Dry-runs unless `--yes` is passed.
+
+- `monarch-money-pp-cli categories create --group-id GROUP_ID --name 'Payment Plans' --icon '🧾' --rollover-start 2026-10` — Preview a category with monthly rollover from October; `--rollover-balance` sets a starting balance.
+- With `--yes`, refuses if an enabled category already has that name or the group ID is unknown, then reads the new category back.
+
+**categories rollover** — Turn monthly rollover on or off for an existing category. Dry-runs unless `--yes` is passed.
+
+- `monarch-money-pp-cli categories rollover CATEGORY_ID --start 2026-08 --starting-balance 0` — Preview turning rollover on from August.
+- `monarch-money-pp-cli categories rollover CATEGORY_ID --off` — Preview turning it off.
+
+**categories rename** — Rename an existing category, refusing a name another category already uses. Dry-runs unless `--yes` is passed.
+
+- `monarch-money-pp-cli categories rename CATEGORY_ID --name 'New Name'` — Preview the rename.
+- With `--yes`, resends the category's current name, icon, and group with the change, refuses system categories, and prints `before` and `after`.
+
+**budget set** — Set one category's planned amount for one month. Dry-runs unless `--yes` is passed.
+
+- `monarch-money-pp-cli budget set CATEGORY_ID --month 2026-12 --amount 29` — Preview a December budget of $29.
+- Add `--apply-to-future` to also use the amount for later months. With `--yes`, refuses a category with no budget row, then reads the month back and prints `before` and `after`.
+
+**goals** — List savings goals with ID, name, current balance, and target.
+
+**transactions link-goal** — Link a transaction to a savings goal so the goal covers it; `--unlink` removes the link. Dry-runs unless `--yes` is passed; with `--yes`, reads the transaction back and checks `savingsGoalEvent`. Do not use `transactions update --goal-id`; that sets a legacy field the app ignores.
 
 **transactions get** — Show one transaction as JSON, including splits, tags, notes, goal, and attachment metadata.
 
