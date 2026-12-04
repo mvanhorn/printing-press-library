@@ -310,6 +310,12 @@ func addLines(cmd *cobra.Command, flags *rootFlags, lines []string, listID strin
 			res.Skipped++
 			continue
 		}
+		if listID != "" && m.Qty != 1 {
+			// The site's shopping lists keep one of each product; preview and
+			// live write both say so instead of reporting an unstored quantity.
+			r.QtyNote = fmt.Sprintf("lists keep one of each product; quantity %g not stored", m.Qty)
+			r.Qty, m.Qty = 1, 1
+		}
 		if strict && m.Status == "ambiguous" {
 			r.Outcome = "skipped"
 			res.Skipped++
@@ -320,12 +326,6 @@ func addLines(cmd *cobra.Command, flags *rootFlags, lines []string, listID strin
 			continue
 		}
 		if listID != "" {
-			if m.Qty != 1 {
-				// The site's shopping lists keep one of each product; say so
-				// instead of reporting a quantity that is not stored.
-				r.QtyNote = fmt.Sprintf("lists keep one of each product; quantity %g not stored", m.Qty)
-				r.Qty, m.Qty = 1, 1
-			}
 			err = eciAddToList(cmd.Context(), c, *m.Best, listID, m.Qty)
 		} else {
 			err = eciAddToCart(cmd.Context(), c, *m.Best, m.Qty)

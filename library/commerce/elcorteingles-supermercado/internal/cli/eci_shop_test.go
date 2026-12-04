@@ -247,3 +247,14 @@ func TestSnapQtyNoReconversion(t *testing.T) {
 		t.Fatalf("2 packs from history must stay 2, got %v", q)
 	}
 }
+
+func TestCartUnitsToSteps(t *testing.T) {
+	eggs := eciProduct{Description: "huevos estuche 12 unidades", MinQty: 1, StepQty: 1, MaxQty: 99}
+	milk := eciProduct{Description: "leche entera brik 1 l", PackUnits: 6, MinQty: 1, StepQty: 1, MaxQty: 99}
+	if q, _ := cartUnitsToSteps(2, eggs); q != 2 {
+		t.Errorf("2 egg boxes must stay 2 boxes, got %v", q)
+	}
+	if q, _ := cartUnitsToSteps(12, milk); q != 2 {
+		t.Errorf("12 milk units must be 2 packs, got %v", q)
+	}
+}

@@ -119,7 +119,7 @@ func newNovelCartSwapCmd(flags *rootFlags) *cobra.Command {
 				return printJSONOrLine(cmd, flags, plan, "keep "+line.Description+": "+plan.Reason)
 			}
 			plan.To, plan.Reason = &to, reason
-			plan.Qty, _ = normalizeQty(itemRequest{Qty: line.Qty}, to)
+			plan.Qty, _ = cartUnitsToSteps(line.Qty, to)
 			if !flags.dryRun {
 				if err := eciAddToCart(cmd.Context(), c, to, plan.Qty); err != nil {
 					return eciErr(fmt.Errorf("adding %s: %w", to.Description, err))

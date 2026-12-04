@@ -386,6 +386,22 @@ func normalizeQty(req itemRequest, p eciProduct) (float64, string) {
 	return sq, note
 }
 
+// cartUnitsToSteps converts a cart line's quantity (cart lines report units:
+// a 6-pack of milk reads 6) into cart steps for product p. No free-text
+// heuristics: the units are exact.
+func cartUnitsToSteps(units float64, p eciProduct) (float64, string) {
+	q, note := units, ""
+	if p.PackUnits > 1 {
+		q = math.Max(1, math.Ceil(units/p.PackUnits-1e-9))
+		note = fmt.Sprintf("%g units -> %g pack(s) of %g", units, q, p.PackUnits)
+	}
+	sq, snote := snapQty(q, p)
+	if snote != "" {
+		note = snote
+	}
+	return sq, note
+}
+
 // snapQty fits a cart-step quantity (packs, boxes, kg) to the product's
 // minimum, increment and maximum. Quantities already in cart steps (ledger
 // history, list items, cart lines) go through this, never normalizeQty, so
