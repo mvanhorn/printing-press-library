@@ -3,7 +3,7 @@
 // authenticated consumers; everything else flows through SSR-rendered HTML
 // where the SPA's Redux state ($REDUX_STATE) carries the data we need.
 //
-// We use enetx/surf for the Chrome TLS fingerprint that clears Cloudflare
+// We use chromehttp (uTLS) for the Chrome TLS fingerprint that clears Cloudflare
 // (`cf-mitigated: challenge`).
 package tock
 
@@ -21,8 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enetx/surf"
-
+	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/chromehttp"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/source/auth"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/source/jseval"
@@ -71,15 +70,7 @@ func New(s *auth.Session) (*Client, error) {
 	if s != nil && tockURL != nil {
 		jar.SetCookies(tockURL, s.HTTPCookies(auth.NetworkTock))
 	}
-	surfClient := surf.NewClient().
-		Builder().
-		Impersonate().Chrome().
-		Session().
-		Build().
-		Unwrap()
-	std := surfClient.Std()
-	std.Jar = jar
-	std.Timeout = defaultTimeout
+	std := chromehttp.New(defaultTimeout, jar, false)
 	return &Client{
 		http:    std,
 		session: s,

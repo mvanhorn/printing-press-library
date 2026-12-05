@@ -16,8 +16,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enetx/surf"
-
 	"github.com/mvanhorn/printing-press-library/library/travel/japan-theme-parks/internal/cliutil"
 )
 
@@ -76,14 +74,7 @@ func New(timeout time.Duration, maxRate float64) *Client {
 
 func (c *Client) chromeClient() (*http.Client, error) {
 	c.chromeOnce.Do(func() {
-		// surf skips certificate verification unless SecureTLS is set.
-		sc, err := surf.NewClient().Builder().Impersonate().Chrome().SecureTLS().Timeout(c.timeout).Build().Result()
-		if err != nil {
-			c.chromeErr = fmt.Errorf("building Chrome-compatible transport: %w", err)
-			return
-		}
-		std := sc.Std()
-		std.Timeout = c.timeout
+		std := newChromeHTTPClient(c.timeout, nil, false)
 		std.Jar = nil
 		std.CheckRedirect = sameHostRedirects
 		c.chrome = std

@@ -4,7 +4,7 @@
 //
 // Auth model: OpenTable's bot defense (Akamai) requires a Chrome TLS
 // fingerprint AND, for authenticated reads, the `authCke` session cookie
-// the user has after logging in to opentable.com. We use enetx/surf for
+// the user has after logging in to opentable.com. We use chromehttp (uTLS) for
 // the TLS fingerprint and the session cookies imported via auth login.
 package opentable
 
@@ -26,9 +26,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enetx/surf"
 	"golang.org/x/sync/singleflight"
 
+	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/chromehttp"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/source/auth"
 )
@@ -111,15 +111,7 @@ func New(s *auth.Session) (*Client, error) {
 		fresh := auth.RefreshAkamaiCookies(context.Background(), "opentable.com")
 		jar.SetCookies(otURL, s.HTTPCookiesWithRefresh(auth.NetworkOpenTable, fresh))
 	}
-	surfClient := surf.NewClient().
-		Builder().
-		Impersonate().Chrome().
-		Session().
-		Build().
-		Unwrap()
-	std := surfClient.Std()
-	std.Jar = jar
-	std.Timeout = defaultTimeout
+	std := chromehttp.New(defaultTimeout, jar, false)
 	return &Client{
 		http:    std,
 		session: s,
