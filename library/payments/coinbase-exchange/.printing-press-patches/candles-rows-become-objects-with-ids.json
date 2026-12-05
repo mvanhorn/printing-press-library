@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "candles-rows-become-objects-with-ids",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034640-7be148d5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "products candles converts [time, low, high, open, close, volume] arrays into objects with an id of product:granularity:time.",
+  "reason": "The Exchange returns candles as bare arrays, which the generic output, --select and store paths cannot address by field.",
+  "files": [
+    "internal/cli/products_candles.go",
+    "internal/cli/market_helpers.go"
+  ],
+  "call_sites": [
+    "candleRowsToObjects("
+  ]
+}
