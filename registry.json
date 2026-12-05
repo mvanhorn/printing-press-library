@@ -24619,6 +24619,12 @@
         "Compare two versions of one package and see which advisories the upgrade fixes and which remain."
       ],
       "path": "library/developer-tools/osv",
+      "release": {
+        "cli_name": "osv-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:39:49Z",
+        "source_commit": "d2a74e58a610e79b468266fed6adc31e2bbfd4a7"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
