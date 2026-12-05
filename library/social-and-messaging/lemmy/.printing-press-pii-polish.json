@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-12-05T12:15:07.636246Z",
+  "cli_dir": "\u003ccli-dir\u003e/lemmy",
+  "findings": [
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261205-020912-e07dc38d/research.json",
+      "line": 65,
+      "column": 63,
+      "matched_span": "linux@lemmy.ml",
+      "status": "accepted",
+      "note": "Lemmy federated community handle (community linux on the public instance lemmy.ml) used as the compare argument in the novel_features list; not an email address.",
+      "category": "other",
+      "evidence_context": "research.json novel_features[] entry for communities compare: '\"example\": \"lemmy-pp-cli communities compare technology linux@lemmy.ml --agent\"'"
+    },
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261205-020912-e07dc38d/research.json",
+      "line": 139,
+      "column": 63,
+      "matched_span": "linux@lemmy.ml",
+      "status": "accepted",
+      "note": "Verified-feature copy written by dogfood; the value is the public lemmy.ml linux community identifier in name@instance form, a federation address, not a mailbox.",
+      "category": "other",
+      "evidence_context": "research.json novel_features_built[] copy of the same feature: '\"example\": \"lemmy-pp-cli communities compare technology linux@lemmy.ml --agent\"'"
+    },
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261205-020912-e07dc38d/research.json",
+      "line": 203,
+      "column": 65,
+      "matched_span": "linux@lemmy.ml",
+      "status": "accepted",
+      "note": "Quickstart command argument naming a public Lemmy community across instances (ActivityPub actor handle linux@lemmy.ml); there is no person or mailbox behind it.",
+      "category": "other",
+      "evidence_context": "research.json narrative.quickstart[]: '\"command\": \"lemmy-pp-cli communities compare technology linux@lemmy.ml\", \"comment\": \"compare two communities across instances\"'"
+    },
+    {
+      "kind": "email",
+      "file": "README.md",
+      "line": 148,
+      "column": 45,
+      "matched_span": "linux@lemmy.ml",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "README Quick Start code block: \"lemmy-pp-cli communities compare technology linux@lemmy.ml\" under the comment \"compare two communities across instances\"; linux@lemmy.ml is the public linux community on lemmy.ml."
+    },
+    {
+      "kind": "email",
+      "file": "README.md",
+      "line": 167,
+      "column": 47,
+      "matched_span": "linux@lemmy.ml",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "README Unique Features entry for communities compare: \"  lemmy-pp-cli communities compare technology linux@lemmy.ml --agent\"; the argument is a public community address in Lemmy name@instance syntax."
+    },
+    {
+      "kind": "email",
+      "file": "SKILL.md",
+      "line": 68,
+      "column": 47,
+      "matched_span": "linux@lemmy.ml",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "SKILL Unique Capabilities example: \"  lemmy-pp-cli communities compare technology linux@lemmy.ml --agent\", showing how to pass a remote community by its federated handle."
+    }
+  ],
+  "findings_count_before": 6
+}

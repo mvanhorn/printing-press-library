@@ -1,0 +1,432 @@
+{
+  "api_name": "lemmy",
+  "base_url": "https://lemmy.world/api/v3",
+  "description": "Read the Lemmy fediverse from your terminal: whole comment threads, community and instance comparisons, modlog and federation rollups, no account needed.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "comments_get",
+      "description": "Get one comment with its post, community, creator and counts. Required: id.",
+      "method": "GET",
+      "path": "/comment",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "path",
+          "description": "Comment id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "comments_list",
+      "description": "List comments for a post or community. Optional: post_id, community, parent_id (plus 5 more).",
+      "method": "GET",
+      "path": "/comment/list",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "post_id",
+          "type": "int",
+          "location": "query",
+          "description": "Post id whose comments to list"
+        },
+        {
+          "name": "community",
+          "wire_name": "community_name",
+          "type": "string",
+          "location": "query",
+          "description": "Community name (alternative to --post-id)"
+        },
+        {
+          "name": "parent_id",
+          "type": "int",
+          "location": "query",
+          "description": "Only replies under this comment id"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Comment sort order"
+        },
+        {
+          "name": "listing",
+          "wire_name": "type_",
+          "type": "string",
+          "location": "query",
+          "description": "Listing type: All or Local"
+        },
+        {
+          "name": "max_depth",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum reply depth to return"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number (1-based)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Comments per page (max 50)"
+        }
+      ]
+    },
+    {
+      "name": "communities_get",
+      "description": "Get a community's details, counts and moderators by name or id. Optional: name, id.",
+      "method": "GET",
+      "path": "/community",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "Community name, e.g. technology or linux@lemmy.ml"
+        },
+        {
+          "name": "id",
+          "type": "int",
+          "location": "query",
+          "description": "Numeric community id"
+        }
+      ]
+    },
+    {
+      "name": "communities_list",
+      "description": "List communities known to the instance, sorted by activity or size. Optional: sort, listing, show_nsfw (plus 2 more).",
+      "method": "GET",
+      "path": "/community/list",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort order"
+        },
+        {
+          "name": "listing",
+          "wire_name": "type_",
+          "type": "string",
+          "location": "query",
+          "description": "Listing type: All or Local"
+        },
+        {
+          "name": "show_nsfw",
+          "type": "bool",
+          "location": "query",
+          "description": "Include NSFW communities"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number (1-based)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Communities per page (max 50)"
+        }
+      ]
+    },
+    {
+      "name": "federation_instances",
+      "description": "List linked, allowed and blocked federated instances (large payload; use --select).",
+      "method": "GET",
+      "path": "/federated_instances",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "modlog_list",
+      "description": "Read the public moderation log for the instance or one community. Optional: community_id, mod_person_id, other_person_id (plus 3 more).",
+      "method": "GET",
+      "path": "/modlog",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "community_id",
+          "type": "int",
+          "location": "query",
+          "description": "Only actions in this community id"
+        },
+        {
+          "name": "mod_person_id",
+          "type": "int",
+          "location": "query",
+          "description": "Only actions by this moderator (person id)"
+        },
+        {
+          "name": "other_person_id",
+          "type": "int",
+          "location": "query",
+          "description": "Only actions against this person id"
+        },
+        {
+          "name": "type",
+          "wire_name": "type_",
+          "type": "string",
+          "location": "query",
+          "description": "Action type filter"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number (1-based)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Entries per action type per page (max 50)"
+        }
+      ]
+    },
+    {
+      "name": "posts_get",
+      "description": "Get one post with its community, creator, counts and cross-posts. Required: id.",
+      "method": "GET",
+      "path": "/post",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "int",
+          "location": "path",
+          "description": "Post id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "posts_list",
+      "description": "List posts, optionally scoped to a community, with sort and listing filters. Optional: community, community_id, sort (plus 5 more).",
+      "method": "GET",
+      "path": "/post/list",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "community",
+          "wire_name": "community_name",
+          "type": "string",
+          "location": "query",
+          "description": "Community name, e.g. technology or linux@lemmy.ml for a remote community"
+        },
+        {
+          "name": "community_id",
+          "type": "int",
+          "location": "query",
+          "description": "Numeric community id (alternative to --community)"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort order"
+        },
+        {
+          "name": "listing",
+          "wire_name": "type_",
+          "type": "string",
+          "location": "query",
+          "description": "Listing type: All (federated), Local (this instance only)"
+        },
+        {
+          "name": "show_nsfw",
+          "type": "bool",
+          "location": "query",
+          "description": "Include NSFW posts"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number (1-based)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Posts per page (max 50)"
+        },
+        {
+          "name": "page_cursor",
+          "type": "string",
+          "location": "query",
+          "description": "Opaque cursor from a previous response's next_page"
+        }
+      ]
+    },
+    {
+      "name": "site_get",
+      "description": "Get the instance's site info, admins, version and aggregate counts.",
+      "method": "GET",
+      "path": "/site",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "site_search",
+      "description": "Search posts, comments, communities and users on the instance. Required: query. Optional: type, sort, listing (plus 4 more).",
+      "method": "GET",
+      "path": "/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search text (lemmy-js-client Search.q)",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "type",
+          "wire_name": "type_",
+          "type": "string",
+          "location": "query",
+          "description": "What to search"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort order"
+        },
+        {
+          "name": "listing",
+          "wire_name": "listing_type",
+          "type": "string",
+          "location": "query",
+          "description": "Listing type: All or Local"
+        },
+        {
+          "name": "community",
+          "wire_name": "community_name",
+          "type": "string",
+          "location": "query",
+          "description": "Restrict to one community"
+        },
+        {
+          "name": "creator_id",
+          "type": "int",
+          "location": "query",
+          "description": "Restrict to one creator (person id)"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number (1-based)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Results per page (max 50)"
+        }
+      ]
+    },
+    {
+      "name": "users_get",
+      "description": "Get a user's profile, counts, moderated communities, and recent posts and comments. Optional: username, person_id, sort (plus 2 more).",
+      "method": "GET",
+      "path": "/user",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "query",
+          "description": "Username, e.g. lwCET or alice@lemmy.ml"
+        },
+        {
+          "name": "person_id",
+          "type": "int",
+          "location": "query",
+          "description": "Numeric person id"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort for the returned posts and comments"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number (1-based)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Posts/comments per page (max 50)"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Thread view",
+      "command": "thread",
+      "description": "Read a post and its whole nested comment tree in one command, as an indented outline or nested JSON."
+    },
+    {
+      "name": "Federation summary",
+      "command": "federation summary",
+      "description": "See how many instances this server links, allows and blocks, broken down by software and version."
+    },
+    {
+      "name": "Modlog digest",
+      "command": "modlog digest",
+      "description": "Count moderation actions over a window, grouped by action type and moderator."
+    },
+    {
+      "name": "Community compare",
+      "command": "communities compare",
+      "description": "Compare subscribers, activity and moderator counts for several communities side by side, across instances."
+    },
+    {
+      "name": "Community moderators",
+      "command": "communities mods",
+      "description": "List a community's moderators with their activity, account age and the other communities they moderate."
+    },
+    {
+      "name": "User activity",
+      "command": "users activity",
+      "description": "Summarize where a user posts and comments, with counts, score totals and top-scored items overall."
+    },
+    {
+      "name": "Crossposts",
+      "command": "posts crossposts",
+      "description": "Find posts linking a URL (first --pages search pages), grouped by community."
+    },
+    {
+      "name": "Instance compare",
+      "command": "instance compare",
+      "description": "Compare several Lemmy instances' versions, user counts and activity side by side."
+    }
+  ]
+}
