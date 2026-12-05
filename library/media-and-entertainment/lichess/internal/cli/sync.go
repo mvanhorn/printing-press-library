@@ -1340,7 +1340,7 @@ func determinePaginationDefaults(resource string) paginationDefaults {
 			cursorParam:    "page",
 			cursorType:     "page",
 			initialCursor:  "1",
-			nextCursorPath: "",
+			nextCursorPath: "nextPage",
 			limitParam:     "",
 			limit:          100,
 		}
@@ -2871,6 +2871,10 @@ func responsePathForResource(resource, path string) []string {
 	switch resource {
 	case "player":
 		return []string{"users"}
+	case "broadcast":
+		// /api/broadcast/top pages through history under past; active and
+		// upcoming are a fixed snapshot, not the paged collection.
+		return []string{"past.currentPageResults"}
 	}
 	return nil
 }

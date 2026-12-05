@@ -2375,8 +2375,13 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 			cancelAttempt = cancel
 			req = req.WithContext(attemptCtx)
 		}
+		// Lichess asks clients to make one request at a time. Hold a shared
+		// slot from send until the body is read so parallel sync workers or
+		// concurrent callers never overlap on the wire.
+		lichessRequestSlot.Lock()
 		resp, err := httpClient.Do(req)
 		if err != nil {
+			lichessRequestSlot.Unlock()
 			if cancelAttempt != nil {
 				cancelAttempt()
 			}
@@ -2410,6 +2415,7 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		}
 
 		respBody, err := readLimitedResponse(resp, streamIdle, cancelAttempt)
+		lichessRequestSlot.Unlock()
 		if cancelAttempt != nil {
 			// The body is already closed. Canceling while the transport is
 			// still finishing a successful read drops keep-alive.
@@ -2510,6 +2516,11 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		if resp.StatusCode == http.StatusTooManyRequests {
 			c.limiter.OnRateLimit()
 			wait := platform.RetryAfterDelay(resp.Header.Get("Retry-After"), attempt, time.Now().UTC(), nil)
+			// Lichess documents a one-minute cooldown after a 429. Without a
+			// Retry-After header, never retry sooner than that.
+			if strings.TrimSpace(resp.Header.Get("Retry-After")) == "" && wait < lichessRateLimitCooldown {
+				wait = lichessRateLimitCooldown
+			}
 			if attempt < maxRetries && canRetryAmbiguousFailure && retryWithinBudget(wait) {
 				if c.platformSession != nil {
 					c.platformSession.RecordRateLimitRetry(wait)
@@ -2676,6 +2687,13 @@ type binaryResponseEnvelope struct {
 	Bytes       int    `json:"bytes"`
 	Data        string `json:"data"`
 }
+
+// lichessRequestSlot serializes HTTP exchanges process-wide; Lichess asks
+// API clients to make only one request at a time.
+var lichessRequestSlot sync.Mutex
+
+// lichessRateLimitCooldown is the documented wait after a Lichess 429.
+const lichessRateLimitCooldown = time.Minute
 
 // isNDJSONContentType reports a newline-delimited JSON media type.
 func isNDJSONContentType(ct string) bool {

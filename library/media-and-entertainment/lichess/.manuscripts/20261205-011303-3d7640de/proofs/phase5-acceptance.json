@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "7727c2e25fa0f35f0fd6b36677afa9ac5b9b2cd083180f37a9b93ae7ebe9aafe",
+  "source_fingerprint": "8c5c02f26701d55733206da00902c277be3e450c4eadee36b11258cde7079f41",
   "source_files": {
     "cmd/lichess-pp-cli/main.go": "88a1343f21ae44b40c87a3a4f1ba50b5f38ff71e0b2f661d2b1254e3f0840286",
     "cmd/lichess-pp-mcp/main.go": "7226a51397e3d09952a5fab84f8a44673ad1263d18d222978282a53b108da8a2",
@@ -98,7 +98,7 @@
     "internal/cli/swiss_games_by-swiss.go": "2a9e9f2011c4aa8de73b639b36c699dd25646259e0659d9f583b1b906db5cd7c",
     "internal/cli/swiss_results.go": "43a8c395827c9e36aabbe5c2a83cd0cf8102b2dbd9e70187d77e10732208d6a8",
     "internal/cli/swiss_results_by-swiss.go": "2795f71f4e1a9648b68144e5d188bdd88883481af300c1796766ff07242da8f1",
-    "internal/cli/sync.go": "a866fe25bf12fabca7ed3535c882d655ee42169fe31cd1021c4e80847f64eded",
+    "internal/cli/sync.go": "35b72069450c5eba01564b0227aa06177187aa322aa1f21b83f111040f025fc4",
     "internal/cli/sync_hint.go": "a7f5904592444f659e0c1342ae67ec08ba49086a2cf6453e0092cc8b3cc73939",
     "internal/cli/sync_hint_test.go": "f5c45f1fe896a93e2dc88176354cb9fc63bb7b6cd6574d051599e9dceecb8daf",
     "internal/cli/sync_numeric_id_test.go": "1151d08a257b7c8430c0f2297d708f9f647255ad1c806c84f5d007ed68d6f5a2",
@@ -143,7 +143,7 @@
     "internal/cli/versus_test.go": "146993aed83d8b55cecac466812ec7200f769c2c5a6b2cb2fcbcabb1c666b5bd",
     "internal/cli/which.go": "71b5a6907aabea0ce8124a3c25812ccf139bc80792cd7f6482de4bbf1e29f7b2",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",
-    "internal/client/client.go": "cd4e4e8eb8c5fd4ea79b8ed2010cd3de5227f1cf752f3668c3d25b0e686bfefe",
+    "internal/client/client.go": "eedc974e32a4ce8142d5cd64f128547de4005d278caca2166e54574e29a0ef55",
     "internal/client/client_test.go": "c59392d6a06d9e49c40980b545659c1221ec4acb2bffd667b4e9ba6b1c350dc7",
     "internal/client/client_verify_short_circuit_test.go": "d4392dd2d090527d122df2c532126ba676ff316facf1a23f6396837c18463726",
     "internal/client/platform_budget_test.go": "f276b46289875dd59e9716996740223c234f765af80ba87f32c22dde91e16b4e",
