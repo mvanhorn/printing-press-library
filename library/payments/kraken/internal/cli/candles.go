@@ -37,6 +37,8 @@ type candle struct {
 	// Final is true when the bar was fetched after its period ended, so later
 	// trades cannot change it. A bar saved while forming stays non-final until re-pulled.
 	Final bool `json:"-"`
+	// FetchedAt is the newest fetch time of the stored bars behind this candle.
+	FetchedAt int64 `json:"-"`
 }
 
 // canonPair gives one storage key for BTC/USD, btc-usd, XBTUSD.
@@ -153,6 +155,9 @@ func resampleAt(src []candle, srcMin, dstMin int, now int64) []candle {
 			cur.Low = b.Low
 		}
 		cur.Close = b.Close
+		if b.FetchedAt > cur.FetchedAt {
+			cur.FetchedAt = b.FetchedAt
+		}
 		cur.Volume += b.Volume
 		cur.Count += b.Count
 		notional += b.VWAP * b.Volume
@@ -343,6 +348,7 @@ func loadCandles(ctx context.Context, db *store.Store, pair string, src int, sin
 		}
 		b.VWAP, b.Volume = vwap.Float64, vol.Float64
 		b.Final = fetchedAt >= b.Time+int64(src)*60
+		b.FetchedAt = fetchedAt
 		bars = append(bars, b)
 	}
 	if err := rows.Err(); err != nil {
@@ -354,13 +360,15 @@ func loadCandles(ctx context.Context, db *store.Store, pair string, src int, sin
 
 // mergeCandleBuckets combines resampled buckets from several source intervals
 // (sources in descending interval order). Per bucket a complete bar wins;
-// otherwise the coarser source wins, since its bar covers more of the period.
+// when both are incomplete the more recently fetched one wins, so a newer
+// fine-grained pull is not hidden by an older snapshot of the forming bar;
+// equal fetch times keep the coarser source.
 func mergeCandleBuckets(sources []int, perSource map[int][]candle) []candle {
 	byTime := map[int64]candle{}
 	for _, src := range sources {
 		for _, b := range perSource[src] {
 			cur, ok := byTime[b.Time]
-			if !ok || (!cur.Complete && b.Complete) {
+			if !ok || (!cur.Complete && b.Complete) || (!cur.Complete && !b.Complete && b.FetchedAt > cur.FetchedAt) {
 				byTime[b.Time] = b
 			}
 		}

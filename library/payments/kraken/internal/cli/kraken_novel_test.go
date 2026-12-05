@@ -174,3 +174,21 @@ func TestMergeCandleBucketsKeepsNewerCoarseBars(t *testing.T) {
 		t.Fatalf("merge = %+v", out)
 	}
 }
+
+func TestMergeCandleBucketsPrefersFresherIncomplete(t *testing.T) {
+	// 4h pulled at 08:05; hourly pulled through 11:05. The 08:00 4h bucket is
+	// incomplete in both; the hourly rebuild is newer and must win.
+	day := int64(1796428800) // 00:00 UTC
+	at := func(h, m int64) int64 { return day + h*3600 + m*60 }
+	coarse := []candle{{Time: at(8, 0), Close: 100, Volume: 1, VWAP: 100, FetchedAt: at(8, 5)}}
+	var fine []candle
+	for h := int64(8); h <= 11; h++ {
+		fine = append(fine, candle{Time: at(h, 0), Close: float64(100 + h), Volume: 2, VWAP: 100, Final: h < 11, FetchedAt: at(11, 5)})
+	}
+	now := at(11, 30)
+	per := map[int][]candle{240: resampleAt(coarse, 240, 240, now), 60: resampleAt(fine, 60, 240, now)}
+	out := mergeCandleBuckets([]int{240, 60}, per)
+	if len(out) != 1 || out[0].Close != 111 || out[0].Volume != 8 || out[0].Complete {
+		t.Fatalf("expected fresher hourly rebuild (close 111, volume 8, incomplete), got %+v", out)
+	}
+}
