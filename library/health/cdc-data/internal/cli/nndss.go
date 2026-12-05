@@ -50,6 +50,14 @@ func newNovelNndssCmd(flags *rootFlags) *cobra.Command {
 		Example:     "  cdc-data-pp-cli nndss --disease measles --agent\n  cdc-data-pp-cli nndss --area WASHINGTON --signals-only",
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if flagWeek != "" && flagWeek != "latest" {
+				if w, err := strconv.Atoi(flagWeek); err != nil || w < 1 {
+					return usageErr(fmt.Errorf("--week must be a positive number or 'latest', got %q", flagWeek))
+				}
+			}
+			if flagLimit < 0 {
+				return usageErr(fmt.Errorf("--limit must be 0 or greater, got %d", flagLimit))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "nndss")
 			}

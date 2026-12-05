@@ -7,6 +7,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -131,7 +134,7 @@ func TestDatasetsLocalExcludesOtherDomains(t *testing.T) {
 }
 
 func TestDatasetLocalScopePagesAfterFiltering(t *testing.T) {
-	_, scope, err := datasetLocalParams("local", map[string]string{"domains": "data.cdc.gov", "only": "dataset", "limit": "1", "offset": "0"})
+	_, scope, err := splitDatasetLocalParams(map[string]string{"domains": "data.cdc.gov", "only": "dataset", "limit": "1", "offset": "0"}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,8 +145,12 @@ func TestDatasetLocalScopePagesAfterFiltering(t *testing.T) {
 	if s := string(data); !strings.Contains(s, "xkb8-kh2a") || strings.Count(s, `"id"`) != 1 {
 		t.Fatalf("limit must apply after scope filtering, got %s", s)
 	}
-	if live, scope, _ := datasetLocalParams("auto", map[string]string{"domains": "data.cdc.gov"}); scope != nil || live["domains"] != "data.cdc.gov" {
-		t.Fatalf("live reads must keep scope params")
+	_, allScope, err := splitDatasetLocalParams(map[string]string{"domains": "data.cdc.gov", "only": "dataset", "limit": "1", "offset": "0"}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if allScope.limit != -1 {
+		t.Fatalf("fetchAll=true must leave localScope.limit unset (-1), got %d", allScope.limit)
 	}
 }
 
@@ -153,7 +160,7 @@ const (
 )
 
 func TestDatasetsLocalSearchContextDoesNotDropRecords(t *testing.T) {
-	_, scope, err := datasetLocalParams("local", map[string]string{"domains": "data.cdc.gov", "search_context": "data.cityofchicago.org", "only": "dataset"})
+	_, scope, err := splitDatasetLocalParams(map[string]string{"domains": "data.cdc.gov", "search_context": "data.cityofchicago.org", "only": "dataset"}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +183,7 @@ func TestDatasetsLocalCategoryUsesSearchContextFields(t *testing.T) {
 	if tags := runLocalDatasets(t, "--tag", "NCHS"); !strings.Contains(tags, "nchs-aaaa") || strings.Contains(tags, "fed1-cccc") {
 		t.Fatalf("--tag must match domain_tags case-insensitively:\n%s", tags)
 	}
-	_, scope, err := datasetLocalParams("local", map[string]string{"categories": "health"})
+	_, scope, err := splitDatasetLocalParams(map[string]string{"categories": "health"}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,7 +210,230 @@ func TestDatasetsBadPagingIsUsageError(t *testing.T) {
 			}
 		}
 	}
-	if _, _, err := datasetLocalParams("local", map[string]string{"offset": "x"}); err == nil {
+	if _, _, err := splitDatasetLocalParams(map[string]string{"offset": "x"}, false); err == nil {
 		t.Fatal("local params must reject a non-numeric offset")
+	}
+}
+
+func closedLocalServerURL(t *testing.T) string {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	url := srv.URL
+	srv.Close()
+	return url
+}
+
+func seedManyCDCDatasets(t *testing.T, n int) {
+	t.Helper()
+	items := make([]string, 0, n+2)
+	for i := 0; i < n; i++ {
+		items = append(items, fmt.Sprintf(`{"resource":{"id":"ds%02d-aaaa","name":"CDC Dataset %02d","type":"dataset"},"metadata":{"domain":"data.cdc.gov"}}`, i, i))
+	}
+	items = append(items, localCDCChart, localOtherPortal)
+	seedLocalDatasets(t, items...)
+}
+
+func parseDatasetsEnvelope(t *testing.T, raw string) (items []json.RawMessage, meta map[string]any) {
+	t.Helper()
+	var env struct {
+		Results json.RawMessage `json:"results"`
+		Meta    map[string]any  `json:"meta"`
+	}
+	if err := json.Unmarshal([]byte(raw), &env); err != nil {
+		t.Fatalf("unmarshal envelope: %v\nraw:\n%s", err, raw)
+	}
+	if err := json.Unmarshal(env.Results, &items); err != nil {
+		t.Fatalf("unmarshal results array: %v\nraw:\n%s", err, raw)
+	}
+	return items, env.Meta
+}
+
+func TestDatasetsAutoFallbackAppliesCatalogScope(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localCDCDataset, localCDCChart, localOtherPortal, localNCHSDataset)
+	t.Setenv("CDC_DATA_BASE_URL", closedLocalServerURL(t))
+
+	cmd := RootCmd()
+	cmd.SetArgs([]string{"datasets", "--agent"})
+	var out, errOut bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&errOut)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("plain datasets auto fallback failed: %v\nstdout: %s\nstderr: %s", err, out.String(), errOut.String())
+	}
+	items, meta := parseDatasetsEnvelope(t, out.String())
+	if meta["source"] != "local" || meta["reason"] != networkFallbackReason {
+		t.Fatalf("expected local fallback provenance, got %+v", meta)
+	}
+	if len(items) != 2 {
+		t.Fatalf("expected 2 data.cdc.gov datasets (excluding chart and other portal), got %d:\n%s", len(items), out.String())
+	}
+	body := out.String()
+	if !strings.Contains(body, "xkb8-kh2a") || !strings.Contains(body, "nchs-aaaa") || strings.Contains(body, "cht1-aaaa") || strings.Contains(body, "oth1-bbbb") {
+		t.Fatalf("unexpected auto fallback records:\n%s", body)
+	}
+
+	// Category filter works through automatic fallback too.
+	cmdCat := RootCmd()
+	cmdCat.SetArgs([]string{"datasets", "--category", "National Center for Health Statistics", "--agent"})
+	out.Reset()
+	errOut.Reset()
+	cmdCat.SetOut(&out)
+	cmdCat.SetErr(&errOut)
+	if err := cmdCat.Execute(); err != nil {
+		t.Fatalf("datasets --category auto fallback failed: %v\n%s%s", err, out.String(), errOut.String())
+	}
+	if !strings.Contains(out.String(), "nchs-aaaa") || strings.Contains(out.String(), "xkb8-kh2a") {
+		t.Fatalf("expected only nchs-aaaa from category fallback:\n%s", out.String())
+	}
+
+	// Unsupported full-text query still fails closed offline.
+	cmdQ := RootCmd()
+	cmdQ.SetArgs([]string{"datasets", "--query", "overdose", "--agent"})
+	out.Reset()
+	errOut.Reset()
+	cmdQ.SetOut(&out)
+	cmdQ.SetErr(&errOut)
+	err := cmdQ.Execute()
+	if err == nil || !strings.Contains(err.Error(), "could not apply q") {
+		t.Fatalf("expected offline --query to fail closed, got err=%v\n%s", err, out.String())
+	}
+}
+
+func TestDatasetsAutoLiveSendsFullCatalogParamsAndDoesNotFallbackOnHTTP500(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localCDCDataset)
+
+	var seenQuery string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seenQuery = r.URL.RawQuery
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"results":[{"resource":{"id":"live-1111","name":"Live CDC Dataset","type":"dataset"},"metadata":{"domain":"data.cdc.gov"}}]}`))
+	}))
+	defer srv.Close()
+	t.Setenv("CDC_DATA_BASE_URL", srv.URL)
+
+	cmd := RootCmd()
+	cmd.SetArgs([]string{"datasets", "--agent"})
+	var out, errOut bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&errOut)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("live auto datasets failed: %v\n%s%s", err, out.String(), errOut.String())
+	}
+	for _, want := range []string{"domains=data.cdc.gov", "search_context=data.cdc.gov", "only=dataset"} {
+		if !strings.Contains(seenQuery, want) {
+			t.Fatalf("live request missing %q in query %q", want, seenQuery)
+		}
+	}
+	_, meta := parseDatasetsEnvelope(t, out.String())
+	if meta["source"] != "live" || !strings.Contains(out.String(), "live-1111") {
+		t.Fatalf("expected live result, got meta=%+v body=%s", meta, out.String())
+	}
+	// Verify write-through cached the live record for subsequent local read.
+	if localOut := runLocalDatasets(t); !strings.Contains(localOut, "live-1111") {
+		t.Fatalf("auto live read should write through to local store:\n%s", localOut)
+	}
+
+	// HTTP 500 must propagate, never fall back to local.
+	errSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "upstream error", http.StatusInternalServerError)
+	}))
+	defer errSrv.Close()
+	t.Setenv("CDC_DATA_BASE_URL", errSrv.URL)
+
+	cmdErr := RootCmd()
+	cmdErr.SetArgs([]string{"datasets", "--agent"})
+	out.Reset()
+	errOut.Reset()
+	cmdErr.SetOut(&out)
+	cmdErr.SetErr(&errOut)
+	if err := cmdErr.Execute(); err == nil {
+		t.Fatalf("expected HTTP 500 to fail without falling back to local, got stdout=%s", out.String())
+	}
+}
+
+func TestDatasetsLocalAndAutoFallbackAllReturnsEveryMatchingRow(t *testing.T) {
+	testenv.Isolate(t)
+	seedManyCDCDatasets(t, 25)
+
+	// Default (no --all) returns one page of 20.
+	defaultItems, _ := parseDatasetsEnvelope(t, runLocalDatasets(t))
+	if len(defaultItems) != 20 {
+		t.Fatalf("default local datasets should return 20 rows, got %d", len(defaultItems))
+	}
+
+	// Explicit --data-source local --all returns all 25 matching datasets (excluding chart & other portal).
+	allItems, meta := parseDatasetsEnvelope(t, runLocalDatasets(t, "--all"))
+	if meta["source"] != "local" {
+		t.Fatalf("expected local provenance, got %+v", meta)
+	}
+	if len(allItems) != 25 {
+		t.Fatalf("datasets --data-source local --all returned %d rows, want 25", len(allItems))
+	}
+
+	// --all still respects --offset.
+	offsetItems, _ := parseDatasetsEnvelope(t, runLocalDatasets(t, "--all", "--offset", "5"))
+	if len(offsetItems) != 20 {
+		t.Fatalf("datasets --data-source local --all --offset 5 returned %d rows, want 20", len(offsetItems))
+	}
+
+	// Auto fallback with --all also returns all 25 rows.
+	t.Setenv("CDC_DATA_BASE_URL", closedLocalServerURL(t))
+	cmd := RootCmd()
+	cmd.SetArgs([]string{"datasets", "--all", "--agent"})
+	var out, errOut bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&errOut)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("datasets --all auto fallback failed: %v\n%s%s", err, out.String(), errOut.String())
+	}
+	fbItems, fbMeta := parseDatasetsEnvelope(t, out.String())
+	if fbMeta["source"] != "local" || fbMeta["reason"] != networkFallbackReason {
+		t.Fatalf("expected local fallback provenance, got %+v", fbMeta)
+	}
+	if len(fbItems) != 25 {
+		t.Fatalf("datasets --all auto fallback returned %d rows, want 25", len(fbItems))
+	}
+}
+
+func TestNovelCommandsValidateInputsBeforeDryRun(t *testing.T) {
+	testenv.Isolate(t)
+	cases := [][]string{
+		{"nndss", "--week", "abc", "--dry-run"},
+		{"nndss", "--week", "0", "--dry-run"},
+		{"nndss", "--limit", "-1", "--dry-run"},
+		{"values", "xkb8-kh2a", "--max-columns", "-1", "--dry-run"},
+		{"datasets", "with-column", "   ", "--dry-run"},
+	}
+	for _, args := range cases {
+		cmd := RootCmd()
+		cmd.SetArgs(args)
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&out)
+		err := cmd.Execute()
+		var ce *cliError
+		if err == nil || !errors.As(err, &ce) || ce.code != 2 {
+			t.Fatalf("%v: want usage error (exit 2) before dry-run, got %v\n%s", args, err, out.String())
+		}
+	}
+}
+
+func TestDatasetsWithColumnReadsSyncedFixtureStore(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t,
+		`{"resource":{"id":"x9gk-5huc","name":"NNDSS Weekly Data","type":"dataset","columns_field_name":["states","mmwr_week","label"],"columns_datatype":["Text","Number","Text"]},"metadata":{"domain":"data.cdc.gov"},"classification":{"domain_category":"NNDSS"}}`,
+	)
+	cmd := RootCmd()
+	cmd.SetArgs([]string{"datasets", "with-column", "mmwr_week", "--type", "number", "--agent"})
+	var out, errOut bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&errOut)
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("datasets with-column failed: %v\n%s%s", err, out.String(), errOut.String())
+	}
+	if !strings.Contains(out.String(), "x9gk-5huc") || !strings.Contains(out.String(), "mmwr_week") {
+		t.Fatalf("unexpected with-column output:\n%s", out.String())
 	}
 }

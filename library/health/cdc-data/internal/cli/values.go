@@ -46,7 +46,7 @@ func newNovelValuesCmd(flags *rootFlags) *cobra.Command {
 			"Do NOT use this command just for column names or descriptions; use 'views' instead.",
 		Example:     "  cdc-data-pp-cli values xkb8-kh2a --top 5\n  cdc-data-pp-cli values xkb8-kh2a --column indicator --top 15",
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "dataset-id=xkb8-kh2a"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return cmd.Help()
@@ -57,6 +57,9 @@ func newNovelValuesCmd(flags *rootFlags) *cobra.Command {
 			}
 			if flagTop < 1 {
 				return usageErr(fmt.Errorf("--top must be at least 1"))
+			}
+			if flagMaxColumns < 0 {
+				return usageErr(fmt.Errorf("--max-columns must be 0 or greater, got %d", flagMaxColumns))
 			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "values")

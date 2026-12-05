@@ -45,10 +45,13 @@ func newNovelDatasetsWithColumnCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 {
 				return cmd.Help()
 			}
+			needle := strings.ToLower(strings.TrimSpace(args[0]))
+			if needle == "" {
+				return usageErr(fmt.Errorf("column name must not be empty"))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "datasets with-column")
 			}
-			needle := strings.ToLower(strings.TrimSpace(args[0]))
 			db, err := openStoreForRead(cmd.Context(), "cdc-data-pp-cli")
 			if err != nil {
 				return err
@@ -107,7 +110,10 @@ func newNovelDatasetsWithColumnCmd(flags *rootFlags) *cobra.Command {
 				if out[a].Name != out[b].Name {
 					return out[a].Name < out[b].Name
 				}
-				return out[a].Column < out[b].Column
+				if out[a].Column != out[b].Column {
+					return out[a].Column < out[b].Column
+				}
+				return out[a].ID < out[b].ID
 			})
 			return emitNovel(cmd, flags, out)
 		},

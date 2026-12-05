@@ -1,10 +1,14 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"strconv"
 	"strings"
+
+	"github.com/mvanhorn/printing-press-library/library/health/cdc-data/internal/client"
 )
 
 // datasetLocalScope holds the Discovery API scope filters for a local
@@ -42,13 +46,12 @@ func validateDatasetPaging(limit int, offset string) error {
 	return nil
 }
 
-// datasetLocalParams splits catalog scope and paging params out of a local
-// read so they are applied by datasetLocalScope after the generic local
-// filters run. Live reads are returned unchanged with a nil scope.
-func datasetLocalParams(dataSource string, params map[string]string) (map[string]string, *datasetLocalScope, error) {
-	if dataSource != "local" {
-		return params, nil, nil
-	}
+// splitDatasetLocalParams splits catalog scope and paging params out of a local
+// read (explicit --data-source local or automatic network fallback) so they are
+// applied by datasetLocalScope after the generic local filters run. When
+// fetchAll is true, limit is still validated if present and left unset on the
+// scope so --all returns every matching synced record instead of one page.
+func splitDatasetLocalParams(params map[string]string, fetchAll bool) (map[string]string, *datasetLocalScope, error) {
 	scope := &datasetLocalScope{limit: -1}
 	out := make(map[string]string, len(params))
 	for k, v := range params {
@@ -69,7 +72,9 @@ func datasetLocalParams(dataSource string, params map[string]string) (map[string
 				return nil, nil, fmt.Errorf("--%s must be a whole number 0 or greater, got %q", k, v)
 			}
 			if k == "limit" {
-				scope.limit = n
+				if !fetchAll {
+					scope.limit = n
+				}
 			} else {
 				scope.offset = n
 			}
@@ -78,6 +83,77 @@ func datasetLocalParams(dataSource string, params map[string]string) (map[string
 		}
 	}
 	return out, scope, nil
+}
+
+// resolveDatasetsRead dispatches the catalog search across live, local, and
+// auto modes. Live requests receive the full catalog params; local reads — both
+// explicit (--data-source local) and automatic fallback on a network error —
+// pass stripped params to resolveLocal so domains, search_context, only,
+// categories, and tags are not rejected as unknown top-level fields, and apply
+// datasetLocalScope afterward.
+func resolveDatasetsRead(
+	ctx context.Context,
+	c *client.Client,
+	flags *rootFlags,
+	path string,
+	params map[string]string,
+	fetchAll bool,
+	hintWriter io.Writer,
+) (json.RawMessage, DataProvenance, error) {
+	if err := validateDataSourceStrategy(flags, "auto"); err != nil {
+		return nil, DataProvenance{}, err
+	}
+	dataSource := "auto"
+	if flags != nil && flags.dataSource != "" {
+		dataSource = flags.dataSource
+	}
+	if dataSource == "live" {
+		return resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "datasets", path, params, nil, fetchAll, "offset", "offset", "limit", 20, "", "", "results", hintWriter)
+	}
+	localParams, localScope, err := splitDatasetLocalParams(params, fetchAll)
+	if err != nil {
+		return nil, DataProvenance{}, usageErr(err)
+	}
+	if dataSource == "local" {
+		data, prov, err := resolveLocal(ctx, flags, hintWriter, "datasets", true, path, localParams, "user_requested")
+		if err != nil {
+			return nil, DataProvenance{}, err
+		}
+		data, err = localScope.apply(data)
+		if err != nil {
+			return nil, DataProvenance{}, err
+		}
+		return data, attachFreshness(prov, flags), nil
+	}
+	// "auto" mode: try live with full catalog params, write through on success,
+	// and fall back to scoped local reads only on network errors.
+	liveFetchAll := fetchAll
+	if flags != nil && flags.dryRun {
+		liveFetchAll = false
+	}
+	data, err := paginatedGetWithResponsePath(ctx, c, path, params, nil, liveFetchAll, "offset", "offset", "limit", 20, "", "", "results")
+	if err == nil {
+		if isDryRunResponse(c.IsDryRun(), data) {
+			return data, attachFreshness(DataProvenance{Source: "dry-run"}, flags), nil
+		}
+		if err := assertLiveJSONBody(data); err != nil {
+			return nil, DataProvenance{}, err
+		}
+		writeThroughCache(ctx, "datasets", data)
+		return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
+	}
+	if !isNetworkError(err) {
+		return nil, DataProvenance{}, err
+	}
+	fallbackData, fallbackProv, fallbackErr := resolveLocal(ctx, flags, hintWriter, "datasets", true, path, localParams, networkFallbackReason)
+	if fallbackErr != nil {
+		return nil, DataProvenance{}, localFallbackError(err, fallbackErr)
+	}
+	fallbackData, err = localScope.apply(fallbackData)
+	if err != nil {
+		return nil, DataProvenance{}, err
+	}
+	return fallbackData, attachFreshness(fallbackProv, flags), nil
 }
 
 func splitScopeList(v string, assetType bool) map[string]bool {

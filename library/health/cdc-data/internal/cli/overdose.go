@@ -90,6 +90,9 @@ func newNovelOverdoseCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
+			if len(rows) == 10000 {
+				fmt.Fprintln(cmd.ErrOrStderr(), "warning: hit the 10000-row query cap; results may be incomplete")
+			}
 			byState := map[string][]overdosePoint{}
 			for _, r := range rows {
 				year, _ := strconv.Atoi(cellString(r["year"]))
@@ -160,7 +163,12 @@ func newNovelOverdoseCmd(flags *rootFlags) *cobra.Command {
 					}
 				}
 			}
-			sort.Slice(ranked, func(a, b int) bool { return *ranked[a].YoYChangePct > *ranked[b].YoYChangePct })
+			sort.Slice(ranked, func(a, b int) bool {
+				if *ranked[a].YoYChangePct != *ranked[b].YoYChangePct {
+					return *ranked[a].YoYChangePct > *ranked[b].YoYChangePct
+				}
+				return ranked[a].State < ranked[b].State
+			})
 			return emitNovel(cmd, flags, ranked)
 		},
 	}
