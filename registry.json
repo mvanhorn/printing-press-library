@@ -22460,6 +22460,12 @@
         "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds."
       ],
       "path": "library/other/noaa-tides",
+      "release": {
+        "cli_name": "noaa-tides-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:31:55Z",
+        "source_commit": "2ad2527969d28dad98d883f82fa37a2385e34b12"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
