@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "9826a301033ca7a149b6042af5a12c6f7045f86252e48d9ca530e7ee1c34b2d8",
+  "source_fingerprint": "f4967837f94524fb073e77fa8d0cd3a29fa1181d04f511105c37ee6df48c3a2d",
   "source_files": {
     "cmd/nlm-clinical-tables-pp-cli/main.go": "3011ad184ecf4b24943539e8d4dedc8f75b8b956e439bac03d26b665b8175d0e",
     "cmd/nlm-clinical-tables-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -39,6 +39,7 @@
     "internal/cli/find.go": "93682df0f99918e3973f9de39d7d908485f1bf54452696ded1d24b26de667be2",
     "internal/cli/find_test.go": "adcd6c18ef39dc6c96befafc6ba6dfabe88b5d2ac9369bff757e5020ec65b3bf",
     "internal/cli/helpers.go": "471a252cfce2cc1c46fcaa01b80fadec0472a986cc2f09d38a634a8319ae541f",
+    "internal/cli/icd9_vcode_test.go": "07f0ca0e6c0837c634e86555bd7a8e67ee0d0e6162c1a8369f31ecf988487d57",
     "internal/cli/identify.go": "3124cb0e2452b2f538b9f6336e7e11b4b4eaf0250ded9975309f562634fb28e5",
     "internal/cli/identify_test.go": "16ff9a4b72f9069f33f59d213bacefcff6fc0ba10c53732a0e581ba237d13133",
     "internal/cli/learn_init.go": "65281c514b5ad24fe6321b800ef3a91f2757952360a140c5c4ccd68f47112343",
@@ -204,9 +205,9 @@
     "internal/mcp/platform_gate_test.go": "9f2ce2d340e823526382cbcc258073a3b10a6728153a65a5a8e763e1e91cce17",
     "internal/mcp/tools.go": "5a44b4c24c95f4d0f8e2ba8a1e9a993bc4ba7ff63072fa44002b6783f79b0a8a",
     "internal/mcp/tools_test.go": "08adaf8715cbbdf964f3232867f6a5feed5a0c3e38c0c1f7bbdb4c7133b99e5f",
-    "internal/nlm/codes.go": "22fb5e21deea77ac1c70c2a8a566f6107b289bf92411873bc8e19677d409d543",
-    "internal/nlm/nlm_test.go": "d2bd6f4aecc9b7060f00dba3adf299f0693928c2fdda6ed92507980110fbdc72",
-    "internal/nlm/normalize.go": "c96a810e9953268d38feb0e8310c5635716a764675bf6d0c6ab1d8170164a2ab",
+    "internal/nlm/codes.go": "15758bc9198d5e3c6b523cf14bc29641f35fbf241aad30bf595e2b592aa4a160",
+    "internal/nlm/nlm_test.go": "7c18a1c0358433d585dc280cf443b9ab3bcc43bc97ed0c6e360e18643f5c62ac",
+    "internal/nlm/normalize.go": "7ef011cfe311b862816e86a7a9eec838b6db4d40055df55e159a62ff9feb3911",
     "internal/nlm/registry.go": "419df5bb981b88116e4cfd631ae9eb38554d28b17f3e9e421c88e842ba6981ad",
     "internal/platform/conformance_test.go": "6baaf8da3f2e233fecd593e1886fcc647d5c89c16617e9b9aa479203d35513ad",
     "internal/platform/doctor.go": "38b077d7f90aebcef3a5e8d03f1dabec0eddf1b8b711b7ca656d5567a5609ee2",

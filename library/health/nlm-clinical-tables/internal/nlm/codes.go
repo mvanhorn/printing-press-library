@@ -19,8 +19,11 @@ var shapeRules = []struct {
 	{regexp.MustCompile(`^(?i)[A-TV-Z]\d{2}(\.?[0-9A-Z]{1,4})?$`), []string{"icd10cm", "icd11"}},
 	{regexp.MustCompile(`^(?i)[0-9][A-Z][0-9A-Z]{2}(\.[0-9A-Z]{1,4})?$`), []string{"icd11"}},
 	{regexp.MustCompile(`^(?i)[1-9][A-Z]\d{2}(\.\w+)?$`), []string{"icd11"}},
-	{regexp.MustCompile(`^(?i)V?\d{3}(\.\d{1,2})?$`), []string{"icd9cm-dx"}},
-	{regexp.MustCompile(`^(?i)V?\d{4,5}$`), []string{"icd9cm-dx"}},
+	// ICD-9-CM diagnosis codes: numeric codes have three digits before the
+	// dot (250.00, undotted 25000); V-codes have two (V09.2, undotted V092).
+	{regexp.MustCompile(`^\d{3}(\.\d{1,2})?$`), []string{"icd9cm-dx"}},
+	{regexp.MustCompile(`^\d{4,5}$`), []string{"icd9cm-dx"}},
+	{regexp.MustCompile(`^(?i)V\d{2}(\.?\d{1,2})?$`), []string{"icd9cm-dx"}},
 	{regexp.MustCompile(`^(?i)E[89]\d{2}(\.?\d)?$`), []string{"icd9cm-dx"}},
 	{regexp.MustCompile(`^\d{2}(\.\d{1,2})?$`), []string{"icd9cm-sg"}},
 	{regexp.MustCompile(`^\d{3,4}$`), []string{"icd9cm-sg"}},

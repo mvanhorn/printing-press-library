@@ -23,6 +23,8 @@ func TestNormalize(t *testing.T) {
 		{"dotted df key", "npi-idv", map[string]string{"df": "NPI,name.full"}, `[1,["1"],null,[["1","SMITH"]]]`, true, 1, Item{"code": "1", "NPI": "1", "name_full": "SMITH"}},
 		{"code systems", "ncbi-genes", map[string]string{"df": "Symbol"}, `[1,["672"],null,[["BRCA1"]],["NCBI-gene code"]]`, true, 1, Item{"code": "672", "Symbol": "BRCA1", "code_system": "NCBI-gene code"}},
 		{"extra display column", "icd10cm", map[string]string{"df": "name"}, `[1,["A"],null,[["n","x"]]]`, true, 1, Item{"code": "A", "name": "n", "display_1": "x"}},
+		{"custom cf keeps code column", "icd10cm", map[string]string{"cf": "name", "df": "code,name"}, `[1,["Type 2 diabetes"],null,[["E11.9","Type 2 diabetes"]]]`, true, 1, Item{"code": "Type 2 diabetes", "code_column": "E11.9", "name": "Type 2 diabetes"}},
+		{"default cf drops duplicate code column", "icd10cm", map[string]string{"df": "code,name"}, `[1,["E11.9"],null,[["E11.9","Type 2 diabetes"]]]`, true, 1, Item{"code": "E11.9", "name": "Type 2 diabetes"}},
 		{"empty", "icd10cm", nil, `[0,[],null,[]]`, true, 0, nil},
 		{"not positional", "icd10cm", nil, `{"a":1}`, false, 0, nil},
 		{"short array", "icd10cm", nil, `[1,2]`, false, 0, nil},
@@ -195,7 +197,7 @@ func TestSameCode(t *testing.T) {
 }
 
 func TestCandidateTablesICD9(t *testing.T) {
-	for code, want := range map[string]string{"25000": "icd9cm-dx", "E8889": "icd9cm-dx", "V700": "icd9cm-dx", "45.13": "icd9cm-sg"} {
+	for code, want := range map[string]string{"25000": "icd9cm-dx", "E8889": "icd9cm-dx", "V700": "icd9cm-dx", "V09.2": "icd9cm-dx", "v09.2": "icd9cm-dx", "V092": "icd9cm-dx", "V70.0": "icd9cm-dx", "V09.21": "icd9cm-dx", "250.00": "icd9cm-dx", "45.13": "icd9cm-sg"} {
 		got := CandidateTables(code)
 		found := false
 		for _, g := range got {
@@ -211,5 +213,24 @@ func TestCandidateTablesICD9(t *testing.T) {
 		if g == "icd9cm-dx" {
 			t.Errorf("E119 (ICD-10) should not be an ICD-9 E-code candidate")
 		}
+	}
+}
+
+func TestCandidateTablesICD9Negatives(t *testing.T) {
+	for _, code := range []string{"V0", "V12345", "V1.2", "VV09.2", "25"} {
+		for _, g := range CandidateTables(code) {
+			if g == "icd9cm-dx" {
+				t.Errorf("CandidateTables(%q) should not include icd9cm-dx", code)
+			}
+		}
+	}
+}
+
+func TestCodeVariantsICD9VCode(t *testing.T) {
+	if got := CodeVariants("icd9cm-dx", "V09.2"); got[len(got)-1] != "V09.2" {
+		t.Fatalf("dotted V-code variants=%v", got)
+	}
+	if got := CodeVariants("icd9cm-dx", "v092"); got[len(got)-1] != "V09.2" {
+		t.Fatalf("undotted V-code variants=%v", got)
 	}
 }

@@ -22,6 +22,10 @@ type Result struct {
 	Items       []Item `json:"items"`
 }
 
+// DisplayCodeColumnKey holds a "code" display column whose value differs
+// from the item code (the caller passed a cf other than code).
+const DisplayCodeColumnKey = "code_column"
+
 // TotalCap is the maximum total the service reports.
 const TotalCap = 10000
 
@@ -112,7 +116,13 @@ func Normalize(table string, params map[string]string, raw []byte) (Result, bool
 					key = FieldKey(df[j])
 				}
 				if key == "code" {
-					continue
+					// A requested "code" display column normally repeats the
+					// item code. With a custom cf the item code holds another
+					// field, so keep the display column under its own key.
+					if c, ok := v.(string); ok && c == it.Code() {
+						continue
+					}
+					key = DisplayCodeColumnKey
 				}
 				it[key] = v
 			}
