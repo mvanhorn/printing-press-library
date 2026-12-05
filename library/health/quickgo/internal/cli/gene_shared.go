@@ -35,6 +35,7 @@ func newNovelGeneSharedCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return usageErr(err)
 			}
+			ids = qgDedupeGenes(ids)
 			if len(ids) < 2 {
 				return usageErr(errMinTwoGenes(cmd))
 			}

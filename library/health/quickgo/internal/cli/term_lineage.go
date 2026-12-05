@@ -49,24 +49,24 @@ func newNovelTermLineageCmd(flags *rootFlags) *cobra.Command {
 			if flagRelations != "" {
 				suffix += "?relations=" + url.QueryEscape(flagRelations)
 			}
-			ancestorsOf := func(id string) ([]string, error) {
+			ancestorsOf := func(id string) (string, []string, error) {
 				ts, err := qgTerms(ctx, c, []string{id}, suffix)
 				if err != nil {
-					return nil, err
+					return "", nil, err
 				}
 				if len(ts) == 0 {
-					return nil, fmt.Errorf("GO term %s not found", id)
+					return "", nil, fmt.Errorf("GO term %s not found", id)
 				}
-				return ts[0].Ancestors, nil
+				return ts[0].ID, ts[0].Ancestors, nil
 			}
 			term := strings.TrimSpace(args[0])
-			anc, err := ancestorsOf(term)
+			primary, anc, err := ancestorsOf(term)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			keep := anc
 			if flagCommonWith != "" {
-				other, err := ancestorsOf(flagCommonWith)
+				_, other, err := ancestorsOf(flagCommonWith)
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
@@ -96,7 +96,7 @@ func newNovelTermLineageCmd(flags *rootFlags) *cobra.Command {
 			}
 			rows := []termLineageRow{}
 			for _, d := range details {
-				if d.ID == term && flagCommonWith == "" {
+				if flagCommonWith == "" && qgLineageIsSelf(d.ID, term, primary) {
 					continue // QuickGO lists a term as its own ancestor
 				}
 				depth := 0
@@ -129,4 +129,10 @@ func newNovelTermLineageCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&flagRelations, "relations", "", "Comma-separated relationships to follow (default is_a,part_of,occurs_in,regulates)")
 	cmd.Flags().StringVar(&flagCommonWith, "common-with", "", "Second GO term; list only ancestors both terms share")
 	return cmd
+}
+
+// qgLineageIsSelf reports whether an ancestor row is the queried term itself.
+// A secondary-ID input resolves to its primary ID, so compare against both.
+func qgLineageIsSelf(ancestorID, input, primary string) bool {
+	return ancestorID == input || (primary != "" && ancestorID == primary)
 }

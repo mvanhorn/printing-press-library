@@ -1927,7 +1927,7 @@ func reportedCollectionTotalAtDepth(obj map[string]json.RawMessage, depth int) i
 	if obj == nil || depth > 2 {
 		return 0
 	}
-	for _, key := range []string{"total", "total_count", "totalCount", "TotalCount", "totalResults", "Total"} {
+	for _, key := range []string{"total", "total_count", "totalCount", "TotalCount", "totalResults", "Total", "numberOfHits"} {
 		raw, ok := obj[key]
 		if !ok {
 			continue
@@ -1941,6 +1941,19 @@ func reportedCollectionTotalAtDepth(obj map[string]json.RawMessage, depth int) i
 		}
 		if v, err := n.Float64(); err == nil && v > 0 {
 			return int(v)
+		}
+	}
+	// QuickGO-style pageInfo: {"resultsPerPage":N,"current":C,"total":PAGES}.
+	// Its total counts pages, not items, so derive an item ceiling from it
+	// instead of reading it as the collection size. numberOfHits wins above.
+	if raw, ok := obj["pageInfo"]; ok {
+		var pi struct {
+			ResultsPerPage int `json:"resultsPerPage"`
+			Current        int `json:"current"`
+			Total          int `json:"total"`
+		}
+		if json.Unmarshal(raw, &pi) == nil && pi.Total > 0 && pi.ResultsPerPage > 0 {
+			return pi.Total * pi.ResultsPerPage
 		}
 	}
 	for _, wrap := range []string{"meta", "pagination", "paging", "metadata"} {
@@ -2216,6 +2229,7 @@ var envelopeMetadataKeys = map[string]bool{
 	"_links": true, "links": true,
 	"meta": true, "metadata": true,
 	"total": true, "totalCount": true, "total_count": true,
+	"numberOfHits": true, "pageInfo": true,
 	"hasMore": true, "has_more": true,
 	"offset":   true,
 	"nextPage": true, "next_page": true,
@@ -2343,6 +2357,7 @@ var protoJSONPaginationMetadataKeys = map[string]bool{
 	"result_size_estimate": true, "resultSizeEstimate": true, "ResultSizeEstimate": true,
 	"links": true, "meta": true,
 	"pagination": true, "paging": true,
+	"numberOfHits": true, "pageInfo": true,
 	"response_metadata": true,
 	"next":              true, "prev": true, "previous": true, "first": true, "last": true,
 }

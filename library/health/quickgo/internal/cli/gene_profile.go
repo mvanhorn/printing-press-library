@@ -42,6 +42,7 @@ func newNovelGeneProfileCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return usageErr(err)
 			}
+			ids = qgDedupeGenes(ids)
 			if err := qgRequireArgs(cmd, ids, "gene product accession"); err != nil {
 				return err
 			}

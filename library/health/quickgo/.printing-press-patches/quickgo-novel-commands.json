@@ -4,7 +4,7 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-021704-83581d00",
   "base_printing_press_version": "4.36.2",
-  "summary": "Hand-authored novel commands: gene profile/shared/evidence/slim and term check/lineage/genes, plus shared helpers in quickgo_novel.go.",
+  "summary": "Hand-authored novel commands: gene profile/shared/evidence/slim and term check/lineage/genes, plus shared helpers in quickgo_novel.go. Gene inputs are deduped by normalized accession; lineage drops the resolved primary of a secondary-ID input.",
   "reason": "The transcendence features in the absorb manifest compose several QuickGO endpoints (annotation search, ontology terms, ECO descendants, goslim) that the generator does not emit.",
   "files": [
     "internal/cli/quickgo_novel.go",
@@ -15,7 +15,8 @@
     "internal/cli/gene_slim.go",
     "internal/cli/term_check.go",
     "internal/cli/term_lineage.go",
-    "internal/cli/term_genes.go"
+    "internal/cli/term_genes.go",
+    "internal/cli/quickgo_regression_test.go"
   ],
   "validated_outcome": "go test ./internal/cli/... and full live dogfood (221/221) pass."
 }

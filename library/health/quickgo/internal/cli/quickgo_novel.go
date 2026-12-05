@@ -100,6 +100,23 @@ func qgGeneKey(id string) string {
 	return id
 }
 
+// qgDedupeGenes drops gene IDs that name the same gene product once the
+// database prefix and case are normalized, so P04637 and UniProtKB:P04637
+// count as one gene. The first spelling wins and input order is kept.
+func qgDedupeGenes(ids []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, id := range ids {
+		k := strings.ToUpper(qgGeneKey(id))
+		if k == "" || seen[k] {
+			continue
+		}
+		seen[k] = true
+		out = append(out, id)
+	}
+	return out
+}
+
 // qgAnnotations pages /annotation/search until maxRows rows are collected or
 // the result set is exhausted. It returns the rows and the server's total hit count.
 func qgAnnotations(ctx context.Context, c *client.Client, params map[string]string, maxRows int) ([]qgAnnotation, int, error) {
