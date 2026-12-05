@@ -4,8 +4,12 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-001514-4b426e66",
   "base_printing_press_version": "4.36.2",
-  "summary": "Rewrote the which-index WhyItMatters text for the domains command.",
-  "reason": "The generator's sentence splitter cut the description at 'e.g.', leaving 'Stories that link to a domain, e.'",
-  "files": ["internal/cli/which.go"],
-  "markers": ["such as github.com."]
+  "summary": "Every which-index entry in internal/cli/which.go must carry a complete WhyItMatters sentence; the domains entry must read in full, not stop at an abbreviation such as 'e.g.'.",
+  "reason": "The generator's sentence splitter truncates descriptions at 'e.g.'; a reprint must keep the complete domains text.",
+  "files": [
+    "internal/cli/which.go"
+  ],
+  "markers": [
+    "such as github.com."
+  ]
 }
