@@ -9073,6 +9073,63 @@
       }
     },
     {
+      "name": "ebi-ols",
+      "category": "health",
+      "api": "EBI OLS",
+      "description": "Look up any biomedical ontology term by CURIE or IRI, walk its hierarchy, and pull its cross-references without hand-encoding IRIs.",
+      "homepage": "https://www.ebi.ac.uk/ols4",
+      "search_terms": [
+        "ebi-ols",
+        "EBI OLS",
+        "ebi-ols-pp-cli",
+        "Look up any biomedical ontology term by CURIE or IRI, walk its hierarchy, and pull its cross-references without hand-encoding IRIs.",
+        "Batch term resolver",
+        "resolve",
+        "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement.",
+        "Lineage path view",
+        "lineage",
+        "See every path from a term up to its ontology roots, not just a flat ancestor list.",
+        "Unified xrefs view",
+        "xrefs",
+        "Get one normalized, de-duplicated list of a term's cross-references, filterable by prefix.",
+        "Cross-ontology map",
+        "map",
+        "Translate a term into a named target ontology and see how the match was found.",
+        "Subsumption check",
+        "is-a",
+        "Check whether terms fall under a category, with the path that proves it and a failing exit code when one does not.",
+        "Common ancestor",
+        "common-ancestor",
+        "Find the most specific ancestor two or more terms share."
+      ],
+      "path": "library/health/ebi-ols",
+      "release": {
+        "cli_name": "ebi-ols-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:27:10Z",
+        "source_commit": "2c6ba9f2979639a764ea052a411c31b733a24ff3"
+      },
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "ebi-ols-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 23,
+        "public_tool_count": 23,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "ecbo-cloak",
       "category": "travel",
       "api": "ecbo cloak",
