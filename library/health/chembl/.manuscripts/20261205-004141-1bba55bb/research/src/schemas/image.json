@@ -1,0 +1,1 @@
+{"allowed_detail_http_methods": ["get"], "allowed_list_http_methods": ["get"], "default_format": "image/svg+xml", "default_limit": 20, "fields": {"image": {"blank": false, "default": "No default provided.", "help_text": "", "nullable": false, "primary_key": false, "readonly": false, "type": "string", "unique": false, "verbose_name": "image"}}}
