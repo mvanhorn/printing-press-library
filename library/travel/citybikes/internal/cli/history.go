@@ -139,6 +139,10 @@ docks per UTC hour of day and the share of samples with no bikes.`, "\n"),
 				qargs = append(qargs, station)
 			}
 			q += ` ORDER BY observed_at DESC`
+			if !byHour && limit > 0 {
+				q += ` LIMIT ?`
+				qargs = append(qargs, limit)
+			}
 			rows, err := db.DB().QueryContext(ctx, q, qargs...)
 			if err != nil {
 				if strings.Contains(err.Error(), "no such table") {

@@ -26,3 +26,8 @@ gofmt clean, go vet clean, go test ./... pass, both binaries build.
 
 ## Retro candidates (generator)
 - Generated nil-check boilerplate makes it easy to forget path escaping in hand-written endpoints; a typed path helper in the novel-command template would prevent it.
+
+## Greptile round 1 (PR 2563)
+- P1 fixed: fetchNetworkDetail uses GetNoCache so live station counts bypass the 5-minute response cache.
+- P2 fixed: history pushes --limit into SQL (LIMIT ?) when --by-hour is off.
+- Re-ran publish live gate after the fix: see phase5-acceptance.json.

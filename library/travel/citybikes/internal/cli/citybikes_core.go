@@ -316,7 +316,8 @@ func fetchNetworkDetail(ctx context.Context, c *client.Client, id string, warn i
 	if err := validNetworkID(id); err != nil {
 		return nil, usageErr(err)
 	}
-	data, err := c.Get(ctx, replacePathParam("/v2/networks/{network_id}", "network_id", id), nil)
+	// Station counts change by the minute; bypass the response cache.
+	data, err := c.GetNoCache(ctx, replacePathParam("/v2/networks/{network_id}", "network_id", id), nil)
 	if err != nil {
 		return nil, err
 	}

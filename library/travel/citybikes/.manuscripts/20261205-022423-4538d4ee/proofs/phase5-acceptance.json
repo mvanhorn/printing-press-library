@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "5d70ecf8ffc8c1f141ebd703940ffcd3fc6c75f163cd7768bbe49b9266b02eae",
+  "source_fingerprint": "b841bbee313c3185a58990f5ecb2ff1a4c67cb6d3f17e853c500456e7349a7b1",
   "source_files": {
     "cmd/citybikes-pp-cli/main.go": "d7f60d4fd06d98ebb1027c216f4b6c0ea687c41649106029495fa1b00d55b081",
     "cmd/citybikes-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -23,7 +23,7 @@
     "internal/cli/agent_context.go": "f8759642e029a34e8272a584f69ed08c4808c54474301b77a2f55f39570fdd0e",
     "internal/cli/api_discovery.go": "bf348924d2dbd9c85e45b586d18a2ecac1938f67ae20ff923d9c570831bb7277",
     "internal/cli/channel_workflow.go": "aa7ce6a95bfc06f59e8db1ea47c96cc3f1efed1be49bc0468648d9cea77a203a",
-    "internal/cli/citybikes_core.go": "78d1a0f53bd8d1bb5f02782f042c5db3d61329fd736ed94e6d0604964731206d",
+    "internal/cli/citybikes_core.go": "c2ef5d250f02aa6138b876d4ae48e0e6edcc5e88262b02349b9f2a2f5ab8df61",
     "internal/cli/citybikes_core_test.go": "f53c5d8f3d7e5a87e30c61a8bdc52525f76da8f06e890fbfa7cc9f2bc3aabb2a",
     "internal/cli/data_source.go": "7f64171e934db646ed95c3f53a92678ac4f0eece4bc3c6d0f0481e5cd0848ab2",
     "internal/cli/deliver.go": "275136f9652254ffe4f2f7aac820055bad95f3b35d06d72b397a24161944857b",
@@ -35,7 +35,7 @@
     "internal/cli/export_perms_test.go": "aa0d292917e074dd65b4ff954f909ae2f24af2c3b044a85da85055100be6f9e1",
     "internal/cli/feedback.go": "adbafb05ef47388f67db00e4d033957b4e225ef364ffd644ff4dd3990bee40fc",
     "internal/cli/helpers.go": "bb56ff78d0b560408993ee359caf68249aeb1f307c519c40ee422bc03fb0ec5d",
-    "internal/cli/history.go": "bcae2e33ad67dca647002053caf0d92a15427cae517a356b248b6f6521a5d5bd",
+    "internal/cli/history.go": "46cfe0520e7780ee5f1f6380a910319dfe1105b2918bf364649a919f22d061e4",
     "internal/cli/history_test.go": "1685c43d5ec4ad5e57809d764e3689f4a57bd220e66cc49f85a5e5b1915e4f6d",
     "internal/cli/learn_init.go": "24bc82be9c8a8014516c7d45ce952aa368760cdd0b89f7d60f7f1922ba550f12",
     "internal/cli/learn_init_test.go": "7a551e34c8b2b9d2f3d4643e69848734db23cfbae061a1851a1990fbb7ac603d",
