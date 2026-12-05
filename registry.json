@@ -1307,6 +1307,54 @@
       }
     },
     {
+      "name": "alphafold-db",
+      "category": "health",
+      "api": "AlphaFold DB",
+      "description": "AlphaFold structure predictions, confidence and versioned file URLs by UniProt accession, plus per-residue confidence regions, PAE block stats and AlphaMissense lookups computed from the published per-residue files.",
+      "homepage": "https://alphafold.ebi.ac.uk",
+      "search_terms": [
+        "alphafold-db",
+        "AlphaFold DB",
+        "alphafold-db-pp-cli",
+        "AlphaFold structure predictions, confidence and versioned file URLs by UniProt accession, plus per-residue confidence regions, PAE block stats and AlphaMissense lookups computed from the published per-residue files.",
+        "Low-confidence regions",
+        "regions",
+        "Turn per-residue pLDDT into contiguous low- and high-confidence segments, with ready PyMOL or ChimeraX selections.",
+        "AlphaMissense variant lookup",
+        "missense",
+        "Get the AlphaMissense pathogenicity score and class for a substitution, or all substitutions at a position, next to that residue's pLDDT. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession).",
+        "Model version check",
+        "version-check",
+        "See which accessions in a set have a newer model version than the one you pinned, and get the version-correct file names.",
+        "Inter-region PAE",
+        "pae",
+        "Get mean, median and max predicted aligned error between two residue ranges to judge whether two domains are placed reliably.",
+        "Confident pathogenic hotspots",
+        "hotspots",
+        "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+      ],
+      "path": "library/health/alphafold-db",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "alphafold-db-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "amazon-ads",
       "category": "commerce",
       "api": "Amazon Ads",
