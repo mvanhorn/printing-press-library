@@ -537,8 +537,9 @@ Parse `$ARGUMENTS`:
 
 ## MCP Server Installation
 
-1. Install the MCP server:
+1. Install the MCP server and companion CLI binary (mirrored novel tools run `osrm-pp-cli` as a child process):
    ```bash
+   go install github.com/mvanhorn/printing-press-library/library/maps/osrm/cmd/osrm-pp-cli@latest
    go install github.com/mvanhorn/printing-press-library/library/maps/osrm/cmd/osrm-pp-mcp@latest
    ```
 2. Register with Claude Code:

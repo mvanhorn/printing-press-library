@@ -286,3 +286,63 @@ func TestDetourUnknownDirectDistance(t *testing.T) {
 		t.Fatal("human text for unknown distance")
 	}
 }
+
+// Regression: directions A B C visits A -> B -> C, so C is the destination (to)
+// and B is the intermediate waypoint (via) in both JSON and terminal output.
+func TestDirectionsWithViaAgainstStubServer(t *testing.T) {
+	testenv.Isolate(t)
+	t.Cleanup(func() { humanFriendly = false })
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		_, _ = w.Write([]byte(`{"code":"Ok","routes":[{"duration":300,"distance":2500,"legs":[` +
+			`{"duration":120,"distance":1000,"steps":[{"distance":1000,"duration":120,"name":"First Rd","maneuver":{"type":"depart"}},{"distance":0,"duration":0,"name":"First Rd","maneuver":{"type":"arrive"}}]},` +
+			`{"duration":180,"distance":1500,"steps":[{"distance":1500,"duration":180,"name":"Second Rd","maneuver":{"type":"depart"}},{"distance":0,"duration":0,"name":"Second Rd","maneuver":{"type":"arrive"}}]}]}]}`))
+	}))
+	defer srv.Close()
+	t.Setenv("OSRM_BASE_URL", srv.URL)
+
+	run := func(args ...string) string {
+		t.Helper()
+		cmd := RootCmd()
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&bytes.Buffer{})
+		cmd.SetArgs(args)
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("directions %v: %v", args, err)
+		}
+		return out.String()
+	}
+
+	raw := run("directions", "13.38,52.51", "13.39,52.52", "13.40,52.53", "--json")
+	if !strings.HasSuffix(gotPath, "/route/v1/driving/13.38,52.51;13.39,52.52;13.4,52.53") {
+		t.Fatalf("request path = %q, want A;B;C visiting order", gotPath)
+	}
+	var res directionsResult
+	if err := json.Unmarshal([]byte(raw), &res); err != nil {
+		t.Fatalf("directions json: %v\n%s", err, raw)
+	}
+	if res.From != "13.38,52.51" || res.To != "13.40,52.53" || len(res.Via) != 1 || res.Via[0] != "13.39,52.52" {
+		t.Fatalf("got from=%q to=%q via=%v, want from=A to=C via=[B]", res.From, res.To, res.Via)
+	}
+
+	human := run("directions", "13.38,52.51", "13.39,52.52", "13.40,52.53", "--human-friendly")
+	if !strings.HasPrefix(human, "From 13.38,52.51 to 13.40,52.53 (via 13.39,52.52)\n") {
+		t.Fatalf("human heading = %q", human)
+	}
+
+	// Two-point drive keeps via empty and uses the simple heading.
+	rawTwo := run("directions", "13.38,52.51", "13.40,52.53", "--json")
+	var resTwo directionsResult
+	if err := json.Unmarshal([]byte(rawTwo), &resTwo); err != nil {
+		t.Fatalf("2-point directions json: %v\n%s", err, rawTwo)
+	}
+	if resTwo.From != "13.38,52.51" || resTwo.To != "13.40,52.53" || len(resTwo.Via) != 0 {
+		t.Fatalf("2-point got from=%q to=%q via=%v", resTwo.From, resTwo.To, resTwo.Via)
+	}
+	humanTwo := run("directions", "13.38,52.51", "13.40,52.53", "--human-friendly")
+	if !strings.HasPrefix(humanTwo, "From 13.38,52.51 to 13.40,52.53\n") {
+		t.Fatalf("2-point human heading = %q", humanTwo)
+	}
+}

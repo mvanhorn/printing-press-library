@@ -197,18 +197,22 @@ func RegisterTools(s *server.MCPServer) {
 	cobratree.RegisterAll(s, cli.RootCmd(), cobratree.CachedSiblingCLIPath)
 
 	// The read-only switch covers every tool, so this runs after all
-	// registrations. Tools without readOnlyHint, including local-store
-	// writers, are removed.
+	// registrations. Tools without readOnlyHint are removed, except mirrored
+	// local-write learning tools that write only this CLI's own learn store.
 	if cliutil.IsMCPReadOnlyEnv() {
 		dropNonReadOnlyTools(s)
 	}
 }
 
-// dropNonReadOnlyTools removes every tool not annotated readOnlyHint=true.
-// A tool with no annotation fails closed.
+// dropNonReadOnlyTools removes every tool not annotated readOnlyHint=true,
+// preserving mirrored mcp:local-write learning tools. Any other tool with no
+// annotation fails closed.
 func dropNonReadOnlyTools(s *server.MCPServer) {
 	var drop []string
 	for name, entry := range s.ListTools() {
+		if entry == nil || cobratree.IsLocalWriteTool(entry.Tool) {
+			continue
+		}
 		if hint := entry.Tool.Annotations.ReadOnlyHint; hint == nil || !*hint {
 			drop = append(drop, name)
 		}

@@ -93,10 +93,11 @@ Requires Claude Desktop 1.0.0 or later. Pre-built bundles ship for macOS Apple S
 <details>
 <summary>Manual JSON config (advanced)</summary>
 
-If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install the MCP binary and configure it manually.
+If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install both the MCP server and the companion CLI binary (the mirrored novel tools invoke `osrm-pp-cli` as a child process) and configure it manually.
 
 
 ```bash
+go install github.com/mvanhorn/printing-press-library/library/maps/osrm/cmd/osrm-pp-cli@latest
 go install github.com/mvanhorn/printing-press-library/library/maps/osrm/cmd/osrm-pp-mcp@latest
 ```
 

@@ -166,15 +166,19 @@ Put -- before the coordinates when the first one is negative.`,
 			if err != nil {
 				return apiErr(err)
 			}
-			res.From, res.To = coords[0].Input, coords[1].Input
-			for _, v := range coords[2:] {
+			res.From, res.To = coords[0].Input, coords[len(coords)-1].Input
+			for _, v := range coords[1 : len(coords)-1] {
 				res.Via = append(res.Via, v.Input)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
 			}
 			out := cmd.OutOrStdout()
-			fmt.Fprintf(out, "From %s to %s\nTotal: %s, %s\n\n", res.From, res.To, humanDuration(res.DurationS), humanDistance(res.DistanceM))
+			if len(res.Via) > 0 {
+				fmt.Fprintf(out, "From %s to %s (via %s)\nTotal: %s, %s\n\n", res.From, res.To, strings.Join(res.Via, ", "), humanDuration(res.DurationS), humanDistance(res.DistanceM))
+			} else {
+				fmt.Fprintf(out, "From %s to %s\nTotal: %s, %s\n\n", res.From, res.To, humanDuration(res.DurationS), humanDistance(res.DistanceM))
+			}
 			for _, s := range res.Steps {
 				if s.DistanceM > 0 {
 					fmt.Fprintf(out, "%3d. %s (%s)\n", s.Step, s.Instruction, humanDistance(s.DistanceM))
