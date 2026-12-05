@@ -19,7 +19,7 @@ type slackWindow struct {
 	End         string  `json:"end"`
 	DurationMin int     `json:"duration_minutes"`
 	Next        string  `json:"next,omitempty"`
-	NextPeak    float64 `json:"next_peak_knots,omitempty"`
+	NextPeak    float64 `json:"next_peak,omitempty"`
 	NextPeakAt  string  `json:"next_peak_at,omitempty"`
 	Event       bool    `json:"event_only,omitempty"`
 }
@@ -162,7 +162,7 @@ func newNovelCurrentsSlackCmd(flags *rootFlags) *cobra.Command {
 Fetch 6-minute tidal current predictions for a current station and return each
 window where the predicted speed stays at or under --max-speed, with
 interpolated start and end, duration, and the flood or ebb that follows with
-its peak speed (knots; flood positive, ebb negative).
+its peak speed (knots, or cm/s with --units metric; flood positive, ebb negative).
 
 Subordinate current stations only publish max/slack events; for those the
 command returns the slack instants (event_only=true).
@@ -182,25 +182,34 @@ change can be off by an hour; pass --time-zone gmt to avoid that.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "currents slack")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("<station> is required (e.g. SFB1201)"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("<station> is required (e.g. SFB1201)")))
 			}
 			if err := checkStationID(args[0]); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
 			}
-			if maxSpeed <= 0 {
-				return usageErr(fmt.Errorf("--max-speed must be greater than 0"))
+			if maxSpeed <= 0 || math.IsNaN(maxSpeed) || math.IsInf(maxSpeed, 0) {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--max-speed must be greater than 0")))
 			}
 			if days < 1 || days > 31 {
-				return usageErr(fmt.Errorf("--days must be between 1 and 31"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--days must be between 1 and 31")))
+			}
+			if cmd.Flags().Changed("bin") && bin < 1 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--bin must be at least 1")))
+			}
+			if err := checkUnits(units); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkTimeZone(timeZone); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			start, err := resolveStartDate(begin, time.Now())
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "currents slack")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -237,9 +246,13 @@ change can be off by an hour; pass --time-zone gmt to avoid that.`, "\n"),
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				w := cmd.OutOrStdout()
-				fmt.Fprintf(w, "Station %s: %d slack window(s) at or under %.2f (%s)\n", sanitizeTerminal(args[0]), len(res.Windows), maxSpeed, timeZone)
+				fmt.Fprintf(w, "Station %s: %d slack window(s) at or under %.2f %s (%s)\n", sanitizeTerminal(args[0]), len(res.Windows), maxSpeed, res.Units, timeZone)
 				for _, win := range res.Windows {
-					fmt.Fprintf(w, "  %s -> %s  %3d min  then %s (peak %.2f at %s)\n", sanitizeTerminal(win.Start), sanitizeTerminal(win.End), win.DurationMin, sanitizeTerminal(win.Next), win.NextPeak, sanitizeTerminal(win.NextPeakAt))
+					if win.Next != "" {
+						fmt.Fprintf(w, "  %s -> %s  %3d min  then %s (peak %.2f %s at %s)\n", sanitizeTerminal(win.Start), sanitizeTerminal(win.End), win.DurationMin, sanitizeTerminal(win.Next), win.NextPeak, res.Units, sanitizeTerminal(win.NextPeakAt))
+					} else {
+						fmt.Fprintf(w, "  %s -> %s  %3d min\n", sanitizeTerminal(win.Start), sanitizeTerminal(win.End), win.DurationMin)
+					}
 				}
 				return nil
 			}

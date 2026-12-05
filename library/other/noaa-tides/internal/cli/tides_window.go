@@ -6,6 +6,7 @@ package cli
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -139,30 +140,42 @@ change can be off by an hour; pass --time-zone gmt to avoid that.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "tides window")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("<station> is required (e.g. 9414290)"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("<station> is required (e.g. 9414290)")))
 			}
 			if err := checkStationID(args[0]); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			hasBelow, hasAbove := cmd.Flags().Changed("below"), cmd.Flags().Changed("above")
 			if hasBelow == hasAbove {
-				return usageErr(fmt.Errorf("set exactly one of --below or --above"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("set exactly one of --below or --above")))
 			}
 			if days < 1 || days > 366 {
-				return usageErr(fmt.Errorf("--days must be between 1 and 366"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--days must be between 1 and 366")))
+			}
+			if err := checkDatum(datum); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkUnits(units); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkTimeZone(timeZone); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			start, err := resolveStartDate(begin, time.Now())
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
 			}
 			threshold := below
 			if hasAbove {
 				threshold = above
+			}
+			if math.IsNaN(threshold) || math.IsInf(threshold, 0) {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("threshold must be a finite number")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "tides window")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

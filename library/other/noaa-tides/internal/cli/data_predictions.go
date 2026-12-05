@@ -180,7 +180,7 @@ func newDataPredictionsCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("application") || flagApplication != "" {
 				params["application"] = formatCLIParamValue(flagApplication)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "data", false, path, params, nil, "predictions", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "data", false, path, params, nil, "predictions", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

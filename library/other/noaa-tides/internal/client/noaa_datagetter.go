@@ -141,7 +141,7 @@ func (c *Client) getDatagetter(ctx context.Context, params map[string]string, he
 			return nil, err
 		}
 		if merged == nil {
-			merged = &datagetterMerge{}
+			merged = &datagetterMerge{rows: []json.RawMessage{}}
 		}
 		if err := merged.add(raw); err != nil {
 			return nil, err

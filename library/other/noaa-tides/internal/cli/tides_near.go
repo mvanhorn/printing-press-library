@@ -55,26 +55,32 @@ kept in the local store; --refresh forces a new fetch.`, "\n"),
 			if cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "tides near")
-			}
 			if !cmd.Flags().Changed("lat") || !cmd.Flags().Changed("lon") {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("--lat and --lon are required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--lat and --lon are required")))
 			}
 			if err := validLatLon(lat, lon); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			if days < 1 || days > 31 {
-				return usageErr(fmt.Errorf("--days must be between 1 and 31"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--days must be between 1 and 31")))
 			}
 			tideType = strings.ToUpper(strings.TrimSpace(tideType))
 			if tideType != "" && tideType != "H" && tideType != "L" {
-				return usageErr(fmt.Errorf("--type must be H or L"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--type must be H or L")))
+			}
+			if err := checkDatum(datum); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkUnits(units); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			start, err := resolveStartDate(date, time.Now())
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "tides near")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -121,7 +127,7 @@ kept in the local store; --refresh forces a new fetch.`, "\n"),
 				if units == "metric" {
 					unit = "m"
 				}
-				fmt.Fprintf(w, "%s (%s) %s, %.1f mi away\n", sanitizeTerminal(res.Station.Name), res.Station.ID, sanitizeTerminal(res.Station.State), res.Station.DistanceMi)
+				fmt.Fprintf(w, "%s (%s) %s, %.1f mi away\n", sanitizeTerminal(res.Station.Name), sanitizeTerminal(res.Station.ID), sanitizeTerminal(res.Station.State), res.Station.DistanceMi)
 				for _, r := range filtered {
 					label := "High"
 					if r.Type == "L" {

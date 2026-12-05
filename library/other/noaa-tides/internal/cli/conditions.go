@@ -66,15 +66,24 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "conditions")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("<station> is required (e.g. 9414290)"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("<station> is required (e.g. 9414290)")))
 			}
 			if err := checkStationID(args[0]); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkDatum(datum); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkUnits(units); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkTimeZone(timeZone); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "conditions")
 			}
 			station := args[0]
 			ctx, cancel := boundCtx(cmd.Context(), flags)

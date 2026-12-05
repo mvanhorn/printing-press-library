@@ -7,6 +7,7 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -119,25 +120,28 @@ not include weather-driven surge; pair with 'conditions' for the live residual.`
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "flood outlook")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("<station> is required (e.g. 9414290)"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("<station> is required (e.g. 9414290)")))
 			}
 			if err := checkStationID(args[0]); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			if days < 1 || days > 366 {
-				return usageErr(fmt.Errorf("--days must be between 1 and 366"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--days must be between 1 and 366")))
 			}
-			if within < 0 {
-				return usageErr(fmt.Errorf("--within must be >= 0"))
+			if within < 0 || math.IsNaN(within) || math.IsInf(within, 0) {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--within must be >= 0")))
+			}
+			if err := checkTimeZone(timeZone); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			start, err := resolveStartDate(begin, time.Now())
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "flood outlook")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -157,6 +161,10 @@ not include weather-driven surge; pair with 'conditions' for the live residual.`
 				Begin: start.Format("2006-01-02"), Days: days, Within: within, Thresholds: thresholds, Highs: []floodHigh{}}
 			if len(thresholds) == 0 {
 				res.Note = "NOAA publishes no flood thresholds for this station"
+				if wantsHumanTable(cmd.OutOrStdout(), flags) {
+					fmt.Fprintf(cmd.OutOrStdout(), "Station %s: %s\n", sanitizeTerminal(args[0]), res.Note)
+					return nil
+				}
 				return flags.printJSON(cmd, res)
 			}
 			b, e := dayRange(start, days)

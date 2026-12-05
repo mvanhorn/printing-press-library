@@ -43,18 +43,21 @@ and cached in the local store (--refresh forces a new fetch).`, "\n"),
 			if cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "stations near")
-			}
 			if !cmd.Flags().Changed("lat") || !cmd.Flags().Changed("lon") {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("--lat and --lon are required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--lat and --lon are required")))
 			}
 			if err := validLatLon(lat, lon); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			if limit < 1 {
-				return usageErr(fmt.Errorf("--limit must be at least 1"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must be at least 1")))
+			}
+			if err := checkStationType(stationType); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "stations near")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -99,16 +102,19 @@ func newStationsFindCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "stations find")
-			}
 			query := strings.ToLower(strings.TrimSpace(strings.Join(args, " ")))
 			if query == "" && state == "" {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("<query> or --state is required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("<query> or --state is required")))
 			}
 			if limit < 1 {
-				return usageErr(fmt.Errorf("--limit must be at least 1"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must be at least 1")))
+			}
+			if err := checkStationType(stationType); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "stations find")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

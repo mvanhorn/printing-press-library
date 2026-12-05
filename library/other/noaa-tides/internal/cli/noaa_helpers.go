@@ -99,7 +99,10 @@ func fetchCurrentRows(ctx context.Context, c *client.Client, params map[string]s
 	for _, r := range env.CP.Rows {
 		v, ok := rawNumber(r.Velocity)
 		if !ok {
-			continue
+			if !strings.EqualFold(r.Type, "slack") {
+				continue
+			}
+			v = 0
 		}
 		r.velocityValue = v
 		out = append(out, r)
@@ -205,9 +208,10 @@ CREATE TABLE IF NOT EXISTS noaa_station_catalog_state (
 // otherwise it fetches the full list from the Metadata API and stores it.
 // The second return reports where the rows came from ("local" or "live").
 func loadStationCatalog(ctx context.Context, flags *rootFlags, stationType string, refresh bool) ([]catalogStation, string, error) {
-	if !validStationTypes[stationType] {
-		return nil, "", usageErr(fmt.Errorf("invalid --type %q: use tidepredictions, waterlevels, currentpredictions, met, ...", stationType))
+	if err := checkStationType(stationType); err != nil {
+		return nil, "", err
 	}
+	bypassCache := refresh || (flags != nil && (flags.noCache || flags.dataSource == "live"))
 	dbPath := defaultDBPath("noaa-tides-pp-cli")
 	var db *store.Store
 	if catalogStoreEnabled(flags) {
@@ -220,7 +224,7 @@ func loadStationCatalog(ctx context.Context, flags *rootFlags, stationType strin
 			}
 		}
 	}
-	if db != nil && !refresh {
+	if db != nil && !bypassCache {
 		if rows, ok := readCatalog(ctx, db.DB(), stationType); ok {
 			return rows, "local", nil
 		}
@@ -230,7 +234,7 @@ func loadStationCatalog(ctx context.Context, flags *rootFlags, stationType strin
 		return nil, "", err
 	}
 	fetch := c.Get
-	if refresh {
+	if bypassCache {
 		fetch = c.GetNoCache
 	}
 	raw, err := fetch(ctx, noaaStationsPath, map[string]string{"type": stationType})
@@ -411,7 +415,45 @@ var noaaRowCompactKeep = []string{
 }
 
 // catalogStoreEnabled reports whether the station catalog may open and write
-// the local store. Dry runs and NOAA_TIDES_NO_LOCAL_DATA=1 keep it live-only.
+// the local store. Dry runs, --data-source live, and NOAA_TIDES_NO_LOCAL_DATA=1
+// keep it live-only.
 func catalogStoreEnabled(flags *rootFlags) bool {
-	return !flags.dryRun && !localDataDisabled()
+	if flags == nil || flags.dryRun || flags.dataSource == "live" || localDataDisabled() {
+		return false
+	}
+	return true
+}
+
+func checkStationType(stationType string) error {
+	if !validStationTypes[stationType] {
+		return usageErr(fmt.Errorf("invalid --type %q: use tidepredictions, waterlevels, currentpredictions, met, ...", stationType))
+	}
+	return nil
+}
+
+func checkUnits(units string) error {
+	switch units {
+	case "english", "metric":
+		return nil
+	default:
+		return usageErr(fmt.Errorf("invalid --units %q: must be english or metric", units))
+	}
+}
+
+func checkTimeZone(tz string) error {
+	switch tz {
+	case "gmt", "lst", "lst_ldt":
+		return nil
+	default:
+		return usageErr(fmt.Errorf("invalid --time-zone %q: must be gmt, lst, or lst_ldt", tz))
+	}
+}
+
+func checkDatum(datum string) error {
+	switch datum {
+	case "MLLW", "MLW", "MTL", "MSL", "MHW", "MHHW", "NAVD", "STND", "IGLD", "LWD", "CRD":
+		return nil
+	default:
+		return usageErr(fmt.Errorf("invalid --datum %q: must be one of MLLW, MLW, MTL, MSL, MHW, MHHW, NAVD, STND, IGLD, LWD, CRD", datum))
+	}
 }

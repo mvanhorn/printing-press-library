@@ -7,6 +7,7 @@ package cli
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/other/noaa-tides/internal/client"
 
@@ -117,26 +118,43 @@ NOT use it for a one-shot "right now" snapshot; use 'conditions' instead.`, "\n"
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "surge")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("<station> is required (e.g. 9414290)"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("<station> is required (e.g. 9414290)")))
 			}
 			if err := checkStationID(args[0]); err != nil {
-				return err
+				return dryRunValidationErr(cmd, flags, err)
 			}
 			if begin == "" || end == "" {
-				return usageErr(fmt.Errorf("--begin and --end are required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--begin and --end are required")))
 			}
 			b, err := normalizeRangeDate(begin)
 			if err != nil {
-				return usageErr(fmt.Errorf("--begin: %w", err))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--begin: %w", err)))
 			}
 			e, err := normalizeRangeDate(end)
 			if err != nil {
-				return usageErr(fmt.Errorf("--end: %w", err))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--end: %w", err)))
+			}
+			startT, _, _ := client.ParseDatagetterDate(b)
+			endT, endDateOnly, _ := client.ParseDatagetterDate(e)
+			if endDateOnly {
+				endT = endT.Add(24*time.Hour - time.Minute)
+			}
+			if endT.Before(startT) {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--end %q is before --begin %q", end, begin)))
+			}
+			if err := checkDatum(datum); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkUnits(units); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if err := checkTimeZone(timeZone); err != nil {
+				return dryRunValidationErr(cmd, flags, err)
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "surge")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -168,7 +186,9 @@ NOT use it for a one-shot "right now" snapshot; use 'conditions' instead.`, "\n"
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				w := cmd.OutOrStdout()
 				fmt.Fprintf(w, "Station %s %s -> %s (%s, %s): %d matched points\n", sanitizeTerminal(args[0]), b, e, datum, timeZone, sum.Points)
-				fmt.Fprintf(w, "  max residual %+.3f at %s\n  min residual %+.3f at %s\n  mean %+.3f, latest %+.3f at %s\n", sum.MaxResidual, sanitizeTerminal(sum.MaxResidualAt), sum.MinResidual, sanitizeTerminal(sum.MinResidualAt), sum.MeanResidual, sum.LatestResidual, sanitizeTerminal(sum.LatestAt))
+				if sum.Points > 0 {
+					fmt.Fprintf(w, "  max residual %+.3f at %s\n  min residual %+.3f at %s\n  mean %+.3f, latest %+.3f at %s\n", sum.MaxResidual, sanitizeTerminal(sum.MaxResidualAt), sum.MinResidual, sanitizeTerminal(sum.MinResidualAt), sum.MeanResidual, sum.LatestResidual, sanitizeTerminal(sum.LatestAt))
+				}
 				return nil
 			}
 			return flags.printJSON(cmd, res)
