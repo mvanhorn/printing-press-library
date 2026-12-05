@@ -5647,7 +5647,7 @@
         "cloro",
         "cloro-pp-cli",
         "ChatGPT, Google AI Mode and Gemini answers with their cited sources, Google results with the AI Overview, and a citation check across engines.",
-        "cloro API key, sent as a bearer token. Create one at https://dashboard.cloro.dev/api-keys?utm_source=printing-press-library&utm_medium=byok (the free plan has 500 credits a month).",
+        "cloro API key, sent as a bearer token. Create one at https://dashboard.cloro.dev/api-keys?utm_source=printing-press-library&utm_medium=byok (the free plan has up to 3,000 free credits a month).",
         "Cross-engine citation check",
         "cited",
         "See whether ChatGPT, Google AI Mode, Gemini and the Google AI Overview cite a domain for a prompt, with the source positions, in one command."
@@ -35743,7 +35743,7 @@
       "printer_name": "TheFabulousMoolah",
       "creator": {
         "handle": "TheFabulousMoolah",
-        "name": "Matthew Vassallo"
+        "name": "TheFabulousMoolah"
       },
       "mcp": {
         "binary": "woot-pp-mcp",
