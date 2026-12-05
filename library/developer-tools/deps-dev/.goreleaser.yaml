@@ -1,0 +1,55 @@
+version: 2
+project_name: deps-dev-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: deps-dev-pp-cli
+    main: ./cmd/deps-dev-pp-cli
+    binary: deps-dev-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/developer-tools/deps-dev/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: deps-dev-pp-mcp
+    main: ./cmd/deps-dev-pp-mcp
+    binary: deps-dev-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: deps-dev-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Open source package due diligence from the terminal: transitive advisory audits, license rollups, keyless OpenSSF Scorecards and nearest clean versions across npm, PyPI, Go, Maven, Cargo, NuGet and RubyGems."
+    install: |
+      bin.install "deps-dev-pp-cli"
+      bin.install "deps-dev-pp-mcp"
