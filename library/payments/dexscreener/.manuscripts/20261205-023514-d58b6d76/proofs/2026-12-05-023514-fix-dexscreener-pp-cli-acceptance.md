@@ -12,3 +12,11 @@ Acceptance Report: dexscreener
     - Generated GET command with a list path param and no spec example gets no Example or happy-args, so dogfood skips it entirely
     - Generated which.go is written without gofmt by the dogfood/shipcheck sync
   Gate: PASS
+
+Review round 1 (PR #2568, Greptile): 5 findings fixed, each with a regression test
+  - search: live search unwraps the `pairs` envelope (TestSearchExtractsPairsEnvelope)
+  - bestPairForToken compares liquidity across base and quote sides (TestBestPairForTokenComparesBothSides)
+  - best-pool reports the requested token's own USD price on quote-side pools (TestBuildBestPoolQuoteSidePrice)
+  - vet swaps buys/sells for quote-side pools (TestBuildVetSwapsQuoteSideTrades)
+  - snapshot is refused while DEXSCREENER_NO_LOCAL_DATA=1 (TestSnapshotBlockedWhenLocalDataDisabled)
+  Re-dogfood after fixes: full live matrix 168/168 passed, 6/6 novel features, no hollow features. Gate: PASS

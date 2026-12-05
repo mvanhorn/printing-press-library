@@ -45,21 +45,18 @@ func buildBestPool(pairs []dexPair, chainID, token, quote string, minLiquidity f
 		view.Note = "no pool matched the quote and liquidity filters; lower --min-liquidity or drop --quote"
 		return view
 	}
-	best := newDexPairRow(kept[0], now)
+	best := tokenViewRow(kept[0], token, now)
 	view.Best = &best
 	if strings.EqualFold(kept[0].BaseToken.Address, token) {
 		view.Symbol = kept[0].BaseToken.Symbol
 	} else {
 		view.Symbol = kept[0].QuoteToken.Symbol
 	}
-	// Spread only compares pools where the token is the base token, so the
-	// USD prices describe the same asset.
+	// Spread compares the requested token's USD price in every pool; quote-side
+	// pools use the derived price, so all prices describe the same asset.
 	lo, hi := 0.0, 0.0
 	for _, p := range kept {
-		if !strings.EqualFold(p.BaseToken.Address, token) {
-			continue
-		}
-		price := p.priceUSD()
+		_, price := tokenSideQuote(p, token)
 		if price <= 0 {
 			continue
 		}
@@ -70,14 +67,14 @@ func buildBestPool(pairs []dexPair, chainID, token, quote string, minLiquidity f
 			hi = price
 		}
 	}
-	if bp := kept[0].priceUSD(); bp > 0 && hi > 0 && strings.EqualFold(kept[0].BaseToken.Address, token) {
+	if bp := best.PriceUSD; bp > 0 && hi > 0 {
 		view.PriceSpreadPct = round2((hi - lo) / bp * 100)
 	}
 	for i, p := range kept {
 		if limit > 0 && i >= limit {
 			break
 		}
-		view.Pools = append(view.Pools, newDexPairRow(p, now))
+		view.Pools = append(view.Pools, tokenViewRow(p, token, now))
 	}
 	return view
 }

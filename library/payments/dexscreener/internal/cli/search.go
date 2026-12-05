@@ -78,11 +78,14 @@ func extractSearchResults(data json.RawMessage, responsePaths ...string) []json.
 	return []json.RawMessage{data}
 }
 
+// dexSearchResponsePaths unwraps live search hits: DEX Screener returns
+// {"schemaVersion": ..., "pairs": [...]}.
+var dexSearchResponsePaths = []string{"pairs"}
+
 func newSearchCmd(flags *rootFlags) *cobra.Command {
 	var resourceType string
 	var limit int
 	var dbPath string
-	searchResponsePaths := []string{}
 
 	cmd := &cobra.Command{
 		Use:   "search <query>",
@@ -130,7 +133,7 @@ In local mode: searches locally synced data only.`,
 				})
 				if getErr == nil {
 					// Live search succeeded
-					results := extractSearchResults(data, searchResponsePaths...)
+					results := extractSearchResults(data, dexSearchResponsePaths...)
 					prov := DataProvenance{Source: "live"}
 					return outputSearchResults(cmd, flags, results, limit, prov)
 				}

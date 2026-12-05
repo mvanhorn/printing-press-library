@@ -141,6 +141,7 @@ type dexPairRow struct {
 	BuyRatioH24  *float64 `json:"buyRatioH24,omitempty"`
 	AgeHours     *float64 `json:"ageHours,omitempty"`
 	URL          string   `json:"url"`
+	TokenSide    string   `json:"tokenSide,omitempty"`
 	Suspect      []string `json:"suspect,omitempty"`
 }
 
@@ -339,33 +340,40 @@ func fetchPairsForTokens(ctx context.Context, c *client.Client, chainID string, 
 	return all, failures
 }
 
-// bestPairForToken returns the highest-liquidity pair where the token is the
-// base token, falling back to pairs where it is the quote token.
+// bestPairForToken returns the highest-liquidity pair that holds the token on
+// either side.
 func bestPairForToken(pairs []dexPair, chainID, token string) (dexPair, bool) {
 	var best dexPair
 	found := false
-	for _, asQuote := range []bool{false, true} {
-		for _, p := range pairs {
-			if !strings.EqualFold(p.ChainID, chainID) {
-				continue
-			}
-			addr := p.BaseToken.Address
-			if asQuote {
-				addr = p.QuoteToken.Address
-			}
-			if !strings.EqualFold(addr, token) {
-				continue
-			}
-			if !found || p.liquidityUSD() > best.liquidityUSD() {
-				best = p
-				found = true
-			}
+	for _, p := range pairs {
+		if !strings.EqualFold(p.ChainID, chainID) {
+			continue
 		}
-		if found {
-			return best, true
+		if !strings.EqualFold(p.BaseToken.Address, token) && !strings.EqualFold(p.QuoteToken.Address, token) {
+			continue
+		}
+		// Deepest pool wins whichever side holds the token.
+		if !found || p.liquidityUSD() > best.liquidityUSD() {
+			best = p
+			found = true
 		}
 	}
-	return best, false
+	return best, found
+}
+
+// tokenViewRow is newDexPairRow seen from the requested token. When the token
+// is the pair's quote side, price, change, buy ratio and buys/sells are
+// converted to describe that token and TokenSide is "quote".
+func tokenViewRow(p dexPair, token string, now time.Time) dexPairRow {
+	row := newDexPairRow(p, now)
+	if strings.EqualFold(p.BaseToken.Address, token) || !strings.EqualFold(p.QuoteToken.Address, token) {
+		return row
+	}
+	_, row.PriceUSD = tokenSideQuote(p, token)
+	row.ChangeH1, row.ChangeH24, row.BuyRatioH24 = quoteSideStats(row)
+	row.BuysH24, row.SellsH24 = row.SellsH24, row.BuysH24
+	row.TokenSide = "quote"
+	return row
 }
 
 func sortPairsByLiquidity(pairs []dexPair) {

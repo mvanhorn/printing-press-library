@@ -68,9 +68,16 @@ func buildVet(pairs []dexPair, orders []vetOrder, chainID, token string, now tim
 		if age := p.ageHours(now); age > oldest {
 			oldest = age
 		}
+		// Txns count trades of the base token; on a quote-side pool a buy of
+		// the base is a sell of the requested token.
 		h := p.Txns["h24"]
-		v.BuysH24 += h.Buys
-		v.SellsH24 += h.Sells
+		if strings.EqualFold(p.BaseToken.Address, token) {
+			v.BuysH24 += h.Buys
+			v.SellsH24 += h.Sells
+		} else {
+			v.BuysH24 += h.Sells
+			v.SellsH24 += h.Buys
+		}
 		if p.Info != nil {
 			v.HasSocials = v.HasSocials || len(p.Info.Socials) > 0
 			v.HasWebsites = v.HasWebsites || len(p.Info.Websites) > 0
@@ -82,7 +89,7 @@ func buildVet(pairs []dexPair, orders []vetOrder, chainID, token string, now tim
 	v.TotalLiquidityUSD = round2(v.TotalLiquidityUSD)
 	v.OldestPairAgeHrs = optFloat(oldest)
 	if len(sorted) > 0 {
-		best := newDexPairRow(sorted[0], now)
+		best := tokenViewRow(sorted[0], token, now)
 		v.BestPair = &best
 		tok := sorted[0].BaseToken
 		if !strings.EqualFold(tok.Address, token) {

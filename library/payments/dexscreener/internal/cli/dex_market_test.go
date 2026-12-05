@@ -4,6 +4,7 @@ package cli
 
 import (
 	"encoding/json"
+	"github.com/spf13/cobra"
 	"testing"
 	"time"
 )
@@ -241,5 +242,63 @@ func TestPoolsTruncatedAtAPILimit(t *testing.T) {
 	}
 	if v := buildVet(pairs[:3], nil, "solana", "x", time.Now()); v.PoolsTruncated {
 		t.Fatal("vet should not mark a short response as truncated")
+	}
+}
+
+func TestSearchExtractsPairsEnvelope(t *testing.T) {
+	raw := json.RawMessage(`{"schemaVersion":"1.0.0","pairs":[{"pairAddress":"a"},{"pairAddress":"b"}]}`)
+	got := extractSearchResults(raw, dexSearchResponsePaths...)
+	if len(got) != 2 {
+		t.Fatalf("search results = %d, want 2 pairs (not the wrapper)", len(got))
+	}
+}
+
+func TestBestPairForTokenComparesBothSides(t *testing.T) {
+	base := mkPair("base", "TOK", "TOK", "SOL", "1", 1000, 0, 0, 0, 1)
+	quote := mkPair("quote", "OTHER", "OTH", "TOK", "1", 9000, 0, 0, 0, 1)
+	quote.QuoteToken.Address = "TOK"
+	got, ok := bestPairForToken([]dexPair{base, quote}, "solana", "TOK")
+	if !ok || got.PairAddress != "quote" {
+		t.Fatalf("best = %s, want the deeper quote-side pool", got.PairAddress)
+	}
+}
+
+func TestBuildBestPoolQuoteSidePrice(t *testing.T) {
+	// OTH/TOK pool: OTH = $4, priceNative 2 TOK per OTH, so TOK = $2.
+	p := mkPair("p", "OTHER", "OTH", "TOK", "4.00", 5000, 0, 30, 10, 1)
+	p.QuoteToken.Address = "TOK"
+	v := buildBestPool([]dexPair{p}, "solana", "TOK", "", 0, 10, testNow)
+	if v.Best == nil || v.Best.PriceUSD != 2 || v.Best.TokenSide != "quote" {
+		t.Fatalf("best = %+v, want TOK priced at 2 on the quote side", v.Best)
+	}
+	if v.Best.BuysH24 != 10 || v.Best.SellsH24 != 30 {
+		t.Fatalf("buys/sells = %d/%d, want swapped 10/30", v.Best.BuysH24, v.Best.SellsH24)
+	}
+	if v.Symbol != "TOK" {
+		t.Fatalf("symbol = %q", v.Symbol)
+	}
+}
+
+func TestBuildVetSwapsQuoteSideTrades(t *testing.T) {
+	p := mkPair("p", "OTHER", "OTH", "TOK", "4.00", 50000, 0, 30, 10, 100)
+	p.QuoteToken.Address = "TOK"
+	v := buildVet([]dexPair{p}, nil, "solana", "TOK", testNow)
+	if v.BuysH24 != 10 || v.SellsH24 != 30 {
+		t.Fatalf("vet buys/sells = %d/%d, want 10/30 (base buys are token sells)", v.BuysH24, v.SellsH24)
+	}
+}
+
+func TestSnapshotBlockedWhenLocalDataDisabled(t *testing.T) {
+	t.Setenv(noLocalDataEnvVar, "1")
+	root := &cobra.Command{Use: "dexscreener-pp-cli"}
+	flags := &rootFlags{}
+	snap := newNovelSnapshotCmd(flags)
+	root.AddCommand(snap)
+	if err := applyLocalDataEnv(snap, flags); err == nil {
+		t.Fatal("snapshot must refuse to write while DEXSCREENER_NO_LOCAL_DATA=1")
+	}
+	flags.dryRun = true
+	if err := applyLocalDataEnv(snap, flags); err != nil {
+		t.Fatalf("dry-run snapshot should be allowed: %v", err)
 	}
 }
