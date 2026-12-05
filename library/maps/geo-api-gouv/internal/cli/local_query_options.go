@@ -10,9 +10,10 @@ import (
 
 // localUnsupportedQueryParams are API Géo filters whose semantics the local
 // mirror cannot reproduce (zone is a territory set, type selects which commune
-// kinds the API returns). A local read carrying one fails closed instead of
-// answering a different question.
-var localUnsupportedQueryParams = map[string]bool{"zone": true, "type": true}
+// kinds the API returns, nom is a fuzzy ranked name search that plain equality
+// would turn into an exact match). A local read carrying one fails closed
+// instead of answering a different question.
+var localUnsupportedQueryParams = map[string]bool{"zone": true, "type": true, "nom": true}
 
 // splitLocalReadPath separates the query string that array flags append to
 // the request path, merges it into params (csv-joined, matching the API's

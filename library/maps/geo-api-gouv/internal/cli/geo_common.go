@@ -45,10 +45,15 @@ type geoCommune struct {
 
 // densityPerKm2 converts API Géo surface (hectares) into inhabitants per km².
 func densityPerKm2(population int64, surfaceHa float64) float64 {
+	return math.Round(rawDensityPerKm2(population, surfaceHa)*10) / 10
+}
+
+// rawDensityPerKm2 is the unrounded density; sort on it, round for display.
+func rawDensityPerKm2(population int64, surfaceHa float64) float64 {
 	if surfaceHa <= 0 {
 		return 0
 	}
-	return math.Round(float64(population)/(surfaceHa/100)*10) / 10
+	return float64(population) / (surfaceHa / 100)
 }
 
 // normalizeGeoName folds accents, case, punctuation and the common
@@ -226,11 +231,18 @@ func loadLocalCommunes(ctx context.Context, db *store.Store, dept, region, epci 
 	return out, nil
 }
 
+// maxStdinBytes caps batch input; larger input is rejected, never truncated.
+const maxStdinBytes = 8 << 20
+
 // readStdinLines returns trimmed non-empty lines from the command's stdin.
+// Input over maxStdinBytes is a usage error so no row is silently dropped.
 func readStdinLines(cmd *cobra.Command) ([]string, error) {
-	data, err := io.ReadAll(io.LimitReader(cmd.InOrStdin(), 8<<20))
+	data, err := io.ReadAll(io.LimitReader(cmd.InOrStdin(), maxStdinBytes+1))
 	if err != nil {
 		return nil, err
+	}
+	if len(data) > maxStdinBytes {
+		return nil, usageErr(fmt.Errorf("stdin exceeds %d MiB; split the batch into smaller runs", maxStdinBytes>>20))
 	}
 	lines := make([]string, 0)
 	for _, l := range strings.Split(string(data), "\n") {

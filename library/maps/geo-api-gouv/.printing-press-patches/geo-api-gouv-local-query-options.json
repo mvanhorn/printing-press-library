@@ -4,9 +4,14 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-013824-e8c89b18",
   "base_printing_press_version": "4.36.2",
-  "summary": "Local reads strip the query that array flags append to the path, apply fields as a projection, and reject zone/type.",
-  "reason": "communes get 75056 --fields nom --data-source local looked up the id '75056?fields=nom', and list filters in the appended query were silently ignored.",
-  "files": ["internal/cli/data_source.go", "internal/cli/local_query_options.go"],
-  "call_sites": ["splitLocalReadPath(path, params)"],
-  "validated_outcome": "local get returns only the requested fields; local list with --type fails closed with a use --data-source live error."
+  "summary": "Local reads strip the query that array flags append to the path, apply fields as a projection, and reject zone/type/nom.",
+  "reason": "communes get 75056 --fields nom --data-source local looked up the id '75056?fields=nom', and list filters in the appended query were silently ignored. communes list --nom paris --data-source local compared the fuzzy API name search with exact equality and returned no rows.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/local_query_options.go"
+  ],
+  "call_sites": [
+    "splitLocalReadPath(path, params)"
+  ],
+  "validated_outcome": "local get returns only the requested fields; local list with --type or --nom fails closed with a use --data-source live error."
 }

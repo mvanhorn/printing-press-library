@@ -12,6 +12,7 @@ import (
 )
 
 type rankRow struct {
+	density         float64
 	Rank            int     `json:"rank"`
 	Code            string  `json:"code"`
 	Nom             string  `json:"nom"`
@@ -32,12 +33,13 @@ func rankCommunes(communes []geoCommune, by string, ascending bool, limit int) [
 		rows = append(rows, rankRow{
 			Code: c.Code, Nom: c.Nom, CodeDepartement: c.CodeDepartement, CodeEpci: c.CodeEpci,
 			Population: c.Population, SurfaceHa: c.Surface, DensityPerKm2: densityPerKm2(c.Population, c.Surface),
+			density: rawDensityPerKm2(c.Population, c.Surface),
 		})
 	}
 	metric := func(r rankRow) float64 {
 		switch by {
 		case "density":
-			return r.DensityPerKm2
+			return r.density
 		case "surface":
 			return r.SurfaceHa
 		default:

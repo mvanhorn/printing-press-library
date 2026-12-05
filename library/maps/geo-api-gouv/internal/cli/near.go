@@ -102,11 +102,11 @@ Run 'sync --resources communes' first.`, "\n"),
 			}
 			lat, errLat := strconv.ParseFloat(latS, 64)
 			lon, errLon := strconv.ParseFloat(lonS, 64)
-			if errLat != nil || errLon != nil || lat < -90 || lat > 90 || lon < -180 || lon > 180 {
+			if errLat != nil || errLon != nil || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 {
 				return usageErr(fmt.Errorf("invalid coordinates %q %q: expected decimal degrees lat (-90..90) and lon (-180..180)", latS, lonS))
 			}
-			if radius < 0 || limit < 0 {
-				return usageErr(fmt.Errorf("--radius and --limit must not be negative"))
+			if !isFinite(radius) || radius < 0 || limit < 0 {
+				return usageErr(fmt.Errorf("--radius must be a finite non-negative number and --limit must not be negative"))
 			}
 			// With --radius the radius is the filter; only an explicit --limit caps it.
 			if radius > 0 && !cmd.Flags().Changed("limit") {
@@ -151,4 +151,9 @@ Run 'sync --resources communes' first.`, "\n"),
 	cmd.Flags().IntVar(&limit, "limit", 10, "Maximum communes to return (default 10; with --radius, all inside it unless set)")
 	cmd.Flags().StringVar(&dbPath, "db", "", "SQLite database path (default: resolved data directory data.db)")
 	return cmd
+}
+
+// isFinite rejects NaN and ±Inf, which slip past range comparisons.
+func isFinite(f float64) bool {
+	return !math.IsNaN(f) && !math.IsInf(f, 0)
 }
