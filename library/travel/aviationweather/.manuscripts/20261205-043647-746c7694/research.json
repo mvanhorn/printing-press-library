@@ -1,0 +1,229 @@
+{
+  "api_name": "aviationweather",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "aviation-weather-mcp-server",
+      "url": "https://github.com/cyanheads/aviation-weather-mcp-server",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 5,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "aviation-mcp",
+      "url": "https://github.com/finack/aviation-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mcp-metar",
+      "url": "https://github.com/daedalus/mcp-metar",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T12:43:12Z",
+  "novel_features": [
+    {
+      "name": "Preflight brief",
+      "command": "brief",
+      "description": "Get METAR, TAF, nearby pilot reports and the SIGMETs, G-AIRMETs and center advisories that touch your route in one call.",
+      "rationale": "Composes six AWC products and intersects advisory polygons with the route locally; no single endpoint does this.",
+      "example": "aviationweather-pp-cli brief KSEA KPDX --agent",
+      "why_it_matters": "Reach for this when asked whether a flight between airports looks workable; it replaces four or more separate product lookups.",
+      "group": "Briefings in one call"
+    },
+    {
+      "name": "TAF ETA window",
+      "command": "taf-window",
+      "description": "See prevailing and worst-case forecast wind, visibility, ceiling and flight category for your arrival window.",
+      "rationale": "Resolves TAF FM/BECMG/TEMPO/PROB change groups over a time window, which the API leaves to the reader.",
+      "example": "aviationweather-pp-cli taf-window KPDX --eta 3h --pad 1h --agent",
+      "why_it_matters": "Use it to answer 'will it be VFR when I get there?' without reasoning over raw change groups.",
+      "group": "Briefings in one call"
+    },
+    {
+      "name": "Runway crosswind",
+      "command": "crosswind",
+      "description": "Headwind, crosswind and tailwind for every runway end from the current METAR, with gusts and a best-runway pick.",
+      "rationale": "Joins airport runway headings with live METAR wind and does the trig; neither endpoint gives components.",
+      "example": "aviationweather-pp-cli crosswind KBFI --max 15 --agent",
+      "why_it_matters": "Use it for runway choice and personal crosswind limits instead of asking a model to do vector math.",
+      "group": "Computed from live data"
+    },
+    {
+      "name": "Flight-category scan",
+      "command": "categories",
+      "description": "Scan a state or bounding box and list IFR and LIFR stations first, with category counts.",
+      "rationale": "Derives ceiling from cloud layers and orders stations worst-first, which the METAR endpoint does not.",
+      "example": "aviationweather-pp-cli categories @WA --at-or-below IFR --agent",
+      "why_it_matters": "Use it to find where the bad weather is across a region in one call.",
+      "group": "Computed from live data"
+    },
+    {
+      "name": "Alternates finder",
+      "command": "alternates",
+      "description": "Find nearby airports with long enough runways that currently meet a flight-category minimum, nearest first.",
+      "rationale": "Joins airport runway data with METARs in a radius and sorts by distance.",
+      "example": "aviationweather-pp-cli alternates KPDX --radius 50 --min MVFR --agent",
+      "why_it_matters": "Use it when the destination is below minimums and you need a usable alternate.",
+      "group": "Computed from live data"
+    },
+    {
+      "name": "METAR trend",
+      "command": "trend",
+      "description": "See how a station changed over the last hours: category transitions, pressure tendency and fog risk from a closing temperature/dewpoint spread.",
+      "rationale": "Computes deltas across hours-back observations the API returns as a flat list.",
+      "example": "aviationweather-pp-cli trend KSEA --hours 6 --agent",
+      "why_it_matters": "Use it to tell whether conditions are improving or getting worse.",
+      "group": "Computed from live data"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Preflight brief",
+      "command": "brief",
+      "description": "Get METAR, TAF, nearby pilot reports and the SIGMETs, G-AIRMETs and center advisories that touch your route in one call.",
+      "rationale": "Composes six AWC products and intersects advisory polygons with the route locally; no single endpoint does this.",
+      "example": "aviationweather-pp-cli brief KSEA KPDX --agent",
+      "why_it_matters": "Reach for this when asked whether a flight between airports looks workable; it replaces four or more separate product lookups.",
+      "group": "Briefings in one call"
+    },
+    {
+      "name": "TAF ETA window",
+      "command": "taf-window",
+      "description": "See prevailing and worst-case forecast wind, visibility, ceiling and flight category for your arrival window.",
+      "rationale": "Resolves TAF FM/BECMG/TEMPO/PROB change groups over a time window, which the API leaves to the reader.",
+      "example": "aviationweather-pp-cli taf-window KPDX --eta 3h --pad 1h --agent",
+      "why_it_matters": "Use it to answer 'will it be VFR when I get there?' without reasoning over raw change groups.",
+      "group": "Briefings in one call"
+    },
+    {
+      "name": "Runway crosswind",
+      "command": "crosswind",
+      "description": "Headwind, crosswind and tailwind for every runway end from the current METAR, with gusts and a best-runway pick.",
+      "rationale": "Joins airport runway headings with live METAR wind and does the trig; neither endpoint gives components.",
+      "example": "aviationweather-pp-cli crosswind KBFI --max 15 --agent",
+      "why_it_matters": "Use it for runway choice and personal crosswind limits instead of asking a model to do vector math.",
+      "group": "Computed from live data"
+    },
+    {
+      "name": "Flight-category scan",
+      "command": "categories",
+      "description": "Scan a state or bounding box and list IFR and LIFR stations first, with category counts.",
+      "rationale": "Derives ceiling from cloud layers and orders stations worst-first, which the METAR endpoint does not.",
+      "example": "aviationweather-pp-cli categories @WA --at-or-below IFR --agent",
+      "why_it_matters": "Use it to find where the bad weather is across a region in one call.",
+      "group": "Computed from live data"
+    },
+    {
+      "name": "Alternates finder",
+      "command": "alternates",
+      "description": "Find nearby airports with long enough runways that currently meet a flight-category minimum, nearest first.",
+      "rationale": "Joins airport runway data with METARs in a radius and sorts by distance.",
+      "example": "aviationweather-pp-cli alternates KPDX --radius 50 --min MVFR --agent",
+      "why_it_matters": "Use it when the destination is below minimums and you need a usable alternate.",
+      "group": "Computed from live data"
+    },
+    {
+      "name": "METAR trend",
+      "command": "trend",
+      "description": "See how a station changed over the last hours: category transitions, pressure tendency and fog risk from a closing temperature/dewpoint spread.",
+      "rationale": "Computes deltas across hours-back observations the API returns as a flat list.",
+      "example": "aviationweather-pp-cli trend KSEA --hours 6 --agent",
+      "why_it_matters": "Use it to tell whether conditions are improving or getting worse.",
+      "group": "Computed from live data"
+    }
+  ],
+  "narrative": {
+    "display_name": "Aviation Weather",
+    "headline": "NOAA Aviation Weather Center data for pilots and agents, with preflight briefs, crosswind math and TAF windows built in.",
+    "value_prop": "Every AWC product (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.",
+    "quickstart": [
+      {
+        "command": "aviationweather-pp-cli doctor --dry-run",
+        "comment": "Checks the install without touching the network"
+      },
+      {
+        "command": "aviationweather-pp-cli metar --ids KSEA",
+        "comment": "Current decoded METAR for Seattle-Tacoma"
+      },
+      {
+        "command": "aviationweather-pp-cli brief KSEA KPDX",
+        "comment": "One-call preflight package for a route"
+      },
+      {
+        "command": "aviationweather-pp-cli crosswind KBFI --max 15",
+        "comment": "Runway wind components against a personal limit"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 or requests blocked",
+        "fix": "AWC allows 100 requests per minute; slow down batch scripts and rely on the built-in limiter"
+      },
+      {
+        "symptom": "Empty result for a valid station",
+        "fix": "AWC returns 204 when there is no data in the window; widen it with --hours 3"
+      },
+      {
+        "symptom": "HTTP 400 Bad Request",
+        "fix": "AWC rejects unknown query parameters; check flags with --help"
+      }
+    ],
+    "when_to_use": "Use this CLI for current and forecast aviation weather, pilot reports, advisories and airport/navaid reference data from NOAA's Aviation Weather Center. It suits preflight planning, dispatch-style scans and agent answers about whether conditions at an airport or along a route look workable.",
+    "anti_triggers": [
+      "Do not use it as the sole source for flight-critical decisions; get an official briefing (1800wxbrief or equivalent)",
+      "Do not use it for general consumer weather forecasts away from aviation; use a general weather CLI",
+      "Do not use it for NOTAMs or TFRs, which AWC does not serve"
+    ],
+    "recipes": [
+      {
+        "title": "Route briefing for an agent",
+        "command": "aviationweather-pp-cli brief KSEA KPDX --agent --select airports,hazards",
+        "explanation": "Narrows the briefing to per-airport conditions and route hazards."
+      },
+      {
+        "title": "Just the flight category and raw METAR",
+        "command": "aviationweather-pp-cli metar --ids KSEA,KPDX,KGEG --agent --select icaoId,fltCat,rawOb",
+        "explanation": "Keeps a multi-station pull small enough for agent context."
+      },
+      {
+        "title": "IFR pockets in a state",
+        "command": "aviationweather-pp-cli categories @OR --at-or-below IFR",
+        "explanation": "Worst stations first with counts per category."
+      },
+      {
+        "title": "Arrival window forecast",
+        "command": "aviationweather-pp-cli taf-window KPDX --eta 2h --pad 1h",
+        "explanation": "Prevailing and worst-case conditions around your ETA."
+      }
+    ],
+    "trigger_phrases": [
+      "what's the METAR at KSEA",
+      "TAF for Portland",
+      "crosswind at Boeing Field",
+      "is it IFR in Washington",
+      "preflight weather brief",
+      "use aviationweather"
+    ]
+  },
+  "homepage": "https://aviationweather.gov"
+}
