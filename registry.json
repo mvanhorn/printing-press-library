@@ -7829,6 +7829,12 @@
         "Record pair state locally and see what changed since the last snapshot."
       ],
       "path": "library/payments/dexscreener",
+      "release": {
+        "cli_name": "dexscreener-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:31:04Z",
+        "source_commit": "0fe933797b61ea73d0a58773e5fa7bbcb7721d9a"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
