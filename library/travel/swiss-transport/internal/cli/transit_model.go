@@ -92,7 +92,8 @@ type tJourney struct {
 }
 
 type tWalk struct {
-	Duration *int `json:"duration"`
+	// The API documents duration as seconds, sent as a number or a numeric string.
+	Duration flexInt `json:"duration"`
 }
 
 type tSection struct {
@@ -422,9 +423,9 @@ func dashOr(p *int) string {
 }
 
 // isRail reports whether a journey is a train (category codes 0-5 except 4,
-// which is a ship) and so can have a coach formation.
+// which is a ship, plus 8 for special trains) and so can have a coach formation.
 func isRail(j *tJourney) bool {
-	return j != nil && j.CategoryCode != nil && *j.CategoryCode <= 5 && *j.CategoryCode != 4
+	return j != nil && j.CategoryCode != nil && (*j.CategoryCode <= 5 && *j.CategoryCode != 4 || *j.CategoryCode == 8)
 }
 
 // noConnectionsErr is the exit-3 answer when a route search finds nothing.

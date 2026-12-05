@@ -83,8 +83,8 @@ func analyzeTransfers(conn tConnection, minSlack int) transferConnection {
 	for i := range conn.Sections {
 		s := &conn.Sections[i]
 		if s.Journey == nil {
-			if s.Walk != nil && s.Walk.Duration != nil {
-				walk += int(math.Ceil(float64(*s.Walk.Duration) / 60))
+			if s.Walk != nil && s.Walk.Duration.Valid && s.Walk.Duration.Value > 0 {
+				walk += int(math.Ceil(float64(s.Walk.Duration.Value) / 60))
 			}
 			continue
 		}

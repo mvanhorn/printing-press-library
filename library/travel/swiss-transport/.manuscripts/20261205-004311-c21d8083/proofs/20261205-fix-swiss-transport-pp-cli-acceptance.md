@@ -5,3 +5,4 @@
 - Fixes: trip gets `pp:happy-args --number=707` and real examples; formation declares `--id=example-value` (trip ids are per-day, no portable fixture); fare gains `--from/--to` to price the next connection, alongside `--stdin`.
 - Run 2: PASS 139/139, 0 failed, 109 skipped (help-only or fixture-blocked rows). Marker: phase5-acceptance.json status pass.
 - Gate: PASS.
+- Review round 1 (Greptile, 4 findings: last backward search, walk duration as string, coach stop fallback, special trains): fixed with unit tests; publish live gate rerun PASS 139/139.

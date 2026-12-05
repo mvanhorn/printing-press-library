@@ -146,7 +146,10 @@ func pickFormationStop(stops []fStop, stationID, stationName string) *fStop {
 			return &stops[i]
 		}
 	}
-	if len(stops) > 0 {
+	// Default to the first stop only when no boarding station was given
+	// (--trip mode); a station missing from the formation must not borrow
+	// another stop's sectors.
+	if stationID == "" && stationName == "" && len(stops) > 0 {
 		return &stops[0]
 	}
 	return nil
@@ -280,6 +283,9 @@ Do NOT use this command for the raw coach order of a known trip; use 'formation'
 			}
 			if fr.Status == "available" {
 				stop := pickFormationStop(fr.Stops, boardID, boardName)
+				if stop == nil {
+					view.Note = fmt.Sprintf("the formation does not list the boarding station %s; sectors unknown", boardName)
+				}
 				if stop != nil {
 					view.Boarding = stop.Station.Name
 					if view.Platform == "" {

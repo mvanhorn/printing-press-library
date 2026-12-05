@@ -196,25 +196,48 @@ Do NOT use this command for upcoming departures now; use 'next' instead.`, "\n")
 				}
 				cursor = next
 			}
-			// The route may stop running before 22:30: page back in time.
+			// The route may stop running before 22:30: step back three hours
+			// at a time until a batch holds an in-day departure, then walk
+			// forward from that batch so a frequent service is read to its end.
 			if len(cands) == 0 {
-				// Nothing after 22:30: the route ends earlier, so the last
-				// in-day departure found going back is the answer.
-				reachedEnd = true
-			}
-			// Step back three hours at a time from 22:30.
-			for step := 1; len(cands) == 0 && step <= maxScanPages; step++ {
-				at := time.Date(day.Year(), day.Month(), day.Day(), 22, 30, 0, 0, zurich).Add(-3 * time.Hour * time.Duration(step))
-				if at.Before(start) {
-					at = start
+				backAnchor := time.Date(day.Year(), day.Month(), day.Day(), 22, 30, 0, 0, zurich)
+				var fwd time.Time
+				for step := 1; step <= maxScanPages; step++ {
+					at := backAnchor.Add(-3 * time.Hour * time.Duration(step))
+					if at.Before(start) {
+						at = start
+					}
+					_, found, latest, ferr := scan(at)
+					if ferr != nil {
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: earlier search failed (%v)\n", ferr)
+						break
+					}
+					if found {
+						fwd = latest.In(zurich).Truncate(time.Minute).Add(time.Minute)
+						break
+					}
+					if at.Equal(start) {
+						break
+					}
 				}
-				_, found, _, ferr := scan(at)
-				if ferr != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: earlier search failed (%v)\n", ferr)
-					break
-				}
-				if found || at.Equal(start) {
-					break
+				if !fwd.IsZero() {
+					for page := 0; page < maxScanPages; page++ {
+						before := len(cands)
+						pastCutoff, _, latest, ferr := scan(fwd)
+						if ferr != nil {
+							fmt.Fprintf(cmd.ErrOrStderr(), "warning: forward search failed (%v)\n", ferr)
+							break
+						}
+						next := latest.In(zurich).Truncate(time.Minute).Add(time.Minute)
+						if pastCutoff || len(cands) == before || !next.After(fwd) {
+							reachedEnd = true
+							break
+						}
+						fwd = next
+					}
+				} else {
+					// No in-day departure anywhere: nothing more to find.
+					reachedEnd = true
 				}
 			}
 			if best := pickLastOfServiceDay(cands, nextMidnight); best != nil {

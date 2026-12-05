@@ -37,13 +37,13 @@ var whichIndex = []whichEntry{
 	{Command: "follow", Description: "See where a specific train is now: last stop passed, next stop, current delay and remaining stops.", Group: "Cross-endpoint answers", WhyItMatters: "Use this for 'where is IR 707' or 'is my train running' questions."},
 	{Command: "coach", Description: "Find which platform sector to wait at for 1st class, bicycles, family, restaurant or wheelchair coaches on your next train.", Group: "Cross-endpoint answers", WhyItMatters: "Use this when a user needs to know where on the platform to stand."},
 	{Command: "last", Description: "Find the last connection of the day between two stations.", Group: "Commuter answers", WhyItMatters: "Use this for 'what is the last train tonight' questions."},
-	{Command: "connections", Description: "The next connections from one stop to another.", Group: "connections", WhyItMatters: "The next connections from one stop to another."}, // pp:which-promoted
-	{Command: "fare", Description: "Send one connection as `/connections` returned it.", Group: "fare", WhyItMatters: "Send one connection as `/connections` returned it."}, // pp:which-promoted
+	{Command: "connections", Description: "The next connections from one stop to another.", Group: "connections", WhyItMatters: "The next connections from one stop to another."},                                             // pp:which-promoted
+	{Command: "fare", Description: "Send one connection as `/connections` returned it.", Group: "fare", WhyItMatters: "Send one connection as `/connections` returned it."},                                                   // pp:which-promoted
 	{Command: "formation", Description: "Coaches, sectors, classes and what each coach offers, the front first.", Group: "formation", WhyItMatters: "Coaches, sectors, classes and what each coach offers, the front first."}, // pp:which-promoted
-	{Command: "health", Description: "Who is running, and in which timezone.", Group: "health", WhyItMatters: "Who is running, and in which timezone."}, // pp:which-promoted
-	{Command: "locations", Description: "Stations by name, or the stations nearest a coordinate.", Group: "locations", WhyItMatters: "Stations by name, or the stations nearest a coordinate."}, // pp:which-promoted
-	{Command: "stationboard", Description: "The next journeys leaving from (or arriving at) one stop.", Group: "stationboard", WhyItMatters: "The next journeys leaving from (or arriving at) one stop."}, // pp:which-promoted
-	{Command: "trip", Description: "Every stop of one trip, with platforms and real time.", Group: "trip", WhyItMatters: "Every stop of one trip, with platforms and real time."}, // pp:which-promoted
+	{Command: "health", Description: "Who is running, and in which timezone.", Group: "health", WhyItMatters: "Who is running, and in which timezone."},                                                                       // pp:which-promoted
+	{Command: "locations", Description: "Stations by name, or the stations nearest a coordinate.", Group: "locations", WhyItMatters: "Stations by name, or the stations nearest a coordinate."},                               // pp:which-promoted
+	{Command: "stationboard", Description: "The next journeys leaving from (or arriving at) one stop.", Group: "stationboard", WhyItMatters: "The next journeys leaving from (or arriving at) one stop."},                     // pp:which-promoted
+	{Command: "trip", Description: "Every stop of one trip, with platforms and real time.", Group: "trip", WhyItMatters: "Every stop of one trip, with platforms and real time."},                                             // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.
