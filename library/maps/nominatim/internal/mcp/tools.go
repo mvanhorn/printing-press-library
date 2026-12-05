@@ -833,7 +833,8 @@ func newMCPClientFromConfig(ctx context.Context, cfg *config.Config) (*client.Cl
 	// constructs its own client and is unaffected.
 	// Exception: the OSMF policy for the public Nominatim server requires
 	// caching, and every tool here is a read, so keep the cache on there.
-	c.NoCache = !client.IsPublicNominatim(c.BaseURL)
+	// NOMINATIM_NO_LOCAL_DATA=1 outranks the policy cache: nothing is saved.
+	c.NoCache = !client.IsPublicNominatim(c.BaseURL) || cli.LocalDataDisabled()
 	session, err := cli.BindMCPClient(ctx, c)
 	if err != nil {
 		return nil, nil, err

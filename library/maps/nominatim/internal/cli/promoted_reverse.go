@@ -136,7 +136,7 @@ func newReversePromotedCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, map[string]bool{"place_id": true, "osm_id": true, "type": true, "name": true, "display_name": true})
+					filtered = compactFieldsKeep(filtered, placeCoordinateKeys, map[string]bool{"place_id": true, "osm_id": true, "type": true, "name": true, "display_name": true})
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)
 				if wrapErr != nil {

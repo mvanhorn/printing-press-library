@@ -6,11 +6,14 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"text/tabwriter"
 	"time"
 
@@ -182,7 +185,16 @@ func Execute() (retErr error) {
 	// before parse so a failure that never gets there still consults argv.
 	preRunReached = false
 
-	executedCmd, err := rootCmd.ExecuteC()
+	// Ctrl-C / SIGTERM cancel cmd.Context() so long commands (batch) can stop
+	// cleanly and still print and deliver their report. A second signal
+	// after the first restores the default action and kills the process.
+	sigCtx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopSignals()
+	go func() {
+		<-sigCtx.Done()
+		stopSignals()
+	}()
+	executedCmd, err := rootCmd.ExecuteContextC(sigCtx)
 	var journalFailedFlag, journalSuggestedFlag string
 	defer func() {
 		journalInvocation(&flags, rootCmd, executedCmd, retErr, journalFailedFlag, journalSuggestedFlag)

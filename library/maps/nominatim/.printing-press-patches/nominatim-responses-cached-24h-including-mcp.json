@@ -4,10 +4,12 @@
   "base_run_id": "20261205-023527-0d7dc9fe",
   "base_printing_press_version": "4.36.2",
   "id": "nominatim-responses-cached-24h-including-mcp",
-  "summary": "GET responses are cached for 24 hours, and MCP tool calls keep the cache on when pointed at the public server.",
+  "summary": "GET responses are cached for 24 hours, and MCP tool calls keep the cache on when pointed at the public server unless NOMINATIM_NO_LOCAL_DATA=1, which turns the MCP cache off like the CLI's.",
   "reason": "The OSMF policy requires clients to cache results; the template default (5 minutes, MCP NoCache) re-queries the public server.",
   "files": [
     "internal/client/client.go",
-    "internal/mcp/tools.go"
+    "internal/mcp/tools.go",
+    "internal/cli/novel_geo.go",
+    "internal/mcp/no_local_data_mcp_test.go"
   ]
 }

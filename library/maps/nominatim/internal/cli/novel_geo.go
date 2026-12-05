@@ -196,3 +196,25 @@ func roundTo(v float64, places int) float64 {
 	p := math.Pow(10, float64(places))
 	return math.Round(v*p) / p
 }
+
+// placeCoordinateKeys stay in --agent/--compact place output: a geocoding
+// result without its coordinates is useless to an agent.
+var placeCoordinateKeys = []string{"lat", "lon", "centroid", "boundingbox"}
+
+// deliverBeforeFailure flushes a buffered --deliver report before a command
+// returns a non-success exit. Execute only delivers on success, so reports
+// that end in a threshold exit (partial batch, stale data) would be lost.
+func deliverBeforeFailure(flags *rootFlags) error {
+	if flags == nil || flags.deliverBuf == nil {
+		return nil
+	}
+	if err := deliverCapturedOutput(flags); err != nil {
+		return err
+	}
+	flags.deliverBuf = nil
+	return nil
+}
+
+// LocalDataDisabled reports whether the operator set NOMINATIM_NO_LOCAL_DATA=1.
+// The MCP server builds its own client and must honor the same switch.
+func LocalDataDisabled() bool { return localDataDisabled() }

@@ -108,6 +108,10 @@ error exits with the usual API error code (5).
 				return err
 			}
 			if view.Stale {
+				// Monitoring jobs need the report most when the data is stale.
+				if derr := deliverBeforeFailure(flags); derr != nil {
+					return derr
+				}
 				return &cliError{code: 1, err: fmt.Errorf("data at %s is %s old (max %s, status %d)", c.BaseURL, view.Age, view.MaxAge, st.Status)}
 			}
 			return nil
