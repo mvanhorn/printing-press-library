@@ -1,0 +1,55 @@
+version: 2
+project_name: cheapshark-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: cheapshark-pp-cli
+    main: ./cmd/cheapshark-pp-cli
+    binary: cheapshark-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/cheapshark/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: cheapshark-pp-mcp
+    main: ./cmd/cheapshark-pp-mcp
+    binary: cheapshark-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: cheapshark-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "PC game prices across every store CheapShark tracks, with all-time lows, store names, and a local watchlist."
+    install: |
+      bin.install "cheapshark-pp-cli"
+      bin.install "cheapshark-pp-mcp"
