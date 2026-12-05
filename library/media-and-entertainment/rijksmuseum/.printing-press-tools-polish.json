@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T09:27:22.447924Z",
+  "cli_dir": "\u003ccli-dir\u003e/rijksmuseum-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T09:21:48.104549Z"
+  }
+}
