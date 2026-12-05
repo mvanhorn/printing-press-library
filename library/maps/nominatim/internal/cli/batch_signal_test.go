@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -23,6 +24,9 @@ import (
 func TestBatchSignalHelperProcess(t *testing.T) {
 	if os.Getenv("NOMINATIM_SIGNAL_HELPER") != "1" {
 		t.Skip("helper process only")
+	}
+	if ready := os.Getenv("NOMINATIM_SIGNAL_READY_FILE"); ready != "" {
+		_ = os.WriteFile(ready, []byte("ready\n"), 0o600)
 	}
 	os.Args = append([]string{"nominatim-pp-cli"}, strings.Split(os.Getenv("NOMINATIM_SIGNAL_ARGS"), "\x1f")...)
 	err := Execute()
@@ -78,5 +82,86 @@ func TestBatchCtrlCPrintsReport(t *testing.T) {
 	}
 	if view.Total != 3 || view.Matched != 1 || view.NotRun != 1 {
 		t.Fatalf("report = %+v", view)
+	}
+}
+
+// First SIGINT/SIGTERM while waiting on an open stdin pipe must exit promptly
+// via Execute's cancelled context instead of hanging until EOF or a second signal.
+func TestStdinCommandsExitOnFirstSignal(t *testing.T) {
+	cases := []struct {
+		name string
+		args []string
+		sig  syscall.Signal
+	}{
+		{name: "batch-stdin-sigint", args: []string{"batch", "--file", "-", "--json"}, sig: syscall.SIGINT},
+		{name: "feedback-stdin-sigterm", args: []string{"feedback", "--stdin"}, sig: syscall.SIGTERM},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			home := t.TempDir()
+			readyFile := filepath.Join(home, "ready")
+			pr, pw, err := os.Pipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer pw.Close()
+			defer pr.Close()
+
+			cmd := exec.Command(os.Args[0], "-test.run=^TestBatchSignalHelperProcess$")
+			cmd.Stdin = pr
+			cmd.Env = append(os.Environ(),
+				"NOMINATIM_SIGNAL_HELPER=1",
+				"NOMINATIM_SIGNAL_READY_FILE="+readyFile,
+				"NOMINATIM_SIGNAL_ARGS="+strings.Join(tc.args, "\x1f"),
+				"HOME="+home, "XDG_CONFIG_HOME="+home, "XDG_CACHE_HOME="+home, "XDG_DATA_HOME="+home, "XDG_STATE_HOME="+home,
+			)
+			var stdout, stderr bytes.Buffer
+			cmd.Stdout, cmd.Stderr = &stdout, &stderr
+			if err := cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+
+			deadline := time.Now().Add(10 * time.Second)
+			for time.Now().Before(deadline) {
+				if _, statErr := os.Stat(readyFile); statErr == nil {
+					break
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			if _, statErr := os.Stat(readyFile); statErr != nil {
+				_ = cmd.Process.Kill()
+				t.Fatalf("helper process never became ready; stderr:\n%s", stderr.String())
+			}
+			// Give Execute() a brief moment to register signal.NotifyContext
+			// and block inside the stdin read.
+			time.Sleep(150 * time.Millisecond)
+
+			if err := cmd.Process.Signal(tc.sig); err != nil {
+				_ = cmd.Process.Kill()
+				t.Fatalf("sending %v: %v", tc.sig, err)
+			}
+
+			done := make(chan error, 1)
+			go func() {
+				done <- cmd.Wait()
+			}()
+
+			select {
+			case err := <-done:
+				ee, ok := err.(*exec.ExitError)
+				if !ok {
+					t.Fatalf("exit = %v, want non-zero exit 1; stderr:\n%s", err, stderr.String())
+				}
+				if ws, ok := ee.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+					t.Fatalf("process was killed by signal %v instead of exiting via Execute context cancellation", ws.Signal())
+				}
+				if ee.ExitCode() != 1 {
+					t.Fatalf("exit code = %d, want 1; stderr:\n%s", ee.ExitCode(), stderr.String())
+				}
+			case <-time.After(3 * time.Second):
+				_ = cmd.Process.Kill()
+				t.Fatalf("%s hung after first %v while stdin pipe remained open; stderr:\n%s", tc.name, tc.sig, stderr.String())
+			}
+		})
 	}
 }

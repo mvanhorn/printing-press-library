@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023527-0d7dc9fe",
+  "base_printing_press_version": "4.36.2",
+  "id": "nominatim-stdin-reads-cancel-on-signal",
+  "summary": "Stdin reads in feedback --stdin and batch --file - (and feedback upstream POST) observe cmd.Context() cancellation so a first SIGINT/SIGTERM exits promptly instead of hanging on an open pipe.",
+  "reason": "Because Execute catches the first SIGINT/SIGTERM to cancel cmd.Context(), blocking io.ReadAll/bufio.Scanner calls on stdin would otherwise wait until EOF or a second signal.",
+  "files": [
+    "internal/cli/stdin_context.go",
+    "internal/cli/stdin_context_test.go",
+    "internal/cli/feedback.go",
+    "internal/cli/batch.go",
+    "internal/cli/batch_signal_test.go",
+    "internal/cli/novel_geo_test.go"
+  ],
+  "validated_outcome": "In-process context cancellation tests and real subprocess SIGINT/SIGTERM tests with an open stdin pipe exit 1 promptly without writing partial feedback (stdin_context_test.go, batch_signal_test.go)."
+}

@@ -4,8 +4,8 @@
 package cli
 
 import (
-	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -67,7 +67,12 @@ func confidenceReason(places []geoPlace) string {
 	return strings.Join(reasons, "; ")
 }
 
-func readBatchInputs(addresses, file string, stdin io.Reader) ([]string, error) {
+func readBatchInputs(ctx context.Context, addresses, file string, stdin io.Reader) ([]string, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	var lines []string
 	if addresses != "" {
 		for _, a := range strings.Split(addresses, "|") {
@@ -88,15 +93,14 @@ func readBatchInputs(addresses, file string, stdin io.Reader) ([]string, error) 
 			defer f.Close()
 			r = f
 		}
-		sc := bufio.NewScanner(r)
-		for sc.Scan() {
-			if line := strings.TrimSpace(sc.Text()); line != "" && !strings.HasPrefix(line, "#") {
-				lines = append(lines, line)
+		fileLines, err := scanBatchLinesContext(ctx, r)
+		if err != nil {
+			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+				return nil, err
 			}
-		}
-		if err := sc.Err(); err != nil {
 			return nil, fmt.Errorf("reading %s: %w", file, err)
 		}
+		lines = append(lines, fileLines...)
 	}
 	return lines, nil
 }
@@ -170,8 +174,11 @@ not_run) and the command exits 5 with the count of rows that did not complete.
 			if flagMax < 1 {
 				return usageErr(fmt.Errorf("--max must be at least 1"))
 			}
-			inputs, err := readBatchInputs(flagAddresses, flagFile, cmd.InOrStdin())
+			inputs, err := readBatchInputs(cmd.Context(), flagAddresses, flagFile, cmd.InOrStdin())
 			if err != nil {
+				if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+					return err
+				}
 				return usageErr(err)
 			}
 			if len(inputs) == 0 {

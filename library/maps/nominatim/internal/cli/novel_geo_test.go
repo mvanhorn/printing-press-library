@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"context"
 	"math"
 	"strings"
 	"testing"
@@ -75,7 +76,7 @@ func TestConfidenceReason(t *testing.T) {
 }
 
 func TestReadBatchInputs(t *testing.T) {
-	got, err := readBatchInputs("A | B||", "-", strings.NewReader("# header\nC\n\nD\n"))
+	got, err := readBatchInputs(context.Background(), "A | B||", "-", strings.NewReader("# header\nC\n\nD\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
