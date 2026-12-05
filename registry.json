@@ -18318,6 +18318,12 @@
         "Compare several Lemmy instances' versions, user counts and activity side by side."
       ],
       "path": "library/social-and-messaging/lemmy",
+      "release": {
+        "cli_name": "lemmy-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:21:50Z",
+        "source_commit": "47702323ada9aacd823e1e53bd5118bdd81c316f"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
