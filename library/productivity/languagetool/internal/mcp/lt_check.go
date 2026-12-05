@@ -7,12 +7,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/lt"
 )
 
@@ -57,7 +59,8 @@ func ltCheckFormHandler() server.ToolHandlerFunc {
 		if err != nil {
 			return mcpToolError(err.Error()), nil
 		}
-		return mcplib.NewToolResultText(string(out)), nil
+		// Same result-size budget as every generated endpoint tool.
+		return mcpToolResultText("POST", out), nil
 	}
 }
 
@@ -79,18 +82,46 @@ func newLTFormClient() (*lt.Client, error) {
 	if tlsErr := gen.TLSConfigError(); tlsErr != nil {
 		return nil, fmt.Errorf("tls configuration: %w", tlsErr)
 	}
-	rate := 0.0
-	public := strings.Contains(strings.ToLower(base), "api.languagetool.org")
-	if public {
-		rate = lt.FreeTierRequestsPerMinute
-	}
-	c := lt.NewClient(base, 60*time.Second, rate)
+	c := lt.NewClient(base, 60*time.Second, 0)
 	if gen.HTTPClient != nil {
 		c.HTTP = gen.HTTPClient
 	}
 	c.Headers = cfg.Headers
-	if public {
-		c.Bytes = lt.NewByteWindow(lt.FreeTierBytesPerMinute, time.Minute)
-	}
+	c.Limiter, c.Bytes = sharedLTPacing(base)
 	return c, nil
+}
+
+// ltPacers holds one request limiter and one byte window per base URL for
+// the life of the MCP server process. Each check_create call builds a fresh
+// client, so per-client limiters would reset on every call and successive or
+// parallel calls would never share the free tier's 20 requests and 75 KB per
+// minute.
+var ltPacers = struct {
+	sync.Mutex
+	m map[string]ltPacer
+}{m: map[string]ltPacer{}}
+
+type ltPacer struct {
+	limiter *cliutil.AdaptiveLimiter
+	bytes   *lt.ByteWindow
+}
+
+// sharedLTPacing returns the process-wide pacing state for base. Self-hosted
+// servers are not paced.
+func sharedLTPacing(base string) (*cliutil.AdaptiveLimiter, *lt.ByteWindow) {
+	key := strings.TrimRight(strings.ToLower(strings.TrimSpace(base)), "/")
+	if !strings.Contains(key, "api.languagetool.org") {
+		return nil, nil
+	}
+	ltPacers.Lock()
+	defer ltPacers.Unlock()
+	p, ok := ltPacers.m[key]
+	if !ok {
+		p = ltPacer{
+			limiter: cliutil.NewAdaptiveLimiter(lt.FreeTierRequestsPerMinute / 60.0),
+			bytes:   lt.NewByteWindow(lt.FreeTierBytesPerMinute, time.Minute),
+		}
+		ltPacers.m[key] = p
+	}
+	return p.limiter, p.bytes
 }

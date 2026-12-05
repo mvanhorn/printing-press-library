@@ -414,3 +414,59 @@ func TestStatsBySampleFromSameMatch(t *testing.T) {
 		t.Fatalf("--by file should not report a per-1k ratio: %v", r.PerThousand)
 	}
 }
+
+func TestFencedCodeSpansInsideListItems(t *testing.T) {
+	doc := "1. Install it:\n\n    ```sh\n    go install teh tool\n    ```\n\nReal prose here.\n"
+	spans := FencedCodeSpans(doc)
+	if len(spans) != 1 {
+		t.Fatalf("spans = %v, want one fence inside the list item", spans)
+	}
+	got := doc[spans[0][0]:spans[0][1]]
+	if !strings.Contains(got, "go install teh tool") || strings.Contains(got, "Real prose") {
+		t.Fatalf("fence = %q", got)
+	}
+	// Nested list two levels deep, and a fence on the item's own line.
+	doc2 := "- a\n  - b\n\n      ~~~\n      code\n      ~~~\n- ```\n  more code\n  ```\nafter\n"
+	spans = FencedCodeSpans(doc2)
+	if len(spans) != 2 {
+		t.Fatalf("nested spans = %v", spans)
+	}
+	for _, sp := range spans {
+		if strings.Contains(doc2[sp[0]:sp[1]], "after") {
+			t.Fatalf("fence swallowed trailing prose: %q", doc2[sp[0]:sp[1]])
+		}
+	}
+	// Outside a list, four spaces is an indented code block, not a fence.
+	if spans := FencedCodeSpans("para\n\n    ```\n    x\n"); len(spans) != 0 {
+		t.Fatalf("top-level 4-space fence opened: %v", spans)
+	}
+	// The code inside the list item is masked from prose segments.
+	for _, s := range MarkdownSegments(doc) {
+		if !s.Markup && strings.Contains(s.Text, "teh") {
+			t.Fatalf("list-item code checked as prose: %q", s.Text)
+		}
+	}
+}
+
+func TestFencedCodeSpansIgnoreHTMLComments(t *testing.T) {
+	doc := "<!--\n```\nexample\n-->\n\nReal prose with teh typo.\n"
+	if spans := FencedCodeSpans(doc); len(spans) != 0 {
+		t.Fatalf("fence opened inside a comment: %v", spans)
+	}
+	found := false
+	for _, s := range MarkdownSegments(doc) {
+		if !s.Markup && strings.Contains(s.Text, "Real prose with teh typo.") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("prose after a commented-out fence was not checked")
+	}
+	// A comment closed on the same line does not suppress a later fence, and
+	// "<!--" inside inline code does not open a comment.
+	doc2 := "Use `<!--` here. <!-- x -->\n```\ncode\n```\nafter\n"
+	spans := FencedCodeSpans(doc2)
+	if len(spans) != 1 || strings.Contains(doc2[spans[0][0]:spans[0][1]], "after") {
+		t.Fatalf("spans = %v", spans)
+	}
+}

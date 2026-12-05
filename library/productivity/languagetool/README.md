@@ -343,7 +343,7 @@ export LANGUAGETOOL_BASE_URL=http://localhost:8081/v2
 languagetool-pp-cli check docs/*.md --rate 0
 ```
 
-Against a self-hosted server pacing is off by default; against `api.languagetool.org` requests are paced to 20 per minute and at most 75KB of request body in any 60-second window.
+Against a self-hosted server pacing is off by default; against `api.languagetool.org` requests are paced to 20 per minute and at most 75KB of request body in any 60-second window. `--timeout` limits each HTTP request, not the whole run, so pacing waits never cancel a large batch; expect about a minute per 75KB of input. The MCP server shares one pacing budget across all `check_create` calls.
 
 ## Output Formats
 

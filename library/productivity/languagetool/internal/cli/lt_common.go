@@ -170,33 +170,15 @@ func newLTClient(flags *rootFlags, rate float64) (*lt.Client, error) {
 	return c, nil
 }
 
-// ltBoundCtx bounds a paced multi-request run. boundCtx applies --timeout to
-// the whole command, which would kill any batch longer than one timeout once
-// the free-tier limiter spaces requests 3s apart. Each HTTP request is still
-// bounded by --timeout through the client; the overall deadline allows every
-// planned request its own timeout plus the pacing delay.
+// ltBoundCtx returns the context for a paced multi-request run. The generated
+// boundCtx applies --timeout to the whole command, which kills any batch the
+// free-tier pacing spreads over more than one timeout (five 18 KB files need
+// about a minute under the 75 KB/min byte limit). Instead, --timeout bounds
+// each HTTP request through the client, and pacing waits, which are finite
+// and computed by the limiters, never count against it. Ctrl-C still cancels
+// through the parent context.
 func ltBoundCtx(parent context.Context, flags *rootFlags, docs []ltDoc, o *ltCheckOpts) (context.Context, context.CancelFunc) {
-	if flags == nil || flags.timeout <= 0 {
-		return parent, func() {}
-	}
-	requests := 0
-	for _, d := range docs {
-		if o.data != "" {
-			requests = 1
-			break
-		}
-		n := (len(d.Content) + o.maxBytes - 1) / maxInt(o.maxBytes, 1)
-		requests += maxInt(n, 1)
-	}
-	requests = maxInt(requests, 1)
-	budget := flags.timeout * time.Duration(requests+1)
-	base, err := ltBaseURL(flags)
-	if err == nil {
-		if r := ltEffectiveRate(base, o.rate); r > 0 {
-			budget += time.Duration(float64(requests) * 60 / r * float64(time.Second))
-		}
-	}
-	return context.WithTimeout(parent, budget)
+	return context.WithCancel(parent)
 }
 
 func maxInt(a, b int) int {
@@ -275,6 +257,9 @@ func openLTStore(ctx context.Context) (*store.Store, error) {
 }
 
 // readLTInputs collects documents from --text, file args ("-" = stdin), or stdin.
+// Arguments naming the same file (README.md, ./README.md, a symlink) are read
+// once, keyed by ltBaselineKey, so a file is never checked, fixed or counted
+// into a baseline twice.
 func readLTInputs(cmd *cobra.Command, args []string, text string, o *ltCheckOpts) ([]ltDoc, error) {
 	md := func(name string) bool {
 		if o.plain {
@@ -289,7 +274,16 @@ func readLTInputs(cmd *cobra.Command, args []string, text string, o *ltCheckOpts
 		return []ltDoc{{File: "<text>", Content: text, Markdown: md("")}}, nil
 	}
 	var docs []ltDoc
+	seen := map[string]bool{}
 	for _, a := range args {
+		key := "<stdin>"
+		if a != "-" {
+			key = ltBaselineKey(a)
+		}
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
 		if a == "-" {
 			b, err := io.ReadAll(cmd.InOrStdin())
 			if err != nil {

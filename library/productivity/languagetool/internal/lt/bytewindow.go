@@ -31,6 +31,14 @@ func NewByteWindow(limit int, window time.Duration) *ByteWindow {
 	return &ByteWindow{Limit: limit, Window: window, now: time.Now, sleep: sleepCtx}
 }
 
+// SetClock replaces the clock and sleep function (tests simulate minutes of
+// pacing without waiting).
+func (w *ByteWindow) SetClock(now func() time.Time, sleep func(context.Context, time.Duration) error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.now, w.sleep = now, sleep
+}
+
 // Wait blocks until sending n bytes keeps the window total within Limit, then
 // records the send. A single request larger than Limit waits for an empty
 // window and is then allowed through on its own.

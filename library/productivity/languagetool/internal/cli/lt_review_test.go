@@ -5,6 +5,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/cliutil/testenv"
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/lt"
@@ -166,5 +168,88 @@ func TestBaselineKeyIsAbsolutePerCheckout(t *testing.T) {
 	ms := ltBaselineMatches([]lt.Diag{{File: "README.md", Rule: lt.Rule{ID: "R"}, MatchedText: "teh", Sentence: "teh x"}})
 	if ms[0].Key != kb || ms[0].Fingerprint == "" {
 		t.Fatalf("baseline match: %+v", ms[0])
+	}
+}
+
+// README.md and ./README.md are one file: it is checked and counted once.
+func TestBaselineDedupesFileAliases(t *testing.T) {
+	testenv.Isolate(t)
+	dir := t.TempDir()
+	t.Chdir(dir)
+	if err := os.WriteFile("README.md", []byte("This is is a test.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("README.md", "link.md"); err != nil {
+		t.Fatal(err)
+	}
+	cmd := RootCmd()
+	docs, err := readLTInputs(cmd, []string{"README.md", "./README.md", dir + "/README.md", "link.md"}, "", &ltCheckOpts{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(docs) != 1 || docs[0].File != "README.md" {
+		t.Fatalf("docs = %+v, want one README.md", docs)
+	}
+
+	var checks int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		checks++
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"language":{"code":"en-US","detectedLanguage":{"code":"en-US"}},"matches":[{"message":"Repeated word","offset":5,"length":5,"replacements":[{"value":"is"}],"context":{"text":"This is is a test.","offset":5,"length":5},"sentence":"This is is a test.","rule":{"id":"ENGLISH_WORD_REPEAT_RULE","description":"repeat","issueType":"duplication","category":{"id":"MISC","name":"Misc"}}}]}`))
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("LANGUAGETOOL_BASE_URL", srv.URL+"/v2")
+	out, err := runRoot(t, "baseline", "save", "README.md", "./README.md", "--json")
+	if err != nil {
+		t.Fatalf("baseline save: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, `"saved_occurrences": 1`) && !strings.Contains(out, `"saved_occurrences":1`) {
+		t.Fatalf("aliases inflated the baseline: %s", out)
+	}
+	if checks != 1 {
+		t.Fatalf("checked %d times, want 1", checks)
+	}
+}
+
+// Five 18 KB files with --timeout 1s need about a minute of byte pacing on
+// the public API. The pacing wait must not count against any deadline: only
+// each HTTP request is bounded by --timeout.
+func TestBytePacingDoesNotCancelBatch(t *testing.T) {
+	srv := fakeLT(t)
+	flags := &rootFlags{timeout: time.Second}
+	chunk := strings.Repeat("a", 18*1024)
+	docs := make([]ltDoc, 5)
+	for i := range docs {
+		docs[i] = ltDoc{File: fmt.Sprintf("f%d.md", i), Content: chunk}
+	}
+	o := &ltCheckOpts{maxBytes: lt.FreeTierMaxRequestBytes}
+	ctx, cancel := ltBoundCtx(context.Background(), flags, docs, o)
+	defer cancel()
+
+	c := lt.NewClient(srv.URL+"/v2", flags.timeout, 0)
+	if c.HTTP.Timeout != time.Second {
+		t.Fatalf("per-request timeout = %v, want 1s", c.HTTP.Timeout)
+	}
+	c.Bytes = lt.NewByteWindow(lt.FreeTierBytesPerMinute, time.Minute)
+	start := time.Now()
+	fake := start
+	var waited time.Duration
+	c.Bytes.SetClock(func() time.Time { return fake }, func(ctx context.Context, d time.Duration) error {
+		// Simulate the wait in fake time, honoring any real deadline as if
+		// that much time had passed.
+		if dl, ok := ctx.Deadline(); ok && fake.Add(d).After(dl) {
+			return context.DeadlineExceeded
+		}
+		fake = fake.Add(d)
+		waited += d
+		return ctx.Err()
+	})
+	for i, d := range docs {
+		if _, err := c.Check(ctx, d.Content, "", lt.CheckParams{Language: "en-US"}); err != nil {
+			t.Fatalf("request %d cancelled after %v of pacing: %v", i+1, waited, err)
+		}
+	}
+	if waited < 50*time.Second {
+		t.Fatalf("byte pacing waited %v, want about a minute for 90 KB", waited)
 	}
 }
