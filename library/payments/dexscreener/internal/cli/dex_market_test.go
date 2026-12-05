@@ -207,12 +207,33 @@ func TestBuildVetOldestAgeOptional(t *testing.T) {
 	}
 }
 
-func TestQuoteSideStats(t *testing.T) {
+func TestQuoteSideBuyRatio(t *testing.T) {
 	r := 0.75
-	row := dexPairRow{ChangeH1: 100, ChangeH24: -50, BuyRatioH24: &r}
-	h1, h24, br := quoteSideStats(row)
-	if h1 != -50 || h24 != 100 || br == nil || *br != 0.25 {
-		t.Fatalf("quoteSideStats = %v %v %v", h1, h24, br)
+	if br := quoteSideBuyRatio(dexPairRow{BuyRatioH24: &r}); br == nil || *br != 0.25 {
+		t.Fatalf("quoteSideBuyRatio = %v, want 0.25", br)
+	}
+	if quoteSideBuyRatio(dexPairRow{}) != nil {
+		t.Fatal("unknown buy ratio must stay nil")
+	}
+}
+
+// A base token rising 100% against its quote says nothing about the quote
+// token's USD move, so quote-side rows must not report a derived change.
+func TestQuoteSideRowsHaveNoDerivedChange(t *testing.T) {
+	p := mkPair("p", "SOLX", "SOL", "USDC", "200", 5000, 0, 10, 10, 1)
+	p.QuoteToken.Address = "USDC"
+	p.PriceChange = map[string]float64{"h1": 100, "h24": 100}
+	row := tokenViewRow(p, "USDC", testNow)
+	if row.ChangeH1 != nil || row.ChangeH24 != nil || row.Note != quoteSideChangeNote {
+		t.Fatalf("quote-side row change = %v/%v note %q; want null with note", row.ChangeH1, row.ChangeH24, row.Note)
+	}
+	base := tokenViewRow(p, "SOLX", testNow)
+	if base.ChangeH24 == nil || *base.ChangeH24 != 100 || base.Note != "" {
+		t.Fatalf("base-side row change = %v note %q; want 100 and no note", base.ChangeH24, base.Note)
+	}
+	pv := buildPriceBoard([]dexPair{p}, "solana", []string{"USDC"}, nil, testNow)
+	if len(pv.Prices) != 1 || pv.Prices[0].ChangeH24 != nil || pv.Prices[0].Note != quoteSideChangeNote {
+		t.Fatalf("price board quote-side row = %+v", pv.Prices)
 	}
 }
 

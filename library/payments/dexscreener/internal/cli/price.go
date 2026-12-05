@@ -21,12 +21,13 @@ type priceRow struct {
 	TokenAddress string   `json:"tokenAddress"`
 	Symbol       string   `json:"symbol"`
 	PriceUSD     float64  `json:"priceUsd"`
-	ChangeH24    float64  `json:"changeH24"`
+	ChangeH24    *float64 `json:"changeH24"`
 	LiquidityUSD float64  `json:"liquidityUsd"`
 	VolumeH24    float64  `json:"volumeH24"`
 	BuyRatioH24  *float64 `json:"buyRatioH24,omitempty"`
 	DexID        string   `json:"dexId"`
 	PairAddress  string   `json:"pairAddress"`
+	Note         string   `json:"note,omitempty"`
 }
 
 type priceView struct {
@@ -53,11 +54,8 @@ func buildPriceBoard(pairs []dexPair, chainID string, tokens []string, failed ma
 			}
 			continue
 		}
-		row := newDexPairRow(best, now)
+		row := tokenViewRow(best, tok, now)
 		symbol, price := tokenSideQuote(best, tok)
-		if !strings.EqualFold(best.BaseToken.Address, tok) {
-			_, row.ChangeH24, row.BuyRatioH24 = quoteSideStats(row)
-		}
 		view.Prices = append(view.Prices, priceRow{
 			TokenAddress: tok,
 			Symbol:       symbol,
@@ -68,6 +66,7 @@ func buildPriceBoard(pairs []dexPair, chainID string, tokens []string, failed ma
 			BuyRatioH24:  row.BuyRatioH24,
 			DexID:        row.DexID,
 			PairAddress:  row.PairAddress,
+			Note:         row.Note,
 		})
 	}
 	return view

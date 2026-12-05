@@ -51,11 +51,12 @@ type freshRow struct {
 	PriceUSD     float64  `json:"priceUsd"`
 	LiquidityUSD float64  `json:"liquidityUsd"`
 	VolumeH24    float64  `json:"volumeH24"`
-	ChangeH1     float64  `json:"changeH1"`
+	ChangeH1     *float64 `json:"changeH1"`
 	BuyRatioH24  *float64 `json:"buyRatioH24,omitempty"`
 	AgeHours     *float64 `json:"ageHours,omitempty"`
 	PairAddress  string   `json:"pairAddress"`
 	URL          string   `json:"url"`
+	Note         string   `json:"note,omitempty"`
 }
 
 type freshView struct {
@@ -224,14 +225,12 @@ Do NOT use it when you have a search term; use 'screen' instead.`, "\n"),
 					continue
 				}
 				symbol, price := tokenSideQuote(best, cand.TokenAddress)
-				if !strings.EqualFold(best.BaseToken.Address, cand.TokenAddress) {
-					row.ChangeH1, row.ChangeH24, row.BuyRatioH24 = quoteSideStats(row)
-				}
+				row = tokenViewRow(best, cand.TokenAddress, now)
 				view.Tokens = append(view.Tokens, freshRow{
 					ChainID: cand.ChainID, TokenAddress: cand.TokenAddress, Symbol: symbol,
 					Reasons: cand.Reasons, BoostTotal: cand.BoostTotal, PriceUSD: price,
 					LiquidityUSD: row.LiquidityUSD, VolumeH24: row.VolumeH24, ChangeH1: row.ChangeH1,
-					BuyRatioH24: row.BuyRatioH24, AgeHours: row.AgeHours, PairAddress: row.PairAddress, URL: row.URL,
+					BuyRatioH24: row.BuyRatioH24, AgeHours: row.AgeHours, PairAddress: row.PairAddress, URL: row.URL, Note: row.Note,
 				})
 			}
 			sort.SliceStable(view.Tokens, func(i, j int) bool { return view.Tokens[i].LiquidityUSD > view.Tokens[j].LiquidityUSD })

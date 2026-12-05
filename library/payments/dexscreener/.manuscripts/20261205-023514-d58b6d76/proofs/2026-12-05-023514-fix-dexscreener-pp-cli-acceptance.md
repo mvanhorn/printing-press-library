@@ -20,3 +20,7 @@ Review round 1 (PR #2568, Greptile): 5 findings fixed, each with a regression te
   - vet swaps buys/sells for quote-side pools (TestBuildVetSwapsQuoteSideTrades)
   - snapshot is refused while DEXSCREENER_NO_LOCAL_DATA=1 (TestSnapshotBlockedWhenLocalDataDisabled)
   Re-dogfood after fixes: full live matrix 168/168 passed, 6/6 novel features, no hollow features. Gate: PASS
+
+Review round 2 (PR #2568, Greptile): 1 finding fixed with a regression test
+  - quote-side rows no longer derive a USD price change from the base/quote ratio; changeH1/changeH24 are null with note "price change unavailable for quote-side token" (TestQuoteSideRowsHaveNoDerivedChange)
+  Re-dogfood after fix: full live matrix passed (see phase5-acceptance.json). Gate: PASS

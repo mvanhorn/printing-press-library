@@ -134,14 +134,15 @@ type dexPairRow struct {
 	PriceUSD     float64  `json:"priceUsd"`
 	LiquidityUSD float64  `json:"liquidityUsd"`
 	VolumeH24    float64  `json:"volumeH24"`
-	ChangeH1     float64  `json:"changeH1"`
-	ChangeH24    float64  `json:"changeH24"`
+	ChangeH1     *float64 `json:"changeH1"`
+	ChangeH24    *float64 `json:"changeH24"`
 	BuysH24      int      `json:"buysH24"`
 	SellsH24     int      `json:"sellsH24"`
 	BuyRatioH24  *float64 `json:"buyRatioH24,omitempty"`
 	AgeHours     *float64 `json:"ageHours,omitempty"`
 	URL          string   `json:"url"`
 	TokenSide    string   `json:"tokenSide,omitempty"`
+	Note         string   `json:"note,omitempty"`
 	Suspect      []string `json:"suspect,omitempty"`
 }
 
@@ -157,8 +158,8 @@ func newDexPairRow(p dexPair, now time.Time) dexPairRow {
 		PriceUSD:     p.priceUSD(),
 		LiquidityUSD: round2(p.liquidityUSD()),
 		VolumeH24:    round2(p.Volume["h24"]),
-		ChangeH1:     p.PriceChange["h1"],
-		ChangeH24:    p.PriceChange["h24"],
+		ChangeH1:     priceChangeAt(p, "h1"),
+		ChangeH24:    priceChangeAt(p, "h24"),
 		BuysH24:      h24.Buys,
 		SellsH24:     h24.Sells,
 		BuyRatioH24:  optFloat(p.buyRatio("h24")),
@@ -277,22 +278,30 @@ func failedTokenSet(failures []dexFetchFailure) map[string]bool {
 	return out
 }
 
-// quoteSideStats converts a pair row's base-token change and buy ratio into
-// the quote token's view: a base move of c% is a quote move of
-// (100/(100+c)-1)*100, and base buys are quote sells.
-func quoteSideStats(row dexPairRow) (changeH1, changeH24 float64, buyRatio *float64) {
-	inv := func(c float64) float64 {
-		if c <= -100 {
-			return 0
-		}
-		return round2((100/(100+c) - 1) * 100)
+// quoteSideChangeNote explains null change fields on quote-side rows. The
+// pair's priceChange is the base token's move against the quote token, which
+// says nothing about the quote token's own USD move (SOL +100% vs USDC does not
+// mean USDC fell 50% in USD), so no change is derived from it.
+const quoteSideChangeNote = "price change unavailable for quote-side token"
+
+// priceChangeAt returns the pair's price change for a window, nil when the API
+// omitted it.
+func priceChangeAt(p dexPair, window string) *float64 {
+	v, ok := p.PriceChange[window]
+	if !ok {
+		return nil
 	}
-	changeH1, changeH24 = inv(row.ChangeH1), inv(row.ChangeH24)
-	if row.BuyRatioH24 != nil {
-		r := round2(1 - *row.BuyRatioH24)
-		buyRatio = &r
+	return &v
+}
+
+// quoteSideBuyRatio converts the base token's buy ratio into the quote
+// token's: a buy of the base is a sell of the quote.
+func quoteSideBuyRatio(row dexPairRow) *float64 {
+	if row.BuyRatioH24 == nil {
+		return nil
 	}
-	return changeH1, changeH24, buyRatio
+	r := round2(1 - *row.BuyRatioH24)
+	return &r
 }
 
 // tokenSideQuote returns the symbol and USD price of token in pair p. When the
@@ -363,14 +372,16 @@ func bestPairForToken(pairs []dexPair, chainID, token string) (dexPair, bool) {
 
 // tokenViewRow is newDexPairRow seen from the requested token. When the token
 // is the pair's quote side, price, change, buy ratio and buys/sells are
-// converted to describe that token and TokenSide is "quote".
+// converted to describe that token, the change fields are null (see
+// quoteSideChangeNote) and TokenSide is "quote".
 func tokenViewRow(p dexPair, token string, now time.Time) dexPairRow {
 	row := newDexPairRow(p, now)
 	if strings.EqualFold(p.BaseToken.Address, token) || !strings.EqualFold(p.QuoteToken.Address, token) {
 		return row
 	}
 	_, row.PriceUSD = tokenSideQuote(p, token)
-	row.ChangeH1, row.ChangeH24, row.BuyRatioH24 = quoteSideStats(row)
+	row.ChangeH1, row.ChangeH24, row.Note = nil, nil, quoteSideChangeNote
+	row.BuyRatioH24 = quoteSideBuyRatio(row)
 	row.BuysH24, row.SellsH24 = row.SellsH24, row.BuysH24
 	row.TokenSide = "quote"
 	return row

@@ -77,8 +77,8 @@ func flagSuspectRows(rows []dexPairRow) {
 var screenSortKeys = map[string]func(r dexPairRow) float64{
 	"liquidity":  func(r dexPairRow) float64 { return r.LiquidityUSD },
 	"volume":     func(r dexPairRow) float64 { return r.VolumeH24 },
-	"change-h1":  func(r dexPairRow) float64 { return r.ChangeH1 },
-	"change-h24": func(r dexPairRow) float64 { return r.ChangeH24 },
+	"change-h1":  func(r dexPairRow) float64 { return floatOr(r.ChangeH1, -1e18) },
+	"change-h24": func(r dexPairRow) float64 { return floatOr(r.ChangeH24, -1e18) },
 	"buy-ratio":  func(r dexPairRow) float64 { return floatOr(r.BuyRatioH24, -1) },
 	// Newest first: smaller age sorts higher, unknown age last.
 	"age": func(r dexPairRow) float64 {
