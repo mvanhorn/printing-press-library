@@ -79,9 +79,9 @@ single positional input and an array otherwise (including any --file input).`, "
 			}
 			var perr error
 			if len(args) == 1 && file == "" {
-				perr = printJSONFiltered(cmd.OutOrStdout(), results[0], flags)
+				perr = printJSONFilteredKeep(cmd.OutOrStdout(), results[0], flags, "error")
 			} else {
-				perr = printJSONFiltered(cmd.OutOrStdout(), results, flags)
+				perr = printJSONFilteredKeep(cmd.OutOrStdout(), results, flags, "error")
 			}
 			if perr != nil {
 				return perr

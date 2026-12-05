@@ -99,6 +99,10 @@ SNOMEDCT, VUID, UNII_CODE, ...). Use --sources to keep only some vocabularies.`,
 				}
 				rows = append(rows, row)
 			}
+			errs := make([]string, 0, len(rows))
+			for _, r := range rows {
+				errs = append(errs, r.Error)
+			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				t := [][]string{}
 				for _, r := range rows {
@@ -108,20 +112,19 @@ SNOMEDCT, VUID, UNII_CODE, ...). Use --sources to keep only some vocabularies.`,
 					}
 					sort.Strings(keys)
 					if len(keys) == 0 {
-						t = append(t, []string{r.RxCUI, r.Name, "", r.Error})
+						t = append(t, []string{r.RxCUI, r.Name, "", "", r.Error})
 					}
 					for _, k := range keys {
-						t = append(t, []string{r.RxCUI, r.Name, k, strings.Join(r.Codes[k], " ")})
+						t = append(t, []string{r.RxCUI, r.Name, k, strings.Join(r.Codes[k], " "), r.Error})
 					}
 				}
-				return flags.printTable(cmd, []string{"RXCUI", "NAME", "SOURCE", "CODES"}, t)
+				if err := flags.printTable(cmd, []string{"RXCUI", "NAME", "SOURCE", "CODES", "ERROR"}, t); err != nil {
+					return err
+				}
+				return allRowsFailed(errs)
 			}
-			if err := printJSONFiltered(cmd.OutOrStdout(), rows, flags); err != nil {
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "error"); err != nil {
 				return err
-			}
-			errs := make([]string, 0, len(rows))
-			for _, r := range rows {
-				errs = append(errs, r.Error)
 			}
 			return allRowsFailed(errs)
 		},

@@ -144,6 +144,10 @@ remap fall back to RxNorm's active-product search.`, "\n"),
 				}
 				rows = append(rows, row)
 			}
+			errs := make([]string, 0, len(rows))
+			for _, r := range rows {
+				errs = append(errs, r.Error)
+			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				t := make([][]string, 0, len(rows))
 				for _, r := range rows {
@@ -153,14 +157,13 @@ remap fall back to RxNorm's active-product search.`, "\n"),
 					}
 					t = append(t, []string{r.Input, r.Status, r.Name, strings.Join(ids, " "), r.Via, r.Error})
 				}
-				return flags.printTable(cmd, []string{"RXCUI", "STATUS", "NAME", "REPLACEMENTS", "VIA", "ERROR"}, t)
+				if err := flags.printTable(cmd, []string{"RXCUI", "STATUS", "NAME", "REPLACEMENTS", "VIA", "ERROR"}, t); err != nil {
+					return err
+				}
+				return allRowsFailed(errs)
 			}
-			if err := printJSONFiltered(cmd.OutOrStdout(), rows, flags); err != nil {
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "error"); err != nil {
 				return err
-			}
-			errs := make([]string, 0, len(rows))
-			for _, r := range rows {
-				errs = append(errs, r.Error)
 			}
 			return allRowsFailed(errs)
 		},

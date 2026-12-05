@@ -115,19 +115,22 @@ mapped RXCUI and concept, and labeler/packaging from NDC properties.`, "\n"),
 				}
 				rows = append(rows, row)
 			}
+			errs := make([]string, 0, len(rows))
+			for _, r := range rows {
+				errs = append(errs, r.Error)
+			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				t := make([][]string, 0, len(rows))
 				for _, r := range rows {
 					t = append(t, []string{r.Input, r.NDC11, r.Status, r.RxCUI, r.ConceptName, r.Labeler, r.Error})
 				}
-				return flags.printTable(cmd, []string{"INPUT", "NDC11", "STATUS", "RXCUI", "CONCEPT", "LABELER", "ERROR"}, t)
+				if err := flags.printTable(cmd, []string{"INPUT", "NDC11", "STATUS", "RXCUI", "CONCEPT", "LABELER", "ERROR"}, t); err != nil {
+					return err
+				}
+				return allRowsFailed(errs)
 			}
-			if err := printJSONFiltered(cmd.OutOrStdout(), rows, flags); err != nil {
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "error"); err != nil {
 				return err
-			}
-			errs := make([]string, 0, len(rows))
-			for _, r := range rows {
-				errs = append(errs, r.Error)
 			}
 			return allRowsFailed(errs)
 		},

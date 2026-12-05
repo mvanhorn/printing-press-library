@@ -88,6 +88,7 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 			if tty == "" {
 				return usageErr(fmt.Errorf("--tty must list at least one term type, e.g. SCD,SBD"))
 			}
+			relatedFailures := 0
 			for i, m := range mem.Group.Member {
 				if maxMembers > 0 && i >= maxMembers {
 					break
@@ -102,6 +103,7 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 				}
 				if err := rxGet(ctx, c, "/rxcui/"+m.Min.RxCUI+"/related.json", map[string]string{"tty": tty}, &rel); err != nil {
 					view.FetchFailures = append(view.FetchFailures, fetchFailure{m.Min.RxCUI, "related", err.Error()})
+					relatedFailures++
 					continue
 				}
 				for _, g := range rel.RelatedGroup.ConceptGroup {
@@ -135,6 +137,11 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 			}
 			var perr error
 			if flags.csv || wantsHumanTable(cmd.OutOrStdout(), flags) {
+				// These formats print only the product rows, so surface the
+				// partial-expansion note on stderr where it is not lost.
+				if view.Note != "" {
+					fmt.Fprintf(cmd.ErrOrStderr(), "note: %s\n", view.Note)
+				}
 				perr = printJSONFiltered(cmd.OutOrStdout(), view.Products, flags)
 			} else {
 				perr = printJSONFiltered(cmd.OutOrStdout(), view, flags)
@@ -144,6 +151,9 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 			}
 			if view.Members == 0 {
 				return notFoundErr(fmt.Errorf("class %q has no members for rela-source %s", args[0], relaSource))
+			}
+			if view.ScannedMembers > 0 && relatedFailures == view.ScannedMembers {
+				return apiErr(fmt.Errorf("all %d member expansions failed; see fetch_failures", relatedFailures))
 			}
 			return nil
 		},

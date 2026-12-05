@@ -64,14 +64,23 @@ mechanical terminology check, not clinical advice about duplication.`, "\n"),
 			view := overlapView{Drugs: []overlapDrug{}, Overlaps: []overlapClass{}}
 			byKey := map[string]*overlapClass{}
 			seenRx := map[string]bool{}
+			classified := 0
+			apiFailures := 0
 			for _, in := range args {
 				r := resolveInput(ctx, c, in, true)
 				if r.RxCUI == "" {
+					if r.Error != "" {
+						apiFailures++
+					}
 					msg := r.Error
 					if msg == "" {
 						msg = "no RxNorm match"
 					}
 					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", msg})
+					continue
+				}
+				if r.Confidence == "low" {
+					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", fmt.Sprintf("only a low-confidence match (%s, RXCUI %s); skipped. Check the spelling or pass an RXCUI", r.Name, r.RxCUI)})
 					continue
 				}
 				if seenRx[r.RxCUI] {
@@ -89,8 +98,10 @@ mechanical terminology check, not clinical advice about duplication.`, "\n"),
 				classes, err := fetchClasses(ctx, c, classRx, types, includeCombos)
 				if err != nil {
 					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "classes", err.Error()})
+					apiFailures++
 					continue
 				}
+				classified++
 				for _, cl := range classes {
 					k := cl.ClassType + "|" + cl.ClassID
 					if byKey[k] == nil {
@@ -116,6 +127,18 @@ mechanical terminology check, not clinical advice about duplication.`, "\n"),
 			if len(view.Overlaps) == 0 {
 				view.Note = "no shared classes among the resolved drugs for the selected class types"
 			}
+			// Fewer than two classified drugs means no comparison happened, so
+			// "no shared classes" would be misleading: exit non-zero instead.
+			var exitErr error
+			switch {
+			case classified < 2 && apiFailures > 0:
+				exitErr = apiErr(fmt.Errorf("only %d of %d drugs could be classified; %d lookups failed (see fetch_failures)", classified, len(args), apiFailures))
+			case classified < 2:
+				exitErr = notFoundErr(fmt.Errorf("only %d of %d drugs resolved to a confident RxNorm match; nothing to compare (see fetch_failures)", classified, len(args)))
+			}
+			if exitErr != nil {
+				view.Note = "comparison incomplete: fewer than two drugs were classified"
+			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				t := make([][]string, 0, len(view.Overlaps))
 				for _, o := range view.Overlaps {
@@ -123,11 +146,20 @@ mechanical terminology check, not clinical advice about duplication.`, "\n"),
 				}
 				if len(t) == 0 {
 					fmt.Fprintln(cmd.OutOrStdout(), view.Note)
-					return nil
+					for _, f := range view.FetchFailures {
+						fmt.Fprintf(cmd.ErrOrStderr(), "  %s (%s): %s\n", f.Input, f.Step, f.Error)
+					}
+					return exitErr
 				}
-				return flags.printTable(cmd, []string{"CLASS", "NAME", "TYPE", "DRUGS"}, t)
+				if err := flags.printTable(cmd, []string{"CLASS", "NAME", "TYPE", "DRUGS"}, t); err != nil {
+					return err
+				}
+				return exitErr
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			if err := printJSONFiltered(cmd.OutOrStdout(), view, flags); err != nil {
+				return err
+			}
+			return exitErr
 		},
 	}
 	cmd.Flags().BoolVar(&includeCombos, "include-combinations", false, "Also report classes that come only from multi-ingredient products")
