@@ -4,12 +4,12 @@
   "base_run_id": "20261205-014910-a6a02099",
   "base_printing_press_version": "4.36.2",
   "id": "opendatasoft-sync-offset-window",
-  "summary": "Catalog sync orders by modified and, when the next page would cross the offset+limit <= 10000 window, continues with a modified >= keyset from offset 0; once that dated walk ends on any path (short page, empty page, or page cap) it runs a modified is null pass before marking the catalog complete. Other resources stop and report offset_window_exhausted.",
+  "summary": "Catalog sync orders by modified and, before crossing the offset+limit <= 10000 window, continues with a modified >= keyset from offset 0; when the dated walk ends on any path it runs a modified is null pass before completing. Each walk starts with fresh stuck-cursor, stuck-page and declared-total state, and keyset/undated offsets are never persisted as resume cursors. Other resources stop and report offset_window_exhausted.",
   "reason": "The Explore API rejects offset+limit above 10000, so portals with more than 10000 datasets failed mid-sync with an incomplete catalog.",
   "files": [
     "internal/cli/ods_sync.go",
     "internal/cli/ods_sync_test.go",
     "internal/cli/sync.go"
   ],
-  "validated_outcome": "TestSyncCatalogWalksPastOffsetWindow (1050 dated + 3 undated) and TestSyncCatalogUndatedPassAfterFullLastPage (399/699/600/1000/1099 dated + 2 undated, including walks that end on an exactly full page) through a 300-row window."
+  "validated_outcome": "TestSyncCatalogWalksPastOffsetWindow, TestSyncCatalogUndatedPassAfterFullLastPage, TestSyncCatalogUndatedPassLongerThanOnePage (10099+101, 10099+250, 10000+101 through the real 10000 window; 350+205 through a 300-row window) and TestODSResumeCursor."
 }

@@ -177,3 +177,67 @@ func TestSyncCatalogUndatedPassAfterFullLastPage(t *testing.T) {
 		})
 	}
 }
+
+// Regression: the undated pass is a new walk from offset 0. State from the
+// dated walk (last next-cursor, previous page, declared-total proof) must not
+// make its first full page look stuck. Uses the real 10000-row window.
+func TestSyncCatalogUndatedPassLongerThanOnePage(t *testing.T) {
+	cases := []struct{ dated, undated int }{{10099, 101}, {10099, 250}, {10000, 101}, {350, 205}}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("%d+%d", tc.dated, tc.undated), func(t *testing.T) {
+			old := odsOffsetWindow
+			if tc.dated < 10000 {
+				odsOffsetWindow = 300
+			}
+			defer func() { odsOffsetWindow = old }()
+			base := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+			fake := &fakeODSCatalog{window: odsOffsetWindow}
+			for i := 0; i < tc.dated; i++ {
+				fake.rows = append(fake.rows, map[string]any{
+					"dataset_id": fmt.Sprintf("ds-%05d", i),
+					"metas":      map[string]any{"default": map[string]any{"modified": base.Add(time.Duration(i) * time.Minute).Format(time.RFC3339)}},
+				})
+			}
+			for i := 0; i < tc.undated; i++ {
+				fake.rows = append(fake.rows, map[string]any{
+					"dataset_id": fmt.Sprintf("undated-%04d", i),
+					"metas":      map[string]any{"default": map[string]any{}},
+				})
+			}
+			db, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			res := syncResource(context.Background(), fake, db, "catalog", "", true, 0, false, false, nil, io.Discard)
+			if res.Err != nil {
+				t.Fatalf("sync: %v", res.Err)
+			}
+			var n, undated int
+			if err := db.DB().QueryRow(`SELECT COUNT(DISTINCT id) FROM resources WHERE resource_type = 'catalog'`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			if err := db.DB().QueryRow(`SELECT COUNT(DISTINCT id) FROM resources WHERE resource_type = 'catalog' AND id LIKE 'undated-%'`).Scan(&undated); err != nil {
+				t.Fatal(err)
+			}
+			if n != tc.dated+tc.undated || undated != tc.undated {
+				t.Fatalf("synced %d (%d undated), want %d (%d undated)", n, undated, tc.dated+tc.undated, tc.undated)
+			}
+			if fake.maxOffset+100 > fake.window {
+				t.Fatalf("requested offset %d past the %d window", fake.maxOffset, fake.window)
+			}
+		})
+	}
+}
+
+func TestODSResumeCursor(t *testing.T) {
+	if got := odsResumeCursor("300", "", false); got != "300" {
+		t.Fatalf("plain offset walk should persist its cursor, got %q", got)
+	}
+	if got := odsResumeCursor("300", "2024-01-01T00:00:00Z", false); got != "" {
+		t.Fatalf("keyset walk must not persist a bare offset, got %q", got)
+	}
+	if got := odsResumeCursor("100", "2024-01-01T00:00:00Z", true); got != "" {
+		t.Fatalf("undated walk must not persist a bare offset, got %q", got)
+	}
+}

@@ -596,6 +596,17 @@ func syncResource(ctx context.Context, c interface {
 	// odsNullPass fetches datasets with no modified date, which the
 	// modified >= keyset filter excludes, after the keyset walk ends.
 	odsNullPass := false
+	// odsStartWalk begins a new walk from offset 0 (a keyset window or the
+	// undated pass). Detectors that compare against the previous page or
+	// cursor, and the declared-total proof, belong to one walk; carrying them
+	// over makes the new walk's first full page look stuck. The --max-pages
+	// budget (pagesFetched) and cap bookkeeping stay whole-sync on purpose.
+	odsStartWalk := func() {
+		lastNextCursor = ""
+		previousPageItems = nil
+		previousPageItemsSet = false
+		totalProof = newDeclaredTotalProof()
+	}
 
 	for {
 		params := map[string]string{}
@@ -733,6 +744,7 @@ func syncResource(ctx context.Context, c interface {
 				// dated keyset walk; run the undated pass before completing.
 				if odsNeedsNullPass(keysetFrom, odsNullPass) {
 					odsNullPass = true
+					odsStartWalk()
 					cursor = "0"
 					continue
 				}
@@ -949,6 +961,7 @@ func syncResource(ctx context.Context, c interface {
 		// fetch the rows with no modified date before declaring completion.
 		if odsNeedsNullPass(keysetFrom, odsNullPass) && (!hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)) {
 			odsNullPass = true
+			odsStartWalk()
 			cursor = "0"
 			continue
 		}
@@ -986,11 +999,17 @@ func syncResource(ctx context.Context, c interface {
 				fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"offset_window_exhausted","message":"the API caps offset+limit at %d and no keyset continuation is available; data is truncated."}`+"\n", resource, odsOffsetWindow)
 				break
 			}
+			if from != keysetFrom {
+				odsStartWalk()
+			}
 			nextCursor, keysetFrom = next, from
 		}
 
 		// Save cursor after each page for resumability
-		if err := db.SaveSyncProgressInScope(resource, scopeKey, nextCursor, totalCount); err != nil {
+		// PATCH(opendatasoft-sync-offset-window): an offset inside a keyset or
+		// undated walk cannot be resumed without its filter; persist none so an
+		// interrupted run restarts from the beginning.
+		if err := db.SaveSyncProgressInScope(resource, scopeKey, odsResumeCursor(nextCursor, keysetFrom, odsNullPass), totalCount); err != nil {
 			return syncResult{Resource: resource, Count: totalCount, Err: fmt.Errorf("saving sync progress for %s: %w", resource, err), Duration: time.Since(started)}
 		}
 
@@ -1079,7 +1098,7 @@ func syncResource(ctx context.Context, c interface {
 	// without claiming that records on pages we did not fetch were observed.
 	finalCursor := ""
 	if capExitHit {
-		finalCursor = capExitCursor
+		finalCursor = odsResumeCursor(capExitCursor, keysetFrom, odsNullPass)
 	}
 	cachedCount, countErr := db.Count(resource)
 	if countErr != nil {

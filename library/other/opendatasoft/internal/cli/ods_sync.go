@@ -54,3 +54,13 @@ func odsAdvanceOffsetWindow(resource, nextCursor string, limit int, items []json
 func odsNeedsNullPass(keysetFrom string, nullPassStarted bool) bool {
 	return keysetFrom != "" && !nullPassStarted
 }
+
+// odsResumeCursor returns the cursor sync may persist for resume. Inside a
+// keyset or undated walk the offset is relative to a filter that is not
+// persisted, so it returns "" and a resumed run starts over.
+func odsResumeCursor(cursor, keysetFrom string, nullPassStarted bool) string {
+	if keysetFrom != "" || nullPassStarted {
+		return ""
+	}
+	return cursor
+}
