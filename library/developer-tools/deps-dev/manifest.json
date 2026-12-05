@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "deps-dev-pp-mcp",
+  "display_name": "deps.dev",
+  "version": "0.1.0",
+  "description": "Open source package due diligence from the terminal: transitive advisory audits, license rollups, keyless OpenSSF Scorecards and nearest clean versions for npm, PyPI, Go, Maven, Cargo and NuGet packages (transitive graph commands cover npm, PyPI, Maven and Cargo).",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/deps-dev-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/deps-dev-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
