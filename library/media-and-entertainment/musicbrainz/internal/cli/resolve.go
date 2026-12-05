@@ -66,7 +66,7 @@ func classifyIdentifier(s string) (kind, normalized string) {
 	return "unknown", s
 }
 
-var mbidProbeOrder = []string{"artist", "release", "recording", "release-group", "work", "label", "area", "place", "event", "instrument", "series", "url"}
+var mbidProbeOrder = []string{"artist", "release", "recording", "release-group", "work", "label", "area", "place", "event", "instrument", "series", "url", "genre"}
 
 func resolveOne(ctx context.Context, c *client.Client, input, mbidType string) (resolveResult, error) {
 	kind, norm := classifyIdentifier(input)

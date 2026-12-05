@@ -890,6 +890,11 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		}
 		return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 	}
+	// A saved object only answers the includes it was fetched with; never
+	// return it as if it carried relationships it lacks.
+	if missing := localMissingIncludes(item, params["inc"]); len(missing) > 0 {
+		return nil, DataProvenance{}, newLocalQueryUnsupportedError([]string{"inc=" + strings.Join(missing, "+")})
+	}
 	return item, prov, nil
 }
 

@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "6df7b184bf75656c94b6120ab4b868c8576fc6885a3ff7b844026d5de1935891",
+  "source_fingerprint": "e78925d2b1e1a3af9402df16c4cb1bdfbf941d9cb1a9e35e0461d19492df2716",
   "source_files": {
     "cmd/musicbrainz-pp-cli/main.go": "cfb3dfefb99ff8588a9a0030ec01c5c48a701289d68e00cbeb6391ae2a3f4de3",
     "cmd/musicbrainz-pp-mcp/main.go": "e99bc07ed3241620bf50451050c636b99d056759fdb65930406d6431f94841f2",
@@ -33,7 +33,7 @@
     "internal/cli/cover.go": "226d9ab747f82eeb8b2517ee3aae824d116c00c4c68f6fccfab2d6d842d63c4b",
     "internal/cli/credits.go": "fa40401618a038d83e59e807a97db064092f70e3ecb19d77ec75f782a39de1ea",
     "internal/cli/credits_test.go": "11d8c64da859c3631adaee473b305d276d6d00887bdfee5c24d426fbdc121922",
-    "internal/cli/data_source.go": "a0f3393f1b7f26e39769ccc84e7a384f50f16830a8e3f0c3d0320282b03aa5fb",
+    "internal/cli/data_source.go": "41d97e71f73fef6e25d93fc4d8e58cd57b420ab989d8835708bb8ec2cc4f3ba6",
     "internal/cli/deliver.go": "91790bd314e00c1322e858563a6c89aa5354f9fd11faf1db925977f9a88ee44f",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "57987bd2d580d725f60ede626611c463cd37f30ee89a24b2949b0fa92b40fda3",
@@ -68,8 +68,10 @@
     "internal/cli/local_data.go": "cfe8425ce47e52832a97e37366c540b7094131ae5d03e8e22964ee3cc98245b6",
     "internal/cli/match.go": "960a75bb2906d33d5e46b4412a7ddae942920872e7d720bfb6e5584d1e82932a",
     "internal/cli/match_test.go": "219326fca6928958b04a663991b2b4009668b7e823441159e605f1ecf0fff289",
+    "internal/cli/mb_commands_test.go": "2a51cf3ae56e36244b8e3ddb19ece2486e8530f8e4082c23db28ed5d40934d23",
     "internal/cli/mb_helpers.go": "7159fb1ad8a1fde6fb63e27a77523e55cb1455cc01424288bc446c99ab675c4f",
     "internal/cli/mb_helpers_test.go": "81a34e3031aa23e4c6a2deeb24a57a18af02a1bc7c3ba9c0028784490643ec05",
+    "internal/cli/mb_local_inc.go": "2558113f4cb518ea73a0bdac994ce301d4fe0595e1b69ed05661cd1466a0233c",
     "internal/cli/mb_sync_scope.go": "f8a7e1cf5da39a3cc70c211b02965068403f005561aaa11443224c5989f94c53",
     "internal/cli/members.go": "e862dc1fecb4c0605667e41c933aa860dd664d6967fe4adabe3078cb736f6f74",
     "internal/cli/members_test.go": "e06fc561d97796a78675ea463ecf009213b1bb6a21d15ad6ffc9bf932f801f24",
@@ -101,7 +103,7 @@
     "internal/cli/release_get.go": "51a1d8f23fdabac0274ade5ab8d0fe6560a5d2203e46f3ef8ac18f2a659d8fe2",
     "internal/cli/release_list.go": "894344401be1551a5ebd2598f23384cce3ae4370002ea51ba690f50b3c841663",
     "internal/cli/release_search.go": "887f557ad1604fa9513797af03dd9914fc4ccc928db6e1b957365721de27768f",
-    "internal/cli/resolve.go": "cbb90f932ddc976b67e2963a275e827f60bb1edc81af1c5326ac906d328c8fc6",
+    "internal/cli/resolve.go": "b992f3921e08494153791887101bfcc95e6eda3febce6824517c376131833dec",
     "internal/cli/resolve_test.go": "2b374c1918cbb0016bc4ffe6cbb4e0da851a0b1f334f5dc8c99e430ce847b5dc",
     "internal/cli/resource_paths.go": "2c8278f4ef63fef6dc562fdc894f4cc386e0236bc3d3a0c7ad96be28abcfb058",
     "internal/cli/root.go": "71022bdc4312e88e4c9543f3354a1ff61886965c076d3106e8a81cde752f85a6",
