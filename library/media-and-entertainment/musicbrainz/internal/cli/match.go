@@ -153,20 +153,12 @@ Runs one fielded search and re-ranks the hits by API score, duration difference
 
 // betterRelease reports whether release a is a better "best_release" pick than
 // b: official beats unofficial, a plain studio album beats compilations and
-// singles, then the earlier year wins, then a full date beats a year-only one
-// (a bare "1997" must not outrank the real album's "1997-05-21").
+// singles, then the earlier date wins by year, month and day (see earlierDate).
 func betterRelease(a, b mbObject) bool {
 	off := func(m mbObject) bool { return strings.EqualFold(str(m, "status"), "official") }
 	studio := func(m mbObject) bool {
 		rg := obj(m, "release-group")
 		return strings.EqualFold(str(rg, "primary-type"), "album") && len(strs(rg, "secondary-types")) == 0
-	}
-	year := func(m mbObject) string {
-		d := str(m, "date")
-		if len(d) < 4 {
-			return "9999"
-		}
-		return d[:4]
 	}
 	if off(a) != off(b) {
 		return off(a)
@@ -174,11 +166,5 @@ func betterRelease(a, b mbObject) bool {
 	if studio(a) != studio(b) {
 		return studio(a)
 	}
-	if ya, yb := year(a), year(b); ya != yb {
-		return ya < yb
-	}
-	if la, lb := len(str(a, "date")), len(str(b, "date")); la != lb {
-		return la > lb
-	}
-	return str(a, "date") < str(b, "date")
+	return earlierDate(str(a, "date"), str(b, "date"))
 }

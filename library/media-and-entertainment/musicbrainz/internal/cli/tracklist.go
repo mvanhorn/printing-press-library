@@ -66,20 +66,33 @@ func browseGroupReleases(ctx context.Context, c *client.Client, groupID, status 
 	return all, nil
 }
 
-// earlierDate orders MusicBrainz dates by year first, then prefers a full
-// date over a year-only one, so "1997-05-21" is not beaten by a bare "1997".
-// Empty dates sort last.
+// earlierDate reports whether MusicBrainz date a (YYYY, YYYY-MM or
+// YYYY-MM-DD) is earlier than b. It compares year, then month, then day; at
+// the first level where one date is missing a part, that part counts as
+// unknown and sorts later, so "1997-01" beats "1997-12-01" and "1997-05-21"
+// beats a bare "1997". Empty dates sort last.
 func earlierDate(a, b string) bool {
-	if (a == "") != (b == "") {
-		return b == ""
+	pa, pb := strings.Split(a, "-"), strings.Split(b, "-")
+	if a == "" {
+		pa = nil
 	}
-	if len(a) >= 4 && len(b) >= 4 && a[:4] != b[:4] {
-		return a[:4] < b[:4]
+	if b == "" {
+		pb = nil
 	}
-	if len(a) != len(b) {
-		return len(a) > len(b)
+	for i := 0; i < 3; i++ {
+		ha, hb := i < len(pa), i < len(pb)
+		switch {
+		case !ha && !hb:
+			return false
+		case !ha:
+			return false
+		case !hb:
+			return true
+		case pa[i] != pb[i]:
+			return pa[i] < pb[i]
+		}
 	}
-	return a < b
+	return false
 }
 
 func pickEditionForGroup(ctx context.Context, c *client.Client, groupID string) (string, error) {

@@ -196,3 +196,32 @@ func TestSyncScope(t *testing.T) {
 		t.Error("paging keys are not a scope")
 	}
 }
+
+func TestEarlierDateComparesPartsInOrder(t *testing.T) {
+	cases := []struct {
+		a, b string
+		want bool
+	}{
+		{"1997-01", "1997-12-01", true},
+		{"1997-12-01", "1997-01", false},
+		{"1997-05-21", "1997", true},
+		{"1997", "1997-05-21", false},
+		{"1997-05", "1997-05-21", false},
+		{"1997-05-21", "1997-05", true},
+		{"1997-05-02", "1997-05-21", true},
+		{"1996-12", "1997", true},
+		{"1997", "", true},
+		{"", "1997", false},
+		{"1997-05-21", "1997-05-21", false},
+	}
+	for _, tc := range cases {
+		if got := earlierDate(tc.a, tc.b); got != tc.want {
+			t.Errorf("earlierDate(%q, %q) = %v, want %v", tc.a, tc.b, got, tc.want)
+		}
+	}
+	jan := mbObject{"status": "Official", "date": "1997-01", "release-group": map[string]any{"primary-type": "Album"}}
+	dec := mbObject{"status": "Official", "date": "1997-12-01", "release-group": map[string]any{"primary-type": "Album"}}
+	if !betterRelease(jan, dec) || betterRelease(dec, jan) {
+		t.Error("betterRelease should prefer the January edition over December")
+	}
+}

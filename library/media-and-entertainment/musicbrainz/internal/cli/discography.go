@@ -157,15 +157,9 @@ include everything.`, "\n"),
 					break
 				}
 			}
+			// Oldest first by year, month and day; undated groups go last.
 			sort.SliceStable(rows, func(i, j int) bool {
-				di, dj := rows[i].FirstReleaseDate, rows[j].FirstReleaseDate
-				if di == "" {
-					return false
-				}
-				if dj == "" {
-					return true
-				}
-				return di < dj
+				return earlierDate(rows[i].FirstReleaseDate, rows[j].FirstReleaseDate)
 			})
 			view := discographyView{
 				Artist: map[string]string{"id": artistID, "name": artistName},

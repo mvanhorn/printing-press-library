@@ -169,11 +169,7 @@ cover/live/instrumental attributes.`, "\n"),
 			}
 			// Oldest first; recordings with no release date go last.
 			sort.SliceStable(rows, func(i, j int) bool {
-				a, b := rows[i].FirstReleaseDate, rows[j].FirstReleaseDate
-				if (a == "") != (b == "") {
-					return b == ""
-				}
-				return a < b
+				return earlierDate(rows[i].FirstReleaseDate, rows[j].FirstReleaseDate)
 			})
 			if len(rows) > limit {
 				rows = rows[:limit]
