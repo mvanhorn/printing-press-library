@@ -6,7 +6,7 @@ Find offers that are buried deep in Woot's paginated All Deals catalog, then sav
 
 Learn more at [Woot All Deals](https://www.woot.com/alldeals).
 
-Created by [@TheFabulousMoolah](https://github.com/TheFabulousMoolah) (Matthew Vassallo).
+Created by [@TheFabulousMoolah](https://github.com/TheFabulousMoolah).
 
 ## Install
 
