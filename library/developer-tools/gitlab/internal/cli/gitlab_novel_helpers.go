@@ -273,12 +273,22 @@ func isPrereleaseTag(name string) bool {
 	return false
 }
 
-// diffLineStats counts added and removed lines in a unified diff hunk body.
+// diffLineStats counts added and removed lines in a unified diff. Lines before
+// the first @@ hunk header are file headers (---/+++ and similar) and are
+// skipped; inside a hunk every +/- line is content, including content that
+// itself starts with "++" or "--".
 func diffLineStats(diff string) (int, int) {
 	add, del := 0, 0
+	inHunk := false
 	for _, line := range strings.Split(diff, "\n") {
+		if strings.HasPrefix(line, "@@") {
+			inHunk = true
+			continue
+		}
+		if !inHunk {
+			continue
+		}
 		switch {
-		case strings.HasPrefix(line, "+++"), strings.HasPrefix(line, "---"):
 		case strings.HasPrefix(line, "+"):
 			add++
 		case strings.HasPrefix(line, "-"):
@@ -322,4 +332,39 @@ func shortSHA(s string) string {
 // cleanRelPath normalises a repository path for display.
 func cleanRelPath(p string) string {
 	return strings.TrimPrefix(path.Clean("/"+p), "/")
+}
+
+// latestPublishedTag returns the most recently published tag: the newest tag
+// date wins, and tags sharing that timestamp are broken by highest version.
+// Use it where "new since last check" matters; latestTag (highest version)
+// is for summaries.
+func latestPublishedTag(ctx context.Context, c *client.Client, project string) (*glTag, error) {
+	var tags []glTag
+	if err := glGet(ctx, c, projectAPIPath(project, "/repository/tags"), map[string]string{"per_page": "20", "order_by": "updated", "sort": "desc"}, &tags); err != nil {
+		return nil, err
+	}
+	if len(tags) == 0 {
+		return nil, nil
+	}
+	return &tags[pickLatestPublished(tags)], nil
+}
+
+// pickLatestPublished returns the index of the tag with the newest date,
+// tie-broken by highest version. Tags without a parseable date lose.
+func pickLatestPublished(tags []glTag) int {
+	best := -1
+	var bestT time.Time
+	for i, t := range tags {
+		ts, ok := parseGLTime(t.date())
+		if !ok {
+			continue
+		}
+		if best < 0 || ts.After(bestT) || (ts.Equal(bestT) && compareVersionish(t.Name, tags[best].Name) > 0) {
+			best, bestT = i, ts
+		}
+	}
+	if best < 0 {
+		return 0
+	}
+	return best
 }

@@ -5,7 +5,9 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"regexp"
 	"sort"
 	"strconv"
 	"time"
@@ -16,24 +18,26 @@ import (
 )
 
 type releaseDiffView struct {
-	Project        string            `json:"project"`
-	From           string            `json:"from"`
-	To             string            `json:"to"`
-	FromDate       string            `json:"from_date,omitempty"`
-	ToDate         string            `json:"to_date,omitempty"`
-	Commits        int               `json:"commits"`
-	Authors        []countEntry      `json:"authors"`
-	FilesChanged   int               `json:"files_changed"`
-	FilesByDir     []countEntry      `json:"files_by_dir"`
-	BuildFiles     []string          `json:"build_files_changed"`
-	NewFiles       int               `json:"new_files"`
-	DeletedFiles   int               `json:"deleted_files"`
-	RenamedFiles   int               `json:"renamed_files"`
-	CompareTimeout bool              `json:"compare_timeout,omitempty"`
-	Releases       []releaseInRange  `json:"releases_in_range"`
-	ReleasesNote   string            `json:"releases_note,omitempty"`
-	ReleasesFilter string            `json:"releases_filter"`
-	RecentCommits  []releaseDiffLine `json:"recent_commits"`
+	Project         string            `json:"project"`
+	From            string            `json:"from"`
+	To              string            `json:"to"`
+	FromDate        string            `json:"from_date,omitempty"`
+	ToDate          string            `json:"to_date,omitempty"`
+	Commits         int               `json:"commits"`
+	Authors         []countEntry      `json:"authors"`
+	FilesChanged    int               `json:"files_changed"`
+	FilesByDir      []countEntry      `json:"files_by_dir"`
+	BuildFiles      []string          `json:"build_files_changed"`
+	NewFiles        int               `json:"new_files"`
+	DeletedFiles    int               `json:"deleted_files"`
+	RenamedFiles    int               `json:"renamed_files"`
+	CompareTimeout  bool              `json:"compare_timeout,omitempty"`
+	CommitsCapped   bool              `json:"commits_possibly_capped,omitempty"`
+	Releases        []releaseInRange  `json:"releases_in_range"`
+	ReleasesNote    string            `json:"releases_note,omitempty"`
+	ReleasesFilter  string            `json:"releases_filter"`
+	ReleasesPartial bool              `json:"releases_partial,omitempty"`
+	RecentCommits   []releaseDiffLine `json:"recent_commits"`
 }
 
 type releaseInRange struct {
@@ -110,13 +114,14 @@ func newNovelReleasesDiffCmd(flags *rootFlags) *cobra.Command {
 				to = p.DefaultBranch
 			}
 			var cmp glCompare
-			if err := glGet(ctx, c, projectAPIPath(project, "/repository/compare"), map[string]string{"from": from, "to": to}, &cmp); err != nil {
+			if err := glGet(ctx, c, projectAPIPath(project, "/repository/compare"), map[string]string{"from": from, "to": to, "straight": "true"}, &cmp); err != nil {
 				return classifyAPIErrorOnly(err)
 			}
 			view := releaseDiffView{
 				Project: project, From: from, To: to, Commits: len(cmp.Commits), CompareTimeout: cmp.CompareTimeout,
 				BuildFiles: make([]string, 0), Releases: make([]releaseInRange, 0), RecentCommits: make([]releaseDiffLine, 0),
 			}
+			view.CommitsCapped = compareLooksCapped(len(cmp.Commits))
 			authors := map[string]int{}
 			for _, cm := range cmp.Commits {
 				authors[cm.AuthorName]++
@@ -170,6 +175,12 @@ func newNovelReleasesDiffCmd(flags *rootFlags) *cobra.Command {
 			rels, truncated, err := listReleasesSince(ctx, c, project, fromTime)
 			if truncated {
 				view.ReleasesNote = "only the 500 most recent releases were scanned; older releases in range may be missing"
+			}
+			if errors.Is(err, errPartialReleases) {
+				view.ReleasesPartial = true
+				view.ReleasesNote = "release listing stopped early (" + err.Error() + "); releases_in_range may be incomplete"
+				fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+view.ReleasesNote)
+				err = nil
 			}
 			if err != nil {
 				if isHTTPStatus(err, 403) {
@@ -228,6 +239,9 @@ func newNovelReleasesDiffCmd(flags *rootFlags) *cobra.Command {
 			w := cmd.OutOrStdout()
 			fmt.Fprintf(w, "%s  %s..%s\n", project, from, to)
 			fmt.Fprintf(w, "%d commits by %d authors, %d files changed (%d new, %d deleted, %d renamed)\n", view.Commits, len(authors), view.FilesChanged, view.NewFiles, view.DeletedFiles, view.RenamedFiles)
+			if view.CommitsCapped {
+				fmt.Fprintf(w, "warning: GitLab returned exactly %d commits; commit and author counts may be capped\n", view.Commits)
+			}
 			if view.CompareTimeout {
 				fmt.Fprintln(w, "warning: GitLab timed out computing the full compare; counts may be partial")
 			}
@@ -268,8 +282,12 @@ func newNovelReleasesDiffCmd(flags *rootFlags) *cobra.Command {
 
 // looksVersioned reports refs such as v17.6.0 or 1.4 that sort as versions.
 func looksVersioned(ref string) bool {
-	return len(versionNumberRE.FindAllString(ref, -1)) >= 2
+	return versionRefRE.MatchString(ref)
 }
+
+// versionRefRE matches version-shaped refs (optional v, dotted digits, optional
+// pre-release/build suffix). Commit SHAs such as a1b2c3d4 do not match.
+var versionRefRE = regexp.MustCompile(`^[vV]?\d+(\.\d+)+([-+.][0-9A-Za-z.-]+)?$`)
 
 // escapeRefSegment escapes a ref for use as a single path segment.
 func escapeRefSegment(ref string) string {
@@ -286,7 +304,7 @@ func listReleasesSince(ctx context.Context, c *client.Client, project string, si
 			if page == 1 {
 				return nil, false, err
 			}
-			return out, false, nil
+			return out, false, fmt.Errorf("%w: page %d: %v", errPartialReleases, page, err)
 		}
 		out = append(out, batch...)
 		if len(batch) < 100 {
@@ -306,3 +324,13 @@ func sameLine(a, b string) bool {
 	na, nb := versionNumberRE.FindAllString(a, 2), versionNumberRE.FindAllString(b, 2)
 	return len(na) == 2 && len(nb) == 2 && na[0] == nb[0] && na[1] == nb[1]
 }
+
+// compareLooksCapped flags commit lists whose length sits on a page boundary:
+// GitLab can truncate compare results, and a round count is the only signal
+// the response gives.
+func compareLooksCapped(n int) bool {
+	return n > 0 && n%100 == 0
+}
+
+// errPartialReleases marks a release listing that failed after page 1.
+var errPartialReleases = errors.New("partial release listing")

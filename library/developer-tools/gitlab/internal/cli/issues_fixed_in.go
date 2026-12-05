@@ -23,6 +23,9 @@ type fixedInView struct {
 	MergedMRs     []fixedInMR        `json:"merged_merge_requests"`
 	OpenMRs       []fixedInMR        `json:"open_merge_requests"`
 	FetchFailures []briefFetchFailed `json:"fetch_failures,omitempty"`
+	// RelatedTruncated is set when GitLab returned a full page of related or
+	// closing merge requests, so more may exist than were inspected.
+	RelatedTruncated bool `json:"related_merge_requests_truncated,omitempty"`
 }
 
 type fixedInMR struct {
@@ -36,6 +39,7 @@ type fixedInMR struct {
 	TagCount        int      `json:"tag_count"`
 	TagsTruncated   bool     `json:"tags_truncated,omitempty"`
 	TagLookupFailed bool     `json:"tag_lookup_failed,omitempty"`
+	ClosesIssue     bool     `json:"closes_issue"`
 	WebURL          string   `json:"web_url"`
 }
 
@@ -43,8 +47,9 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "fixed-in <project> <issue-iid>",
 		Short: "Find the earliest tag that contains the fix for an issue, or report that the fix is merged but unreleased",
-		Long: "Walks the issue's related merge requests to their merge or squash commit and lists the tags that contain it.\n" +
-			"status is one of: released, merged-unreleased, open-mr, no-mr.",
+		Long: "Uses the merge requests GitLab records as closing the issue (closed_by), follows each to its merge or squash commit, and lists the tags that contain it.\n" +
+			"Merged MRs that only mention the issue are listed but never count as the fix.\n" +
+			"status is one of: released, merged-unreleased, related-only, open-mr, no-mr, unknown.",
 		Example: "  gitlab-pp-cli issues fixed-in gitlab-org/gitlab-runner 29497\n  gitlab-pp-cli issues fixed-in gitlab-org/gitlab-runner 29497 --agent --select status,first_tag",
 		Annotations: map[string]string{
 			"mcp:read-only":  "true",
@@ -85,11 +90,26 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 			if err := glGet(ctx, c, projectAPIPath(project, "/issues/"+strconv.Itoa(iid)+"/related_merge_requests"), map[string]string{"per_page": "100"}, &mrs); err != nil {
 				return classifyAPIErrorOnly(err)
 			}
+			// Only merge requests GitLab records as closing the issue count as
+			// the fix; related MRs may merely mention it.
+			closedByKnown := true
+			var closers []glMergeRequest
+			if err := glGet(ctx, c, projectAPIPath(project, "/issues/"+strconv.Itoa(iid)+"/closed_by"), map[string]string{"per_page": "100"}, &closers); err != nil {
+				closedByKnown = false
+			}
+			closing := map[string]bool{}
+			for _, m := range closers {
+				closing[mrKey(m.ProjectID, m.IID)] = true
+				if !containsMR(mrs, m) {
+					mrs = append(mrs, m)
+				}
+			}
+			relatedFull := len(mrs) >= 100 || len(closers) >= 100
 			view := fixedInView{Project: project, Issue: iid, IssueTitle: issue.Title, IssueState: issue.State,
 				MergedMRs: make([]fixedInMR, 0), OpenMRs: make([]fixedInMR, 0), FetchFailures: make([]briefFetchFailed, 0)}
-			allTags := make([]string, 0)
 			for _, mr := range mrs {
-				row := fixedInMR{IID: mr.IID, ProjectID: mr.ProjectID, Title: mr.Title, State: mr.State, WebURL: mr.WebURL, Tags: make([]string, 0)}
+				row := fixedInMR{IID: mr.IID, ProjectID: mr.ProjectID, Title: mr.Title, State: mr.State, WebURL: mr.WebURL, Tags: make([]string, 0),
+					ClosesIssue: closing[mrKey(mr.ProjectID, mr.IID)]}
 				if mr.State == "opened" {
 					view.OpenMRs = append(view.OpenMRs, row)
 					continue
@@ -166,53 +186,19 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 				})
 				row.TagCount = len(row.Tags)
 				row.TagLookupFailed = len(candidates) > 0 && !lookedUp
-				if mr.ProjectID == 0 || mr.ProjectID == issue.ProjectID {
-					allTags = append(allTags, row.Tags...)
-				}
 				if len(row.Tags) > 10 {
 					row.Tags = row.Tags[:10]
 				}
 				view.MergedMRs = append(view.MergedMRs, row)
 			}
-			if len(allTags) == 0 {
-				// Only cross-project fixes carry tags; report those.
-				for _, m := range view.MergedMRs {
-					allTags = append(allTags, m.Tags...)
-				}
+			if !closedByKnown {
+				view.FetchFailures = append(view.FetchFailures, briefFetchFailed{Part: "closed_by", Error: "could not read which merge requests close this issue"})
 			}
-			// Prefer the project's main release tags (no "/" namespace such as
-			// helpers/foo/v0.1.0) when any exist.
-			mainTags := make([]string, 0, len(allTags))
-			for _, t := range allTags {
-				if !strings.Contains(t, "/") {
-					mainTags = append(mainTags, t)
-				}
+			view.RelatedTruncated = relatedFull
+			if relatedFull {
+				fmt.Fprintln(cmd.ErrOrStderr(), "warning: GitLab returned 100 related or closing merge requests; only the first page was inspected")
 			}
-			if len(mainTags) > 0 {
-				allTags = mainTags
-			}
-			sort.Slice(allTags, func(i, j int) bool { return compareVersionish(allTags[i], allTags[j]) < 0 })
-			if len(allTags) > 0 {
-				view.FirstTag = allTags[0]
-				for _, t := range allTags {
-					if !isPrereleaseTag(t) {
-						view.FirstStable = t
-						break
-					}
-				}
-			}
-			switch {
-			case view.FirstTag != "":
-				view.Status = "released"
-			case len(view.MergedMRs) > 0 && allTagLookupsFailed(view.MergedMRs):
-				view.Status = "unknown"
-			case len(view.MergedMRs) > 0:
-				view.Status = "merged-unreleased"
-			case len(view.OpenMRs) > 0:
-				view.Status = "open-mr"
-			default:
-				view.Status = "no-mr"
-			}
+			view.Status, view.FirstTag, view.FirstStable = fixedInOutcome(view.MergedMRs, len(view.OpenMRs), issue.ProjectID, closedByKnown)
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d tag lookups failed; status computed from the remaining merge requests\n", len(view.FetchFailures))
 			}
@@ -232,6 +218,10 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintln(w, "fix merged, not in any tag yet")
 			case "open-mr":
 				fmt.Fprintln(w, "fix in progress: only open merge requests")
+			case "related-only":
+				fmt.Fprintln(w, "no merged merge request closes this issue; merged MRs below only mention it, so no fix is confirmed")
+			case "unknown":
+				fmt.Fprintln(w, "fix status unknown: the closing or tag lookups failed (see fetch_failures)")
 			default:
 				fmt.Fprintln(w, "no related merge requests")
 			}
@@ -256,4 +246,81 @@ func allTagLookupsFailed(mrs []fixedInMR) bool {
 		}
 	}
 	return true
+}
+
+func mrKey(projectID, iid int) string {
+	return strconv.Itoa(projectID) + "!" + strconv.Itoa(iid)
+}
+
+func containsMR(mrs []glMergeRequest, m glMergeRequest) bool {
+	for _, x := range mrs {
+		if x.ProjectID == m.ProjectID && x.IID == m.IID {
+			return true
+		}
+	}
+	return false
+}
+
+// fixedInOutcome derives status and first tags from merged MRs. Only MRs that
+// close the issue (GitLab closed_by) can make it "released" or
+// "merged-unreleased"; merged MRs that only mention the issue give
+// "related-only".
+func fixedInOutcome(merged []fixedInMR, openCount, issueProjectID int, closedByKnown bool) (status, firstTag, firstStable string) {
+	if !closedByKnown && len(merged) > 0 {
+		return "unknown", "", ""
+	}
+	closers := make([]fixedInMR, 0)
+	for _, m := range merged {
+		if m.ClosesIssue {
+			closers = append(closers, m)
+		}
+	}
+	if len(closers) == 0 {
+		switch {
+		case len(merged) > 0:
+			return "related-only", "", ""
+		case openCount > 0:
+			return "open-mr", "", ""
+		default:
+			return "no-mr", "", ""
+		}
+	}
+	tags := make([]string, 0)
+	for _, m := range closers {
+		if m.ProjectID == 0 || m.ProjectID == issueProjectID {
+			tags = append(tags, m.Tags...)
+		}
+	}
+	if len(tags) == 0 {
+		// Only cross-project fixes carry tags; report those.
+		for _, m := range closers {
+			tags = append(tags, m.Tags...)
+		}
+	}
+	// Prefer the project's main release tags (no "/" namespace such as
+	// helpers/foo/v0.1.0) when any exist.
+	mainTags := make([]string, 0, len(tags))
+	for _, t := range tags {
+		if !strings.Contains(t, "/") {
+			mainTags = append(mainTags, t)
+		}
+	}
+	if len(mainTags) > 0 {
+		tags = mainTags
+	}
+	sort.Slice(tags, func(i, j int) bool { return compareVersionish(tags[i], tags[j]) < 0 })
+	if len(tags) > 0 {
+		firstTag = tags[0]
+		for _, t := range tags {
+			if !isPrereleaseTag(t) {
+				firstStable = t
+				break
+			}
+		}
+		return "released", firstTag, firstStable
+	}
+	if allTagLookupsFailed(closers) {
+		return "unknown", "", ""
+	}
+	return "merged-unreleased", "", ""
 }

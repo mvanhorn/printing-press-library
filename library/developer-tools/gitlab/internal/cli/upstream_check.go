@@ -170,7 +170,7 @@ func newNovelUpstreamCheckCmd(flags *rootFlags) *cobra.Command {
 					sem <- struct{}{}
 					defer func() { <-sem }()
 					row := upstreamRow{Project: p}
-					tag, err := latestTag(ctx, c, p)
+					tag, err := latestPublishedTag(ctx, c, p)
 					switch {
 					case err != nil:
 						row.Status = "error"

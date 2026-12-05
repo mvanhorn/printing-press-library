@@ -212,7 +212,7 @@ gitlab-pp-cli pipelines health gitlab-org/gitlab-runner --ref main
 gitlab-pp-cli issues fixed-in gitlab-org/gitlab-runner 29497 --agent
 ```
 
-Walks the issue's related merge requests to the merge commit and reports the earliest tag that contains it.
+Follows the merge requests GitLab records as closing the issue to their merge commit and reports the earliest tag that contains it; merged MRs that only mention the issue never count as the fix.
 
 ### Narrow a big MR list
 
