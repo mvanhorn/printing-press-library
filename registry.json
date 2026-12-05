@@ -23425,6 +23425,12 @@
         "Return records within a radius of a point, with the geo column detected from the schema."
       ],
       "path": "library/other/opendatasoft",
+      "release": {
+        "cli_name": "opendatasoft-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:39:43Z",
+        "source_commit": "3d9bb355345c5d9ed862a821970ca4a51d93beac"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
