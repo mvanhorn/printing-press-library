@@ -24053,6 +24053,12 @@
         "Recent pro results, streak and head-to-head for a team, covering only the synced pro-match window."
       ],
       "path": "library/media-and-entertainment/opendota",
+      "release": {
+        "cli_name": "opendota-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:32:51Z",
+        "source_commit": "3708d0cabab413cba6f745656fc2c2e68f2c3b01"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
