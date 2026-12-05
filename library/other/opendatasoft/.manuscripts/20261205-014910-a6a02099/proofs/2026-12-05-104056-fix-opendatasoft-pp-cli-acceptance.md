@@ -13,3 +13,5 @@ Acceptance Report: opendatasoft
     - happy-path fixture substitution keeps dataset-specific flags from recipes
   Gate: PASS
 Agent decision under overnight batch authorization (2026-12-05), lane policy rev 2.
+
+Re-run after review fixes (2026-12-05, agent output fidelity): dogfood --live --level full, 141/141 passed, 0 failed. Gate: PASS

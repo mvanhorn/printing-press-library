@@ -33,6 +33,11 @@ type shapeField struct {
 	TopValues []shapeTopValue `json:"top_values,omitempty"`
 }
 
+// shapeKeepFields are sparse per-field statistics that --agent/--compact
+// must retain: they are present only on the columns that were profiled
+// successfully, so frequency-based compaction would otherwise drop them.
+var shapeKeepFields = []string{"label", "non_null", "nulls", "null_pct", "min", "max", "top_values", "fetch_failures"}
+
 type shapeFailure struct {
 	Field string `json:"field"`
 	Error string `json:"error"`
@@ -256,7 +261,7 @@ func newNovelShapeCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d field probes failed; affected fields have no counts\n", len(view.FetchFailures), len(fields))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, shapeKeepFields...)
 			}
 			w := cmd.OutOrStdout()
 			fmt.Fprintf(w, "%s\n%s | %d records | %d fields (profiled %d) | modified %s\n\n", ds.Title, ds.DatasetID, ds.RecordsCount, len(ds.Fields), len(fields), ds.Modified)

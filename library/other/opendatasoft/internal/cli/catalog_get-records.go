@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -112,7 +113,9 @@ func newCatalogGetRecordsCmd(flags *rootFlags) *cobra.Command {
 				if flags.selectFields != "" {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
-				} else if flags.compact {
+				} else if flags.compact && strings.TrimSpace(flagSelect) == "" {
+					// An API-side --select already narrowed the columns; compacting
+					// would drop the columns the caller explicitly requested.
 					filtered = compactFields(filtered, map[string]bool{"total_count": true})
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)

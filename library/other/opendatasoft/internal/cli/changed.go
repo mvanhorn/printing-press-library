@@ -150,7 +150,7 @@ func newNovelChangedCmd(flags *rootFlags) *cobra.Command {
 				view.Datasets = append(view.Datasets, row)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "synced_records_count", "records_delta", "not_in_mirror")
 			}
 			w := cmd.OutOrStdout()
 			if len(view.Datasets) == 0 {

@@ -175,11 +175,11 @@ func newNovelAcrossCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d portals failed; results cover the remaining %d\n", len(errs), len(portals), len(results))
 			}
 			if len(results) == 0 {
-				_ = printJSONFiltered(cmd.OutOrStdout(), view, flags)
+				_ = printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "publisher", "modified", "fetch_failures")
 				return apiErr(fmt.Errorf("all %d portals failed", len(portals)))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "publisher", "modified", "fetch_failures")
 			}
 			w := cmd.OutOrStdout()
 			for _, p := range view.Portals {

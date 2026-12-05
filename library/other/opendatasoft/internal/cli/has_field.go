@@ -151,6 +151,10 @@ func newNovelHasFieldCmd(flags *rootFlags) *cobra.Command {
 						hintIfStale(cmd, db, "catalog", flags.maxAge)
 					}
 					datasets, err = loadSyncedDatasets(ctx, db)
+					if err == nil && len(datasets) > 0 {
+						// Answered from the saved catalog, not the portal.
+						flags.agentSource = "local"
+					}
 				}
 				_ = db.Close()
 				if err != nil {
@@ -167,6 +171,7 @@ func newNovelHasFieldCmd(flags *rootFlags) *cobra.Command {
 				}
 				var err error
 				source = "live-scanned"
+				flags.agentSource = "live"
 				datasets, err = scanLiveCatalog(ctx, flags, maxScanPages)
 				if err != nil {
 					return err
