@@ -79,7 +79,7 @@ func RegisterTools(s *server.MCPServer) {
 	s.AddTool(
 		mcplib.NewTool("v1experimental_osv-query-ubuntu-package-mapping",
 			mcplib.WithDescription("Map Ubuntu binary package names to their corresponding source package names. Optional: binary_names, ecosystem. Returns array of V1SourcePackages."),
-			mcplib.WithString("binary_names", mcplib.Description("Binary names")),
+			mcplib.WithArray("binary_names", mcplib.WithStringItems(), mcplib.Description("Binary names")),
 			mcplib.WithString("ecosystem", mcplib.Description("Ecosystem")),
 			mcplib.WithSchemaAdditionalProperties(false),
 			mcplib.WithReadOnlyHintAnnotation(true),

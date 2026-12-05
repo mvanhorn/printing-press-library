@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"sort"
 	"strings"
 	"time"
@@ -47,7 +46,7 @@ func newOSVScanCmd(flags *rootFlags) *cobra.Command {
 				_ = cmd.Usage()
 				return usageErr(errors.New("at least one lockfile or pkg: package URL is required"))
 			}
-			deps, err := loadDepInputs(args)
+			deps, skipped, err := loadDepInputs(args)
 			if err != nil {
 				return usageErr(err)
 			}
@@ -62,8 +61,12 @@ func newOSVScanCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
+			if len(skipped) > 0 {
+				res.Skipped = sanitizeSkipped(skipped)
+			}
 			warnFailures(cmd, res)
-			return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+			warnSkipped(cmd, skipped)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "dep_source", "reason", "error", "fixed_in", "severity", "aliases", "summary")
 		},
 	}
 	cmd.Flags().BoolVar(&noDetails, "no-details", false, "Skip fetching each advisory (IDs only, no severity or fixed versions)")
@@ -76,21 +79,33 @@ func warnFailures(cmd *cobra.Command, res *scanResult) {
 	}
 }
 
+func warnSkipped(cmd *cobra.Command, skipped []skippedDep) {
+	if len(skipped) == 0 {
+		return
+	}
+	noun := "dependencies"
+	if len(skipped) == 1 {
+		noun = "dependency"
+	}
+	fmt.Fprintf(cmd.ErrOrStderr(), "warning: skipped %d %s with unsupported non-registry sources (see skipped_dependencies)\n", len(skipped), noun)
+}
+
 type fixRow struct {
-	Source       string   `json:"source"`
-	Ecosystem    string   `json:"ecosystem"`
-	Name         string   `json:"name"`
-	Version      string   `json:"current_version"`
-	MinimumSafe  string   `json:"minimum_safe_version,omitempty"`
-	Advisories   []string `json:"advisories"`
-	UnfixedBy    []string `json:"no_fix_available,omitempty"`
-	MaxSeverity  string   `json:"max_severity,omitempty"`
-	FullyFixable bool     `json:"fully_fixable"`
-	Note         string   `json:"note,omitempty"`
-	SearchStatus string   `json:"search_status,omitempty"`
-	LastChecked  string   `json:"last_checked_version,omitempty"`
-	StillBlocked []string `json:"still_affected_by,omitempty"`
-	NextToCheck  string   `json:"next_candidate_version,omitempty"`
+	Source             string   `json:"source"`
+	Ecosystem          string   `json:"ecosystem"`
+	Name               string   `json:"name"`
+	Version            string   `json:"current_version"`
+	MinimumSafe        string   `json:"minimum_safe_version,omitempty"`
+	Advisories         []string `json:"advisories"`
+	UnfixedBy          []string `json:"no_fix_available,omitempty"`
+	DetailsUnavailable []string `json:"details_unavailable,omitempty"`
+	MaxSeverity        string   `json:"max_severity,omitempty"`
+	FullyFixable       bool     `json:"fully_fixable"`
+	Note               string   `json:"note,omitempty"`
+	SearchStatus       string   `json:"search_status,omitempty"`
+	LastChecked        string   `json:"last_checked_version,omitempty"`
+	StillBlocked       []string `json:"still_affected_by,omitempty"`
+	NextToCheck        string   `json:"next_candidate_version,omitempty"`
 }
 
 // applySafeSearch records a safe-version search on a fixes row. Only a safe
@@ -114,12 +129,59 @@ func applySafeSearch(row *fixRow, s safeSearch) {
 	}
 }
 
+// buildFixRow computes the upgrade recommendation for one vulnerable
+// dependency. Failed advisory fetches produce an incomplete result with
+// details_unavailable rather than misreporting no_fix_available.
+func buildFixRow(ctx context.Context, c osvClient, f depFinding) (fixRow, error) {
+	row := fixRow{Source: f.Source, Ecosystem: f.Ecosystem, Name: f.Name, Version: f.Version, Advisories: []string{}}
+	candidate := ""
+	for _, v := range f.Vulns {
+		row.Advisories = append(row.Advisories, v.ID)
+		if severityRank[v.Severity] > severityRank[row.MaxSeverity] {
+			row.MaxSeverity = v.Severity
+		}
+		if v.FetchFailed {
+			row.DetailsUnavailable = append(row.DetailsUnavailable, v.ID)
+			continue
+		}
+		if v.Fixed == "" {
+			row.UnfixedBy = append(row.UnfixedBy, v.ID)
+			continue
+		}
+		if candidate == "" || compareEcoVersions(f.Ecosystem, v.Fixed, candidate) > 0 {
+			candidate = v.Fixed
+		}
+	}
+	switch {
+	case len(row.DetailsUnavailable) > 0:
+		row.SearchStatus = safeDetailsIncomplete
+		if len(row.UnfixedBy) > 0 {
+			row.Note = "advisory details unavailable for some advisories, and other advisories have no released fix"
+		} else {
+			row.Note = "advisory details unavailable; upgrade target could not be determined"
+		}
+	case len(row.UnfixedBy) > 0:
+		row.SearchStatus = safeNoFix
+		row.Note = "no released version fixes every advisory for the current version"
+	case candidate == "":
+		row.SearchStatus = safeDetailsIncomplete
+		row.Note = "advisory details unavailable; no upgrade target computed"
+	default:
+		search, verr := resolveSafeVersion(ctx, c, dep{Ecosystem: f.Ecosystem, Name: f.Name}, candidate)
+		if verr != nil {
+			return fixRow{}, verr
+		}
+		applySafeSearch(&row, search)
+	}
+	return row, nil
+}
+
 func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "fixes <lockfile|pkg:...>...",
 		Short: "Get the minimum safe upgrade version for every vulnerable dependency in your lockfiles.",
 		Long: "Use this to get the minimum safe upgrade target for every vulnerable dependency in one or more lockfiles. Do NOT use it to compare two specific versions of one package; use 'bump-check'. For raw vuln listings use 'scan'.\n\n" +
-			"The minimum safe version starts at the highest per-advisory fixed version above the current version, then is re-checked against OSV: while that version is still affected, it moves to the next fix those advisories name, until a version with no known advisories is found. Advisories with no reachable fix are listed under no_fix_available and no target is reported. If the search reaches its step limit while still moving up, search_status is search_incomplete with the last version checked and the advisories still affecting it.\n\n" + lockfileInputHelp,
+			"The minimum safe version starts at the highest per-advisory fixed version above the current version, then is re-checked against OSV: while that version is still affected, it moves to the next fix those advisories name, until a version with no known advisories is found. Advisories with no reachable fix are listed under no_fix_available and no target is reported. If an advisory record cannot be fetched, search_status is incomplete with those IDs under details_unavailable rather than no_fix_available. If the search reaches its step limit while still moving up, search_status is search_incomplete with the last version checked and the advisories still affecting it.\n\n" + lockfileInputHelp,
 		Example: strings.Trim(`
   osv-pp-cli fixes package-lock.json --agent
   osv-pp-cli fixes pkg:npm/lodash@4.17.15`, "\n"),
@@ -135,7 +197,7 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 				_ = cmd.Usage()
 				return usageErr(errors.New("at least one lockfile or pkg: package URL is required"))
 			}
-			deps, err := loadDepInputs(args)
+			deps, skipped, err := loadDepInputs(args)
 			if err != nil {
 				return usageErr(err)
 			}
@@ -151,35 +213,12 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			warnFailures(cmd, res)
+			warnSkipped(cmd, skipped)
 			rows := make([]fixRow, 0, len(res.Findings))
 			for _, f := range res.Findings {
-				row := fixRow{Source: f.Source, Ecosystem: f.Ecosystem, Name: f.Name, Version: f.Version, Advisories: []string{}}
-				candidate := ""
-				for _, v := range f.Vulns {
-					row.Advisories = append(row.Advisories, v.ID)
-					if severityRank[v.Severity] > severityRank[row.MaxSeverity] {
-						row.MaxSeverity = v.Severity
-					}
-					if v.Fixed == "" {
-						row.UnfixedBy = append(row.UnfixedBy, v.ID)
-						continue
-					}
-					if candidate == "" || compareEcoVersions(f.Ecosystem, v.Fixed, candidate) > 0 {
-						candidate = v.Fixed
-					}
-				}
-				switch {
-				case len(row.UnfixedBy) > 0:
-					row.SearchStatus = safeNoFix
-					row.Note = "no released version fixes every advisory for the current version"
-				case candidate == "":
-					row.Note = "advisory details unavailable; no upgrade target computed"
-				default:
-					search, verr := resolveSafeVersion(ctx, c, dep{Ecosystem: f.Ecosystem, Name: f.Name}, candidate)
-					if verr != nil {
-						return classifyAPIError(cmd.OutOrStdout(), verr, flags)
-					}
-					applySafeSearch(&row, search)
+				row, rerr := buildFixRow(ctx, c, f)
+				if rerr != nil {
+					return classifyAPIError(cmd.OutOrStdout(), rerr, flags)
 				}
 				rows = append(rows, row)
 			}
@@ -188,9 +227,16 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 				"fixes":                rows,
 			}
 			if len(res.FetchFailures) > 0 {
+				out["status"] = "incomplete"
 				out["fetch_failures"] = res.FetchFailures
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), out, flags)
+			if len(skipped) > 0 {
+				out["skipped_dependencies"] = sanitizeSkipped(skipped)
+			}
+			return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags,
+				"minimum_safe_version", "no_fix_available", "details_unavailable",
+				"note", "search_status", "last_checked_version", "still_affected_by",
+				"next_candidate_version", "max_severity", "dep_source", "reason", "error")
 		},
 	}
 	return cmd
@@ -241,6 +287,9 @@ func parseIgnoreFile(path string, now time.Time) (active map[string]ignoreEntry,
 		}
 		active[e.ID] = e
 	}
+	if err := sc.Err(); err != nil {
+		return nil, nil, err
+	}
 	return active, expired, nil
 }
 
@@ -285,10 +334,10 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 					return usageErr(err)
 				}
 				for _, e := range expired {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: ignore for %s expired on %s and no longer applies\n", e.ID, e.Until)
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: ignore for %s expired on %s and no longer applies\n", termSafe(e.ID), termSafe(e.Until))
 				}
 			}
-			deps, err := loadDepInputs(args)
+			deps, skipped, err := loadDepInputs(args)
 			if err != nil {
 				return usageErr(err)
 			}
@@ -304,6 +353,7 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			warnFailures(cmd, res)
+			warnSkipped(cmd, skipped)
 			type gateHit struct {
 				Source    string `json:"source"`
 				Ecosystem string `json:"ecosystem"`
@@ -363,7 +413,10 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 			if len(res.FetchFailures) > 0 {
 				out["fetch_failures"] = res.FetchFailures
 			}
-			if err := printJSONFiltered(cmd.OutOrStdout(), out, flags); err != nil {
+			if len(skipped) > 0 {
+				out["skipped_dependencies"] = sanitizeSkipped(skipped)
+			}
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason", "error", "fixed_in", "severity", "aliases", "until"); err != nil {
 				return err
 			}
 			if len(failing) > 0 {
@@ -426,13 +479,16 @@ func newNovelDiffCmd(flags *rootFlags) *cobra.Command {
 				_ = cmd.Usage()
 				return usageErr(errors.New("diff needs exactly two inputs: <old> <new>"))
 			}
-			oldDeps, err := loadDepInputs(args[:1])
+			oldDeps, oldSkipped, err := loadDepInputs(args[:1])
 			if err != nil {
 				return usageErr(err)
 			}
-			newDeps, err := loadDepInputs(args[1:])
+			newDeps, newSkipped, err := loadDepInputs(args[1:])
 			if err != nil {
 				return usageErr(err)
+			}
+			if len(oldSkipped) > 0 || len(newSkipped) > 0 {
+				warnSkipped(cmd, append(append([]skippedDep{}, oldSkipped...), newSkipped...))
 			}
 			oldDeps = dogfoodCap(oldDeps, 25)
 			newDeps = dogfoodCap(newDeps, 25)
@@ -485,13 +541,20 @@ func newNovelDiffCmd(flags *rootFlags) *cobra.Command {
 					return s[i].ID < s[j].ID
 				})
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
+			out := map[string]any{
 				"old":        args[0],
 				"new":        args[1],
 				"introduced": introduced,
 				"resolved":   resolved,
 				"unchanged":  unchanged,
-			}, flags)
+			}
+			if len(oldSkipped) > 0 {
+				out["skipped_old"] = sanitizeSkipped(oldSkipped)
+			}
+			if len(newSkipped) > 0 {
+				out["skipped_new"] = sanitizeSkipped(newSkipped)
+			}
+			return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason")
 		},
 	}
 	return cmd
@@ -518,10 +581,11 @@ func newNovelExposedCmd(flags *rootFlags) *cobra.Command {
 				return usageErr(errors.New("exposed needs a vulnerability ID and at least one lockfile or pkg: package URL"))
 			}
 			id := strings.TrimSpace(args[0])
-			deps, err := loadDepInputs(args[1:])
+			deps, skipped, err := loadDepInputs(args[1:])
 			if err != nil {
 				return usageErr(err)
 			}
+			warnSkipped(cmd, skipped)
 			deps = dogfoodCap(deps, 50)
 			c, err := flags.newClient()
 			if err != nil {
@@ -589,18 +653,21 @@ func newNovelExposedCmd(flags *rootFlags) *cobra.Command {
 			if !advisoryFound {
 				out["note"] = "advisory not found by ID in OSV; matched on the ID and on the aliases of each dependency's advisories"
 			}
+			if len(skipped) > 0 {
+				out["skipped_dependencies"] = sanitizeSkipped(skipped)
+			}
 			if len(failures) > 0 {
 				out["fetch_failures"] = failures
 				if len(hits) == 0 {
 					out["exposed"] = nil
 					out["status"] = "incomplete"
-					if err := printJSONFiltered(cmd.OutOrStdout(), out, flags); err != nil {
+					if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason", "error", "matched_id"); err != nil {
 						return err
 					}
 					return apiErr(fmt.Errorf("could not fetch %d advisories to check aliases; exposure unknown", len(failures)))
 				}
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), out, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason", "error", "matched_id")
 		},
 	}
 	return cmd
@@ -634,9 +701,10 @@ var maxSafeVersionRounds = 25
 
 // Safe-version search outcomes.
 const (
-	safeFound            = "safe"
-	safeNoFix            = "no_fix_available"
-	safeSearchIncomplete = "search_incomplete"
+	safeFound             = "safe"
+	safeNoFix             = "no_fix_available"
+	safeSearchIncomplete  = "search_incomplete"
+	safeDetailsIncomplete = "incomplete"
 )
 
 // safeSearch is the result of resolveSafeVersion. Version is set only when
@@ -766,7 +834,7 @@ func newNovelBumpCheckCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			if len(ids[0]) == 0 && len(ids[1]) == 0 {
-				fmt.Fprintln(os.Stderr, "note: OSV lists no advisories for either version; check the ecosystem and package name spelling")
+				fmt.Fprintln(cmd.ErrOrStderr(), "note: OSV lists no advisories for either version; check the ecosystem and package name spelling")
 			}
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
 				"ecosystem":          args[0],

@@ -9,12 +9,13 @@ import (
 )
 
 type vulnRef struct {
-	ID       string   `json:"id"`
-	Severity string   `json:"severity,omitempty"`
-	CVSS     *float64 `json:"cvss_v3,omitempty"`
-	Summary  string   `json:"summary,omitempty"`
-	Fixed    string   `json:"fixed_in,omitempty"`
-	Aliases  []string `json:"aliases,omitempty"`
+	ID          string   `json:"id"`
+	Severity    string   `json:"severity,omitempty"`
+	CVSS        *float64 `json:"cvss_v3,omitempty"`
+	Summary     string   `json:"summary,omitempty"`
+	Fixed       string   `json:"fixed_in,omitempty"`
+	Aliases     []string `json:"aliases,omitempty"`
+	FetchFailed bool     `json:"-"`
 }
 
 type depFinding struct {
@@ -31,6 +32,7 @@ type scanResult struct {
 	UniqueVulns         int              `json:"unique_vulns"`
 	SeverityCounts      map[string]int   `json:"severity_counts,omitempty"`
 	Findings            []depFinding     `json:"findings"`
+	Skipped             []skippedDep     `json:"skipped_dependencies,omitempty"`
 	FetchFailures       []hydrateFailure `json:"fetch_failures,omitempty"`
 	Note                string           `json:"note,omitempty"`
 }
@@ -74,6 +76,7 @@ func runAudit(ctx context.Context, c osvClient, deps []dep, details bool) (*scan
 		for vi := range f.Vulns {
 			v, ok := records[f.Vulns[vi].ID]
 			if !ok {
+				f.Vulns[vi].FetchFailed = true
 				continue
 			}
 			label, score := vulnSeverity(v)
@@ -162,6 +165,13 @@ func collapseAliases(vulns []vulnRef) []vulnRef {
 		members := groups[r]
 		best := members[0]
 		for _, m := range members[1:] {
+			if vulns[best].FetchFailed && !vulns[m].FetchFailed {
+				best = m
+				continue
+			}
+			if !vulns[best].FetchFailed && vulns[m].FetchFailed {
+				continue
+			}
 			if severityRank[vulns[m].Severity] > severityRank[vulns[best].Severity] {
 				best = m
 			}

@@ -102,7 +102,7 @@
       "params": [
         {
           "name": "binary_names",
-          "type": "string_csv_array",
+          "type": "array",
           "location": "body",
           "description": "Binary names"
         },

@@ -56,13 +56,13 @@ func TestCVSS3BaseScore(t *testing.T) {
 }
 
 func TestLockfileParsers(t *testing.T) {
-	npm, err := parseNpmLock([]byte(`{"lockfileVersion":3,"packages":{"":{"name":"x"},"node_modules/a/node_modules/@s/b":{"version":"1.0.0"},"node_modules/c":{"version":"git+https://x"},"node_modules/d":{"link":true}}}`))
-	if err != nil || len(npm) != 1 || npm[0].Name != "@s/b" {
-		t.Fatalf("npm v3 parse = %+v, %v", npm, err)
+	npm, npmSkipped, err := parseNpmLock([]byte(`{"lockfileVersion":3,"packages":{"":{"name":"x"},"node_modules/a/node_modules/@s/b":{"version":"1.0.0"},"node_modules/c":{"version":"git+https://x"},"node_modules/d":{"link":true}}}`))
+	if err != nil || len(npm) != 1 || npm[0].Name != "@s/b" || len(npmSkipped) != 1 || npmSkipped[0].Name != "c" {
+		t.Fatalf("npm v3 parse = %+v, skipped=%+v, err=%v", npm, npmSkipped, err)
 	}
-	v1, err := parseNpmLock([]byte(`{"lockfileVersion":1,"dependencies":{"a":{"version":"1.0.0","dependencies":{"b":{"version":"2.0.0"}}}}}`))
-	if err != nil || len(v1) != 2 {
-		t.Fatalf("npm v1 parse = %+v, %v", v1, err)
+	v1, v1Skipped, err := parseNpmLock([]byte(`{"lockfileVersion":1,"dependencies":{"a":{"version":"1.0.0","dependencies":{"b":{"version":"2.0.0"}}}}}`))
+	if err != nil || len(v1) != 2 || len(v1Skipped) != 0 {
+		t.Fatalf("npm v1 parse = %+v, skipped=%+v, err=%v", v1, v1Skipped, err)
 	}
 	gs, _ := parseGoSum([]byte("golang.org/x/net v0.1.0 h1:x=\ngolang.org/x/net v0.1.0/go.mod h1:y=\n"))
 	if len(gs) != 2 || gs[1].Version != "v0.1.0" {
@@ -72,11 +72,11 @@ func TestLockfileParsers(t *testing.T) {
 	if len(req) != 3 || req[0].Name != "django" || req[1].Name != "requests" || req[2].Name != "zope-interface" {
 		t.Fatalf("requirements parse = %+v", req)
 	}
-	cargo, _ := parseCargoLock([]byte("[[package]]\nname = \"time\"\nversion = \"0.1.43\"\n\n[metadata]\nname = \"x\"\nversion = \"9\"\n"))
-	if len(cargo) != 1 || cargo[0].Name != "time" {
-		t.Fatalf("cargo parse = %+v", cargo)
+	cargo, cargoSkipped, err := parseCargoLock([]byte("[[package]]\nname = \"time\"\nversion = \"0.1.43\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n\n[metadata]\nname = \"x\"\nversion = \"9\"\n"))
+	if err != nil || len(cargo) != 1 || cargo[0].Name != "time" || len(cargoSkipped) != 0 {
+		t.Fatalf("cargo parse = %+v, skipped=%+v, err=%v", cargo, cargoSkipped, err)
 	}
-	if _, err := parseNpmLock([]byte("not json")); err == nil {
+	if _, _, err := parseNpmLock([]byte("not json")); err == nil {
 		t.Fatal("expected error on invalid npm lockfile")
 	}
 }
