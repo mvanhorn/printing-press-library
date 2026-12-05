@@ -6236,6 +6236,60 @@
       }
     },
     {
+      "name": "coinbase-exchange",
+      "category": "payments",
+      "api": "Coinbase Exchange",
+      "description": "Keyless Coinbase Exchange market data with local candle history, market movers, book depth and trade flow in one binary.",
+      "homepage": "https://exchange.coinbase.com",
+      "search_terms": [
+        "coinbase-exchange",
+        "Coinbase Exchange",
+        "coinbase-exchange-pp-cli",
+        "Keyless Coinbase Exchange market data with local candle history, market movers, book depth and trade flow in one binary.",
+        "Candle backfill",
+        "backfill",
+        "Load months of OHLCV history into a local store past the 300-candle request limit, resuming where the last run stopped.",
+        "Market movers",
+        "movers",
+        "Rank every active trading pair by 24h percent change or quote-currency volume, filtered by quote currency and minimum volume.",
+        "Book depth and slippage",
+        "depth",
+        "See spread, depth within percentage bands of mid, book imbalance and the estimated slippage of a market order of a given size.",
+        "Multi-pair quote",
+        "quote",
+        "One compact table of last, bid, ask, spread and 24h change for several pairs.",
+        "Trade flow",
+        "flow",
+        "Taker buy versus sell volume, net flow, VWAP and largest prints over a recent window.",
+        "Pair performance compare",
+        "compare",
+        "Return, realized volatility, max drawdown and correlation to the first pair from local candle history.",
+        "Listing and status diff",
+        "listings",
+        "Show pairs that were added, removed, or changed trading status since the last check."
+      ],
+      "path": "library/payments/coinbase-exchange",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "coinbase-exchange-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 12,
+        "public_tool_count": 12,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "coingecko",
       "category": "payments",
       "api": "CoinGecko",
