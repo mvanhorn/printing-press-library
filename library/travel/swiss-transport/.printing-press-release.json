@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "swiss-transport",
+  "cli_name": "swiss-transport-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T10:14:47Z",
+  "source_commit": "249104038ef99e558c28151e740f7ab1d004fc09",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-004311-c21d8083",
+  "changes": [
+    {
+      "title": "feat(swiss-transport): add swiss-transport",
+      "pr": 2541,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2541",
+      "commit": "249104038ef99e558c28151e740f7ab1d004fc09"
+    }
+  ]
+}
