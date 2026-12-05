@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "opendatasoft-pp-mcp",
+  "display_name": "Opendatasoft",
+  "version": "4.36.2",
+  "description": "Query any Opendatasoft open-data portal with schema-aware ODSQL checks, dataset profiles, and multi-portal search.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/opendatasoft-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/opendatasoft-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
