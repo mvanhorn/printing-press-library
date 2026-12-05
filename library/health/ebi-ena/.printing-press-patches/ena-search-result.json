@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "ena-search-result",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043919-956bb4b4",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Top-level search sends ENA's required result type (--result, default read_run, or --type when --result is unset) and auto mode falls back to local data on network errors, 429 and 5xx.",
+  "reason": "ENA /search rejects requests without result, so generated live search always failed and --type only filtered local rows.",
+  "files": [
+    "internal/cli/search.go",
+    "internal/cli/ena_behavior_test.go"
+  ],
+  "validated_outcome": "Fake-server tests cover result mapping, 503 fallback and 400 surfacing; live dogfood full passes."
+}

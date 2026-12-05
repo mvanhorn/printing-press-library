@@ -49,9 +49,6 @@ nearest valid names. Exits 2 when anything is invalid.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "fields check")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("result type is required (for example read_run, sample, study)"))
@@ -61,6 +58,9 @@ nearest valid names. Exits 2 when anything is invalid.`,
 				return usageErr(fmt.Errorf("pass --fields, --query, or both"))
 			}
 			result := strings.TrimSpace(args[0])
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "fields check")
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			c, err := flags.newClient()
@@ -105,8 +105,14 @@ nearest valid names. Exits 2 when anything is invalid.`,
 					allowed, seen := vocab[t.Field]
 					if !seen {
 						var names []string
-						// Fields without a controlled vocabulary answer 200 with [] (or an error); treat as free text.
-						if vr, err := enaGetRows(ctx, c, "/controlledVocab", map[string]string{"field": t.Field}); err == nil && len(vr) > 0 {
+						// Free text only on a confirmed answer: 200 with [] or ENA's 400
+						// for a field that has no vocabulary. Any other failure is
+						// reported instead of approving an unchecked value.
+						vr, err := enaGetRows(ctx, c, "/controlledVocab", map[string]string{"field": t.Field})
+						if err != nil && !isHTTPStatus(err, 400) {
+							return classifyAPIError(cmd.ErrOrStderr(), fmt.Errorf("checking allowed values for %s: %w", t.Field, err), flags)
+						}
+						if err == nil && len(vr) > 0 {
 							allowed = map[string]bool{}
 							for _, r := range vr {
 								v := rowString(r, "value")

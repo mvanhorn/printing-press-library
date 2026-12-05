@@ -73,9 +73,6 @@ The argument is a study accession (PRJ*, ERP/SRP/DRP) or a raw ENA query.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "audit")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("a study accession or ENA query is required"))
@@ -108,6 +105,9 @@ The argument is a study accession (PRJ*, ERP/SRP/DRP) or a raw ENA query.`,
 			maxRows := flagMaxRows
 			if cliutil.IsDogfoodEnv() && maxRows > 200 {
 				maxRows = 200
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "audit")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

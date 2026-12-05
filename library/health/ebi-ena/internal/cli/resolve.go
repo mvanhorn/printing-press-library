@@ -49,12 +49,12 @@ and numeric taxon IDs, mixed in one call.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "resolve")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("at least one accession is required"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "resolve")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

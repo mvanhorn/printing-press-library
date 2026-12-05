@@ -6,9 +6,11 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
+	"github.com/mvanhorn/printing-press-library/library/health/ebi-ena/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/health/ebi-ena/internal/store"
 	"github.com/spf13/cobra"
 )
@@ -80,6 +82,7 @@ func extractSearchResults(data json.RawMessage, responsePaths ...string) []json.
 
 func newSearchCmd(flags *rootFlags) *cobra.Command {
 	var resourceType string
+	var resultType string
 	var limit int
 	var dbPath string
 	searchResponsePaths := []string{}
@@ -90,19 +93,20 @@ func newSearchCmd(flags *rootFlags) *cobra.Command {
 		Long: `Search data using FTS5 full-text search on locally synced data,
 or hit the API's search endpoint when available.
 
-In auto mode (default): uses the API search endpoint if the API has one,
-otherwise searches local data. Falls back to local on network failure.
+In auto mode (default): calls ENA /search with --result (default read_run;
+--type is used when --result is not given) and falls back to local data when
+ENA is unreachable or answers 429/5xx.
 In live mode: uses the API search endpoint only.
 In local mode: searches locally synced data only.`,
-		Example: `  # Search (uses API endpoint if available, local FTS otherwise)
-  ebi-ena-pp-cli search "error timeout"
+		Example: `  # Live ENA search: the argument is an ENA query, --result picks the record type
+  ebi-ena-pp-cli search 'tax_tree(9606) AND library_strategy="RNA-Seq"' --result read_run --limit 5
 
   # Force local search only
   ebi-ena-pp-cli search "status" --data-source local
   # Search a specific resource type locally
   ebi-ena-pp-cli search "status" --type accession_types --data-source local
   # JSON output for piping
-  ebi-ena-pp-cli search "critical" --json --limit 20`,
+  ebi-ena-pp-cli search 'study_accession="PRJNA335681"' --json --limit 20`,
 		Annotations: map[string]string{"mcp:hidden": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
@@ -125,9 +129,22 @@ In local mode: searches locally synced data only.`,
 				if err != nil {
 					return err
 				}
-				data, getErr := c.Get(cmd.Context(), "/search", map[string]string{
-					"query": query,
-				})
+				// PATCH(ena-search-result): ENA's /search requires a result type.
+				liveResult := strings.TrimSpace(resultType)
+				if !cmd.Flags().Changed("result") && strings.TrimSpace(resourceType) != "" {
+					liveResult = strings.TrimSpace(resourceType)
+				}
+				if liveResult == "" {
+					return usageErr(fmt.Errorf("--result is required for live search (for example read_run, sample, study; see 'results list')"))
+				}
+				params := map[string]string{
+					"result": liveResult,
+					"query":  query,
+				}
+				if limit > 0 {
+					params["limit"] = fmt.Sprint(limit)
+				}
+				data, getErr := c.Get(cmd.Context(), "/search", params)
 				if getErr == nil {
 					// Live search succeeded
 					results := extractSearchResults(data, searchResponsePaths...)
@@ -135,11 +152,11 @@ In local mode: searches locally synced data only.`,
 					return outputSearchResults(cmd, flags, results, limit, prov)
 				}
 				// Check if it's a network error for auto-mode fallback
-				if flags.dataSource == "live" || !isNetworkError(getErr) {
+				if flags.dataSource == "live" || !enaSearchShouldFallback(getErr) {
 					return classifyAPIError(cmd.OutOrStdout(), getErr, flags)
 				}
 				// auto mode + network error: fall through to local FTS
-				fmt.Fprintf(cmd.ErrOrStderr(), "API unreachable, falling back to local search.\n")
+				fmt.Fprintf(cmd.ErrOrStderr(), "ENA search failed (%v), falling back to local search.\n", getErr)
 			}
 
 			if dbPath == "" {
@@ -195,7 +212,8 @@ In local mode: searches locally synced data only.`,
 		},
 	}
 
-	cmd.Flags().StringVar(&resourceType, "type", "", "Filter by resource type")
+	cmd.Flags().StringVar(&resultType, "result", "read_run", "ENA result type for live search (read_run, sample, study, assembly, ...; see 'results list'). --type sets it when --result is not given")
+	cmd.Flags().StringVar(&resourceType, "type", "", "Resource type: filters local rows, and is sent as the ENA result type in live search when --result is not given")
 	cmd.Flags().IntVar(&limit, "limit", 50, "Maximum results to return")
 	cmd.Flags().StringVar(&dbPath, "db", "", "SQLite database file path (default: resolved data directory data.db)")
 
@@ -263,4 +281,18 @@ func outputSearchResults(cmd *cobra.Command, flags *rootFlags, results []json.Ra
 		fmt.Fprintln(cmd.OutOrStdout(), string(r))
 	}
 	return nil
+}
+
+// enaSearchShouldFallback reports whether auto mode should fall back to the
+// local store: network failures, rate limits and ENA server errors. A 4xx
+// (bad query or result type) is the caller's to fix, so it is not hidden.
+func enaSearchShouldFallback(err error) bool {
+	if isNetworkError(err) {
+		return true
+	}
+	var apiErr *client.APIError
+	if errors.As(err, &apiErr) {
+		return apiErr.StatusCode == 429 || apiErr.StatusCode >= 500
+	}
+	return false
 }

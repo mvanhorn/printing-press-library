@@ -57,9 +57,6 @@ and reports the remainder that matched none of them.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "tally")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("result type is required (for example read_run, sample, study)"))
@@ -76,6 +73,9 @@ and reports the remainder that matched none of them.`,
 				return usageErr(fmt.Errorf("--max-values must be 0 (all values) or a positive number"))
 			}
 			result := strings.TrimSpace(args[0])
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "tally")
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			c, err := flags.newClient()
@@ -136,7 +136,12 @@ and reports the remainder that matched none of them.`,
 				wg.Add(1)
 				go func(i int, v string) {
 					defer wg.Done()
-					sem <- struct{}{}
+					select {
+					case sem <- struct{}{}:
+					case <-ctx.Done():
+						out[i] = res{v, 0, ctx.Err()}
+						return
+					}
 					defer func() { <-sem }()
 					term := fmt.Sprintf(`%s="%s"`, flagBy, v)
 					q := term

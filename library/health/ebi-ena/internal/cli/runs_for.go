@@ -78,9 +78,6 @@ links and checksums; it never downloads data.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "runs-for")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("at least one accession is required (study, sample, experiment or run)"))
@@ -99,6 +96,9 @@ links and checksums; it never downloads data.`,
 			limit := flagLimit
 			if cliutil.IsDogfoodEnv() && (limit == 0 || limit > 25) {
 				limit = 25
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "runs-for")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -181,6 +181,9 @@ links and checksums; it never downloads data.`,
 			switch flagAs {
 			case "samplesheet":
 				rows := buildSamplesheet(view.Runs)
+				if extra := countExtraSamplesheetRows(rows); extra > 0 {
+					fmt.Fprintf(cmd.ErrOrStderr(), "note: %d unsuffixed FASTQ file(s) sit next to _1/_2 pairs; emitted as separate single-end rows named <run>_unpaired or <run>_extraN\n", extra)
+				}
 				if wantsMachineOutput(flags) || flags.agent {
 					return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "sample", "fastq_1", "fastq_2", "single_end")
 				}
@@ -230,10 +233,16 @@ func readNumber(link string) int {
 	return 2
 }
 
+// buildSamplesheet emits one nf-core style row per run. A run that carries
+// both _1/_2 pairs and unsuffixed FASTQ files (common for SRA uploads that
+// kept unpaired reads) gets one extra single-end row per unsuffixed file.
+// Those rows use a distinct "<run>_unpaired" sample name because nf-core
+// pipelines reject a sample that mixes single-end and paired-end rows.
 func buildSamplesheet(runs []runEntry) []samplesheetRow {
 	out := []samplesheetRow{}
 	for _, r := range runs {
-		var r1, r2, single string
+		var r1, r2 string
+		var singles []string
 		for _, f := range r.Files {
 			switch f.Read {
 			case 1:
@@ -241,23 +250,47 @@ func buildSamplesheet(runs []runEntry) []samplesheetRow {
 			case 2:
 				r2 = f.URL
 			default:
-				if single == "" {
-					single = f.URL
+				if f.URL != "" {
+					singles = append(singles, f.URL)
 				}
 			}
 		}
 		switch {
 		case r1 != "" && r2 != "":
 			out = append(out, samplesheetRow{Sample: r.RunAccession, Fastq1: r1, Fastq2: r2})
+			for i, s := range singles {
+				name := r.RunAccession + "_unpaired"
+				if i > 0 {
+					name = fmt.Sprintf("%s_unpaired%d", r.RunAccession, i+1)
+				}
+				out = append(out, samplesheetRow{Sample: name, Fastq1: s, SingleEnd: true})
+			}
+			continue
 		case r1 != "":
 			out = append(out, samplesheetRow{Sample: r.RunAccession, Fastq1: r1, SingleEnd: true})
-		case single != "":
-			out = append(out, samplesheetRow{Sample: r.RunAccession, Fastq1: single, SingleEnd: true})
+		case len(singles) > 0:
+			out = append(out, samplesheetRow{Sample: r.RunAccession, Fastq1: singles[0], SingleEnd: true})
+			singles = singles[1:]
 		case r2 != "":
 			out = append(out, samplesheetRow{Sample: r.RunAccession, Fastq1: r2, SingleEnd: true})
 		}
+		for i, s := range singles {
+			out = append(out, samplesheetRow{Sample: fmt.Sprintf("%s_extra%d", r.RunAccession, i+1), Fastq1: s, SingleEnd: true})
+		}
 	}
 	return out
+}
+
+// countExtraSamplesheetRows counts rows buildSamplesheet added beyond the
+// one primary row per run.
+func countExtraSamplesheetRows(rows []samplesheetRow) int {
+	n := 0
+	for _, r := range rows {
+		if strings.Contains(r.Sample, "_unpaired") || strings.Contains(r.Sample, "_extra") {
+			n++
+		}
+	}
+	return n
 }
 
 func buildMD5List(runs []runEntry) []md5Row {
