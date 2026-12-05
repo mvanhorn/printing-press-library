@@ -217,7 +217,7 @@ func newNovelDossierCmd(flags *rootFlags) *cobra.Command {
 						}
 					}
 				}
-				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "frequency")
 			}
 			w := cmd.OutOrStdout()
 			fmt.Fprintf(w, "%s  %s  (%s)\n", scrub(res.ID), scrub(res.Name), scrub(res.Category))

@@ -188,7 +188,7 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: mappings truncated at 500 rows for %s\n", scrub(strings.Join(truncatedInputs, ", ")))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "truncated")
 			}
 			out := make([][]string, 0)
 			for _, r := range rows {

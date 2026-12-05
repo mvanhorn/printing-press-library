@@ -272,7 +272,7 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 						fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", scrub(warn))
 					}
 				}
-				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "frequency")
 			}
 			w := cmd.OutOrStdout()
 			for _, warn := range res.Warnings {

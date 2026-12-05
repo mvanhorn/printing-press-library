@@ -29,7 +29,7 @@ type differentialRow struct {
 	Score                float64             `json:"score"`
 	CausalGenes          []string            `json:"causal_genes"`
 	GeneCount            int                 `json:"causal_gene_count"`
-	CausalGenesTruncated bool                `json:"causal_genes_truncated,omitempty"`
+	CausalGenesTruncated bool                `json:"causal_genes_truncated"`
 	Matches              []differentialMatch `json:"matches"`
 }
 
@@ -174,8 +174,17 @@ func newNovelDifferentialCmd(flags *rootFlags) *cobra.Command {
 				res.Results = append(res.Results, row)
 			}
 
+			var truncatedDiseases []string
+			for _, r := range res.Results {
+				if r.CausalGenesTruncated {
+					truncatedDiseases = append(truncatedDiseases, r.ID)
+				}
+			}
+			if len(truncatedDiseases) > 0 && (flags.csv || flags.plain || flags.quiet || wantsHumanTable(cmd.OutOrStdout(), flags)) {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: causal gene list truncated at %d association rows for %s\n", kgMaxPageSize, scrub(strings.Join(truncatedDiseases, ", ")))
+			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "causal_genes_truncated")
 			}
 			if len(res.Results) == 0 {
 				fmt.Fprintln(cmd.OutOrStdout(), "No candidates matched these phenotypes.")
