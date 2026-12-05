@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "ac8a7b58e3880cbaeaab19ce217f9fa3261acb16d7badd21bb4ed48e999903e0",
+  "source_fingerprint": "14e7a0841b4d1f73029b25b2e31c55af46886d0d414586f93ccebefc06c10a9a",
   "source_files": {
     "cmd/who-gho-pp-cli/main.go": "6a1af62163c71722ddd085928081196654459ebca4a1da500aff3148fe081f3a",
     "cmd/who-gho-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -28,7 +28,7 @@
     "internal/cli/benchmark.go": "983d44e05ef527aa863f442e1695713d1985528f193735083a962977bf55ffed",
     "internal/cli/benchmark_test.go": "83bb143d1433911ba6f6f7c8b52e3c7e8329fd00558d71e26dcdd07b2d3d3175",
     "internal/cli/channel_workflow.go": "3e38ce99987a352171c5c4d76cf115a7060977a06221d50eaca3b64180e8e47c",
-    "internal/cli/compare.go": "018b5c8b5c0f969e385c5ecf8031cf39f8a0db692bed4c09df23c68c8aeb232c",
+    "internal/cli/compare.go": "17aa7e71915c9d459a73b8868fea800e640a70f5371cc79164e0bb66f7bf0f92",
     "internal/cli/compare_test.go": "9b555768bc55fa565451cd0b4a75ef592701e08660dc616b7bae5ca222e85f28",
     "internal/cli/country.go": "5d57c4c6d81e2546b14af52a326c185b9269e866d30c1371c97c4534456eb346",
     "internal/cli/country_test.go": "5dc02bb79ebb62935bbe9e142c19ee5c5dc2208e058e0abbc87bc869b413abaa",
@@ -48,8 +48,9 @@
     "internal/cli/export_perms_test.go": "aa0d292917e074dd65b4ff954f909ae2f24af2c3b044a85da85055100be6f9e1",
     "internal/cli/facts.go": "6b9ed37a14ba0f5fbf3258cf64476a2e15651de568509d347c5933f277b71385",
     "internal/cli/feedback.go": "019bc222a77b72e8f2ba260da403f325af8ba93694f1b9230565cf34875246d6",
-    "internal/cli/gho_facts.go": "945789130cec5b99ee2674280cc1f92be5138bd701f8b03cd1c5c8901a9a453d",
+    "internal/cli/gho_facts.go": "d7b9364e04b6b6d185e4ee5b36becd85ed9c505156f4b0f62ebf4e169f6959a4",
     "internal/cli/gho_facts_test.go": "e24559e2cd938b5444f28cb7a2ac06348c3aadb16634e58c580902bfcb370a11",
+    "internal/cli/gho_output_test.go": "658cd605a09ba11cc31adfc7bcc65dcea143e9b5355e65a7e2c006651acbd0ac",
     "internal/cli/helpers.go": "6889ed57c4693fd324e3cf91baa255bc41173fa560a720439a2bbcc1008f8bc3",
     "internal/cli/learn_init.go": "03077914c1ab35c261de4139ef09d3d6b250fee52a241606696d352ae802e187",
     "internal/cli/learn_init_test.go": "e2a617fe5babe245c21cfce680b9f33d8d6713131d4dc0f136380f2b913b4406",

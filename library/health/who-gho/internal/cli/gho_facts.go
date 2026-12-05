@@ -465,8 +465,21 @@ func round2(v float64) float64 {
 	return f
 }
 
-// emitRows prints rows as a human table or as filtered JSON.
+// wantsRowExport reports whether --csv or --plain was requested. Those
+// formats need one record per row, not the nested answer object.
+func wantsRowExport(flags *rootFlags) bool {
+	return flags != nil && (flags.csv || flags.plain)
+}
+
+// emitRows prints rows as a human table, rows as CSV/plain, or the full
+// answer object as filtered JSON.
 func emitRows(w io.Writer, flags *rootFlags, payload any, rows []map[string]any) error {
+	if wantsRowExport(flags) {
+		if rows == nil {
+			rows = []map[string]any{}
+		}
+		return printJSONFiltered(w, rows, flags)
+	}
 	if wantsHumanTable(w, flags) {
 		if len(rows) == 0 {
 			_, err := fmt.Fprintln(w, "no matching rows")

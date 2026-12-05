@@ -5,9 +5,11 @@ package cli
 
 import (
 	"fmt"
+	"io"
 	"sort"
 	"strconv"
 	"strings"
+	"text/tabwriter"
 
 	"github.com/spf13/cobra"
 )
@@ -94,6 +96,59 @@ func buildComparison(rows []ghoFact, codes []string, names map[string]string) ([
 	return summaries, table, missing
 }
 
+// renderComparison prints the per-country summary followed by the full
+// year-by-country table, so terminal output carries the same data as --json.
+func renderComparison(w io.Writer, code, series string, summaries []compareCountry, table []map[string]any, codes, missing []string) error {
+	fmt.Fprintf(w, "%s (series %s)\n", code, series)
+	if len(missing) > 0 {
+		fmt.Fprintf(w, "no data for: %s\n", strings.Join(missing, ", "))
+	}
+	if len(summaries) == 0 {
+		_, err := fmt.Fprintln(w, "no matching rows")
+		return err
+	}
+	hdr := make([]map[string]any, 0, len(summaries))
+	for _, s := range summaries {
+		hdr = append(hdr, map[string]any{
+			"country": s.Country, "name": s.Name, "first": fmt.Sprintf("%d: %v", s.FirstYear, floatOrNil(s.FirstValue)),
+			"latest": fmt.Sprintf("%d: %v", s.LatestYear, floatOrNil(s.LatestValue)), "change": floatOrNil(s.Change), "pct": floatOrNil(s.PctChange),
+		})
+	}
+	if err := printAutoTable(w, hdr); err != nil {
+		return err
+	}
+	fmt.Fprintln(w, "\nBy year:")
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	cols := []string{}
+	for _, c := range codes {
+		if !containsString(missing, c) {
+			cols = append(cols, c)
+		}
+	}
+	fmt.Fprintf(tw, "YEAR\t%s\n", strings.Join(cols, "\t"))
+	for _, row := range table {
+		cells := make([]string, 0, len(cols))
+		for _, c := range cols {
+			if v, ok := row[c].(float64); ok {
+				cells = append(cells, strconv.FormatFloat(v, 'f', -1, 64))
+			} else {
+				cells = append(cells, "-")
+			}
+		}
+		fmt.Fprintf(tw, "%v\t%s\n", row["year"], strings.Join(cells, "\t"))
+	}
+	return tw.Flush()
+}
+
+func containsString(list []string, s string) bool {
+	for _, v := range list {
+		if v == s {
+			return true
+		}
+	}
+	return false
+}
+
 func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 	var country, sex string
 	var from, to int
@@ -103,7 +158,8 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 		Short: "Put several countries side by side on one indicator across a year range, with the change over the window.",
 		Long: strings.Trim(`
 Compare named countries on one indicator: a year-by-country table plus each
-country's first and latest value and the change between them.
+country's first and latest value and the change between them. Terminal output
+shows both; --csv and --plain export the year-by-country table, one row per year.
 
 Use this command to put named countries side by side on one indicator across years.
 Do NOT use this command for one country across many indicators; use 'country' instead.
@@ -171,20 +227,13 @@ Do NOT use it to rank all countries; use 'rank' instead.`, "\n"),
 			}
 			summaries, table, missing := buildComparison(rows, codes, names)
 			res := compareResult{Indicator: code, Series: sel.Series, Other: sel.Alternative, Countries: summaries, Table: table, Missing: missing}
-			if wantsHumanTable(cmd.OutOrStdout(), flags) {
-				w := cmd.OutOrStdout()
-				fmt.Fprintf(w, "%s (series %s)\n", code, sel.Series)
-				hdr := []map[string]any{}
-				for _, s := range summaries {
-					hdr = append(hdr, map[string]any{
-						"country": s.Country, "name": s.Name, "first": fmt.Sprintf("%d: %v", s.FirstYear, floatOrNil(s.FirstValue)),
-						"latest": fmt.Sprintf("%d: %v", s.LatestYear, floatOrNil(s.LatestValue)), "change": floatOrNil(s.Change), "pct": floatOrNil(s.PctChange),
-					})
-				}
-				if len(missing) > 0 {
-					fmt.Fprintf(w, "no data for: %s\n", strings.Join(missing, ", "))
-				}
-				return emitRows(w, flags, res, hdr)
+			w := cmd.OutOrStdout()
+			if wantsRowExport(flags) {
+				// CSV/plain export the year-by-country table, one row per year.
+				return printJSONFiltered(w, table, flags)
+			}
+			if wantsHumanTable(w, flags) {
+				return renderComparison(w, code, sel.Series, summaries, table, codes, missing)
 			}
 			return printJSONFiltered(cmd.OutOrStdout(), res, flags)
 		},
