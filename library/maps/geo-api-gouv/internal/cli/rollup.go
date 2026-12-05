@@ -133,6 +133,7 @@ Do NOT use it to list or order individual communes; use 'rank' instead.`, "\n"),
 			if !hintIfUnsynced(cmd, db, "communes") {
 				hintIfStale(cmd, db, "communes", flags.maxAge)
 			}
+			warnIfMirrorIncomplete(ctx, cmd, db, "communes")
 			communes, err := loadLocalCommunes(ctx, db, dept, region, epci)
 			if err != nil {
 				return err

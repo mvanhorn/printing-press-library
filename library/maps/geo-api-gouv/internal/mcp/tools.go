@@ -55,7 +55,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/communes/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
+		makeAPIHandler("GET", "/communes/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("communes_list",
@@ -83,7 +83,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/communes", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "codePostal", WireName: "codePostal", Location: "query"}, {PublicName: "lat", WireName: "lat", Location: "query"}, {PublicName: "lon", WireName: "lon", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "boost", WireName: "boost", Location: "query"}, {PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "siren", WireName: "siren", Location: "query"}, {PublicName: "codeEpci", WireName: "codeEpci", Location: "query"}, {PublicName: "codeDepartement", WireName: "codeDepartement", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "codeParent", WireName: "codeParent", Location: "query"}, {PublicName: "ancienCode", WireName: "ancienCode", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "type", WireName: "type", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "/communes", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "codePostal", WireName: "codePostal", Location: "query"}, {PublicName: "lat", WireName: "lat", Location: "query"}, {PublicName: "lon", WireName: "lon", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "boost", WireName: "boost", Location: "query"}, {PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "siren", WireName: "siren", Location: "query"}, {PublicName: "codeEpci", WireName: "codeEpci", Location: "query"}, {PublicName: "codeDepartement", WireName: "codeDepartement", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "codeParent", WireName: "codeParent", Location: "query"}, {PublicName: "ancienCode", WireName: "ancienCode", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "type", WireName: "type", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("communes-associees-deleguees_get",
@@ -97,7 +97,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/communes_associees_deleguees/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
+		makeAPIHandler("GET", "/communes_associees_deleguees/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("communes-associees-deleguees_list",
@@ -119,7 +119,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/communes_associees_deleguees", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "lat", WireName: "lat", Location: "query"}, {PublicName: "lon", WireName: "lon", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "codeEpci", WireName: "codeEpci", Location: "query"}, {PublicName: "codeDepartement", WireName: "codeDepartement", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "type", WireName: "type", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "/communes_associees_deleguees", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "lat", WireName: "lat", Location: "query"}, {PublicName: "lon", WireName: "lon", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "codeEpci", WireName: "codeEpci", Location: "query"}, {PublicName: "codeDepartement", WireName: "codeDepartement", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "type", WireName: "type", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("departements_get",
@@ -131,7 +131,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/departements/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}}, []string{"code"}),
+		makeAPIHandler("GET", "/departements/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("departements_list",
@@ -147,7 +147,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/departements", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "/departements", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("departements_communes_get",
@@ -161,7 +161,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/departements/{code}/communes", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
+		makeAPIHandler("GET", "/departements/{code}/communes", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("epcis_get",
@@ -175,7 +175,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/epcis/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
+		makeAPIHandler("GET", "/epcis/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("epcis_list",
@@ -195,7 +195,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/epcis", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "boost", WireName: "boost", Location: "query"}, {PublicName: "codeEpci", WireName: "codeEpci", Location: "query"}, {PublicName: "codeDepartement", WireName: "codeDepartement", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "/epcis", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "boost", WireName: "boost", Location: "query"}, {PublicName: "codeEpci", WireName: "codeEpci", Location: "query"}, {PublicName: "codeDepartement", WireName: "codeDepartement", Location: "query"}, {PublicName: "codeRegion", WireName: "codeRegion", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("epcis_communes_get",
@@ -209,7 +209,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/epcis/{code}/communes", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
+		makeAPIHandler("GET", "/epcis/{code}/communes", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "format", WireName: "format", Location: "query"}, {PublicName: "geometry", WireName: "geometry", Location: "query"}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("regions_get",
@@ -221,7 +221,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/regions/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}}, []string{"code"}),
+		makeAPIHandler("GET", "/regions/{code}", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}}, []string{"code"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("regions_list",
@@ -236,7 +236,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/regions", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "/regions", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "query"}, {PublicName: "nom", WireName: "nom", Location: "query"}, {PublicName: "zone", WireName: "zone", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}, {PublicName: "limit", WireName: "limit", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("regions_departements_get",
@@ -248,7 +248,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/regions/{code}/departements", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: true}}, []string{"code"}),
+		makeAPIHandler("GET", "/regions/{code}/departements", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "code", WireName: "code", Location: "path"}, {PublicName: "fields", WireName: "fields", Location: "query", QueryArray: true, QueryStyle: "form", QueryExplode: false}}, []string{"code"}),
 	)
 	// Intent tools — higher-level compositions declared in the spec or lifted from recipes.
 	RegisterIntents(s)

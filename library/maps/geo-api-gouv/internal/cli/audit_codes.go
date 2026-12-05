@@ -32,8 +32,9 @@ type auditSummary struct {
 	Current int `json:"current"`
 	Merged  int `json:"merged"`
 	Unknown int `json:"unknown"`
-	// Unverified counts codes echoed back without a check because no local
-	// mirror exists yet, so the summary always adds up to the input size.
+	// Unverified counts codes that could not be checked offline because the
+	// local mirror is missing or incomplete, so the summary always adds up to
+	// the input size.
 	Unverified int `json:"unverified"`
 }
 
@@ -47,6 +48,7 @@ type auditResult struct {
 	Codes   []auditCodeRow `json:"codes"`
 	Summary auditSummary   `json:"summary"`
 	Missing []auditMissing `json:"missing,omitempty"`
+	Note    string         `json:"note,omitempty"`
 }
 
 type auditFormer struct {
@@ -57,8 +59,11 @@ type auditFormer struct {
 }
 
 // classifyInseeCodes labels each input code as current, merged (with the
-// commune it now belongs to) or unknown.
-func classifyInseeCodes(codes []string, current map[string]geoCommune, former map[string]auditFormer) auditResult {
+// commune it now belongs to), unknown, or unverified. A code absent from both
+// tables is only "unknown" when both mirrors completed a full sync
+// (mirrorComplete); otherwise its absence proves nothing and it is
+// "unverified".
+func classifyInseeCodes(codes []string, current map[string]geoCommune, former map[string]auditFormer, mirrorComplete bool) auditResult {
 	res := auditResult{Codes: make([]auditCodeRow, 0, len(codes))}
 	for _, code := range codes {
 		row := auditCodeRow{Code: code}
@@ -71,9 +76,12 @@ func classifyInseeCodes(codes []string, current map[string]geoCommune, former ma
 				row.CurrentNom = parent.Nom
 			}
 			res.Summary.Merged++
-		} else {
+		} else if mirrorComplete {
 			row.Status = "unknown"
 			res.Summary.Unknown++
+		} else {
+			row.Status = "unverified"
+			res.Summary.Unverified++
 		}
 		res.Codes = append(res.Codes, row)
 	}
@@ -186,8 +194,21 @@ Do NOT use it for free-text names; use 'resolve' instead.`, "\n"),
 			for _, c := range all {
 				current[c.Code] = c
 			}
-			res := classifyInseeCodes(codes, current, former)
-			if dept != "" {
+			communesDone, err := geoMirrorComplete(ctx, db, "communes")
+			if err != nil {
+				return err
+			}
+			formerDone, err := geoMirrorComplete(ctx, db, "communes-associees-deleguees")
+			if err != nil {
+				return err
+			}
+			res := classifyInseeCodes(codes, current, former, communesDone && formerDone)
+			if !communesDone || !formerDone {
+				res.Note = "local mirror incomplete: codes not found locally are reported as unverified; run 'sync --resources communes,communes-associees-deleguees' for a full audit"
+			}
+			if dept != "" && !communesDone {
+				res.Note = strings.TrimSpace(res.Note + "; --dept missing list needs a complete communes sync")
+			} else if dept != "" {
 				seen := make(map[string]bool, len(codes))
 				for _, row := range res.Codes {
 					seen[row.Code] = true
@@ -204,7 +225,7 @@ Do NOT use it for free-text names; use 'resolve' instead.`, "\n"),
 				sort.Slice(res.Missing, func(i, j int) bool { return res.Missing[i].Code < res.Missing[j].Code })
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "codes", "summary", "missing", "code", "status", "current_code", "current_nom")
+				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "codes", "summary", "missing", "note", "code", "status", "current_code", "current_nom")
 			}
 			for _, r := range res.Codes {
 				switch r.Status {
@@ -214,7 +235,10 @@ Do NOT use it for free-text names; use 'resolve' instead.`, "\n"),
 					fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\t%s\n", r.Code, r.Status, r.Nom)
 				}
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "current %d, merged %d, unknown %d\n", res.Summary.Current, res.Summary.Merged, res.Summary.Unknown)
+			fmt.Fprintf(cmd.OutOrStdout(), "current %d, merged %d, unknown %d, unverified %d\n", res.Summary.Current, res.Summary.Merged, res.Summary.Unknown, res.Summary.Unverified)
+			if res.Note != "" {
+				fmt.Fprintln(cmd.OutOrStdout(), "note: "+res.Note)
+			}
 			if res.Missing != nil {
 				fmt.Fprintf(cmd.OutOrStdout(), "%d current communes of département %s missing from the list\n", len(res.Missing), dept)
 			}

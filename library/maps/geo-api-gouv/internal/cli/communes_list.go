@@ -73,13 +73,13 @@ func newCommunesListCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			if flagZone != "" {
-				path = appendArrayQueryParam(path, "zone", flagZone, "form", true)
+				path = appendArrayQueryParam(path, "zone", flagZone, "form", false)
 			}
 			if flagType != "" {
-				path = appendArrayQueryParam(path, "type", flagType, "form", true)
+				path = appendArrayQueryParam(path, "type", flagType, "form", false)
 			}
 			if flagFields != "" {
-				path = appendArrayQueryParam(path, "fields", flagFields, "form", true)
+				path = appendArrayQueryParam(path, "fields", flagFields, "form", false)
 			}
 			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "communes", path, retainCLIQueryParams(cmd, map[string]string{
 				"codePostal":      formatCLIParamValue(flagCodePostal),

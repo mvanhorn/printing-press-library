@@ -167,7 +167,7 @@ func TestNearestCommunes(t *testing.T) {
 func TestClassifyInseeCodes(t *testing.T) {
 	current := map[string]geoCommune{"01262": {Code: "01262", Nom: "Montluel"}, "75056": {Code: "75056", Nom: "Paris"}}
 	former := map[string]auditFormer{"01120": {Code: "01120", Nom: "Cordieux", Type: "commune-associee", ChefLieu: "01262"}}
-	res := classifyInseeCodes([]string{"75056", "01120", "99999"}, current, former)
+	res := classifyInseeCodes([]string{"75056", "01120", "99999"}, current, former, true)
 	if res.Summary != (auditSummary{Current: 1, Merged: 1, Unknown: 1}) {
 		t.Fatalf("summary wrong: %+v", res.Summary)
 	}

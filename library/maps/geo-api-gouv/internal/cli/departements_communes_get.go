@@ -77,7 +77,7 @@ func newDepartementsCommunesGetCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			if flagFields != "" {
-				path = appendArrayQueryParam(path, "fields", flagFields, "form", true)
+				path = appendArrayQueryParam(path, "fields", flagFields, "form", false)
 			}
 			params := map[string]string{}
 			if cmd.Flags().Changed("format") {

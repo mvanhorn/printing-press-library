@@ -826,6 +826,14 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 	}
 	defer db.Close()
 
+	// Array flags append their csv query to path; strip it so the local
+	// lookup sees the bare path, apply fields as a projection, and reject
+	// filters the mirror cannot reproduce.
+	path, params, localFields, localUnsupported := splitLocalReadPath(path, params)
+	if len(localUnsupported) > 0 {
+		return nil, DataProvenance{}, newLocalQueryUnsupportedError(localUnsupported)
+	}
+
 	requestedType := resourceType
 	storedType, err := resolveStoredResourceType(db, requestedType, path)
 	if err != nil {
@@ -866,6 +874,9 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		if len(items) == 0 {
 			return json.RawMessage("[]"), prov, nil
 		}
+		for i := range items {
+			items[i] = projectLocalFields(items[i], localFields)
+		}
 		data, err := json.Marshal(items)
 		if err != nil {
 			return nil, DataProvenance{}, fmt.Errorf("marshaling local data: %w", err)
@@ -883,7 +894,7 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		}
 		return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 	}
-	return item, prov, nil
+	return projectLocalFields(item, localFields), prov, nil
 }
 
 func localReadPathIsCollection(resourceType, path string, isList bool) bool {

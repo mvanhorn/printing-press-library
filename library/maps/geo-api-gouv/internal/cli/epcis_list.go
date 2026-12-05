@@ -65,10 +65,10 @@ func newEpcisListCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			if flagZone != "" {
-				path = appendArrayQueryParam(path, "zone", flagZone, "form", true)
+				path = appendArrayQueryParam(path, "zone", flagZone, "form", false)
 			}
 			if flagFields != "" {
-				path = appendArrayQueryParam(path, "fields", flagFields, "form", true)
+				path = appendArrayQueryParam(path, "fields", flagFields, "form", false)
 			}
 			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "epcis", path, retainCLIQueryParams(cmd, map[string]string{
 				"nom":             formatCLIParamValue(flagNom),

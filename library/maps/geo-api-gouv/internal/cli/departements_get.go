@@ -48,7 +48,7 @@ func newDepartementsGetCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			if flagFields != "" {
-				path = appendArrayQueryParam(path, "fields", flagFields, "form", true)
+				path = appendArrayQueryParam(path, "fields", flagFields, "form", false)
 			}
 			params := map[string]string{}
 			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "departements", false, path, params, nil, "", cmd.ErrOrStderr())

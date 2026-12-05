@@ -24,7 +24,11 @@ type nearRow struct {
 // nearestCommunes returns communes ordered by distance from (lat, lon),
 // within radiusKm when > 0, keeping at most limit rows.
 func nearestCommunes(communes []geoCommune, lat, lon, radiusKm float64, minPop int64, limit int) []nearRow {
-	rows := make([]nearRow, 0)
+	type cand struct {
+		row nearRow
+		d   float64
+	}
+	cands := make([]cand, 0)
 	for _, c := range communes {
 		if c.Centre == nil || len(c.Centre.Coordinates) < 2 || c.Population < minPop {
 			continue
@@ -33,16 +37,23 @@ func nearestCommunes(communes []geoCommune, lat, lon, radiusKm float64, minPop i
 		if radiusKm > 0 && d > radiusKm {
 			continue
 		}
-		rows = append(rows, nearRow{Code: c.Code, Nom: c.Nom, CodeDepartement: c.CodeDepartement, Population: c.Population, DistanceKm: math.Round(d*100) / 100})
+		cands = append(cands, cand{row: nearRow{Code: c.Code, Nom: c.Nom, CodeDepartement: c.CodeDepartement, Population: c.Population}, d: d})
 	}
-	sort.SliceStable(rows, func(i, j int) bool {
-		if rows[i].DistanceKm == rows[j].DistanceKm {
-			return rows[i].Code < rows[j].Code
+	// Sort and cut on the full-precision distance; rounding happens only for
+	// display, so two centres a few metres apart never swap order.
+	sort.SliceStable(cands, func(i, j int) bool {
+		if cands[i].d == cands[j].d {
+			return cands[i].row.Code < cands[j].row.Code
 		}
-		return rows[i].DistanceKm < rows[j].DistanceKm
+		return cands[i].d < cands[j].d
 	})
-	if limit > 0 && len(rows) > limit {
-		rows = rows[:limit]
+	if limit > 0 && len(cands) > limit {
+		cands = cands[:limit]
+	}
+	rows := make([]nearRow, 0, len(cands))
+	for _, c := range cands {
+		c.row.DistanceKm = math.Round(c.d*100) / 100
+		rows = append(rows, c.row)
 	}
 	return rows
 }
@@ -114,6 +125,7 @@ Run 'sync --resources communes' first.`, "\n"),
 			if !hintIfUnsynced(cmd, db, "communes") {
 				hintIfStale(cmd, db, "communes", flags.maxAge)
 			}
+			warnIfMirrorIncomplete(ctx, cmd, db, "communes")
 			communes, err := loadLocalCommunes(ctx, db, "", "", "")
 			if err != nil {
 				return err

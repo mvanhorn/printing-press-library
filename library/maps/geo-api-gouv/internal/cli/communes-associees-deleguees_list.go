@@ -67,10 +67,10 @@ func newCommunesAssocieesDelegueesListCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			if flagType != "" {
-				path = appendArrayQueryParam(path, "type", flagType, "form", true)
+				path = appendArrayQueryParam(path, "type", flagType, "form", false)
 			}
 			if flagFields != "" {
-				path = appendArrayQueryParam(path, "fields", flagFields, "form", true)
+				path = appendArrayQueryParam(path, "fields", flagFields, "form", false)
 			}
 			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "communes-associees-deleguees", path, retainCLIQueryParams(cmd, map[string]string{
 				"lat":             formatCLIParamValue(flagLat),

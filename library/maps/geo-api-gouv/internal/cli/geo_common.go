@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -239,4 +240,31 @@ func readStdinLines(cmd *cobra.Command) ([]string, error) {
 		}
 	}
 	return lines, nil
+}
+
+// geoMirrorComplete reports whether resourceType finished an unscoped full
+// sync (sync_state.last_attempt_complete = 1, empty scope, rows counted).
+// Rows written through from live reads or an interrupted sync do not count,
+// so callers must not treat a missing row as proof of absence.
+func geoMirrorComplete(ctx context.Context, db *store.Store, resourceType string) (bool, error) {
+	var complete, count int
+	var scope sql.NullString
+	err := db.DB().QueryRowContext(ctx,
+		`SELECT last_attempt_complete, COALESCE(total_count, 0), scope_key FROM sync_state WHERE resource_type = ?`,
+		resourceType).Scan(&complete, &count, &scope)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("reading sync state for %s: %w", resourceType, err)
+	}
+	return complete == 1 && count > 0 && scope.String == "", nil
+}
+
+// warnIfMirrorIncomplete prints a stderr warning when a local command is about
+// to answer from a partial communes mirror.
+func warnIfMirrorIncomplete(ctx context.Context, cmd *cobra.Command, db *store.Store, resourceType string) {
+	if ok, err := geoMirrorComplete(ctx, db, resourceType); err == nil && !ok {
+		fmt.Fprintf(cmd.ErrOrStderr(), "warning: local %s mirror is incomplete (no finished full sync); results may be missing rows. Run '%s sync --resources %s'.\n", resourceType, geoCLIName, resourceType)
+	}
 }
