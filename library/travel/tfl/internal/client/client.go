@@ -1359,6 +1359,12 @@ func (c *Client) GetWithHeaders(ctx context.Context, path string, params map[str
 	if cacheEnabled && c.plaintextCredentialTarget(path, params, headers) {
 		cacheEnabled = false
 	}
+	// Arrivals, line/road status, disruptions, crowding, occupancy and bike
+	// dock counts change minute to minute; a cached body would be reported as
+	// live data. Never read or write the response cache for them.
+	if cacheEnabled && isVolatileLivePath(path) {
+		cacheEnabled = false
+	}
 	// Check cache for GET requests
 	if cacheEnabled {
 		if cached, ok := c.readCacheWithHeaders(path, params, headers); ok {
@@ -1410,10 +1416,40 @@ func (c *Client) GetWithHeadersNoCache(ctx context.Context, path string, params 
 	}
 	binaryResponse := c.wantsBinaryResponse(headers)
 	result, _, err := c.do(ctx, "GET", path, params, nil, headers)
-	if err == nil && c.responseCacheEnabled(binaryResponse) {
+	if err == nil && c.responseCacheEnabled(binaryResponse) && !isVolatileLivePath(path) {
 		c.writeCacheWithHeaders(path, params, headers, result)
 	}
 	return result, err
+}
+
+// volatileLiveSegments are TfL path segments whose responses describe the
+// network right now (predictions, status, disruptions, live occupancy).
+var volatileLiveSegments = map[string]struct{}{
+	"arrivals":          {},
+	"arrivaldepartures": {},
+	"status":            {},
+	"disruption":        {},
+	"crowding":          {},
+	"occupancy":         {},
+	"bikepoint":         {},
+	"bikepoints":        {},
+}
+
+// isVolatileLivePath reports whether path addresses time-sensitive TfL data
+// that must never be served from the response cache.
+func isVolatileLivePath(path string) bool {
+	if i := strings.IndexAny(path, "?#"); i >= 0 {
+		path = path[:i]
+	}
+	if u, err := url.Parse(path); err == nil && u.Path != "" {
+		path = u.Path
+	}
+	for _, seg := range strings.Split(path, "/") {
+		if _, ok := volatileLiveSegments[strings.ToLower(seg)]; ok {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Client) GetWithHeadersNoCacheValues(ctx context.Context, path string, params url.Values, headers map[string]string) (json.RawMessage, error) {

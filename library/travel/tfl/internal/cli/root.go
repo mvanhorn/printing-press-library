@@ -483,7 +483,9 @@ See README.md or the bundled SKILL.md for recipes.`,
 		// GET never runs the one-way schema migration. The sync.Once is
 		// not consumed on a skip, so a later real call in this process
 		// still seeds.
-		if !noLearnActive(flags) && !dryRunActive(flags, cmd.Root()) && !shouldSkipLearnHook(cmd.CommandPath()) && commandMayWriteStore(cmd) {
+		// A command pointed at a custom --db must not create or migrate
+		// the default store as a side effect.
+		if !noLearnActive(flags) && !dryRunActive(flags, cmd.Root()) && !shouldSkipLearnHook(cmd.CommandPath()) && commandMayWriteStore(cmd) && !customDBRequested(cmd) {
 			runLearnInitOnce(cmd.Context())
 			runPlaybookInitOnce(cmd.Context())
 		}
@@ -606,6 +608,16 @@ var learnHookSkipList = map[string]struct{}{
 	"completion":    {},
 	"version":       {},
 	"local-data":    {},
+}
+
+// customDBRequested reports whether cmd was given an explicit --db path, in
+// which case the default store must not be touched.
+func customDBRequested(cmd *cobra.Command) bool {
+	if cmd == nil {
+		return false
+	}
+	f := cmd.Flags().Lookup("db")
+	return f != nil && f.Changed && strings.TrimSpace(f.Value.String()) != ""
 }
 
 // shouldSkipLearnHook reports whether a recall pre-run hook should

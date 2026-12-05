@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -291,5 +292,62 @@ func TestStreamingHTTPClientDropsWholeCallTimeout(t *testing.T) {
 	}
 	if base.Timeout != 60*time.Second {
 		t.Fatalf("StreamingHTTPClient mutated the JSON client's Timeout to %s", base.Timeout)
+	}
+}
+
+func TestVolatileLivePathsBypassResponseCache(t *testing.T) {
+	var hits int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = fmt.Fprintf(w, `{"hit":%d}`, hits)
+	}))
+	t.Cleanup(server.Close)
+
+	c := New(&config.Config{BaseURL: server.URL}, time.Second, 0)
+	c.HTTPClient = server.Client()
+	c.cacheDir = t.TempDir()
+
+	for _, path := range []string{"/Line/victoria/Arrivals/940GZZLUOXC", "/Line/Mode/tube/Status", "/Mode/tube/Arrivals", "/StopPoint/940GZZLUOXC/Arrivals", "/Road/all/Disruption/x", "/BikePoint"} {
+		before := hits
+		first, err := c.Get(context.Background(), path, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		second, err := c.Get(context.Background(), path, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		if hits != before+2 || string(first) == string(second) {
+			t.Fatalf("%s served from cache: first=%s second=%s hits=%d", path, first, second, hits-before)
+		}
+	}
+
+	// Static reference data still uses the cache.
+	before := hits
+	if _, err := c.Get(context.Background(), "/Line/Meta/Modes", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Get(context.Background(), "/Line/Meta/Modes", nil); err != nil {
+		t.Fatal(err)
+	}
+	if hits != before+1 {
+		t.Fatalf("/Line/Meta/Modes not cached: %d upstream hits", hits-before)
+	}
+}
+
+func TestIsVolatileLivePath(t *testing.T) {
+	cases := map[string]bool{
+		"/Line/Meta/DisruptionCategories": false,
+		"/Line/Meta/Modes":                false,
+		"/StopPoint/Search/oxford":        false,
+		"/Line/victoria/Status?detail=1":  true,
+		"/Occupancy/CarPark":              true,
+		"/BikePoint/Search":               true,
+	}
+	for in, want := range cases {
+		if got := isVolatileLivePath(in); got != want {
+			t.Errorf("isVolatileLivePath(%q) = %v, want %v", in, got, want)
+		}
 	}
 }

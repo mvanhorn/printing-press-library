@@ -37,6 +37,15 @@ type changedView struct {
 	Note         string         `json:"note,omitempty"`
 }
 
+// snapshotQueryer is satisfied by *sql.DB, *sql.Conn and *sql.Tx.
+type snapshotQueryer interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+type snapshotExecer interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+}
+
 type prevSnapshot struct {
 	fetchedAt string
 	rows      map[string]lineStatus
@@ -44,7 +53,7 @@ type prevSnapshot struct {
 
 // loadPreviousSnapshots returns, per line, the most recent stored status.
 // Rows are drained before returning so callers can write afterwards.
-func loadPreviousSnapshots(ctx context.Context, db *sql.DB, lineIDs []string) (prevSnapshot, error) {
+func loadPreviousSnapshots(ctx context.Context, db snapshotQueryer, lineIDs []string) (prevSnapshot, error) {
 	prev := prevSnapshot{rows: map[string]lineStatus{}}
 	if len(lineIDs) == 0 {
 		return prev, nil
@@ -101,24 +110,68 @@ func diffStatuses(prev map[string]lineStatus, cur []lineStatus) []statusChange {
 	return out
 }
 
-func saveSnapshot(ctx context.Context, db *sql.DB, at string, cur []lineStatus) error {
-	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	stmt, err := tx.PrepareContext(ctx, `INSERT OR REPLACE INTO tfl_status_snapshots (run_id, fetched_at, line_id, line_name, mode, severity, status, reason) VALUES (?,?,?,?,?,?,?,?)`)
-	if err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	defer stmt.Close()
+func saveSnapshot(ctx context.Context, db snapshotExecer, at string, cur []lineStatus) error {
 	for _, c := range cur {
-		if _, err := stmt.ExecContext(ctx, at, at, c.LineID, c.Name, c.Mode, c.Severity, c.Status, c.Reason); err != nil {
-			_ = tx.Rollback()
+		if _, err := db.ExecContext(ctx, `INSERT OR REPLACE INTO tfl_status_snapshots (run_id, fetched_at, line_id, line_name, mode, severity, status, reason) VALUES (?,?,?,?,?,?,?,?)`, at, at, c.LineID, c.Name, c.Mode, c.Severity, c.Status, c.Reason); err != nil {
 			return fmt.Errorf("saving snapshot for %s: %w", c.LineID, err)
 		}
 	}
-	return tx.Commit()
+	return nil
+}
+
+// compareAndSaveSnapshot reads the previous snapshot, diffs it against cur and
+// stores cur, all inside one BEGIN IMMEDIATE transaction so overlapping
+// 'changed' runs are serialized. observedAt is when cur was fetched; if a
+// newer observation was stored meanwhile, cur is discarded rather than saved
+// as the latest state (which would reverse the apparent change).
+func compareAndSaveSnapshot(ctx context.Context, db *sql.DB, observedAt string, cur []lineStatus) (changedView, bool, error) {
+	view := changedView{CheckedAt: observedAt, LinesChecked: len(cur), Changes: make([]statusChange, 0)}
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return view, false, err
+	}
+	defer conn.Close()
+	if _, err := conn.ExecContext(ctx, "BEGIN IMMEDIATE"); err != nil {
+		return view, false, fmt.Errorf("locking snapshot store: %w", err)
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			_, _ = conn.ExecContext(context.Background(), "ROLLBACK")
+		}
+	}()
+	ids := make([]string, 0, len(cur))
+	for _, l := range cur {
+		ids = append(ids, l.LineID)
+	}
+	prev, err := loadPreviousSnapshots(ctx, conn, ids)
+	if err != nil {
+		return view, false, err
+	}
+	view.PreviousAt = prev.fetchedAt
+	if prev.fetchedAt != "" && prev.fetchedAt >= observedAt {
+		// Another run stored a newer (or same-instant) observation while
+		// this one was fetching. Report nothing rather than a reversal.
+		view.Note = "a newer snapshot was recorded by an overlapping run; this observation was discarded"
+		if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+			return view, false, err
+		}
+		committed = true
+		return view, true, nil
+	}
+	view.Changes = diffStatuses(prev.rows, cur)
+	if len(prev.rows) == 0 {
+		view.Baseline = true
+		view.Note = "first snapshot for these lines recorded; run again later to see changes"
+	}
+	if err := saveSnapshot(ctx, conn, observedAt, cur); err != nil {
+		return view, false, err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return view, false, fmt.Errorf("committing snapshot: %w", err)
+	}
+	committed = true
+	return view, false, nil
 }
 
 func newNovelChangedCmd(flags *rootFlags) *cobra.Command {
@@ -149,10 +202,6 @@ first run records a baseline and reports no changes. Snapshots also feed
 				return err
 			}
 			modes := normalizeModes(flagModes)
-			cur, err := fetchLineStatusByMode(ctx, c, modes)
-			if err != nil {
-				return classifyAPIError(cmd.ErrOrStderr(), err, flags)
-			}
 			if dbPath == "" {
 				dbPath = defaultDBPath("tfl-pp-cli")
 			}
@@ -164,22 +213,19 @@ first run records a baseline and reports no changes. Snapshots also feed
 			if err := store.EnsureTflStatusSnapshots(ctx, st.DB()); err != nil {
 				return err
 			}
-			ids := make([]string, 0, len(cur))
-			for _, l := range cur {
-				ids = append(ids, l.LineID)
+			cur, err := fetchLineStatusByMode(ctx, c, modes)
+			if err != nil {
+				return classifyAPIError(cmd.ErrOrStderr(), err, flags)
 			}
-			prev, err := loadPreviousSnapshots(ctx, st.DB(), ids)
+			observedAt := time.Now().UTC().Format(snapshotTimeLayout)
+			view, discarded, err := compareAndSaveSnapshot(ctx, st.DB(), observedAt, cur)
 			if err != nil {
 				return err
 			}
-			now := time.Now().UTC().Format(snapshotTimeLayout)
-			view := changedView{Modes: modes, CheckedAt: now, PreviousAt: prev.fetchedAt, LinesChecked: len(cur), Changes: diffStatuses(prev.rows, cur)}
-			if len(prev.rows) == 0 {
-				view.Baseline = true
-				view.Note = "first snapshot for these lines recorded; run again later to see changes"
-			}
-			if err := saveSnapshot(ctx, st.DB(), now, cur); err != nil {
-				return err
+			view.Modes = modes
+			if discarded && wantsHumanTable(cmd.OutOrStdout(), flags) {
+				fmt.Fprintln(cmd.OutOrStdout(), view.Note)
+				return nil
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)

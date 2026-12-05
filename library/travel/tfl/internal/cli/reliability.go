@@ -159,17 +159,24 @@ Snapshots are recorded by 'changed'; run it on a schedule (for example every
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			st, err := store.OpenWithContext(ctx, dbPath)
+			// Reports never migrate or create tables: open read-only and
+			// treat a store without the snapshot table as no history.
+			st, err := store.OpenReadOnlyContext(ctx, dbPath)
 			if err != nil {
 				return fmt.Errorf("opening database: %w", err)
 			}
 			defer st.Close()
-			if err := store.EnsureTflStatusSnapshots(ctx, st.DB()); err != nil {
-				return err
-			}
-			samples, runs, err := loadSamples(ctx, st.DB(), time.Now().Add(-window), view.Mode)
+			hasTable, err := store.HasTflStatusSnapshots(ctx, st.DB())
 			if err != nil {
 				return err
+			}
+			var samples []snapshotSample
+			var runs int
+			if hasTable {
+				samples, runs, err = loadSamples(ctx, st.DB(), time.Now().Add(-window), view.Mode)
+				if err != nil {
+					return err
+				}
 			}
 			view.Snapshots = runs
 			view.Lines = aggregateReliability(samples)

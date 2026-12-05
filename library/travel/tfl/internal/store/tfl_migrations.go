@@ -31,3 +31,14 @@ func EnsureTflStatusSnapshots(ctx context.Context, db *sql.DB) error {
 	}
 	return nil
 }
+
+// HasTflStatusSnapshots reports whether the snapshot table exists. It only
+// reads sqlite_master, so it is safe on a read-only connection.
+func HasTflStatusSnapshots(ctx context.Context, db *sql.DB) (bool, error) {
+	var n int
+	err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'tfl_status_snapshots'`).Scan(&n)
+	if err != nil {
+		return false, fmt.Errorf("checking tfl_status_snapshots: %w", err)
+	}
+	return n > 0, nil
+}
