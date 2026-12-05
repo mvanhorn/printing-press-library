@@ -64,6 +64,9 @@ func newAssetsGetCmd(flags *rootFlags) *cobra.Command {
 				data, prov, err = readStoredAssets(cmd.Context(), flags, ids, "user_requested", cmd.ErrOrStderr())
 			} else {
 				data, prov, err = resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "assets", false, path, params, nil, "results", cmd.ErrOrStderr())
+				if err == nil {
+					saveAutoRead(cmd.Context(), flags, prov, data)
+				}
 				if err != nil && isNetworkError(err) && flags.dataSource != "live" {
 					if ids, idErr := normalizeAssetIDs([]string{flagIds}); idErr == nil && len(ids) > 0 {
 						if localData, localProv, localErr := readStoredAssets(cmd.Context(), flags, ids, "api_unreachable", cmd.ErrOrStderr()); localErr == nil {

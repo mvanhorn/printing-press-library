@@ -108,21 +108,10 @@ func newAssetsListCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("limit") {
 					pageSize = flagLimit
 				}
-				items, capped, scrollErr := scrollCatalogRaw(ctx, c, queryParams, flagScrollId, pageSize, flagMaxResults)
-				if scrollErr != nil {
-					return classifyAPIError(cmd.OutOrStdout(), scrollErr, flags)
-				}
-				if items == nil {
-					items = []json.RawMessage{}
-				}
-				if capped {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: stopped at --max-results %d; more matches may remain.\n", flagMaxResults)
-				}
-				data, err = json.Marshal(items)
+				data, prov, err = scrollAssetsWithFallback(ctx, c, flags, path, queryParams, flagScrollId, pageSize, flagMaxResults, cmd.ErrOrStderr())
 				if err != nil {
-					return err
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
-				prov = DataProvenance{Source: "live", ResourceType: "assets"}
 			} else {
 				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "assets", path, queryParams, nil, flagAll, "offset", "offset", "limit", 25, "", "", "results", cmd.ErrOrStderr())
 			}

@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "ecf2466c2b33ec0511f717c1503666effd7356040ba2dfbf8ea2c24311099dad",
+  "source_fingerprint": "eff71021b7ba153d73743254cf6e7a9b08ef04fa7e92b7573eb57d96eac70699",
   "source_files": {
     "cmd/socrata-discovery-pp-cli/main.go": "7e22634b51c64da58ef5f270e70520d3daa2863bbac0193e5d8cc15414558124",
     "cmd/socrata-discovery-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -24,10 +24,10 @@
     "internal/cli/analytics.go": "63ae4c00bb7e408582a24c62ccb6803e2f91dd1121fa2e40d34167db2b328ea7",
     "internal/cli/api_discovery.go": "165137e0537a9e19dc84c2bbbb8159ad970aa924f4979b8e79c733f4eea97541",
     "internal/cli/assets.go": "b34890a0f19a442344062d074939b6065b3101cc30299e2c0750fc6df343339b",
-    "internal/cli/assets_get.go": "9e9c264eb6f86ac641412059a87c7423824f24c71a38121893589e8386211d45",
-    "internal/cli/assets_list.go": "51ff3191429dac59b80ee557d1df7b4ff3db1f4790df7c586be1dca0ad3dc5f0",
+    "internal/cli/assets_get.go": "5470a187738e37c720abb85064c4f47a7926916f6dc60927cd77b6901181eb0d",
+    "internal/cli/assets_list.go": "eb8c045a6ee2261235b3964330dfd21c056589efa86f5ed6d9c24a882f059f38",
     "internal/cli/assets_local.go": "57d62563448b215638a20500dffdc7072cd5632593f6f1365cebb2dd3a8d8d52",
-    "internal/cli/assets_scroll.go": "056996fb637a8bd07da1725f556712e7c4775ca1fe747ee87675c3d216fc8373",
+    "internal/cli/assets_scroll.go": "4a007949b974c6524c3f3cb7f6ad2d01051276ccaf72cf4547e70f31752fe42a",
     "internal/cli/channel_workflow.go": "f1821a26a88ad11e8d170de886bf57ec9e7dece0dbf1f808da7bbec4c96238a5",
     "internal/cli/columns.go": "06757c9d3b3831feb7d0f4fc5f1211a10a152cdf06453056ee6a541ea2523105",
     "internal/cli/columns_test.go": "1650c7a6aa60a7ac0966c2473299fd2479598d9179afc05b3c6c364b8ad50912",
@@ -75,7 +75,7 @@
     "internal/cli/search.go": "d987d5269729a86454f0fe372898dab617fd709afe23ab527e11aefc4422eab1",
     "internal/cli/socrata_catalog.go": "936505b1b7460370fc4aad3b5e9ebd90b8c6d404a51611e142f2eed37c012acc",
     "internal/cli/socrata_catalog_test.go": "92cd7077d042b671f877be126ab9a377faac01352d461f074d93b4b53f62a30b",
-    "internal/cli/socrata_review_fixes_test.go": "8b718f4996c58c82c5b44fd4d7f77f7ee69aa2328bfceebc300fe6f203bac412",
+    "internal/cli/socrata_review_fixes_test.go": "334d83ecf6a1aaa2518bab9d537d56bf829126e1c908513cbbf6e8e0d1327549",
     "internal/cli/stale.go": "c215f5249ea10e5d3a959380e53758ebea374404ddebbbed0a4484e567d9ae0c",
     "internal/cli/stale_test.go": "9a655cb2c9ed22ac3a5c865247b37e40833dffb2df2d9ee9d10bcf0462d8e327",
     "internal/cli/sync.go": "5a14b8538f48926f5d568ca4f3faa1dfd8196c8716c24f9f7b896122c35b65c6",

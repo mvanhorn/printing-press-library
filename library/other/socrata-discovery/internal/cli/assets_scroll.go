@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"strconv"
 
 	"github.com/mvanhorn/printing-press-library/library/other/socrata-discovery/internal/cliutil"
@@ -91,4 +92,57 @@ func scrollCatalogRaw(ctx context.Context, c catalogGetter, base map[string]stri
 			return out, true, nil
 		}
 	}
+}
+
+// saveAutoRead keeps the auto data source's write-through behavior for the
+// hand-routed asset reads: successful live results reach the local store.
+// writeThroughCache honors the no-local-data switch.
+func saveAutoRead(ctx context.Context, flags *rootFlags, prov DataProvenance, data json.RawMessage) {
+	if flags.dataSource != "auto" || prov.Source != "live" {
+		return
+	}
+	writeThroughCache(ctx, "assets", data)
+}
+
+// scrollAssetsWithFallback runs the scroll read for `assets list --all`. In
+// auto mode a successful read is saved locally, and a network error falls
+// back to synced data through the generic local reader, which marks the
+// result as local and applies the full-sync completeness rule.
+func scrollAssetsWithFallback(ctx context.Context, c catalogGetter, flags *rootFlags, path string, params map[string]string, startAfter string, pageSize, maxResults int, warn io.Writer) (json.RawMessage, DataProvenance, error) {
+	items, capped, err := scrollCatalogRaw(ctx, c, params, startAfter, pageSize, maxResults)
+	if err != nil {
+		if flags.dataSource != "auto" || !isNetworkError(err) {
+			return nil, DataProvenance{}, err
+		}
+		localParams := make(map[string]string, len(params))
+		for k, v := range params {
+			if k == "offset" || k == "limit" || k == "scroll_id" || k == "order" || v == "" {
+				continue
+			}
+			localParams[k] = v
+		}
+		data, prov, localErr := scrollLocalFallback(ctx, flags, warn, path, localParams)
+		if localErr != nil {
+			return nil, DataProvenance{}, localFallbackError(err, localErr)
+		}
+		return data, attachFreshness(prov, flags), nil
+	}
+	if items == nil {
+		items = []json.RawMessage{}
+	}
+	if capped && warn != nil {
+		fmt.Fprintf(warn, "warning: stopped at --max-results %d; more matches may remain.\n", maxResults)
+	}
+	data, err := json.Marshal(items)
+	if err != nil {
+		return nil, DataProvenance{}, err
+	}
+	prov := attachFreshness(DataProvenance{Source: "live", ResourceType: "assets"}, flags)
+	saveAutoRead(ctx, flags, prov, data)
+	return data, prov, nil
+}
+
+// scrollLocalFallback is swappable in tests.
+var scrollLocalFallback = func(ctx context.Context, flags *rootFlags, warn io.Writer, path string, params map[string]string) (json.RawMessage, DataProvenance, error) {
+	return resolveLocal(ctx, flags, warn, "assets", true, path, params, networkFallbackReason)
 }

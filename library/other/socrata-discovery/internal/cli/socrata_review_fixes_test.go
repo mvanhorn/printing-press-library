@@ -6,7 +6,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"net"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -138,5 +142,106 @@ func TestEmitRowsHonorsFormatFlags(t *testing.T) {
 	}
 	if handled, _ := run(&rootFlags{}); handled {
 		t.Fatal("default output should fall through to JSON/human rendering")
+	}
+}
+
+// isolatedStore points the default store path at a temp dir.
+func isolatedStore(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_DATA_HOME", dir)
+	t.Setenv("XDG_STATE_HOME", dir)
+	t.Setenv("XDG_CACHE_HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	t.Setenv(noLocalDataEnvVar, "")
+	p := defaultDBPath("socrata-discovery-pp-cli")
+	if !strings.HasPrefix(p, dir) {
+		t.Fatalf("store path %q is not isolated under %q", p, dir)
+	}
+	return p
+}
+
+func storedAssetIDs(t *testing.T, dbPath string) []string {
+	t.Helper()
+	db, err := store.Open(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	found, _, err := lookupStoredAssets(db, []string{"a000-0000", "a000-0001", "a000-0002"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, raw := range found {
+		var r catalogResult
+		_ = json.Unmarshal(raw, &r)
+		ids = append(ids, r.Resource.ID)
+	}
+	return ids
+}
+
+func TestScrollAutoSavesLiveResults(t *testing.T) {
+	dbPath := isolatedStore(t)
+	f := &fakeScroll{ids: scrollIDs(3)}
+	_, prov, err := scrollAssetsWithFallback(context.Background(), f, &rootFlags{dataSource: "auto"}, "/v1", nil, "", 1000, 0, nil)
+	if err != nil || prov.Source != "live" {
+		t.Fatalf("prov=%v err=%v", prov, err)
+	}
+	if got := storedAssetIDs(t, dbPath); len(got) != 3 {
+		t.Fatalf("auto read saved %v, want 3 assets", got)
+	}
+}
+
+func TestScrollLiveAndDisabledDoNotSave(t *testing.T) {
+	dbPath := isolatedStore(t)
+	if _, _, err := scrollAssetsWithFallback(context.Background(), &fakeScroll{ids: scrollIDs(3)}, &rootFlags{dataSource: "live"}, "/v1", nil, "", 1000, 0, nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(noLocalDataEnvVar, "1")
+	if _, _, err := scrollAssetsWithFallback(context.Background(), &fakeScroll{ids: scrollIDs(3)}, &rootFlags{dataSource: "auto"}, "/v1", nil, "", 1000, 0, nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(noLocalDataEnvVar, "")
+	if _, err := os.Stat(dbPath); err == nil {
+		if got := storedAssetIDs(t, dbPath); len(got) != 0 {
+			t.Fatalf("live/no-local-data reads saved %v", got)
+		}
+	}
+}
+
+type offlineCatalog struct{}
+
+func (offlineCatalog) Get(context.Context, string, map[string]string) (json.RawMessage, error) {
+	return nil, &net.OpError{Op: "dial", Net: "tcp", Err: errors.New("connection refused")}
+}
+
+func TestScrollFallsBackToLocalOnNetworkError(t *testing.T) {
+	orig := scrollLocalFallback
+	defer func() { scrollLocalFallback = orig }()
+	var gotParams map[string]string
+	scrollLocalFallback = func(_ context.Context, _ *rootFlags, _ io.Writer, _ string, params map[string]string) (json.RawMessage, DataProvenance, error) {
+		gotParams = params
+		return json.RawMessage(`[{"resource":{"id":"ijzp-q8t2"}}]`), DataProvenance{Source: "local", Reason: networkFallbackReason}, nil
+	}
+	data, prov, err := scrollAssetsWithFallback(context.Background(), offlineCatalog{}, &rootFlags{dataSource: "auto"}, "/v1", map[string]string{"q": "crime", "limit": "25"}, "", 1000, 0, nil)
+	if err != nil || prov.Source != "local" || prov.Reason != networkFallbackReason || !strings.Contains(string(data), "ijzp-q8t2") {
+		t.Fatalf("data=%s prov=%v err=%v", data, prov, err)
+	}
+	if gotParams["q"] != "crime" || gotParams["limit"] != "" {
+		t.Fatalf("fallback params = %v", gotParams)
+	}
+	if _, _, err := scrollAssetsWithFallback(context.Background(), offlineCatalog{}, &rootFlags{dataSource: "live"}, "/v1", nil, "", 1000, 0, nil); err == nil {
+		t.Fatal("--data-source live must not fall back")
+	}
+}
+
+func TestReadStoredAssetsAfterAutoSave(t *testing.T) {
+	isolatedStore(t)
+	saveAutoRead(context.Background(), &rootFlags{dataSource: "auto"}, DataProvenance{Source: "live"}, json.RawMessage(`[{"resource":{"id":"ijzp-q8t2","name":"Crimes"}}]`))
+	data, prov, err := readStoredAssets(context.Background(), &rootFlags{}, []string{"ijzp-q8t2"}, "user_requested", nil)
+	if err != nil || prov.Source != "local" || !strings.Contains(string(data), "Crimes") {
+		t.Fatalf("data=%s prov=%v err=%v", data, prov, err)
 	}
 }
