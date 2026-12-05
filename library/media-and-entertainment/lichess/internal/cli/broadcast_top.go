@@ -30,10 +30,20 @@ func newBroadcastTopCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "broadcast", path, retainCLIQueryParams(cmd, map[string]string{
+			params := retainCLIQueryParams(cmd, map[string]string{
 				"page": formatCLIParamValue(flagPage),
 				"html": formatCLIParamValue(flagHtml),
-			}, map[string][]string{"page": {"page"}, "html": {"html"}}, "page", "page"), nil, flagAll, "page", "page", "", 0, "", "", "", cmd.ErrOrStderr())
+			}, map[string][]string{"page": {"page"}, "html": {"html"}}, "page", "page")
+			// A single page returns the full {active, upcoming, past} object.
+			// --all walks broadcast history (past.currentPageResults via
+			// past.nextPage) and stops cleanly at Lichess's history window.
+			var data json.RawMessage
+			var prov DataProvenance
+			if flagAll {
+				data, prov, err = resolveBroadcastHistoryAll(ctx, c, flags, path, params, cmd.ErrOrStderr())
+			} else {
+				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "broadcast", path, params, nil, false, "page", "page", "", 0, "", "", "", cmd.ErrOrStderr())
+			}
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -61,15 +62,20 @@ func newGamesPromotedCmd(flags *rootFlags) *cobra.Command {
 			}
 			if cmd.Flags().Changed("perf-type") {
 				allowedPerfType := []string{"ultraBullet", "bullet", "blitz", "rapid", "classical", "correspondence", "chess960", "crazyhouse", "antichess", "atomic", "horde", "kingOfTheHill", "racingKings", "threeCheck"}
-				validPerfType := false
-				for _, v := range allowedPerfType {
-					if flagPerfType == v {
-						validPerfType = true
-						break
+				// Lichess accepts a comma-separated list of perf types
+				// (e.g. "blitz,rapid"); validate each entry on its own.
+				for _, entry := range strings.Split(flagPerfType, ",") {
+					entry = strings.TrimSpace(entry)
+					validPerfType := false
+					for _, v := range allowedPerfType {
+						if entry == v {
+							validPerfType = true
+							break
+						}
 					}
-				}
-				if !validPerfType {
-					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagPerfType, "perf-type", allowedPerfType))
+					if !validPerfType {
+						return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: each comma-separated entry must be one of %v", entry, "perf-type", allowedPerfType))
+					}
 				}
 			}
 			if cmd.Flags().Changed("color") {
@@ -96,24 +102,6 @@ func newGamesPromotedCmd(flags *rootFlags) *cobra.Command {
 				}
 				if !validSort {
 					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagSort, "sort", allowedSort))
-				}
-			}
-			if cmd.Flags().Changed("vs") {
-				var parsedVs any
-				if err := json.Unmarshal([]byte(flagVs), &parsedVs); err != nil {
-					return fmt.Errorf("--vs must be valid JSON: %w", err)
-				}
-			}
-			if cmd.Flags().Changed("perf-type") {
-				var parsedPerfType any
-				if err := json.Unmarshal([]byte(flagPerfType), &parsedPerfType); err != nil {
-					return fmt.Errorf("--perf-type must be valid JSON: %w", err)
-				}
-			}
-			if cmd.Flags().Changed("color") {
-				var parsedColor any
-				if err := json.Unmarshal([]byte(flagColor), &parsedColor); err != nil {
-					return fmt.Errorf("--color must be valid JSON: %w", err)
 				}
 			}
 			c, err := flags.newClient()

@@ -2386,6 +2386,15 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 			}
 			return nil, 0, opCtx.Err()
 		}
+		// A 429 seen by any caller starts a shared cooldown. Honor it while
+		// holding the slot so no queued worker sends before it expires.
+		if err := waitLichessCooldown(opCtx); err != nil {
+			<-lichessRequestSlot
+			if cancelAttempt != nil {
+				cancelAttempt()
+			}
+			return nil, 0, err
+		}
 		resp, err := httpClient.Do(req)
 		if err != nil {
 			<-lichessRequestSlot
@@ -2422,6 +2431,11 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		}
 
 		respBody, err := readLimitedResponse(resp, streamIdle, cancelAttempt)
+		if resp.StatusCode == http.StatusTooManyRequests {
+			// Record the cooldown before releasing the slot so the next
+			// queued request sees it.
+			noteLichessCooldown(lichessCooldownFor(resp.Header.Get("Retry-After"), attempt, time.Now().UTC()))
+		}
 		<-lichessRequestSlot
 		if cancelAttempt != nil {
 			// The body is already closed. Canceling while the transport is
@@ -2522,12 +2536,7 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		// surfaces as cancellation.
 		if resp.StatusCode == http.StatusTooManyRequests {
 			c.limiter.OnRateLimit()
-			wait := platform.RetryAfterDelay(resp.Header.Get("Retry-After"), attempt, time.Now().UTC(), nil)
-			// Lichess documents a one-minute cooldown after a 429. Without a
-			// Retry-After header, never retry sooner than that.
-			if strings.TrimSpace(resp.Header.Get("Retry-After")) == "" && wait < lichessRateLimitCooldown {
-				wait = lichessRateLimitCooldown
-			}
+			wait := lichessCooldownFor(resp.Header.Get("Retry-After"), attempt, time.Now().UTC())
 			if attempt < maxRetries && canRetryAmbiguousFailure && retryWithinBudget(wait) {
 				if c.platformSession != nil {
 					c.platformSession.RecordRateLimitRetry(wait)
@@ -2702,6 +2711,53 @@ var lichessRequestSlot = make(chan struct{}, 1)
 
 // lichessRateLimitCooldown is the documented wait after a Lichess 429.
 const lichessRateLimitCooldown = time.Minute
+
+// lichessCooldownUntil is the process-wide time before which no request may
+// be sent, set by any caller that receives a 429.
+var (
+	lichessCooldownMu    sync.Mutex
+	lichessCooldownUntil time.Time
+)
+
+// lichessCooldownFor returns the wait after a 429: Retry-After when present,
+// otherwise at least the documented one-minute cooldown.
+func lichessCooldownFor(retryAfter string, attempt int, now time.Time) time.Duration {
+	wait := platform.RetryAfterDelay(retryAfter, attempt, now, nil)
+	if strings.TrimSpace(retryAfter) == "" && wait < lichessRateLimitCooldown {
+		wait = lichessRateLimitCooldown
+	}
+	return wait
+}
+
+// noteLichessCooldown extends the shared cooldown to now+wait.
+func noteLichessCooldown(wait time.Duration) {
+	until := time.Now().Add(wait)
+	lichessCooldownMu.Lock()
+	if until.After(lichessCooldownUntil) {
+		lichessCooldownUntil = until
+	}
+	lichessCooldownMu.Unlock()
+}
+
+// waitLichessCooldown blocks until the shared cooldown has passed or ctx ends.
+// Callers hold lichessRequestSlot, so every queued request waits behind it.
+func waitLichessCooldown(ctx context.Context) error {
+	for {
+		lichessCooldownMu.Lock()
+		remaining := time.Until(lichessCooldownUntil)
+		lichessCooldownMu.Unlock()
+		if remaining <= 0 {
+			return nil
+		}
+		timer := time.NewTimer(remaining)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		case <-timer.C:
+		}
+	}
+}
 
 // isNDJSONContentType reports a newline-delimited JSON media type.
 func isNDJSONContentType(ct string) bool {

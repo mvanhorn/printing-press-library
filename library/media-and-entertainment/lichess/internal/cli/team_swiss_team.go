@@ -56,24 +56,6 @@ func newTeamSwissTeamCmd(flags *rootFlags) *cobra.Command {
 					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagStatus, "status", allowedStatus))
 				}
 			}
-			if cmd.Flags().Changed("status") {
-				var parsedStatus any
-				if err := json.Unmarshal([]byte(flagStatus), &parsedStatus); err != nil {
-					return fmt.Errorf("--status must be valid JSON: %w", err)
-				}
-			}
-			if cmd.Flags().Changed("created-by") {
-				var parsedCreatedBy any
-				if err := json.Unmarshal([]byte(flagCreatedBy), &parsedCreatedBy); err != nil {
-					return fmt.Errorf("--created-by must be valid JSON: %w", err)
-				}
-			}
-			if cmd.Flags().Changed("name") {
-				var parsedName any
-				if err := json.Unmarshal([]byte(flagName), &parsedName); err != nil {
-					return fmt.Errorf("--name must be valid JSON: %w", err)
-				}
-			}
 			path := "/api/team/{teamId}/swiss"
 			if len(args) < 1 || args[0] == "" {
 				return usageErr(fmt.Errorf("teamId is required\nUsage: %s <%s>", cmd.CommandPath(), "teamId"))

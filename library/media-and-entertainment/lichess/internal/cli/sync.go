@@ -439,6 +439,14 @@ func syncResource(ctx context.Context, c interface {
 	Get(context.Context, string, map[string]string) (json.RawMessage, error)
 	RateLimit() float64
 }, db *store.Store, resource, sinceTS string, full bool, maxPages int, latestOnly bool, prune bool, userParams *syncUserParams, syncEvents io.Writer) syncResult {
+	// The Lichess team directory spans tens of thousands of pages. Without an
+	// explicit --max-pages, sync one page and report the cap honestly instead
+	// of either walking for hours or claiming the directory is complete.
+	teamPageCapDefaulted := false
+	if resource == "team" && maxPages == 0 {
+		maxPages = lichessTeamDefaultMaxPages
+		teamPageCapDefaulted = true
+	}
 	started := time.Now()
 	if syncEvents == nil {
 		syncEvents = io.Discard
@@ -646,6 +654,18 @@ func syncResource(ctx context.Context, c interface {
 		sortEffective = effectiveSince != "" && sortParam != "" && sortValue != "" && sortField != "" && params[sortParam] == sortValue
 
 		data, err := syncGet(ctx, c, resource, "", path, params)
+		if err != nil && resource == "broadcast" && pagesFetched > 0 && isLichessHistoryCapError(err) {
+			// Lichess serves only a recent window of broadcast history and
+			// answers 400 "resource too old" past it. Keep what was synced and
+			// report the walk as capped, not complete.
+			outcome.reason = "lichess_history_window"
+			if humanFriendly {
+				fmt.Fprintf(os.Stderr, "\n  %s: Lichess stopped serving older history after %d page(s)\n", resource, pagesFetched)
+			} else {
+				fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"lichess_history_window","message":"Lichess stopped serving older broadcast history after %d page(s); older history is not available from the API."}`+"\n", resource, pagesFetched)
+			}
+			break
+		}
 		if err != nil {
 			if w, ok := isSyncAccessWarning(err); ok {
 				if !humanFriendly {
@@ -675,6 +695,7 @@ func syncResource(ctx context.Context, c interface {
 		// Try to extract items from the response.
 		// Strategy: try array first, then common wrapper keys.
 		items, nextCursor, hasMore := extractPageItemsWithPagination(data, pageSize.cursorParam, pageSize.nextCursorPath, responsePathForResource(resource, path)...)
+		bodyDeclaredNext := (resource == "broadcast" || resource == "team") && pageSize.cursorType == "page" && hasMore && nextCursor != "" && nextCursor != cursor
 		if responseDeclaresFailure(data) {
 			err := fmt.Errorf("%s response declared failure", resource)
 			if !humanFriendly {
@@ -878,7 +899,7 @@ func syncResource(ctx context.Context, c interface {
 		// sync_error output in the same stream.
 		if maxPages > 0 && pagesFetched >= maxPages {
 			truncatedByCap := resourceSupportsPagination(resource) && hasMore
-			truncatedByCap = truncatedByCap && !shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)
+			truncatedByCap = truncatedByCap && (bodyDeclaredNext || !shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit))
 			capResumed := false
 			if truncatedByCap {
 				capExitCursor = nextCursor
@@ -899,7 +920,14 @@ func syncResource(ctx context.Context, c interface {
 			// watermark unchanged.
 			capTruncated = capResumed && fetchedThisPage >= capPageLimit
 			if capResumed {
-				if !latestOnly {
+				if !latestOnly && teamPageCapDefaulted {
+					capExitHit = true
+					if humanFriendly {
+						fmt.Fprintf(os.Stderr, "\n  %s: synced the first %d page(s) of the Lichess team directory; pass --max-pages N to sync more\n", resource, maxPages)
+					} else {
+						fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"max_pages_cap_hit","message":"synced the first %d page(s) of the Lichess team directory; data is partial. Pass --max-pages N to sync more pages."}`+"\n", resource, maxPages)
+					}
+				} else if !latestOnly {
 					capExitHit = true
 					if humanFriendly {
 						fmt.Fprintf(os.Stderr, "\n  %s: reached --max-pages limit (%d pages, %d items)\n", resource, maxPages, totalCount)
@@ -916,7 +944,7 @@ func syncResource(ctx context.Context, c interface {
 			} else if unprovable := paginationEndUnprovable(resourceSupportsPagination(resource), nextCursor, fetchedThisPage, capPageLimit, data, responsePathForResource(resource, path)...); unprovable && !totalProof.reached() {
 				outcome.reason = "cursor_unavailable"
 			} else if !hasMore ||
-				shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, capPageLimit) {
+				(!bodyDeclaredNext && shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, capPageLimit)) {
 				outcome.complete = true
 				outcome.countProven = unprovable && totalProof.reached()
 			} else {
@@ -956,7 +984,9 @@ func syncResource(ctx context.Context, c interface {
 			}
 			outcome.countProven = true
 		}
-		if !hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit) {
+		// A body-declared next page wins over the short-page heuristic:
+		// Lichess pages broadcast history at ~24 rows regardless of limit.
+		if !hasMore || (!bodyDeclaredNext && shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)) {
 			outcome.complete = true
 			break
 		}
@@ -1119,9 +1149,11 @@ func syncResource(ctx context.Context, c interface {
 	if reconcileErr != nil {
 		return syncResult{Resource: resource, Count: cachedCount, Warn: reconcileErr, Duration: time.Since(started)}
 	}
-	// An operator cap (--max-pages, --latest-only) is a finished walk.
+	// An operator cap (--max-pages, --latest-only) is a finished walk, and so
+	// is Lichess's history window: everything the API serves was stored and
+	// the cap was already reported. Neither marks the store complete.
 	// cursor_unavailable and stuck_page are not: the store is missing rows.
-	if !outcome.complete && outcome.reason != "max_pages_cap" {
+	if !outcome.complete && outcome.reason != "max_pages_cap" && outcome.reason != "lichess_history_window" {
 		reason := syncIncompleteReason(outcome.reason)
 		if !humanFriendly {
 			fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"%s","total":%d}`+"\n", resource, reason, cachedCount)
@@ -2972,3 +3004,7 @@ func refreshLookupsFromSyncedStore(ctx context.Context, db *sql.DB, syncEvents i
 		fmt.Fprintf(syncEvents, `{"event":"lookup_refresh","inserted":%d,"scanned":%d}`+"\n", res.Inserted, res.Scanned)
 	}
 }
+
+// lichessTeamDefaultMaxPages bounds team directory sync when --max-pages is
+// not set; /api/team/all reports ~33k pages of 15 teams.
+const lichessTeamDefaultMaxPages = 1
