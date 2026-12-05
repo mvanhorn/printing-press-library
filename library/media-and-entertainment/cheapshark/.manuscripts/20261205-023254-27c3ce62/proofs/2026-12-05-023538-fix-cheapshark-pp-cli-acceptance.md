@@ -1,0 +1,22 @@
+# Acceptance Report: cheapshark
+
+Level: Full Dogfood, final run on the promoted library tree after polish and termSafe fix; (live, keyless CheapShark API, paced by the client limiter; no 429s observed)
+Tests: 131/131 passed (115 matrix cells skipped as not applicable: help-only, local mutating commands without --allow-destructive, dry-run JSON shape, no positional args)
+Novel features checked: 5/5 (price, compare, verdict, watch, deals list --store)
+Failures: none
+Fixes applied before this run: 15
+  - sync defaults to stores only (no bulk deals copy)
+  - deals list --agent compact keeps price, store and IDs
+  - compare excludes games with no current deals from totals; skips lookups when nothing resolved; deterministic store order
+  - price skips unparseable prices
+  - verdict NaN/free-low labels, 404 not-found exit 3, raw '+' in redirect URLs
+  - watch add 404 not-found exit 3
+  - CHEAPSHARK_USER_AGENT override now honored
+  - watch.go gosec G104 Close() handling (polish)
+  - human output strips control/ANSI/bidi characters from API strings (termSafe)
+  - docs: narrative, sinks table, off-domain alias examples, credential wording, games list example, dry-run --store note
+Printing Press issues: 3
+  - dealIDs that arrive pre-encoded are encoded again by the query builder
+  - required_headers User-Agent is baked with a literal version instead of the build version
+  - generated compact allowlist for list endpoints ignores the domain's price/ID fields
+Gate: PASS

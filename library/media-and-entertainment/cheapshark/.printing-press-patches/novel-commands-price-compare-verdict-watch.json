@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "novel-commands-price-compare-verdict-watch",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023254-27c3ce62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Hand-written novel commands price, compare, verdict, and watch (local watchlist tables cheapshark_watchlist and cheapshark_watch_snapshots) replace the generated TODO scaffolds and must survive a regen.",
+  "reason": "The generator emits only scaffolds for approved transcendence features; without these bodies the commands return TODO errors.",
+  "files": [
+    "internal/cli/price.go",
+    "internal/cli/compare.go",
+    "internal/cli/verdict.go",
+    "internal/cli/watch.go",
+    "internal/cli/watch_check.go",
+    "internal/cli/cheapshark_common.go"
+  ]
+}
