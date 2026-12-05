@@ -111,17 +111,23 @@ download counts, not recent traffic.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "adoption")
-			}
-			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("gem name is required"))
-			}
 			switch by {
 			case "version", "minor", "major":
 			default:
-				return usageErr(fmt.Errorf("--by must be one of version, minor, major (got %q)", by))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--by must be one of version, minor, major (got %q)", by)))
+			}
+			if limit < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must not be negative")))
+			}
+			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
+				if dryRunOK(flags) && requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "adoption")
+				}
+				_ = cmd.Usage()
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("gem name is required")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "adoption")
 			}
 			gem := strings.TrimSpace(args[0])
 			ctx, cancel := boundCtx(cmd.Context(), flags)
@@ -143,13 +149,13 @@ download counts, not recent traffic.`,
 				return printJSONFiltered(cmd.OutOrStdout(), rep, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s download share by %s (lifetime, %d total)\n", gem, by, total)
+			fmt.Fprintf(w, "%s download share by %s (lifetime, %d total)\n", terminalText(w, gem), by, total)
 			if len(groups) == 0 {
 				fmt.Fprintln(w, "No versions found.")
 				return nil
 			}
 			for _, g := range groups {
-				fmt.Fprintf(w, "  %-16s %6.2f%%  %14d downloads  %3d versions  newest %s\n", g.Group, g.SharePct, g.Downloads, g.Versions, g.NewestVersion)
+				fmt.Fprintf(w, "  %-16s %6.2f%%  %14d downloads  %3d versions  newest %s\n", terminalText(w, g.Group), g.SharePct, g.Downloads, g.Versions, terminalText(w, g.NewestVersion))
 			}
 			return nil
 		},

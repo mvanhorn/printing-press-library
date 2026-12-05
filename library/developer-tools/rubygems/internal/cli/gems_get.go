@@ -48,7 +48,7 @@ func newGemsGetCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "gems", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithOptions(cmd.Context(), c, flags, "auto", "gems", false, path, params, nil, "", localReadOptions{localID: args[0]}, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

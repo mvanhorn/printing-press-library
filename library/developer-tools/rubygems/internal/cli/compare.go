@@ -150,16 +150,22 @@ and required_ruby_version changes, and the days between the two releases.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "compare")
+			if maxFiles < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--max-files must not be negative")))
 			}
 			if len(args) < 3 {
+				if dryRunOK(flags) && requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "compare")
+				}
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("compare needs <gem> <from-version> <to-version>"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("compare needs <gem> <from-version> <to-version>")))
 			}
 			gem, from, to := strings.TrimSpace(args[0]), strings.TrimSpace(args[1]), strings.TrimSpace(args[2])
-			if maxFiles < 0 {
-				return usageErr(fmt.Errorf("--max-files must not be negative"))
+			if gem == "" || from == "" || to == "" {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("compare needs non-empty <gem> <from-version> <to-version>")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "compare")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -192,13 +198,29 @@ and required_ruby_version changes, and the days between the two releases.`,
 					rep.DaysBetween = &d
 				}
 			}
-			filesFrom, errFrom := rgContents(ctx, c, base+rgEscape(from)+"/contents.json")
-			if errFrom != nil {
-				rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "contents " + from, Error: errFrom.Error()})
+			var canceledErr error
+			if ctx.Err() != nil {
+				canceledErr = ctx.Err()
 			}
-			filesTo, errTo := rgContents(ctx, c, base+rgEscape(to)+"/contents.json")
-			if errTo != nil {
-				rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "contents " + to, Error: errTo.Error()})
+			var filesFrom, filesTo []string
+			var errFrom, errTo error
+			if canceledErr == nil {
+				filesFrom, errFrom = rgContents(ctx, c, base+rgEscape(from)+"/contents.json")
+				if errFrom != nil {
+					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "contents " + from, Error: errFrom.Error()})
+					canceledErr = rgContextCancelErr(ctx, errFrom)
+				}
+			} else {
+				errFrom = canceledErr
+			}
+			if canceledErr == nil {
+				filesTo, errTo = rgContents(ctx, c, base+rgEscape(to)+"/contents.json")
+				if errTo != nil {
+					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "contents " + to, Error: errTo.Error()})
+					canceledErr = rgContextCancelErr(ctx, errTo)
+				}
+			} else {
+				errTo = canceledErr
 			}
 			if errFrom == nil && errTo == nil {
 				nf, nt := len(filesFrom), len(filesTo)
@@ -206,45 +228,53 @@ and required_ruby_version changes, and the days between the two releases.`,
 				added, removed := diffFiles(filesFrom, filesTo)
 				rep.FilesAddedTotal, rep.FilesRemovedTotal = len(added), len(removed)
 				rep.FilesAdded, rep.FilesRemoved = capList(added, maxFiles), capList(removed, maxFiles)
-			} else {
+			} else if len(rep.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: file listing unavailable for %d of 2 versions; file diff omitted\n", len(rep.FetchFailures))
 			}
+			var printErr error
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rep, flags)
-			}
-			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s %s -> %s\n", gem, rep.From, rep.To)
-			if rep.DaysBetween != nil {
-				fmt.Fprintf(w, "  days between releases: %d\n", *rep.DaysBetween)
-			}
-			printDepDiff := func(label string, d depDiff) {
-				fmt.Fprintf(w, "  %s: +%d -%d ~%d\n", label, len(d.Added), len(d.Removed), len(d.Changed))
-				for _, x := range d.Added {
-					fmt.Fprintf(w, "    + %s %s\n", x.Name, x.To)
+				printErr = printJSONFiltered(cmd.OutOrStdout(), rep, flags)
+			} else {
+				w := cmd.OutOrStdout()
+				fmt.Fprintf(w, "%s %s -> %s\n", terminalText(w, gem), terminalText(w, rep.From), terminalText(w, rep.To))
+				if rep.DaysBetween != nil {
+					fmt.Fprintf(w, "  days between releases: %d\n", *rep.DaysBetween)
 				}
-				for _, x := range d.Removed {
-					fmt.Fprintf(w, "    - %s %s\n", x.Name, x.From)
+				printDepDiff := func(label string, d depDiff) {
+					fmt.Fprintf(w, "  %s: +%d -%d ~%d\n", label, len(d.Added), len(d.Removed), len(d.Changed))
+					for _, x := range d.Added {
+						fmt.Fprintf(w, "    + %s %s\n", terminalText(w, x.Name), terminalText(w, x.To))
+					}
+					for _, x := range d.Removed {
+						fmt.Fprintf(w, "    - %s %s\n", terminalText(w, x.Name), terminalText(w, x.From))
+					}
+					for _, x := range d.Changed {
+						fmt.Fprintf(w, "    ~ %s %s -> %s\n", terminalText(w, x.Name), terminalText(w, x.From), terminalText(w, x.To))
+					}
 				}
-				for _, x := range d.Changed {
-					fmt.Fprintf(w, "    ~ %s %s -> %s\n", x.Name, x.From, x.To)
+				printDepDiff("runtime deps", rep.RuntimeDeps)
+				printDepDiff("development deps", rep.DevelopmentDeps)
+				if rep.LicenseChanged {
+					fmt.Fprintf(w, "  license: %s -> %s\n", terminalText(w, fmt.Sprintf("%v", rep.LicensesFrom)), terminalText(w, fmt.Sprintf("%v", rep.LicensesTo)))
+				}
+				if rep.RubyVersionFrom != rep.RubyVersionTo {
+					fmt.Fprintf(w, "  required ruby: %s -> %s\n", terminalText(w, rep.RubyVersionFrom), terminalText(w, rep.RubyVersionTo))
+				}
+				if rep.FilesFrom != nil {
+					fmt.Fprintf(w, "  files: %d -> %d (+%d -%d)\n", *rep.FilesFrom, *rep.FilesTo, rep.FilesAddedTotal, rep.FilesRemovedTotal)
+					for _, f := range rep.FilesAdded {
+						fmt.Fprintf(w, "    + %s\n", terminalText(w, f))
+					}
+					for _, f := range rep.FilesRemoved {
+						fmt.Fprintf(w, "    - %s\n", terminalText(w, f))
+					}
 				}
 			}
-			printDepDiff("runtime deps", rep.RuntimeDeps)
-			printDepDiff("development deps", rep.DevelopmentDeps)
-			if rep.LicenseChanged {
-				fmt.Fprintf(w, "  license: %v -> %v\n", rep.LicensesFrom, rep.LicensesTo)
+			if printErr != nil {
+				return printErr
 			}
-			if rep.RubyVersionFrom != rep.RubyVersionTo {
-				fmt.Fprintf(w, "  required ruby: %s -> %s\n", rep.RubyVersionFrom, rep.RubyVersionTo)
-			}
-			if rep.FilesFrom != nil {
-				fmt.Fprintf(w, "  files: %d -> %d (+%d -%d)\n", *rep.FilesFrom, *rep.FilesTo, rep.FilesAddedTotal, rep.FilesRemovedTotal)
-				for _, f := range rep.FilesAdded {
-					fmt.Fprintf(w, "    + %s\n", f)
-				}
-				for _, f := range rep.FilesRemoved {
-					fmt.Fprintf(w, "    - %s\n", f)
-				}
+			if canceledErr != nil {
+				return classifyAPIErrorOnly(fmt.Errorf("compare interrupted: %w", canceledErr))
 			}
 			return nil
 		},

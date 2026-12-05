@@ -70,6 +70,7 @@ type Client struct {
 	NoCache           bool
 	cacheDir          string
 	limiter           *cliutil.AdaptiveLimiter
+	remotePacer       *remotePacer
 	platformSession   *platform.Session
 	platformLimiterMu *sync.Mutex // Pointer so WithTier copies share the platform maps' lock.
 	platformLimiters  map[string]*platform.EndpointLimiter
@@ -1286,6 +1287,7 @@ func redirectLeavesOrigin(next *url.URL, via []*http.Request) bool {
 func (c *Client) ShareLimiter(l *cliutil.AdaptiveLimiter) {
 	if l != nil {
 		c.limiter = l
+		c.remotePacer = nil
 	}
 }
 
@@ -1310,6 +1312,7 @@ func New(cfg *config.Config, timeout time.Duration, rateLimit float64) *Client {
 		tlsConfigErr: tlsErr,
 		cacheDir:     cacheDir,
 		limiter:      newRateLimiter(rateLimit),
+		remotePacer:  newRemotePacerFromEnv(),
 	}
 	c.sweepExpiredCache()
 	if httpClient == nil {
@@ -1350,7 +1353,7 @@ func New(cfg *config.Config, timeout time.Duration, rateLimit float64) *Client {
 
 // RateLimit returns the current effective rate limit in req/s. Returns 0 if disabled.
 func (c *Client) RateLimit() float64 {
-	return c.limiter.Rate()
+	return c.effectiveRateLimit()
 }
 
 func (c *Client) Get(ctx context.Context, path string, params map[string]string) (json.RawMessage, error) {
@@ -2280,7 +2283,7 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		}
 		// Proactive rate limiting — wait before sending
 		adaptiveStarted := time.Now()
-		if err := c.limiter.Wait(opCtx); err != nil {
+		if err := c.waitRateLimiter(opCtx); err != nil {
 			return nil, 0, err
 		}
 		if c.platformSession != nil {
@@ -2446,12 +2449,12 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		// the blind adaptive ramp/halve, which only governs header-less
 		// servers and the very first request of a session.
 		if remaining, resetAt, ok := cliutil.ParseRateLimitHeaders(resp.Header); ok {
-			c.limiter.ObserveHeaders(remaining, resetAt)
+			c.observeRateLimitHeaders(remaining, resetAt)
 		}
 
 		// Success
 		if resp.StatusCode < 400 {
-			c.limiter.OnSuccess()
+			c.onRateLimitSuccess()
 			if !readOnlyIntent && (mutationIntent || method != http.MethodGet) && !c.DryRun {
 				c.invalidateCacheAfterMutation(path)
 			}
@@ -2514,13 +2517,13 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		// not a wrapped context deadline (exit 5). A canceled context still
 		// surfaces as cancellation.
 		if resp.StatusCode == http.StatusTooManyRequests {
-			c.limiter.OnRateLimit()
+			c.onRateLimited()
 			wait := platform.RetryAfterDelay(resp.Header.Get("Retry-After"), attempt, time.Now().UTC(), nil)
 			if attempt < maxRetries && canRetryAmbiguousFailure && retryWithinBudget(wait) {
 				if c.platformSession != nil {
 					c.platformSession.RecordRateLimitRetry(wait)
 				}
-				fmt.Fprintf(os.Stderr, "rate limited, waiting %s (attempt %d/%d, rate adjusted to %.1f req/s)\n", wait, attempt+1, maxRetries, c.limiter.Rate())
+				fmt.Fprintf(os.Stderr, "rate limited, waiting %s (attempt %d/%d, rate adjusted to %.1f req/s)\n", wait, attempt+1, maxRetries, c.effectiveRateLimit())
 				if err := sleepContext(opCtx, wait); err != nil {
 					return nil, 0, err
 				}

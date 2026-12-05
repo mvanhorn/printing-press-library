@@ -68,17 +68,26 @@ have gone more than --stale-days without a release.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "portfolio")
-			}
-			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("user handle is required"))
-			}
 			switch sortBy {
 			case "stale", "downloads", "name":
 			default:
-				return usageErr(fmt.Errorf("--sort must be one of stale, downloads, name (got %q)", sortBy))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--sort must be one of stale, downloads, name (got %q)", sortBy)))
+			}
+			if limit < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must not be negative")))
+			}
+			if staleDays < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--stale-days must not be negative")))
+			}
+			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
+				if dryRunOK(flags) && requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "portfolio")
+				}
+				_ = cmd.Usage()
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("user handle is required")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "portfolio")
 			}
 			handle := strings.TrimSpace(args[0])
 			ctx, cancel := boundCtx(cmd.Context(), flags)
@@ -97,7 +106,7 @@ have gone more than --stale-days without a release.`,
 			for _, g := range gems {
 				row := portfolioRow{Name: g.Name, Version: g.Version, Downloads: g.Downloads, LatestReleasedAt: g.VersionCreatedAt, DaysSinceLastRelease: rgDaysSince(g.VersionCreatedAt, now)}
 				rep.TotalDownloads += g.Downloads
-				if row.DaysSinceLastRelease > staleDays {
+				if row.DaysSinceLastRelease >= 0 && row.DaysSinceLastRelease > staleDays {
 					rep.StaleCount++
 				}
 				rows = append(rows, row)
@@ -111,13 +120,13 @@ have gone more than --stale-days without a release.`,
 				return printJSONFiltered(cmd.OutOrStdout(), rep, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s: %d gems, %d total downloads, %d with no release in %d days\n", handle, rep.GemCount, rep.TotalDownloads, rep.StaleCount, staleDays)
+			fmt.Fprintf(w, "%s: %d gems, %d total downloads, %d with no release in %d days\n", terminalText(w, handle), rep.GemCount, rep.TotalDownloads, rep.StaleCount, staleDays)
 			if len(rows) == 0 {
 				fmt.Fprintln(w, "No gems found for this owner.")
 				return nil
 			}
 			for _, r := range rows {
-				fmt.Fprintf(w, "  %-36s %-12s %12d downloads  %5d days since release\n", r.Name, r.Version, r.Downloads, r.DaysSinceLastRelease)
+				fmt.Fprintf(w, "  %-36s %-12s %12d downloads  %5d days since release\n", terminalText(w, r.Name), terminalText(w, r.Version), r.Downloads, r.DaysSinceLastRelease)
 			}
 			return nil
 		},

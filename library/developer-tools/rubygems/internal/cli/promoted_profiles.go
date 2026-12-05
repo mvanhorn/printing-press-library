@@ -45,7 +45,7 @@ func newProfilesPromotedCmd(flags *rootFlags) *cobra.Command {
 			}
 			path = replacePathParam(path, "handle", args[0])
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "profiles", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithOptions(cmd.Context(), c, flags, "auto", "profiles", false, path, params, nil, "", localReadOptions{localID: args[0]}, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

@@ -6,6 +6,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"sort"
@@ -336,4 +337,89 @@ func decodeContents(data json.RawMessage) ([]string, error) {
 		return nil, fmt.Errorf("decoding contents listing: %w", err)
 	}
 	return list, nil
+}
+
+// rgContextCancelErr returns the cancellation/deadline error when ctx or err
+// indicates the work was stopped by context cancellation or timeout.
+func rgContextCancelErr(ctx context.Context, err error) error {
+	if ctx != nil && ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return err
+	}
+	return nil
+}
+
+// tagGemNameOnVersions injects "name": gem into a copy of each object in a
+// /api/v1/versions/{gem}.json response before writeThroughCache upserts it.
+// RubyGems' per-gem versions endpoint omits "name", whereas the store keys
+// versions by "name+number" (matching timeframe_versions).
+func tagGemNameOnVersions(gem string) func(json.RawMessage) json.RawMessage {
+	gem = strings.TrimSpace(gem)
+	return func(data json.RawMessage) json.RawMessage {
+		if gem == "" {
+			return data
+		}
+		var items []map[string]any
+		if err := json.Unmarshal(data, &items); err != nil || len(items) == 0 {
+			return data
+		}
+		for _, item := range items {
+			if item == nil {
+				continue
+			}
+			if name, _ := item["name"].(string); strings.TrimSpace(name) == "" {
+				item["name"] = gem
+			}
+		}
+		enriched, err := json.Marshal(items)
+		if err != nil {
+			return data
+		}
+		return enriched
+	}
+}
+
+// sortVersionsNewestFirst orders a locally read versions array newest-first to
+// match RubyGems' /api/v1/versions/{gem}.json ordering.
+func sortVersionsNewestFirst(data json.RawMessage) json.RawMessage {
+	var rawItems []json.RawMessage
+	if err := json.Unmarshal(data, &rawItems); err != nil || len(rawItems) < 2 {
+		return data
+	}
+	type entry struct {
+		raw    json.RawMessage
+		at     time.Time
+		hasAt  bool
+		number string
+	}
+	entries := make([]entry, len(rawItems))
+	for i, raw := range rawItems {
+		var meta struct {
+			Number    string `json:"number"`
+			CreatedAt string `json:"created_at"`
+		}
+		_ = json.Unmarshal(raw, &meta)
+		t, ok := rgParseTime(meta.CreatedAt)
+		entries[i] = entry{raw: raw, at: t, hasAt: ok, number: meta.Number}
+	}
+	sort.SliceStable(entries, func(i, j int) bool {
+		if entries[i].hasAt != entries[j].hasAt {
+			return entries[i].hasAt
+		}
+		if entries[i].hasAt && !entries[i].at.Equal(entries[j].at) {
+			return entries[i].at.After(entries[j].at)
+		}
+		return rgCompareVersions(entries[i].number, entries[j].number) > 0
+	})
+	ordered := make([]json.RawMessage, len(entries))
+	for i, e := range entries {
+		ordered[i] = e.raw
+	}
+	out, err := json.Marshal(ordered)
+	if err != nil {
+		return data
+	}
+	return out
 }

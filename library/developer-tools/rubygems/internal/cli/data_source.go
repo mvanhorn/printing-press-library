@@ -196,16 +196,35 @@ func resolveReadWithStrategy(ctx context.Context, c *client.Client, flags *rootF
 	return resolveReadWithStrategyAndResponsePath(ctx, c, flags, strategy, resourceType, isList, path, params, headers, "", hintWriter)
 }
 
+type localReadOptions struct {
+	localID               string
+	localParams           map[string]string
+	writeThroughTransform func(json.RawMessage) json.RawMessage
+	requireMatch          bool
+}
+
 func resolveReadWithStrategyAndResponsePath(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
 	return resolveReadWithStrategyResponsePathAndJSONGuard(ctx, c, flags, strategy, resourceType, isList, path, params, headers, responsePath, true, hintWriter)
 }
 
+func resolveReadWithOptions(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, opts localReadOptions, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
+	return resolveReadCore(ctx, c, flags, strategy, resourceType, isList, path, params, headers, responsePath, true, opts, hintWriter)
+}
+
 func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, guardLiveJSON bool, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
+	return resolveReadCore(ctx, c, flags, strategy, resourceType, isList, path, params, headers, responsePath, guardLiveJSON, localReadOptions{}, hintWriter)
+}
+
+func resolveReadCore(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, guardLiveJSON bool, opts localReadOptions, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
 	if err := validateDataSourceStrategy(flags, strategy); err != nil {
 		return nil, DataProvenance{}, err
 	}
+	localParams := params
+	if opts.localParams != nil {
+		localParams = opts.localParams
+	}
 	if strategy == "local" {
-		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, isList, path, params, "strategy_local")
+		data, prov, err := resolveLocalWithOptions(ctx, flags, hintWriter, resourceType, isList, path, localParams, "strategy_local", opts)
 		return data, attachFreshness(prov, flags), err
 	}
 	if strategy == "live" {
@@ -226,7 +245,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 	}
 	switch flags.dataSource {
 	case "local":
-		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, isList, path, params, "user_requested")
+		data, prov, err := resolveLocalWithOptions(ctx, flags, hintWriter, resourceType, isList, path, localParams, "user_requested", opts)
 		return data, attachFreshness(prov, flags), err
 
 	case "live":
@@ -257,7 +276,11 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 				}
 			}
 			data = applyResponsePath(data, responsePath)
-			writeThroughCache(ctx, resourceType, data)
+			cacheData := data
+			if opts.writeThroughTransform != nil {
+				cacheData = opts.writeThroughTransform(data)
+			}
+			writeThroughCache(ctx, resourceType, cacheData)
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {
@@ -265,7 +288,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 			return nil, DataProvenance{}, err
 		}
 		// Network error — try local fallback
-		fallbackData, fallbackProv, fallbackErr := resolveLocal(ctx, flags, hintWriter, resourceType, isList, path, params, networkFallbackReason)
+		fallbackData, fallbackProv, fallbackErr := resolveLocalWithOptions(ctx, flags, hintWriter, resourceType, isList, path, localParams, networkFallbackReason, opts)
 		if fallbackErr != nil {
 			return nil, DataProvenance{}, localFallbackError(err, fallbackErr)
 		}
@@ -815,6 +838,10 @@ func mutationResponseHasID(resourceType string, data json.RawMessage) bool {
 // the unfiltered rows would answer a different question. Projection
 // parameters are reported on stderr. Object paths fetch by the trailing ID.
 func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string) (json.RawMessage, DataProvenance, error) {
+	return resolveLocalWithOptions(ctx, flags, hintWriter, resourceType, isList, path, params, reason, localReadOptions{})
+}
+
+func resolveLocalWithOptions(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string, opts localReadOptions) (json.RawMessage, DataProvenance, error) {
 	db, err := openStoreForRead(ctx, "rubygems-pp-cli")
 	if err != nil {
 		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nRun 'rubygems-pp-cli sync' first.", err)
@@ -862,6 +889,12 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 			fmt.Fprintf(warnWriter, "warning: local data ignored projection parameter(s) %s\n", strings.Join(projection, ", "))
 		}
 		if len(items) == 0 {
+			if opts.requireMatch {
+				if opts.localID != "" {
+					return nil, DataProvenance{}, fmt.Errorf("no local %q records found for %q in local store. Fetch online or run 'rubygems-pp-cli sync' first", requestedType, opts.localID)
+				}
+				return nil, DataProvenance{}, fmt.Errorf("no local data for %q. Run 'rubygems-pp-cli sync' first", requestedType)
+			}
 			return json.RawMessage("[]"), prov, nil
 		}
 		data, err := json.Marshal(items)
@@ -871,17 +904,68 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		return data, prov, nil
 	}
 
-	parts := strings.Split(strings.Trim(path, "/"), "/")
-	id := parts[len(parts)-1]
+	id := strings.TrimSpace(opts.localID)
+	if id == "" {
+		parts := strings.Split(strings.Trim(path, "/"), "/")
+		if len(parts) > 0 {
+			id = parts[len(parts)-1]
+			if unescaped, uerr := url.PathUnescape(id); uerr == nil {
+				id = unescaped
+			}
+			id = strings.TrimSuffix(id, ".json")
+		}
+	}
 
 	item, err := db.Get(storedType, id)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) && (storedType == "profiles" || requestedType == "profiles") {
+			if found, ok, scanErr := findLocalProfileByHandle(db, storedType, id); scanErr == nil && ok {
+				return found, prov, nil
+			}
+		}
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, DataProvenance{}, fmt.Errorf("resource %q with ID %q not found in local store. Run 'rubygems-pp-cli sync' first", requestedType, id)
 		}
 		return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 	}
 	return item, prov, nil
+}
+
+// findLocalProfileByHandle resolves a RubyGems profile cached under its numeric
+// user id when the caller queries by handle (e.g., "profiles qrush").
+func findLocalProfileByHandle(db *store.Store, storedType, handle string) (json.RawMessage, bool, error) {
+	if strings.TrimSpace(handle) == "" {
+		return nil, false, nil
+	}
+	var exact, ci json.RawMessage
+	err := db.ListScan(storedType, func(_ string, raw json.RawMessage) bool {
+		if localRecordIsEmpty(raw) {
+			return true
+		}
+		var obj map[string]any
+		if json.Unmarshal(raw, &obj) != nil {
+			return true
+		}
+		h, _ := obj["handle"].(string)
+		if h == handle {
+			exact = raw
+			return false
+		}
+		if ci == nil && strings.EqualFold(h, handle) {
+			ci = raw
+		}
+		return true
+	})
+	if err != nil {
+		return nil, false, err
+	}
+	if exact != nil {
+		return exact, true, nil
+	}
+	if ci != nil {
+		return ci, true, nil
+	}
+	return nil, false, nil
 }
 
 func localReadPathIsCollection(resourceType, path string, isList bool) bool {

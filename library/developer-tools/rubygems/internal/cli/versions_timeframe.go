@@ -60,7 +60,7 @@ func newVersionsTimeframeCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("page") || flagPage != "" {
 				params["page"] = formatCLIParamValue(flagPage)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "versions", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "versions", true, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

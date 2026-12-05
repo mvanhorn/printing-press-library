@@ -19,7 +19,7 @@ func newDownloadsTotalCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Total downloads across every gem on RubyGems.org",
 		Example:     "  rubygems-pp-cli downloads total",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "downloads.total", "pp:method": "GET", "pp:path": "/api/v1/downloads.json", "mcp:read-only": "true"},
+		Annotations: map[string]string{"pp:endpoint": "downloads.total", "pp:method": "GET", "pp:path": "/api/v1/downloads.json", "pp:data-source": "live", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := "/api/v1/downloads.json"
 			c, err := flags.newClient()
@@ -27,7 +27,7 @@ func newDownloadsTotalCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "downloads", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "downloads", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

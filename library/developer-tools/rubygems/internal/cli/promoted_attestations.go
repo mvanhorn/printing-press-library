@@ -22,7 +22,7 @@ func newAttestationsPromotedCmd(flags *rootFlags) *cobra.Command {
 		Args: func(cmd *cobra.Command, args []string) error {
 			return endpointPositionalArgs(cmd, flags, args, cobra.MaximumNArgs(2))
 		},
-		Annotations: map[string]string{"pp:endpoint": "attestations.get", "pp:method": "GET", "pp:path": "/api/v1/attestations/{gem}-{number}.json", "mcp:read-only": "true", "pp:happy-args": "gem=rack;number=3.1.8"},
+		Annotations: map[string]string{"pp:endpoint": "attestations.get", "pp:method": "GET", "pp:path": "/api/v1/attestations/{gem}-{number}.json", "pp:data-source": "live", "mcp:read-only": "true", "pp:happy-args": "gem=rack;number=3.1.8"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := flags.newClient()
 			if err != nil {
@@ -59,7 +59,7 @@ func newAttestationsPromotedCmd(flags *rootFlags) *cobra.Command {
 			}
 			path = replacePathParam(path, "number", args[1])
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "attestations", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "attestations", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

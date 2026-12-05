@@ -21,7 +21,7 @@ func newDownloadsVersionCmd(flags *rootFlags) *cobra.Command {
 		Args: func(cmd *cobra.Command, args []string) error {
 			return endpointPositionalArgs(cmd, flags, args, cobra.MaximumNArgs(2))
 		},
-		Annotations: map[string]string{"pp:endpoint": "downloads.version", "pp:method": "GET", "pp:path": "/api/v1/downloads/{gem}-{number}.json", "mcp:read-only": "true", "pp:happy-args": "gem=rack;number=3.1.8"},
+		Annotations: map[string]string{"pp:endpoint": "downloads.version", "pp:method": "GET", "pp:path": "/api/v1/downloads/{gem}-{number}.json", "pp:data-source": "live", "mcp:read-only": "true", "pp:happy-args": "gem=rack;number=3.1.8"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				// A missing required positional is a usage error in every output
@@ -52,7 +52,7 @@ func newDownloadsVersionCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "downloads", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "downloads", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

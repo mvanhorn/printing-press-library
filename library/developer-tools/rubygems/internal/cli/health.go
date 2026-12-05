@@ -54,15 +54,18 @@ single-owner, stale (no release in --stale-days), new-gem (first release within
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "health")
+			if staleDays < 0 || newDays < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--stale-days and --new-days must not be negative")))
 			}
 			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
+				if dryRunOK(flags) && requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "health")
+				}
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("gem name is required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("gem name is required")))
 			}
-			if staleDays < 0 || newDays < 0 {
-				return usageErr(fmt.Errorf("--stale-days and --new-days must not be negative"))
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "health")
 			}
 			gem := strings.TrimSpace(args[0])
 			ctx, cancel := boundCtx(cmd.Context(), flags)
@@ -111,29 +114,42 @@ single-owner, stale (no release in --stale-days), new-gem (first release within
 			}
 			rep.MedianReleaseGapDays = rgMedianGapDays(versions)
 
-			var owners []rgOwner
-			if err := rgGet(ctx, c, "/api/v1/gems/"+rgEscape(gem)+"/owners.json", nil, &owners); err != nil {
-				rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "owners", Error: err.Error()})
-			} else {
-				n := len(owners)
-				rep.OwnerCount = &n
-				for _, o := range owners {
-					rep.Owners = append(rep.Owners, o.Handle)
+			var canceledErr error
+			if ctx.Err() != nil {
+				canceledErr = ctx.Err()
+			}
+			if canceledErr == nil {
+				var owners []rgOwner
+				if err := rgGet(ctx, c, "/api/v1/gems/"+rgEscape(gem)+"/owners.json", nil, &owners); err != nil {
+					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "owners", Error: err.Error()})
+					canceledErr = rgContextCancelErr(ctx, err)
+				} else {
+					n := len(owners)
+					rep.OwnerCount = &n
+					for _, o := range owners {
+						rep.Owners = append(rep.Owners, o.Handle)
+					}
 				}
 			}
-			var rdeps []string
-			if err := rgGet(ctx, c, "/api/v1/gems/"+rgEscape(gem)+"/reverse_dependencies.json", nil, &rdeps); err != nil {
-				rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "reverse_dependencies", Error: err.Error()})
-			} else {
-				n := len(rdeps)
-				rep.ReverseDependencies = &n
+			if canceledErr == nil {
+				var rdeps []string
+				if err := rgGet(ctx, c, "/api/v1/gems/"+rgEscape(gem)+"/reverse_dependencies.json", nil, &rdeps); err != nil {
+					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "reverse_dependencies", Error: err.Error()})
+					canceledErr = rgContextCancelErr(ctx, err)
+				} else {
+					n := len(rdeps)
+					rep.ReverseDependencies = &n
+				}
 			}
-			var attestations []any
-			if err := rgGet(ctx, c, "/api/v1/attestations/"+rgEscape(gem)+"-"+rgEscape(info.Version)+".json", nil, &attestations); err != nil {
-				rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "attestations", Error: err.Error()})
-			} else {
-				attested := len(attestations) > 0
-				rep.LatestAttested = &attested
+			if canceledErr == nil {
+				var attestations []any
+				if err := rgGet(ctx, c, "/api/v1/attestations/"+rgEscape(gem)+"-"+rgEscape(info.Version)+".json", nil, &attestations); err != nil {
+					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: "attestations", Error: err.Error()})
+					canceledErr = rgContextCancelErr(ctx, err)
+				} else {
+					attested := len(attestations) > 0
+					rep.LatestAttested = &attested
+				}
 			}
 
 			if rep.OwnerCount != nil && *rep.OwnerCount == 1 {
@@ -154,29 +170,37 @@ single-owner, stale (no release in --stale-days), new-gem (first release within
 			if len(rep.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of 3 secondary fetches failed; affected fields are null\n", len(rep.FetchFailures))
 			}
+			var printErr error
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rep, flags)
+				printErr = printJSONFiltered(cmd.OutOrStdout(), rep, flags)
+			} else {
+				w := cmd.OutOrStdout()
+				fmt.Fprintf(w, "%s %s\n", terminalText(w, rep.Gem), terminalText(w, rep.LatestVersion))
+				fmt.Fprintf(w, "  last release:      %s (%d days ago)\n", terminalText(w, rep.LatestReleasedAt), rep.DaysSinceLastRelease)
+				fmt.Fprintf(w, "  versions:          %d (%d prerelease), median gap between new releases %.1f days\n", rep.VersionCount, rep.PrereleaseCount, rep.MedianReleaseGapDays)
+				fmt.Fprintf(w, "  downloads:         %d total, %d for latest\n", rep.TotalDownloads, rep.LatestDownloads)
+				fmt.Fprintf(w, "  licenses:          %s\n", terminalText(w, strings.Join(rep.Licenses, ", ")))
+				if rep.OwnerCount != nil {
+					fmt.Fprintf(w, "  owners:            %d (%s)\n", *rep.OwnerCount, terminalText(w, strings.Join(rep.Owners, ", ")))
+				}
+				if rep.ReverseDependencies != nil {
+					fmt.Fprintf(w, "  dependents:        %d\n", *rep.ReverseDependencies)
+				}
+				if rep.LatestAttested != nil {
+					fmt.Fprintf(w, "  latest attested:   %t\n", *rep.LatestAttested)
+				}
+				flagText := "none"
+				if len(rep.Flags) > 0 {
+					flagText = strings.Join(rep.Flags, ", ")
+				}
+				fmt.Fprintf(w, "  flags:             %s\n", flagText)
 			}
-			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s %s\n", rep.Gem, rep.LatestVersion)
-			fmt.Fprintf(w, "  last release:      %s (%d days ago)\n", rep.LatestReleasedAt, rep.DaysSinceLastRelease)
-			fmt.Fprintf(w, "  versions:          %d (%d prerelease), median gap between new releases %.1f days\n", rep.VersionCount, rep.PrereleaseCount, rep.MedianReleaseGapDays)
-			fmt.Fprintf(w, "  downloads:         %d total, %d for latest\n", rep.TotalDownloads, rep.LatestDownloads)
-			fmt.Fprintf(w, "  licenses:          %s\n", strings.Join(rep.Licenses, ", "))
-			if rep.OwnerCount != nil {
-				fmt.Fprintf(w, "  owners:            %d (%s)\n", *rep.OwnerCount, strings.Join(rep.Owners, ", "))
+			if printErr != nil {
+				return printErr
 			}
-			if rep.ReverseDependencies != nil {
-				fmt.Fprintf(w, "  dependents:        %d\n", *rep.ReverseDependencies)
+			if canceledErr != nil {
+				return classifyAPIErrorOnly(fmt.Errorf("health interrupted: %w", canceledErr))
 			}
-			if rep.LatestAttested != nil {
-				fmt.Fprintf(w, "  latest attested:   %t\n", *rep.LatestAttested)
-			}
-			flagText := "none"
-			if len(rep.Flags) > 0 {
-				flagText = strings.Join(rep.Flags, ", ")
-			}
-			fmt.Fprintf(w, "  flags:             %s\n", flagText)
 			return nil
 		},
 	}

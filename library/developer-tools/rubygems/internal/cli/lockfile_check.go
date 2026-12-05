@@ -219,39 +219,45 @@ version missing from the published version list is reported as yanked.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "lockfile check")
-			}
 			if limit < 1 {
-				return usageErr(fmt.Errorf("--limit must be at least 1"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must be at least 1")))
+			}
+			if staleDays < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--stale-days must not be negative")))
 			}
 			var gems []lockedGem
 			var skipped []lockedGemSkip
 			source := ""
 			switch {
 			case gemsFlag != "" && len(args) > 0:
-				return usageErr(fmt.Errorf("pass either a Gemfile.lock path or --gems, not both"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("pass either a Gemfile.lock path or --gems, not both")))
 			case gemsFlag != "":
 				parsed, err := parseGemList(gemsFlag)
 				if err != nil {
-					return usageErr(err)
+					return dryRunValidationErr(cmd, flags, usageErr(err))
 				}
 				gems, source = parsed, "--gems"
 			case len(args) > 0:
 				f, err := os.Open(filepath.Clean(args[0])) // #nosec G304 -- reading the user-named lockfile is the command's purpose
 				if err != nil {
-					return usageErr(fmt.Errorf("opening lockfile: %w", err))
+					return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("opening lockfile: %w", err)))
 				}
 				var perr error
 				gems, skipped, perr = parseGemfileLock(f)
 				_ = f.Close()
 				if perr != nil {
-					return usageErr(perr)
+					return dryRunValidationErr(cmd, flags, usageErr(perr))
 				}
 				source = args[0]
 			default:
+				if dryRunOK(flags) && requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "lockfile check")
+				}
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("a Gemfile.lock path or --gems is required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("a Gemfile.lock path or --gems is required")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "lockfile check")
 			}
 			if cliutil.IsDogfoodEnv() && limit > 10 {
 				limit = 10
@@ -263,28 +269,49 @@ version missing from the published version list is reported as yanked.`,
 				return err
 			}
 			now := time.Now().UTC()
-			if staleDays < 0 {
-				return usageErr(fmt.Errorf("--stale-days must not be negative"))
+			toCheck := len(gems)
+			if toCheck > limit {
+				toCheck = limit
 			}
 			rep := lockfileReport{Source: source, GemsInSource: len(gems), Gems: []lockfileRow{}, SkippedNonRubyGems: skipped}
 			history := map[string][]rgVersion{} // one versions fetch per gem name, even with several locked platforms
+			failedHistory := map[string]error{}
+			attempted := 0
+			succeeded := 0
+			var canceledErr error
+			var firstErr error
 			for i, g := range gems {
 				if i >= limit {
 					break
 				}
 				if ctx.Err() != nil {
-					rep.Note = fmt.Sprintf("stopped after %d of %d gems: %v", rep.Checked, len(gems), ctx.Err())
+					canceledErr = ctx.Err()
+					rep.Note = fmt.Sprintf("stopped after %d of %d gems: %v", succeeded, toCheck, canceledErr)
 					break
 				}
-				rep.Checked++
+				attempted++
 				versions, cached := history[g.Name]
 				if !cached {
+					if prevErr, failed := failedHistory[g.Name]; failed {
+						rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: g.Name + " " + g.Version, Error: prevErr.Error()})
+						continue
+					}
 					if err := rgGet(ctx, c, rgVersionsPath(g.Name), nil, &versions); err != nil {
+						if firstErr == nil {
+							firstErr = err
+						}
+						failedHistory[g.Name] = err
 						rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: g.Name + " " + g.Version, Error: err.Error()})
+						if cerr := rgContextCancelErr(ctx, err); cerr != nil {
+							canceledErr = cerr
+							rep.Note = fmt.Sprintf("stopped after %d of %d gems: %v", succeeded, toCheck, canceledErr)
+							break
+						}
 						continue
 					}
 					history[g.Name] = versions
 				}
+				succeeded++
 				row := checkLockedGem(g, versions, now)
 				if row.Outdated {
 					rep.Outdated++
@@ -297,36 +324,52 @@ version missing from the published version list is reported as yanked.`,
 				}
 				rep.Gems = append(rep.Gems, row)
 			}
+			rep.Checked = succeeded
 			sort.SliceStable(rep.Gems, func(i, j int) bool {
 				if rep.Gems[i].MajorsBehind != rep.Gems[j].MajorsBehind {
 					return rep.Gems[i].MajorsBehind > rep.Gems[j].MajorsBehind
 				}
 				return rep.Gems[i].Name < rep.Gems[j].Name
 			})
-			if rep.Note == "" && rep.GemsInSource > rep.Checked {
-				rep.Note = fmt.Sprintf("checked %d of %d gems; raise --limit to check the rest", rep.Checked, rep.GemsInSource)
+			if rep.Note == "" && rep.GemsInSource > attempted {
+				rep.Note = fmt.Sprintf("checked %d of %d gems; raise --limit to check the rest", attempted, rep.GemsInSource)
 			}
 			if len(rep.FetchFailures) > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d gem lookups failed; counts cover the remaining %d\n", len(rep.FetchFailures), rep.Checked, rep.Checked-len(rep.FetchFailures))
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d gem lookups failed; counts cover the remaining %d\n", len(rep.FetchFailures), attempted, succeeded)
 			}
+			var printErr error
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rep, flags)
-			}
-			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s: checked %d of %d gems, %d outdated, %d yanked\n", source, rep.Checked, rep.GemsInSource, rep.Outdated, rep.Yanked)
-			if len(rep.Gems) == 0 {
-				fmt.Fprintln(w, "No gems to report.")
-				return nil
-			}
-			for _, r := range rep.Gems {
-				mark := ""
-				if r.Yanked {
-					mark = " YANKED"
+				printErr = printJSONFiltered(cmd.OutOrStdout(), rep, flags)
+			} else {
+				w := cmd.OutOrStdout()
+				fmt.Fprintf(w, "%s: checked %d of %d gems, %d outdated, %d yanked\n", terminalText(w, source), rep.Checked, rep.GemsInSource, rep.Outdated, rep.Yanked)
+				if len(rep.Gems) == 0 {
+					if toCheck > 0 && succeeded == 0 {
+						fmt.Fprintf(w, "All %d gem lookups failed; see fetch_failures in --json output.\n", len(rep.FetchFailures))
+					} else {
+						fmt.Fprintln(w, "No gems to report.")
+					}
+				} else {
+					for _, r := range rep.Gems {
+						mark := ""
+						if r.Yanked {
+							mark = " YANKED"
+						}
+						fmt.Fprintf(w, "  %-32s %-12s -> %-12s majors behind %d, latest released %d days ago%s\n", terminalText(w, r.Name), terminalText(w, r.Locked), terminalText(w, r.Latest), r.MajorsBehind, r.DaysSinceLastRelease, mark)
+					}
 				}
-				fmt.Fprintf(w, "  %-32s %-12s -> %-12s majors behind %d, latest released %d days ago%s\n", r.Name, r.Locked, r.Latest, r.MajorsBehind, r.DaysSinceLastRelease, mark)
+				if rep.Note != "" {
+					fmt.Fprintln(w, "note: "+terminalText(w, rep.Note))
+				}
 			}
-			if rep.Note != "" {
-				fmt.Fprintln(w, "note: "+rep.Note)
+			if printErr != nil {
+				return printErr
+			}
+			if canceledErr != nil {
+				return classifyAPIErrorOnly(fmt.Errorf("lockfile check interrupted after %d of %d gems: %w", succeeded, toCheck, canceledErr))
+			}
+			if toCheck > 0 && succeeded == 0 {
+				return classifyAPIErrorOnly(fmt.Errorf("lockfile check failed: all %d gem lookups failed: %w", len(rep.FetchFailures), firstErr))
 			}
 			return nil
 		},

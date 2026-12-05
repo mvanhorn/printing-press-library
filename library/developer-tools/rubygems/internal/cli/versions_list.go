@@ -48,9 +48,17 @@ func newVersionsListCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "versions", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithOptions(cmd.Context(), c, flags, "auto", "versions", true, path, params, nil, "", localReadOptions{
+				localID:               args[0],
+				localParams:           map[string]string{"name": args[0]},
+				writeThroughTransform: tagGemNameOnVersions(args[0]),
+				requireMatch:          true,
+			}, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}
+			if prov.Source == "local" {
+				data = sortVersionsNewestFirst(data)
 			}
 			outputData := data
 			// Print provenance to stderr for human-facing output only.

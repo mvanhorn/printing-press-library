@@ -272,6 +272,9 @@ func RegisterTools(s *server.MCPServer) {
 
 	// Runtime Cobra-tree mirror — exposes every user-facing command that is
 	// not already covered by a typed endpoint or framework MCP tool.
+	// Bind child CLI processes to the parent MCP server's shared rate limiter
+	// so concurrent mirrored tools cannot exceed RubyGems.org's request budget.
+	cobratree.SetChildPacerEnvProvider(mcpChildPacerEnv)
 	cobratree.RegisterAll(s, cli.RootCmd(), cobratree.CachedSiblingCLIPath)
 
 	// The read-only switch covers every tool, so this runs after all

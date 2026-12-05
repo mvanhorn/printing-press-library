@@ -62,15 +62,18 @@ only the scanned subset and the output says so.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "blast-radius")
+			if limit < 1 || maxScan < 1 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit and --max-scan must be at least 1")))
 			}
 			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
+				if dryRunOK(flags) && requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "blast-radius")
+				}
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("gem name is required"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("gem name is required")))
 			}
-			if limit < 1 || maxScan < 1 {
-				return usageErr(fmt.Errorf("--limit and --max-scan must be at least 1"))
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "blast-radius")
 			}
 			if cliutil.IsDogfoodEnv() && maxScan > 10 {
 				maxScan = 10
@@ -86,55 +89,83 @@ only the scanned subset and the output says so.`,
 			if err := rgGet(ctx, c, "/api/v1/gems/"+rgEscape(gem)+"/reverse_dependencies.json", nil, &names); err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
+			toScan := len(names)
+			if toScan > maxScan {
+				toScan = maxScan
+			}
 			rep := blastReport{Gem: gem, TotalDependents: len(names), MaxScan: maxScan, Ranked: []blastRow{}}
 			rows := make([]blastRow, 0)
+			attempted := 0
+			var canceledErr error
+			var firstErr error
 			for i, name := range names {
 				if i >= maxScan {
 					break
 				}
 				if ctx.Err() != nil {
-					rep.Note = fmt.Sprintf("stopped after %d of %d lookups: %v", rep.ScannedDependents, maxScan, ctx.Err())
+					canceledErr = ctx.Err()
+					rep.Note = fmt.Sprintf("stopped after %d of %d lookups: %v", len(rows), toScan, canceledErr)
 					break
 				}
-				rep.ScannedDependents++
+				attempted++
 				var info rgGem
 				if err := rgGet(ctx, c, rgGemPath(name), nil, &info); err != nil {
+					if firstErr == nil {
+						firstErr = err
+					}
 					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: name, Error: err.Error()})
+					if cerr := rgContextCancelErr(ctx, err); cerr != nil {
+						canceledErr = cerr
+						rep.Note = fmt.Sprintf("stopped after %d of %d lookups: %v", len(rows), toScan, canceledErr)
+						break
+					}
 					continue
 				}
 				rows = append(rows, blastRow{Name: info.Name, Version: info.Version, Downloads: info.Downloads})
 			}
+			rep.ScannedDependents = len(rows)
 			rep.Ranked = rankBlast(rows, limit)
 			for _, r := range rep.Ranked {
 				rep.TopDownloadsSum += r.Downloads
 			}
-			if rep.Note == "" && rep.TotalDependents > rep.ScannedDependents {
-				rep.Note = fmt.Sprintf("ranked %d of %d dependents (in API order); raise --max-scan to widen the ranking", rep.ScannedDependents, rep.TotalDependents)
+			if rep.Note == "" && rep.TotalDependents > attempted {
+				rep.Note = fmt.Sprintf("ranked %d of %d dependents (in API order); raise --max-scan to widen the ranking", attempted, rep.TotalDependents)
 			}
 			if len(rep.FetchFailures) > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d dependent lookups failed; ranking covers the remaining %d\n", len(rep.FetchFailures), rep.ScannedDependents, len(rows))
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d dependent lookups failed; ranking covers the remaining %d\n", len(rep.FetchFailures), attempted, len(rows))
 			}
+			var printErr error
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				if rep.TotalDependents > rep.ScannedDependents {
-					fmt.Fprintf(cmd.ErrOrStderr(), "note: sampled %d of %d dependents in API order; ranking is not global (raise --max-scan to widen)\n", rep.ScannedDependents, rep.TotalDependents)
+				if rep.TotalDependents > attempted {
+					fmt.Fprintf(cmd.ErrOrStderr(), "note: sampled %d of %d dependents in API order; ranking is not global (raise --max-scan to widen)\n", attempted, rep.TotalDependents)
 				}
-				return printJSONFiltered(cmd.OutOrStdout(), rep, flags)
-			}
-			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s: %d dependents, ranked %d by downloads\n", gem, rep.TotalDependents, len(rep.Ranked))
-			if len(rep.Ranked) == 0 {
-				if rep.TotalDependents == 0 {
-					fmt.Fprintln(w, "No dependents found.")
+				printErr = printJSONFiltered(cmd.OutOrStdout(), rep, flags)
+			} else {
+				w := cmd.OutOrStdout()
+				fmt.Fprintf(w, "%s: %d dependents, ranked %d by downloads\n", terminalText(w, gem), rep.TotalDependents, len(rep.Ranked))
+				if len(rep.Ranked) == 0 {
+					if rep.TotalDependents == 0 {
+						fmt.Fprintln(w, "No dependents found.")
+					} else {
+						fmt.Fprintf(w, "All %d dependent lookups failed; see fetch_failures in --json output.\n", len(rep.FetchFailures))
+					}
 				} else {
-					fmt.Fprintf(w, "All %d dependent lookups failed; see fetch_failures in --json output.\n", rep.ScannedDependents)
+					for i, r := range rep.Ranked {
+						fmt.Fprintf(w, "%3d. %-40s %-12s %d\n", i+1, terminalText(w, r.Name), terminalText(w, r.Version), r.Downloads)
+					}
 				}
-				return nil
+				if rep.Note != "" {
+					fmt.Fprintln(w, "note: "+terminalText(w, rep.Note))
+				}
 			}
-			for i, r := range rep.Ranked {
-				fmt.Fprintf(w, "%3d. %-40s %-12s %d\n", i+1, r.Name, r.Version, r.Downloads)
+			if printErr != nil {
+				return printErr
 			}
-			if rep.Note != "" {
-				fmt.Fprintln(w, "note: "+rep.Note)
+			if canceledErr != nil {
+				return classifyAPIErrorOnly(fmt.Errorf("blast-radius interrupted after %d of %d dependent lookups: %w", len(rows), toScan, canceledErr))
+			}
+			if toScan > 0 && len(rows) == 0 {
+				return classifyAPIErrorOnly(fmt.Errorf("blast-radius failed: all %d dependent lookups failed: %w", len(rep.FetchFailures), firstErr))
 			}
 			return nil
 		},

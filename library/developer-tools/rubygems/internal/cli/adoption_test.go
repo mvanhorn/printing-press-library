@@ -6,6 +6,9 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -30,6 +33,43 @@ func TestNovelAdoptionHelpWires(t *testing.T) {
 	for _, want := range []string{"Usage:", "adoption"} {
 		if !strings.Contains(help, want) {
 			t.Fatalf("adoption --help missing %q in output:\n%s", want, help)
+		}
+	}
+}
+
+func TestAdoptionBehaviorAndDryRunValidation(t *testing.T) {
+	testenv.Isolate(t)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[
+			{"number":"3.2.0","created_at":"2026-01-01T00:00:00Z","downloads_count":750},
+			{"number":"2.1.0","created_at":"2024-01-01T00:00:00Z","downloads_count":250}
+		]`))
+	}))
+	defer srv.Close()
+	t.Setenv("RUBYGEMS_BASE_URL", srv.URL)
+
+	out, _, err := runCLIForTest("adoption", "rack", "--by", "major", "--json", "--no-cache")
+	if err != nil {
+		t.Fatalf("adoption failed: %v", err)
+	}
+	var rep adoptionReport
+	if uerr := json.Unmarshal([]byte(out), &rep); uerr != nil {
+		t.Fatalf("unmarshal adoption: %v\n%s", uerr, out)
+	}
+	if rep.TotalDownloads != 1000 || len(rep.Groups) != 2 || rep.Groups[0].Group != "3" || rep.Groups[0].SharePct != 75 {
+		t.Fatalf("unexpected adoption report: %+v", rep)
+	}
+
+	for _, args := range [][]string{
+		{"adoption", "--dry-run"},
+		{"adoption", "rack", "--by", "bogus", "--dry-run"},
+		{"adoption", "rack", "--limit", "-1", "--dry-run"},
+	} {
+		_, _, err := runCLIForTest(args...)
+		if err == nil || ExitCode(err) != 2 {
+			t.Errorf("%v err=%v exit=%d, want usage error (exit 2)", args, err, ExitCode(err))
 		}
 	}
 }

@@ -748,6 +748,11 @@ func runCLICommandIn(ctx context.Context, binPath string, args []string, dir str
 	// os.Getenv returns the first duplicate, so an inherited marker has to
 	// be replaced. A nil Env would inherit the parent and could not force it.
 	env := mcpChildEnviron()
+	if extra, err := childPacerEnv(); err != nil {
+		return CLICommandResult{}, fmt.Errorf("configuring shared MCP rate limiter for child CLI: %w", err)
+	} else if len(extra) > 0 {
+		env = append(env, extra...)
+	}
 	if dir != "" {
 		binPath = anchorRelativeCLIPath(binPath)
 		if wd, err := os.Getwd(); err == nil && wd != "" {
@@ -885,6 +890,34 @@ func anchorRelativeCLIPath(binPath string) string {
 // bearer into every command environment only exposes it.
 const mcpHTTPTokenEnvVar = "RUBYGEMS_MCP_HTTP_TOKEN"
 
+const (
+	mcpPacerURLEnvVar   = "RUBYGEMS_MCP_PACER_URL"
+	mcpPacerTokenEnvVar = "RUBYGEMS_MCP_PACER_TOKEN"
+)
+
+var (
+	childPacerEnvMu       sync.RWMutex
+	childPacerEnvProvider func() ([]string, error)
+)
+
+// SetChildPacerEnvProvider registers a hook that provides shared rate-limiter
+// environment variables for every mirrored CLI child process.
+func SetChildPacerEnvProvider(fn func() ([]string, error)) {
+	childPacerEnvMu.Lock()
+	childPacerEnvProvider = fn
+	childPacerEnvMu.Unlock()
+}
+
+func childPacerEnv() ([]string, error) {
+	childPacerEnvMu.RLock()
+	fn := childPacerEnvProvider
+	childPacerEnvMu.RUnlock()
+	if fn == nil {
+		return nil, nil
+	}
+	return fn()
+}
+
 func mcpChildEnviron() []string {
 	base := os.Environ()
 	env := make([]string, 0, len(base)+1)
@@ -905,7 +938,9 @@ func mcpChildEnvDropped(entry string) bool {
 	if key == cliutil.MCPChildEnvVar {
 		return true
 	}
-	return strings.EqualFold(key, mcpHTTPTokenEnvVar)
+	return strings.EqualFold(key, mcpHTTPTokenEnvVar) ||
+		strings.EqualFold(key, mcpPacerURLEnvVar) ||
+		strings.EqualFold(key, mcpPacerTokenEnvVar)
 }
 
 func cliFailureDetail(stdout, stderr string) string {

@@ -21,7 +21,7 @@ func newGemsAutocompleteCmd(flags *rootFlags) *cobra.Command {
 		Args: func(cmd *cobra.Command, args []string) error {
 			return endpointPositionalArgs(cmd, flags, args, cobra.MaximumNArgs(1))
 		},
-		Annotations: map[string]string{"pp:endpoint": "gems.autocomplete", "pp:method": "GET", "pp:path": "/api/v1/search/autocomplete", "mcp:read-only": "true", "pp:no-error-path-probe": "true", "pp:happy-args": "query=nokog"},
+		Annotations: map[string]string{"pp:endpoint": "gems.autocomplete", "pp:method": "GET", "pp:path": "/api/v1/search/autocomplete", "pp:data-source": "live", "mcp:read-only": "true", "pp:no-error-path-probe": "true", "pp:happy-args": "query=nokog"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				// A missing required positional is a usage error in every output
@@ -45,7 +45,7 @@ func newGemsAutocompleteCmd(flags *rootFlags) *cobra.Command {
 			}
 			params := map[string]string{}
 			params["query"] = args[0]
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "gems", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "gems", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
