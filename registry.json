@@ -5180,6 +5180,12 @@
         "Find every synced CDC dataset that has a given column, such as county_fips or mmwr_week (run sync first; it reads the local catalog)."
       ],
       "path": "library/health/cdc-data",
+      "release": {
+        "cli_name": "cdc-data-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:16:45Z",
+        "source_commit": "28fb72c75cb16d65f2f636177368ccd0541edd00"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
