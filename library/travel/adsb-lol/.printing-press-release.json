@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "adsb-lol",
+  "cli_name": "adsb-lol-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T13:45:44Z",
+  "source_commit": "058b49ad1a663e61e27a224caca9744431f155b3",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-030638-09c4ce5f",
+  "changes": [
+    {
+      "title": "feat(adsb-lol): add adsb-lol",
+      "pr": 2578,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2578",
+      "commit": "058b49ad1a663e61e27a224caca9744431f155b3"
+    }
+  ]
+}
