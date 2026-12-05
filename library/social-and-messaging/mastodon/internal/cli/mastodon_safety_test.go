@@ -38,17 +38,34 @@ func TestThreadHumanOutputSanitizesSpoiler(t *testing.T) {
 	}
 }
 
-func TestLinkTrendKeyKeepsPathCase(t *testing.T) {
-	a := linkTrendKey("HTTPS://Example.ORG/A?x=Y")
-	b := linkTrendKey("https://example.org/a?x=Y")
-	if a == b {
-		t.Fatalf("case-different paths merged: %q", a)
+func TestLinkTrendKey(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"HTTPS://Example.ORG/A?x=Y", "https://example.org/A?x=Y"},
+		{"https://example.org/a%2Fb", "https://example.org/a%2Fb"},
+		{"https://example.org/a/b", "https://example.org/a/b"},
+		{"https://example.org/post/", "https://example.org/post"},
+		{"https://Example.org:443/p", "https://example.org/p"},
+		{"http://example.org:80/p", "http://example.org/p"},
+		{"https://example.org:8443/p", "https://example.org:8443/p"},
+		{"https://example.org/p?b=2&a=1#frag", "https://example.org/p?b=2&a=1"},
+		{"https://example.org/p?a=1&b=2", "https://example.org/p?a=1&b=2"},
+		{"https://example.org/caf%C3%A9", "https://example.org/caf%C3%A9"},
+		{"https://example.org", "https://example.org"},
 	}
-	if a != "https://example.org/A?x=Y" {
-		t.Fatalf("linkTrendKey = %q", a)
+	for _, c := range cases {
+		if got := linkTrendKey(c.in); got != c.want {
+			t.Errorf("linkTrendKey(%q) = %q, want %q", c.in, got, c.want)
+		}
 	}
-	if linkTrendKey("https://Example.org/post/") != linkTrendKey("https://example.org/post") {
-		t.Fatal("host case or trailing slash should not split a link")
+	distinct := [][2]string{
+		{"https://example.org/a%2Fb", "https://example.org/a/b"},
+		{"https://example.org/A", "https://example.org/a"},
+		{"https://example.org/p?a=1&b=2", "https://example.org/p?b=2&a=1"},
+	}
+	for _, d := range distinct {
+		if linkTrendKey(d[0]) == linkTrendKey(d[1]) {
+			t.Errorf("%q and %q must not merge", d[0], d[1])
+		}
 	}
 }
 

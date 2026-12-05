@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "cc480b32f9c4bd76bf9ffa9e735226dbd15aef7d8b2264940217e0ec7a96d8a7",
+  "source_fingerprint": "c9898c71a6e7172223174487de88c595c5ba029830b81bb8904cfb3809dbb0dd",
   "source_files": {
     "cmd/mastodon-pp-cli/main.go": "d68f2f84b09014cc23db087505a0f034970644a2d39267c09400ce49d83874ab",
     "cmd/mastodon-pp-mcp/main.go": "e33a6a3aa2ed6bff07eb835ef5050c90c52f43135949e8a6a046fe38866aba24",
@@ -64,8 +64,8 @@
     "internal/cli/local_data.go": "dfa761875ec98fd22ef474b9f0ccd578ba46a5fc469186adc86c2c9c1b2e80bf",
     "internal/cli/mastodon_novel.go": "bd07054668b86bc3d5f910a9326afac0a7d18ed498966da748efa743649d853b",
     "internal/cli/mastodon_novel_test.go": "e45128721a3c437ba491bb2134cd3d69620a8e5bd1cbcbbe6b170bd194668920",
-    "internal/cli/mastodon_safety.go": "85c10e74926077ee93cdc0174863ccb10841073ea2247d1b5278891dcce01de2",
-    "internal/cli/mastodon_safety_test.go": "ce97d455d3ff8695dfa4e3eda37b53f7cf351be0544860db5ee8805d2ee1842a",
+    "internal/cli/mastodon_safety.go": "4214ab7d145db9e21d52834ccdc66ecf814fb78f231f4765f3973958a36392df",
+    "internal/cli/mastodon_safety_test.go": "ad78dfc933968a1fdd47e3d61a581aeaeca87f08acfa92f0a11c78911cdec2c9",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "95500b8df34e7da370ce59387ebf7afe1aeeb0041c7dadf86db33f1460652c73",
     "internal/cli/platform_client.go": "64c0438c2611b1783d0aef93504c4b9746a303fbf7ca048534ebd4d0b35f1a26",

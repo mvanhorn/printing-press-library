@@ -4,9 +4,10 @@
   "base_run_id": "20261205-014434-469901dd",
   "base_printing_press_version": "4.36.2",
   "id": "trending-links-match-on-case-folded-host-only",
-  "summary": "trends compare --kind links lowercases only scheme and host when matching links; path and query keep their case.",
-  "reason": "Lowercasing whole URLs merged distinct case-sensitive pages and marked them shared across instances.",
+  "summary": "trends compare --kind links matches on scheme+host lowercased, default port and fragment dropped, and the escaped path and raw query kept byte for byte (so %2F, path case and query order stay distinct).",
+  "reason": "Lowercasing whole URLs, or decoding %2F into /, merged distinct pages and reported false shared trends across instances.",
   "files": [
-    "internal/cli/trends_compare.go"
+    "internal/cli/trends_compare.go",
+    "internal/cli/mastodon_safety.go"
   ]
 }

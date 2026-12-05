@@ -74,18 +74,28 @@ func lastStatusID(items []json.RawMessage) string {
 }
 
 // linkTrendKey normalizes a trending link for cross-instance matching. Only
-// the scheme and host are case-insensitive; path and query are kept as is.
+// the scheme and host are case-insensitive; the escaped path (so %2F stays
+// distinct from /) and the raw query keep their bytes and order. Default
+// ports, the fragment and a trailing slash are dropped.
 func linkTrendKey(raw string) string {
 	s := strings.TrimSpace(raw)
 	u, err := url.Parse(s)
 	if err != nil || u.Host == "" {
 		return strings.TrimRight(s, "/")
 	}
-	u.Scheme = strings.ToLower(u.Scheme)
-	u.Host = strings.ToLower(u.Host)
-	u.Path = strings.TrimRight(u.Path, "/")
-	u.RawPath = ""
-	return strings.TrimRight(u.String(), "/")
+	scheme := strings.ToLower(u.Scheme)
+	host := strings.ToLower(u.Hostname())
+	if strings.Contains(host, ":") {
+		host = "[" + host + "]"
+	}
+	if port := u.Port(); port != "" && !(scheme == "https" && port == "443") && !(scheme == "http" && port == "80") {
+		host += ":" + port
+	}
+	key := scheme + "://" + host + strings.TrimRight(u.EscapedPath(), "/")
+	if u.RawQuery != "" {
+		key += "?" + u.RawQuery
+	}
+	return key
 }
 
 // termSafe removes control characters (C0 except newline and tab, DEL, C1)
