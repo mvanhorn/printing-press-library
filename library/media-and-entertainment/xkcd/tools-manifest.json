@@ -1,0 +1,74 @@
+{
+  "api_name": "xkcd",
+  "base_url": "https://xkcd.com",
+  "description": "Every xkcd comic in a local searchable archive, with ranked topic lookup, citations and a polite sync.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "comics_get",
+      "description": "Get a comic by number (comic 404 intentionally does not exist). Required: num. Returns the Comic.",
+      "method": "GET",
+      "path": "/{num}/info.0.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "num",
+          "type": "int",
+          "location": "path",
+          "description": "Comic number, e.g. 614",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "comics_latest",
+      "description": "Get the current (latest) comic. Returns the Comic.",
+      "method": "GET",
+      "path": "/info.0.json",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Relevant xkcd",
+      "command": "relevant",
+      "description": "Find the best comic to cite for a topic, ranked by title, alt text and transcript matches with a snippet."
+    },
+    {
+      "name": "Citation formatter",
+      "command": "cite",
+      "description": "Ready-to-paste citations for one or more comics in Markdown, Slack, plain text, HTML or BibTeX."
+    },
+    {
+      "name": "Fresh-comic check",
+      "command": "fresh",
+      "description": "Show only comics you have not seen yet, filling gaps when several came out; --exit-code returns 2 when nothing is new."
+    },
+    {
+      "name": "On this day",
+      "command": "on-this-day",
+      "description": "List comics published on a calendar day across every year."
+    },
+    {
+      "name": "Date browse",
+      "command": "published",
+      "description": "List comics from a year, month, or date range, sorted by date."
+    },
+    {
+      "name": "Reference checker",
+      "command": "refs",
+      "description": "Find xkcd references in text and check each number exists and, with --claim, that the nearby title matches."
+    },
+    {
+      "name": "Image mirror",
+      "command": "mirror",
+      "description": "Keep a resumable, polite local mirror of comic images plus a manifest.json."
+    }
+  ]
+}
