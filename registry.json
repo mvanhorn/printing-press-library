@@ -18130,6 +18130,55 @@
       }
     },
     {
+      "name": "lichess",
+      "category": "media-and-entertainment",
+      "api": "Lichess",
+      "description": "Keyless, read-only Lichess for agents: player scouting, opening and form stats, and what's on now, from one binary.",
+      "homepage": "https://lichess.org",
+      "search_terms": [
+        "lichess",
+        "lichess-pp-cli",
+        "Keyless, read-only Lichess for agents: player scouting, opening and form stats, and what's on now, from one binary.",
+        "Player scouting report",
+        "scout",
+        "One answer with a player's ratings, 7/30/90-day rating change, peak, recent W/D/L form and online status.",
+        "Opening scorecard",
+        "openings",
+        "See a player's score by opening and color across recent games.",
+        "What's on now",
+        "now",
+        "Featured TV games, live streamers, running arenas and top broadcasts in one payload.",
+        "Results breakdown",
+        "form",
+        "Wins, draws and losses split by color, speed, how games ended, and opponent strength.",
+        "Head-to-head",
+        "versus",
+        "Lifetime score between two players, their current ratings side by side, and their recent games.",
+        "Arena recap",
+        "arena-recap",
+        "Top finishers of an arena plus berserk rate and berserk win rate per player."
+      ],
+      "path": "library/media-and-entertainment/lichess",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "lichess-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 43,
+        "public_tool_count": 43,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "lightroom-classic",
       "category": "media-and-entertainment",
       "api": "Lightroom Classic",
