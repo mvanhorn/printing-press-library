@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "ban-adresse-pp-cli"
+display_name = "Base Adresse Nationale"
+description = "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/ban-adresse-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+BAN_ADRESSE_BEARER_AUTH = true
