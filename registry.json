@@ -23396,6 +23396,56 @@
       }
     },
     {
+      "name": "opendatasoft",
+      "category": "other",
+      "api": "Opendatasoft",
+      "description": "Query any Opendatasoft open-data portal with schema-aware ODSQL checks, dataset profiles, and multi-portal search.",
+      "homepage": "https://www.opendatasoft.com",
+      "search_terms": [
+        "opendatasoft",
+        "opendatasoft-pp-cli",
+        "Query any Opendatasoft open-data portal with schema-aware ODSQL checks, dataset profiles, and multi-portal search.",
+        "ODSQL preflight with did-you-mean",
+        "check",
+        "Validate an ODSQL where/select/group-by/order-by against the dataset schema and get real field-name suggestions before running it.",
+        "Cross-dataset column finder",
+        "has-field",
+        "Find datasets with a column matching a name or label, optionally by field type: exhaustive over a synced catalog, or a bounded live scan without one.",
+        "Dataset profile",
+        "shape",
+        "One shape report per dataset: record count, field types, null counts, min/max and top values.",
+        "Multi-portal federated search",
+        "across",
+        "Search several Opendatasoft portals at once and get one merged table with a portal column.",
+        "Changed-since feed",
+        "changed",
+        "List datasets modified within a time window; after a sync, each row also shows the record-count change since then.",
+        "Geo radius query",
+        "near",
+        "Return records within a radius of a point, with the geo column detected from the schema."
+      ],
+      "path": "library/other/opendatasoft",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "opendatasoft-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 16,
+        "public_tool_count": 16,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "openfda",
       "category": "developer-tools",
       "api": "OpenFDA",
