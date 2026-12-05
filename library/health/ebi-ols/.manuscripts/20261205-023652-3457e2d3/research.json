@@ -1,0 +1,222 @@
+{
+  "api_name": "ebi-ols",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "ols-client",
+      "url": "https://github.com/cthoyt/ols-client",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "ols-py",
+      "url": "https://github.com/marius-mather/ols-py",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "ols-mcp-server",
+      "url": "https://github.com/seandavi/ols-mcp-server",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T10:41:36Z",
+  "novel_features": [
+    {
+      "name": "Batch term resolver",
+      "command": "resolve",
+      "description": "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement.",
+      "rationale": "Picks the right OLS lookup endpoint per input and follows term_replaced_by chains in one pass.",
+      "example": "ebi-ols-pp-cli resolve HP:0001250 MONDO:0005148 --agent",
+      "why_it_matters": "Reach for it whenever IDs or labels must be canonicalized or checked for obsolescence before use.",
+      "group": "Term normalization"
+    },
+    {
+      "name": "Lineage path view",
+      "command": "lineage",
+      "description": "See every path from a term up to its ontology roots, not just a flat ancestor list.",
+      "rationale": "Builds root-to-term paths from the OLS graph edges, which no single endpoint returns.",
+      "example": "ebi-ols-pp-cli lineage HP:0001250 --agent",
+      "why_it_matters": "Use it to explain why a term sits under a category.",
+      "group": "Hierarchy reasoning"
+    },
+    {
+      "name": "Unified xrefs view",
+      "command": "xrefs",
+      "description": "Get one normalized, de-duplicated list of a term's cross-references, filterable by prefix.",
+      "rationale": "Merges obo_xref and database_cross_reference, which use different shapes and prefix casing.",
+      "example": "ebi-ols-pp-cli xrefs MONDO:0005148 --prefix DOID --agent",
+      "why_it_matters": "Use it to list a term's equivalents in other vocabularies.",
+      "group": "Cross-ontology mapping"
+    },
+    {
+      "name": "Cross-ontology map",
+      "command": "map",
+      "description": "Translate a term into a named target ontology and see how the match was found.",
+      "rationale": "Tries xrefs first, then exact label and synonym search in the target ontology, and tags the method.",
+      "example": "ebi-ols-pp-cli map HP:0001250 --to ncit --agent",
+      "why_it_matters": "Use it to join datasets annotated with different ontologies.",
+      "group": "Cross-ontology mapping"
+    },
+    {
+      "name": "Subsumption check",
+      "command": "is-a",
+      "description": "Check whether terms fall under a category, with the path that proves it and a failing exit code when one does not.",
+      "rationale": "Batches ancestor membership tests that would otherwise need paging and set logic per term.",
+      "example": "ebi-ols-pp-cli is-a HP:0001250 --under HP:0000707 --agent",
+      "why_it_matters": "Use it for cohort and filter checks such as 'is this phenotype neurological?'.",
+      "group": "Hierarchy reasoning"
+    },
+    {
+      "name": "Common ancestor",
+      "command": "common-ancestor",
+      "description": "Find the most specific ancestor two or more terms share.",
+      "rationale": "Intersects ancestor sets across terms and ranks them by graph depth.",
+      "example": "ebi-ols-pp-cli common-ancestor HP:0001250 HP:0001251 --agent",
+      "why_it_matters": "Use it to roll related terms up to a shared category.",
+      "group": "Hierarchy reasoning"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Batch term resolver",
+      "command": "resolve",
+      "description": "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement.",
+      "rationale": "Picks the right OLS lookup endpoint per input and follows term_replaced_by chains in one pass.",
+      "example": "ebi-ols-pp-cli resolve HP:0001250 MONDO:0005148 --agent",
+      "why_it_matters": "Reach for it whenever IDs or labels must be canonicalized or checked for obsolescence before use.",
+      "group": "Term normalization"
+    },
+    {
+      "name": "Lineage path view",
+      "command": "lineage",
+      "description": "See every path from a term up to its ontology roots, not just a flat ancestor list.",
+      "rationale": "Builds root-to-term paths from the OLS graph edges, which no single endpoint returns.",
+      "example": "ebi-ols-pp-cli lineage HP:0001250 --agent",
+      "why_it_matters": "Use it to explain why a term sits under a category.",
+      "group": "Hierarchy reasoning"
+    },
+    {
+      "name": "Unified xrefs view",
+      "command": "xrefs",
+      "description": "Get one normalized, de-duplicated list of a term's cross-references, filterable by prefix.",
+      "rationale": "Merges obo_xref and database_cross_reference, which use different shapes and prefix casing.",
+      "example": "ebi-ols-pp-cli xrefs MONDO:0005148 --prefix DOID --agent",
+      "why_it_matters": "Use it to list a term's equivalents in other vocabularies.",
+      "group": "Cross-ontology mapping"
+    },
+    {
+      "name": "Cross-ontology map",
+      "command": "map",
+      "description": "Translate a term into a named target ontology and see how the match was found.",
+      "rationale": "Tries xrefs first, then exact label and synonym search in the target ontology, and tags the method.",
+      "example": "ebi-ols-pp-cli map HP:0001250 --to ncit --agent",
+      "why_it_matters": "Use it to join datasets annotated with different ontologies.",
+      "group": "Cross-ontology mapping"
+    },
+    {
+      "name": "Subsumption check",
+      "command": "is-a",
+      "description": "Check whether terms fall under a category, with the path that proves it and a failing exit code when one does not.",
+      "rationale": "Batches ancestor membership tests that would otherwise need paging and set logic per term.",
+      "example": "ebi-ols-pp-cli is-a HP:0001250 --under HP:0000707 --agent",
+      "why_it_matters": "Use it for cohort and filter checks such as 'is this phenotype neurological?'.",
+      "group": "Hierarchy reasoning"
+    },
+    {
+      "name": "Common ancestor",
+      "command": "common-ancestor",
+      "description": "Find the most specific ancestor two or more terms share.",
+      "rationale": "Intersects ancestor sets across terms and ranks them by graph depth.",
+      "example": "ebi-ols-pp-cli common-ancestor HP:0001250 HP:0001251 --agent",
+      "why_it_matters": "Use it to roll related terms up to a shared category.",
+      "group": "Hierarchy reasoning"
+    }
+  ],
+  "auth": {},
+  "narrative": {
+    "display_name": "EBI OLS",
+    "headline": "Look up any biomedical ontology term by CURIE or IRI, walk its hierarchy, and pull its cross-references without hand-encoding IRIs.",
+    "value_prop": "The Ontology Lookup Service indexes GO, HP, MONDO, EFO, ChEBI and hundreds more. This CLI wraps its REST API with automatic IRI double-encoding, CURIE-first lookups and agent-friendly JSON, plus a local cache of ontology metadata.",
+    "auth_narrative": "No authentication. OLS is a free, keyless, read-only public service from EMBL-EBI.",
+    "quickstart": [
+      {
+        "command": "ebi-ols-pp-cli doctor --dry-run",
+        "comment": "Check the CLI is wired up without touching the network"
+      },
+      {
+        "command": "ebi-ols-pp-cli terms search diabetes --ontology mondo --rows 5",
+        "comment": "Find candidate terms by text"
+      },
+      {
+        "command": "ebi-ols-pp-cli terms defining --obo-id MONDO:0005148",
+        "comment": "Resolve a CURIE in its defining ontology"
+      },
+      {
+        "command": "ebi-ols-pp-cli terms parents go http://purl.obolibrary.org/obo/GO_0006915",
+        "comment": "Walk one level up the is-a hierarchy"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 400 or 404 when fetching a term by IRI",
+        "fix": "Pass the full IRI (http://purl.obolibrary.org/obo/HP_0001250), not the CURIE; the CLI double-encodes it. Use 'terms defining --obo-id HP:0001250' for CURIEs."
+      },
+      {
+        "symptom": "Search returns terms from many ontologies",
+        "fix": "Add --ontology hp (comma-separated for several) and --local to keep only terms defined there."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent must normalize free text to ontology terms, resolve a CURIE or IRI to its label and definition, or walk parents, children and ancestors in GO, HP, MONDO, EFO, ChEBI, UBERON and other OBO ontologies hosted at EMBL-EBI.",
+    "anti_triggers": [
+      "Gene product GO annotations (use a QuickGO tool)",
+      "Editing or submitting ontology terms",
+      "Ontologies not loaded in OLS"
+    ],
+    "recipes": [
+      {
+        "title": "Narrow a search to label and CURIE",
+        "command": "ebi-ols-pp-cli terms search seizure --ontology hp --agent --select label,obo_id,iri",
+        "explanation": "Search results carry long synonym and description arrays; select only what you need."
+      },
+      {
+        "title": "Every ontology that reuses a term",
+        "command": "ebi-ols-pp-cli terms find --obo-id HP:0001250 --agent --select ontology_name,is_defining_ontology",
+        "explanation": "Shows which ontologies import the same IRI."
+      },
+      {
+        "title": "Ontology load status",
+        "command": "ebi-ols-pp-cli ontologies get efo --agent",
+        "explanation": "Version, load date and term counts for one ontology."
+      }
+    ],
+    "trigger_phrases": [
+      "look up HP:0001250",
+      "find the MONDO term for type 2 diabetes",
+      "what are the parents of this GO term",
+      "search ontologies for",
+      "use ebi-ols",
+      "run ebi-ols-pp-cli"
+    ]
+  },
+  "homepage": "https://www.ebi.ac.uk/ols4"
+}

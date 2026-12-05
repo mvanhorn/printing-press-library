@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T11:26:32.356639Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "ebi-ols",
+  "display_name": "EBI OLS",
+  "cli_name": "ebi-ols-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:2de61a7388218c6014ba565b23180c51a457c5b6c8bd6634f5c2c11151acc346",
+  "run_id": "20261205-023652-3457e2d3",
+  "category": "health",
+  "description": "Look up any biomedical ontology term by CURIE or IRI, walk its hierarchy, and pull its cross-references without hand-encoding IRIs.",
+  "homepage": "https://www.ebi.ac.uk/ols4",
+  "mcp_binary": "ebi-ols-pp-mcp",
+  "mcp_tool_count": 23,
+  "mcp_public_tool_count": 23,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Batch term resolver",
+      "command": "resolve",
+      "description": "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement."
+    },
+    {
+      "name": "Lineage path view",
+      "command": "lineage",
+      "description": "See every path from a term up to its ontology roots, not just a flat ancestor list."
+    },
+    {
+      "name": "Unified xrefs view",
+      "command": "xrefs",
+      "description": "Get one normalized, de-duplicated list of a term's cross-references, filterable by prefix."
+    },
+    {
+      "name": "Cross-ontology map",
+      "command": "map",
+      "description": "Translate a term into a named target ontology and see how the match was found."
+    },
+    {
+      "name": "Subsumption check",
+      "command": "is-a",
+      "description": "Check whether terms fall under a category, with the path that proves it and a failing exit code when one does not."
+    },
+    {
+      "name": "Common ancestor",
+      "command": "common-ancestor",
+      "description": "Find the most specific ancestor two or more terms share."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Batch term resolver",
+      "command": "resolve",
+      "description": "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement."
+    },
+    {
+      "name": "Lineage path view",
+      "command": "lineage",
+      "description": "See every path from a term up to its ontology roots, not just a flat ancestor list."
+    },
+    {
+      "name": "Unified xrefs view",
+      "command": "xrefs",
+      "description": "Get one normalized, de-duplicated list of a term's cross-references, filterable by prefix."
+    },
+    {
+      "name": "Cross-ontology map",
+      "command": "map",
+      "description": "Translate a term into a named target ontology and see how the match was found."
+    },
+    {
+      "name": "Subsumption check",
+      "command": "is-a",
+      "description": "Check whether terms fall under a category, with the path that proves it and a failing exit code when one does not."
+    },
+    {
+      "name": "Common ancestor",
+      "command": "common-ancestor",
+      "description": "Find the most specific ancestor two or more terms share."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 59,
+    "total": 59,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 94,
+      "grade": "A",
+      "total": 94
+    }
+  }
+}
