@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "715c7628ab2d057b38a1ec5e663b85844ad4d7ceb2e69789acd33e2a81616f06",
+  "source_fingerprint": "97a658f46fd7c8beae528d637b8362dc3404cb0dfe5245633e4845b77c9406ab",
   "source_files": {
     "cmd/nominatim-pp-cli/main.go": "b6cbf636667f63a4d4b2178d0595e0266e370c0fc8bccc373f9ee577db37a581",
     "cmd/nominatim-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -21,8 +21,8 @@
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/agent_context.go": "8afbabe9cd78fd6a421fb5d10ddd93857b93ff0af4587da7cb180a762a7593cf",
-    "internal/cli/batch.go": "2cc31d9f46c1ddaef7a56eefabdb6fdf6fb718ea0f88e7e5504b93e66a9308d1",
-    "internal/cli/batch_outcome_test.go": "5dc8788f12263e3161110c7a27ae36ffcc88c4a098416411a16f3cc5da1226c5",
+    "internal/cli/batch.go": "c757f2a4ab5587f01f2b4808884b9e8195d897be5b2fa146d4e9f4068ea67dea",
+    "internal/cli/batch_outcome_test.go": "1101761b0bb5c72efffed3b83ee3dd356f9e824920b13834e0ca9a3aef719e88",
     "internal/cli/batch_test.go": "d32975ee4c1cc229ac172e4267b0d5ec73aea161e3171edf2e429498b0f6e7d1",
     "internal/cli/channel_workflow.go": "6ba9c659bd48eec1c157c1b949e8210dbad4059383ff0a26402750401372e84f",
     "internal/cli/data_source.go": "450570157679c7dc8a315b1cf229d677e41e718ac371000826bde89f09ad7dd1",

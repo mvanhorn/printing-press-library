@@ -4,7 +4,7 @@
   "base_run_id": "20261205-023527-0d7dc9fe",
   "base_printing_press_version": "4.36.2",
   "id": "nominatim-novel-geo-commands",
-  "summary": "Hand-authored batch, distance, where, freshness and server-diff commands plus shared geo helpers. batch stays serial, caps rows on the public server, applies --timeout per request and exits 5 with a count when any row errored or never ran.",
+  "summary": "Hand-authored batch, distance, where, freshness and server-diff commands plus shared geo helpers. batch stays serial, caps rows on the public server, applies --timeout per request, still flushes --deliver on a partial result, and exits 5 with a count when any row errored or never ran.",
   "reason": "These are the transcendence features from the absorb manifest; a regen does not emit them.",
   "files": [
     "internal/cli/novel_geo.go",

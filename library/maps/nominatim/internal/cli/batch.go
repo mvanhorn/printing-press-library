@@ -214,7 +214,17 @@ not_run) and the command exits 5 with the count of rows that did not complete.
 			if printErr != nil {
 				return printErr
 			}
-			return batchOutcomeErr(view)
+			outcome := batchOutcomeErr(view)
+			if outcome != nil {
+				// Execute only flushes --deliver on success. A partial batch
+				// still has a report worth delivering, so flush it here and
+				// then exit 5.
+				if derr := deliverCapturedOutput(flags); derr != nil {
+					return derr
+				}
+				flags.deliverBuf = nil
+			}
+			return outcome
 		},
 	}
 	cmd.Flags().StringVar(&flagAddresses, "addresses", "", "Pipe-separated addresses, e.g. \"Eiffel Tower|Louvre Museum\"")

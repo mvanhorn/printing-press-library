@@ -3,11 +3,19 @@
 package cli
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/maps/nominatim/internal/cliutil/testenv"
 )
 
 // A per-row timeout fails only the slow row; later rows still run.
@@ -59,5 +67,44 @@ func TestRunBatchRowsParentCancelMarksNotRun(t *testing.T) {
 func TestBatchOutcomeErrAllComplete(t *testing.T) {
 	if err := batchOutcomeErr(batchView{Total: 2, Matched: 1, NoMatch: 1}); err != nil {
 		t.Fatalf("complete batch returned %v", err)
+	}
+}
+
+// A partial batch (2 rows matched, 1 failed) still delivers its report to
+// --deliver and exits 5.
+func TestBatchPartialFailureStillDelivers(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("q") == "Broken Row" {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":{"code":400,"message":"bad query"}}`))
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"place_id":1,"osm_type":"way","osm_id":5,"lat":"48.8","lon":"2.3","category":"tourism","type":"attraction","place_rank":30,"importance":0.9,"display_name":"Somewhere"}]`))
+	}))
+	defer srv.Close()
+	t.Setenv("NOMINATIM_BASE_URL", srv.URL)
+
+	outFile := filepath.Join(t.TempDir(), "report.json")
+	cmd := RootCmd()
+	cmd.SetArgs([]string{"batch", "--addresses", "Eiffel Tower|Broken Row|Louvre Museum", "--json", "--deliver", "file:" + outFile})
+	var stderr bytes.Buffer
+	cmd.SetErr(&stderr)
+	err := cmd.Execute()
+	var ce *cliError
+	if !errors.As(err, &ce) || ce.code != 5 {
+		t.Fatalf("err = %v, want exit 5", err)
+	}
+	raw, rerr := os.ReadFile(outFile)
+	if rerr != nil {
+		t.Fatalf("--deliver file not written: %v", rerr)
+	}
+	var got batchView
+	if jerr := json.Unmarshal(raw, &got); jerr != nil {
+		t.Fatalf("delivered report is not JSON: %v\n%s", jerr, raw)
+	}
+	if got.Total != 3 || got.Matched != 2 || got.Failed != 1 {
+		t.Fatalf("delivered report counts = %+v", got)
 	}
 }
