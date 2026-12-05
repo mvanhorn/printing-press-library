@@ -1,0 +1,1839 @@
+{
+  "api_name": "reddit",
+  "base_url": "https://oauth.reddit.com",
+  "description": "Every Reddit user and subreddit-moderator action from one CLI, with a local mirror, offline search, and per-account OAuth no other Reddit tool ships.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "mcp": {
+    "endpoint_tools": "hidden",
+    "orchestration": "code"
+  },
+  "auth": {
+    "type": "oauth2_refresh",
+    "header": "Authorization",
+    "format": "Bearer {REDDIT_REFRESH_TOKEN}",
+    "env_vars": [
+      "REDDIT_REFRESH_TOKEN",
+      "REDDIT_CLIENT_ID",
+      "REDDIT_CLIENT_SECRET"
+    ],
+    "env_var_specs": [
+      {
+        "name": "REDDIT_REFRESH_TOKEN",
+        "kind": "auth_flow_input",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      },
+      {
+        "name": "REDDIT_CLIENT_ID",
+        "kind": "auth_flow_input",
+        "required": true,
+        "sensitive": false,
+        "inferred": true
+      },
+      {
+        "name": "REDDIT_CLIENT_SECRET",
+        "kind": "auth_flow_input",
+        "required": false,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [
+    {
+      "name": "User-Agent",
+      "value": "reddit-pp-cli/0.1.0 (by /u/reddit-pp-cli)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "access_ban",
+      "description": "Ban a user from a subreddit. Required: subreddit, name, type. Optional: reason, message, note (plus 1 more). Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/friend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to ban",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'banned'",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "wire_name": "ban_reason",
+          "type": "string",
+          "location": "body",
+          "description": "Public ban reason"
+        },
+        {
+          "name": "message",
+          "wire_name": "ban_message",
+          "type": "string",
+          "location": "body",
+          "description": "Message sent to the banned user"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "location": "body",
+          "description": "Private mod note"
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "location": "body",
+          "description": "Ban length in days (omit for permanent)"
+        }
+      ]
+    },
+    {
+      "name": "access_contributor_add",
+      "description": "Add an approved contributor. Required: subreddit, name, type. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/friend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to add",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'contributor'",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "access_contributor_remove",
+      "description": "Remove an approved contributor. Required: subreddit, name, type. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/unfriend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to remove",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'contributor'",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "access_moderator_invite",
+      "description": "Invite a user to moderate. Required: subreddit, name, type. Optional: permissions. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/friend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to invite",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'moderator_invite'",
+          "required": true
+        },
+        {
+          "name": "permissions",
+          "type": "string",
+          "location": "body",
+          "description": "Mod permissions, e.g. +all"
+        }
+      ]
+    },
+    {
+      "name": "access_moderator_remove",
+      "description": "Remove a moderator. Required: subreddit, name, type. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/unfriend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to remove",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'moderator'",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "access_mute",
+      "description": "Mute a user in modmail. Required: subreddit, name, type. Optional: note. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/friend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to mute",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'muted'",
+          "required": true
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "location": "body",
+          "description": "Private mod note"
+        }
+      ]
+    },
+    {
+      "name": "access_unban",
+      "description": "Unban a user. Required: subreddit, name, type. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/unfriend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to unban",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'banned'",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "access_unmute",
+      "description": "Unmute a user. Required: subreddit, name, type. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/unfriend",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to unmute",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Relationship type; use 'muted'",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "comment_create",
+      "description": "Post a comment reply to a thing (post or comment fullname). Required: parent, text. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/comment",
+      "params": [
+        {
+          "name": "parent",
+          "wire_name": "thing_id",
+          "type": "string",
+          "location": "body",
+          "description": "Parent fullname (t3_ for post, t1_ for comment)",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "Comment body (markdown)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "delete_remove",
+      "description": "Delete a thing you authored. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/del",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edit_update",
+      "description": "Edit the body of your own self-post or comment. Required: id, text. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/editusertext",
+      "params": [
+        {
+          "name": "id",
+          "wire_name": "thing_id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname you authored",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "New body text (markdown)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "find_in_subreddit",
+      "description": "Search posts within one subreddit. Required: subreddit, query. Optional: restrict, sort, limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/search",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        },
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search query",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "restrict",
+          "wire_name": "restrict_sr",
+          "type": "boolean",
+          "location": "query",
+          "description": "Restrict to this subreddit only"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "relevance|hot|top|new|comments"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "find_posts",
+      "description": "Search posts site-wide. Required: query. Optional: sort, time, limit (plus 1 more). Returns the Listing.",
+      "method": "GET",
+      "path": "/search",
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search query",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "relevance|hot|top|new|comments"
+        },
+        {
+          "name": "time",
+          "wire_name": "t",
+          "type": "string",
+          "location": "query",
+          "description": "Time window: hour|day|week|month|year|all",
+          "aliases": [
+            "t"
+          ]
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items (1-100)"
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Fullname cursor"
+        }
+      ]
+    },
+    {
+      "name": "find_subreddits",
+      "description": "Search for subreddits by name/topic. Required: query. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/subreddits/search",
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search query",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "find_users",
+      "description": "Search for users. Required: query. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/users/search",
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search query",
+          "required": true,
+          "aliases": [
+            "q"
+          ]
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "flair_assign",
+      "description": "Assign flair to a user or post. Required: subreddit. Optional: name, link, text (plus 1 more). Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/flair",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "Username to flair (for user flair)"
+        },
+        {
+          "name": "link",
+          "type": "string",
+          "location": "body",
+          "description": "Post fullname to flair (for post flair)"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "Flair text"
+        },
+        {
+          "name": "css-class",
+          "wire_name": "css_class",
+          "type": "string",
+          "location": "body",
+          "description": "Flair CSS class"
+        }
+      ]
+    },
+    {
+      "name": "flair_clear",
+      "description": "Clear all flair templates of a type. Required: subreddit, flair-type. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/clearflairtemplates",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "flair-type",
+          "wire_name": "flair_type",
+          "type": "string",
+          "location": "body",
+          "description": "USER_FLAIR or LINK_FLAIR",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "flair_template_create",
+      "description": "Create or update a flair template. Required: subreddit, text. Optional: flair-type, css-class, text-editable. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/flairtemplate_v2",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "Flair template text",
+          "required": true
+        },
+        {
+          "name": "flair-type",
+          "wire_name": "flair_type",
+          "type": "string",
+          "location": "body",
+          "description": "USER_FLAIR or LINK_FLAIR"
+        },
+        {
+          "name": "css-class",
+          "wire_name": "css_class",
+          "type": "string",
+          "location": "body",
+          "description": "CSS class"
+        },
+        {
+          "name": "text-editable",
+          "wire_name": "text_editable",
+          "type": "boolean",
+          "location": "body",
+          "description": "Allow users to edit the text"
+        }
+      ]
+    },
+    {
+      "name": "flair_templates",
+      "description": "List available flair templates. Required: subreddit. Returns the Thing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/api/flairselector",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "front_best",
+      "description": "Best posts from the user's subscriptions. Optional: limit, after. Returns the Listing.",
+      "method": "GET",
+      "path": "/best",
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items (1-100)"
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Fullname cursor for the next page"
+        }
+      ]
+    },
+    {
+      "name": "hide_add",
+      "description": "Hide a post. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/hide",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Post fullname (t3_)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "hide_remove",
+      "description": "Unhide a post. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/unhide",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Post fullname (t3_)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "inbox_list",
+      "description": "All inbox messages. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/message/inbox",
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "inbox_sent",
+      "description": "Sent messages. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/message/sent",
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "inbox_unread",
+      "description": "Unread inbox messages. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/message/unread",
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "me_get",
+      "description": "Who am I: the current authenticated user. Returns the Account.",
+      "method": "GET",
+      "path": "/api/v1/me",
+      "params": []
+    },
+    {
+      "name": "me_karma",
+      "description": "Per-subreddit karma breakdown for the current user. Returns the Thing.",
+      "method": "GET",
+      "path": "/api/v1/me/karma",
+      "params": []
+    },
+    {
+      "name": "me_prefs",
+      "description": "Account preferences. Returns the Thing.",
+      "method": "GET",
+      "path": "/api/v1/me/prefs",
+      "params": []
+    },
+    {
+      "name": "me_saved_downvoted",
+      "description": "Posts the user downvoted. Required: username. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/downvoted",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The authenticated username",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "me_saved_hidden",
+      "description": "Posts the user hid. Required: username. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/hidden",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The authenticated username",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "me_saved_saved",
+      "description": "Posts and comments the user saved. Required: username. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/saved",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The authenticated username",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "me_saved_upvoted",
+      "description": "Posts the user upvoted. Required: username. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/upvoted",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The authenticated username",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "message_mark_read",
+      "description": "Mark an inbox message as read. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/read_message",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Message fullname (t4_)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "message_send",
+      "description": "Send a private message to a user. Required: to, subject, text. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/compose",
+      "params": [
+        {
+          "name": "to",
+          "type": "string",
+          "location": "body",
+          "description": "Recipient username",
+          "required": true
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "location": "body",
+          "description": "Message subject",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "Message body (markdown)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "mine_moderator",
+      "description": "Subreddits the user moderates. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/subreddits/mine/moderator",
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "mine_subscriber",
+      "description": "Subreddits the user is subscribed to. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/subreddits/mine/subscriber",
+      "params": [
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "moderate_approve",
+      "description": "Approve a post or comment. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/approve",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname to approve",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "moderate_distinguish",
+      "description": "Distinguish or sticky a moderator comment. Required: id, how. Optional: sticky. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/distinguish",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Comment fullname",
+          "required": true
+        },
+        {
+          "name": "how",
+          "type": "string",
+          "location": "body",
+          "description": "yes|no|admin|special",
+          "required": true
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "location": "body",
+          "description": "Sticky the distinguished comment"
+        }
+      ]
+    },
+    {
+      "name": "moderate_lock",
+      "description": "Lock a post or comment. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/lock",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "moderate_marknsfw",
+      "description": "Mark a post NSFW. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/marknsfw",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Post fullname (t3_)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "moderate_remove",
+      "description": "Remove a post or comment (optionally as spam). Required: id. Optional: spam. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/remove",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname to remove",
+          "required": true
+        },
+        {
+          "name": "spam",
+          "type": "boolean",
+          "location": "body",
+          "description": "Remove as spam instead of a normal removal"
+        }
+      ]
+    },
+    {
+      "name": "moderate_sticky",
+      "description": "Sticky or unsticky a post in its subreddit. Required: id, state. Optional: num. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/set_subreddit_sticky",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Post fullname (t3_)",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "boolean",
+          "location": "body",
+          "description": "true to sticky, false to unsticky",
+          "required": true
+        },
+        {
+          "name": "num",
+          "type": "integer",
+          "location": "body",
+          "description": "Sticky slot (1 or 2)"
+        }
+      ]
+    },
+    {
+      "name": "moderate_unlock",
+      "description": "Unlock a post or comment. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/unlock",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "moderate_unmarknsfw",
+      "description": "Unmark a post NSFW. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/unmarknsfw",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Post fullname (t3_)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "modlog_list",
+      "description": "Moderation actions taken in a subreddit. Required: subreddit. Optional: mod, type, limit (plus 1 more). Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/log",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "mod",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by moderator username"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by action type (e.g. removelink, banuser)"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Fullname cursor"
+        }
+      ]
+    },
+    {
+      "name": "modmail_archive",
+      "description": "Archive a modmail conversation. Required: conversation_id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/mod/conversations/{conversation_id}/archive",
+      "params": [
+        {
+          "name": "conversation_id",
+          "type": "string",
+          "location": "path",
+          "description": "Modmail conversation id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "modmail_get",
+      "description": "Read one modmail conversation. Required: conversation_id. Returns the Thing.",
+      "method": "GET",
+      "path": "/api/mod/conversations/{conversation_id}",
+      "params": [
+        {
+          "name": "conversation_id",
+          "type": "string",
+          "location": "path",
+          "description": "Modmail conversation id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "modmail_list",
+      "description": "List modmail conversations. Optional: entity, state, limit. Returns the Thing.",
+      "method": "GET",
+      "path": "/api/mod/conversations",
+      "params": [
+        {
+          "name": "entity",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated subreddit names to filter by"
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "location": "query",
+          "description": "all|new|inprogress|archived|highlighted|mod|notifications"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max conversations"
+        }
+      ]
+    },
+    {
+      "name": "modmail_reply",
+      "description": "Reply to a modmail conversation. Required: conversation_id, body. Optional: internal, hide-author. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/mod/conversations/{conversation_id}",
+      "params": [
+        {
+          "name": "conversation_id",
+          "type": "string",
+          "location": "path",
+          "description": "Modmail conversation id",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "location": "body",
+          "description": "Reply body (markdown)",
+          "required": true
+        },
+        {
+          "name": "internal",
+          "wire_name": "isInternal",
+          "type": "boolean",
+          "location": "body",
+          "description": "Post as a private mod note"
+        },
+        {
+          "name": "hide-author",
+          "wire_name": "isAuthorHidden",
+          "type": "boolean",
+          "location": "body",
+          "description": "Hide your username from the user"
+        }
+      ]
+    },
+    {
+      "name": "modqueue_edited",
+      "description": "Items edited after posting. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/edited",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "modqueue_list",
+      "description": "Items awaiting moderator action. Required: subreddit. Optional: limit, after. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/modqueue",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Fullname cursor"
+        }
+      ]
+    },
+    {
+      "name": "modqueue_reports",
+      "description": "Reported items. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/reports",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "modqueue_spam",
+      "description": "Items marked as spam. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/spam",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "modqueue_unmoderated",
+      "description": "Items no moderator has reviewed. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/unmoderated",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "post_comments",
+      "description": "A post with its full comment tree. Required: subreddit, article. Optional: sort, depth, limit. Returns array of Thing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/comments/{article}",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        },
+        {
+          "name": "article",
+          "type": "string",
+          "location": "path",
+          "description": "Post id (base36, no t3_ prefix)",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Comment sort: confidence|top|new|controversial|old|qa"
+        },
+        {
+          "name": "depth",
+          "type": "integer",
+          "location": "query",
+          "description": "Max comment tree depth"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max comments"
+        }
+      ]
+    },
+    {
+      "name": "roster_banned",
+      "description": "Banned users. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/banned",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "roster_contributors",
+      "description": "Approved contributors. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/contributors",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "roster_moderators",
+      "description": "Subreddit moderators. Required: subreddit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/moderators",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "roster_muted",
+      "description": "Muted users. Required: subreddit. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/muted",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "save_add",
+      "description": "Save a post or comment. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/save",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "save_remove",
+      "description": "Unsave a post or comment. Required: id. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/unsave",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "siteadmin_edit",
+      "description": "Update subreddit settings. Required: subreddit-fullname. Optional: title, public-description, description (plus 1 more). Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/site_admin",
+      "params": [
+        {
+          "name": "subreddit-fullname",
+          "wire_name": "sr",
+          "type": "string",
+          "location": "body",
+          "description": "Subreddit fullname (t5_...)",
+          "required": true,
+          "aliases": [
+            "sr"
+          ]
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "location": "body",
+          "description": "Subreddit title"
+        },
+        {
+          "name": "public-description",
+          "wire_name": "public_description",
+          "type": "string",
+          "location": "body",
+          "description": "Public sidebar description"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "location": "body",
+          "description": "Full sidebar text (markdown)"
+        },
+        {
+          "name": "submit-text",
+          "wire_name": "submit_text",
+          "type": "string",
+          "location": "body",
+          "description": "Text shown on the submit page"
+        }
+      ]
+    },
+    {
+      "name": "submit_create",
+      "description": "Submit a self (text) or link post to a subreddit. Required: subreddit, title, kind. Optional: text, url, nsfw (plus 1 more). Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/submit",
+      "params": [
+        {
+          "name": "subreddit",
+          "wire_name": "sr",
+          "type": "string",
+          "location": "body",
+          "description": "Target subreddit name without r/",
+          "required": true,
+          "aliases": [
+            "sr"
+          ]
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "location": "body",
+          "description": "Post title",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "location": "body",
+          "description": "self or link",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "Body text for a self post"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "location": "body",
+          "description": "URL for a link post"
+        },
+        {
+          "name": "nsfw",
+          "type": "boolean",
+          "location": "body",
+          "description": "Mark as NSFW"
+        },
+        {
+          "name": "send-replies",
+          "wire_name": "sendreplies",
+          "type": "boolean",
+          "location": "body",
+          "description": "Send comment replies to the inbox"
+        }
+      ]
+    },
+    {
+      "name": "subreddit_about",
+      "description": "Subreddit metadata (subscribers, description, type). Required: subreddit. Returns the Thing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "subreddit_listing",
+      "description": "Posts in a subreddit by sort (hot, new, top, rising, controversial). Required: subreddit, sort. Optional: time, limit, after. Returns the Listing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/{sort}",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "path",
+          "description": "hot | new | top | rising | controversial",
+          "required": true
+        },
+        {
+          "name": "time",
+          "wire_name": "t",
+          "type": "string",
+          "location": "query",
+          "description": "Time window for top/controversial: hour|day|week|month|year|all",
+          "aliases": [
+            "t"
+          ]
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items (1-100)"
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Fullname cursor for the next page"
+        }
+      ]
+    },
+    {
+      "name": "subreddit_rules",
+      "description": "Subreddit rules (used for moderation context). Required: subreddit. Returns the Thing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/rules",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "subreddit_settings",
+      "description": "Current subreddit settings (modconfig). Required: subreddit. Returns the Thing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/about/edit",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "subscribe_set",
+      "description": "Subscribe (sub) or unsubscribe (unsub) from subreddits. Required: subreddit, action. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/subscribe",
+      "params": [
+        {
+          "name": "subreddit",
+          "wire_name": "sr_name",
+          "type": "string",
+          "location": "body",
+          "description": "Subreddit name(s), comma-separated",
+          "required": true
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "location": "body",
+          "description": "sub or unsub",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "user_about",
+      "description": "A user's public profile. Required: username. Returns the Thing.",
+      "method": "GET",
+      "path": "/user/{username}/about",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Reddit username without u/",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "user_comments",
+      "description": "Comments posted by a user. Required: username. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/comments",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Reddit username without u/",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "user_overview",
+      "description": "Combined posts and comments for a user. Required: username. Optional: limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/overview",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Reddit username without u/",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "user_submitted",
+      "description": "Posts submitted by a user. Required: username. Optional: sort, limit. Returns the Listing.",
+      "method": "GET",
+      "path": "/user/{username}/submitted",
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Reddit username without u/",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "new|hot|top|controversial"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "location": "query",
+          "description": "Max items"
+        }
+      ]
+    },
+    {
+      "name": "vote_cast",
+      "description": "Upvote (1), downvote (-1), or clear (0) a thing. Required: id, direction. Returns the new Thing.",
+      "method": "POST",
+      "path": "/api/vote",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "body",
+          "description": "Thing fullname (t3_/t1_)",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "wire_name": "dir",
+          "type": "integer",
+          "location": "body",
+          "description": "1 up, -1 down, 0 clear",
+          "required": true,
+          "aliases": [
+            "dir"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wiki_edit",
+      "description": "Create or edit a wiki page. Required: subreddit, page, content. Optional: reason. Returns the new Thing.",
+      "method": "POST",
+      "path": "/r/{subreddit}/api/wiki/edit",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit you moderate",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "location": "body",
+          "description": "Wiki page name",
+          "required": true
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "location": "body",
+          "description": "New page content (markdown)",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "location": "body",
+          "description": "Edit reason"
+        }
+      ]
+    },
+    {
+      "name": "wiki_get",
+      "description": "Read a wiki page. Required: subreddit, page. Returns the Thing.",
+      "method": "GET",
+      "path": "/r/{subreddit}/wiki/{page}",
+      "params": [
+        {
+          "name": "subreddit",
+          "type": "string",
+          "location": "path",
+          "description": "Subreddit name without r/",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "location": "path",
+          "description": "Wiki page name",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

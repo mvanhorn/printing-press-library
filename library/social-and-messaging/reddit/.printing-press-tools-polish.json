@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-08-28T23:22:32.622277Z",
+  "cli_dir": "\u003ccli-dir\u003e/reddit",
+  "findings": [
+    {
+      "kind": "thin-short",
+      "command": "list",
+      "file": "teach.go",
+      "line": 692,
+      "evidence": "List recorded learnings",
+      "status": "accepted",
+      "note": "DO-NOT-EDIT generated file; needs generator-template fix"
+    }
+  ]
+}

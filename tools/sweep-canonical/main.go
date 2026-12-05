@@ -173,6 +173,7 @@ var cliAuthorByAPIName = map[string]string{
 	"producthunt":     "Trevin Chow",
 	"pypi":            "Hiten Shah",
 	"recipe-goat":     "Trevin Chow",
+	"reddit":          "Mini",
 	"render":          "Giuliano Giacaglia",
 	"scrape-creators": "Adrian Horning",
 	"seats-aero":      "Cathryn Lavery",

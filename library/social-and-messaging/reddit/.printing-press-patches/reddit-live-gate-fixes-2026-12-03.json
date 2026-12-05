@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "id": "reddit-live-gate-fixes-2026-12-03",
+  "applied_at": "2026-12-03",
+  "base_run_id": "20261129-112928",
+  "base_printing_press_version": "4.35.1",
+  "summary": "Fix dry-run JSON and invalid-name handling found by live dogfood.",
+  "reason": "Local commands and mod-sync gave no JSON on --dry-run; vote and delete nested dry_run under results; rapsheet and sub-digest accepted impossible names.",
+  "files": [
+    "internal/cli/bans_expiring.go",
+    "internal/cli/mod_audit.go",
+    "internal/cli/queue_age.go",
+    "internal/cli/triage.go",
+    "internal/cli/rapsheet.go",
+    "internal/cli/since.go",
+    "internal/cli/sub_digest.go",
+    "internal/cli/watch.go",
+    "internal/cli/reddit_modsync.go",
+    "internal/cli/promoted_vote.go",
+    "internal/cli/promoted_delete.go",
+    "internal/cli/reddit_names_test.go"
+  ],
+  "validated_outcome": "Go test suite, go vet and full live dogfood passed."
+}

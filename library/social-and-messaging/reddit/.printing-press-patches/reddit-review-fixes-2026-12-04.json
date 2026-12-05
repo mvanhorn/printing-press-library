@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "reddit-review-fixes-2026-12-04",
+  "applied_at": "2026-12-04",
+  "base_run_id": "20261129-112928",
+  "base_printing_press_version": "4.35.1",
+  "summary": "Keep MCP account selection operator-controlled, send explicit zero vote directions, and preserve complete and accurate moderation reports.",
+  "reason": "Reddit uses zero to clear a vote and returns moderated communities as paged listings. Partial sync failures need a nonzero exit even with a usable report, and lifted bans must not inflate ban counts.",
+  "files": [
+    "internal/cli/mod_audit.go",
+    "internal/cli/promoted_vote.go",
+    "internal/cli/reddit_modsync.go",
+    "internal/cli/reddit_modsync_test.go",
+    "internal/mcp/cobratree/shellout.go",
+    "internal/mcp/cobratree/shellout_test.go"
+  ],
+  "validated_outcome": "Focused regression tests and the full Go test suite pass."
+}

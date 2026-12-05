@@ -1,0 +1,280 @@
+{
+  "api_name": "reddit",
+  "novelty_score": 8,
+  "alternatives": [
+    {
+      "name": "snoowrap",
+      "url": "https://github.com/not-an-aardvark/snoowrap",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 1100,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "praw",
+      "url": "https://github.com/praw-dev/praw",
+      "language": "Python",
+      "install_method": "",
+      "stars": 3600,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "prawtools",
+      "url": "https://github.com/praw-dev/prawtools",
+      "language": "Python",
+      "install_method": "",
+      "stars": 200,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "reddit-cli",
+      "url": "https://github.com/gupsammy/reddit-cli",
+      "language": "Python",
+      "install_method": "",
+      "stars": 20,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-08-28T21:20:00Z",
+  "novel_features": [
+    {
+      "name": "User rap sheet",
+      "command": "rapsheet",
+      "description": "See a user's full moderation history across every subreddit you moderate before deciding to ban.",
+      "rationale": "Requires a local join of mod_actions, bans, and removed items across subs — no single Reddit API call spans the subs you moderate.",
+      "example": "reddit-pp-cli rapsheet spammer_account --agent",
+      "why_it_matters": "Reach for this when weighing a ban and you need one user's cross-sub track record, not their public karma.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Mod-team audit",
+      "command": "mod-audit",
+      "description": "Aggregate each moderator's removes, approves, and bans over a window to review workload and consistency.",
+      "rationale": "The modlog API returns a flat, unaggregated stream; the per-moderator rollup only exists after syncing the log into the local store.",
+      "example": "reddit-pp-cli mod-audit --sub mysubreddit --weeks 4 --agent",
+      "why_it_matters": "Use this to review co-moderator activity and spot uneven workload; not for actioning items.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Queue aging / SLA",
+      "command": "queue-age",
+      "description": "Show how long each unactioned modqueue item has been waiting so nothing rots.",
+      "rationale": "Computed from local modqueue snapshots; the live queue endpoint has no aging view.",
+      "example": "reddit-pp-cli queue-age --sub mysubreddit --agent",
+      "why_it_matters": "Use this to triage the oldest pending items first and enforce a review SLA.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Expiring bans watch",
+      "command": "bans expiring",
+      "description": "List temporary bans nearing expiry across the subreddits you moderate.",
+      "rationale": "Reddit exposes only per-sub ban lists; the cross-sub expiry view comes from the local ban mirror.",
+      "example": "reddit-pp-cli bans expiring --days 3 --agent",
+      "why_it_matters": "Use this to catch temp bans about to lift so you can decide whether to re-ban.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Offline keyword watch",
+      "command": "watch",
+      "description": "Regex/keyword scan over synced new posts and comments to catch policy terms across subs.",
+      "rationale": "Runs over the local store — offline, regex-capable, and multi-sub, beating prawtools' live keyword alerts.",
+      "example": "reddit-pp-cli watch 'buy now|discord\\.gg' --agent",
+      "why_it_matters": "Use this to catch policy or spam terms across synced content; sync first, it is not a live stream.",
+      "group": "Local search and footprint"
+    },
+    {
+      "name": "Subreddit health digest",
+      "command": "sub-digest",
+      "description": "Posts per day, top authors, removal rate, and modqueue depth for a subreddit from the local mirror.",
+      "rationale": "No single Reddit endpoint returns these aggregates; they come from joining synced posts, comments, and mod actions.",
+      "example": "reddit-pp-cli sub-digest mysubreddit --agent",
+      "why_it_matters": "Use this for a quick health read on a subreddit you moderate.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Personal footprint delta",
+      "command": "since",
+      "description": "Time-windowed diff of your own posts, comments, and karma from local snapshots.",
+      "rationale": "No Reddit API offers windowed aggregation of your own footprint; it comes from diffing local snapshots.",
+      "example": "reddit-pp-cli since 24h --agent",
+      "why_it_matters": "Use this to see what changed on your own account recently; use 'user overview' for others.",
+      "group": "Local search and footprint"
+    },
+    {
+      "name": "Unified cross-sub triage",
+      "command": "triage",
+      "description": "Merge the modqueue across every subreddit you moderate (and across --account profiles) into one aged, sortable view.",
+      "rationale": "No Reddit endpoint spans subreddits or accounts; the unified queue is assembled from the local mirror.",
+      "example": "reddit-pp-cli triage --all-accounts --agent",
+      "why_it_matters": "Use this as the one-stop queue when you moderate several subs; use 'modqueue' for a single sub.",
+      "group": "Moderation intelligence from the local mirror"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "User rap sheet",
+      "command": "rapsheet",
+      "description": "See a user's full moderation history across every subreddit you moderate before deciding to ban.",
+      "rationale": "Requires a local join of mod_actions, bans, and removed items across subs — no single Reddit API call spans the subs you moderate.",
+      "example": "reddit-pp-cli rapsheet spammer_account --agent",
+      "why_it_matters": "Reach for this when weighing a ban and you need one user's cross-sub track record, not their public karma.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Mod-team audit",
+      "command": "mod-audit",
+      "description": "Aggregate each moderator's removes, approves, and bans over a window to review workload and consistency.",
+      "rationale": "The modlog API returns a flat, unaggregated stream; the per-moderator rollup only exists after syncing the log into the local store.",
+      "example": "reddit-pp-cli mod-audit --sub mysubreddit --weeks 4 --agent",
+      "why_it_matters": "Use this to review co-moderator activity and spot uneven workload; not for actioning items.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Queue aging / SLA",
+      "command": "queue-age",
+      "description": "Show how long each unactioned modqueue item has been waiting so nothing rots.",
+      "rationale": "Computed from local modqueue snapshots; the live queue endpoint has no aging view.",
+      "example": "reddit-pp-cli queue-age --sub mysubreddit --agent",
+      "why_it_matters": "Use this to triage the oldest pending items first and enforce a review SLA.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Expiring bans watch",
+      "command": "bans expiring",
+      "description": "List temporary bans nearing expiry across the subreddits you moderate.",
+      "rationale": "Reddit exposes only per-sub ban lists; the cross-sub expiry view comes from the local ban mirror.",
+      "example": "reddit-pp-cli bans expiring --days 3 --agent",
+      "why_it_matters": "Use this to catch temp bans about to lift so you can decide whether to re-ban.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Offline keyword watch",
+      "command": "watch",
+      "description": "Regex/keyword scan over synced new posts and comments to catch policy terms across subs.",
+      "rationale": "Runs over the local store — offline, regex-capable, and multi-sub, beating prawtools' live keyword alerts.",
+      "example": "reddit-pp-cli watch 'buy now|discord\\.gg' --agent",
+      "why_it_matters": "Use this to catch policy or spam terms across synced content; sync first, it is not a live stream.",
+      "group": "Local search and footprint"
+    },
+    {
+      "name": "Subreddit health digest",
+      "command": "sub-digest",
+      "description": "Posts per day, top authors, removal rate, and modqueue depth for a subreddit from the local mirror.",
+      "rationale": "No single Reddit endpoint returns these aggregates; they come from joining synced posts, comments, and mod actions.",
+      "example": "reddit-pp-cli sub-digest mysubreddit --agent",
+      "why_it_matters": "Use this for a quick health read on a subreddit you moderate.",
+      "group": "Moderation intelligence from the local mirror"
+    },
+    {
+      "name": "Personal footprint delta",
+      "command": "since",
+      "description": "Time-windowed diff of your own posts, comments, and karma from local snapshots.",
+      "rationale": "No Reddit API offers windowed aggregation of your own footprint; it comes from diffing local snapshots.",
+      "example": "reddit-pp-cli since 24h --agent",
+      "why_it_matters": "Use this to see what changed on your own account recently; use 'user overview' for others.",
+      "group": "Local search and footprint"
+    },
+    {
+      "name": "Unified cross-sub triage",
+      "command": "triage",
+      "description": "Merge the modqueue across every subreddit you moderate (and across --account profiles) into one aged, sortable view.",
+      "rationale": "No Reddit endpoint spans subreddits or accounts; the unified queue is assembled from the local mirror.",
+      "example": "reddit-pp-cli triage --all-accounts --agent",
+      "why_it_matters": "Use this as the one-stop queue when you moderate several subs; use 'modqueue' for a single sub.",
+      "group": "Moderation intelligence from the local mirror"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "REDDIT_REFRESH_TOKEN"
+  },
+  "narrative": {
+    "display_name": "Reddit",
+    "headline": "Every Reddit user and subreddit-moderator action from the command line, with a local mirror, offline search, and multi-account OAuth.",
+    "value_prop": "Browse, post, vote, and message as a user; run the full moderator workflow — queue, remove/approve, ban, modmail, modlog, wiki — as a mod. A local SQLite mirror powers offline search and cross-subreddit views (triage, rapsheet, mod-audit) that no single Reddit API call can produce. Multiple accounts are first-class via named --account profiles.",
+    "auth_narrative": "Reddit uses OAuth. Register an installed app at reddit.com/prefs/apps, then run 'reddit-pp-cli auth login --account \u003cname\u003e' once per account to capture a refresh token through the browser consent screen. Tokens are stored per named profile and auto-refreshed before each call; switch accounts with --account \u003cname\u003e.",
+    "quickstart": [
+      {
+        "command": "reddit-pp-cli doctor --dry-run",
+        "comment": "Confirm config and auth wiring before doing anything else."
+      },
+      {
+        "command": "reddit-pp-cli subreddit listing programming hot --limit 10",
+        "comment": "Read a subreddit — the most common first action."
+      },
+      {
+        "command": "reddit-pp-cli mod-sync --sub mysubreddit",
+        "comment": "Populate the local mirror (mod queues, log, roster) so the moderation views work offline."
+      },
+      {
+        "command": "reddit-pp-cli triage --agent",
+        "comment": "One aged queue across every subreddit you moderate."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "401 on every call",
+        "fix": "Run 'reddit-pp-cli auth login --account \u003cname\u003e' to mint a fresh refresh token; the access token auto-refreshes from it."
+      },
+      {
+        "symptom": "429 Too Many Requests",
+        "fix": "Reddit's OAuth limit is 100 requests/minute; the client rate-limits automatically — lower --limit or add --after paging for large pulls."
+      },
+      {
+        "symptom": "Moderation command returns empty",
+        "fix": "Run 'reddit-pp-cli mod-sync --sub \u003csub\u003e' first (flat 'sync' cannot fetch subreddit-scoped mod resources); the cross-sub views read the local mirror."
+      }
+    ],
+    "when_to_use": "Reach for this CLI when an agent or user needs to operate a Reddit account or moderate a subreddit non-interactively: reading and posting content, running the mod queue, banning and messaging users, and answering cross-subreddit questions that require a local mirror. It is the right tool when the task spans multiple subreddits or accounts, or needs offline search over synced history.",
+    "anti_triggers": [
+      "Do not use this CLI for real-time streaming of new posts/comments; it syncs snapshots, it does not hold a live socket.",
+      "Do not use it to bulk-create accounts or evade Reddit's API terms.",
+      "Do not use it for admin-level (site-wide) actions; it covers user and subreddit-moderator scope only."
+    ],
+    "recipes": [
+      {
+        "title": "Decide a ban from full history",
+        "command": "reddit-pp-cli rapsheet spammer_account --agent",
+        "explanation": "Cross-sub mod history for one user, assembled from the local mirror."
+      },
+      {
+        "title": "Triage everything you moderate",
+        "command": "reddit-pp-cli triage --all-accounts --agent --select items.subreddit,items.age_hours,items.title",
+        "explanation": "One aged queue across subs and accounts, narrowed to the fields an agent needs."
+      },
+      {
+        "title": "Remove a rule-breaking post",
+        "command": "reddit-pp-cli moderate remove --id t3_abc123 --dry-run",
+        "explanation": "Preview the removal request before sending; drop --dry-run to act."
+      },
+      {
+        "title": "Weekly mod-team review",
+        "command": "reddit-pp-cli mod-audit --sub mysubreddit --weeks 4 --agent",
+        "explanation": "Per-moderator removes/approves/bans over the last four weeks."
+      }
+    ],
+    "trigger_phrases": [
+      "check the modqueue",
+      "ban this user from my subreddit",
+      "post to reddit",
+      "what's this user's history across my subs",
+      "triage my mod queue",
+      "use reddit-pp-cli",
+      "run reddit"
+    ]
+  }
+}
