@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "opendota-cross-process-request-pacer",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-032021-aa9c713a",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Requests are paced to one per 1.25s across all opendota-pp-cli processes via an exclusive lock on a timestamp file in the cache dir. The lock is taken non-blocking and retried until ctx ends (flock on unix, LockFileEx on Windows). --rate-limit 0 disables it.",
+  "reason": "The generated limiter only paces one process. Back-to-back or parallel commands (and the live dogfood matrix, which runs each test as a new process with retries disabled) burst past OpenDota's 60 requests/minute free tier and got 429s.",
+  "files": [
+    "internal/client/opendota_pacer.go",
+    "internal/client/opendota_pacer_lock_unix.go",
+    "internal/client/opendota_pacer_lock_windows.go",
+    "internal/client/opendota_pacer_lock_other.go",
+    "internal/client/opendota_pacer_test.go",
+    "internal/client/client.go"
+  ],
+  "validated_outcome": "opendota_pacer_test.go: a queued caller returns context.DeadlineExceeded while another handle holds the lock."
+}
