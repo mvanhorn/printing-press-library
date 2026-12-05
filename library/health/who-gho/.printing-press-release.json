@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "who-gho",
+  "cli_name": "who-gho-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T11:58:27Z",
+  "source_commit": "e3e6663bbbfa38ef7a143967ae177bc27530430c",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-021809-c754f702",
+  "changes": [
+    {
+      "title": "feat(who-gho): add who-gho",
+      "pr": 2559,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2559",
+      "commit": "e3e6663bbbfa38ef7a143967ae177bc27530430c"
+    }
+  ]
+}
