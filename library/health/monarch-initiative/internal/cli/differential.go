@@ -23,13 +23,14 @@ type differentialMatch struct {
 }
 
 type differentialRow struct {
-	Rank        int                 `json:"rank"`
-	ID          string              `json:"id"`
-	Name        string              `json:"name"`
-	Score       float64             `json:"score"`
-	CausalGenes []string            `json:"causal_genes"`
-	GeneCount   int                 `json:"causal_gene_count"`
-	Matches     []differentialMatch `json:"matches"`
+	Rank                 int                 `json:"rank"`
+	ID                   string              `json:"id"`
+	Name                 string              `json:"name"`
+	Score                float64             `json:"score"`
+	CausalGenes          []string            `json:"causal_genes"`
+	GeneCount            int                 `json:"causal_gene_count"`
+	CausalGenesTruncated bool                `json:"causal_genes_truncated,omitempty"`
+	Matches              []differentialMatch `json:"matches"`
 }
 
 type differentialResult struct {
@@ -81,17 +82,32 @@ func newNovelDifferentialCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "differential")
 			}
 			g, err := normalizeSemsimGroup(group)
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
 			}
 			if top < 1 || top > 50 {
-				return usageErr(fmt.Errorf("--top must be between 1 and 50, got %d", top))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--top must be between 1 and 50, got %d", top)))
+			}
+			if genesPer < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--genes must be >= 0, got %d", genesPer)))
 			}
 			terms := splitTerms(args)
+			for _, t := range terms {
+				if !looksLikeCURIE(t) {
+					return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("%q is not a CURIE; use phenotype IDs like HP:0001166 or --from-text", t)))
+				}
+			}
+			if len(terms) == 0 && strings.TrimSpace(fromText) == "" {
+				_ = cmd.Usage()
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("pass phenotype CURIEs (e.g. HP:0001166,HP:0001519) or --from-text \"...\"")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "differential")
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			c, err := flags.newClient()
@@ -149,11 +165,11 @@ func newNovelDifferentialCmd(flags *rootFlags) *cobra.Command {
 					row.Matches = append(row.Matches, differentialMatch{QueryTerm: t, QueryLabel: m.MatchSourceLabel, MatchedTerm: m.MatchTarget, MatchedLabel: m.MatchTargetLabel, Score: m.Score, SharedAncestor: m.MatchSubsumerLabel})
 				}
 				if g == "Human Diseases" && genesPer > 0 {
-					genes, n, err := causalGeneSymbols(ctx, c, h.Subject.ID, genesPer)
+					genes, n, trunc, err := causalGeneSymbols(ctx, c, h.Subject.ID, genesPer)
 					if err != nil {
 						return classifyAPIError(cmd.OutOrStdout(), err, flags)
 					}
-					row.CausalGenes, row.GeneCount = genes, n
+					row.CausalGenes, row.GeneCount, row.CausalGenesTruncated = genes, n, trunc
 				}
 				res.Results = append(res.Results, row)
 			}
@@ -181,21 +197,25 @@ func newNovelDifferentialCmd(flags *rootFlags) *cobra.Command {
 	return cmd
 }
 
-// causalGeneSymbols returns up to max distinct causal gene symbols for a
-// disease plus the total distinct count seen in the fetched page.
-func causalGeneSymbols(ctx context.Context, c kgGetter, diseaseID string, max int) ([]string, int, error) {
-	_, rows, err := kgAssocTable(ctx, c, diseaseID, kgCausalGene, 100, true)
+// causalGeneSymbols returns up to max distinct positive causal gene symbols for
+// a disease, the total distinct count seen in the fetched page, and whether the
+// upstream association table exceeded the fetch cap.
+func causalGeneSymbols(ctx context.Context, c kgGetter, diseaseID string, max int) ([]string, int, bool, error) {
+	rowsTotal, rows, err := kgAssocTable(ctx, c, diseaseID, kgCausalGene, kgMaxPageSize, true)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, false, err
 	}
 	seen := map[string]bool{}
 	out := make([]string, 0)
 	for _, r := range rows {
+		if kgExcluded(r) {
+			continue
+		}
 		id, label := kgOtherSide(r, diseaseID)
 		if label == "" {
 			label = id
 		}
-		if seen[label] {
+		if label == "" || seen[label] {
 			continue
 		}
 		seen[label] = true
@@ -203,7 +223,7 @@ func causalGeneSymbols(ctx context.Context, c kgGetter, diseaseID string, max in
 			out = append(out, label)
 		}
 	}
-	return out, len(seen), nil
+	return out, len(seen), rowsTotal > len(rows), nil
 }
 
 // groundPhenotypes maps free text to HPO CURIEs with the annotate/entities endpoint.

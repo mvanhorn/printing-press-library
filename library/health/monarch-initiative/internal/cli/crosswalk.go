@@ -120,14 +120,14 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "crosswalk")
 			}
 			inputs := splitTerms(args)
 			if file != "" {
 				f, err := os.Open(filepath.Clean(file)) // #nosec G304 -- --file is a user-chosen local ID list; reading it is the command's purpose
 				if err != nil {
-					return usageErr(fmt.Errorf("reading --file: %w", err))
+					return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("reading --file: %w", err)))
 				}
 				sc := bufio.NewScanner(f)
 				var lines []string
@@ -136,13 +136,16 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 				}
 				_ = f.Close()
 				if err := sc.Err(); err != nil {
-					return usageErr(fmt.Errorf("reading --file: %w", err))
+					return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("reading --file: %w", err)))
 				}
 				inputs = splitTerms(append(inputs, lines...))
 			}
 			if len(inputs) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("pass IDs as arguments or with --file"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("pass IDs as arguments or with --file")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "crosswalk")
 			}
 			target := ""
 			if to != "" {
@@ -155,6 +158,7 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			rows := make([]crosswalkRow, 0, len(inputs))
+			var truncatedInputs []string
 			for _, raw := range inputs {
 				id := normalizeCrosswalkInput(raw)
 				if !looksLikeCURIE(id) {
@@ -175,7 +179,13 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 				row := classifyCrosswalk(id, target, page.Items)
 				row.Input = raw
 				row.Truncated = page.Total > len(page.Items)
+				if row.Truncated {
+					truncatedInputs = append(truncatedInputs, raw)
+				}
 				rows = append(rows, row)
+			}
+			if len(truncatedInputs) > 0 && (flags.csv || flags.plain || flags.quiet || wantsHumanTable(cmd.OutOrStdout(), flags)) {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: mappings truncated at 500 rows for %s\n", scrub(strings.Join(truncatedInputs, ", ")))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), rows, flags)

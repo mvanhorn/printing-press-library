@@ -48,6 +48,55 @@ type kgAssoc struct {
 // (negated, or the HPO Excluded frequency) so it must not count as present.
 func kgExcluded(a kgAssoc) bool { return a.Negated || a.FrequencyQualifier == "HP:0040285" }
 
+// kgPhenotypeSummary holds the merged label and strongest frequency qualifier
+// for one positive phenotype association across knowledge sources.
+type kgPhenotypeSummary struct {
+	Label  string
+	Freq   string
+	FreqID string
+}
+
+// collectPositivePhenotypes filters out negated and Excluded-frequency rows,
+// deduplicates phenotype CURIEs while retaining the strongest HPO frequency
+// qualifier across sources, and returns the IDs sorted most frequent first.
+func collectPositivePhenotypes(rows []kgAssoc, entityID string) ([]string, map[string]kgPhenotypeSummary) {
+	terms := map[string]kgPhenotypeSummary{}
+	order := make([]string, 0)
+	for _, r := range rows {
+		if kgExcluded(r) {
+			continue
+		}
+		id, label := kgOtherSide(r, entityID)
+		if !looksLikeCURIE(id) {
+			continue
+		}
+		prev, ok := terms[id]
+		if !ok {
+			terms[id] = kgPhenotypeSummary{
+				Label:  label,
+				Freq:   r.FrequencyQualifierLabel,
+				FreqID: r.FrequencyQualifier,
+			}
+			order = append(order, id)
+			continue
+		}
+		if prev.Label == "" && label != "" {
+			prev.Label = label
+		}
+		newRank := frequencyRank(r.FrequencyQualifier)
+		oldRank := frequencyRank(prev.FreqID)
+		if newRank < oldRank || (newRank == oldRank && prev.Freq == "" && r.FrequencyQualifierLabel != "") {
+			prev.FreqID = r.FrequencyQualifier
+			prev.Freq = r.FrequencyQualifierLabel
+		}
+		terms[id] = prev
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		return frequencyRank(terms[order[i]].FreqID) < frequencyRank(terms[order[j]].FreqID)
+	})
+	return order, terms
+}
+
 type kgAssocPage struct {
 	Total int       `json:"total"`
 	Items []kgAssoc `json:"items"`

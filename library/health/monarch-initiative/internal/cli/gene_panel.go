@@ -46,6 +46,9 @@ func buildGenePanel(rows map[string]map[string][]kgAssoc, diseases []string) []g
 	for _, d := range diseases {
 		for relation, list := range rows[d] {
 			for _, a := range list {
+				if kgExcluded(a) {
+					continue
+				}
 				gid, glabel := kgOtherSide(a, d)
 				if gid == "" {
 					continue
@@ -54,6 +57,8 @@ func buildGenePanel(rows map[string]map[string][]kgAssoc, diseases []string) []g
 				if !ok {
 					g = &acc{symbol: glabel, relation: relation, diseases: map[string]bool{}, sources: map[string]bool{}}
 					genes[gid] = g
+				} else if g.symbol == "" && glabel != "" {
+					g.symbol = glabel
 				}
 				if relation == "causal" {
 					g.relation = "causal"
@@ -102,18 +107,21 @@ func newNovelGenePanelCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "gene-panel")
 			}
 			diseases := splitTerms(args)
 			if len(diseases) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("pass one or more disease CURIEs, e.g. gene-panel MONDO:0007947 MONDO:0007525"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("pass one or more disease CURIEs, e.g. gene-panel MONDO:0007947 MONDO:0007525")))
 			}
 			for _, d := range diseases {
 				if !looksLikeCURIE(d) {
-					return usageErr(fmt.Errorf("%q is not a CURIE; resolve names first with 'terms autocomplete --q <name>'", d))
+					return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("%q is not a CURIE; resolve names first with 'terms autocomplete --q <name>'", d)))
 				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "gene-panel")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -153,8 +161,8 @@ func newNovelGenePanelCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			res := genePanelResult{Diseases: diseases, Genes: buildGenePanel(rows, diseases), Truncated: len(incomplete) > 0, IncompleteDiseases: incomplete}
-			if res.Truncated && (flags.csv || wantsHumanTable(cmd.OutOrStdout(), flags)) {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: panel may be incomplete; more than %d association rows for %s\n", genePanelFetchCap, strings.Join(incomplete, ", "))
+			if res.Truncated && (flags.csv || flags.plain || flags.quiet || wantsHumanTable(cmd.OutOrStdout(), flags)) {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: panel may be incomplete; more than %d association rows for %s\n", genePanelFetchCap, scrub(strings.Join(incomplete, ", ")))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				if flags.csv {

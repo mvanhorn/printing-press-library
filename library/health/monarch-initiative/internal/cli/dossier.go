@@ -85,16 +85,19 @@ func newNovelDossierCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "dossier")
 			}
 			input := strings.TrimSpace(strings.Join(args, " "))
 			if input == "" {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("pass a CURIE (e.g. MONDO:0007947) or a name (e.g. \"marfan syndrome\")"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("pass a CURIE (e.g. MONDO:0007947) or a name (e.g. \"marfan syndrome\")")))
 			}
 			if top < 1 || top > 100 {
-				return usageErr(fmt.Errorf("--top must be between 1 and 100, got %d", top))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--top must be between 1 and 100, got %d", top)))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "dossier")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -129,15 +132,26 @@ func newNovelDossierCmd(flags *rootFlags) *cobra.Command {
 				links := make([]dossierLink, 0)
 				ranks := map[string]int{}
 				for _, r := range rows {
+					if kgExcluded(r) {
+						continue
+					}
 					oid, olabel := kgOtherSide(r, e.ID)
-					if _, ok := index[oid]; !ok {
+					if oid == "" {
+						continue
+					}
+					if idx, ok := index[oid]; !ok {
 						index[oid] = len(links)
 						srcs[oid] = map[string]bool{}
 						links = append(links, dossierLink{ID: oid, Label: olabel, Frequency: r.FrequencyQualifierLabel})
 						ranks[oid] = frequencyRank(r.FrequencyQualifier)
-					} else if fr := frequencyRank(r.FrequencyQualifier); fr < ranks[oid] {
-						ranks[oid] = fr
-						links[index[oid]].Frequency = r.FrequencyQualifierLabel
+					} else {
+						if links[idx].Label == "" && olabel != "" {
+							links[idx].Label = olabel
+						}
+						if fr := frequencyRank(r.FrequencyQualifier); fr < ranks[oid] || (fr == ranks[oid] && links[idx].Frequency == "" && r.FrequencyQualifierLabel != "") {
+							ranks[oid] = fr
+							links[idx].Frequency = r.FrequencyQualifierLabel
+						}
 					}
 					srcs[oid][r.PrimaryKnowledgeSource] = true
 				}
@@ -193,6 +207,16 @@ func newNovelDossierCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+				if flags.csv || flags.plain || flags.quiet {
+					for _, s := range []struct {
+						title string
+						sec   *dossierSection
+					}{{"causal_genes", res.Genes}, {"diseases", res.Diseases}, {"phenotypes", res.Phenotypes}} {
+						if s.sec != nil && s.sec.FetchIncomplete {
+							fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s truncated: %d distinct in the first %d of %d associations\n", s.title, s.sec.Total, kgMaxPageSize, s.sec.AssociationRows)
+						}
+					}
+				}
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
 			}
 			w := cmd.OutOrStdout()

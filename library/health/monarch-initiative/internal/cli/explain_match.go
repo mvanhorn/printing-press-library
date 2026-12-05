@@ -6,15 +6,19 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"sort"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
 )
 
-// maxCompareTerms caps the disease termset sent in the compare URL path.
-const maxCompareTerms = 200
+const (
+	// maxExplainAssocRows bounds association rows fetched per disease in explain-match.
+	maxExplainAssocRows = 1000
+	// maxCompareTerms caps each termset sent in the compare URL path.
+	maxCompareTerms = 200
+)
 
 type explainPatientTerm struct {
 	Term           string  `json:"term"`
@@ -33,17 +37,23 @@ type explainMissing struct {
 }
 
 type explainResult struct {
-	Disease         string               `json:"disease"`
-	DiseaseName     string               `json:"disease_name"`
-	DiseaseTerms    int                  `json:"disease_phenotype_count"`
-	ComparedTerms   int                  `json:"compared_phenotype_count"`
-	Truncated       bool                 `json:"truncated"`
-	AverageScore    float64              `json:"average_score"`
-	BestScore       float64              `json:"best_score"`
-	MinScore        float64              `json:"min_score"`
-	PatientTerms    []explainPatientTerm `json:"patient_terms"`
-	Unmatched       []string             `json:"unmatched_patient_terms"`
-	MissingFeatures []explainMissing     `json:"missing_disease_features"`
+	Disease              string               `json:"disease"`
+	DiseaseName          string               `json:"disease_name"`
+	DiseaseTerms         int                  `json:"disease_phenotype_count"`
+	ComparedTerms        int                  `json:"compared_phenotype_count"`
+	DiseaseTruncated     bool                 `json:"disease_truncated"`
+	PatientDisease       string               `json:"patient_disease,omitempty"`
+	PatientTermsTotal    int                  `json:"patient_phenotype_count"`
+	PatientComparedTerms int                  `json:"patient_compared_phenotype_count"`
+	PatientTruncated     bool                 `json:"patient_truncated"`
+	Truncated            bool                 `json:"truncated"`
+	Warnings             []string             `json:"warnings,omitempty"`
+	AverageScore         float64              `json:"average_score"`
+	BestScore            float64              `json:"best_score"`
+	MinScore             float64              `json:"min_score"`
+	PatientTerms         []explainPatientTerm `json:"patient_terms"`
+	Unmatched            []string             `json:"unmatched_patient_terms"`
+	MissingFeatures      []explainMissing     `json:"missing_disease_features"`
 }
 
 type semsimBestMatch struct {
@@ -83,25 +93,31 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "explain-match")
 			}
 			if len(args) != 1 || strings.TrimSpace(args[0]) == "" {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("pass exactly one disease CURIE, e.g. explain-match MONDO:0007947 --patient HP:0001166"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("pass exactly one disease CURIE, e.g. explain-match MONDO:0007947 --patient HP:0001166")))
 			}
 			patientTerms := splitTerms([]string{patient})
 			if len(patientTerms) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("--patient is required: HPO terms (HP:0001166,HP:0001519) or a disease CURIE"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--patient is required: HPO terms (HP:0001166,HP:0001519) or a disease CURIE")))
 			}
 			for _, t := range patientTerms {
 				if !looksLikeCURIE(t) && len(patientTerms) > 1 {
-					return usageErr(fmt.Errorf("--patient term %q is not a CURIE; pass HPO IDs like HP:0001166", t))
+					return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--patient term %q is not a CURIE; pass HPO IDs like HP:0001166", t)))
 				}
 			}
 			if limit < 1 {
-				return usageErr(fmt.Errorf("--limit must be at least 1, got %d", limit))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must be at least 1, got %d", limit)))
+			}
+			if math.IsNaN(minScore) || math.IsInf(minScore, 0) || minScore < 0 {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--min-score must be a finite number >= 0, got %v", minScore)))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "explain-match")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -117,36 +133,26 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			drowsTotal, drows, err := kgAssocTable(ctx, c, e.ID, kgDiseasePheno, 1000, true)
+			drowsTotal, drows, err := kgAssocTable(ctx, c, e.ID, kgDiseasePheno, maxExplainAssocRows, true)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			type dterm struct{ label, freq, freqID string }
-			dterms := map[string]dterm{}
-			order := make([]string, 0)
-			for _, r := range drows {
-				id, label := kgOtherSide(r, e.ID)
-				if kgExcluded(r) {
-					continue
-				}
-				if _, ok := dterms[id]; ok || !looksLikeCURIE(id) {
-					continue
-				}
-				dterms[id] = dterm{label, r.FrequencyQualifierLabel, r.FrequencyQualifier}
-				order = append(order, id)
-			}
+			order, dterms := collectPositivePhenotypes(drows, e.ID)
 			if len(order) == 0 {
 				return notFoundErr(fmt.Errorf("%s has no direct phenotype annotations to compare against", e.ID))
 			}
-			sort.SliceStable(order, func(i, j int) bool {
-				return frequencyRank(dterms[order[i]].freqID) < frequencyRank(dterms[order[j]].freqID)
-			})
 			compareTerms := order
 			if len(compareTerms) > maxCompareTerms {
 				compareTerms = compareTerms[:maxCompareTerms]
 			}
+			diseaseFetchIncomplete := drowsTotal > len(drows)
+			diseaseTruncated := len(compareTerms) < len(order) || diseaseFetchIncomplete
 
 			// A non-HP patient value is treated as another disease: use its phenotypes.
+			patientDisease := ""
+			patientAssocTotal := 0
+			patientAssocFetched := 0
+			patientFetchIncomplete := false
 			if len(patientTerms) == 1 && !strings.HasPrefix(strings.ToUpper(patientTerms[0]), "HP:") {
 				pid, err := kgResolve(ctx, c, patientTerms[0])
 				if err != nil {
@@ -160,24 +166,44 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 				case "biolink:PhenotypicFeature":
 					patientTerms = []string{pe.ID}
 				case "biolink:Disease":
-					_, prows, err := kgAssocTable(ctx, c, pe.ID, kgDiseasePheno, maxCompareTerms, true)
+					patientDisease = pe.ID
+					prowsTotal, prows, err := kgAssocTable(ctx, c, pe.ID, kgDiseasePheno, maxExplainAssocRows, true)
 					if err != nil {
 						return classifyAPIError(cmd.OutOrStdout(), err, flags)
 					}
-					patientTerms = make([]string, 0)
-					seen := map[string]bool{}
-					for _, r := range prows {
-						id, _ := kgOtherSide(r, pe.ID)
-						if !kgExcluded(r) && !seen[id] && looksLikeCURIE(id) {
-							seen[id] = true
-							patientTerms = append(patientTerms, id)
-						}
-					}
+					patientAssocTotal = prowsTotal
+					patientAssocFetched = len(prows)
+					patientFetchIncomplete = prowsTotal > len(prows)
+					patientTerms, _ = collectPositivePhenotypes(prows, pe.ID)
 					if len(patientTerms) == 0 {
 						return notFoundErr(fmt.Errorf("%s has no direct phenotype annotations to use as the patient profile", pe.ID))
 					}
 				default:
 					return usageErr(fmt.Errorf("--patient %s is a %s; pass phenotype CURIEs or one disease CURIE", pe.ID, pe.Category))
+				}
+			}
+			patientTermsTotal := len(patientTerms)
+			if len(patientTerms) > maxCompareTerms {
+				patientTerms = patientTerms[:maxCompareTerms]
+			}
+			patientTruncated := len(patientTerms) < patientTermsTotal || patientFetchIncomplete
+
+			var warnings []string
+			if diseaseTruncated {
+				if diseaseFetchIncomplete {
+					warnings = append(warnings, fmt.Sprintf("target disease %s truncated: compared %d of %d distinct phenotypes from first %d of %d association rows", e.ID, len(compareTerms), len(order), len(drows), drowsTotal))
+				} else {
+					warnings = append(warnings, fmt.Sprintf("target disease %s truncated: compared %d of %d phenotypes (compare cap %d reached)", e.ID, len(compareTerms), len(order), maxCompareTerms))
+				}
+			}
+			if patientTruncated {
+				switch {
+				case patientFetchIncomplete:
+					warnings = append(warnings, fmt.Sprintf("patient profile %s truncated: compared %d of %d distinct phenotypes from first %d of %d association rows", patientDisease, len(patientTerms), patientTermsTotal, patientAssocFetched, patientAssocTotal))
+				case patientDisease != "":
+					warnings = append(warnings, fmt.Sprintf("patient profile %s truncated: compared %d of %d phenotypes (compare cap %d reached)", patientDisease, len(patientTerms), patientTermsTotal, maxCompareTerms))
+				default:
+					warnings = append(warnings, fmt.Sprintf("patient phenotype list truncated: compared %d of %d phenotypes (compare cap %d reached)", len(patientTerms), patientTermsTotal, maxCompareTerms))
 				}
 			}
 
@@ -192,8 +218,25 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			name := e.Name
-			res := explainResult{Disease: e.ID, DiseaseName: name, DiseaseTerms: len(order), ComparedTerms: len(compareTerms), Truncated: len(compareTerms) < len(order) || drowsTotal > len(drows), AverageScore: cmp.AverageScore, BestScore: cmp.BestScore, MinScore: minScore,
-				PatientTerms: make([]explainPatientTerm, 0), Unmatched: make([]string, 0), MissingFeatures: make([]explainMissing, 0)}
+			res := explainResult{
+				Disease:              e.ID,
+				DiseaseName:          name,
+				DiseaseTerms:         len(order),
+				ComparedTerms:        len(compareTerms),
+				DiseaseTruncated:     diseaseTruncated,
+				PatientDisease:       patientDisease,
+				PatientTermsTotal:    patientTermsTotal,
+				PatientComparedTerms: len(patientTerms),
+				PatientTruncated:     patientTruncated,
+				Truncated:            diseaseTruncated || patientTruncated,
+				Warnings:             warnings,
+				AverageScore:         cmp.AverageScore,
+				BestScore:            cmp.BestScore,
+				MinScore:             minScore,
+				PatientTerms:         make([]explainPatientTerm, 0),
+				Unmatched:            make([]string, 0),
+				MissingFeatures:      make([]explainMissing, 0),
+			}
 			for _, t := range patientTerms {
 				m, ok := cmp.SubjectBestMatches[t]
 				pt := explainPatientTerm{Term: t, Label: m.MatchSourceLabel, BestMatch: m.MatchTarget, BestMatchLabel: m.MatchTargetLabel, Score: m.Score}
@@ -220,15 +263,20 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 				if len(res.MissingFeatures) >= limit {
 					break
 				}
-				res.MissingFeatures = append(res.MissingFeatures, explainMissing{Term: id, Label: dterms[id].label, Frequency: dterms[id].freq, BestScore: m.Score})
+				res.MissingFeatures = append(res.MissingFeatures, explainMissing{Term: id, Label: dterms[id].Label, Frequency: dterms[id].Freq, BestScore: m.Score})
 			}
 
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+				if len(res.Warnings) > 0 && (flags.csv || flags.plain || flags.quiet) {
+					for _, warn := range res.Warnings {
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", scrub(warn))
+					}
+				}
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
 			}
 			w := cmd.OutOrStdout()
-			if res.Truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: compared %d of %d disease phenotypes (fetch or compare cap reached)\n", res.ComparedTerms, res.DiseaseTerms)
+			for _, warn := range res.Warnings {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", scrub(warn))
 			}
 			fmt.Fprintf(w, "%s  %s  (average score %.2f, %d disease phenotypes)\n\n", scrub(res.Disease), scrub(res.DiseaseName), res.AverageScore, res.DiseaseTerms)
 			rows := make([][]string, 0, len(res.PatientTerms))
