@@ -134,7 +134,7 @@ func TestTopHistoryDataSourceValidation(t *testing.T) {
 		args    []string
 		wantErr string
 	}{
-		{"local with fetch", []string{"--data-source", "local", "--fetch-days", "2"}, "--data-source local"},
+		{"local with fetch", []string{"--data-source", "local", "--fetch-days", "2"}, "local data source"},
 		{"live without fetch", []string{"--data-source", "live"}, "--fetch-days N"},
 	}
 	for _, tc := range cases {
@@ -159,4 +159,49 @@ func TestTopHistoryDataSourceValidation(t *testing.T) {
 	if err := topHistorySourceErr("auto", false, 0); err != nil {
 		t.Fatalf("default should be allowed: %v", err)
 	}
+}
+
+// TestTopHistoryHonorsDataSourceEnv checks that the source check resolves the
+// effective source like the root does: flag, then env var, then default.
+func TestTopHistoryHonorsDataSourceEnv(t *testing.T) {
+	cases := []struct {
+		name    string
+		env     string
+		args    []string
+		wantErr string // empty means the source check must pass
+	}{
+		{"env live without fetch", "live", nil, "--fetch-days N"},
+		{"env local with fetch", "local", []string{"--fetch-days", "2"}, "local data source"},
+		{"env live with fetch", "live", []string{"--fetch-days", "2"}, ""},
+		{"flag outranks env", "live", []string{"--data-source", "auto"}, ""},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			testenv.Isolate(t)
+			hits := flatAQS(t)
+			t.Setenv(dataSourceEnvVar, tc.env)
+			_, err := runRoot(t, append([]string{"top-history", "Albert_Einstein", "--dry-run"}, tc.args...)...)
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatalf("source check should pass, got %v", err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("want error containing %q, got %v", tc.wantErr, err)
+			}
+			if n := atomic.LoadInt32(hits); n != 0 {
+				t.Fatalf("made %d API requests before rejecting", n)
+			}
+		})
+	}
+	t.Run("forced live under local-data switch is not a request", func(t *testing.T) {
+		testenv.Isolate(t)
+		t.Setenv(noLocalDataEnvVar, "1")
+		t.Setenv(dataSourceEnvVar, "live")
+		cmd := RootCmd()
+		if dataSourceRequested(cmd) {
+			t.Fatal("env var is ignored under the local-data switch, so it is not a request")
+		}
+	})
 }

@@ -118,7 +118,7 @@ func newNovelTopHistoryCmd(flags *rootFlags) *cobra.Command {
 			if fetchDays < 0 || fetchDays > 90 {
 				return usageErr(fmt.Errorf("--fetch-days must be between 0 and 90"))
 			}
-			if err := topHistorySourceErr(flags.dataSource, cmd.Flags().Changed("data-source"), fetchDays); err != nil {
+			if err := topHistorySourceErr(flags.dataSource, dataSourceRequested(cmd), fetchDays); err != nil {
 				return usageErr(err)
 			}
 			if dryRunOK(flags) {

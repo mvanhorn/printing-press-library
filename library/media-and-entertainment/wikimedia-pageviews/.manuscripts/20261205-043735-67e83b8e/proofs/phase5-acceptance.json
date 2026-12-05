@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "ccee54e2b54207955b4acdb791ec658ad29198185a7deb0a2700ef08bd47da75",
+  "source_fingerprint": "0ba7778b203c77cba4a395e4694d7b7964e532945e47ad45b27db1a28a528d14",
   "source_files": {
     "cmd/wikimedia-pageviews-pp-cli/main.go": "6fbb637653f5022267b475005ce1b2ef1bcd8971f39ab4530c7b579b7eff7481",
     "cmd/wikimedia-pageviews-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -56,7 +56,7 @@
     "internal/cli/edits_aggregate.go": "f52519703bb61af56dc36768cd56aac7603aed8e061c2e20a5ca1cb6fc3bd71e",
     "internal/cli/edits_per-page.go": "895f889cbba8a6b89171234c8ab46a3937bdd5b109c6ea0a882011c7dd820548",
     "internal/cli/feedback.go": "5bed57d14faf0c47db3b61c82f7898d3d3d7f2d1a784ca52e92b2afe1a36ebe0",
-    "internal/cli/greptile_round1_test.go": "19d581fbb54a9faebf6094753ae47ae68ab02bdd6f0750c1653b0e4251ebb6b1",
+    "internal/cli/greptile_round1_test.go": "1f26614454551eb4cc11da1583fc0e80b3bbfc429e54d92fc699ccebedca506a",
     "internal/cli/health_report.go": "f5a38ec4d79431993469ed636c08a0ac50cd72852712937542d1a0891daca9bc",
     "internal/cli/health_report_test.go": "60f49b85a2d2a35ed01c377620e453e4fd85538d1fb71ee24f5b07ff4bd51aea",
     "internal/cli/helpers.go": "519a7f1f432a453e06beedc9466aa02c5f6a6b21ef10dec3365a82e104c838c5",
@@ -101,9 +101,9 @@
     "internal/cli/teach_playbook.go": "c9365ed9907dcadd99d8150988fa2bdc1c5affda8edfb47a3e9c83bcb21b4201",
     "internal/cli/teach_playbook_test.go": "03f925c1765a7f719bf8fd2861424ad6c69ea41b388d46a4fb31a56439817bd4",
     "internal/cli/teach_test.go": "aca98ad04e10a80970c09f751e367f8e5ae464a980a0e1694eaed4809a5bf77a",
-    "internal/cli/top_history.go": "69f7a4fa2c7b0ebb4bdec710bfbf27463653183e4ce04ea3b55d66c90eb158bd",
+    "internal/cli/top_history.go": "b522afc01df0deaae5d9b6d4b5e1bfe455aaa874e9d47703928d0ece571651db",
     "internal/cli/top_history_test.go": "01eafd8ea4017eb3a6508dbe63f0c8f2083080526a01286ef35b18947e50b9a6",
-    "internal/cli/top_lists.go": "e519d87c1474cf2184b14cc162b398e42853182cd853b157e6df6c697fbf65cb",
+    "internal/cli/top_lists.go": "693c1686e549a005de8d9b128c56a44e54209601ba7a6eded89143a1bf680757",
     "internal/cli/trending.go": "5a402436742fb7e0f1376a63673900711b7e885a9bd4b23c94d5aeb03d38246a",
     "internal/cli/trending_test.go": "cb81902e075e14c6d795b39158831ca2876c4893496f6bc07ecee48687444b8b",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
