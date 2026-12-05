@@ -1,0 +1,337 @@
+{
+  "api_name": "swiss-transport",
+  "base_url": "https://transport.opendata.ch",
+  "description": "Swiss trains, trams, buses and boats from the terminal: connections, departure boards, delays, prices and where to stand on the platform.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "connections_search",
+      "description": "The next connections from one stop to another. Optional: from, to, via (plus 12 more). Returns the ConnectionsResponse.",
+      "method": "GET",
+      "path": "/v1/connections",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "from",
+          "type": "string",
+          "location": "query",
+          "description": "Where the journey starts."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "query",
+          "description": "Where it ends."
+        },
+        {
+          "name": "via",
+          "wire_name": "via[]",
+          "type": "array",
+          "location": "query",
+          "description": "Up to two stops to pass through."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Date of the journey, `YYYY-MM-DD`."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "location": "query",
+          "description": "Time of the journey, `hh:mm`."
+        },
+        {
+          "name": "datetime",
+          "type": "string",
+          "location": "query",
+          "description": "Date and time in one."
+        },
+        {
+          "name": "isArrivalTime",
+          "type": "string",
+          "location": "query",
+          "description": "`1` or `true` if the given time is the arrival time."
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "location": "query",
+          "description": "1 - 16; the default is 4."
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "location": "query",
+          "description": "0 - 10. Zero-based page. -1 to -10 for the connections before the time asked for: -1 is the ones just before page 0."
+        },
+        {
+          "name": "walkingSpeed",
+          "type": "string",
+          "location": "query",
+          "description": "km/h, 2 - 10, on the way from an address or a coordinate to the first stop and from the last stop to one. The default is 5. Walks between stops are the timetable's."
+        },
+        {
+          "name": "minTransferTime",
+          "type": "string",
+          "location": "query",
+          "description": "Minutes, 0 - 60: no change of vehicle shorter than this, even where the timetable allows one."
+        },
+        {
+          "name": "transportations",
+          "wire_name": "transportations[]",
+          "type": "array",
+          "location": "query",
+          "description": "Means of transport to allow."
+        },
+        {
+          "name": "sharedMobility",
+          "type": "string",
+          "location": "query",
+          "description": "`1` to allow shared bikes, scooters and cars (GBFS) to and from the stops, besides walking. Off by default."
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "`1` to give each section the line it follows on a map, as an encoded polyline (`geometry`). Off by default."
+        },
+        {
+          "name": "fields",
+          "wire_name": "fields[]",
+          "type": "array",
+          "location": "query",
+          "description": "Keep only these parts of the answer."
+        }
+      ]
+    },
+    {
+      "name": "fare_fare",
+      "description": "Send one connection as `/connections` returned it. The answer is the price of a point-to-point ticket for one adult, full and with a half-fare card, in both classes, from the national fare service (NOVA). Prices are kept for days; when the shared quota is spent for the minute or the day, the answer is 503.",
+      "method": "POST",
+      "path": "/v1/fare",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "formation_get",
+      "description": "Coaches, sectors, classes and what each coach offers, the front first. Optional: id, date, fields. Returns the FormationResponse.",
+      "method": "GET",
+      "path": "/v1/formation",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "The trip's id, as `trip.id` of a station board or connection gives it."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "The service day, `trip.date`; today by default."
+        },
+        {
+          "name": "fields",
+          "wire_name": "fields[]",
+          "type": "array",
+          "location": "query",
+          "description": "Keep only these parts of the answer."
+        }
+      ]
+    },
+    {
+      "name": "health_health",
+      "description": "Who is running, and in which timezone. The timestamp is not decoration: it carries the offset, so a container that came up on UTC says so in the smoke test instead of in the data months later. Returns the Health.",
+      "method": "GET",
+      "path": "/v1/health",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "locations_search",
+      "description": "Stations by name, or the stations nearest a coordinate. Optional: query, latitude, longitude (plus 2 more). Returns array of Location.",
+      "method": "GET",
+      "path": "/v1/locations",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Station name to search for."
+        },
+        {
+          "name": "latitude",
+          "wire_name": "x",
+          "type": "string",
+          "location": "query",
+          "description": "Latitude to search around."
+        },
+        {
+          "name": "longitude",
+          "wire_name": "y",
+          "type": "string",
+          "location": "query",
+          "description": "Longitude to search around."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "`all` (default), `station`, `poi` or `address`. With `x` and `y`, `station` leaves out the nearest address."
+        },
+        {
+          "name": "fields",
+          "wire_name": "fields[]",
+          "type": "array",
+          "location": "query",
+          "description": "Keep only these parts of the answer."
+        }
+      ]
+    },
+    {
+      "name": "stationboard_station-board",
+      "description": "The next journeys leaving from (or arriving at) one stop. Optional: station, id, limit (default: 40) (plus 6 more). Returns the StationBoardResponse.",
+      "method": "GET",
+      "path": "/v1/stationboard",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "query",
+          "description": "The stop to report on."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "The stop id, as an alternative to `station`; wins over it."
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "location": "query",
+          "description": "Number of departures, at most 420."
+        },
+        {
+          "name": "transportations",
+          "wire_name": "transportations[]",
+          "type": "array",
+          "location": "query",
+          "description": "Means of transport to show."
+        },
+        {
+          "name": "datetime",
+          "type": "string",
+          "location": "query",
+          "description": "`YYYY-MM-DD hh:mm`; now by default."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Takes precedence over `datetime`."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "`departure` (default) or `arrival`."
+        },
+        {
+          "name": "fields",
+          "wire_name": "fields[]",
+          "type": "array",
+          "location": "query",
+          "description": "Keep only these parts of the answer."
+        },
+        {
+          "name": "showCancelled",
+          "type": "string",
+          "location": "query",
+          "description": "`1` to keep cancelled journeys, and journeys that pass the stop without calling, on the board, each marked `cancelled: true`. Without it they are left out, and no journey carries `cancelled`."
+        }
+      ]
+    },
+    {
+      "name": "trip_get",
+      "description": "Every stop of one trip, with platforms and real time. Optional: id, number, date (plus 1 more). Returns array of TripJourney.",
+      "method": "GET",
+      "path": "/v1/trip",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "The trip's id, as `trip.id` of a station board or connection gives it."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "location": "query",
+          "description": "The train number instead (`707`, or `000707` as `name` gives it)."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "The service day, `YYYY-MM-DD`; today by default."
+        },
+        {
+          "name": "fields",
+          "wire_name": "fields[]",
+          "type": "array",
+          "location": "query",
+          "description": "Keep only these parts of the answer."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Plan and price",
+      "command": "price",
+      "description": "Get the next connections between two stations with the full and half-fare ticket price in both classes, in one call."
+    },
+    {
+      "name": "Next departures A to B",
+      "command": "next",
+      "description": "See the next few connections between two stations as one compact row each, with platform, delay, changes and crowding."
+    },
+    {
+      "name": "Transfer slack",
+      "command": "transfers",
+      "description": "See how many minutes you have at each change, with real-time delays applied, and which changes are tight or already missed."
+    },
+    {
+      "name": "Station delay summary",
+      "command": "delays",
+      "description": "Count on-time, late and cancelled departures at a station, with median and worst delays."
+    },
+    {
+      "name": "Follow a train",
+      "command": "follow",
+      "description": "See where a specific train is now: last stop passed, next stop, current delay and remaining stops."
+    },
+    {
+      "name": "Where to stand",
+      "command": "coach",
+      "description": "Find which platform sector to wait at for 1st class, bicycles, family, restaurant or wheelchair coaches on your next train."
+    },
+    {
+      "name": "Last connection home",
+      "command": "last",
+      "description": "Find the last connection of the day between two stations."
+    }
+  ]
+}
