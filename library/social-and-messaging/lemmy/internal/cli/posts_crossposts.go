@@ -166,15 +166,17 @@ func crosspostQueryForms(target string) []string {
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return []string{target}
 	}
-	u.Fragment = ""
-	path := strings.TrimRight(u.Path, "/")
+	// Keep the escaped path so encoded links (a%2Fb) are searched as given.
+	path := strings.TrimRight(u.EscapedPath(), "/")
+	query := ""
+	if u.RawQuery != "" {
+		query = "?" + u.RawQuery
+	}
 	forms := []string{}
 	seen := map[string]bool{}
 	for _, scheme := range []string{u.Scheme, map[string]string{"https": "http", "http": "https"}[u.Scheme]} {
 		for _, p := range []string{path, path + "/"} {
-			v := *u
-			v.Scheme, v.Path, v.RawPath = scheme, p, ""
-			s := v.String()
+			s := scheme + "://" + u.Host + p + query
 			if !seen[s] {
 				seen[s] = true
 				forms = append(forms, s)

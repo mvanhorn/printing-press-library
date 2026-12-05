@@ -38,6 +38,7 @@ func TestCrosspostQueryForms(t *testing.T) {
 	cases := map[string][]string{
 		"https://github.com/LemmyNet/lemmy/": {"https://github.com/LemmyNet/lemmy", "https://github.com/LemmyNet/lemmy/", "http://github.com/LemmyNet/lemmy", "http://github.com/LemmyNet/lemmy/"},
 		"http://github.com/LemmyNet/lemmy":   {"http://github.com/LemmyNet/lemmy", "http://github.com/LemmyNet/lemmy/", "https://github.com/LemmyNet/lemmy", "https://github.com/LemmyNet/lemmy/"},
+		"https://example.com/a%2Fb":          {"https://example.com/a%2Fb", "https://example.com/a%2Fb/", "http://example.com/a%2Fb", "http://example.com/a%2Fb/"},
 		"https://example.com/a?b=1":          {"https://example.com/a?b=1", "https://example.com/a/?b=1", "http://example.com/a?b=1", "http://example.com/a/?b=1"},
 	}
 	for in, want := range cases {

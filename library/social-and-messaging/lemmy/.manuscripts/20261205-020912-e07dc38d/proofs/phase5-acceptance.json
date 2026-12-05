@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "6a5418f24cf6f0b4f2567e48ac356f063c912b6fd59c04de3d28feff30359d41",
+  "source_fingerprint": "dea43b53127384595485695c80e0c592ee99fc900e09277fef74aab072d8941c",
   "source_files": {
     "cmd/lemmy-pp-cli/main.go": "bfa65e674797477d2fa0d355d373a5215d37b3dde0c5c48a66b54c0ee67be08a",
     "cmd/lemmy-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -69,8 +69,8 @@
     "internal/cli/playbook_init_test.go": "ded7e85cdae97d260471acd508a3b048288eda7a6c6c4705228d87f46e809d85",
     "internal/cli/playbooks/embed.go": "cf9ca468b3e7db023c7da33d82823baec6f3a6d8fb96bc41379d5d1e89fbbdd8",
     "internal/cli/posts.go": "54f4772fbed38dabe00e68366e20ff9b3f2037a8c09453b9ffe54e6b06f33431",
-    "internal/cli/posts_crossposts.go": "facee0c619bbc33f99771ec15c0d2301c00a0bbdb9ff88b088c8e4ab9754f66c",
-    "internal/cli/posts_crossposts_test.go": "053cfa20a9cefa05622ed31aa9d3e1380926df3e2407e4c8145cb1ea1208eca1",
+    "internal/cli/posts_crossposts.go": "bd21c4374b9e1e91da073e75922257dbad1998d3ec37965b07b26b00729983d3",
+    "internal/cli/posts_crossposts_test.go": "2fdc0b92cdadc7c08e8dbf1e27e10672d577c841325aa76a6723d03cd964f917",
     "internal/cli/posts_get.go": "501d1921e37d8fc07034f5fd56a8ba8702ca9ff29243b68a9345ec74dab66bea",
     "internal/cli/posts_list.go": "ffa46da607d72668e6d218b04c5e640b6c93f97e1d032040653435f2877bf59b",
     "internal/cli/profile.go": "d9fe9afa62e1c228701207a73dbe894c9b74239d6ef5c1e689095b315190a88c",
