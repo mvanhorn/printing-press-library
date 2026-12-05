@@ -25,6 +25,10 @@ type versionCheckRow struct {
 	Error         string `json:"error,omitempty"`
 }
 
+// versionCheckKeepFields are the row fields --agent/--compact must keep; the
+// version details and pinned file names are absent on missing/error rows.
+var versionCheckKeepFields = []string{"accession", "status", "model_id", "pinned", "latest_version", "all_versions", "pinned_cif_file", "latest_cif_url", "error"}
+
 type versionCheckResult struct {
 	Pinned        *int              `json:"pinned"`
 	Results       []versionCheckRow `json:"results"`
@@ -161,10 +165,10 @@ func newNovelVersionCheckCmd(flags *rootFlags) *cobra.Command {
 			}
 			if flags.csv {
 				// CSV keeps failed rows (status "error" with the error text) so callers can retry them.
-				return printJSONFiltered(cmd.OutOrStdout(), append(append([]versionCheckRow{}, res.Results...), res.FetchFailures...), flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), append(append([]versionCheckRow{}, res.Results...), res.FetchFailures...), flags, versionCheckKeepFields...)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, versionCheckKeepFields...)
 			}
 			table := make([][]string, 0, len(res.Results))
 			for _, r := range res.Results {

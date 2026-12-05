@@ -202,6 +202,27 @@ func resolveFileURL(rawURL, baseURL string) (string, error) {
 	return u.String(), nil
 }
 
+// pinRedirectsToOrigin keeps every redirect hop on the file URL's own
+// scheme://host. The shared policy only rejects private addresses and HTTPS
+// downgrades, so without this a public redirect could hand back another
+// host's bytes as AlphaFold model data.
+func pinRedirectsToOrigin(hc *http.Client, target string) {
+	origin, err := url.Parse(target)
+	if err != nil {
+		return
+	}
+	shared := hc.CheckRedirect
+	hc.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if !strings.EqualFold(req.URL.Scheme, origin.Scheme) || !strings.EqualFold(req.URL.Host, origin.Host) {
+			return fmt.Errorf("refusing redirect off the AlphaFold file origin to %s://%s", req.URL.Scheme, req.URL.Host)
+		}
+		if shared != nil {
+			return shared(req, via)
+		}
+		return nil
+	}
+}
+
 // pp:client-call
 func fetchFile(ctx context.Context, flags *rootFlags, rawURL string) ([]byte, error) {
 	if rawURL == "" {
@@ -220,6 +241,7 @@ func fetchFile(ctx context.Context, flags *rootFlags, rawURL string) ([]byte, er
 	if err != nil {
 		return nil, configErr(err)
 	}
+	pinRedirectsToOrigin(hc, target)
 	ctx, cancel := boundCtx(ctx, flags)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)

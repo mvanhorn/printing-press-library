@@ -150,6 +150,10 @@ func newFilesCmd(flags *rootFlags) *cobra.Command {
 	return cmd
 }
 
+// confidenceKeepFields keeps gene/organism (omitted on some isoform and
+// fragment rows) and every score in --agent/--compact output.
+var confidenceKeepFields = []string{"model_id", "canonical", "gene", "organism", "residue_start", "residue_end", "mean_plddt", "fraction_very_high", "fraction_confident", "fraction_low", "fraction_very_low", "latest_version", "band"}
+
 type confidenceRow struct {
 	ModelID          string   `json:"model_id"`
 	Canonical        bool     `json:"canonical"`
@@ -229,7 +233,7 @@ func newConfidenceCmd(flags *rootFlags) *cobra.Command {
 				})
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, confidenceKeepFields...)
 			}
 			table := make([][]string, 0, len(rows))
 			for _, r := range rows {
@@ -253,6 +257,11 @@ type batchRow struct {
 	CifURL           string   `json:"cif_url,omitempty"`
 	Error            string   `json:"error,omitempty"`
 }
+
+// batchKeepFields are the row fields --agent/--compact must keep. They are
+// sparse (absent on missing/error rows), so the compact frequency rule would
+// otherwise drop a found model's ID, version, pLDDT and mmCIF URL.
+var batchKeepFields = []string{"accession", "status", "models", "model_id", "gene", "latest_version", "mean_plddt", "fraction_very_high", "cif_url", "error"}
 
 type batchResult struct {
 	Results       []batchRow `json:"results"`
@@ -486,10 +495,10 @@ func newBatchCmd(flags *rootFlags) *cobra.Command {
 			}
 			if flags.csv {
 				// CSV keeps failed rows (status "error" with the error text) so callers can retry them.
-				return printJSONFiltered(cmd.OutOrStdout(), append(append([]batchRow{}, res.Results...), res.FetchFailures...), flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), append(append([]batchRow{}, res.Results...), res.FetchFailures...), flags, batchKeepFields...)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, batchKeepFields...)
 			}
 			table := make([][]string, 0, len(rows))
 			for _, r := range rows {

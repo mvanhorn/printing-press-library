@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "0fb42495dd052044e840f6fa5dfb6795ee3d6276876a01a59a26eb55cd315d17",
+  "source_fingerprint": "dce6ab696674cd3307fc4f5634b7388c22aa83d1723f700ea1504fe0c94219f5",
   "source_files": {
     "cmd/alphafold-db-pp-cli/main.go": "1f806ae9e59f0cf42e014fc8b60e25b480c03598906dc82c4dd1573341cb1ef3",
     "cmd/alphafold-db-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -20,8 +20,9 @@
     "go.mod": "c9a1d876d8c548c8996fddb8ded38a79213d5b060e8714ab4a428b754897c03c",
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
-    "internal/cli/afdb.go": "b34e908f07d82b519cbe521da8905469bea802054b654778cda18956c454af0b",
-    "internal/cli/afdb_lookup.go": "5db504d36c2eba8dd022637aa307dca552e5e52d1c666a975b232ce51ce331a7",
+    "internal/cli/afdb.go": "588d08399b91d27ec6b28d1cb8e87c21bd148d4fde22077d1925e7f33b598ba7",
+    "internal/cli/afdb_lookup.go": "e695be47200e4ccdaf4182e7fe80fd3bcc059a2ad6416eb39e230a8843b14039",
+    "internal/cli/afdb_review_test.go": "529ae3b2ffb38a3447d2b8a656f0777141c5e18957de21d5813b2b2d2cb5b6e1",
     "internal/cli/afdb_test.go": "182d0ab3a4ba3743c104341ba8689c6ec437419f7a8f6d042b248460c1b6759f",
     "internal/cli/agent_context.go": "86b28424691e0dc3b73498f62729fecd9caebcbb0d6efbc8b1e5d01f72c5da28",
     "internal/cli/channel_workflow.go": "b7cde8237e76f3d7dca7b67d8f12257e520862cd38272170ddd384831bdf4c6a",
@@ -69,7 +70,7 @@
     "internal/cli/teach_playbook_test.go": "4480be0bee976e83d6a7ce4162c82d1389c49d38a4e2be2dbac908db98c0b624",
     "internal/cli/teach_test.go": "b64606a1214de69bc70002f66990443e56dd34115a1556983c47d550be78569e",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
-    "internal/cli/version_check.go": "c77ab484b67dd1e7585f5adb11210d7031b3e270a6cba335be9940e7f543aa5c",
+    "internal/cli/version_check.go": "f5a68399d3cf9614a07eddc4b0e0f38fd32a415268dac27bbf14cb40bf9e7097",
     "internal/cli/version_check_test.go": "db458e86ec71214609fdde6794a19c1a370c7af875e0d5a7011824bc4dfb4fba",
     "internal/cli/which.go": "040cc333c06d280fc4592830e2d584e603420b48992780a3c6508a6f07e8e5eb",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",

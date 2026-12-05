@@ -33,7 +33,11 @@ npx -y @mvanhorn/printing-press-library install alphafold-db --agent claude-code
 
 ### Without Node
 
-The generated install path is category-agnostic until this CLI is published. If `npx` is not available before publish, install Node or use the category-specific Go fallback from the public-library entry after publish.
+If `npx` is not available, install with Go (requires Go 1.26.11 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`):
+
+```bash
+go install github.com/mvanhorn/printing-press-library/library/health/alphafold-db/cmd/alphafold-db-pp-cli@latest
+```
 
 ### Pre-built binary
 
