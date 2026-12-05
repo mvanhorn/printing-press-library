@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "rubygems-versions-latest-unknown-gem",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-024630-b8d1fd77",
+  "base_printing_press_version": "4.36.2",
+  "summary": "versions latest maps RubyGems' HTTP 200 {\"version\":\"unknown\"} body to the not-found exit (3).",
+  "reason": "RubyGems answers an unknown gem with HTTP 200 and a sentinel body, so the generated command exited 0 on a typo.",
+  "files": ["internal/cli/versions_latest.go"],
+  "markers": ["latestProbe.Version == \"unknown\""],
+  "validated_outcome": "Live dogfood error-path test for versions latest exits 3 on an invalid gem."
+}
