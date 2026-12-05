@@ -1348,7 +1348,7 @@ func (c *Client) GetWithHeaders(ctx context.Context, path string, params map[str
 		return nil, err
 	}
 	binaryResponse := c.wantsBinaryResponse(headers)
-	cacheEnabled := c.responseCacheEnabled(binaryResponse)
+	cacheEnabled := c.responseCacheEnabled(binaryResponse) && !liveDataPath(path)
 	// A credentialed plaintext target is refused before the wire. A cached
 	// body would hide that refusal.
 	if cacheEnabled && c.plaintextCredentialTarget(path, params, headers) {
@@ -1413,6 +1413,15 @@ func (c *Client) GetWithHeadersNoCache(ctx context.Context, path string, params 
 
 func (c *Client) GetWithHeadersNoCacheValues(ctx context.Context, path string, params url.Values, headers map[string]string) (json.RawMessage, error) {
 	return c.GetWithHeadersNoCache(ctx, pathWithQueryValues(path, params), nil, headers)
+}
+
+// liveDataPath reports dev.to feeds whose whole point is freshness: the
+// latest-articles feed and comment threads are never served from the
+// response cache.
+// PATCH(devto-live-feed-no-cache)
+func liveDataPath(path string) bool {
+	p := strings.TrimRight(path, "/")
+	return p == "/api/articles/latest" || p == "/api/comments" || strings.HasPrefix(p, "/api/comments/")
 }
 
 func (c *Client) responseCacheEnabled(binaryResponse bool) bool {

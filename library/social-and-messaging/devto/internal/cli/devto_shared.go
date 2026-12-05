@@ -291,15 +291,14 @@ func loadLocalArticles(ctx context.Context, db *store.Store) ([]devArticle, erro
 		placeholders[i] = "?"
 		args[i] = rt
 	}
-	q := `SELECT data, COALESCE(CAST(synced_at AS TEXT), '') FROM resources WHERE resource_type IN (` + strings.Join(placeholders, ",") + `)`
+	q := `SELECT data, COALESCE(CAST(synced_at AS TEXT), '') FROM resources WHERE resource_type IN (` + strings.Join(placeholders, ",") + `) ORDER BY resource_type, id`
 	rows, err := db.DB().QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("query articles: %w", err)
 	}
-	type raw struct{ data, synced string }
-	raws := make([]raw, 0)
+	raws := make([]rawArticleRow, 0)
 	for rows.Next() {
-		var r raw
+		var r rawArticleRow
 		if err := rows.Scan(&r.data, &r.synced); err != nil {
 			_ = rows.Close()
 			return nil, fmt.Errorf("scan article row: %w", err)
@@ -313,6 +312,16 @@ func loadLocalArticles(ctx context.Context, db *store.Store) ([]devArticle, erro
 	if err := rows.Close(); err != nil {
 		return nil, fmt.Errorf("close article rows: %w", err)
 	}
+	return dedupeArticles(raws), nil
+}
+
+type rawArticleRow struct{ data, synced string }
+
+// dedupeArticles keeps one copy per article id: the one synced most recently
+// (articles and articles-latest can both hold it). Copies with no parseable
+// synced_at lose to any dated copy; on a tie the first copy in query order
+// (resource_type, id) wins, so the choice is stable.
+func dedupeArticles(raws []rawArticleRow) []devArticle {
 	byID := map[int64]devArticle{}
 	order := make([]int64, 0, len(raws))
 	for _, r := range raws {
@@ -327,7 +336,7 @@ func loadLocalArticles(ctx context.Context, db *store.Store) ([]devArticle, erro
 			byID[a.ID] = a
 			continue
 		}
-		if a.Reactions > prev.Reactions || (a.Reactions == prev.Reactions && a.Comments > prev.Comments) {
+		if syncedAfter(a.SyncedAt, prev.SyncedAt) {
 			byID[a.ID] = a
 		}
 	}
@@ -335,7 +344,20 @@ func loadLocalArticles(ctx context.Context, db *store.Store) ([]devArticle, erro
 	for _, id := range order {
 		out = append(out, byID[id])
 	}
-	return out, nil
+	return out
+}
+
+func syncedAfter(a, b string) bool {
+	ta, okA := parseSyncedAt(a)
+	tb, okB := parseSyncedAt(b)
+	switch {
+	case okA && !okB:
+		return true
+	case !okA:
+		return false
+	default:
+		return ta.After(tb)
+	}
 }
 
 // articleRef is a parsed article reference: a numeric id or a username/slug path.

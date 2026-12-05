@@ -5,6 +5,7 @@ package cli
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -205,5 +206,46 @@ func TestVelocityUsesSyncTime(t *testing.T) {
 	r := newArticleRow(a, now, nil)
 	if r.Velocity != 50 || r.HoursOld != 96 {
 		t.Errorf("velocity=%v hours_old=%v", r.Velocity, r.HoursOld)
+	}
+}
+
+func TestDedupeArticlesPrefersNewestSync(t *testing.T) {
+	raws := []rawArticleRow{
+		{data: `{"id":1,"title":"old","public_reactions_count":90}`, synced: "2026-12-01T00:00:00Z"},
+		{data: `{"id":1,"title":"new","public_reactions_count":10}`, synced: "2026-12-04T00:00:00Z"},
+		{data: `{"id":2,"title":"dated"}`, synced: "2026-12-02 10:00:00"},
+		{data: `{"id":2,"title":"undated"}`, synced: ""},
+		{data: `{"id":3,"title":"first"}`, synced: "2026-12-02T00:00:00Z"},
+		{data: `{"id":3,"title":"tie"}`, synced: "2026-12-02T00:00:00Z"},
+	}
+	got := dedupeArticles(raws)
+	want := map[int64]string{1: "new", 2: "dated", 3: "first"}
+	if len(got) != 3 {
+		t.Fatalf("got %d articles", len(got))
+	}
+	for _, a := range got {
+		if a.Title != want[a.ID] {
+			t.Errorf("id %d: got %q want %q", a.ID, a.Title, want[a.ID])
+		}
+	}
+}
+
+func TestSyncCheckpointScopeKeysFilters(t *testing.T) {
+	mk := func(tag string) *syncUserParams {
+		return &syncUserParams{perResource: map[string]map[string]string{"articles": {"tag": tag, "per_page": "100"}}}
+	}
+	goKey := syncCheckpointScope("articles", false, mk("go"), nil, nil)
+	rustKey := syncCheckpointScope("articles", false, mk("rust"), nil, nil)
+	if goKey == rustKey {
+		t.Fatalf("tag filters share a checkpoint: %q", goKey)
+	}
+	if !strings.Contains(goKey, "param:tag=go") || strings.Contains(goKey, "per_page") {
+		t.Errorf("unexpected key %q", goKey)
+	}
+	if !syncScopeIsFiltered(goKey) {
+		t.Error("filtered key not reported as filtered")
+	}
+	if syncScopeIsFiltered(syncCheckpointScope("articles", false, nil, nil, nil)) {
+		t.Error("unfiltered key reported as filtered")
 	}
 }

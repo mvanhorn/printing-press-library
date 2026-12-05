@@ -1146,6 +1146,10 @@ func syncResource(ctx context.Context, c interface {
 	} else {
 		stateErr = db.SaveSyncStateAtInScope(resource, scopeKey, finalCursor, cachedCount, watermark)
 	}
+	if stateErr == nil && syncScopeIsFiltered(scopeKey) {
+		// A filtered walk (one tag, one user) is never a complete mirror.
+		stateErr = db.MarkSyncAttemptIncompleteIfCurrent(resource, scopeKey)
+	}
 	if stateErr != nil {
 		return syncResult{Resource: resource, Count: cachedCount, Err: fmt.Errorf("saving sync state for %s: %w", resource, stateErr), Duration: time.Since(started)}
 	}

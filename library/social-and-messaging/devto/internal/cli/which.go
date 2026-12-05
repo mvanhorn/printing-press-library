@@ -37,9 +37,9 @@ var whichIndex = []whichEntry{
 	{Command: "org-pulse", Description: "An organization's posts, reactions, comments, top posts, active authors, and top tags over a window.", Group: "People and organizations", WhyItMatters: "Use it for a DevRel weekly or monthly performance check."},
 	{Command: "author", Description: "A user's posting cadence, median reactions, top tags, and best posts.", Group: "People and organizations", WhyItMatters: "Use it to vet an author or understand what works for them."},
 	{Command: "unanswered", Description: "Recent posts in chosen tags that have no comments yet, oldest first.", Group: "Local state that compounds", WhyItMatters: "Use it to find questions waiting for an answer in a community you support."},
-	{Command: "podcast-episodes", Description: "Retrieve a list of podcast episodes published on the platform.", Group: "podcast-episodes", WhyItMatters: "Retrieve a list of podcast episodes published on the platform."}, // pp:which-promoted
+	{Command: "podcast-episodes", Description: "Retrieve a list of podcast episodes published on the platform.", Group: "podcast-episodes", WhyItMatters: "Retrieve a list of podcast episodes published on the platform."},                                                 // pp:which-promoted
 	{Command: "profile-images", Description: "Retrieve the profile image URL and configuration for a user or organization by username.", Group: "profile-images", WhyItMatters: "Retrieve the profile image URL and configuration for a user or organization by username."}, // pp:which-promoted
-	{Command: "videos", Description: "Retrieve a list of articles that contain uploaded videos.", Group: "videos", WhyItMatters: "Retrieve a list of articles that contain uploaded videos."}, // pp:which-promoted
+	{Command: "videos", Description: "Retrieve a list of articles that contain uploaded videos.", Group: "videos", WhyItMatters: "Retrieve a list of articles that contain uploaded videos."},                                                                               // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.

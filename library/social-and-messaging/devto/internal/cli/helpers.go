@@ -666,7 +666,28 @@ func syncScopeVarIgnored(name string) bool {
 	return n == "apiversion" || n == "version"
 }
 
+// syncParamIsGlobalScope reports whether a sync param selects which rows a
+// walk returns (dev.to's tag, username, state, top, collection_id, ...).
+// Those params key the checkpoint, so switching from tag=go to tag=rust
+// starts a fresh walk instead of resuming the other feed's page cursor.
+// Paging params never key it.
+// PATCH(devto-sync-filter-scope)
 func syncParamIsGlobalScope(name string) bool {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "", "page", "per_page", "per-page":
+		return false
+	}
+	return true
+}
+
+// syncScopeIsFiltered reports whether a checkpoint key carries a row filter,
+// in which case the walk is never a complete mirror of the resource.
+func syncScopeIsFiltered(scopeKey string) bool {
+	for _, line := range strings.Split(scopeKey, "\n") {
+		if strings.HasPrefix(line, "param:") {
+			return true
+		}
+	}
 	return false
 }
 

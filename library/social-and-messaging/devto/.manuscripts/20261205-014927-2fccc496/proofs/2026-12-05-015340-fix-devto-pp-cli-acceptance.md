@@ -11,3 +11,5 @@ Decision: agent decision under overnight batch authorization (2026-12-05), lane 
 Post-polish re-run: shipcheck PASS, live matrix {"matrix_size":166,"tests_passed":166}
 
 Publish live gate: first two runs hit a dev.to 429 on organizations get-username (dogfood mode had zero retries). Patched devto-dogfood-rate-limit-retry (one Retry-After retry under dogfood only); rerun 166/166 pass.
+
+Greptile round 1 fixes (sync checkpoint keyed by row filters, newest synced_at wins on duplicates, live feeds bypass response cache): full live matrix {"matrix_size":166,"tests_passed":166}
