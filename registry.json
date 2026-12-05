@@ -31672,6 +31672,12 @@
         "Find the last connection of the day between two stations."
       ],
       "path": "library/travel/swiss-transport",
+      "release": {
+        "cli_name": "swiss-transport-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:14:47Z",
+        "source_commit": "286cd31583c2f3fe8520511f8ab5594f1f25e8e2"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
