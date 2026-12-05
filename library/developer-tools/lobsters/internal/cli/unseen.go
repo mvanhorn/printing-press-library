@@ -49,6 +49,9 @@ func newNovelUnseenCmd(flags *rootFlags) *cobra.Command {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "unseen")
 			}
+			if err := requireLocalData("unseen"); err != nil {
+				return err
+			}
 			if pages < 1 {
 				return usageErr(fmt.Errorf("--pages must be at least 1"))
 			}

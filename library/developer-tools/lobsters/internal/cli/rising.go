@@ -47,6 +47,9 @@ func newNovelRisingCmd(flags *rootFlags) *cobra.Command {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "rising")
 			}
+			if err := requireLocalData("rising"); err != nil {
+				return err
+			}
 			gap, err := cliutil.ParseDurationLoose(minInterval)
 			if err != nil || gap < 0 {
 				return usageErr(fmt.Errorf("invalid --min-interval %q (use e.g. 10m, 1h)", minInterval))

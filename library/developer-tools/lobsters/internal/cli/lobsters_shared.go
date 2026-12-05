@@ -65,13 +65,24 @@ func lobstersFeedPath(feed string, page int) (string, error) {
 	return "", fmt.Errorf("unknown feed %q (use hottest, newest or active)", feed)
 }
 
-// fetchLobstersStories GETs a story feed path and decodes it.
+// fetchLobstersStories GETs a story feed path and decodes it. It skips the
+// response-cache read so scores recorded as snapshots are observed now, not
+// replayed from a cached response up to five minutes old.
 func fetchLobstersStories(ctx context.Context, c *client.Client, path string) ([]lobsters.Story, error) {
-	data, err := c.Get(ctx, path, map[string]string{})
+	data, err := c.GetNoCache(ctx, path, map[string]string{})
 	if err != nil {
 		return nil, err
 	}
 	return lobsters.ParseStories(data)
+}
+
+// requireLocalData refuses commands that write the local store while the
+// operator has disabled local data with LOBSTERS_NO_LOCAL_DATA=1.
+func requireLocalData(name string) error {
+	if localDataDisabled() {
+		return usageErr(fmt.Errorf("%s is disabled while %s=1: it records stories and snapshots in the local store", name, noLocalDataEnvVar))
+	}
+	return nil
 }
 
 // openLobstersStore opens the local store and ensures the novel tables exist.

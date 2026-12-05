@@ -2592,8 +2592,9 @@ func syncResourceHasDateWindow(resource string) bool {
 // "flat_global" is a single-tenant whole-table partition. resourceReconcileMode
 // returns "" for any resource absent here.
 var flatReconcileModes = map[string]string{
-	"stories": "flat_global",
-	"tags":    "flat_global",
+	// stories syncs the rolling /newest.json feed; a story leaving that page
+	// was not deleted upstream, so it is never reconciled away.
+	"tags": "flat_global",
 }
 
 // resourceReconcileMode returns the flat reconcile classification for a resource,

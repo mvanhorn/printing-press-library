@@ -75,3 +75,14 @@ func TestStoryIDFromArg(t *testing.T) {
 		}
 	}
 }
+
+func TestRequireLocalData(t *testing.T) {
+	t.Setenv(noLocalDataEnvVar, "1")
+	if err := requireLocalData("unseen"); err == nil {
+		t.Fatal("expected unseen to be refused when local data is disabled")
+	}
+	t.Setenv(noLocalDataEnvVar, "")
+	if err := requireLocalData("unseen"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
