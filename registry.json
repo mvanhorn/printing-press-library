@@ -442,6 +442,12 @@
         "Review which military, LADD and PIA airframes your synced snapshots recorded, and when each was last recorded."
       ],
       "path": "library/travel/adsb-lol",
+      "release": {
+        "cli_name": "adsb-lol-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:45:44Z",
+        "source_commit": "c79b76671381f4b0b34370954c6f637481be34e8"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
