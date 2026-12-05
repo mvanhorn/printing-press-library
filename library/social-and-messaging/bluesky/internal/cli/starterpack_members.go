@@ -33,6 +33,7 @@ type packMembersView struct {
 	JoinedWeek    int            `json:"joined_week"`
 	ScannedPages  int            `json:"scanned_pages"`
 	Complete      bool           `json:"complete"`
+	Note          string         `json:"note,omitempty"`
 	Members       []packMember   `json:"members"`
 	FetchFailures []fetchFailure `json:"fetch_failures,omitempty"`
 }
@@ -155,6 +156,10 @@ func newNovelStarterpackMembersCmd(flags *rootFlags) *cobra.Command {
 			profiles, err := fetchProfiles(ctx, c, dids)
 			if err != nil {
 				view.FetchFailures = append(view.FetchFailures, fetchFailure{Source: "profiles", Error: err.Error()})
+				view.Complete = false
+				view.Note = fmt.Sprintf("profile lookup failed for some members, so %d of %d listed members are shown; run again to retry", len(profiles), len(dids))
+			} else if !view.Complete {
+				view.Note = fmt.Sprintf("read %d list pages without reaching the end; raise --max-pages for the full roster", view.ScannedPages)
 			}
 			for _, did := range dids {
 				p, ok := profiles[did]
@@ -177,6 +182,9 @@ func newNovelStarterpackMembersCmd(flags *rootFlags) *cobra.Command {
 			}
 			w := cmd.OutOrStdout()
 			fmt.Fprintf(w, "%s by @%s: %d members, %d joined all time (%d this week)\n", view.Name, view.Creator, view.ListItemCount, view.JoinedAllTime, view.JoinedWeek)
+			if view.Note != "" {
+				fmt.Fprintln(w, view.Note)
+			}
 			for i, m := range view.Members {
 				fmt.Fprintf(w, "%3d. @%-32s %8d followers %7d posts\n", i+1, m.Handle, m.FollowersCount, m.PostsCount)
 			}

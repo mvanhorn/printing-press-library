@@ -162,14 +162,19 @@ func newNovelPostAmplifiersCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			view.ScannedActors = len(order)
-			view.Complete = repostsDone && quotesDone && likesDone && len(view.FetchFailures) == 0
-			if !view.Complete {
-				view.Note = fmt.Sprintf("ranking covers only the %d accounts read (%d reposts and %d quotes on the post); raise --max-pages to read more", view.ScannedActors, p.RepostCount, p.QuoteCount)
-			}
 
 			profiles, err := fetchProfiles(ctx, c, order)
 			if err != nil {
 				view.FetchFailures = append(view.FetchFailures, fetchFailure{Source: "profiles", Error: err.Error()})
+			}
+			// Decide completeness after every fetch, profiles included: an
+			// account without a loaded profile ranks at 0 followers.
+			view.Complete = repostsDone && quotesDone && likesDone && len(view.FetchFailures) == 0
+			switch {
+			case len(view.FetchFailures) > 0:
+				view.Note = "some fetches failed (see fetch_failures), so the ranking is partial; run again to retry"
+			case !view.Complete:
+				view.Note = fmt.Sprintf("ranking covers only the %d accounts read (%d reposts and %d quotes on the post); raise --max-pages to read more", view.ScannedActors, p.RepostCount, p.QuoteCount)
 			}
 			for _, did := range order {
 				a := byDID[did]
@@ -191,7 +196,11 @@ func newNovelPostAmplifiersCmd(flags *rootFlags) *cobra.Command {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s\n%d likes, %d reposts, %d quotes, %d replies\n\n", postPermalink(p.URI, p.Author.Handle), p.LikeCount, p.RepostCount, p.QuoteCount, p.ReplyCount)
+			fmt.Fprintf(w, "%s\n%d likes, %d reposts, %d quotes, %d replies\n", postPermalink(p.URI, p.Author.Handle), p.LikeCount, p.RepostCount, p.QuoteCount, p.ReplyCount)
+			if view.Note != "" {
+				fmt.Fprintln(w, view.Note)
+			}
+			fmt.Fprintln(w)
 			if len(view.Amplifiers) == 0 {
 				fmt.Fprintln(w, "No reposts or quotes found.")
 				return nil

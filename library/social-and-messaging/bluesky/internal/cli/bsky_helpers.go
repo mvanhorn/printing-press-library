@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/url"
@@ -60,13 +61,22 @@ type bskyPostRecord struct {
 	Reply     json.RawMessage `json:"reply,omitempty"`
 }
 
+// bskyExternal is the link card of an app.bsky.embed.external view.
+type bskyExternal struct {
+	URI string `json:"uri"`
+}
+
 type bskyPost struct {
 	URI    string         `json:"uri"`
 	CID    string         `json:"cid"`
 	Author bskyProfile    `json:"author"`
 	Record bskyPostRecord `json:"record"`
 	Embed  *struct {
-		Type string `json:"$type"`
+		Type     string        `json:"$type"`
+		External *bskyExternal `json:"external,omitempty"`
+		Media    *struct {
+			External *bskyExternal `json:"external,omitempty"`
+		} `json:"media,omitempty"`
 	} `json:"embed,omitempty"`
 	ReplyCount  int    `json:"replyCount"`
 	RepostCount int    `json:"repostCount"`
@@ -179,6 +189,16 @@ func postPermalink(uri, handle string) string {
 	return bskyWebBase + "/profile/" + who + "/post/" + rkey
 }
 
+// sqlQuerier is the part of *sql.Tx the stateful commands use. They run
+// their read and write in one transaction; the store opens with
+// _txlock=immediate, so concurrent runs of the same command serialize.
+type sqlQuerier interface {
+	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+	PrepareContext(ctx context.Context, query string) (*sql.Stmt, error)
+}
+
 func xrpcGet(ctx context.Context, c *client.Client, method string, params map[string]string) (json.RawMessage, error) {
 	return c.Get(ctx, xrpcBase+method, params)
 }
@@ -281,6 +301,11 @@ func fetchProfiles(ctx context.Context, c *client.Client, actors []string) (map[
 				vals.Add("actors", a)
 			}
 			raw, err := c.GetWithHeadersValues(ctx, xrpcBase+"app.bsky.actor.getProfiles", vals, nil)
+			if err != nil && ctx.Err() == nil {
+				// One retry: a transient failure would otherwise drop up to
+				// 25 accounts from the result.
+				raw, err = c.GetWithHeadersValues(ctx, xrpcBase+"app.bsky.actor.getProfiles", vals, nil)
+			}
 			if err != nil {
 				results <- result{batch: i, err: fmt.Errorf("getProfiles batch %d: %w", i+1, err)}
 				return

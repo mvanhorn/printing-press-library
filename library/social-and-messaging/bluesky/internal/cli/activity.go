@@ -113,17 +113,36 @@ func summarizeActivity(items []feedItem, authorDID string, window time.Duration,
 		for _, l := range p.Record.Langs {
 			langs[strings.ToLower(l)]++
 		}
+		postDomains := map[string]bool{}
+		addLink := func(raw string) {
+			if u, err := url.Parse(raw); err == nil && u.Host != "" {
+				postDomains[strings.TrimPrefix(strings.ToLower(u.Host), "www.")] = true
+			}
+		}
 		for _, f := range p.Record.Facets {
 			for _, feat := range f.Features {
 				switch {
 				case strings.HasSuffix(feat.Type, "#tag") && feat.Tag != "":
 					tags["#"+strings.ToLower(feat.Tag)]++
 				case strings.HasSuffix(feat.Type, "#link") && feat.URI != "":
-					if u, err := url.Parse(feat.URI); err == nil && u.Host != "" {
-						domains[strings.TrimPrefix(strings.ToLower(u.Host), "www.")]++
-					}
+					addLink(feat.URI)
 				}
 			}
+		}
+		// Link cards (app.bsky.embed.external, alone or with a quote)
+		// often carry the post's only link.
+		if p.Embed != nil {
+			if p.Embed.External != nil && p.Embed.External.URI != "" {
+				addLink(p.Embed.External.URI)
+			}
+			if p.Embed.Media != nil && p.Embed.Media.External != nil && p.Embed.Media.External.URI != "" {
+				addLink(p.Embed.Media.External.URI)
+			}
+		}
+		// Count each domain once per post so a link facet and its card
+		// do not double count.
+		for d := range postDomains {
+			domains[d]++
 		}
 	}
 	sort.SliceStable(own, func(i, j int) bool {

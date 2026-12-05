@@ -179,3 +179,23 @@ func TestSummarizeActivity(t *testing.T) {
 		t.Fatalf("facets = %+v %+v %+v", v.Hashtags, v.LinkDomains, v.Languages)
 	}
 }
+
+func TestSummarizeActivityCountsLinkCards(t *testing.T) {
+	raw := `[
+	  {"post": {"uri": "at://did:plc:a/app.bsky.feed.post/1", "author": {"did": "did:plc:a", "handle": "a.test"},
+	    "embed": {"$type": "app.bsky.embed.external#view", "external": {"uri": "https://news.example.org/story"}},
+	    "record": {"text": "card only", "createdAt": "2024-01-01T00:00:00Z"}}},
+	  {"post": {"uri": "at://did:plc:a/app.bsky.feed.post/2", "author": {"did": "did:plc:a", "handle": "a.test"},
+	    "embed": {"$type": "app.bsky.embed.recordWithMedia#view", "media": {"$type": "app.bsky.embed.external#view", "external": {"uri": "https://www.news.example.org/b"}}},
+	    "record": {"text": "facet and card", "createdAt": "2024-01-01T00:00:00Z",
+	      "facets": [{"features": [{"$type": "app.bsky.richtext.facet#link", "uri": "https://news.example.org/b"}]}]}}}
+	]`
+	var items []feedItem
+	if err := json.Unmarshal([]byte(raw), &items); err != nil {
+		t.Fatal(err)
+	}
+	v := summarizeActivity(items, "did:plc:a", 24*time.Hour, 1)
+	if len(v.LinkDomains) != 1 || v.LinkDomains[0].Key != "news.example.org" || v.LinkDomains[0].Count != 2 {
+		t.Fatalf("link domains = %+v", v.LinkDomains)
+	}
+}

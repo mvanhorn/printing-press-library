@@ -77,7 +77,7 @@ type graphSnapshot struct {
 
 // loadGraphSnapshot drains the previous snapshot into memory before any
 // further queries run on the connection.
-func loadGraphSnapshot(ctx context.Context, db *sql.DB, actorDID, edge string) (*graphSnapshot, error) {
+func loadGraphSnapshot(ctx context.Context, db sqlQuerier, actorDID, edge string) (*graphSnapshot, error) {
 	var snap graphSnapshot
 	var complete int
 	err := db.QueryRowContext(ctx, `SELECT taken_at, member_count, complete FROM bsky_graph_snapshot_run WHERE actor_did = ? AND edge = ?`, actorDID, edge).
@@ -108,12 +108,7 @@ func loadGraphSnapshot(ctx context.Context, db *sql.DB, actorDID, edge string) (
 	return &snap, nil
 }
 
-func saveGraphSnapshot(ctx context.Context, db *sql.DB, actorDID, edge, takenAt string, members []bskyProfile, complete bool) error {
-	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback() //nolint:errcheck // no-op after commit
+func saveGraphSnapshot(ctx context.Context, tx sqlQuerier, actorDID, edge, takenAt string, members []bskyProfile, complete bool) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM bsky_graph_snapshot WHERE actor_did = ? AND edge = ?`, actorDID, edge); err != nil {
 		return err
 	}
@@ -135,7 +130,7 @@ func saveGraphSnapshot(ctx context.Context, db *sql.DB, actorDID, edge, takenAt 
 		actorDID, edge, takenAt, len(members), c); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return nil
 }
 
 // diffGraph compares a previous snapshot to the current member list.
@@ -246,7 +241,14 @@ func newNovelGraphDiffCmd(flags *rootFlags) *cobra.Command {
 			if _, err := db.DB().ExecContext(ctx, graphSnapshotSchema); err != nil {
 				return fmt.Errorf("preparing snapshot tables: %w", err)
 			}
-			prev, err := loadGraphSnapshot(ctx, db.DB(), did, edge)
+			// Load and save in one immediate transaction so concurrent runs
+			// cannot both diff against the same snapshot.
+			tx, err := db.DB().BeginTx(ctx, nil)
+			if err != nil {
+				return fmt.Errorf("opening snapshot transaction: %w", err)
+			}
+			defer tx.Rollback() //nolint:errcheck // no-op after commit
+			prev, err := loadGraphSnapshot(ctx, tx, did, edge)
 			if err != nil {
 				return fmt.Errorf("reading previous snapshot: %w", err)
 			}
@@ -275,9 +277,12 @@ func newNovelGraphDiffCmd(flags *rootFlags) *cobra.Command {
 				view.Note = "this run did not read the full list, so unfollows are not tracked and the complete saved snapshot was kept; raise --max-pages to cover the full list"
 			}
 			if save {
-				if err := saveGraphSnapshot(ctx, db.DB(), did, edge, takenAt, members, complete); err != nil {
+				if err := saveGraphSnapshot(ctx, tx, did, edge, takenAt, members, complete); err != nil {
 					return fmt.Errorf("saving snapshot: %w", err)
 				}
+			}
+			if err := tx.Commit(); err != nil {
+				return fmt.Errorf("committing snapshot: %w", err)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)

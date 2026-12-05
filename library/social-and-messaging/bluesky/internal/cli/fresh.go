@@ -52,7 +52,7 @@ func freshQueryKey(q, sort, author, lang, since string) string {
 	return strings.Join([]string{"q=" + strings.TrimSpace(q), "sort=" + sort, "author=" + author, "lang=" + lang, "since=" + since}, "|")
 }
 
-func loadSeen(ctx context.Context, db *sql.DB, key string, uris []string) (map[string]bool, int, error) {
+func loadSeen(ctx context.Context, db sqlQuerier, key string, uris []string) (map[string]bool, int, error) {
 	seen := map[string]bool{}
 	var total int
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM bsky_fresh_seen WHERE query_key = ?`, key).Scan(&total); err != nil {
@@ -70,18 +70,13 @@ func loadSeen(ctx context.Context, db *sql.DB, key string, uris []string) (map[s
 	return seen, total, nil
 }
 
-func recordSeen(ctx context.Context, db *sql.DB, key string, uris []string, at string) error {
-	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback() //nolint:errcheck // no-op after commit
+func recordSeen(ctx context.Context, tx sqlQuerier, key string, uris []string, at string) error {
 	for _, u := range uris {
 		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO bsky_fresh_seen (query_key, uri, seen_at) VALUES (?, ?, ?)`, key, u, at); err != nil {
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 func newNovelFreshCmd(flags *rootFlags) *cobra.Command {
@@ -170,7 +165,14 @@ func newNovelFreshCmd(flags *rootFlags) *cobra.Command {
 			if _, err := db.DB().ExecContext(ctx, freshSchema); err != nil {
 				return fmt.Errorf("preparing seen table: %w", err)
 			}
-			seen, total, err := loadSeen(ctx, db.DB(), key, uris)
+			// Read and record in one immediate transaction so two runs of the
+			// same query cannot both report the same posts as new.
+			tx, err := db.DB().BeginTx(ctx, nil)
+			if err != nil {
+				return fmt.Errorf("opening seen transaction: %w", err)
+			}
+			defer tx.Rollback() //nolint:errcheck // no-op after commit
+			seen, total, err := loadSeen(ctx, tx, key, uris)
 			if err != nil {
 				return fmt.Errorf("reading seen posts: %w", err)
 			}
@@ -191,10 +193,13 @@ func newNovelFreshCmd(flags *rootFlags) *cobra.Command {
 			}
 			view.Returned = len(view.New)
 			if !peek {
-				if err := recordSeen(ctx, db.DB(), key, newURIs, now); err != nil {
+				if err := recordSeen(ctx, tx, key, newURIs, now); err != nil {
 					return fmt.Errorf("recording seen posts: %w", err)
 				}
 				view.Recorded = true
+			}
+			if err := tx.Commit(); err != nil {
+				return fmt.Errorf("committing seen posts: %w", err)
 			}
 			if view.FirstRun && peek {
 				view.Note = "first run for this query: all results are new; --peek left them unrecorded"
