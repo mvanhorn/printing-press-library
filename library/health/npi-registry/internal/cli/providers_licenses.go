@@ -80,7 +80,7 @@ cache without network calls.`, "\n"),
 					fmt.Fprintln(cmd.ErrOrStderr(), "no cached records yet; look providers up with 'providers summary', 'providers licenses <npi>', or 'roster check' first")
 					return emitRows(cmd, flags, rows, "No cached records.")
 				}
-				defer db.Close()
+				defer closeSnapshotStore(db)
 				snaps, err := listSnapshots(ctx, db, time.Time{}, nil)
 				if err != nil {
 					return err
@@ -96,11 +96,11 @@ cache without network calls.`, "\n"),
 			if err := requireValidNPIs(numbers); err != nil {
 				return err
 			}
-			db, err := openSnapshotStore(ctx, dbPath, true)
+			db, err := openSnapshotStore(ctx, dbPath, !cached)
 			if err != nil {
 				return err
 			}
-			defer db.Close()
+			defer closeSnapshotStore(db)
 			c, err := flags.newClient()
 			if err != nil {
 				return err

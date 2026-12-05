@@ -27,10 +27,11 @@ type npiSnapshot struct {
 	FetchedAt time.Time
 }
 
-// fetchNPI looks one NPI up live. It returns (nil, nil, nil) when the
+// fetchNPI looks one NPI up live, bypassing the HTTP response cache so a
+// fresh check never reuses an old body. It returns (nil, nil, nil) when the
 // registry has no record for the number.
 func fetchNPI(ctx context.Context, c *client.Client, number string) (*npi.Provider, json.RawMessage, error) {
-	data, err := c.Get(ctx, npiAPIPath, map[string]string{"version": "2.1", "number": number})
+	data, err := c.GetNoCache(ctx, npiAPIPath, map[string]string{"version": "2.1", "number": number})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -71,6 +72,11 @@ func openSnapshotStore(ctx context.Context, dbPath string, write bool) (*store.S
 	if dbPath == "" {
 		dbPath = defaultDBPath("npi-registry-pp-cli")
 	}
+	// NPI_REGISTRY_NO_LOCAL_DATA=1: never create a store; read one only if
+	// it already exists, and saveSnapshot writes nothing.
+	if localDataDisabled() {
+		write = false
+	}
 	if !write {
 		if _, err := os.Stat(dbPath); errors.Is(err, os.ErrNotExist) {
 			return nil, nil
@@ -79,8 +85,16 @@ func openSnapshotStore(ctx context.Context, dbPath string, write bool) (*store.S
 	return store.OpenWithContext(ctx, dbPath)
 }
 
+// closeSnapshotStore closes db when one was opened; openSnapshotStore returns
+// nil when local data is disabled or a read-only open finds no database.
+func closeSnapshotStore(db *store.Store) {
+	if db != nil {
+		_ = db.Close()
+	}
+}
+
 func saveSnapshot(ctx context.Context, db *store.Store, number string, raw json.RawMessage) error {
-	if db == nil || len(raw) == 0 {
+	if db == nil || len(raw) == 0 || localDataDisabled() {
 		return nil
 	}
 	_, err := db.DB().ExecContext(ctx,

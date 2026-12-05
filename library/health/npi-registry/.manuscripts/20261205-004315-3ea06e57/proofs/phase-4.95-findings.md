@@ -23,3 +23,17 @@ Verified correct by the reviewer: Luhn check digit math, Errors-envelope handlin
 Also fixed from the doc audit: providers licenses --cached now reports meta.source "local".
 
 go vet, gofmt, go test ./internal/... all pass after fixes.
+
+## PR review round 1 (Greptile, 7 findings, all fixed)
+
+| # | Sev | Finding | Fix |
+|---|---|---|---|
+| 1 | P1 | roster --cache-ttl 0 past --max reported old snapshots as current | stale check treats ttl 0 as "needs fresh"; rows become skipped-max |
+| 2 | P1 | --data-source local still called the registry (roster, diff) | roster local mode is cache-only, no requests; diff rejects local with exit 2 |
+| 3 | P1 | NPI_REGISTRY_NO_LOCAL_DATA=1 still saved snapshots | no store is created and saveSnapshot writes nothing; nil-safe close |
+| 4 | P2 | fresh lookups could reuse the 5-minute HTTP cache | fetchNPI uses GetNoCache; the no-cache path also checks the Errors envelope |
+| 5 | P2 | suite / ZIP+4 changes hidden in diff | practice_address compares Address2 and full postal code (TestDiffSeesSuiteChange) |
+| 6 | P2 | --last dropped the first name from --name | first and last fill independently |
+| 7 | P2 | registry alias matches scored 0 | records returned by a first-name search score 10 as registry alias matches (TestScoreRegistryAlias) |
+
+Verified: go vet, go test ./... pass; live checks of each path; publish live gate re-minted (118 passed, 0 failed).

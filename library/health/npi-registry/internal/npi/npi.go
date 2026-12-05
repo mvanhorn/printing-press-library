@@ -395,6 +395,10 @@ type MatchQuery struct {
 	Zip        string
 	Credential string
 	Taxonomy   string
+	// FirstSearched is true when every scored record came back from a
+	// registry search filtered by First with alias matching on, so a record
+	// whose first name is not a prefix match is a registry alias match.
+	FirstSearched bool
 }
 
 // Candidate is a scored match.
@@ -405,7 +409,7 @@ type Candidate struct {
 }
 
 // Score ranks a provider against the query with a fixed weighting:
-// last name 30, first name 20 (prefix 10), LOCATION zip5 15, practice state
+// last name 30, first name 20 (prefix or registry alias match 10), LOCATION zip5 15, practice state
 // 10, credential 10, taxonomy 10, active 5.
 func Score(p Provider, q MatchQuery) Candidate {
 	c := Candidate{Summary: Summarize(p), Reasons: []string{}}
@@ -420,7 +424,9 @@ func Score(p Provider, q MatchQuery) Candidate {
 		case pf == qf:
 			add(20, "first name exact")
 		case pf != "" && (strings.HasPrefix(pf, qf) || strings.HasPrefix(qf, pf)):
-			add(10, "first name prefix/alias")
+			add(10, "first name prefix")
+		case q.FirstSearched:
+			add(10, "first name alias (registry match)")
 		}
 	}
 	if Zip5(q.Zip) != "" {
@@ -508,7 +514,7 @@ func addrKey(a *Address) string {
 	if a == nil {
 		return ""
 	}
-	return strings.Join([]string{a.Address1, a.City, a.State, Zip5(a.PostalCode)}, ", ")
+	return strings.Join([]string{a.Address1, a.Address2, a.City, a.State, a.PostalCode}, ", ")
 }
 
 func phone(a *Address) string {

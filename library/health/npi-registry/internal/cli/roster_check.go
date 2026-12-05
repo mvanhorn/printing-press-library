@@ -110,28 +110,31 @@ skipped-max, error.`, "\n"),
 			if err != nil {
 				return err
 			}
-			db, err := openSnapshotStore(ctx, dbPath, true)
+			db, err := openSnapshotStore(ctx, dbPath, flags.dataSource != "local")
 			if err != nil {
 				return err
 			}
-			defer db.Close()
+			defer closeSnapshotStore(db)
 
+			// --data-source local reads only cached snapshots and never calls
+			// the registry.
+			localMode := flags.dataSource == "local"
 			rows := make([]rosterRow, 0, len(entries))
 			live := 0
 			problems := 0
 			for _, e := range entries {
 				row := rosterRow{Line: e.Line, NPI: e.NPI, ExpectedName: e.ExpectedName, ExpectedTaxonomy: e.ExpectedTaxonomy}
-				cacheOnly := live >= maxLookups
+				cacheOnly := localMode || live >= maxLookups
 				l := lookupNPIs(ctx, c, db, []string{e.NPI}, cacheTTL, cacheOnly)[0]
 				if l.Attempted {
 					live++
 				}
-				if cacheOnly && l.Source == "cache" && cacheTTL > 0 && time.Since(l.FetchedAt) > cacheTTL {
+				if !localMode && cacheOnly && l.Source == "cache" && (cacheTTL <= 0 || time.Since(l.FetchedAt) > cacheTTL) {
 					// Past the --max cap, a snapshot older than --cache-ttl is not
 					// reported as current.
 					row.Source = "cache"
 					row.Status = "skipped-max"
-					row.Detail = fmt.Sprintf("--max %d live lookups reached; cached snapshot is %s old (older than --cache-ttl)", maxLookups, time.Since(l.FetchedAt).Round(time.Minute))
+					row.Detail = fmt.Sprintf("--max %d live lookups reached; cached snapshot is %s old and --cache-ttl %s requires a fresher check", maxLookups, time.Since(l.FetchedAt).Round(time.Minute), cacheTTL)
 					rows = append(rows, row)
 					problems++
 					continue
@@ -142,6 +145,8 @@ skipped-max, error.`, "\n"),
 					row.Status, row.Detail = "invalid-checkdigit", l.Invalid
 				case l.Err != nil:
 					row.Status, row.Detail = "error", l.Err.Error()
+				case l.Provider == nil && localMode:
+					row.Status, row.Detail = "skipped-max", "not in the local cache (--data-source local makes no registry calls)"
 				case l.Provider == nil && cacheOnly:
 					row.Status, row.Detail = "skipped-max", fmt.Sprintf("--max %d live lookups reached; raise --max to check this NPI", maxLookups)
 				case l.Provider == nil:

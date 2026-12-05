@@ -59,15 +59,13 @@ registry pages (100 results each) are scanned; --limit bounds output.`, "\n"),
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "providers match")
 			}
-			if name != "" && last == "" {
-				parts := strings.Fields(name)
-				if len(parts) == 1 {
-					last = parts[0]
-				} else if len(parts) > 1 {
+			// --first and --last each override only their part of --name.
+			if parts := strings.Fields(name); len(parts) > 0 {
+				if last == "" {
 					last = parts[len(parts)-1]
-					if first == "" {
-						first = parts[0]
-					}
+				}
+				if first == "" && len(parts) > 1 {
+					first = parts[0]
 				}
 			}
 			if strings.TrimSpace(last) == "" {
@@ -117,7 +115,7 @@ registry pages (100 results each) are scanned; --limit bounds output.`, "\n"),
 					break
 				}
 			}
-			ranked := npi.Rank(all, npi.MatchQuery{First: first, Last: last, State: state, Zip: zip, Credential: credential, Taxonomy: taxonomy})
+			ranked := npi.Rank(all, npi.MatchQuery{First: first, Last: last, State: state, Zip: zip, Credential: credential, Taxonomy: taxonomy, FirstSearched: strings.TrimSpace(first) != ""})
 			view := matchView{
 				Query:          map[string]string{"first": first, "last": last, "state": state, "zip": zip, "credential": credential, "taxonomy": taxonomy},
 				ScannedResults: len(all),

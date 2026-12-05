@@ -62,15 +62,15 @@ and phone. Each record is also cached locally for 'providers diff'.`, "\n"),
 			if err != nil {
 				return err
 			}
-			db, err := openSnapshotStore(ctx, dbPath, true)
+			db, err := openSnapshotStore(ctx, dbPath, flags.dataSource != "local")
 			if err != nil {
 				return err
 			}
-			defer db.Close()
+			defer closeSnapshotStore(db)
 			rows := make([]summaryRow, 0, len(numbers))
 			invalid, failed, missing := 0, 0, 0
 			var firstErr error
-			for _, l := range lookupNPIs(ctx, c, db, numbers, 0, false) {
+			for _, l := range lookupNPIs(ctx, c, db, numbers, 0, flags.dataSource == "local") {
 				r := summaryRow{Summary: npi.Summary{NPI: l.NPI}}
 				switch {
 				case l.Invalid != "":
@@ -82,6 +82,9 @@ and phone. Each record is also cached locally for 'providers diff'.`, "\n"),
 					if firstErr == nil {
 						firstErr = l.Err
 					}
+				case l.Provider == nil && flags.dataSource == "local":
+					r.Error = "not in the local cache (--data-source local makes no registry calls)"
+					missing++
 				case l.Provider == nil:
 					r.Error = "not found in the NPI Registry"
 					missing++

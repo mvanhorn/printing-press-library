@@ -74,12 +74,12 @@ mailing address and practice location. Pass NPIs to look them up live, or
 				if err != nil {
 					return err
 				}
-				db, err := openSnapshotStore(ctx, dbPath, true)
+				db, err := openSnapshotStore(ctx, dbPath, flags.dataSource != "local")
 				if err != nil {
 					return err
 				}
-				defer db.Close()
-				for _, l := range lookupNPIs(ctx, c, db, numbers, 0, false) {
+				defer closeSnapshotStore(db)
+				for _, l := range lookupNPIs(ctx, c, db, numbers, 0, flags.dataSource == "local") {
 					switch {
 					case l.Invalid != "":
 						return usageErr(fmt.Errorf("invalid NPI %s: %s", l.NPI, l.Invalid))

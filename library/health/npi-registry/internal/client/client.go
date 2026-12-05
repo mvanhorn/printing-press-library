@@ -1415,10 +1415,17 @@ func (c *Client) GetWithHeadersNoCache(ctx context.Context, path string, params 
 	}
 	binaryResponse := c.wantsBinaryResponse(headers)
 	result, _, err := c.do(ctx, "GET", path, params, nil, headers)
-	if err == nil && c.responseCacheEnabled(binaryResponse) {
+	if err == nil {
+		// NPPES answers bad requests with HTTP 200 and an Errors envelope.
+		err = registryErrorsEnvelope("GET", path, result)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if c.responseCacheEnabled(binaryResponse) {
 		c.writeCacheWithHeaders(path, params, headers, result)
 	}
-	return result, err
+	return result, nil
 }
 
 func (c *Client) GetWithHeadersNoCacheValues(ctx context.Context, path string, params url.Values, headers map[string]string) (json.RawMessage, error) {

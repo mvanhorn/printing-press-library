@@ -60,6 +60,9 @@ prints only records that changed (outcome changed, gone, or error).`, "\n"),
 			if cliutil.IsDogfoodEnv() && maxLookups > 5 {
 				maxLookups = 5
 			}
+			if flags.dataSource == "local" {
+				return usageErr(fmt.Errorf("providers diff compares cached records with the live registry; --data-source local is not supported"))
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			rows := make([]diffRow, 0)
@@ -71,7 +74,7 @@ prints only records that changed (outcome changed, gone, or error).`, "\n"),
 				fmt.Fprintln(cmd.ErrOrStderr(), "no cached records yet; providers are cached by 'providers summary', 'providers licenses', and 'roster check'")
 				return emitRows(cmd, flags, rows, "Nothing to diff.")
 			}
-			defer db.Close()
+			defer closeSnapshotStore(db)
 			var cutoff time.Time
 			if flagOlderThan > 0 {
 				cutoff = time.Now().Add(-flagOlderThan)

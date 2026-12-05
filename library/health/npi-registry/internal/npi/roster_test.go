@@ -62,3 +62,37 @@ func TestScoreIgnoresBlankCriteria(t *testing.T) {
 		t.Fatalf("blank criteria changed the score: %d vs %d (%v)", base.Score, blank.Score, blank.Reasons)
 	}
 }
+
+func TestScoreRegistryAlias(t *testing.T) {
+	p := load(t, "individual.json")
+	q := MatchQuery{Last: p.Basic.LastName, First: "Zzalias"}
+	without := Score(p, q)
+	q.FirstSearched = true
+	with := Score(p, q)
+	if with.Score != without.Score+10 {
+		t.Fatalf("registry alias match should add 10: %d vs %d", with.Score, without.Score)
+	}
+}
+
+func TestDiffSeesSuiteChange(t *testing.T) {
+	before := load(t, "individual.json")
+	after := load(t, "individual.json")
+	loc := after.PrimaryLocation()
+	if loc == nil {
+		t.Skip("fixture has no practice location")
+	}
+	for i := range after.Addresses {
+		if &after.Addresses[i] == loc || after.Addresses[i].Purpose == loc.Purpose {
+			after.Addresses[i].Address2 = "SUITE 999"
+		}
+	}
+	found := false
+	for _, c := range Diff(before, after) {
+		if c.Field == "practice_address" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("a suite change should show as a practice_address change")
+	}
+}
