@@ -84,6 +84,9 @@ MCP tool.`, "\n"),
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("exactly one article id or DOI is required"))
 			}
+			if version < 0 {
+				return usageErr(fmt.Errorf("--version must be positive"))
+			}
 			if dir == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("--dir is required"))

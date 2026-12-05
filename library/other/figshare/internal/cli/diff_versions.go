@@ -208,7 +208,7 @@ func diffArticleVersions(a, b fsArticle, af, bf []fsFile) diffVersionsView {
 	authorNames := func(as []fsAuthor) []string {
 		out := make([]string, 0, len(as))
 		for _, x := range as {
-			out = append(out, x.FullName)
+			out = append(out, x.DisplayName())
 		}
 		return out
 	}

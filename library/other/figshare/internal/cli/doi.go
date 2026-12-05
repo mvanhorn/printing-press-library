@@ -107,7 +107,9 @@ means Figshare's public API did not return one for the item.`, "\n"),
 				view.Tags = []string{}
 			}
 			for _, a := range art.Authors {
-				view.Authors = append(view.Authors, a.FullName)
+				if name := a.DisplayName(); name != "" {
+					view.Authors = append(view.Authors, name)
+				}
 			}
 			for _, f := range files {
 				view.TotalBytes += f.Size

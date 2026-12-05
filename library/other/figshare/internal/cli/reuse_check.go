@@ -147,6 +147,9 @@ false) exits 6.`, "\n"),
 					view.Violations++
 				}
 			}
+			if len(articles) > 0 && view.ArticlesChecked == 0 {
+				return apiErr(fmt.Errorf("all %d article lookups failed: %s", len(articles), view.FetchFailures[0].Error))
+			}
 			view.Complete = !view.Truncated && len(view.FetchFailures) == 0
 			if view.Truncated {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: audit incomplete: stopped after %d articles; raise --max-articles to check the rest\n", maxArticles)
@@ -176,9 +179,6 @@ false) exits 6.`, "\n"),
 				}
 			} else if err := printJSONFiltered(cmd.OutOrStdout(), view, flags); err != nil {
 				return err
-			}
-			if len(articles) > 0 && view.ArticlesChecked == 0 {
-				return apiErr(fmt.Errorf("all %d article lookups failed: %s", len(articles), view.FetchFailures[0].Error))
 			}
 			if fail && reuseGateFails(view) {
 				return &cliError{code: 6, err: errReuseViolations}

@@ -77,6 +77,9 @@ is one CSV row per file. A bare id is treated as an article.`, "\n"),
 			if maxArticles <= 0 {
 				return usageErr(fmt.Errorf("--max-articles must be positive"))
 			}
+			if version < 0 {
+				return usageErr(fmt.Errorf("--version must be positive"))
+			}
 			if version != 0 && kind != "article" {
 				return usageErr(fmt.Errorf("--version applies only to a single article"))
 			}
@@ -145,6 +148,7 @@ is one CSV row per file. A bare id is treated as an article.`, "\n"),
 			}
 			if truncated {
 				view.Note = fmt.Sprintf("stopped after %d articles; raise --max-articles to include the rest", maxArticles)
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", view.Note)
 			}
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d article file lists failed; totals cover the remaining %d articles\n",
@@ -159,6 +163,9 @@ is one CSV row per file. A bare id is treated as an article.`, "\n"),
 			out := cmd.OutOrStdout()
 			if len(view.Files) == 0 {
 				fmt.Fprintf(out, "No public files found for %s %d.\n", kind, targetID)
+				if view.Note != "" {
+					fmt.Fprintln(out, view.Note)
+				}
 				return nil
 			}
 			tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)

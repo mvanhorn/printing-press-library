@@ -43,9 +43,20 @@ type fsLicense struct {
 }
 
 type fsAuthor struct {
-	ID       int64  `json:"id"`
-	FullName string `json:"full_name"`
-	ORCID    string `json:"orcid_id"`
+	ID        int64  `json:"id"`
+	FullName  string `json:"full_name"`
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	ORCID     string `json:"orcid_id"`
+}
+
+// DisplayName returns the author's display name, falling back to first + last
+// when full_name is empty.
+func (a fsAuthor) DisplayName() string {
+	if full := strings.Join(strings.Fields(a.FullName), " "); full != "" {
+		return full
+	}
+	return strings.Join(strings.Fields(a.FirstName+" "+a.LastName), " ")
 }
 
 type fsCategory struct {

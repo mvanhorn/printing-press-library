@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"text/tabwriter"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/other/figshare/internal/client"
 
@@ -114,8 +115,16 @@ Licenses are not a search filter in Figshare's public API, so there is no
 			if page < 1 {
 				return usageErr(fmt.Errorf("--page must be 1 or greater"))
 			}
-			if since != "" && !fsDatePattern.MatchString(since) {
-				return usageErr(fmt.Errorf("--since must be a date like 2025-01-01"))
+			if since != "" {
+				if !fsDatePattern.MatchString(since) {
+					return usageErr(fmt.Errorf("--since must be a date like 2025-01-01"))
+				}
+				if _, err := time.Parse("2006-01-02", since); err != nil {
+					return usageErr(fmt.Errorf("--since must be a valid calendar date like 2025-01-01"))
+				}
+			}
+			if order != "" && !validFindOrders[order] {
+				return usageErr(fmt.Errorf("--order must be one of: published_date, created_date, modified_date, views, shares, downloads, cites"))
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -157,12 +166,9 @@ Licenses are not a search filter in Figshare's public API, so there is no
 				body["published_since"] = since
 			}
 			if order != "" {
-				if !validFindOrders[order] {
-					return usageErr(fmt.Errorf("--order must be one of: published_date, created_date, modified_date, views, shares, downloads, cites"))
-				}
 				body["order"] = order
 			}
-			data, _, err := c.Post(ctx, "/articles/search", body)
+			data, _, err := c.PostQueryWithParams(ctx, "/articles/search", nil, body)
 			if err != nil {
 				return classifyAPIErrorOnly(err)
 			}

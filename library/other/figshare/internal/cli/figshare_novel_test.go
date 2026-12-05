@@ -4,11 +4,16 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/mvanhorn/printing-press-library/library/other/figshare/internal/cliutil/testenv"
 )
 
 func TestParseFigshareRef(t *testing.T) {
@@ -338,5 +343,261 @@ func TestPageFigshareFiles(t *testing.T) {
 	defer func() { fsMaxFilePages = old }()
 	if _, err := pageFigshareFiles(1, func(int, int) ([]fsFile, error) { return full, nil }); err == nil {
 		t.Error("exceeding the page cap must be an error, not a truncated list")
+	}
+}
+
+// Greptile #2631: manifest --csv (and --plain) must warn on stderr when
+// --max-articles truncates the container inventory, without mixing prose into CSV.
+func TestManifestCSVTruncatedWarnsStderr(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/collections/42/articles":
+			_, _ = w.Write([]byte(`[
+				{"id":101,"title":"Art 1","doi":"10.6084/m9.figshare.101"},
+				{"id":102,"title":"Art 2","doi":"10.6084/m9.figshare.102"},
+				{"id":103,"title":"Art 3","doi":"10.6084/m9.figshare.103"}
+			]`))
+		case "/articles/101/files":
+			_, _ = w.Write([]byte(`[{"id":1,"name":"a.csv","size":10,"computed_md5":"aaa","mimetype":"text/csv","download_url":"https://example.test/1"}]`))
+		case "/articles/102/files":
+			_, _ = w.Write([]byte(`[{"id":2,"name":"b.csv","size":20,"computed_md5":"bbb","mimetype":"text/csv","download_url":"https://example.test/2"}]`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("FIGSHARE_BASE_URL", srv.URL)
+
+	for _, flag := range []string{"--csv", "--plain"} {
+		t.Run(flag, func(t *testing.T) {
+			cmd := RootCmd()
+			var stdout, stderr bytes.Buffer
+			cmd.SetOut(&stdout)
+			cmd.SetErr(&stderr)
+			cmd.SetArgs([]string{"manifest", "collection", "42", "--max-articles", "2", flag})
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("manifest %s failed: %v (stderr=%s)", flag, err, stderr.String())
+			}
+			if !strings.Contains(stderr.String(), "warning:") || !strings.Contains(stderr.String(), "stopped after 2 articles") {
+				t.Errorf("manifest %s missing truncation warning on stderr: %q", flag, stderr.String())
+			}
+			out := stdout.String()
+			if strings.Contains(out, "stopped after 2 articles") {
+				t.Errorf("manifest %s leaked warning prose into stdout:\n%s", flag, out)
+			}
+			if !strings.Contains(out, "a.csv") || !strings.Contains(out, "b.csv") {
+				t.Errorf("manifest %s missing expected file rows:\n%s", flag, out)
+			}
+		})
+	}
+}
+
+// Greptile #2631: find must use read-only PostQueryWithParams so searches keep
+// cached HTTP reads intact and work under PRINTING_PRESS_VERIFY=1 without LIVE_HTTP=1.
+func TestFindUsesPostQueryPreservesCacheAndVerifyMode(t *testing.T) {
+	testenv.Isolate(t)
+	var getCategoriesCount, postCount int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/categories":
+			getCategoriesCount++
+			_, _ = w.Write([]byte(`[{"id":1,"title":"Soil sciences","parent_id":0,"path":"/1"}]`))
+		case r.Method == http.MethodPost && r.URL.Path == "/articles/search":
+			postCount++
+			_, _ = w.Write([]byte(`[{"id":33458047,"title":"Soil data","doi":"10.6084/m9.figshare.33458047","defined_type_name":"dataset","published_date":"2026-12-05T00:00:00Z","url_public_html":"https://figshare.com/articles/dataset/Soil/33458047"}]`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("FIGSHARE_BASE_URL", srv.URL)
+
+	home := t.TempDir()
+
+	// Seed HTTP cache via a GET request (find --list-categories hits GET /categories).
+	cmd1 := RootCmd()
+	var out1, err1 bytes.Buffer
+	cmd1.SetOut(&out1)
+	cmd1.SetErr(&err1)
+	cmd1.SetArgs([]string{"--home", home, "find", "--list-categories", "soil", "--json"})
+	if err := cmd1.Execute(); err != nil {
+		t.Fatalf("find --list-categories seed failed: %v (stderr=%s)", err, err1.String())
+	}
+	if getCategoriesCount != 1 {
+		t.Fatalf("expected 1 GET /categories request, got %d", getCategoriesCount)
+	}
+
+	// Run find: must NOT evict the cached GET /categories response.
+	cmd2 := RootCmd()
+	var out2, err2 bytes.Buffer
+	cmd2.SetOut(&out2)
+	cmd2.SetErr(&err2)
+	cmd2.SetArgs([]string{"--home", home, "find", "soil", "--json"})
+	if err := cmd2.Execute(); err != nil {
+		t.Fatalf("find failed: %v (stderr=%s)", err, err2.String())
+	}
+
+	// Re-run find --list-categories: must be served from the HTTP cache without
+	// another GET /categories request to the server.
+	cmd2b := RootCmd()
+	var out2b, err2b bytes.Buffer
+	cmd2b.SetOut(&out2b)
+	cmd2b.SetErr(&err2b)
+	cmd2b.SetArgs([]string{"--home", home, "find", "--list-categories", "soil", "--json"})
+	if err := cmd2b.Execute(); err != nil {
+		t.Fatalf("second find --list-categories failed: %v (stderr=%s)", err, err2b.String())
+	}
+	if getCategoriesCount != 1 {
+		t.Errorf("find evicted cached HTTP reads: GET /categories hit server %d times (want 1)", getCategoriesCount)
+	}
+
+	// Run find under PRINTING_PRESS_VERIFY=1 without LIVE_HTTP=1: must hit
+	// the real read-only search transport and decode the array cleanly.
+	t.Setenv("PRINTING_PRESS_VERIFY", "1")
+	t.Setenv("LIVE_HTTP", "")
+	postsBefore := postCount
+	cmd3 := RootCmd()
+	var out3, err3 bytes.Buffer
+	cmd3.SetOut(&out3)
+	cmd3.SetErr(&err3)
+	cmd3.SetArgs([]string{"--home", home, "find", "soil", "--json"})
+	if err := cmd3.Execute(); err != nil {
+		t.Fatalf("find under PRINTING_PRESS_VERIFY=1 failed: %v (stderr=%s)", err, err3.String())
+	}
+	if postCount <= postsBefore {
+		t.Fatalf("expected find under PRINTING_PRESS_VERIFY=1 to hit /articles/search via PostQueryWithParams")
+	}
+	if !strings.Contains(out3.String(), "33458047") {
+		t.Errorf("expected decoded article in find output, got:\n%s", out3.String())
+	}
+
+	// Invalid --order and calendar --since must fail before hitting the server.
+	postsBefore = postCount
+	for _, badArgs := range [][]string{
+		{"--home", home, "find", "soil", "--order", "bogus"},
+		{"--home", home, "find", "soil", "--since", "2025-02-30"},
+	} {
+		c := RootCmd()
+		var o, e bytes.Buffer
+		c.SetOut(&o)
+		c.SetErr(&e)
+		c.SetArgs(badArgs)
+		if err := c.Execute(); err == nil {
+			t.Errorf("find %v expected validation error", badArgs)
+		}
+	}
+	if postCount != postsBefore {
+		t.Errorf("invalid find flags should fail before sending search requests")
+	}
+}
+
+// Greptile #2631: cite must decode and prefer Figshare's first_name and
+// last_name fields over splitting full_name on the last space.
+func TestFormatCitationUsesFirstAndLastName(t *testing.T) {
+	a := fsArticle{
+		ID: 123, Version: 1, Title: "Symphony Dataset", DOI: "10.6084/m9.figshare.123.v1",
+		DefinedTypeName: "dataset", PublishedDate: "2026-12-05T00:00:00Z",
+		Authors: []fsAuthor{
+			{FirstName: "Ludwig", LastName: "van Beethoven", FullName: "Ludwig van Beethoven"},
+			{FullName: "Jane Q Smith"}, // fallback when structured fields absent
+			{LastName: "CERN Collaboration", FullName: "CERN Collaboration"},
+		},
+	}
+
+	bib, err := formatCitation(a, "bibtex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(bib, "author = {van Beethoven, Ludwig and Smith, Jane Q and CERN Collaboration}") {
+		t.Errorf("bibtex author wrong:\n%s", bib)
+	}
+
+	ris, err := formatCitation(a, "ris")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"AU  - van Beethoven, Ludwig\n", "AU  - Smith, Jane Q\n", "AU  - CERN Collaboration\n"} {
+		if !strings.Contains(ris, want) {
+			t.Errorf("ris missing %q:\n%s", want, ris)
+		}
+	}
+
+	apa, err := formatCitation(a, "apa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(apa, "van Beethoven, L., Smith, J. Q., & CERN Collaboration (2026).") {
+		t.Errorf("apa author wrong: %q", apa)
+	}
+
+	csl, err := formatCitation(a, "csl-json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var parsed struct {
+		Author []struct {
+			Family string `json:"family"`
+			Given  string `json:"given"`
+		} `json:"author"`
+	}
+	if err := json.Unmarshal([]byte(csl), &parsed); err != nil {
+		t.Fatalf("csl-json unmarshal: %v", err)
+	}
+	if len(parsed.Author) != 3 ||
+		parsed.Author[0].Family != "van Beethoven" || parsed.Author[0].Given != "Ludwig" ||
+		parsed.Author[1].Family != "Smith" || parsed.Author[1].Given != "Jane Q" ||
+		parsed.Author[2].Family != "CERN Collaboration" || parsed.Author[2].Given != "" {
+		t.Errorf("csl-json authors wrong: %+v", parsed.Author)
+	}
+
+	// End-to-end JSON decode through cite command against a fake server.
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/articles/123" {
+			_, _ = w.Write([]byte(`{
+				"id": 123, "version": 1, "title": "Symphony Dataset",
+				"doi": "10.6084/m9.figshare.123.v1", "defined_type_name": "dataset",
+				"published_date": "2026-12-05T00:00:00Z",
+				"authors": [{"id": 1, "first_name": "Ludwig", "last_name": "van\nBeethoven", "full_name": "Ludwig van Beethoven"}]
+			}`))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	t.Setenv("FIGSHARE_BASE_URL", srv.URL)
+
+	cmd := RootCmd()
+	var stdout, stderr bytes.Buffer
+	cmd.SetOut(&stdout)
+	cmd.SetErr(&stderr)
+	cmd.SetArgs([]string{"cite", "123", "--format", "bibtex", "--human-friendly"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("cite command failed: %v (stderr=%s)", err, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "author = {van Beethoven, Ludwig}") {
+		t.Errorf("cite command did not preserve structured last_name:\n%s", stdout.String())
+	}
+}
+
+func TestNegativeVersionRejected(t *testing.T) {
+	testenv.Isolate(t)
+	dir := t.TempDir()
+	for _, args := range [][]string{
+		{"manifest", "article", "123", "--version", "-1"},
+		{"verify", "123", "--dir", dir, "--version", "-1"},
+	} {
+		cmd := RootCmd()
+		var out, errBuf bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&errBuf)
+		cmd.SetArgs(args)
+		if err := cmd.Execute(); err == nil {
+			t.Errorf("expected error for %v", args)
+		}
 	}
 }

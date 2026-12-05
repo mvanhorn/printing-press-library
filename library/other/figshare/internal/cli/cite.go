@@ -109,12 +109,43 @@ func citationYear(a fsArticle) string {
 	return "n.d."
 }
 
+type citedAuthor struct {
+	family string
+	given  string
+}
+
 func splitAuthorName(full string) (family, given string) {
 	full = strings.TrimSpace(full)
 	if i := strings.LastIndex(full, " "); i > 0 {
 		return full[i+1:], full[:i]
 	}
 	return full, ""
+}
+
+// resolveAuthorName prefers Figshare's structured first_name/last_name fields
+// (preserving multi-word family names like "van Beethoven"), collapsing
+// whitespace to prevent line injection and falling back to splitting full_name
+// only when structured fields are missing.
+func resolveAuthorName(au fsAuthor) (family, given string) {
+	first := strings.Join(strings.Fields(au.FirstName), " ")
+	last := strings.Join(strings.Fields(au.LastName), " ")
+	full := strings.Join(strings.Fields(au.FullName), " ")
+	if last != "" {
+		if first != "" {
+			return last, first
+		}
+		if strings.HasSuffix(full, " "+last) {
+			return last, strings.TrimSpace(strings.TrimSuffix(full, last))
+		}
+		return last, ""
+	}
+	if full != "" {
+		return splitAuthorName(full)
+	}
+	if first != "" {
+		return splitAuthorName(first)
+	}
+	return "", ""
 }
 
 func bibtexEscape(s string) string {
@@ -124,11 +155,11 @@ func bibtexEscape(s string) string {
 
 // formatCitation renders one article citation. Pure function for testing.
 func formatCitation(a fsArticle, format string) (string, error) {
-	authors := make([]string, 0, len(a.Authors))
+	authors := make([]citedAuthor, 0, len(a.Authors))
 	for _, au := range a.Authors {
-		// Collapse whitespace so a remote name cannot inject extra RIS/BibTeX lines.
-		if name := strings.Join(strings.Fields(au.FullName), " "); name != "" {
-			authors = append(authors, name)
+		fam, giv := resolveAuthorName(au)
+		if fam != "" {
+			authors = append(authors, citedAuthor{family: fam, given: giv})
 		}
 	}
 	year := citationYear(a)
@@ -140,12 +171,11 @@ func formatCitation(a fsArticle, format string) (string, error) {
 	switch format {
 	case "bibtex":
 		bibAuthors := make([]string, 0, len(authors))
-		for _, n := range authors {
-			fam, giv := splitAuthorName(n)
-			if giv != "" {
-				bibAuthors = append(bibAuthors, bibtexEscape(fam)+", "+bibtexEscape(giv))
+		for _, au := range authors {
+			if au.given != "" {
+				bibAuthors = append(bibAuthors, bibtexEscape(au.family)+", "+bibtexEscape(au.given))
 			} else {
-				bibAuthors = append(bibAuthors, bibtexEscape(fam))
+				bibAuthors = append(bibAuthors, bibtexEscape(au.family))
 			}
 		}
 		var b strings.Builder
@@ -164,7 +194,7 @@ func formatCitation(a fsArticle, format string) (string, error) {
 			fmt.Fprintf(&b, "  doi = {%s},\n", bibtexEscape(a.DOI))
 			fmt.Fprintf(&b, "  url = {https://doi.org/%s}\n", bibtexEscape(a.DOI))
 		} else {
-			fmt.Fprintf(&b, "  url = {%s}\n", a.PageURL())
+			fmt.Fprintf(&b, "  url = {%s}\n", bibtexEscape(strings.Join(strings.Fields(a.PageURL()), "")))
 		}
 		b.WriteString("}")
 		return b.String(), nil
@@ -182,12 +212,11 @@ func formatCitation(a fsArticle, format string) (string, error) {
 			risType = "JOUR"
 		}
 		fmt.Fprintf(&b, "TY  - %s\n", risType)
-		for _, n := range authors {
-			fam, giv := splitAuthorName(n)
-			if giv != "" {
-				fmt.Fprintf(&b, "AU  - %s, %s\n", fam, giv)
+		for _, au := range authors {
+			if au.given != "" {
+				fmt.Fprintf(&b, "AU  - %s, %s\n", au.family, au.given)
 			} else {
-				fmt.Fprintf(&b, "AU  - %s\n", fam)
+				fmt.Fprintf(&b, "AU  - %s\n", au.family)
 			}
 		}
 		fmt.Fprintf(&b, "TI  - %s\n", title)
@@ -201,17 +230,16 @@ func formatCitation(a fsArticle, format string) (string, error) {
 		return b.String(), nil
 	case "apa":
 		apaAuthors := make([]string, 0, len(authors))
-		for _, n := range authors {
-			fam, giv := splitAuthorName(n)
+		for _, au := range authors {
 			initials := make([]string, 0)
-			for _, part := range strings.Fields(giv) {
+			for _, part := range strings.Fields(au.given) {
 				r := []rune(part)
 				initials = append(initials, strings.ToUpper(string(r[0]))+".")
 			}
 			if len(initials) > 0 {
-				apaAuthors = append(apaAuthors, fam+", "+strings.Join(initials, " "))
+				apaAuthors = append(apaAuthors, au.family+", "+strings.Join(initials, " "))
 			} else {
-				apaAuthors = append(apaAuthors, fam)
+				apaAuthors = append(apaAuthors, au.family)
 			}
 		}
 		typeLabel := apaTypeLabel(itemType)
@@ -237,9 +265,8 @@ func formatCitation(a fsArticle, format string) (string, error) {
 			Given  string `json:"given,omitempty"`
 		}
 		names := make([]cslName, 0, len(authors))
-		for _, n := range authors {
-			fam, giv := splitAuthorName(n)
-			names = append(names, cslName{Family: fam, Given: giv})
+		for _, au := range authors {
+			names = append(names, cslName{Family: au.family, Given: au.given})
 		}
 		cslType := "dataset"
 		switch strings.ToLower(itemType) {
@@ -255,7 +282,7 @@ func formatCitation(a fsArticle, format string) (string, error) {
 		item := map[string]any{
 			"id":        fmt.Sprintf("figshare_%d_v%d", a.ID, a.Version),
 			"type":      cslType,
-			"title":     a.Title,
+			"title":     title,
 			"author":    names,
 			"publisher": "figshare",
 			"URL":       a.PageURL(),
