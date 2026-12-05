@@ -5,6 +5,7 @@ package cli
 
 import (
 	"bufio"
+	"encoding/csv"
 	"fmt"
 	"net/url"
 	"os"
@@ -268,6 +269,59 @@ type batchResult struct {
 // optional isoform suffix) or an AlphaFold model ID; used for --file tokens.
 var strictAccessionPattern = regexp.MustCompile(`^(?:AF-)?(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-[0-9]+)?(?:-F[0-9]+)?$`)
 
+// splitAccessionLine splits one --file line into cells. The delimiter (tab,
+// then comma) is chosen from characters outside double quotes only, so a
+// quoted cell containing a tab or comma does not change how the row splits.
+// Delimited lines are parsed with encoding/csv; every resulting token has
+// surrounding quotes trimmed, including single-column and whitespace lines.
+func splitAccessionLine(line string) []string {
+	sep := unquotedDelimiter(line)
+	var cells []string
+	if sep != 0 {
+		r := csv.NewReader(strings.NewReader(line))
+		r.Comma = sep
+		r.LazyQuotes = true
+		r.TrimLeadingSpace = true
+		r.FieldsPerRecord = -1
+		if rec, err := r.Read(); err == nil {
+			cells = rec
+		}
+	}
+	if cells == nil {
+		cells = []string{line}
+	}
+	out := make([]string, 0, len(cells))
+	for _, c := range cells {
+		for _, tok := range strings.Fields(c) {
+			if tok = strings.Trim(tok, `"'`); tok != "" {
+				out = append(out, tok)
+			}
+		}
+	}
+	return out
+}
+
+// unquotedDelimiter returns '\t' or ',' when that character appears outside
+// double-quoted text, preferring tab, or 0 when neither does.
+func unquotedDelimiter(line string) rune {
+	inQuote, comma := false, false
+	for _, r := range line {
+		switch {
+		case r == '"':
+			inQuote = !inQuote
+		case inQuote:
+		case r == '\t':
+			return '\t'
+		case r == ',':
+			comma = true
+		}
+	}
+	if comma {
+		return ','
+	}
+	return 0
+}
+
 func readAccessionList(args []string, file string, stdin *os.File) ([]string, error) {
 	seen := map[string]bool{}
 	out := make([]string, 0, len(args))
@@ -323,10 +377,8 @@ func readAccessionList(args []string, file string, stdin *os.File) ([]string, er
 			if strings.HasPrefix(line, "#") {
 				continue
 			}
-			for _, f := range strings.FieldsFunc(line, func(r rune) bool { return r == ',' || r == '\t' || r == ' ' }) {
-				// CSV/TSV cells may be quoted; strict UniProt/AlphaFold ID match
-				// skips sequence lines and gene symbols.
-				f = strings.Trim(f, `"'`)
+			for _, f := range splitAccessionLine(line) {
+				// Strict UniProt/AlphaFold ID match skips sequence lines and gene symbols.
 				if strictAccessionPattern.MatchString(strings.ToUpper(f)) {
 					add(f)
 				}

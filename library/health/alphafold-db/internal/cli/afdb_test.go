@@ -218,11 +218,11 @@ func TestReviewFixes(t *testing.T) {
 	// strict file tokens skip gene symbols
 	dir := t.TempDir()
 	f := dir + "/ids.csv"
-	if err := os.WriteFile(f, []byte("P00520,ABL1\nQ5VSL9-2\tTP53\n>\nAF-P69905-F1\n\"P00519\",\"ABL1\"\n"), 0o644); err != nil {
+	if err := os.WriteFile(f, []byte("P00520,ABL1\nQ5VSL9-2\tTP53\n>\nAF-P69905-F1\n\"P00519\",\"ABL1\"\n\"P04637\"\t\"TP53, tumor protein\"\n\"P68871\"\n\"P69905\",\"HBA1\tglobin\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	got, err = readAccessionList(nil, f, nil)
-	if err != nil || strings.Join(got, ",") != "P00520,Q5VSL9-2,AF-P69905-F1,P00519" {
+	if err != nil || strings.Join(got, ",") != "P00520,Q5VSL9-2,AF-P69905-F1,P00519,P04637,P68871,P69905" {
 		t.Fatalf("csv tokens: %v %v", got, err)
 	}
 	// download names drop query strings and reject odd names
@@ -244,5 +244,30 @@ func TestReviewFixes(t *testing.T) {
 	r := residueRange{Start: 1, End: 1}
 	if b := paeBlockStats(m, "x", r, r); b.Pairs != 0 {
 		t.Fatalf("expected zero pairs, got %d", b.Pairs)
+	}
+}
+
+func TestSplitAccessionLine(t *testing.T) {
+	cases := []struct {
+		name, line string
+		want       []string
+	}{
+		{"plain", "P00519", []string{"P00519"}},
+		{"single quoted column", `"P00519"`, []string{"P00519"}},
+		{"whitespace list", "P00519  Q5VSL9", []string{"P00519", "Q5VSL9"}},
+		{"csv", "P00520,ABL1", []string{"P00520", "ABL1"}},
+		{"quoted csv", `"P00519","ABL1"`, []string{"P00519", "ABL1"}},
+		{"tsv", "Q5VSL9-2\tTP53", []string{"Q5VSL9-2", "TP53"}},
+		{"quoted tsv cell with comma", "\"P04637\"\t\"TP53, tumor protein\"", []string{"P04637", "TP53,", "tumor", "protein"}},
+		{"tab inside quoted csv cell", "\"P00519\",\"ABL1\tkinase\"", []string{"P00519", "ABL1", "kinase"}},
+		{"comma inside quoted csv cell", `"P00519","ABL1, kinase"`, []string{"P00519", "ABL1,", "kinase"}},
+		{"single quotes", "'P00519'", []string{"P00519"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := splitAccessionLine(tc.line); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("splitAccessionLine(%q) = %q, want %q", tc.line, got, tc.want)
+			}
+		})
 	}
 }
