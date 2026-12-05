@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/noaa-tides-pp-cli
+/noaa-tides-pp-cli.exe
+/noaa-tides-pp-mcp
+/noaa-tides-pp-mcp.exe
+/bin/
+/build/
+/dist/
