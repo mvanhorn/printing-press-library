@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "citybikes",
+  "cli_name": "citybikes-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T13:20:55Z",
+  "source_commit": "5b75167e0f387d9df19541d1b0b3ef566b166db7",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-022423-4538d4ee",
+  "changes": [
+    {
+      "title": "feat(citybikes): add citybikes",
+      "pr": 2563,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2563",
+      "commit": "5b75167e0f387d9df19541d1b0b3ef566b166db7"
+    }
+  ]
+}
