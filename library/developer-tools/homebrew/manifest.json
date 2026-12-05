@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "homebrew-pp-mcp",
+  "display_name": "Homebrew",
+  "version": "1.0.0",
+  "description": "Homebrew package intelligence without brew: compare, audit Brewfiles, size dependency blast radius, and track install trends from the official formulae.brew.sh data.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/homebrew-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/homebrew-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
