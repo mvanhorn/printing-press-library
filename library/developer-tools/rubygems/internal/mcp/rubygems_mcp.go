@@ -18,6 +18,7 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/cli"
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/cliutil"
+	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/mcp/bound"
 )
 
 var (
@@ -99,11 +100,45 @@ func gemsSearchHandler(ctx context.Context, req mcplib.CallToolRequest) (*mcplib
 	if offset > len(items) {
 		offset = len(items)
 	}
-	sliced, err := json.Marshal(items[offset:])
+	rest := items[offset:]
+	for i, item := range rest {
+		rest[i] = compactOversizedGem(item)
+	}
+	sliced, err := json.Marshal(rest)
 	if err != nil {
 		return mcpToolError(err.Error()), nil
 	}
 	return mcpToolResultTextWithPlatform("GET", sliced, true, platformSession), nil
+}
+
+// maxSearchEntryBytes keeps every single entry well inside the MCP output
+// budget, so a truncated page always returns at least one entry and offset
+// always advances.
+const maxSearchEntryBytes = bound.MaxBytes / 4
+
+// compactOversizedGem replaces an entry too large to fit on its own with its
+// identifying fields and a marker; gems_get returns the full record.
+func compactOversizedGem(item json.RawMessage) json.RawMessage {
+	if len(item) <= maxSearchEntryBytes {
+		return item
+	}
+	var full map[string]json.RawMessage
+	if json.Unmarshal(item, &full) != nil {
+		return item
+	}
+	compact := map[string]any{
+		"_pp_compacted": "entry exceeded the MCP size budget; call gems_get with this name for the full record",
+	}
+	for _, key := range []string{"name", "version", "downloads", "version_downloads", "licenses", "project_uri", "homepage_uri", "source_code_uri"} {
+		if v, ok := full[key]; ok && len(v) <= 2048 {
+			compact[key] = v
+		}
+	}
+	out, err := json.Marshal(compact)
+	if err != nil {
+		return item
+	}
+	return out
 }
 
 // mcpWholeNumber reads an optional non-negative integer argument.

@@ -4,6 +4,8 @@ package mcp
 
 import (
 	"context"
+	"encoding/json"
+	"strings"
 	"testing"
 
 	mcplib "github.com/mark3labs/mcp-go/mcp"
@@ -39,5 +41,17 @@ func TestMCPWholeNumber(t *testing.T) {
 		if _, err := mcpWholeNumber(map[string]any{"offset": bad}, "offset", 0); err == nil {
 			t.Fatalf("%v should be rejected", bad)
 		}
+	}
+}
+
+func TestCompactOversizedGem(t *testing.T) {
+	small := json.RawMessage(`{"name":"rack","version":"3.2.0"}`)
+	if string(compactOversizedGem(small)) != string(small) {
+		t.Fatal("small entry should pass through")
+	}
+	big, _ := json.Marshal(map[string]any{"name": "huge", "version": "1.0", "info": strings.Repeat("x", maxSearchEntryBytes*2)})
+	out := compactOversizedGem(big)
+	if len(out) > maxSearchEntryBytes || !strings.Contains(string(out), `"huge"`) || !strings.Contains(string(out), "_pp_compacted") {
+		t.Fatalf("oversized entry not compacted: %.200s", out)
 	}
 }

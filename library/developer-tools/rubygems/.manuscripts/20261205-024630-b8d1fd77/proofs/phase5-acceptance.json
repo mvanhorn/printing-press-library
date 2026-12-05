@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "a0cdf7bd46329d29d9207e97b20468e8f570da3aeba6be373a552291f7434225",
+  "source_fingerprint": "aa16b474917d1a82117dd1ffebdda94bfeb7010af400c56e20daf8cf5a0a9b9b",
   "source_files": {
     "cmd/rubygems-pp-cli/main.go": "b3729490b472f0f7dd191d09480a32be16b5bdf0ca5c716e8bbb5268272f033a",
     "cmd/rubygems-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -195,8 +195,8 @@
     "internal/mcp/platform_gate.go": "3cc1c66ae4651209556691da1a2fbd6417d3a713194bb2a89b07d43e61a461e3",
     "internal/mcp/platform_gate_test.go": "171b97086ea2711d3b0950c30e020cd0e3e3afc8a91ad7fa27086e999f084c02",
     "internal/mcp/recipe_intents_test.go": "22ec93be70d64ed839d0570357d1236a9c6a5943f07e71c106af5c8785049916",
-    "internal/mcp/rubygems_mcp.go": "f75bbe9dcdc6da34636d67901bb679c908991a621b28b1e98d09ec11d178f3bb",
-    "internal/mcp/rubygems_mcp_test.go": "1f154577bbb53e71a132ff44c7cd6127949f86769bfd841b16ae66ea205d54ce",
+    "internal/mcp/rubygems_mcp.go": "f0f33c6a28f9e617092c73d41f9bfacca340fa6db81b094fc41ac24559d14a35",
+    "internal/mcp/rubygems_mcp_test.go": "03e81ab87a84e2a2838cc4f0c601ff67f850c9c551c36be808c0b0c068687848",
     "internal/mcp/tools.go": "47a0d66ea4e2edf9dd976ff80e36a02217fb88293fe28f0b7fae66cbf7415f5f",
     "internal/mcp/tools_test.go": "09d9da949b6640ff0c625cfce2542de0014923cbc2677a0722ffae3778386f93",
     "internal/platform/conformance_test.go": "6baaf8da3f2e233fecd593e1886fcc647d5c89c16617e9b9aa479203d35513ad",
