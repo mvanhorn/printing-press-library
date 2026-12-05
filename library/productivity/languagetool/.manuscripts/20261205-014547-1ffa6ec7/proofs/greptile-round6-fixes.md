@@ -7,6 +7,6 @@
 Live check against api.languagetool.org: Greptile's example followed by "This are wrong." Only the prose line was flagged; `teh code` in the second block was not.
 
 After the fix:
-- go test:  passed in 20 packages.
+- go test: 1445 passed in 20 packages.
 - shipcheck: 7/7 PASS, scorecard 93/100.
 - Full live dogfood: 144/144 PASS, no hollow features, phase5-acceptance.json re-minted.
