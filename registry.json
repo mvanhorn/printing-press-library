@@ -7686,6 +7686,60 @@
       ]
     },
     {
+      "name": "devto",
+      "category": "social-and-messaging",
+      "api": "DEV Community",
+      "description": "Read dev.to like an agent: URL-to-markdown articles, flat comment threads, and tag digests from a local store, no API key needed.",
+      "homepage": "https://dev.to",
+      "search_terms": [
+        "devto",
+        "DEV Community",
+        "devto-pp-cli",
+        "Read dev.to like an agent: URL-to-markdown articles, flat comment threads, and tag digests from a local store, no API key needed.",
+        "URL-aware article reader",
+        "read",
+        "Paste a dev.to URL, username/slug path, or id and get the article front matter plus its markdown body, optionally with the comment thread.",
+        "Flattened comment thread",
+        "thread",
+        "Read a whole comment thread as flat, depth-annotated rows with author, reply count, and plain text.",
+        "Multi-tag weekly digest",
+        "digest",
+        "One ranked, deduplicated list of the best recent posts across several tags.",
+        "Tag engagement rollup",
+        "tag-pulse",
+        "Per-tag article counts, average reactions, comments and reading time, or one tag's co-occurring tags and top authors.",
+        "Org engagement report",
+        "org-pulse",
+        "An organization's posts, reactions, comments, top posts, active authors, and top tags over a window.",
+        "Author profile report",
+        "author",
+        "A user's posting cadence, median reactions, top tags, and best posts.",
+        "Unanswered questions finder",
+        "unanswered",
+        "Recent posts in chosen tags that have no comments yet, oldest first."
+      ],
+      "path": "library/social-and-messaging/devto",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "devto-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 20,
+        "public_tool_count": 20,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "dice-fm",
       "category": "media-and-entertainment",
       "api": "DICE",
