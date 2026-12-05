@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "lobsters-story-detail-compact",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001514-4b426e66",
+  "base_printing_press_version": "4.36.2",
+  "summary": "stories get --compact/--agent compacts the story and its comments separately, keeping comment_plain, parent_comment, depth and commenting_user on every comment.",
+  "reason": "The generic compactor treated the comments array as the payload list and filtered each comment by story fields, dropping the discussion text and thread links.",
+  "files": [
+    "internal/cli/stories_get.go",
+    "internal/cli/lobsters_local_ids.go"
+  ],
+  "markers": [
+    "compactStoryDetail(filtered)"
+  ]
+}

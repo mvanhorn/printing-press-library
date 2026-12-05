@@ -37,7 +37,7 @@ var whichIndex = []whichEntry{
 	{Command: "dossier", Description: "A computed activity summary for one user: tag mix, mean score, self-authored ratio, top domains and inviter.", Group: "Reading discussions", WhyItMatters: "Use when profiling a submitter instead of hand-joining two endpoints."},
 	{Command: "rising", Description: "Rank stories by score and comment gain per hour since your last observation; the first run records the baseline.", Group: "Local tracking over time", WhyItMatters: "Use to catch stories that are taking off before they hit the top of the front page."},
 	{Command: "categories", Description: "Recent stories for a tag category such as languages, os, practices or tools", Group: "categories", WhyItMatters: "Recent stories for a tag category such as languages, os, practices or tools"}, // pp:which-promoted
-	{Command: "domains", Description: "Stories that link to a domain, e.g. github.com", Group: "domains", WhyItMatters: "Use to see every recent Lobsters story that links to one site, such as github.com."}, // pp:which-promoted
+	{Command: "domains", Description: "Stories that link to a domain, e.g. github.com", Group: "domains", WhyItMatters: "Use to see every recent Lobsters story that links to one site, such as github.com."},                             // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.

@@ -870,8 +870,10 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		return data, prov, nil
 	}
 
-	parts := strings.Split(strings.Trim(path, "/"), "/")
-	id := parts[len(parts)-1]
+	id, ok := localResourceIDFromPath(path)
+	if !ok {
+		return nil, DataProvenance{}, fmt.Errorf("%s feed pages are not stored locally; use --data-source live, or 'lobsters-pp-cli search' over synced stories", requestedType)
+	}
 
 	item, err := db.Get(storedType, id)
 	if err != nil {

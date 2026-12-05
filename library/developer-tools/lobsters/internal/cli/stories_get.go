@@ -74,7 +74,7 @@ func newStoriesGetCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, map[string]bool{"short_id": true, "created_at": true, "title": true, "url": true, "score": true, "comment_count": true})
+					filtered = compactStoryDetail(filtered)
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)
 				if wrapErr != nil {
@@ -106,7 +106,14 @@ func newStoriesGetCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"short_id": true, "created_at": true, "title": true, "url": true, "score": true, "comment_count": true})
+			outFlags := flags
+			if flags.compact && flags.selectFields == "" {
+				formatData = compactStoryDetail(formatData)
+				flagsCopy := *flags
+				flagsCopy.compact = false
+				outFlags = &flagsCopy
+			}
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, outFlags, map[string]any{"source": "live"}, map[string]bool{"short_id": true, "created_at": true, "title": true, "url": true, "score": true, "comment_count": true})
 		},
 	}
 
