@@ -260,3 +260,29 @@ func TestCleanRemoteTextSeparators(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// Regression: a missing direct distance was reported as 0 m.
+func TestDetourUnknownDirectDistance(t *testing.T) {
+	stops := []osrmCoord{{Input: "s"}}
+	tbl := osrmTable{
+		Durations: [][]*float64{{osrmF(0), osrmF(50), osrmF(100)}, {osrmF(50), osrmF(0), osrmF(70)}, {osrmF(100), osrmF(70), osrmF(0)}},
+		Distances: [][]*float64{{osrmF(0), osrmF(300), nil}, {osrmF(300), osrmF(0), osrmF(400)}, {nil, osrmF(400), osrmF(0)}},
+	}
+	res, err := computeDetour(tbl, stops)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.DirectDistanceM != nil {
+		t.Fatalf("direct distance = %v, want nil", *res.DirectDistanceM)
+	}
+	if r := res.Stops[0]; r.AddedM != -1 || r.AddedDist != "-" {
+		t.Fatalf("row = %+v, want unknown added distance", r)
+	}
+	b, _ := json.Marshal(res)
+	if !strings.Contains(string(b), `"direct_distance_m":null`) {
+		t.Fatalf("json = %s", b)
+	}
+	if directDistanceText(nil) != "-" {
+		t.Fatal("human text for unknown distance")
+	}
+}

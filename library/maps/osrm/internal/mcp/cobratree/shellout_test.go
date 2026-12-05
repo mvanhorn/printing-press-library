@@ -1811,12 +1811,8 @@ func TestMCPVariadicPositionalRejectsUnhonoredValues(t *testing.T) {
 			args:    map[string]any{"terms": []any{"ok", "--token=x"}},
 			want:    `flag-like positional argument "--token=x" not allowed in structured positional "terms"; use structured flag parameters instead`,
 		},
-		{
-			name:    "negative number is flag-like",
-			handler: tools["bulk"].Handler,
-			args:    map[string]any{"terms": []any{float64(-2)}},
-			want:    `flag-like positional argument "-2" not allowed in structured positional "terms"; use structured flag parameters instead`,
-		},
+		// A negative number is a value, not a flag: it is passed after "--"
+		// (see TestShellOutNegativeCoordinatePositionals).
 		{
 			name:    "omitted earlier positional",
 			handler: tools["pack"].Handler,

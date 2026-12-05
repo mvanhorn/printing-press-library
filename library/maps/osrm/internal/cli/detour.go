@@ -25,7 +25,7 @@ type detourRow struct {
 
 type detourResult struct {
 	DirectDurationS float64     `json:"direct_duration_s"`
-	DirectDistanceM float64     `json:"direct_distance_m"`
+	DirectDistanceM *float64    `json:"direct_distance_m"` // nil when OSRM returned no distance for the direct pair
 	Stops           []detourRow `json:"stops"`
 }
 
@@ -38,7 +38,11 @@ func computeDetour(t osrmTable, stops []osrmCoord) (detourResult, error) {
 		return detourResult{}, fmt.Errorf("no route between the start and end points")
 	}
 	baseDist, okBase := matrixCell(t.Distances, 0, last)
-	res := detourResult{DirectDurationS: round1(base), DirectDistanceM: round1(baseDist), Stops: make([]detourRow, 0, len(stops))}
+	res := detourResult{DirectDurationS: round1(base), Stops: make([]detourRow, 0, len(stops))}
+	if okBase {
+		d := round1(baseDist)
+		res.DirectDistanceM = &d
+	}
 	for k, s := range stops {
 		i := k + 1
 		a, ok1 := matrixCell(t.Durations, 0, i)
@@ -102,7 +106,7 @@ Use this command to find which candidate stop adds the least time to an A-to-B d
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Direct: %s, %s\n\n", humanDuration(res.DirectDurationS), humanDistance(res.DirectDistanceM))
+			fmt.Fprintf(cmd.OutOrStdout(), "Direct: %s, %s\n\n", humanDuration(res.DirectDurationS), directDistanceText(res.DirectDistanceM))
 			if len(res.Stops) == 0 {
 				fmt.Fprintln(cmd.OutOrStdout(), "No candidate stop is reachable on this trip.")
 				return nil
@@ -116,4 +120,13 @@ Use this command to find which candidate stop adds the least time to an A-to-B d
 	}
 	cmd.Flags().StringVar(&flagProfile, "routing-profile", "driving", "OSRM routing profile (the public demo serves driving only)")
 	return cmd
+}
+
+// directDistanceText renders the direct A-to-B distance, or "-" when OSRM
+// returned no distance for that pair.
+func directDistanceText(m *float64) string {
+	if m == nil {
+		return "-"
+	}
+	return humanDistance(*m)
 }

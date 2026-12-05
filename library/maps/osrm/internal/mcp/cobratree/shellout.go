@@ -76,7 +76,7 @@ func shellOutToCLI(cliPath func() (string, error), commandPath []string, blocked
 		if err != nil {
 			return boundedToolResultError(err.Error()), nil
 		}
-		finalArgs = append(finalArgs, positionalArgs...)
+		allPositionals := append([]string{}, positionalArgs...)
 		raw, err := rawArgsField(args)
 		if err != nil {
 			return boundedToolResultError(err.Error()), nil
@@ -86,8 +86,14 @@ func shellOutToCLI(cliPath func() (string, error), commandPath []string, blocked
 			if err := validatePositionalArgsForMCPAtOffset(rawPositionals, readOnly, positionalWriteSinks, len(positionalArgs)); err != nil {
 				return boundedToolResultError(err.Error()), nil
 			}
-			finalArgs = append(finalArgs, rawPositionals...)
+			allPositionals = append(allPositionals, rawPositionals...)
 		}
+		// Negative coordinates ("-122.67,45.52") would parse as shorthand
+		// flags; everything after "--" is positional.
+		if positionalsNeedSeparator(allPositionals) {
+			finalArgs = append(finalArgs, "--")
+		}
+		finalArgs = append(finalArgs, allPositionals...)
 		workDir := ""
 		if readOnly {
 			if cmd != nil && !argsResolveTo(cmd, finalArgs) {
@@ -133,9 +139,14 @@ func argsResolveTo(cmd *cobra.Command, args []string) bool {
 // mcp:read-flags. The rule never touches the filesystem, so a refusal does not
 // reveal whether a path exists.
 func localPathArgRefusal(args []string, flags map[string]commandFlag) string {
+	endOfFlags := false
 	for _, arg := range args {
 		label, value, items := "argument", arg, []string{arg}
-		if flag, ok := strings.CutPrefix(arg, "--"); ok {
+		if !endOfFlags && arg == "--" {
+			endOfFlags = true
+			continue
+		}
+		if flag, ok := strings.CutPrefix(arg, "--"); ok && !endOfFlags {
 			name, flagValue, hasValue := strings.Cut(flag, "=")
 			meta := flags[name]
 			if !hasValue {
@@ -422,8 +433,27 @@ func positionalValueKind(value any) string {
 	}
 }
 
+// isNegativeNumberToken reports a positional that starts with a minus sign
+// followed by a digit or decimal point, such as the lon,lat pair
+// "-122.67,45.52". Such tokens cannot name a flag; they are passed after a
+// "--" separator so the child never parses them as one.
+func isNegativeNumberToken(text string) bool {
+	return len(text) > 1 && text[0] == '-' && (text[1] == '.' || (text[1] >= '0' && text[1] <= '9'))
+}
+
+// positionalsNeedSeparator reports whether any positional token starts with
+// "-" and so must follow a "--" end-of-flags marker.
+func positionalsNeedSeparator(tokens []string) bool {
+	for _, t := range tokens {
+		if t != "-" && strings.HasPrefix(t, "-") {
+			return true
+		}
+	}
+	return false
+}
+
 func validateStructuredPositionalToken(text, name string, positionalIndex, argvIndex int, readOnly bool, positionalWriteSinks map[int]bool) error {
-	if text != "-" && strings.HasPrefix(text, "-") {
+	if text != "-" && strings.HasPrefix(text, "-") && !isNegativeNumberToken(text) {
 		return fmt.Errorf("flag-like positional argument %q not allowed in structured positional %q; use structured flag parameters instead", text, name)
 	}
 	// A variadic descriptor is one schema field and many argv slots. Checking
@@ -455,7 +485,7 @@ func validatePositionalArgsForMCP(tokens []string, readOnly bool, positionalWrit
 
 func validatePositionalArgsForMCPAtOffset(tokens []string, readOnly bool, positionalWriteSinks map[int]bool, offset int) error {
 	for _, t := range tokens {
-		if t != "-" && strings.HasPrefix(t, "-") {
+		if t != "-" && strings.HasPrefix(t, "-") && !isNegativeNumberToken(t) {
 			return fmt.Errorf("flag-like argument %q not allowed in positional args field; use structured tool parameters instead", t)
 		}
 	}
@@ -570,8 +600,12 @@ func cliArgsFromMCP(args map[string]any, blocked map[string]bool) []string {
 		// re-parsed as its own flag (bool flags do not consume the next token).
 		switch tv := v.(type) {
 		case bool:
+			// An explicit false must reach the child: a flag whose default is
+			// true (tour --roundtrip) would otherwise silently stay true.
 			if tv {
 				out = append(out, "--"+k)
+			} else {
+				out = append(out, "--"+k+"=false")
 			}
 		case float64:
 			out = append(out, "--"+k+"="+strconv.FormatFloat(tv, 'f', -1, 64))
