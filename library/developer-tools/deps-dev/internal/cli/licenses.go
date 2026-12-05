@@ -104,6 +104,7 @@ type licenseReport struct {
 	SourceAvailableCount int            `json:"source_available_count"`
 	UnknownCount         int            `json:"unknown_count"`
 	Denied               []string       `json:"denied"`
+	GraphErrors          []fetchFailure `json:"graph_errors"`
 	FetchFailures        []fetchFailure `json:"fetch_failures"`
 }
 
@@ -157,10 +158,11 @@ func newNovelLicensesCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			g, versions, failures, err := loadGraph(ctx, c, system, args[1], version, clampWorkers(concurrency))
+			g, versions, graphErrs, failures, err := loadGraph(ctx, c, system, args[1], version, clampWorkers(concurrency))
 			if err != nil {
 				return err
 			}
+			warnGraphErrors(cmd.ErrOrStderr(), graphErrs)
 			warnFailures(cmd.ErrOrStderr(), "version", len(failures), len(g.Nodes))
 			denySet := map[string]bool{}
 			for _, d := range strings.Split(deny, ",") {
@@ -169,7 +171,7 @@ func newNovelLicensesCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			groups := map[string]*licenseGroup{}
-			report := licenseReport{System: system, Package: args[1], Version: version, NodesTotal: len(g.Nodes), NodesChecked: len(versions), Denied: make([]string, 0), FetchFailures: failures, Groups: make([]licenseGroup, 0)}
+			report := licenseReport{System: system, Package: args[1], Version: version, NodesTotal: len(g.Nodes), NodesChecked: len(versions), Denied: make([]string, 0), GraphErrors: graphErrs, FetchFailures: failures, Groups: make([]licenseGroup, 0)}
 			for _, n := range g.Nodes {
 				v, ok := versions[n.VersionKey.String()]
 				if !ok {
@@ -234,8 +236,8 @@ func newNovelLicensesCmd(flags *rootFlags) *cobra.Command {
 			if len(report.Denied) > 0 {
 				return exitErr(4, fmt.Errorf("denied licenses found: %s", sanitizeText(strings.Join(report.Denied, ", "))))
 			}
-			if len(denySet) > 0 && len(failures) > 0 {
-				return apiErr(fmt.Errorf("--deny gate incomplete: %d version lookups failed (see fetch_failures)", len(failures)))
+			if len(denySet) > 0 && (len(graphErrs) > 0 || len(failures) > 0) {
+				return apiErr(incompleteGateErr("--deny gate", len(graphErrs), len(failures)))
 			}
 			return nil
 		},

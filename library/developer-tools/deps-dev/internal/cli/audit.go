@@ -37,6 +37,7 @@ type auditReport struct {
 	VulnerableCount   int            `json:"vulnerable_count"`
 	Vulnerable        []auditNode    `json:"vulnerable"`
 	MissingProvenance []string       `json:"missing_provenance,omitempty"`
+	GraphErrors       []fetchFailure `json:"graph_errors"`
 	FetchFailures     []fetchFailure `json:"fetch_failures"`
 	FailOnThreshold   float64        `json:"fail_on,omitempty"`
 	ThresholdBreached bool           `json:"threshold_breached"`
@@ -94,10 +95,11 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			g, versions, failures, err := loadGraph(ctx, c, system, args[1], version, clampWorkers(concurrency))
+			g, versions, graphErrs, failures, err := loadGraph(ctx, c, system, args[1], version, clampWorkers(concurrency))
 			if err != nil {
 				return err
 			}
+			warnGraphErrors(cmd.ErrOrStderr(), graphErrs)
 			warnFailures(cmd.ErrOrStderr(), "version", len(failures), len(g.Nodes))
 
 			advIDs := map[string]bool{}
@@ -123,9 +125,10 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 				NodesTotal:    len(g.Nodes),
 				NodesChecked:  len(versions),
 				Vulnerable:    make([]auditNode, 0),
+				GraphErrors:   graphErrs,
 				FetchFailures: failures,
 			}
-			cached := cachedGraph{System: system, Name: args[1], Version: version}
+			cached := cachedGraph{System: system, Name: args[1], Version: version, GraphErrors: graphErrs}
 			for i, n := range g.Nodes {
 				v, ok := versions[n.VersionKey.String()]
 				cn := cachedGraphNode{Name: n.VersionKey.Name, Version: n.VersionKey.Version, Relation: n.Relation, Path: nonNil(paths[i]), Advisories: []string{}, Unchecked: !ok}
@@ -182,9 +185,9 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 			if report.ThresholdBreached {
 				return exitErr(4, fmt.Errorf("advisory with CVSS v3 >= %.1f found in %s@%s", failOn, args[1], version))
 			}
-			if failOn > 0 && len(failures) > 0 {
+			if failOn > 0 && (len(graphErrs) > 0 || len(failures) > 0) {
 				// A gate that could not see every node must not pass silently.
-				return apiErr(fmt.Errorf("--fail-on gate incomplete: %d lookups failed (see fetch_failures)", len(failures)))
+				return apiErr(incompleteGateErr("--fail-on gate", len(graphErrs), len(failures)))
 			}
 			return nil
 		},

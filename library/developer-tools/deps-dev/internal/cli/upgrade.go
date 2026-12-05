@@ -7,33 +7,77 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
 )
 
-var prereleaseRe = regexp.MustCompile(`(?i)(alpha|beta|rc|pre|preview|snapshot|dev|canary|next|nightly|experimental|insiders|milestone|\.m\d|[-+]0\.|-\d{8})`)
+var prereleaseRe = regexp.MustCompile(`(?i)(alpha|beta|rc|pre|preview|snapshot|dev|canary|next|nightly|experimental|insiders|milestone|[.-]m\d|[-+]0\.|-\d{8})`)
 
-var pep440PreRe = regexp.MustCompile(`\d(a|b|c)\d`)
+var pep440PreRe = regexp.MustCompile(`(?i)\d(a|b|c)\d`)
+
+var mavenDateSnapshotRe = regexp.MustCompile(`-\d{8}`)
 
 // compareVersions orders versions with SemVer rules; upgrade uses the
 // system-aware compareVersionsFor in version_order.go.
 func compareVersions(a, b string) int { return compareVersionsFor("npm", a, b) }
 
-// isPrerelease is a cross-ecosystem heuristic: semver pre-release suffixes
-// ("-beta.1"), PEP 440 markers ("1.0a1", "1.0.dev0") and Maven qualifiers.
-func isPrerelease(system, v string) bool {
-	if prereleaseRe.MatchString(v) {
+// isMavenPrerelease checks Maven ComparableVersion qualifiers (alpha/a,
+// beta/b, milestone/m, rc/cr, snapshot, ea/pre/preview/dev/...) and
+// datestamped snapshots, while keeping final/ga/release/sp and classifier
+// suffixes (e.g. -jre, -android) as stable releases.
+func isMavenPrerelease(v string) bool {
+	if mavenDateSnapshotRe.MatchString(v) {
 		return true
 	}
-	switch system {
-	case "npm", "cargo", "nuget", "go":
-		core := strings.SplitN(v, "+", 2)[0]
-		return strings.Contains(core, "-")
-	case "pypi":
-		return pep440PreRe.MatchString(v)
+	_, rest := splitMaven(v)
+	for _, tok := range rest {
+		if _, err := strconv.Atoi(tok); err == nil {
+			continue
+		}
+		if mavenQualifierRank(tok) < 5 {
+			return true
+		}
+		switch strings.ToLower(tok) {
+		case "pre", "preview", "dev", "canary", "next", "nightly", "experimental", "insiders", "ea":
+			return true
+		}
 	}
 	return false
+}
+
+// isPrerelease classifies prerelease versions using system-specific rules:
+// SemVer hyphens for npm/cargo/nuget/go, PEP 440 parsing for PyPI, Maven
+// ComparableVersion qualifiers for Maven, and ASCII letters for RubyGems.
+func isPrerelease(system, v string) bool {
+	switch strings.ToLower(strings.TrimSpace(system)) {
+	case "maven":
+		return isMavenPrerelease(v)
+	case "pypi":
+		if k, ok := parsePEP440(v); ok {
+			return k.preRank != pepPlus || k.devN != pepPlus
+		}
+		return prereleaseRe.MatchString(v) || pep440PreRe.MatchString(v)
+	case "npm", "cargo", "nuget", "go":
+		if prereleaseRe.MatchString(v) {
+			return true
+		}
+		core := strings.SplitN(v, "+", 2)[0]
+		return strings.Contains(core, "-")
+	case "rubygems":
+		if prereleaseRe.MatchString(v) {
+			return true
+		}
+		for i := 0; i < len(v); i++ {
+			if (v[i] >= 'a' && v[i] <= 'z') || (v[i] >= 'A' && v[i] <= 'Z') {
+				return true
+			}
+		}
+		return false
+	default:
+		return prereleaseRe.MatchString(v)
+	}
 }
 
 // majorOf returns the leading numeric component ("v1.2.3" -> "1"). A PEP 440
@@ -180,9 +224,16 @@ func newNovelUpgradeCmd(flags *rootFlags) *cobra.Command {
 			}
 			warnFailures(cmd.ErrOrStderr(), "version", len(report.FetchFailures), report.ScannedVersions)
 			if report.NearestOverall == nil {
-				if len(candidates) == 0 {
+				switch {
+				case len(candidates) == 0 && includePre:
+					report.Note = "no newer versions exist"
+				case len(candidates) == 0:
 					report.Note = "no newer stable versions exist"
-				} else {
+				case len(report.FetchFailures) > 0:
+					report.Note = fmt.Sprintf("checked %d of %d newer versions (%d lookups failed; see fetch_failures) without finding one confirmed free of advisories", report.ScannedVersions, len(candidates), len(report.FetchFailures))
+				case report.ScannedVersions >= len(candidates):
+					report.Note = fmt.Sprintf("checked all %d newer versions without finding one free of advisories", len(candidates))
+				default:
 					report.Note = fmt.Sprintf("checked %d of %d newer versions without finding one free of advisories; raise --max-probe to look further", report.ScannedVersions, len(candidates))
 				}
 			}

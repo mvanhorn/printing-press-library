@@ -127,6 +127,9 @@ type depsGraph struct {
 func (g depsGraph) paths() map[int][]string {
 	adj := map[int][]int{}
 	for _, e := range g.Edges {
+		if e.FromNode < 0 || e.FromNode >= len(g.Nodes) || e.ToNode < 0 || e.ToNode >= len(g.Nodes) {
+			continue
+		}
 		adj[e.FromNode] = append(adj[e.FromNode], e.ToNode)
 	}
 	parent := map[int]int{0: -1}
@@ -302,8 +305,15 @@ func fetchVersions(ctx context.Context, c *client.Client, keys []depsVersionKey,
 		wg.Add(1)
 		go func(k depsVersionKey) {
 			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
+			select {
+			case sem <- struct{}{}:
+				defer func() { <-sem }()
+			case <-ctx.Done():
+				mu.Lock()
+				failures = append(failures, fetchFailure{Key: k.String(), Error: ctx.Err().Error()})
+				mu.Unlock()
+				return
+			}
 			var v depsVersion
 			sys := strings.ToLower(k.System)
 			err := depsGet(ctx, c, versionPath(sys, k.Name, k.Version), nil, &v)
@@ -331,8 +341,15 @@ func fetchAdvisories(ctx context.Context, c *client.Client, ids []string, worker
 		wg.Add(1)
 		go func(id string) {
 			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
+			select {
+			case sem <- struct{}{}:
+				defer func() { <-sem }()
+			case <-ctx.Done():
+				mu.Lock()
+				failures = append(failures, fetchFailure{Key: id, Error: ctx.Err().Error()})
+				mu.Unlock()
+				return
+			}
 			var a depsAdvisory
 			err := depsGet(ctx, c, advisoryPath(id), nil, &a)
 			mu.Lock()
@@ -345,6 +362,7 @@ func fetchAdvisories(ctx context.Context, c *client.Client, ids []string, worker
 		}(id)
 	}
 	wg.Wait()
+	sort.Slice(failures, func(i, j int) bool { return failures[i].Key < failures[j].Key })
 	return out, failures
 }
 
@@ -432,11 +450,12 @@ func nonNil(s []string) []string {
 }
 
 type cachedGraph struct {
-	System    string            `json:"system"`
-	Name      string            `json:"name"`
-	Version   string            `json:"version"`
-	FetchedAt string            `json:"fetched_at"`
-	Nodes     []cachedGraphNode `json:"nodes"`
+	System      string            `json:"system"`
+	Name        string            `json:"name"`
+	Version     string            `json:"version"`
+	FetchedAt   string            `json:"fetched_at"`
+	Nodes       []cachedGraphNode `json:"nodes"`
+	GraphErrors []fetchFailure    `json:"graph_errors,omitempty"`
 }
 
 const graphResourceType = "dep_graphs"
@@ -446,6 +465,9 @@ const advisoryResourceType = "advisories"
 // advisory records so 'affected' can answer offline. Best-effort: a store
 // failure is reported on stderr and never fails the live command.
 func cacheGraph(ctx context.Context, stderr interface{ Write([]byte) (int, error) }, g cachedGraph, advisories map[string]depsAdvisory) {
+	if localDataDisabled() {
+		return
+	}
 	dbPath := defaultDBPath("deps-dev-pp-cli")
 	if err := os.MkdirAll(dirOf(dbPath), 0o700); err != nil {
 		fmt.Fprintf(stderr, "warning: local cache unavailable: %v\n", err)
@@ -486,19 +508,72 @@ func dirOf(p string) string {
 	return p[:i]
 }
 
-// loadGraph fetches the resolved graph and the per-node version details.
-func loadGraph(ctx context.Context, c *client.Client, system, name, version string, workers int) (depsGraph, map[string]depsVersion, []fetchFailure, error) {
+// graphResolutionErrors collects top-level and per-node resolution errors
+// reported by deps.dev on a :dependencies response.
+func graphResolutionErrors(system, name, version string, g depsGraph) []fetchFailure {
+	errs := make([]fetchFailure, 0)
+	rootKey := fmt.Sprintf("%s/%s@%s", system, name, version)
+	if msg := strings.TrimSpace(g.Error); msg != "" {
+		errs = append(errs, fetchFailure{Key: rootKey, Error: msg})
+	}
+	for _, n := range g.Nodes {
+		nodeKey := n.VersionKey.String()
+		if n.VersionKey.Name == "" && n.VersionKey.Version == "" {
+			nodeKey = rootKey
+		}
+		for _, e := range n.Errors {
+			if msg := strings.TrimSpace(e); msg != "" {
+				errs = append(errs, fetchFailure{Key: nodeKey, Error: msg})
+			}
+		}
+	}
+	return errs
+}
+
+// fetchGraph fetches a version's resolved dependency graph and extracts any
+// top-level or per-node resolution errors. An empty graph with a resolution
+// error fails immediately; a partial graph returns its errors so callers can
+// warn, record them in reports, and fail strict gates.
+func fetchGraph(ctx context.Context, c *client.Client, system, name, version string) (depsGraph, []fetchFailure, error) {
 	var g depsGraph
 	if err := depsGet(ctx, c, versionPath(system, name, version)+":dependencies", nil, &g); err != nil {
-		return g, nil, nil, wrapLookupErr(fmt.Sprintf("dependency graph for %s/%s@%s", system, name, version), err)
+		return g, nil, wrapLookupErr(fmt.Sprintf("dependency graph for %s/%s@%s", system, name, version), err)
 	}
-	if g.Error != "" && len(g.Nodes) == 0 {
-		return g, nil, nil, apiErr(fmt.Errorf("deps.dev could not resolve %s/%s@%s: %s", system, name, version, g.Error))
+	graphErrs := graphResolutionErrors(system, name, version, g)
+	if len(g.Nodes) == 0 && len(graphErrs) > 0 {
+		return g, graphErrs, apiErr(fmt.Errorf("deps.dev could not resolve %s/%s@%s: %s", system, name, version, graphErrs[0].Error))
+	}
+	return g, graphErrs, nil
+}
+
+func warnGraphErrors(w interface{ Write([]byte) (int, error) }, errs []fetchFailure) {
+	if len(errs) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "warning: dependency graph resolution reported %d error(s); results may omit unresolved dependencies (see graph_errors): %s\n", len(errs), sanitizeText(errs[0].Error))
+}
+
+func incompleteGateErr(gate string, graphErrs, fetchFailures int) error {
+	switch {
+	case graphErrs > 0 && fetchFailures > 0:
+		return fmt.Errorf("%s incomplete: %d graph resolution error(s) and %d lookup failure(s) (see graph_errors and fetch_failures)", gate, graphErrs, fetchFailures)
+	case graphErrs > 0:
+		return fmt.Errorf("%s incomplete: %d graph resolution error(s) (see graph_errors)", gate, graphErrs)
+	default:
+		return fmt.Errorf("%s incomplete: %d lookup failure(s) (see fetch_failures)", gate, fetchFailures)
+	}
+}
+
+// loadGraph fetches the resolved graph and the per-node version details.
+func loadGraph(ctx context.Context, c *client.Client, system, name, version string, workers int) (depsGraph, map[string]depsVersion, []fetchFailure, []fetchFailure, error) {
+	g, graphErrs, err := fetchGraph(ctx, c, system, name, version)
+	if err != nil {
+		return g, nil, graphErrs, nil, err
 	}
 	keys := make([]depsVersionKey, 0, len(g.Nodes))
 	for _, n := range g.Nodes {
 		keys = append(keys, n.VersionKey)
 	}
 	versions, failures := fetchVersions(ctx, c, keys, workers)
-	return g, versions, failures, nil
+	return g, versions, graphErrs, failures, nil
 }

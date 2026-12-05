@@ -26,12 +26,13 @@ type affectedHit struct {
 }
 
 type affectedReport struct {
-	Query          string        `json:"query"`
-	MatchedIDs     []string      `json:"matched_advisory_ids"`
-	GraphsScanned  int           `json:"graphs_scanned"`
-	UncheckedNodes int           `json:"unchecked_nodes"`
-	Hits           []affectedHit `json:"hits"`
-	Coverage       string        `json:"coverage"`
+	Query            string        `json:"query"`
+	MatchedIDs       []string      `json:"matched_advisory_ids"`
+	GraphsScanned    int           `json:"graphs_scanned"`
+	IncompleteGraphs int           `json:"incomplete_graphs"`
+	UncheckedNodes   int           `json:"unchecked_nodes"`
+	Hits             []affectedHit `json:"hits"`
+	Coverage         string        `json:"coverage"`
 }
 
 func newNovelAffectedCmd(flags *rootFlags) *cobra.Command {
@@ -155,6 +156,9 @@ func newNovelAffectedCmd(flags *rootFlags) *cobra.Command {
 					continue
 				}
 				report.GraphsScanned++
+				if len(g.GraphErrors) > 0 {
+					report.IncompleteGraphs++
+				}
 				root := g.System + "/" + g.Name + "@" + g.Version
 				for _, n := range g.Nodes {
 					if n.Unchecked {
@@ -173,6 +177,9 @@ func newNovelAffectedCmd(flags *rootFlags) *cobra.Command {
 				}
 				return report.Hits[i].Node < report.Hits[j].Node
 			})
+			if report.IncompleteGraphs > 0 {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d cached graphs had dependency resolution errors during audit and may omit dependencies\n", report.IncompleteGraphs)
+			}
 			if report.UncheckedNodes > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d cached nodes were never checked (their lookup failed during audit); re-run audit to cover them\n", report.UncheckedNodes)
 			}

@@ -4,7 +4,6 @@
 package cli
 
 import (
-	"context"
 	"fmt"
 	"sort"
 	"strings"
@@ -31,6 +30,7 @@ type compareReport struct {
 	Changed              []compareChange `json:"changed"`
 	AdvisoriesFixed      []string        `json:"advisories_fixed"`
 	AdvisoriesIntroduced []string        `json:"advisories_introduced"`
+	GraphErrors          []fetchFailure  `json:"graph_errors"`
 	FetchFailures        []fetchFailure  `json:"fetch_failures"`
 }
 
@@ -99,28 +99,22 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fetch := func(ctx context.Context, v string) (depsGraph, error) {
-				var g depsGraph
-				if err := depsGet(ctx, c, versionPath(system, name, v)+":dependencies", nil, &g); err != nil {
-					return g, wrapLookupErr(fmt.Sprintf("dependency graph for %s/%s@%s", system, name, v), err)
-				}
-				if g.Error != "" && len(g.Nodes) == 0 {
-					return g, apiErr(fmt.Errorf("deps.dev could not resolve %s/%s@%s: %s", system, name, v, g.Error))
-				}
-				return g, nil
-			}
-			gFrom, err := fetch(ctx, fromV)
+			gFrom, fromErrs, err := fetchGraph(ctx, c, system, name, fromV)
 			if err != nil {
 				return err
 			}
-			gTo, err := fetch(ctx, toV)
+			gTo, toErrs, err := fetchGraph(ctx, c, system, name, toV)
 			if err != nil {
 				return err
 			}
+			graphErrs := make([]fetchFailure, 0, len(fromErrs)+len(toErrs))
+			graphErrs = append(graphErrs, fromErrs...)
+			graphErrs = append(graphErrs, toErrs...)
+			warnGraphErrors(cmd.ErrOrStderr(), graphErrs)
 			a, b := graphIndex(gFrom), graphIndex(gTo)
 			report := compareReport{System: system, Package: name, From: fromV, To: toV, NodesFrom: len(gFrom.Nodes), NodesTo: len(gTo.Nodes),
 				Added: make([]compareChange, 0), Removed: make([]compareChange, 0), Changed: make([]compareChange, 0),
-				AdvisoriesFixed: make([]string, 0), AdvisoriesIntroduced: make([]string, 0), FetchFailures: make([]fetchFailure, 0)}
+				AdvisoriesFixed: make([]string, 0), AdvisoriesIntroduced: make([]string, 0), GraphErrors: graphErrs, FetchFailures: make([]fetchFailure, 0)}
 			oldKeys, newKeys := []depsVersionKey{}, []depsVersionKey{}
 			addKeys := func(dst *[]depsVersionKey, n, versions string) {
 				for _, v := range strings.Split(versions, ",") {
@@ -214,11 +208,11 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 	return cmd
 }
 
-// compareIncomplete fails the run when version lookups were missing, because
-// advisories_fixed/introduced are then computed from partial data.
+// compareIncomplete fails the run when graph resolution or version lookups
+// were incomplete, because the dependency and advisory diff is then partial.
 func compareIncomplete(r compareReport) error {
-	if len(r.FetchFailures) == 0 {
+	if len(r.GraphErrors) == 0 && len(r.FetchFailures) == 0 {
 		return nil
 	}
-	return apiErr(fmt.Errorf("advisory diff incomplete: %d version lookups failed (see fetch_failures)", len(r.FetchFailures)))
+	return apiErr(incompleteGateErr("compare diff", len(r.GraphErrors), len(r.FetchFailures)))
 }

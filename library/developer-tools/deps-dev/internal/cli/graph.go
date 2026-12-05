@@ -66,10 +66,11 @@ func newDepGraphCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			var g depsGraph
-			if err := depsGet(ctx, c, versionPath(system, args[1], version)+":dependencies", nil, &g); err != nil {
-				return wrapLookupErr(fmt.Sprintf("dependency graph for %s/%s@%s", system, args[1], version), err)
+			g, graphErrs, err := fetchGraph(ctx, c, system, args[1], version)
+			if err != nil {
+				return err
 			}
+			warnGraphErrors(cmd.ErrOrStderr(), graphErrs)
 			var b strings.Builder
 			label := func(i int) string { return sanitizeText(g.Nodes[i].VersionKey.String()) }
 			if format == "dot" {
@@ -78,6 +79,9 @@ func newDepGraphCmd(flags *rootFlags) *cobra.Command {
 					fmt.Fprintf(&b, "  n%d [label=%s];\n", i, strconv.Quote(label(i)))
 				}
 				for _, e := range g.Edges {
+					if e.FromNode < 0 || e.FromNode >= len(g.Nodes) || e.ToNode < 0 || e.ToNode >= len(g.Nodes) {
+						continue
+					}
 					fmt.Fprintf(&b, "  n%d -> n%d [label=%s];\n", e.FromNode, e.ToNode, strconv.Quote(sanitizeText(e.Requirement)))
 				}
 				b.WriteString("}\n")
@@ -87,17 +91,27 @@ func newDepGraphCmd(flags *rootFlags) *cobra.Command {
 					fmt.Fprintf(&b, "  n%d[\"%s\"]\n", i, strings.ReplaceAll(label(i), `"`, "'"))
 				}
 				for _, e := range g.Edges {
+					if e.FromNode < 0 || e.FromNode >= len(g.Nodes) || e.ToNode < 0 || e.ToNode >= len(g.Nodes) {
+						continue
+					}
 					fmt.Fprintf(&b, "  n%d --> n%d\n", e.FromNode, e.ToNode)
 				}
 			}
-			if flags.asJSON || flags.agent {
-				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
+			if wantsMachineOutput(flags) {
+				if err := printJSONFiltered(cmd.OutOrStdout(), map[string]any{
 					"system": system, "package": args[1], "version": version, "format": format,
 					"nodes": len(g.Nodes), "edges": len(g.Edges), "graph": b.String(),
-				}, flags)
+					"graph_errors": graphErrs,
+				}, flags); err != nil {
+					return err
+				}
+			} else if _, err := fmt.Fprint(cmd.OutOrStdout(), b.String()); err != nil {
+				return err
 			}
-			_, err = fmt.Fprint(cmd.OutOrStdout(), b.String())
-			return err
+			if len(graphErrs) > 0 {
+				return apiErr(incompleteGateErr("dependency graph", len(graphErrs), 0))
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&format, "format", "dot", "Output format: dot or mermaid")

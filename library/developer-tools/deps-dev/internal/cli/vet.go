@@ -87,6 +87,13 @@ func newNovelVetCmd(flags *rootFlags) *cobra.Command {
 				if version == "" {
 					version = defaultVersion(pkg)
 				}
+				if version == "" {
+					lastErr = notFoundErr(fmt.Errorf("package %s/%s has no versions", system, name))
+					row.Error = lastErr.Error()
+					rows = append(rows, row)
+					failed++
+					continue
+				}
 				row.Version = version
 				row.VersionCount = len(pkg.Versions)
 				latest := time.Time{}
