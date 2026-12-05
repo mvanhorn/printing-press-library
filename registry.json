@@ -27585,6 +27585,12 @@
         "Map RXCUIs to their source codes such as VUID, MMSL, SNOMED CT, and ATC in one table."
       ],
       "path": "library/health/rxnorm",
+      "release": {
+        "cli_name": "rxnorm-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:59:21Z",
+        "source_commit": "6a85710b14fb21a78aecf644d848ad74c8662fbf"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
