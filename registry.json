@@ -27401,6 +27401,55 @@
       ]
     },
     {
+      "name": "rijksmuseum",
+      "category": "media-and-entertainment",
+      "api": "Rijksmuseum",
+      "description": "Search the Rijksmuseum collection and get readable rows, images, makers, and citations, with no API key.",
+      "homepage": "https://www.rijksmuseum.nl",
+      "search_terms": [
+        "rijksmuseum",
+        "rijksmuseum-pp-cli",
+        "Search the Rijksmuseum collection and get readable rows, images, makers, and citations, with no API key.",
+        "Hydrated result rows",
+        "collection rows",
+        "Search the collection with any filter and get readable rows (object number, title, maker, date, image URL, rights) instead of bare IDs.",
+        "Maker works",
+        "List a maker's works in the collection with life dates in the header, sorted by date within the returned page.",
+        "Wallpaper picker",
+        "collection wallpapers",
+        "Find public-domain images that meet a minimum pixel size and orientation, and optionally download them.",
+        "Bucketed counts",
+        "collection histogram",
+        "Count objects per decade, century, or per value of type, material, or technique for any filter.",
+        "Citation formatter",
+        "object cite",
+        "Print a Chicago, MLA, or BibTeX citation for any object with maker, title, date, medium, and permalink.",
+        "Related objects",
+        "object related",
+        "Find objects that share a maker or a curated set with a given object, tagged with why they match."
+      ],
+      "path": "library/media-and-entertainment/rijksmuseum",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "rijksmuseum-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 2,
+        "public_tool_count": 2,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "roadside-america",
       "category": "travel",
       "api": "Roadside America",
