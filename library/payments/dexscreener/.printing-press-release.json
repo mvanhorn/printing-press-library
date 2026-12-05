@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "dexscreener",
+  "cli_name": "dexscreener-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:31:04Z",
+  "source_commit": "735c9d1eab983f31f2becb1e72914aa6f9f6f4a6",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-023514-d58b6d76",
+  "changes": [
+    {
+      "title": "feat(dexscreener): add dexscreener",
+      "pr": 2568,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2568",
+      "commit": "735c9d1eab983f31f2becb1e72914aa6f9f6f4a6"
+    }
+  ]
+}
