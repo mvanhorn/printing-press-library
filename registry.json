@@ -34826,6 +34826,57 @@
       }
     },
     {
+      "name": "us-treasury-fiscaldata",
+      "category": "other",
+      "api": "U.S. Treasury Fiscal Data",
+      "description": "Every U.S. Treasury Fiscal Data table as a command, plus answers like debt change, debt-limit headroom and FX as-of rates.",
+      "homepage": "https://fiscaldata.treasury.gov/",
+      "search_terms": [
+        "us-treasury-fiscaldata",
+        "U.S. Treasury Fiscal Data",
+        "us-treasury-fiscaldata-pp-cli",
+        "Every U.S. Treasury Fiscal Data table as a command, plus answers like debt change, debt-limit headroom and FX as-of rates.",
+        "Debt change between dates",
+        "debt change",
+        "Total public debt on one or two dates, with weekends and holidays snapped to the latest published record on or before each date, plus the dollar and percent change.",
+        "FX rate as of a date",
+        "fx rate",
+        "The Treasury reporting exchange rate in effect for a currency on any date, optionally converting an amount to dollars.",
+        "Debt-limit headroom",
+        "debt limit",
+        "The statutory debt limit, the debt subject to it, and the remaining headroom from the Daily Treasury Statement.",
+        "Fiscal year-to-date deficit",
+        "deficit ytd",
+        "Fiscal year-to-date receipts, outlays and deficit next to the same months of the prior fiscal year.",
+        "TGA cash balance",
+        "cash balance",
+        "Treasury General Account closing balance by day with the day-over-day change.",
+        "Table field dictionary",
+        "catalog fields",
+        "Field names, labels, data types and definitions for any table, looked up by API path or command name."
+      ],
+      "path": "library/other/us-treasury-fiscaldata",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "us-treasury-fiscaldata-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 186,
+        "public_tool_count": 186,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "usgs-earthquakes",
       "category": "other",
       "api": "USGS Earthquakes",
