@@ -1,0 +1,507 @@
+{
+  "api_name": "ban-adresse",
+  "base_url": "https://data.geopf.fr/geocodage",
+  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "capabilities_get",
+      "description": "Describe the geocoding service: available operations, indexes (address, poi, parcel), filters and limits. Returns the Getcapabilities.",
+      "method": "GET",
+      "path": "/getCapabilities",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "geocode_search",
+      "description": "Geocode an address or place name (forward geocoding). Optional: q, autocomplete (default: 1), index (default: address) (plus 17 more). Returns the GeocodeSearchResponse.",
+      "method": "GET",
+      "path": "/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Free text to geocode, e.g. '8 bd du port Pornichet'. May be empty for structured parcel searches."
+        },
+        {
+          "name": "autocomplete",
+          "type": "string",
+          "location": "query",
+          "description": "Autocomplete mode for partial input: 1 (default) or 0."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "location": "query",
+          "description": "Index to search: address (default), poi, parcel, or a comma-separated list."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (default 10)."
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude used to favour nearby candidates (search) or the point to reverse-geocode (reverse)."
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude used to favour nearby candidates (search) or the point to reverse-geocode (reverse)."
+        },
+        {
+          "name": "returntruegeometry",
+          "type": "bool",
+          "location": "query",
+          "description": "Return the true geometry of each result instead of a point."
+        },
+        {
+          "name": "postcode",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by postal code (address, poi). Comma-separated, up to 50 values."
+        },
+        {
+          "name": "citycode",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by INSEE commune code (address, poi). Comma-separated, up to 200 values."
+        },
+        {
+          "name": "depcode",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by department code (address, poi). Comma-separated, up to 10 values."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Address result type filter: housenumber, street, locality or municipality."
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by commune name (address, poi)."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "location": "query",
+          "description": "POI category filter (poi index)."
+        },
+        {
+          "name": "departmentcode",
+          "type": "string",
+          "location": "query",
+          "description": "Department code filter (parcel index)."
+        },
+        {
+          "name": "municipalitycode",
+          "type": "string",
+          "location": "query",
+          "description": "Commune code filter (parcel index)."
+        },
+        {
+          "name": "oldmunicipalitycode",
+          "type": "string",
+          "location": "query",
+          "description": "Former commune code filter (parcel index)."
+        },
+        {
+          "name": "districtcode",
+          "type": "string",
+          "location": "query",
+          "description": "District code filter (parcel index)."
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "location": "query",
+          "description": "Cadastral section filter (parcel index)."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "location": "query",
+          "description": "Parcel number filter (parcel index)."
+        },
+        {
+          "name": "sheet",
+          "type": "string",
+          "location": "query",
+          "description": "Cadastral sheet filter (parcel index)."
+        }
+      ]
+    },
+    {
+      "name": "geocode_search-csv",
+      "description": "Géocodage direct en masse d’un fichier CSV. Les paramètres de la requête permettent de spécifier les colonnes à utiliser pour le géocodage, les index à utiliser, les filtres à appliquer et les colonnes à conserver dans le fichier CSV de sortie. Le fichier soumis doit faire une taille maximale de 50 Mo. Required: data. Optional: category, citycode, columns (default: []) (plus 13 more).",
+      "method": "POST",
+      "path": "/search/csv",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "category",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a POI category used as a filter (poi)."
+        },
+        {
+          "name": "citycode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding an INSEE commune code used as a filter (address, poi)."
+        },
+        {
+          "name": "columns",
+          "type": "array",
+          "location": "body",
+          "description": "Columns concatenated into the search text (comma-separated or JSON array). Defaults to all columns, which is rarely what you want."
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "location": "body",
+          "description": "CSV file to geocode (header row required, max 50 MB).",
+          "required": true
+        },
+        {
+          "name": "departmentcode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a department code filter (parcel)."
+        },
+        {
+          "name": "districtcode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a district code filter (parcel)."
+        },
+        {
+          "name": "indexes",
+          "type": "array",
+          "location": "body",
+          "description": "Indexes to use: address, poi, parcel (comma-separated or JSON array)."
+        },
+        {
+          "name": "lat",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding the latitude (reverse: the point; search: proximity bias)."
+        },
+        {
+          "name": "lon",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding the longitude (reverse: the point; search: proximity bias)."
+        },
+        {
+          "name": "municipalitycode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a commune code filter (parcel)."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a parcel number filter (parcel)."
+        },
+        {
+          "name": "oldmunicipalitycode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a former commune code filter (parcel)."
+        },
+        {
+          "name": "postcode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a postal code used as a filter (address, poi)."
+        },
+        {
+          "name": "result_columns",
+          "type": "array",
+          "location": "body",
+          "description": "Result columns to keep in the output CSV (comma-separated or JSON array). Defaults to all."
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a cadastral section filter (parcel)."
+        },
+        {
+          "name": "sheet",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a cadastral sheet filter (parcel)."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding the accepted result type per row (address index)."
+        }
+      ]
+    },
+    {
+      "name": "reverse_csv",
+      "description": "Géocodage inversé en masse d’un fichier CSV. Les paramètres de la requête permettent de spécifier les colonnes à utiliser pour le géocodage, les index à utiliser, les filtres à appliquer et les colonnes à conserver dans le fichier CSV de sortie. Le fichier soumis doit faire une taille maximale de 50 Mo. Required: data. Optional: category, citycode, departmentcode (plus 12 more).",
+      "method": "POST",
+      "path": "/reverse/csv",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "category",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a POI category used as a filter (poi)."
+        },
+        {
+          "name": "citycode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding an INSEE commune code used as a filter (address, poi)."
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "location": "body",
+          "description": "CSV file to geocode (header row required, max 50 MB).",
+          "required": true
+        },
+        {
+          "name": "departmentcode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a department code filter (parcel)."
+        },
+        {
+          "name": "districtcode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a district code filter (parcel)."
+        },
+        {
+          "name": "indexes",
+          "type": "array",
+          "location": "body",
+          "description": "Indexes to use: address, poi, parcel (comma-separated or JSON array)."
+        },
+        {
+          "name": "lat",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding the latitude (reverse: the point; search: proximity bias)."
+        },
+        {
+          "name": "lon",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding the longitude (reverse: the point; search: proximity bias)."
+        },
+        {
+          "name": "municipalitycode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a commune code filter (parcel)."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a parcel number filter (parcel)."
+        },
+        {
+          "name": "oldmunicipalitycode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a former commune code filter (parcel)."
+        },
+        {
+          "name": "postcode",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a postal code used as a filter (address, poi)."
+        },
+        {
+          "name": "result_columns",
+          "type": "array",
+          "location": "body",
+          "description": "Result columns to keep in the output CSV (comma-separated or JSON array). Defaults to all."
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a cadastral section filter (parcel)."
+        },
+        {
+          "name": "sheet",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding a cadastral sheet filter (parcel)."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Column holding the accepted result type per row (address index)."
+        }
+      ]
+    },
+    {
+      "name": "reverse_reverse",
+      "description": "Find the nearest addresses to a lat/lon point (reverse geocoding). Optional: searchgeom, lon, lat (plus 15 more). Returns the ReverseReverseResponse.",
+      "method": "GET",
+      "path": "/reverse",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "searchgeom",
+          "type": "string",
+          "location": "query",
+          "description": "GeoJSON geometry to search within (reverse), as a JSON string."
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude used to favour nearby candidates (search) or the point to reverse-geocode (reverse)."
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude used to favour nearby candidates (search) or the point to reverse-geocode (reverse)."
+        },
+        {
+          "name": "index",
+          "type": "string",
+          "location": "query",
+          "description": "Index to search: address (default), poi, parcel, or a comma-separated list."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (default 10)."
+        },
+        {
+          "name": "returntruegeometry",
+          "type": "bool",
+          "location": "query",
+          "description": "Return the true geometry of each result instead of a point."
+        },
+        {
+          "name": "postcode",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by postal code (address, poi). Comma-separated, up to 50 values."
+        },
+        {
+          "name": "citycode",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by INSEE commune code (address, poi). Comma-separated, up to 200 values."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Address result type filter: housenumber, street, locality or municipality."
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by commune name (address, poi)."
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "location": "query",
+          "description": "POI category filter (poi index)."
+        },
+        {
+          "name": "departmentcode",
+          "type": "string",
+          "location": "query",
+          "description": "Department code filter (parcel index)."
+        },
+        {
+          "name": "municipalitycode",
+          "type": "string",
+          "location": "query",
+          "description": "Commune code filter (parcel index)."
+        },
+        {
+          "name": "oldmunicipalitycode",
+          "type": "string",
+          "location": "query",
+          "description": "Former commune code filter (parcel index)."
+        },
+        {
+          "name": "districtcode",
+          "type": "string",
+          "location": "query",
+          "description": "District code filter (parcel index)."
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "location": "query",
+          "description": "Cadastral section filter (parcel index)."
+        },
+        {
+          "name": "number",
+          "type": "string",
+          "location": "query",
+          "description": "Parcel number filter (parcel index)."
+        },
+        {
+          "name": "sheet",
+          "type": "string",
+          "location": "query",
+          "description": "Cadastral sheet filter (parcel index)."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Address validation verdict",
+      "command": "validate",
+      "description": "Get an ok, ambiguous, low_score, imprecise or not_found verdict for one French address instead of a raw score."
+    },
+    {
+      "name": "Batch result triage",
+      "command": "triage",
+      "description": "Split a geocoded CSV into ok, ambiguous, low, street_fallback, postcode_mismatch and not_found buckets with counts."
+    },
+    {
+      "name": "Duplicate address finder",
+      "command": "dedupe",
+      "description": "Find rows in an address file that point to the same BAN address even when spelled differently."
+    },
+    {
+      "name": "Address-vs-coordinate crosscheck",
+      "command": "crosscheck",
+      "description": "Check whether a stored coordinate really sits at its address, with the distance in meters."
+    }
+  ]
+}

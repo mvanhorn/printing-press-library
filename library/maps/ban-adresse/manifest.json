@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "ban-adresse-pp-mcp",
+  "display_name": "Base Adresse Nationale",
+  "version": "1.0.0",
+  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/ban-adresse-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/ban-adresse-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T11:14:22.963746Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "ban-adresse",
+  "display_name": "Base Adresse Nationale",
+  "cli_name": "ban-adresse-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:38d8e9f9531d8b666501418e9642a9fb72d04419c98b677613c1e992de579fed",
+  "run_id": "20261205-021435-18a73db1",
+  "category": "maps",
+  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.",
+  "homepage": "https://adresse.data.gouv.fr",
+  "mcp_binary": "ban-adresse-pp-mcp",
+  "mcp_tool_count": 5,
+  "mcp_public_tool_count": 5,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "auth_preference": "BearerAuth",
+  "novel_features": [
+    {
+      "name": "Address validation verdict",
+      "command": "validate",
+      "description": "Get an ok, ambiguous, low_score, imprecise or not_found verdict for one French address instead of a raw score."
+    },
+    {
+      "name": "Batch result triage",
+      "command": "triage",
+      "description": "Split a geocoded CSV into ok, ambiguous, low, street_fallback, postcode_mismatch and not_found buckets with counts."
+    },
+    {
+      "name": "Duplicate address finder",
+      "command": "dedupe",
+      "description": "Find rows in an address file that point to the same BAN address even when spelled differently."
+    },
+    {
+      "name": "Address-vs-coordinate crosscheck",
+      "command": "crosscheck",
+      "description": "Check whether a stored coordinate really sits at its address, with the distance in meters."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Address validation verdict",
+      "command": "validate",
+      "description": "Get a clear ok, ambiguous, low-score or imprecise verdict for one French address instead of a raw score."
+    },
+    {
+      "name": "Batch result triage",
+      "command": "triage",
+      "description": "Split a geocoded CSV into ok, ambiguous, low-score, street-fallback, postcode-mismatch and not-found buckets with counts."
+    },
+    {
+      "name": "Duplicate address finder",
+      "command": "dedupe",
+      "description": "Find rows in an address file that point to the same BAN address even when spelled differently."
+    },
+    {
+      "name": "Address-vs-coordinate crosscheck",
+      "command": "crosscheck",
+      "description": "Check whether a stored coordinate really sits at its address, with the distance in meters."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 37,
+    "total": 37,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 92,
+      "grade": "A",
+      "total": 92
+    }
+  }
+}
