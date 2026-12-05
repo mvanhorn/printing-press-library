@@ -2,6 +2,14 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-05
+
+- fix(woot): credit skill author by GitHub handle (#2528).
+
+## 2026.12.2 - 2026-12-05
+
+- fix(woot): use handle for remaining public display credit (#2527).
+
 ## 2026.12.1 - 2026-12-04
 
 - fix(woot): use handle as printer display name (#2523).

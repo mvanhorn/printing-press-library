@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "cloro",
   "cli_name": "cloro-pp-cli",
-  "version": "2026.11.4",
-  "released_at": "2026-11-30T09:49:58Z",
-  "source_commit": "f67b3ea32c324f7baf16622c854f47a833442b91",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T09:57:27Z",
+  "source_commit": "100acf4035d00e69bf76e4074627e543b97da0dd",
   "printing_press_version": "4.35.2",
   "run_id": "20261106-060011-eac342d0",
   "changes": [
     {
-      "title": "feat(cloro): add the meta-ai command",
-      "pr": 2499,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2499",
-      "commit": "f67b3ea32c324f7baf16622c854f47a833442b91"
+      "title": "docs(cloro): free plan has up to 3,000 free credits a month",
+      "pr": 2529,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2529",
+      "commit": "100acf4035d00e69bf76e4074627e543b97da0dd"
     }
   ]
 }

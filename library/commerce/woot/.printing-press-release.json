@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "woot",
   "cli_name": "woot-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-04T09:55:00Z",
-  "source_commit": "444cf74fd870e7c541e6c258ee9a3e26c014a6e5",
+  "version": "2026.12.3",
+  "released_at": "2026-12-05T09:57:27Z",
+  "source_commit": "41d54df21934f43dc0b73eac9b61811712707cd1",
   "printing_press_version": "4.27.1",
   "run_id": "20260702-011047",
   "changes": [
     {
-      "title": "fix(woot): use handle as printer display name",
-      "pr": 2523,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2523",
-      "commit": "444cf74fd870e7c541e6c258ee9a3e26c014a6e5"
+      "title": "fix(woot): credit skill author by GitHub handle",
+      "pr": 2528,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2528",
+      "commit": "41d54df21934f43dc0b73eac9b61811712707cd1"
     }
   ]
 }

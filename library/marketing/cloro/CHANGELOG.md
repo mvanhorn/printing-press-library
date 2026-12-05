@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-05
+
+- docs(cloro): free plan has up to 3,000 free credits a month (#2529).
+
 ## 2026.11.4 - 2026-11-30
 
 - feat(cloro): add the meta-ai command (#2499).
