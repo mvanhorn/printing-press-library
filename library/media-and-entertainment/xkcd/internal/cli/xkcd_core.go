@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -197,6 +198,31 @@ func openXkcdStoreIfExists(ctx context.Context, dbPath string) (*store.Store, er
 		return nil, nil
 	}
 	return store.OpenReadOnlyContext(ctx, dbPath)
+}
+
+// localLatestRaw returns the newest archived comic as JSON plus local
+// provenance, in the same shape the live comics latest path prints.
+func localLatestRaw(ctx context.Context, dbPath, reason string) (json.RawMessage, DataProvenance, error) {
+	rec, ok, err := latestLocalComic(ctx, dbPath)
+	if err != nil {
+		return nil, DataProvenance{}, err
+	}
+	if !ok {
+		return nil, DataProvenance{}, notFoundErr(fmt.Errorf("no comics in the local archive; run 'xkcd-pp-cli sync' first"))
+	}
+	data, err := json.Marshal(rec)
+	if err != nil {
+		return nil, DataProvenance{}, err
+	}
+	return data, DataProvenance{Source: "local", Reason: reason, ResourceType: "comics"}, nil
+}
+
+// ensureParentDir creates the directory that will hold path.
+func ensureParentDir(path string) error {
+	if dir := filepath.Dir(path); dir != "" && dir != "." {
+		return os.MkdirAll(dir, 0o750)
+	}
+	return nil
 }
 
 // latestLocalComic returns the newest comic in the local archive.

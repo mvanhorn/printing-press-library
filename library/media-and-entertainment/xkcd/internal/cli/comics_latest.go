@@ -28,26 +28,26 @@ func newComicsLatestCmd(flags *rootFlags) *cobra.Command {
 			}
 			params := map[string]string{}
 			// pp:patch the archive lives in xkcd_comics, not the generic
-			// resources table, so local reads resolve the newest synced comic.
+			// resources table: local reads and the offline fallback resolve the
+			// newest synced comic and reuse the live output envelope below.
+			var data json.RawMessage
+			var prov DataProvenance
 			if flags.dataSource == "local" {
-				rec, ok, lerr := latestLocalComic(cmd.Context(), "")
-				if lerr != nil {
-					return lerr
+				data, prov, err = localLatestRaw(cmd.Context(), "", "user_requested")
+				if err != nil {
+					return err
 				}
-				if !ok {
-					return notFoundErr(fmt.Errorf("no comics in the local archive; run 'xkcd-pp-cli sync' first"))
-				}
-				return printComic(cmd, flags, rec)
-			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "comics", false, path, params, nil, "", cmd.ErrOrStderr())
-			if err != nil {
-				if flags.dataSource != "live" {
-					if rec, ok, lerr := latestLocalComic(cmd.Context(), ""); lerr == nil && ok {
-						fmt.Fprintf(cmd.ErrOrStderr(), "warning: xkcd.com unreachable (%v); showing newest archived comic #%d\n", err, rec.Num)
-						return printComic(cmd, flags, rec)
+			} else {
+				data, prov, err = resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "comics", false, path, params, nil, "", cmd.ErrOrStderr())
+				if err != nil && flags.dataSource != "live" {
+					if ld, lp, lerr := localLatestRaw(cmd.Context(), "", "api_unreachable"); lerr == nil {
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: xkcd.com unreachable (%v); showing newest archived comic\n", err)
+						data, prov, err = ld, lp, nil
 					}
 				}
-				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
 			}
 			data = repairComicJSON(data) // pp:patch strip title HTML, repair double-encoded text
 			outputData := data

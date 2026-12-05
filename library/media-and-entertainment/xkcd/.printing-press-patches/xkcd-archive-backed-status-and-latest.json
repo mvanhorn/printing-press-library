@@ -4,7 +4,7 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-004309-95cbd993",
   "base_printing_press_version": "4.36.2",
-  "summary": "comics latest reads the newest comic from xkcd_comics for --data-source local and as the offline fallback; workflow status counts xkcd_comics.",
+  "summary": "comics latest reads the newest comic from xkcd_comics for --data-source local and as the offline fallback, in the same {results, meta} envelope as live; workflow status counts xkcd_comics.",
   "reason": "sync writes the xkcd_comics archive, not the generic resources table the generated code read.",
   "files": [
     "internal/cli/comics_latest.go",
@@ -12,7 +12,7 @@
     "internal/cli/xkcd_core.go"
   ],
   "call_sites": [
-    "latestLocalComic(cmd.Context(), \"\")",
+    "localLatestRaw(cmd.Context()",
     "FROM xkcd_comics"
   ],
   "validated_outcome": "comics latest --data-source local returns #3333; workflow status shows xkcd_comics 3332."

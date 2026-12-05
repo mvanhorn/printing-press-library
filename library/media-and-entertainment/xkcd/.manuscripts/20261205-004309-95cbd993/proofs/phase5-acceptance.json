@@ -12,14 +12,14 @@
   "live_happy_path_runs": [
     {
       "command": "mirror",
-      "source_fingerprint": "e6ae14d1c4ada2aaa8878f3a0342fe65384ce2c483cc78a09aa361a028884fbc",
-      "ran_at": "2026-12-05T09:54:11.270625Z"
+      "source_fingerprint": "fdfb4accea2f85a2bc26943db4234e19c94e4816b61d3a4acfdc6dbd6552f81f",
+      "ran_at": "2026-12-05T10:10:02.202161Z"
     }
   ],
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "e6ae14d1c4ada2aaa8878f3a0342fe65384ce2c483cc78a09aa361a028884fbc",
+  "source_fingerprint": "fdfb4accea2f85a2bc26943db4234e19c94e4816b61d3a4acfdc6dbd6552f81f",
   "source_files": {
     "cmd/xkcd-pp-cli/main.go": "eff58f4b6681e4ab0efedb76800c5c39aa0980a1c7de9a2cb0e18fd4e54982f9",
     "cmd/xkcd-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -34,7 +34,7 @@
     "internal/cli/cite_test.go": "ef8ecec282f4b054801e965d0f53ebb5e0981ff58e81b84864aa269713a332a8",
     "internal/cli/comics.go": "29361cc288f5c0ae8703906d87217c2772209e2a07b216a7208f47680dbd6722",
     "internal/cli/comics_get.go": "0a23522132a7f85c18eb1fbe77b0a55109b80f6fabad855bb07d187b3a38fa84",
-    "internal/cli/comics_latest.go": "3a38168a62295ffa49c83ffe5bd61fdf6938d985f9568bd2162734388fed8a2a",
+    "internal/cli/comics_latest.go": "3935d537c9f107902c872aa7637ad061204e248c18a6db2f39fde89aa5508481",
     "internal/cli/data_source.go": "01761e8bbc6ef0e482928c3b0cb649efd7146745a0b35461fe2877f3d0027ed9",
     "internal/cli/deliver.go": "b3e36587b24bc9d17aa9bb168370ecdd4cabb0f2956fa41020b133465041b7ad",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
@@ -42,7 +42,7 @@
     "internal/cli/deliver_spacefast_test.go": "b74fb9364878de7989e701fd37ad9a62292873bb13cc1f9fde53f5c1e803f2c2",
     "internal/cli/doctor.go": "48851fd9c2d6d3b5a25fccd15b0f47afc176f5779562f1e71565e17d41b95399",
     "internal/cli/feedback.go": "5cfcc02d6d316d4c8f3fbb6ac8ed405b6cd391beb9f01a4fe393999066b315b9",
-    "internal/cli/fresh.go": "8d04ac1c5bf73baf080782fd35b62f4947e72ad773b594148b914e9aba95dbc5",
+    "internal/cli/fresh.go": "3512c0d915ca292341643d22bce0bda888df57027b1921696fd2fa98393e9a01",
     "internal/cli/fresh_test.go": "ce2697a9eb9b13d2d905e80e3d8e6ebca177d660d71e36f17ed9426707594ea5",
     "internal/cli/helpers.go": "7342659f8ceb88131d64bb5aa1c4fbcbd38d94a75f6c07e3ccd309494f19c174",
     "internal/cli/learn_init.go": "9ee6e56fe17dce590bd85be4ca0b4cc23d9ce63f74e5013b83d4f7fa5a4f2f35",
@@ -80,9 +80,9 @@
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
     "internal/cli/which.go": "cb6e4f53e2e3e9028b4424a1364529b9f7ee86d25277a3df5f2049f4b78fe5a2",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",
-    "internal/cli/xkcd_core.go": "ef97ee9b0c84c9d16d886231237c7a93c58d19e76d7536dab0a180dda3fc7352",
+    "internal/cli/xkcd_core.go": "64dd893f61634c968fb7fb3470d48679382e50c21a5ce7b024ee587834208989",
     "internal/cli/xkcd_download.go": "1aa1882f5afb0ceb37a28c4e93f067aa12017cd5c94415c7ffdc0db8d9f70408",
-    "internal/cli/xkcd_logic_test.go": "cfb03791464f6a34676b32f3c29208ab4807b88b49e3221823bf1dd099a9bfa2",
+    "internal/cli/xkcd_logic_test.go": "24ca176449770e53e20e785212d78cf899c7efe2fe8f1aeddedd23e1318fbae3",
     "internal/cli/xkcd_random.go": "e381aa09544bfe89cc42252f86cbd9a363386ff014bc8ec1a4363e574d37bb3d",
     "internal/cli/xkcd_search.go": "b9efc8375554ef87c3074762b3af342357e567b7e617ea89701c983c93e60f2f",
     "internal/cli/xkcd_sync.go": "ba7a7487c25b79dbe04f28c3193a6165563b248d827f1b3b68e807fdd325d3ca",

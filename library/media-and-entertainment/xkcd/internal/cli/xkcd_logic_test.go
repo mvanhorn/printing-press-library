@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/xkcd/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/xkcd/internal/store"
 )
 
@@ -328,5 +329,50 @@ func TestClaimPatternSentenceStarters(t *testing.T) {
 	refs := extractRefs("xkcd 927: Standards.\n")
 	if len(refs) != 1 || refs[0].claimed != "Standards" {
 		t.Errorf("single-word title claim = %+v", refs)
+	}
+}
+
+func TestEnsureParentDirForFreshLock(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "new", "dir", "data.db")
+	if err := ensureParentDir(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := cliutil.WithFileLock(path+".fresh.lock", func() error { return nil }); err != nil {
+		t.Fatalf("lock in new dir: %v", err)
+	}
+}
+
+func TestLocalLatestRawShape(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "data.db")
+	db, err := store.OpenWithContext(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := upsertComics(ctx, db, []comicRec{{Num: 3333, Title: "Canal Construction", SafeTitle: "Canal Construction", Year: "2026", Month: "12", Day: "4"}, {Num: 614, Title: "Woodpecker", Year: "2009", Month: "7", Day: "24"}}); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+	data, prov, err := localLatestRaw(ctx, path, "api_unreachable")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["num"] != float64(3333) || prov.Source != "local" || prov.Reason != "api_unreachable" {
+		t.Fatalf("localLatestRaw = %s %+v", data, prov)
+	}
+	wrapped, err := wrapWithProvenance(data, prov)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var env map[string]any
+	if err := json.Unmarshal(wrapped, &env); err != nil || env["results"] == nil || env["meta"] == nil {
+		t.Fatalf("envelope = %s %v", wrapped, err)
+	}
+	if _, _, err := localLatestRaw(ctx, filepath.Join(t.TempDir(), "missing.db"), "user_requested"); err == nil {
+		t.Fatal("expected not-found error for missing archive")
 	}
 }

@@ -79,6 +79,11 @@ Do NOT use it to just show the current comic; use 'comics latest' instead.`, "\n
 			// One lock spans reading the cursor, choosing comics, printing and
 			// saving the cursor, so overlapping runs never report the same
 			// comics or move the cursor backward.
+			// The lock file sits beside the store, so its directory must exist
+			// before the lock is taken (e.g. --db /new/dir/data.db).
+			if err := ensureParentDir(path); err != nil {
+				return fmt.Errorf("creating archive directory: %w", err)
+			}
 			lockErr := cliutil.WithFileLock(path+".fresh.lock", func() error {
 				db, err := openXkcdStore(ctx, path)
 				if err != nil {
