@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 )
@@ -72,6 +73,16 @@ func parseMeasure(measure string) (qty float64, unit string, ok bool) {
 	}
 	if m[2] != "" {
 		qty += unicodeFractions[m[2]]
+	}
+	// Only amounts whose whole text is understood are summable: ranges
+	// ("1-2 cloves", "2 to 3 cups") and other free text stay unparsed.
+	rest := strings.TrimSpace(m[3])
+	if rest != "" {
+		first := strings.ToLower(strings.Fields(rest)[0])
+		r := []rune(rest)[0]
+		if !unicode.IsLetter(r) || first == "to" || first == "or" {
+			return 0, "", false
+		}
 	}
 	unit = normalizeUnit(m[3])
 	return qty, unit, true

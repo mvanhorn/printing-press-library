@@ -52,37 +52,28 @@ func syncMealsMirror(ctx context.Context, c interface {
 	}
 	wg.Wait()
 
-	count := 0
 	var failures []error
 	for _, r := range results {
 		if r.err != nil {
 			failures = append(failures, r.err)
 		}
 	}
-	// A complete a-z walk is authoritative: clear old meal rows first so
-	// fields or meals the API dropped do not survive via merge-on-upsert.
-	// A partial walk keeps existing rows rather than deleting unseen meals.
-	if len(failures) == 0 {
-		if err := clearMealsMirror(ctx, db); err != nil {
-			return syncResult{Resource: "meals", Err: err, Duration: time.Since(started)}
-		}
-	}
-	for _, r := range results {
-		if r.err != nil {
-			continue
-		}
-		for _, meal := range r.meals {
-			if err := db.UpsertMeals(meal); err != nil {
-				return syncResult{Resource: "meals", Count: count, Err: fmt.Errorf("storing meal: %w", err), Duration: time.Since(started)}
-			}
-			count++
-		}
-	}
 	if len(failures) == len(mealMirrorLetters) {
 		return syncResult{Resource: "meals", Err: failures[0], Duration: time.Since(started)}
 	}
-	if err := db.SaveSyncState("meals", "", count); err != nil {
-		return syncResult{Resource: "meals", Count: count, Err: err, Duration: time.Since(started)}
+	var all []json.RawMessage
+	for _, r := range results {
+		if r.err == nil {
+			all = append(all, r.meals...)
+		}
+	}
+	// A complete a-z walk is authoritative: the old rows are replaced so
+	// fields or meals the API dropped do not survive via merge-on-upsert. A
+	// partial walk keeps existing rows rather than deleting unseen meals. The
+	// delete, upserts and sync_state write share one transaction.
+	count, err := db.ReplaceMealsMirror(ctx, all, len(failures) == 0)
+	if err != nil {
+		return syncResult{Resource: "meals", Err: err, Duration: time.Since(started)}
 	}
 	if !humanFriendly && syncEvents != nil {
 		fmt.Fprintf(syncEvents, `{"event":"sync_complete","resource":"meals","total":%d,"duration_ms":%d}`+"\n", count, time.Since(started).Milliseconds())
@@ -112,16 +103,4 @@ func decodeMealsEnvelope(raw json.RawMessage) ([]json.RawMessage, error) {
 		return nil, fmt.Errorf("decoding meals: %w", err)
 	}
 	return meals, nil
-}
-
-// clearMealsMirror deletes the mirrored meal rows (typed table and generic
-// resources rows) ahead of an authoritative full refresh.
-func clearMealsMirror(ctx context.Context, db *store.Store) error {
-	if _, err := db.DB().ExecContext(ctx, `DELETE FROM meals`); err != nil {
-		return fmt.Errorf("clearing meals mirror: %w", err)
-	}
-	if _, err := db.DB().ExecContext(ctx, `DELETE FROM resources WHERE resource_type = 'meals'`); err != nil {
-		return fmt.Errorf("clearing meals mirror: %w", err)
-	}
-	return nil
 }

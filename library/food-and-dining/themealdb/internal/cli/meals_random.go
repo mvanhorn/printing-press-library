@@ -26,6 +26,9 @@ func newMealsRandomCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Every call shares one cache key; skip the response cache so each
+			// call returns a fresh random meal.
+			c.NoCache = true
 			params := map[string]string{}
 			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "meals", false, path, params, nil, "meals", cmd.ErrOrStderr())
 			if err != nil {

@@ -111,3 +111,23 @@ func TestAreaTermsExpandsDemonymToCountry(t *testing.T) {
 		t.Fatal("Belgian must not match Netherlands")
 	}
 }
+
+func TestShoppingRangesNotSummed(t *testing.T) {
+	if _, _, ok := parseMeasure("1-2 cloves"); ok {
+		t.Fatal("range 1-2 cloves must not parse")
+	}
+	if _, _, ok := parseMeasure("2 to 3 cups"); ok {
+		t.Fatal("range 2 to 3 cups must not parse")
+	}
+	if q, u, ok := parseMeasure("200g"); !ok || q != 200 || u != "g" {
+		t.Fatalf("200g parsed as %v %q %v", q, u, ok)
+	}
+	meals := []mealRecord{
+		{ID: "1", Name: "A", Ingredients: []ingredientLine{{Ingredient: "Garlic", Measure: "1-2 cloves"}}},
+		{ID: "2", Name: "B", Ingredients: []ingredientLine{{Ingredient: "Garlic", Measure: "1-2 cloves"}}},
+	}
+	items, _ := aggregateShopping(meals, nil)
+	if len(items) != 1 || items[0].Total != "" {
+		t.Fatalf("range totals must stay unsummed, got %+v", items)
+	}
+}
