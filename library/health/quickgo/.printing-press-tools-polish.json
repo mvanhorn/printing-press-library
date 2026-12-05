@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T11:37:52.74413Z",
-  "cli_dir": "\u003ccli-dir\u003e/quickgo-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 10,
-    "captured": "2026-12-05T11:20:19.581843Z"
-  }
-}

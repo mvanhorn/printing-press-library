@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T09:17:34.252126Z",
-  "cli_dir": "\u003ccli-dir\u003e/rxnorm-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 5,
-    "captured": "2026-12-05T09:12:52.090479Z"
-  }
-}

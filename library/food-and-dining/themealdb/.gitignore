@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/themealdb-pp-cli
-/themealdb-pp-cli.exe
-/themealdb-pp-mcp
-/themealdb-pp-mcp.exe
-/bin/
-/build/
-/dist/

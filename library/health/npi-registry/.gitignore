@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/npi-registry-pp-cli
-/npi-registry-pp-cli.exe
-/npi-registry-pp-mcp
-/npi-registry-pp-mcp.exe
-/bin/
-/build/
-/dist/

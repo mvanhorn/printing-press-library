@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/opendatasoft-pp-cli
-/opendatasoft-pp-cli.exe
-/opendatasoft-pp-mcp
-/opendatasoft-pp-mcp.exe
-/bin/
-/build/
-/dist/

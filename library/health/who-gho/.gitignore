@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/who-gho-pp-cli
-/who-gho-pp-cli.exe
-/who-gho-pp-mcp
-/who-gho-pp-mcp.exe
-/bin/
-/build/
-/dist/

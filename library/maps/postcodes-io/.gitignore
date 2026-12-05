@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/postcodes-io-pp-cli
-/postcodes-io-pp-cli.exe
-/postcodes-io-pp-mcp
-/postcodes-io-pp-mcp.exe
-/bin/
-/build/
-/dist/

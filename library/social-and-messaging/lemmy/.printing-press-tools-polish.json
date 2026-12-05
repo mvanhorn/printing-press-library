@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T10:59:17.711918Z",
-  "cli_dir": "\u003ccli-dir\u003e/lemmy-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 10,
-    "captured": "2026-12-05T10:50:13.373871Z"
-  }
-}

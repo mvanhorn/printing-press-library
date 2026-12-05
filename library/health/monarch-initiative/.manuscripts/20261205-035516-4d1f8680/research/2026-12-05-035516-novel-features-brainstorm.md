@@ -1,1 +1,0 @@
-(full subagent output: survivors differential, dossier, explain-match, gene-panel, crosswalk; killed overlap, models, body-map, changes, cohort-matrix, gene-differential, evidence, termset-check, lookup — see manifest)

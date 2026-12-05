@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/musicbrainz-pp-cli
-/musicbrainz-pp-cli.exe
-/musicbrainz-pp-mcp
-/musicbrainz-pp-mcp.exe
-/bin/
-/build/
-/dist/

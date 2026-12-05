@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/deps-dev-pp-cli
-/deps-dev-pp-cli.exe
-/deps-dev-pp-mcp
-/deps-dev-pp-mcp.exe
-/bin/
-/build/
-/dist/

@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/opendota-pp-cli
-/opendota-pp-cli.exe
-/opendota-pp-mcp
-/opendota-pp-mcp.exe
-/bin/
-/build/
-/dist/

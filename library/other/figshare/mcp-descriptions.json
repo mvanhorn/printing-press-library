@@ -1,6 +1,0 @@
-{
-  "descriptions": {
-    "categories_list": "List every public figshare subject category. Takes no parameters and needs no auth. Returns an array of categories with id, title, parent_id, path, and source_id; use the id as the category filter when searching articles or collections.",
-    "licenses_list": "List the public licenses figshare items can carry. Takes no parameters and needs no auth. Returns an array of licenses with value (the numeric license id), name (for example CC BY 4.0), and url; use it to resolve the license id on an article before reuse."
-  }
-}

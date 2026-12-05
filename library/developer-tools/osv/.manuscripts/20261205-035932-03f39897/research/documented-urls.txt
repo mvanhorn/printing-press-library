@@ -1,3 +1,0 @@
-https://api.osv.dev/v1/vulns/GHSA-jfh8-c2jp-5v3q
-https://osv.dev
-https://crates.io

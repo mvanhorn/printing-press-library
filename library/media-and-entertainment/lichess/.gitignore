@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/lichess-pp-cli
-/lichess-pp-cli.exe
-/lichess-pp-mcp
-/lichess-pp-mcp.exe
-/bin/
-/build/
-/dist/
