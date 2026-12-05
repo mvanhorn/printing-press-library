@@ -31,7 +31,7 @@ type hotspotsView struct {
 	CellKm   float64   `json:"cell_km"`
 	Counted  int       `json:"breweries_counted"`
 	Hotspots []hotspot `json:"hotspots"`
-	Unsynced bool      `json:"unsynced,omitempty"`
+	Partial  bool      `json:"partial_mirror"`
 	Note     string    `json:"note,omitempty"`
 }
 
@@ -107,14 +107,14 @@ Do NOT use it for counts by state, country or type; use 'breweries meta' instead
 			if !ok {
 				noMirrorHint(cmd.ErrOrStderr())
 				view.Note = "no local mirror; run: openbrewerydb-pp-cli sync --resources breweries"
+				view.Partial = true
 				return emitHotspots(cmd, flags, view)
 			}
 			defer db.Close()
-			if hintIfUnsynced(cmd, db, breweryResource) {
-				view.Unsynced = true
-			} else {
+			if !hintIfUnsynced(cmd, db, breweryResource) {
 				hintIfStale(cmd, db, breweryResource, flags.maxAge)
 			}
+			view.Partial = !mirrorComplete(cmd.Context(), db)
 			cells := map[cellKey]*cellAcc{}
 			for _, b := range rows {
 				if !b.hasCoords() {
@@ -189,8 +189,8 @@ Do NOT use it for counts by state, country or type; use 'breweries meta' instead
 			}
 			if len(view.Hotspots) == 0 {
 				view.Note = "no synced breweries with coordinates match these filters"
-			} else if view.Unsynced {
-				view.Note = unsyncedPartialNote
+			} else if view.Partial {
+				view.Note = partialMirrorNote
 			}
 			return emitHotspots(cmd, flags, view)
 		},

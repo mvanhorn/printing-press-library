@@ -31,6 +31,7 @@ type crawlView struct {
 	TotalMi    float64     `json:"total_mi"`
 	Candidates int         `json:"candidates"`
 	Source     string      `json:"source"`
+	Partial    bool        `json:"partial_mirror,omitempty"`
 	Note       string      `json:"note,omitempty"`
 }
 
@@ -135,8 +136,11 @@ Do NOT use it to list everything within a radius; use 'near' instead.`, "\n"),
 				view.TotalKm = stops[len(stops)-1].CumulKm
 				view.TotalMi = round2(view.TotalKm / 1.609344)
 			}
+			view.Partial = noMirror || res.Partial
 			if noMirror {
 				view.Note = noMirrorNote
+			} else if res.Partial {
+				view.Note = partialMirrorNote
 			} else if res.ScanCapHit && len(stops) < stopsN {
 				view.Note = fmt.Sprintf("scan stopped at --max-scan-pages %d before reaching the radius edge; raise it for more stops", maxScanPages)
 			} else if len(stops) < stopsN {

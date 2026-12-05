@@ -203,6 +203,25 @@ func loadLocalBreweries(ctx context.Context) ([]brewery, *store.Store, bool, err
 	return out, db, true, nil
 }
 
+// mirrorComplete reports whether the last breweries sync walked the whole
+// dataset. Live commands also cache individual breweries in the store, so a
+// store that merely has rows is not a mirror: only a sync attempt that reached
+// the proven end (sync_state.last_attempt_complete = 1) counts.
+func mirrorComplete(ctx context.Context, db *store.Store) bool {
+	if db == nil {
+		return false
+	}
+	var complete int
+	err := db.DB().QueryRowContext(ctx,
+		`SELECT last_attempt_complete FROM sync_state WHERE resource_type = ? AND last_synced_at IS NOT NULL`,
+		breweryResource).Scan(&complete)
+	return err == nil && complete == 1
+}
+
+// partialMirrorNote marks local answers computed from a store that has not
+// completed a full breweries sync.
+const partialMirrorNote = "partial data: the local store has not completed a full 'sync --resources breweries --full'; results cover only breweries cached so far and may miss matches"
+
 // noMirrorHint prints the standard "run sync first" hint to stderr.
 func noMirrorHint(errw interface{ Write([]byte) (int, error) }) {
 	fmt.Fprintf(errw, "no local mirror at %s\nrun: openbrewerydb-pp-cli sync --resources breweries\n", defaultDBPath("openbrewerydb-pp-cli"))
@@ -233,6 +252,8 @@ type radiusResult struct {
 	Source       string
 	ScanCapHit   bool
 	SkippedNoGeo int
+	// Partial is true for local answers from a store without a completed sync.
+	Partial bool
 }
 
 func (q radiusQuery) keep(b brewery) bool {
@@ -303,6 +324,7 @@ func radiusLocal(ctx context.Context, q radiusQuery) (radiusResult, bool, error)
 		return res, ok, err
 	}
 	defer db.Close()
+	res.Partial = !mirrorComplete(ctx, db)
 	for _, b := range rows {
 		res.Scanned++
 		if !b.hasCoords() {
@@ -336,7 +358,9 @@ func runRadius(ctx context.Context, flags *rootFlags, q radiusQuery) (radiusResu
 	default:
 		res, err := radiusLive(ctx, flags, q)
 		if err != nil && isNetworkError(err) {
-			if lres, ok, lerr := radiusLocal(ctx, q); lerr == nil && ok {
+			// Fall back only to a completed mirror: a partial cache would
+			// present a tiny sample as the full answer.
+			if lres, ok, lerr := radiusLocal(ctx, q); lerr == nil && ok && !lres.Partial {
 				return lres, nil
 			}
 		}
@@ -348,8 +372,3 @@ var errNoMirror = fmt.Errorf("no local mirror; run: openbrewerydb-pp-cli sync --
 
 // noMirrorNote is the JSON note for local reads with no synced store.
 const noMirrorNote = "no local mirror; run: openbrewerydb-pp-cli sync --resources breweries"
-
-// unsyncedPartialNote marks local-store aggregates computed before any
-// 'sync --resources breweries' run. The store may only hold rows cached by
-// earlier live calls, so counts and rankings cover a partial sample.
-const unsyncedPartialNote = "partial data: no 'sync --resources breweries' recorded; results cover only breweries cached by earlier live calls"

@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/mvanhorn/printing-press-library/library/food-and-dining/openbrewerydb/internal/cliutil"
+
 	"github.com/spf13/cobra"
 )
 
@@ -46,6 +48,9 @@ func newBreweriesListCmd(flags *rootFlags) *cobra.Command {
 				if !validByType {
 					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagByType, "by-type", allowedByType))
 				}
+			}
+			if cmd.Flags().Changed("per-page") && (flagPerPage < 1 || flagPerPage > cliutil.BreweryMaxPerPage) {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("invalid value %d for --per-page: must be between 1 and %d", flagPerPage, cliutil.BreweryMaxPerPage)))
 			}
 			path := "/breweries"
 			c, err := flags.newClient()

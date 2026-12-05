@@ -2588,7 +2588,11 @@ func syncResourceHasDateWindow(resource string) bool {
 // (from SyncableResource.ReconcileMode). "flat" is a tenant-scoped partition;
 // "flat_global" is a single-tenant whole-table partition. resourceReconcileMode
 // returns "" for any resource absent here.
-var flatReconcileModes = map[string]string{}
+var flatReconcileModes = map[string]string{
+	// Open Brewery DB is one global dataset, so a complete --full walk proves
+	// any local brewery it did not return was removed upstream.
+	"breweries": "flat_global",
+}
 
 // resourceReconcileMode returns the flat reconcile classification for a resource,
 // or "" when it is not a flat-reconcilable resource.

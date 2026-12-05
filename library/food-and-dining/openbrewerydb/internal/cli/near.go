@@ -24,6 +24,7 @@ type nearView struct {
 	MaxScanPages  int          `json:"max_scan_pages"`
 	Source        string       `json:"source"`
 	IncludeClosed bool         `json:"include_closed"`
+	Partial       bool         `json:"partial_mirror,omitempty"`
 	Note          string       `json:"note,omitempty"`
 }
 
@@ -107,8 +108,11 @@ Do NOT use it for plain nearest-first ordering without a cutoff; use
 				Origin: [2]float64{lat, lng}, RadiusKm: round2(radiusKm), Count: len(hits), WithinRadius: withinRadius, Truncated: truncated, Results: hits,
 				ScannedRows: res.Scanned, MaxScanPages: maxScanPages, Source: res.Source, IncludeClosed: includeClosed,
 			}
+			view.Partial = noMirror || res.Partial
 			if noMirror {
 				view.Note = noMirrorNote
+			} else if res.Partial {
+				view.Note = partialMirrorNote
 			} else if res.ScanCapHit {
 				view.Note = fmt.Sprintf("scan stopped at --max-scan-pages %d before reaching the radius edge; raise it to widen the search", maxScanPages)
 			} else if len(hits) == 0 {

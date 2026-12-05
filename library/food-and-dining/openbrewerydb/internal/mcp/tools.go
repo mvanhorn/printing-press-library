@@ -367,6 +367,12 @@ func makeAPIHandler(method, pathTemplate string, readOnly bool, binaryResponse b
 			}
 		}
 
+		if strings.EqualFold(method, "GET") {
+			if err := cliutil.ValidateBreweryParams(path, params); err != nil {
+				return mcpToolError(err.Error()), nil
+			}
+		}
+
 		var data json.RawMessage
 		switch method {
 		case "GET":

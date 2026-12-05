@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/mvanhorn/printing-press-library/library/food-and-dining/openbrewerydb/internal/cliutil"
+
 	"github.com/spf13/cobra"
 )
 
@@ -20,9 +22,12 @@ func newBreweriesRandomCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Get random breweries (no filters; see the pick command for filtered random picks)",
 		Example:     "  openbrewerydb-pp-cli breweries random",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "breweries.random", "pp:method": "GET", "pp:path": "/breweries/random", "mcp:read-only": "true"},
+		Annotations: map[string]string{"pp:endpoint": "breweries.random", "pp:method": "GET", "pp:path": "/breweries/random", "mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := "/breweries/random"
+			if cmd.Flags().Changed("size") && (flagSize < 1 || flagSize > cliutil.BreweryMaxRandomSize) {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("invalid value %d for --size: must be between 1 and %d", flagSize, cliutil.BreweryMaxRandomSize)))
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -31,7 +36,7 @@ func newBreweriesRandomCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("size") || flagSize != 0 {
 				params["size"] = formatCLIParamValue(flagSize)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "breweries", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "breweries", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

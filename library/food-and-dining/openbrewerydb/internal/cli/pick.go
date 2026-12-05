@@ -68,6 +68,7 @@ type pickView struct {
 	Matching  int          `json:"matching_in_sample"`
 	Source    string       `json:"source"`
 	PagesRead int          `json:"pages_read,omitempty"`
+	Partial   bool         `json:"partial_mirror,omitempty"`
 	Note      string       `json:"note,omitempty"`
 }
 
@@ -183,7 +184,8 @@ Do NOT use it when no filters are needed; 'breweries random' is a single API cal
 			defer cancel()
 			var view pickView
 			var err error
-			runLocal := func() error {
+			errPartialMirror := errors.New("partial local mirror")
+			runLocal := func(requireComplete bool) error {
 				rows, db, ok, lerr := loadLocalBreweries(ctx)
 				if lerr != nil {
 					return lerr
@@ -192,18 +194,24 @@ Do NOT use it when no filters are needed; 'breweries random' is a single API cal
 					return errNoMirror
 				}
 				defer db.Close()
+				partial := !mirrorComplete(ctx, db)
+				if requireComplete && partial {
+					return errPartialMirror
+				}
 				view = pickLocal(rows, f, count)
+				view.Partial = partial
 				return nil
 			}
 			switch flags.dataSource {
 			case "local":
-				err = runLocal()
+				err = runLocal(false)
 			case "live":
 				view, err = pickLive(ctx, flags, f, count)
 			default:
 				view, err = pickLive(ctx, flags, f, count)
 				if err != nil && isNetworkError(err) {
-					if lerr := runLocal(); lerr == nil {
+					// Auto fallback only trusts a completed mirror.
+					if lerr := runLocal(true); lerr == nil {
 						err = nil
 					}
 				}
@@ -223,6 +231,8 @@ Do NOT use it when no filters are needed; 'breweries random' is a single API cal
 			switch {
 			case noMirror:
 				view.Note = noMirrorNote
+			case view.Partial:
+				view.Note = partialMirrorNote
 			case view.Count == 0 && view.APITotal > 0:
 				view.Note = fmt.Sprintf("the API matched %d breweries but none in the sampled pages were open exact matches; try --include-closed or check the exact city/state spelling", view.APITotal)
 			case view.Count == 0:

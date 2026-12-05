@@ -43,6 +43,7 @@ type changesView struct {
 	TypeChanged     []changeRow `json:"type_changed"`
 	Moved           []changeRow `json:"moved"`
 	SavedBaseline   bool        `json:"saved_baseline"`
+	Partial         bool        `json:"partial_mirror"`
 	Note            string      `json:"note,omitempty"`
 }
 
@@ -201,9 +202,11 @@ Diffs the currently synced breweries against a saved baseline snapshot and lists
 breweries that were added, removed, changed to closed, changed type, or moved
 (address change or coordinates shifted by more than 100 m).
 
-Workflow: sync, then 'changes --save-baseline' once. After each later sync, run
-'changes' to see what moved, then '--save-baseline' again to roll the baseline
-forward. --save-baseline writes only to the local store.`, "\n"),
+Workflow: 'sync --resources breweries --full', then 'changes --save-baseline'
+once. After each later 'sync --resources breweries --full' (a full sync prunes
+breweries removed upstream), run 'changes' to see what moved, then
+'--save-baseline' again to roll the baseline forward. A baseline is only saved
+from a completed full sync. --save-baseline writes only to the local store.`, "\n"),
 		Example: strings.Trim(`
   openbrewerydb-pp-cli changes
   openbrewerydb-pp-cli changes --save-baseline
@@ -229,12 +232,14 @@ forward. --save-baseline writes only to the local store.`, "\n"),
 			if !ok {
 				noMirrorHint(cmd.ErrOrStderr())
 				v := diffBreweries(nil, nil, limit)
-				v.Note = "no local mirror; run: openbrewerydb-pp-cli sync --resources breweries"
+				v.Note = "no local mirror; run: openbrewerydb-pp-cli sync --resources breweries --full"
+				v.Partial = true
 				return emitChanges(cmd, flags, v)
 			}
 			if !hintIfUnsynced(cmd, db, breweryResource) {
 				hintIfStale(cmd, db, breweryResource, flags.maxAge)
 			}
+			partial := !mirrorComplete(ctx, db)
 			base, savedAt, err := readBaseline(ctx, db)
 			_ = db.Close()
 			if err != nil {
@@ -250,12 +255,19 @@ forward. --save-baseline writes only to the local store.`, "\n"),
 			if savedAt == "" {
 				v = diffBreweries(map[string]brewery{}, map[string]brewery{}, limit)
 				v.CurrentCount = len(cur)
-				v.Note = "no baseline saved yet; run 'openbrewerydb-pp-cli changes --save-baseline' after a sync, then compare after the next sync"
+				v.Note = "no baseline saved yet; run 'openbrewerydb-pp-cli changes --save-baseline' after a full sync, then compare after the next 'sync --resources breweries --full'"
 			} else {
 				v = diffBreweries(base, cur, limit)
 				v.BaselineSavedAt = savedAt
 			}
+			v.Partial = partial
+			if partial && savedAt != "" {
+				v.Note = "partial data: the last breweries sync did not complete, so added/removed counts compare a partial store; run 'sync --resources breweries --full' first"
+			}
 			if save {
+				if partial {
+					return usageErr(fmt.Errorf("refusing to save a baseline from an incomplete local store; run 'openbrewerydb-pp-cli sync --resources breweries --full' first"))
+				}
 				if len(rows) == 0 {
 					return fmt.Errorf("refusing to save an empty baseline; run sync first")
 				}
@@ -264,7 +276,7 @@ forward. --save-baseline writes only to the local store.`, "\n"),
 				}
 				v.SavedBaseline = true
 				if savedAt == "" {
-					v.Note = fmt.Sprintf("baseline saved with %d breweries; run 'changes' after your next sync", len(rows))
+					v.Note = fmt.Sprintf("baseline saved with %d breweries; run 'changes' after your next 'sync --resources breweries --full'", len(rows))
 				}
 			}
 			return emitChanges(cmd, flags, v)

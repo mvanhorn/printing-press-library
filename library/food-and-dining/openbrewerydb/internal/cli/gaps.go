@@ -57,7 +57,7 @@ type gapsView struct {
 	GroupBy  string         `json:"group_by"`
 	Groups   []gapGroup     `json:"groups"`
 	Examples []gapExample   `json:"examples"`
-	Unsynced bool           `json:"unsynced,omitempty"`
+	Partial  bool           `json:"partial_mirror"`
 	Note     string         `json:"note,omitempty"`
 }
 
@@ -114,14 +114,14 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 			if !ok {
 				noMirrorHint(cmd.ErrOrStderr())
 				view.Note = "no local mirror; run: openbrewerydb-pp-cli sync --resources breweries"
+				view.Partial = true
 				return emitGaps(cmd, flags, view)
 			}
 			defer db.Close()
-			if hintIfUnsynced(cmd, db, breweryResource) {
-				view.Unsynced = true
-			} else {
+			if !hintIfUnsynced(cmd, db, breweryResource) {
 				hintIfStale(cmd, db, breweryResource, flags.maxAge)
 			}
+			view.Partial = !mirrorComplete(cmd.Context(), db)
 			groups := map[string]*gapGroup{}
 			var examples []gapExample
 			for _, b := range rows {
@@ -192,8 +192,8 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 			view.Examples = append(view.Examples, examples...)
 			if view.Total == 0 {
 				view.Note = "no synced breweries match these filters"
-			} else if view.Unsynced {
-				view.Note = unsyncedPartialNote
+			} else if view.Partial {
+				view.Note = partialMirrorNote
 			}
 			return emitGaps(cmd, flags, view)
 		},

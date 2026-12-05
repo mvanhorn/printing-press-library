@@ -26,7 +26,7 @@ func newBreweriesMetaCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Counts of breweries (total, by state, by country, by type) for the same filters as list",
 		Example:     "  openbrewerydb-pp-cli breweries meta --by-state oregon",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "breweries.meta", "pp:method": "GET", "pp:path": "/breweries/meta", "mcp:read-only": "true"},
+		Annotations: map[string]string{"pp:endpoint": "breweries.meta", "pp:method": "GET", "pp:path": "/breweries/meta", "mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if cmd.Flags().Changed("by-type") {
 				allowedByType := []string{"micro", "nano", "regional", "brewpub", "large", "planning", "bar", "contract", "proprietor", "closed", "taproom"}
@@ -68,7 +68,7 @@ func newBreweriesMetaCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("by-ids") || flagByIds != "" {
 				params["by_ids"] = formatCLIParamValue(flagByIds)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "breweries", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "breweries", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

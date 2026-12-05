@@ -1349,6 +1349,10 @@ func (c *Client) GetWithHeaders(ctx context.Context, path string, params map[str
 	}
 	binaryResponse := c.wantsBinaryResponse(headers)
 	cacheEnabled := c.responseCacheEnabled(binaryResponse)
+	// Random samples must be fresh on every call (CLI and MCP share this path).
+	if cacheEnabled && cliutil.BypassesResponseCache(path) {
+		cacheEnabled = false
+	}
 	// A credentialed plaintext target is refused before the wire. A cached
 	// body would hide that refusal.
 	if cacheEnabled && c.plaintextCredentialTarget(path, params, headers) {

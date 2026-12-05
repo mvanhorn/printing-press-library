@@ -174,7 +174,7 @@ openbrewerydb-pp-cli breweries meta --by-state oregon
 ### Local dataset tools
 - **`changes`** — After a sync, lists breweries added, removed, closed, retyped or moved since the baseline you saved with changes --save-baseline.
 
-  _Use it after a weekly sync to push new and closed breweries downstream; it needs a prior sync plus one --save-baseline run before it has anything to compare._
+  _Use it after a weekly 'sync --resources breweries --full' (a full sync also prunes breweries removed upstream) to push new, closed and removed breweries downstream; it needs one completed full sync plus a --save-baseline run before it has anything to compare._
 
   ```bash
   openbrewerydb-pp-cli changes --agent
