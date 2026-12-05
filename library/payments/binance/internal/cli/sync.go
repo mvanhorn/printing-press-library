@@ -2632,9 +2632,9 @@ func syncHTMLRequestHeaders(resource, parentResource string) map[string]string {
 // annotations on a child path-item are honored at runtime, not just on
 // flat paths.
 var resourceIDFieldOverrides = map[string]string{
-	"agg-trades": "a",
+	"agg-trades": "pp_key",
 	"depth":      "lastUpdateId",
-	"trades":     "id",
+	"trades":     "pp_key",
 }
 
 // partitionOutcome tracks whether a sync loop (flat tenant-scoped, single-tenant

@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "trade-sync-rows-keep-symbol",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-015751-dd518399",
+  "base_printing_press_version": "4.36.2",
+  "summary": "sync and live write-through must add the requested symbol to trades and agg-trades rows and key them by symbol:id (pp_key), since Binance trade ids are only unique per pair.",
+  "reason": "Binance trade responses omit symbol, so trades --symbol X --data-source local could not apply its required filter and two pairs with the same trade id overwrote each other.",
+  "files": ["internal/cli/sync.go", "internal/store/store.go", "internal/cli/data_source.go", "internal/cli/binance_sync_klines.go"],
+  "validated_outcome": "sync --resources trades --param symbol=BTCUSDT then trades --symbol BTCUSDT --data-source local returns only BTCUSDT rows (TestSyncedTradesReadLocallyBySymbol)."
+}

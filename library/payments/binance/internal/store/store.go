@@ -2773,9 +2773,9 @@ func (s *Store) UpsertTicker(data json.RawMessage) error {
 // child path-item annotated with x-resource-id resolves the same as a flat
 // path-item.
 var resourceIDFieldOverrides = map[string]string{
-	"agg-trades": "a",
+	"agg-trades": "pp_key",
 	"depth":      "lastUpdateId",
-	"trades":     "id",
+	"trades":     "pp_key",
 }
 
 // Only typed resources with no identity field may be stored under a

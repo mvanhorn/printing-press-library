@@ -257,7 +257,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 				}
 			}
 			data = applyResponsePath(data, responsePath)
-			writeThroughCache(ctx, resourceType, data)
+			writeThroughCache(ctx, resourceType, normalizeBinanceStoreBody(resourceType, params, data))
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {
@@ -288,6 +288,14 @@ func resolvePaginatedReadWithStrategy(ctx context.Context, c *client.Client, fla
 func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, path string, params map[string]string, headers map[string]string, fetchAll bool, cursorParam, paginationType, limitParam string, defaultPageSize int, nextCursorPath, hasMoreField, responsePath string, guardLiveJSON bool, liveAllReject liveAllRejectReason, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
 	if err := validateDataSourceStrategy(flags, strategy); err != nil {
 		return nil, DataProvenance{}, err
+	}
+	// Binance pages these endpoints by time window or id, which the shared
+	// reader cannot advance; reject --all (dry-run included) instead of
+	// returning one page as the complete range. Local reads ignore paging.
+	if fetchAll && strategy != "local" && (flags == nil || flags.dataSource != "local") {
+		if err := binanceAllUnsupportedError(resourceType); err != nil {
+			return nil, DataProvenance{}, err
+		}
 	}
 	if flags != nil && flags.dryRun {
 		fetchAll = false
@@ -357,7 +365,7 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 					return nil, DataProvenance{}, err
 				}
 			}
-			writeThroughCache(ctx, resourceType, data)
+			writeThroughCache(ctx, resourceType, normalizeBinanceStoreBody(resourceType, params, data))
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {

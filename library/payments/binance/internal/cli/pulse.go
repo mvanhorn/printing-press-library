@@ -18,14 +18,17 @@ type pulseRow struct {
 	High               float64 `json:"high_24h"`
 	Low                float64 `json:"low_24h"`
 	RangePosition      float64 `json:"range_position"`
-	SpreadBps          float64 `json:"spread_bps"`
-	BidQuote1Pct       float64 `json:"bid_quote_within_1pct"`
-	AskQuote1Pct       float64 `json:"ask_quote_within_1pct"`
-	Liquidity1PctLower bool    `json:"liquidity_is_lower_bound"`
-	TickSize           string  `json:"tick_size,omitempty"`
-	MinNotional        string  `json:"min_notional,omitempty"`
-	Status             string  `json:"status,omitempty"`
-	Error              string  `json:"error,omitempty"`
+	// Spread and liquidity are null when depth is unavailable (fetch failed
+	// or the book is empty/one-sided), so a missing measurement never reads
+	// as a real zero.
+	SpreadBps          *float64 `json:"spread_bps"`
+	BidQuote1Pct       *float64 `json:"bid_quote_within_1pct"`
+	AskQuote1Pct       *float64 `json:"ask_quote_within_1pct"`
+	Liquidity1PctLower bool     `json:"liquidity_is_lower_bound"`
+	TickSize           string   `json:"tick_size,omitempty"`
+	MinNotional        string   `json:"min_notional,omitempty"`
+	Status             string   `json:"status,omitempty"`
+	Error              string   `json:"error,omitempty"`
 }
 
 // rangePosition is where last sits in the 24h low..high range: 0 at the low, 1 at the high.
@@ -41,6 +44,28 @@ func rangePosition(last, low, high float64) float64 {
 		return 1
 	}
 	return p
+}
+
+// buildPulseRow joins one symbol's ticker, rules, and depth snapshot. A depth
+// fetch error or an empty/one-sided book leaves spread and liquidity null and
+// sets Error, the same way book reports an unusable book.
+func buildPulseRow(sym string, t ticker24, r symbolRules, b orderBook, depthErr error) pulseRow {
+	row := pulseRow{Symbol: sym, LastPrice: parseF(t.LastPrice), PriceChangePercent: parseF(t.PriceChangePercent), QuoteVolume: parseF(t.QuoteVolume), High: parseF(t.HighPrice), Low: parseF(t.LowPrice), TickSize: r.TickSize, MinNotional: r.MinNotional, Status: r.Status}
+	row.RangePosition = round2(rangePosition(row.LastPrice, row.Low, row.High))
+	if depthErr != nil {
+		row.Error = depthErr.Error()
+		return row
+	}
+	mid, spread, ok := bookMid(b)
+	if !ok {
+		row.Error = "order book is empty or one-sided; spread and liquidity unavailable"
+		return row
+	}
+	bps := spread / mid * 10000
+	band := bandLiquidity(b, 1)
+	bid, ask := band.BidQuote, band.AskQuote
+	row.SpreadBps, row.BidQuote1Pct, row.AskQuote1Pct, row.Liquidity1PctLower = &bps, &bid, &ask, band.Truncated
+	return row
 }
 
 func newNovelPulseCmd(flags *rootFlags) *cobra.Command {
@@ -88,38 +113,38 @@ func newNovelPulseCmd(flags *rootFlags) *cobra.Command {
 				byS[t.Symbol] = t
 			}
 			rows := make([]pulseRow, 0, len(syms))
-			failures := 0
+			fetchFailures, unavailable := 0, 0
 			for _, s := range syms {
-				t := byS[s]
-				r := rules[s]
-				row := pulseRow{Symbol: s, LastPrice: parseF(t.LastPrice), PriceChangePercent: parseF(t.PriceChangePercent), QuoteVolume: parseF(t.QuoteVolume), High: parseF(t.HighPrice), Low: parseF(t.LowPrice), TickSize: r.TickSize, MinNotional: r.MinNotional, Status: r.Status}
-				row.RangePosition = round2(rangePosition(row.LastPrice, row.Low, row.High))
 				b, err := fetchOrderBook(ctx, c, s, 500)
+				row := buildPulseRow(s, byS[s], rules[s], b, err)
 				if err != nil {
-					row.Error = err.Error()
-					failures++
-				} else if mid, spread, ok := bookMid(b); ok {
-					row.SpreadBps = spread / mid * 10000
-					band := bandLiquidity(b, 1)
-					row.BidQuote1Pct, row.AskQuote1Pct, row.Liquidity1PctLower = band.BidQuote, band.AskQuote, band.Truncated
+					fetchFailures++
+				}
+				if row.Error != "" {
+					unavailable++
 				}
 				rows = append(rows, row)
 			}
-			if failures == len(syms) {
+			if fetchFailures == len(syms) {
 				return apiErr(fmt.Errorf("depth fetch failed for every symbol"))
 			}
-			if failures > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: depth fetch failed for %d of %d symbols; spread and liquidity are empty for those rows\n", failures, len(syms))
+			if unavailable > 0 {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: depth unavailable for %d of %d symbols; spread and liquidity are null for those rows (see error)\n", unavailable, len(syms))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+				// Keep error under --agent compaction: it is sparse (only failed
+				// rows carry it) and would otherwise be dropped by the 80% rule.
+				return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "error")
 			}
 			items := make([]map[string]any, 0, len(rows))
 			for _, r := range rows {
-				spread, bid, ask, note := fmt.Sprintf("%.2f", r.SpreadBps), fmt.Sprintf("%.0f", r.BidQuote1Pct), fmt.Sprintf("%.0f", r.AskQuote1Pct), ""
+				spread, bid, ask, note := "n/a", "n/a", "n/a", ""
+				if r.SpreadBps != nil && r.BidQuote1Pct != nil && r.AskQuote1Pct != nil {
+					spread, bid, ask = fmt.Sprintf("%.2f", *r.SpreadBps), fmt.Sprintf("%.0f", *r.BidQuote1Pct), fmt.Sprintf("%.0f", *r.AskQuote1Pct)
+				}
 				switch {
 				case r.Error != "":
-					spread, bid, ask, note = "n/a", "n/a", "n/a", "depth error: "+r.Error
+					note = "depth unavailable: " + r.Error
 				case r.Liquidity1PctLower:
 					bid, ask, note = ">="+bid, ">="+ask, "500-level book ends inside 1%; liquidity is a lower bound"
 				}
