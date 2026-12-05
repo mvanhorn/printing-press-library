@@ -23938,6 +23938,12 @@
         "Rank candidate stops by how much time and distance each adds to an A-to-B drive."
       ],
       "path": "library/maps/osrm",
+      "release": {
+        "cli_name": "osrm-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:48:38Z",
+        "source_commit": "464819aed1af1ce3ea01261b8552c0d4cae90f58"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
@@ -27071,6 +27077,58 @@
         ],
         "mcp_ready": "full",
         "spec_format": "internal"
+      }
+    },
+    {
+      "name": "quickgo",
+      "category": "health",
+      "api": "QuickGO",
+      "description": "Gene Ontology terms, annotations, and gene products from EMBL-EBI QuickGO, with name-resolved gene function profiles and term hygiene checks.",
+      "homepage": "https://www.ebi.ac.uk/QuickGO",
+      "search_terms": [
+        "quickgo",
+        "quickgo-pp-cli",
+        "Gene Ontology terms, annotations, and gene products from EMBL-EBI QuickGO, with name-resolved gene function profiles and term hygiene checks.",
+        "Gene function profile",
+        "gene profile",
+        "See every GO annotation for one or many genes, with term names filled in, one row per gene, term and qualifier, sorted by aspect.",
+        "Obsolete and secondary ID check",
+        "term check",
+        "Find obsolete or secondary GO IDs in a term list and get the replacement IDs.",
+        "Term lineage tree",
+        "term lineage",
+        "List a term's named ancestors from the root down with depth, or only the ancestors two terms share.",
+        "Distinct genes for a term",
+        "term genes",
+        "List the distinct reviewed genes annotated to a GO term and its descendants in a taxon, ranked by annotation count.",
+        "Shared terms across a gene set",
+        "gene shared",
+        "Rank the directly annotated GO terms shared by at least N genes in a set (counts only, no enrichment statistics).",
+        "Evidence mix",
+        "gene evidence",
+        "Count experimental, author, curator, electronic and unclassified annotations per gene.",
+        "Slim summary",
+        "gene slim",
+        "Count each gene's annotations against the generic GO slim."
+      ],
+      "path": "library/health/quickgo",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "quickgo-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 41,
+        "public_tool_count": 41,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
       }
     },
     {
