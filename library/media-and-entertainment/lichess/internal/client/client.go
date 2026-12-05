@@ -2378,10 +2378,17 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		// Lichess asks clients to make one request at a time. Hold a shared
 		// slot from send until the body is read so parallel sync workers or
 		// concurrent callers never overlap on the wire.
-		lichessRequestSlot.Lock()
+		select {
+		case lichessRequestSlot <- struct{}{}:
+		case <-opCtx.Done():
+			if cancelAttempt != nil {
+				cancelAttempt()
+			}
+			return nil, 0, opCtx.Err()
+		}
 		resp, err := httpClient.Do(req)
 		if err != nil {
-			lichessRequestSlot.Unlock()
+			<-lichessRequestSlot
 			if cancelAttempt != nil {
 				cancelAttempt()
 			}
@@ -2415,7 +2422,7 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		}
 
 		respBody, err := readLimitedResponse(resp, streamIdle, cancelAttempt)
-		lichessRequestSlot.Unlock()
+		<-lichessRequestSlot
 		if cancelAttempt != nil {
 			// The body is already closed. Canceling while the transport is
 			// still finishing a successful read drops keep-alive.
@@ -2689,8 +2696,9 @@ type binaryResponseEnvelope struct {
 }
 
 // lichessRequestSlot serializes HTTP exchanges process-wide; Lichess asks
-// API clients to make only one request at a time.
-var lichessRequestSlot sync.Mutex
+// API clients to make only one request at a time. It is a channel so a
+// queued caller can give up when its context is canceled or times out.
+var lichessRequestSlot = make(chan struct{}, 1)
 
 // lichessRateLimitCooldown is the documented wait after a Lichess 429.
 const lichessRateLimitCooldown = time.Minute

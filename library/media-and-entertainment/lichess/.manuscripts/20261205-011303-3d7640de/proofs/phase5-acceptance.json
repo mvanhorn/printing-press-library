@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "8c5c02f26701d55733206da00902c277be3e450c4eadee36b11258cde7079f41",
+  "source_fingerprint": "5729f9cb4211478aefb1c1e985fe00bf0b1d87feb3c353ef6a636a4e2825031a",
   "source_files": {
     "cmd/lichess-pp-cli/main.go": "88a1343f21ae44b40c87a3a4f1ba50b5f38ff71e0b2f661d2b1254e3f0840286",
     "cmd/lichess-pp-mcp/main.go": "7226a51397e3d09952a5fab84f8a44673ad1263d18d222978282a53b108da8a2",
@@ -143,7 +143,7 @@
     "internal/cli/versus_test.go": "146993aed83d8b55cecac466812ec7200f769c2c5a6b2cb2fcbcabb1c666b5bd",
     "internal/cli/which.go": "71b5a6907aabea0ce8124a3c25812ccf139bc80792cd7f6482de4bbf1e29f7b2",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",
-    "internal/client/client.go": "eedc974e32a4ce8142d5cd64f128547de4005d278caca2166e54574e29a0ef55",
+    "internal/client/client.go": "3b7239a8005b5b219d423b96894b7ccf718e32c68f1f41f831d7d660b35eb793",
     "internal/client/client_test.go": "c59392d6a06d9e49c40980b545659c1221ec4acb2bffd667b4e9ba6b1c350dc7",
     "internal/client/client_verify_short_circuit_test.go": "d4392dd2d090527d122df2c532126ba676ff316facf1a23f6396837c18463726",
     "internal/client/platform_budget_test.go": "f276b46289875dd59e9716996740223c234f765af80ba87f32c22dde91e16b4e",
