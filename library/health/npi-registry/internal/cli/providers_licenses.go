@@ -49,6 +49,14 @@ cache without network calls.`, "\n"),
 				return writeDryRun(cmd.OutOrStdout(), flags, "providers licenses")
 			}
 			numbers := splitNPIArgs(args, "")
+			if flags.dataSource == "live" {
+				// Live reads (also chosen by NPI_REGISTRY_NO_LOCAL_DATA=1)
+				// never reuse a snapshot, however recent.
+				if cached {
+					return usageErr(fmt.Errorf("--cached reads only saved snapshots and conflicts with --data-source live"))
+				}
+				cacheTTL = 0
+			}
 			if flags.dataSource == "local" {
 				cached = true
 			}

@@ -541,7 +541,9 @@ func licKey(p Provider) string {
 	keys := make([]string, 0, len(p.Taxonomies))
 	for _, t := range p.Taxonomies {
 		if l := deref(t.License); l != "" {
-			keys = append(keys, strings.ToUpper(deref(t.State))+":"+l)
+			// Keyed by owning taxonomy so two taxonomies swapping licenses
+			// still shows up as a change.
+			keys = append(keys, t.Code+":"+strings.ToUpper(deref(t.State))+":"+l)
 		}
 	}
 	sort.Strings(keys)

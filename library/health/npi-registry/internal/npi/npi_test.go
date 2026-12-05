@@ -143,3 +143,24 @@ func TestDiff(t *testing.T) {
 		t.Fatalf("diff fields = %v", fields)
 	}
 }
+
+func TestDiffShowsSwappedLicenses(t *testing.T) {
+	lic := func(s string) *string { return &s }
+	before := Provider{Taxonomies: []Taxonomy{
+		{Code: "207R00000X", License: lic("A1"), State: lic("MD"), Primary: true},
+		{Code: "207Q00000X", License: lic("B2"), State: lic("MD")},
+	}}
+	after := Provider{Taxonomies: []Taxonomy{
+		{Code: "207R00000X", License: lic("B2"), State: lic("MD"), Primary: true},
+		{Code: "207Q00000X", License: lic("A1"), State: lic("MD")},
+	}}
+	found := false
+	for _, c := range Diff(before, after) {
+		if c.Field == "licenses" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("swapping licenses between taxonomies was not reported")
+	}
+}

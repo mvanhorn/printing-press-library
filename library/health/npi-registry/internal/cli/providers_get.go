@@ -49,7 +49,7 @@ func newProvidersGetCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("version") || flagVersion != "" {
 				params["version"] = formatCLIParamValue(flagVersion)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "providers", false, path, params, nil, "results", cmd.ErrOrStderr())
+			data, prov, err := resolveProviderGet(cmd.Context(), c, flags, path, params, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -108,7 +108,7 @@ func newProvidersGetCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, nil)
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": prov.Source}, nil)
 		},
 	}
 	cmd.Flags().StringVar(&flagVersion, "version", "2.1", "NPI Registry API version (2.1 is the current version)")

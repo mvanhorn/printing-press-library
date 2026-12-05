@@ -43,16 +43,21 @@ func RegisterIntents(s *server.MCPServer) {
 		// surface a hidden, network-writing command over MCP.
 		if recipeTargetExposed(recipePath) {
 			opts := []mcplib.ToolOption{
-				mcplib.WithDescription("Each NPI comes back as match, active, mismatch-name, mismatch-taxonomy, deactivated, not-found, invalid-checkdigit, skipped-max, or error; pass a CSV file instead of --npis to check expected names and taxonomies."),
+				mcplib.WithDescription("Each NPI comes back as match, active, mismatch-name, mismatch-taxonomy, deactivated, not-found, invalid-checkdigit, skipped-max, or error; over MCP this tool takes NPIs only, never a server-side roster file path."),
 				mcplib.WithOpenWorldHintAnnotation(true),
 			}
-			opts = append(opts, mcplib.WithString("domain", mcplib.Required(), mcplib.Description("Override the recipe's positional domain value.")))
+			// Roster contents only: a file path would be opened by the server
+			// account and could echo a private file's first row back in a
+			// parse error, so the recipe never forwards a positional path.
+			opts = append(opts, mcplib.WithString("npis", mcplib.Required(), mcplib.Description("Comma- or space-separated 10-digit NPIs to check.")))
 			s.AddTool(mcplib.NewTool("check_a_roster_file", opts...), handleCheckARosterFile)
 		}
 	}
 }
 
-// handleCheckARosterFile runs the check_a_roster_file recipe intent: Each NPI comes back as match, active, mismatch-name, mismatch-taxonomy, deactivated, not-found, invalid-checkdigit, skipped-max, or error; pass a CSV file instead of --npis to check expected names and taxonomies.
+// handleCheckARosterFile runs the check_a_roster_file recipe intent: it
+// checks the caller's NPIs with `roster check --npis=<list> --agent`. It never
+// forwards a roster file path, so the server account's files stay unreadable.
 func handleCheckARosterFile(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
 	if recipeCLIPathErr != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("companion CLI binary not found: %v", recipeCLIPathErr)), nil
@@ -75,10 +80,10 @@ func handleCheckARosterFile(ctx context.Context, req mcplib.CallToolRequest) (*m
 	recipeEnd := -1
 	args = appendRecipeStatic(args, "roster", &recipeEnd)
 	args = appendRecipeStatic(args, "check", &recipeEnd)
-	var missingDomain bool
-	args, missingDomain = appendRecipePositional(args, input["domain"], true, &recipeEnd)
-	if missingDomain {
-		return mcplib.NewToolResultError("domain is required"), nil
+	var missingNPIs bool
+	args, missingNPIs = appendRecipeStringFlag(args, "npis", input["npis"], "", true, true, &recipeEnd)
+	if missingNPIs {
+		return mcplib.NewToolResultError("npis is required"), nil
 	}
 	args = appendRecipeStatic(args, "--agent", &recipeEnd)
 

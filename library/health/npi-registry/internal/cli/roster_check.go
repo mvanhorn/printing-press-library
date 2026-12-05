@@ -119,12 +119,30 @@ skipped-max, error.`, "\n"),
 			// --data-source local reads only cached snapshots and never calls
 			// the registry.
 			localMode := flags.dataSource == "local"
+			// --data-source live (also chosen by NPI_REGISTRY_NO_LOCAL_DATA=1)
+			// never answers from a snapshot: every row is a fresh lookup, and
+			// rows past --max are skipped rather than served from cache.
+			liveMode := flags.dataSource == "live"
+			if liveMode {
+				cacheTTL = 0
+			}
 			rows := make([]rosterRow, 0, len(entries))
 			live := 0
 			problems := 0
 			for _, e := range entries {
 				row := rosterRow{Line: e.Line, NPI: e.NPI, ExpectedName: e.ExpectedName, ExpectedTaxonomy: e.ExpectedTaxonomy}
 				cacheOnly := localMode || live >= maxLookups
+				if liveMode && cacheOnly {
+					if ok, why := npi.ValidCheckDigit(e.NPI); !ok {
+						row.Status, row.Detail = "invalid-checkdigit", why
+					} else {
+						row.Status, row.Detail = "skipped-max", fmt.Sprintf("--max %d live lookups reached; --data-source live does not reuse cached snapshots, so raise --max to check this NPI", maxLookups)
+					}
+					row.Source = "none"
+					rows = append(rows, row)
+					problems++
+					continue
+				}
 				l := lookupNPIs(ctx, c, db, []string{e.NPI}, cacheTTL, cacheOnly)[0]
 				if l.Attempted {
 					live++
