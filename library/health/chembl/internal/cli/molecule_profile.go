@@ -51,6 +51,7 @@ type moleculeProfileView struct {
 	IndicationCount  int                 `json:"indication_count"`
 	Warnings         []profileWarning    `json:"warnings"`
 	TopTargets       []targetRollup      `json:"top_targets"`
+	TopTargetsScan   targetScanMeta      `json:"top_targets_scan"`
 	FetchFailures    []string            `json:"fetch_failures,omitempty"`
 }
 
@@ -124,6 +125,7 @@ func newNovelMoleculeProfileCmd(flags *rootFlags) *cobra.Command {
 			var mechs, inds, warns []map[string]any
 			var indTotal int
 			var tops []targetRollup
+			var topScanned, topTotal int
 			var mechErr, indErr, warnErr, topErr error
 			runParallel(
 				func() {
@@ -136,7 +138,7 @@ func newNovelMoleculeProfileCmd(flags *rootFlags) *cobra.Command {
 					warns, _, warnErr = chemblPage(ctx, c, "/drug_warning", "drug_warnings", map[string]string{"parent_molecule_chembl_id": parent, "limit": "50"})
 				},
 				func() {
-					tops, _, _, topErr = fetchMoleculeTargets(ctx, c, parent, nil, 0, pages, targetFilter{MinMeasurements: 1, Want: top})
+					tops, topScanned, topTotal, topErr = fetchMoleculeTargets(ctx, c, parent, nil, 0, pages, targetFilter{MinMeasurements: 1, Want: top})
 				},
 			)
 			fail := func(what string, err error) {
@@ -170,6 +172,10 @@ func newNovelMoleculeProfileCmd(flags *rootFlags) *cobra.Command {
 					tops = tops[:top]
 				}
 				v.TopTargets = tops
+				v.TopTargetsScan = newTargetScanMeta(topScanned, topTotal)
+				if v.TopTargetsScan.Partial {
+					fmt.Fprintf(cmd.ErrOrStderr(), "note: %s\n", v.TopTargetsScan.Note)
+				}
 			}
 			if len(v.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of 4 dossier sections failed to load: %s\n", len(v.FetchFailures), strings.Join(v.FetchFailures, "; "))
@@ -194,6 +200,9 @@ func newNovelMoleculeProfileCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(w, "  %s (%s) %s\n", x.Class, x.Type, x.Country)
 			}
 			fmt.Fprintln(w, "\nTop protein targets by median pChEMBL:")
+			if v.TopTargetsScan.Partial {
+				fmt.Fprintf(w, "  (partial: %s)\n", v.TopTargetsScan.Note)
+			}
 			for _, t := range v.TopTargets {
 				fmt.Fprintf(w, "  %.2f  %s  %s (%s)\n", t.MedianPChEMBL, t.TargetChEMBLID, t.TargetName, t.Organism)
 			}
@@ -203,4 +212,23 @@ func newNovelMoleculeProfileCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&top, "top", 5, "Number of top targets to include")
 	cmd.Flags().IntVar(&maxIndications, "max-indications", 15, "Maximum indications to include (highest phase first)")
 	return cmd
+}
+
+// targetScanMeta records how much of a compound's activity data the top-target
+// ranking saw. Partial is true when the scan cap stopped before total_count, so
+// medians and measurement counts come from the most potent subset only.
+type targetScanMeta struct {
+	ScannedActivities int    `json:"scanned_activities"`
+	TotalActivities   int    `json:"total_activities"`
+	Partial           bool   `json:"partial"`
+	Note              string `json:"note,omitempty"`
+}
+
+func newTargetScanMeta(scanned, total int) targetScanMeta {
+	m := targetScanMeta{ScannedActivities: scanned, TotalActivities: total}
+	if total > scanned {
+		m.Partial = true
+		m.Note = fmt.Sprintf("top_targets ranked from the %d most potent of %d activities; medians and counts are partial, use 'molecule targets --max-scan-pages' for full coverage", scanned, total)
+	}
+	return m
 }

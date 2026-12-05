@@ -36,10 +36,10 @@ var whichIndex = []whichEntry{
 	{Command: "lookup resolve", Description: "Turn a drug name, gene symbol, UniProt accession, InChIKey or ChEMBL ID into the right ChEMBL ID.", Group: "Agent-native plumbing", WhyItMatters: "Run before any other command when you only have a name."},
 	{Command: "target drugs", Description: "List approved and clinical drugs with a curated mechanism on a target, with phase and first approval year.", Group: "Drug landscape", WhyItMatters: "Use for druggability questions about a protein."},
 	{Command: "drug for-indication", Description: "List drugs for a disease, one row per drug, with their mechanism and highest phase for that indication.", Group: "Drug landscape", WhyItMatters: "Use when asked what drugs treat or are in trials for a condition."},
-	{Command: "molecule-form", Description: "List salt and parent forms of molecules", Group: "molecule-form", WhyItMatters: "List salt and parent forms of molecules"}, // pp:which-promoted
-	{Command: "similarity", Description: "Tanimoto similarity search from a SMILES string", Group: "similarity", WhyItMatters: "Tanimoto similarity search from a SMILES string"}, // pp:which-promoted
-	{Command: "status", Description: "Current ChEMBL release, release date and entity counts", Group: "status", WhyItMatters: "Current ChEMBL release, release date and entity counts"}, // pp:which-promoted
-	{Command: "substructure", Description: "Substructure search from a SMILES string", Group: "substructure", WhyItMatters: "Substructure search from a SMILES string"}, // pp:which-promoted
+	{Command: "molecule-form", Description: "List salt and parent forms of molecules", Group: "molecule-form", WhyItMatters: "List salt and parent forms of molecules"},                                                        // pp:which-promoted
+	{Command: "similarity", Description: "Tanimoto similarity search from a SMILES string", Group: "similarity", WhyItMatters: "Tanimoto similarity search from a SMILES string"},                                              // pp:which-promoted
+	{Command: "status", Description: "Current ChEMBL release, release date and entity counts", Group: "status", WhyItMatters: "Current ChEMBL release, release date and entity counts"},                                        // pp:which-promoted
+	{Command: "substructure", Description: "Substructure search from a SMILES string", Group: "substructure", WhyItMatters: "Substructure search from a SMILES string"},                                                        // pp:which-promoted
 	{Command: "target-relation", Description: "List relationships between targets (subset of, overlaps with, ...)", Group: "target-relation", WhyItMatters: "List relationships between targets (subset of, overlaps with, ."}, // pp:which-promoted
 }
 

@@ -69,17 +69,28 @@ func TestCollapseIndications(t *testing.T) {
 func TestAssessDruglike(t *testing.T) {
 	aspirin := map[string]any{"mw_freebase": "180.16", "alogp": "1.31", "hbd": 1.0, "hba": 3.0, "rtb": 2.0, "psa": "63.60", "qed_weighted": "0.55", "num_ro5_violations": 0.0}
 	r := assessDruglike("CHEMBL25", "ASPIRIN", aspirin)
-	if !r.LipinskiPass || r.LipinskiFails != 0 || !r.VeberPass || len(r.Checks) != 6 {
+	if r.LipinskiPass == nil || !*r.LipinskiPass || r.LipinskiFails != 0 || r.VeberPass == nil || !*r.VeberPass || len(r.Checks) != 6 || r.LipinskiVerdict != "pass" {
 		t.Fatalf("aspirin should pass everything: %+v", r)
 	}
 	heavy := map[string]any{"mw_freebase": "720", "alogp": "6.2", "hbd": 2.0, "hba": 8.0, "rtb": 14.0, "psa": "90"}
 	r = assessDruglike("X", "", heavy)
-	if r.LipinskiPass || r.LipinskiFails != 2 || r.VeberPass {
+	if r.LipinskiPass == nil || *r.LipinskiPass || r.LipinskiFails != 2 || r.VeberPass == nil || *r.VeberPass {
 		t.Fatalf("two Lipinski violations and too many rotatable bonds should fail: %+v", r)
 	}
 	r = assessDruglike("BIO", "", nil)
-	if r.Note == "" || len(r.Checks) != 0 {
-		t.Fatalf("missing properties should produce a note: %+v", r)
+	if r.Note == "" || len(r.Checks) != 0 || r.LipinskiPass != nil || r.VeberPass != nil {
+		t.Fatalf("missing properties should produce a note and no verdict: %+v", r)
+	}
+	// Only MW known: nothing may be reported as a pass.
+	r = assessDruglike("PARTIAL", "", map[string]any{"mw_freebase": "300", "alogp": nil})
+	if r.LipinskiPass != nil || r.VeberPass != nil || r.LipinskiVerdict != "unknown" || r.VeberVerdict != "unknown" || len(r.MissingInputs) != 5 {
+		t.Fatalf("partial properties must give unknown verdicts: %+v", r)
+	}
+	// Two known Lipinski violations decide the verdict even with gaps; a known
+	// Veber failure decides Veber.
+	r = assessDruglike("DECIDED", "", map[string]any{"mw_freebase": "800", "alogp": "7", "rtb": 15.0})
+	if r.LipinskiVerdict != "fail" || r.VeberVerdict != "fail" || r.LipinskiPass == nil || *r.LipinskiPass {
+		t.Fatalf("known failures should decide verdicts despite gaps: %+v", r)
 	}
 }
 
@@ -133,5 +144,14 @@ func TestIsProteinTargetType(t *testing.T) {
 		if got := isProteinTargetType(typ); got != want {
 			t.Errorf("isProteinTargetType(%q) = %v, want %v", typ, got, want)
 		}
+	}
+}
+
+func TestNewTargetScanMetaMarksCappedScansPartial(t *testing.T) {
+	if m := newTargetScanMeta(2000, 4878); !m.Partial || m.Note == "" || m.ScannedActivities != 2000 || m.TotalActivities != 4878 {
+		t.Fatalf("capped scan should be partial with counts: %+v", m)
+	}
+	if m := newTargetScanMeta(120, 120); m.Partial || m.Note != "" {
+		t.Fatalf("complete scan should not be partial: %+v", m)
 	}
 }

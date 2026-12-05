@@ -2531,7 +2531,39 @@ func extendedJSONIDMapString(object map[string]any) string {
 // Includes both flat resources and dependent (parent-child) resources so a
 // child path-item annotated with x-resource-id resolves the same as a flat
 // path-item.
-var resourceIDFieldOverrides = map[string]string{}
+// ChEMBL keys every resource on a resource-specific field (molecule_chembl_id,
+// activity_id, mec_id, ...) that the generic id/<resource>_id probes never
+// find. Without these mappings UpsertBatch skipped every synced row.
+var resourceIDFieldOverrides = map[string]string{
+	"activity":         "activity_id",
+	"assay":            "assay_chembl_id",
+	"assay-class":      "assay_class_id",
+	"atc-class":        "level5",
+	"binding-site":     "site_id",
+	"biotherapeutic":   "molecule_chembl_id",
+	"cell-line":        "cell_chembl_id",
+	"compound-record":  "record_id",
+	"document":         "document_chembl_id",
+	"drug":             "molecule_chembl_id",
+	"drug-indication":  "drugind_id",
+	"drug-warning":     "warning_id",
+	"go-slim":          "go_id",
+	"lookup":           "chembl_id",
+	"mechanism":        "mec_id",
+	"metabolism":       "met_id",
+	"molecule":         "molecule_chembl_id",
+	"molecule-form":    "molecule_chembl_id",
+	"organism":         "oc_id",
+	"protein-class":    "protein_class_id",
+	"release":          "chembl_release",
+	"source":           "src_id",
+	"structural-alert": "cpd_str_alert_id",
+	"target":           "target_chembl_id",
+	"target-component": "component_id",
+	"target-relation":  "target_chembl_id+related_target_chembl_id+relationship",
+	"tissue":           "tissue_chembl_id",
+	"xref-source":      "xref_src_db",
+}
 
 // Only typed resources with no identity field may be stored under a
 // parameter fingerprint. Unlisted resources still increment extractFailures
