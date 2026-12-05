@@ -19,12 +19,13 @@ func newQueryPromotedCmd(flags *rootFlags) *cobra.Command {
 	var bodyPackagePurl string
 	var bodyPageToken string
 	var bodyVersion string
+	var fetchAll bool
 
 	cmd := &cobra.Command{
 		Use:         "query",
 		Short:       "Query vulnerabilities for a particular project at a given commit or version.",
 		Long:        "Query vulnerabilities for a particular project at a given commit or version.",
-		Example:     "  osv-pp-cli query --package-name lodash --package-ecosystem npm --version 4.17.15\n  osv-pp-cli query --package-purl pkg:pypi/django@3.2.0",
+		Example:     "  osv-pp-cli query --package-name lodash --package-ecosystem npm --version 4.17.15\n  osv-pp-cli query --package-purl pkg:pypi/django@3.2.0\n  osv-pp-cli query --package-name linux --package-ecosystem Debian --all",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "query.osv-affected", "pp:method": "POST", "pp:path": "/v1/query", "mcp:read-only": "true", "pp:happy-args": "--package-name=lodash;--package-ecosystem=npm;--version=4.17.15"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -65,19 +66,31 @@ func newQueryPromotedCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("version") || bodyVersion != "" {
 				bodyMap["version"] = bodyVersion
 			}
-			data, _, err := c.PostQueryWithParams(cmd.Context(), path, params, body)
-
+			if flags.dryRun {
+				data, _, err := c.PostQueryWithParams(cmd.Context(), path, params, body)
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
+				if isDryRunResponse(c.IsDryRun(), data) {
+					if flags.asJSON || (!isTerminal(cmd.OutOrStdout()) && !flags.csv && !flags.quiet && !flags.plain) {
+						return printNoStoreReadDryRun(cmd.OutOrStdout(), data, flags, "post", "query", path, map[string]bool{"id": true})
+					}
+					return nil
+				}
+				return printOutputWithFlagsMeta(cmd.OutOrStdout(), data, flags, map[string]any{"source": "live"}, map[string]bool{"id": true})
+			}
+			post := func(b map[string]any) (json.RawMessage, error) {
+				d, _, perr := c.PostQueryWithParams(cmd.Context(), path, params, b)
+				return d, perr
+			}
+			data, nextToken, err := queryPages(post, bodyMap, fetchAll)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			if isDryRunResponse(c.IsDryRun(), data) {
-				if flags.asJSON || (!isTerminal(cmd.OutOrStdout()) && !flags.csv && !flags.quiet && !flags.plain) {
-					return printNoStoreReadDryRun(cmd.OutOrStdout(), data, flags, "post", "query", path, map[string]bool{"id": true})
-				}
-				return nil
-			}
-			if !flags.dryRun {
-				data = applyResponsePath(data, "vulns")
+			meta := map[string]any{"source": "live"}
+			if nextToken != "" {
+				meta["next_page_token"] = nextToken
+				fmt.Fprintf(cmd.ErrOrStderr(), "More results available: rerun with --page-token %s, or use --all to fetch every page.\n", termSafe(nextToken))
 			}
 			outputData := data
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
@@ -96,7 +109,7 @@ func newQueryPromotedCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"id": true})
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, meta, map[string]bool{"id": true})
 		},
 	}
 	cmd.Flags().StringVar(&bodyCommit, "commit", "", "The commit hash to query for. If specified, `version` should not be set.")
@@ -104,9 +117,47 @@ func newQueryPromotedCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyPackageName, "package-name", "", "Required. Name of the package. Should match the name used in the package ecosystem (e.g. the npm package name).")
 	cmd.Flags().StringVar(&bodyPackagePurl, "package-purl", "", "Optional. The package URL for this package.")
 	cmd.Flags().StringVar(&bodyPageToken, "page-token", "", "Page token")
+	cmd.Flags().BoolVar(&fetchAll, "all", false, "Follow next_page_token and return every page of results")
 	cmd.Flags().StringVar(&bodyVersion, "version", "", "The version string to query for. A fuzzy match is done against upstream versions.")
 
 	// Wire sibling endpoints and sub-resources as subcommands
 
 	return cmd
+}
+
+// maxQueryPages bounds --all so a misbehaving server cannot loop forever.
+const maxQueryPages = 100
+
+// queryPages posts body and returns the vulns array. With all, it follows
+// next_page_token and concatenates every page; otherwise it returns the
+// first page plus the token for the next one, so no results are dropped
+// silently.
+func queryPages(post func(map[string]any) (json.RawMessage, error), body map[string]any, all bool) (json.RawMessage, string, error) {
+	vulns := []json.RawMessage{}
+	b := map[string]any{}
+	for k, v := range body {
+		b[k] = v
+	}
+	for page := 0; ; page++ {
+		raw, err := post(b)
+		if err != nil {
+			return nil, "", err
+		}
+		var resp struct {
+			Vulns         []json.RawMessage `json:"vulns"`
+			NextPageToken string            `json:"next_page_token"`
+		}
+		if err := json.Unmarshal(raw, &resp); err != nil {
+			return nil, "", fmt.Errorf("decoding query response: %w", err)
+		}
+		vulns = append(vulns, resp.Vulns...)
+		if resp.NextPageToken == "" || !all {
+			out, err := json.Marshal(vulns)
+			return out, resp.NextPageToken, err
+		}
+		if page+1 >= maxQueryPages {
+			return nil, "", fmt.Errorf("query pagination did not finish after %d pages", maxQueryPages)
+		}
+		b["page_token"] = resp.NextPageToken
+	}
 }

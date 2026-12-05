@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "adea1842599a31b14d13ff94ccd8196ba556746601722d1886200990f87c9f09",
+  "source_fingerprint": "8660b117ca1575f2476f9bc3e2ae898c4b49c7f77904c64dee28c4a62227ebe0",
   "source_files": {
     "cmd/osv-pp-cli/main.go": "84ad3eca612f7650c1024916d31ef89f15b42238283e01387292482aa59ea424",
     "cmd/osv-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -41,10 +41,11 @@
     "internal/cli/learnings_stats.go": "376d0b6276342ebdd469917c0a565d2f8b317db17010ec9d1c4c1061ed2cc851",
     "internal/cli/learnings_stats_test.go": "93f7b782a01e95e37ed68d0c922f08bd0e8af0f5ede2c389ade005d170c5348f",
     "internal/cli/local_data.go": "6c0cbfdb1e6d066f7ae9417c21989352fe72d4228d78d5ab94508e93d7d84887",
-    "internal/cli/osv_audit.go": "eefd25a99cba23d873827f533f07698a671b1840c55cbc73b2eb369a1a5826bb",
+    "internal/cli/osv_audit.go": "c5710e706b4416f9c7e6955f8eddc2b147c07d1752513c40506d7c5f3655fd53",
     "internal/cli/osv_audit_test.go": "8d00d078932e844af7272b2fc2f2b01160d3f2e2fe2416d18271c2c4ab396a53",
-    "internal/cli/osv_commands.go": "26cbab900c2740f93d7559eb4647cc3c78bb6d6b5099c5927e0c11f889f4f7b5",
-    "internal/cli/osv_deps.go": "221c9dba0b7293a01849e2d2b88c0a4a045155bec134b1f0d511f6d0b0c72c45",
+    "internal/cli/osv_commands.go": "01ee3144b47ad525e73213d37113d770b46e9086b14c2dee87f16aa54fff0199",
+    "internal/cli/osv_deps.go": "fa9bb57781e4167fd9d4c2ab17b8925771c6b36b5390e7d3f3cd69e29a13c95f",
+    "internal/cli/osv_review_test.go": "1a745368cad5ecb5a00931fd89234f475980f231d31590b9b9a372d6f428796c",
     "internal/cli/osv_scan.go": "c59c633f303a9197f623e6f669c8f783abe0d75de5b927df12df9eb301813435",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "346ecc7004f96975ca322f0a758f9b8e8ed321a23b2b504f8f0816b122f2d034",
@@ -55,7 +56,7 @@
     "internal/cli/playbook_init_test.go": "008b4b0ab6f1934dcfd07dd89e2feff9ec96dd4832919f06b6c99ef6a0d9bc31",
     "internal/cli/playbooks/embed.go": "33095109e28833149f0a3ecbb19f70e0465df0a874faff1efd6a916bcf0a94db",
     "internal/cli/profile.go": "a332d166514c4d48ff7af64aae2930fcbcedfae2d089782230d577b722f8aa5d",
-    "internal/cli/promoted_query.go": "fb8326095c35aae88b18d7aa141fcb263a7868fe5213c5ff6a9c4584d4e23974",
+    "internal/cli/promoted_query.go": "a2c1918eab850c824b1165793b8c9980a2e4bd99f16de4ccf8c41b30da856293",
     "internal/cli/promoted_querybatch.go": "57db58066b39d2a04f07faf5dca80bfa9ab7f126d74151e2ccb1a19e9731efb6",
     "internal/cli/promoted_vulns.go": "abb92aa6fc7095c51665a746724df229d3f0d8c34773691de9573a27f470291e",
     "internal/cli/root.go": "b17d961a88ee1467442918f5839695530b2c02dd5179f69ab1db0b3f2fc845ef",

@@ -9,3 +9,13 @@ Acceptance Report: osv
     - generated Example for body-only POST endpoints is the bare command, which the API rejects
     - x-happy-args in OpenAPI must be a string; an array is ignored with a warning
   Gate: PASS
+
+## Review fixes (PR review round 1)
+
+- fixes: the minimum safe version is re-checked against OSV and advanced through fix events until a version with no advisories is found; otherwise no target is reported.
+- exposed: dependency advisories are hydrated and their aliases matched, so a CVE that exists only as a GHSA alias still matches.
+- query: next_page_token is kept (stderr notice and --agent meta) and --all follows every page.
+- npm v1 lockfiles: iterative walk with no depth cap; exceeding the dependency cap is an error.
+- gate: status is incomplete (exit 5) when advisories could not be fetched.
+- PyPI: full PEP 440 ordering (epoch, release, pre, post, dev).
+- Regression tests: osv_review_test.go. Full live dogfood after the fixes: 110 pass, 0 fail.

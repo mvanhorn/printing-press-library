@@ -6,6 +6,7 @@ package cli
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -85,6 +86,7 @@ type fixRow struct {
 	UnfixedBy    []string `json:"no_fix_available,omitempty"`
 	MaxSeverity  string   `json:"max_severity,omitempty"`
 	FullyFixable bool     `json:"fully_fixable"`
+	Note         string   `json:"note,omitempty"`
 }
 
 func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
@@ -92,7 +94,7 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 		Use:   "fixes <lockfile|pkg:...>...",
 		Short: "Get the minimum safe upgrade version for every vulnerable dependency in your lockfiles.",
 		Long: "Use this to get the minimum safe upgrade target for every vulnerable dependency in one or more lockfiles. Do NOT use it to compare two specific versions of one package; use 'bump-check'. For raw vuln listings use 'scan'.\n\n" +
-			"The minimum safe version is the highest of the per-advisory fixed versions above the current version, read from each advisory's affected ranges. Advisories with no fix above the current version are listed under no_fix_available.\n\n" + lockfileInputHelp,
+			"The minimum safe version starts at the highest per-advisory fixed version above the current version, then is re-checked against OSV: while that version is still affected, it moves to the next fix those advisories name, until a version with no known advisories is found. Advisories with no reachable fix are listed under no_fix_available and no target is reported.\n\n" + lockfileInputHelp,
 		Example: strings.Trim(`
   osv-pp-cli fixes package-lock.json --agent
   osv-pp-cli fixes pkg:npm/lodash@4.17.15`, "\n"),
@@ -127,6 +129,7 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 			rows := make([]fixRow, 0, len(res.Findings))
 			for _, f := range res.Findings {
 				row := fixRow{Source: f.Source, Ecosystem: f.Ecosystem, Name: f.Name, Version: f.Version, Advisories: []string{}}
+				candidate := ""
 				for _, v := range f.Vulns {
 					row.Advisories = append(row.Advisories, v.ID)
 					if severityRank[v.Severity] > severityRank[row.MaxSeverity] {
@@ -136,11 +139,28 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 						row.UnfixedBy = append(row.UnfixedBy, v.ID)
 						continue
 					}
-					if row.MinimumSafe == "" || compareVersions(v.Fixed, row.MinimumSafe) > 0 {
-						row.MinimumSafe = v.Fixed
+					if candidate == "" || compareEcoVersions(f.Ecosystem, v.Fixed, candidate) > 0 {
+						candidate = v.Fixed
 					}
 				}
-				row.FullyFixable = len(row.UnfixedBy) == 0
+				switch {
+				case len(row.UnfixedBy) > 0:
+					row.Note = "no released version fixes every advisory for the current version"
+				case candidate == "":
+					row.Note = "advisory details unavailable; no upgrade target computed"
+				default:
+					safe, blockers, verr := resolveSafeVersion(ctx, c, dep{Ecosystem: f.Ecosystem, Name: f.Name}, candidate)
+					if verr != nil {
+						return classifyAPIError(cmd.OutOrStdout(), verr, flags)
+					}
+					if safe != "" {
+						row.MinimumSafe = safe
+						row.FullyFixable = true
+					} else {
+						row.UnfixedBy = append(row.UnfixedBy, blockers...)
+						row.Note = "no version reachable through fix events clears every advisory; checked up to " + candidate
+					}
+				}
 				rows = append(rows, row)
 			}
 			out := map[string]any{
@@ -212,7 +232,7 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 		Long: "Use this in CI to pass or fail a build at a severity threshold, with expiring ignores. Do NOT use it to browse findings; use 'scan'. For upgrade targets use 'fixes'.\n\n" +
 			"Severity comes from the advisory's database_specific.severity, else from its CVSS v3 base score. Advisories with no severity data count as UNKNOWN and fail only with --fail-on unknown.\n\n" +
 			"--ignore-file lines look like: GHSA-xxxx-xxxx-xxxx until=2027-01-31 # reason. Expired entries stop applying and are reported.\n\n" +
-			"Exit codes: 0 pass, 1 one or more advisories at or above the threshold, 2 usage error.\n\n" + lockfileInputHelp,
+			"Exit codes: 0 pass, 1 one or more advisories at or above the threshold (status fail), 2 usage error, 5 some advisories could not be fetched and rated (status incomplete).\n\n" + lockfileInputHelp,
 		Example: strings.Trim(`
   osv-pp-cli gate go.sum --fail-on high
   osv-pp-cli gate package-lock.json --fail-on critical --ignore-file .osvignore --agent`, "\n"),
@@ -302,10 +322,7 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 			sort.SliceStable(failing, func(i, j int) bool {
 				return severityRank[failing[i].Severity] > severityRank[failing[j].Severity]
 			})
-			status := "pass"
-			if len(failing) > 0 {
-				status = "fail"
-			}
+			status := gateStatus(len(failing), len(res.FetchFailures))
 			sevCounts := res.SeverityCounts
 			if sevCounts == nil {
 				sevCounts = map[string]int{}
@@ -344,6 +361,19 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&failOn, "fail-on", "high", "Minimum severity that fails the gate: low, moderate, high, critical, or unknown")
 	cmd.Flags().StringVar(&ignoreFile, "ignore-file", "", "File of advisory IDs to ignore, one per line, with optional until=YYYY-MM-DD expiry")
 	return cmd
+}
+
+// gateStatus reports fail when any advisory crosses the threshold,
+// incomplete when some advisories could not be fetched and rated, else pass.
+// It always matches the exit code: 1 for fail, 5 for incomplete, 0 for pass.
+func gateStatus(failing, fetchFailures int) string {
+	switch {
+	case failing > 0:
+		return "fail"
+	case fetchFailures > 0:
+		return "incomplete"
+	}
+	return "pass"
 }
 
 func isIgnoredAlias(ignores map[string]ignoreEntry, aliases []string) bool {
@@ -504,12 +534,23 @@ func newNovelExposedCmd(flags *rootFlags) *cobra.Command {
 				Version   string `json:"version"`
 				MatchedID string `json:"matched_id"`
 			}
+			// A dependency matches when an advisory returned for it is one of
+			// the query IDs or lists one of them as an alias. Hydrating the
+			// returned records catches a CVE that only exists as an alias of
+			// a GHSA record (GET /v1/vulns/CVE-... returns 404).
+			var candidates []string
+			for i := range deps {
+				for _, vid := range ids[i] {
+					if _, ok := match[strings.ToUpper(vid)]; !ok {
+						candidates = append(candidates, vid)
+					}
+				}
+			}
+			records, failures := hydrate(ctx, c, uniqueSorted(candidates))
 			hits := []hit{}
 			for i, d := range deps {
-				for _, vid := range ids[i] {
-					if _, ok := match[strings.ToUpper(vid)]; ok {
-						hits = append(hits, hit{Source: d.Source, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, MatchedID: vid})
-					}
+				for _, vid := range exposureMatches(ids[i], match, records) {
+					hits = append(hits, hit{Source: d.Source, Ecosystem: d.Ecosystem, Name: d.Name, Version: d.Version, MatchedID: vid})
 				}
 			}
 			matchIDs := make([]string, 0, len(match))
@@ -526,12 +567,89 @@ func newNovelExposedCmd(flags *rootFlags) *cobra.Command {
 				"hits":                 hits,
 			}
 			if !advisoryFound {
-				out["note"] = "advisory not found in OSV; matched on the ID as given only"
+				out["note"] = "advisory not found by ID in OSV; matched on the ID and on the aliases of each dependency's advisories"
+			}
+			if len(failures) > 0 {
+				out["fetch_failures"] = failures
+				if len(hits) == 0 {
+					out["exposed"] = nil
+					out["status"] = "incomplete"
+					if err := printJSONFiltered(cmd.OutOrStdout(), out, flags); err != nil {
+						return err
+					}
+					return apiErr(fmt.Errorf("could not fetch %d advisories to check aliases; exposure unknown", len(failures)))
+				}
 			}
 			return printJSONFiltered(cmd.OutOrStdout(), out, flags)
 		},
 	}
 	return cmd
+}
+
+// exposureMatches returns the advisory IDs from ids that match the query
+// set directly or through their aliases.
+func exposureMatches(ids []string, match map[string]string, records map[string]*osvVuln) []string {
+	var out []string
+	for _, vid := range ids {
+		if _, ok := match[strings.ToUpper(vid)]; ok {
+			out = append(out, vid)
+			continue
+		}
+		if r := records[vid]; r != nil {
+			for _, a := range r.Aliases {
+				if _, ok := match[strings.ToUpper(a)]; ok {
+					out = append(out, vid)
+					break
+				}
+			}
+		}
+	}
+	return out
+}
+
+// maxSafeVersionRounds bounds how many fix-version hops resolveSafeVersion
+// follows before giving up.
+const maxSafeVersionRounds = 10
+
+// resolveSafeVersion checks candidate against OSV and, while it is still
+// affected, moves to the highest fix those advisories name above it. It
+// returns the first version with no advisories, or "" plus the advisories
+// that block every reachable fix.
+func resolveSafeVersion(ctx context.Context, c osvClient, d dep, candidate string) (string, []string, error) {
+	for round := 0; round < maxSafeVersionRounds; round++ {
+		d.Version = candidate
+		ids, err := batchLookup(ctx, c, []dep{d})
+		if err != nil {
+			return "", nil, err
+		}
+		if len(ids[0]) == 0 {
+			return candidate, nil, nil
+		}
+		records, failures := hydrate(ctx, c, ids[0])
+		if len(failures) > 0 {
+			return "", nil, fmt.Errorf("checking %s@%s: could not fetch %s: %s", d.Name, candidate, failures[0].ID, failures[0].Error)
+		}
+		next := ""
+		var blockers []string
+		for _, id := range ids[0] {
+			fix := fixedVersionFor(records[id], d)
+			if fix == "" {
+				blockers = append(blockers, id)
+				continue
+			}
+			if next == "" || compareEcoVersions(d.Ecosystem, fix, next) > 0 {
+				next = fix
+			}
+		}
+		if len(blockers) > 0 {
+			return "", blockers, nil
+		}
+		if compareEcoVersions(d.Ecosystem, next, candidate) <= 0 {
+			return "", ids[0], nil
+		}
+		candidate = next
+	}
+	return "", nil, nil
 }
 
 func isNotFound(err error) bool {

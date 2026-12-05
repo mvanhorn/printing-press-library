@@ -247,19 +247,25 @@ func parseNpmLock(data []byte) ([]dep, error) {
 		}
 		return out, nil
 	}
-	var walk func(m map[string]npmLockV1Dep, depth int)
-	walk = func(m map[string]npmLockV1Dep, depth int) {
-		if depth > 64 || len(out) > maxLockfileDeps {
-			return
-		}
+	// Walk the v1 dependency tree iteratively so arbitrarily deep nesting
+	// is fully scanned without recursion. Exceeding the dependency cap is an
+	// error, never a silently partial scan.
+	stack := []map[string]npmLockV1Dep{lock.Dependencies}
+	for len(stack) > 0 {
+		m := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
 		for name, d := range m {
 			if validNpmVersion(d.Version) {
 				out = append(out, dep{Ecosystem: "npm", Name: name, Version: d.Version})
+				if len(out) > maxLockfileDeps {
+					return nil, fmt.Errorf("lockfile lists more than %d dependencies; refusing a partial scan", maxLockfileDeps)
+				}
 			}
-			walk(d.Dependencies, depth+1)
+			if len(d.Dependencies) > 0 {
+				stack = append(stack, d.Dependencies)
+			}
 		}
 	}
-	walk(lock.Dependencies, 0)
 	return out, nil
 }
 

@@ -317,25 +317,21 @@ func roundUp1(x float64) float64 {
 // strings. Release segments compare numerically. A semver pre-release
 // ("-beta.10") sorts before its release and compares identifier by
 // identifier (numeric identifiers numerically). PEP 440 suffixes order as
-// .devN < aN < bN < rcN < release < .postN. A leading "v" and "+build"
-// metadata are ignored.
+// .devN < aN < bN < rcN < release < .postN, and an "N!" epoch compares
+// first. A leading "v" and "+build" metadata are ignored. For PyPI use
+// compareEcoVersions, which applies full PEP 440 ordering.
 func compareVersions(a, b string) int {
-	va, vb := parseVersion(a), parseVersion(b)
-	n := len(va.release)
-	if len(vb.release) > n {
-		n = len(vb.release)
+	ea, ra := splitEpoch(a)
+	eb, rb := splitEpoch(b)
+	if ea != eb {
+		if ea < eb {
+			return -1
+		}
+		return 1
 	}
-	for i := 0; i < n; i++ {
-		x, y := "0", "0"
-		if i < len(va.release) {
-			x = va.release[i]
-		}
-		if i < len(vb.release) {
-			y = vb.release[i]
-		}
-		if c := compareSegment(x, y); c != 0 {
-			return c
-		}
+	va, vb := parseVersion(ra), parseVersion(rb)
+	if c := compareRelease(va.release, vb.release); c != 0 {
+		return c
 	}
 	if va.phase != vb.phase {
 		if va.phase < vb.phase {
@@ -344,6 +340,183 @@ func compareVersions(a, b string) int {
 		return 1
 	}
 	return comparePreIDs(va.pre, vb.pre)
+}
+
+// compareEcoVersions orders two versions of one package using the rules of
+// its ecosystem: PEP 440 for PyPI (when both parse), else compareVersions.
+func compareEcoVersions(ecosystem, a, b string) int {
+	if strings.EqualFold(strings.SplitN(ecosystem, ":", 2)[0], "PyPI") {
+		pa, okA := parsePEP440(a)
+		pb, okB := parsePEP440(b)
+		if okA && okB {
+			return comparePEP440(pa, pb)
+		}
+	}
+	return compareVersions(a, b)
+}
+
+func compareRelease(a, b []string) int {
+	n := len(a)
+	if len(b) > n {
+		n = len(b)
+	}
+	for i := 0; i < n; i++ {
+		x, y := "0", "0"
+		if i < len(a) {
+			x = a[i]
+		}
+		if i < len(b) {
+			y = b[i]
+		}
+		if c := compareSegment(x, y); c != 0 {
+			return c
+		}
+	}
+	return 0
+}
+
+// splitEpoch strips a PEP 440 "N!" epoch, returning 0 when absent.
+func splitEpoch(v string) (uint64, string) {
+	v = strings.TrimSpace(v)
+	if i := strings.Index(v, "!"); i > 0 {
+		if e, err := strconv.ParseUint(v[:i], 10, 64); err == nil {
+			return e, v[i+1:]
+		}
+	}
+	return 0, v
+}
+
+// pep440Version holds the PEP 440 sort key. A missing pre/post/dev part is
+// encoded with a has-flag so the comparison can apply the spec's
+// infinities: no pre-release sorts after any pre-release (except a bare
+// .devN release, which sorts before all of them), no post sorts before any
+// post, and no dev sorts after any dev.
+type pep440Version struct {
+	epoch   uint64
+	release []uint64
+	hasPre  bool
+	preKind int // 0 a, 1 b, 2 rc
+	preNum  uint64
+	hasPost bool
+	postNum uint64
+	hasDev  bool
+	devNum  uint64
+}
+
+var pep440Re = regexp.MustCompile(`^v?(?:(\d+)!)?(\d+(?:\.\d+)*)` +
+	`(?:[-_.]?(alpha|a|beta|b|preview|pre|c|rc)[-_.]?(\d+)?)?` +
+	`(?:(?:-(\d+))|(?:[-_.]?(post|rev|r)[-_.]?(\d+)?))?` +
+	`(?:[-_.]?(dev)[-_.]?(\d+)?)?` +
+	`(?:\+[a-z0-9]+(?:[-_.][a-z0-9]+)*)?$`)
+
+func parsePEP440(v string) (pep440Version, bool) {
+	m := pep440Re.FindStringSubmatch(strings.ToLower(strings.TrimSpace(v)))
+	if m == nil {
+		return pep440Version{}, false
+	}
+	num := func(s string) uint64 {
+		n, _ := strconv.ParseUint(s, 10, 64)
+		return n
+	}
+	pv := pep440Version{epoch: num(m[1])}
+	for _, seg := range strings.Split(m[2], ".") {
+		pv.release = append(pv.release, num(seg))
+	}
+	for len(pv.release) > 1 && pv.release[len(pv.release)-1] == 0 {
+		pv.release = pv.release[:len(pv.release)-1]
+	}
+	if m[3] != "" {
+		pv.hasPre = true
+		switch m[3] {
+		case "alpha", "a":
+			pv.preKind = 0
+		case "beta", "b":
+			pv.preKind = 1
+		default:
+			pv.preKind = 2
+		}
+		pv.preNum = num(m[4])
+	}
+	if m[5] != "" {
+		pv.hasPost, pv.postNum = true, num(m[5])
+	} else if m[6] != "" {
+		pv.hasPost, pv.postNum = true, num(m[7])
+	}
+	if m[8] != "" {
+		pv.hasDev, pv.devNum = true, num(m[9])
+	}
+	return pv, true
+}
+
+func cmpU(a, b uint64) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	}
+	return 0
+}
+
+func comparePEP440(a, b pep440Version) int {
+	if c := cmpU(a.epoch, b.epoch); c != 0 {
+		return c
+	}
+	n := len(a.release)
+	if len(b.release) > n {
+		n = len(b.release)
+	}
+	for i := 0; i < n; i++ {
+		var x, y uint64
+		if i < len(a.release) {
+			x = a.release[i]
+		}
+		if i < len(b.release) {
+			y = b.release[i]
+		}
+		if c := cmpU(x, y); c != 0 {
+			return c
+		}
+	}
+	// pre key: -1 for a dev-only release (X.devN), +1 for no pre, 0 when a
+	// pre-release is present (then kind and number decide).
+	preKey := func(p pep440Version) int {
+		switch {
+		case !p.hasPre && !p.hasPost && p.hasDev:
+			return -1
+		case !p.hasPre:
+			return 1
+		}
+		return 0
+	}
+	ka, kb := preKey(a), preKey(b)
+	if ka != kb {
+		return cmpU(uint64(ka+1), uint64(kb+1))
+	}
+	if ka == 0 {
+		if c := cmpU(uint64(a.preKind), uint64(b.preKind)); c != 0 {
+			return c
+		}
+		if c := cmpU(a.preNum, b.preNum); c != 0 {
+			return c
+		}
+	}
+	if a.hasPost != b.hasPost {
+		if a.hasPost {
+			return 1
+		}
+		return -1
+	}
+	if c := cmpU(a.postNum, b.postNum); c != 0 {
+		return c
+	}
+	if a.hasDev != b.hasDev {
+		if a.hasDev {
+			return -1
+		}
+		return 1
+	}
+	return cmpU(a.devNum, b.devNum)
 }
 
 type parsedVersion struct {
@@ -490,26 +663,26 @@ func fixedVersionFor(v *osvVuln, d dep) string {
 				if bj == "0" {
 					bj = "0.0.0"
 				}
-				return compareVersions(ai, bj) < 0
+				return compareEcoVersions(d.Ecosystem, ai, bj) < 0
 			})
 			inRange := false
 			for _, e := range evs {
 				switch e.kind {
 				case "introduced":
-					if e.ver == "0" || compareVersions(e.ver, d.Version) <= 0 {
+					if e.ver == "0" || compareEcoVersions(d.Ecosystem, e.ver, d.Version) <= 0 {
 						inRange = true
 					}
 				case "fixed":
-					if compareVersions(e.ver, d.Version) <= 0 {
+					if compareEcoVersions(d.Ecosystem, e.ver, d.Version) <= 0 {
 						inRange = false
 						continue
 					}
-					if inRange && (best == "" || compareVersions(e.ver, best) > 0) {
+					if inRange && (best == "" || compareEcoVersions(d.Ecosystem, e.ver, best) > 0) {
 						best = e.ver
 					}
 					inRange = false
 				case "last_affected", "limit":
-					if compareVersions(e.ver, d.Version) < 0 {
+					if compareEcoVersions(d.Ecosystem, e.ver, d.Version) < 0 {
 						inRange = false
 					}
 				}
