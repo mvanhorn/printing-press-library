@@ -107,7 +107,7 @@ Do NOT use it for this instance's own site info; use 'site get' instead.`, "\n")
 				}
 				return printAutoTable(cmd.OutOrStdout(), table)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+			return printNovelJSON(cmd.OutOrStdout(), rows, flags)
 		},
 	}
 	return cmd

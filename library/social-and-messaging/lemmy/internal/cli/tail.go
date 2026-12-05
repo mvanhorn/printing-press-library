@@ -169,6 +169,18 @@ func fetchAndEmit(ctx context.Context, c interface {
 	}
 
 	items, _, _ := extractResourcePage(data, config)
+	if path == "/modlog" {
+		// One event per moderation action instead of one event holding every
+		// per-action-type list.
+		flat, err := flattenModlogPage(data)
+		if err != nil {
+			return err
+		}
+		items = flat
+		if len(items) == 0 {
+			return nil
+		}
+	}
 	if items == nil {
 		event := map[string]any{
 			"event":     "data",

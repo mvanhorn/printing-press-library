@@ -203,7 +203,7 @@ Do NOT use it to read individual modlog entries; use 'modlog' instead.`, "\n"),
 				}
 				return nil
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printNovelJSON(cmd.OutOrStdout(), view, flags)
 		},
 	}
 	cmd.Flags().Int64Var(&flagCommunityID, "community-id", 0, "Only actions in this community id")

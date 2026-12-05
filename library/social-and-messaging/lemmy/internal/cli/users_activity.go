@@ -186,7 +186,7 @@ Do NOT use it to fetch the raw profile; use 'users' instead.`, "\n"),
 				}
 				return printAutoTable(w, table)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printNovelJSON(cmd.OutOrStdout(), view, flags)
 		},
 	}
 	cmd.Flags().IntVar(&flagPages, "pages", 3, "Pages of history to sample (50 posts and 50 comments per page)")

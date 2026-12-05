@@ -106,7 +106,7 @@ Do NOT use it for one community's full details; use 'communities get' instead.`,
 				}
 				return printAutoTable(cmd.OutOrStdout(), table)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+			return printNovelJSON(cmd.OutOrStdout(), rows, flags)
 		},
 	}
 	return cmd

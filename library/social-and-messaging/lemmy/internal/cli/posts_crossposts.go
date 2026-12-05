@@ -151,7 +151,7 @@ http/https scheme); --loose keeps every search hit.`, "\n"),
 				}
 				return printAutoTable(w, table)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printNovelJSON(cmd.OutOrStdout(), view, flags)
 		},
 	}
 	cmd.Flags().IntVar(&flagPages, "pages", 2, "Search result pages to read (50 posts per page)")

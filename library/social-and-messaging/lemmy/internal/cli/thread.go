@@ -193,7 +193,7 @@ Do NOT use it to page through a flat list of comments; use 'comments list' inste
 			// top-level comments while nested replies keep it.
 			// Keep deleted/removed too, or blanked comments show up as empty
 			// content with no explanation.
-			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "content", "replies", "depth", "author", "deleted", "removed")
+			return printNovelJSON(cmd.OutOrStdout(), view, flags)
 		},
 	}
 	cmd.Flags().IntVar(&flagMaxDepth, "max-depth", 0, "Only keep replies up to this depth below the top level (0 for no limit)")

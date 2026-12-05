@@ -148,7 +148,16 @@ large datasets as it has no memory pressure.`,
 					break
 				}
 				items, nextCursor, hasMore := extractResourcePage(data, config)
-				if items == nil {
+				if resource == "modlog" {
+					// Lemmy's modlog holds one list per action type, which the
+					// generic extractor cannot split. Flatten each page into one
+					// row per action and keep paging until every list is empty.
+					flat, flatErr := flattenModlogPage(data)
+					if flatErr != nil {
+						return fmt.Errorf("export modlog: %w", flatErr)
+					}
+					items, nextCursor, hasMore = flat, "", false
+				} else if items == nil {
 					items = []json.RawMessage{data}
 				}
 				for _, item := range items {

@@ -138,7 +138,7 @@ other communities they moderate.`, "\n"),
 				}
 				return printAutoTable(cmd.OutOrStdout(), table)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printNovelJSON(cmd.OutOrStdout(), view, flags)
 		},
 	}
 	cmd.Flags().IntVar(&flagLimit, "limit", 25, "Maximum moderators to look up (0 for all; each needs one profile request)")

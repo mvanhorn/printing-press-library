@@ -151,7 +151,7 @@ Do NOT use it to list every federated instance; use 'federation' instead.`, "\n"
 				}
 				return nil
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printNovelJSON(cmd.OutOrStdout(), view, flags)
 		},
 	}
 	cmd.Flags().StringVar(&flagDomain, "domain", "", "Also report whether this domain (e.g. lemmy.ml) is linked, allowed or blocked")
