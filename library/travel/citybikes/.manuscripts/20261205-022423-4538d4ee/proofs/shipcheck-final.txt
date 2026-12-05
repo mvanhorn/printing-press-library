@@ -1,0 +1,161 @@
+shipcheck: phase5 acceptance marker matches this tree; verify will run without --fix
+
+=== verify ===
+Runtime Verification: <runstate>/slot-09-009c3a42/runs/20261205-022423-4538d4ee/working/citybikes-pp-cli/citybikes-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:export           static       PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+doctor                         local        PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+history                        read         PASS   PASS     FAIL     2/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+nearest                        read         PASS   PASS     PASS     3/3
+networks                       read         PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+search                         data-layer   PASS   PASS     PASS     3/3
+stations                       read         PASS   PASS     PASS     3/3
+summary                        read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+trip                           read         PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS networks get
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources networks]
+Pass Rate: 100% (33/33 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 10 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-09-009c3a42/runs/20261205-022423-4538d4ee/working/citybikes-pp-cli/spec.yaml (bundled)
+dogfood: caller --spec=<runstate>/slot-09-009c3a42/runs/20261205-022423-4538d4ee/research/citybikes-spec.yaml overridden by bundled <runstate>/slot-09-009c3a42/runs/20261205-022423-4538d4ee/working/citybikes-pp-cli/spec.yaml
+Dogfood Report: citybikes-pp-cli
+================================
+
+Path Validity:     0/0 valid (SKIP)
+  Detail: internal-yaml spec: paths validated at parse time
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     PARTIAL
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: uses generic Search only or direct SQL
+  Domain tables: 4
+
+Examples:          10/10 commands have examples (PASS)
+
+Novel Features:    5/5 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: citybikes-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== citybikes-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: citybikes
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       8/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          10/10
+  MCP Desc Quality     10/10
+  MCP Token Efficiency 10/10
+  MCP Remote Transport 10/10
+  MCP Tool Design      7/10
+  MCP Surface Strategy N/A
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              9/10
+  Vision               9/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           N/A
+  Data Pipeline Integrity 7/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 92/100 - Grade A
+  Denominator: infrastructure 190, domain 40
+  Note: omitted from denominator: mcp_surface_strategy, auth_protocol, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: no_stage (no staged binary found)
+  Review: pass
+  Passed: 5/5  (100% pass rate, 0 skipped)
+
+Gaps:
+  - MCP: 2 tools (2 public, 0 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         15.578s
+  validate-narrative  PASS    0         522ms
+  dogfood           PASS    0         11.314s
+  workflow-verify   PASS    0         36ms
+  apify-audit       PASS    0         128ms
+  verify-skill      PASS    0         48.794s
+  scorecard         PASS    0         5.813s
+
+Verdict: PASS (7/7 legs passed)
