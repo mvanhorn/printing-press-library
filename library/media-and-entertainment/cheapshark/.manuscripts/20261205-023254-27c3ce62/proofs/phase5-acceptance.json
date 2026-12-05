@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "95a0a497b014859e9cff34f3370f04e509c5b1c59754f12f8bea6996c7fe7f69",
+  "source_fingerprint": "ec82c5e129ff157236d17056603bccbe11545d2a77c3f69e7d1fa64693b23fbe",
   "source_files": {
     "cmd/cheapshark-pp-cli/main.go": "47caa803ba8bdfd8dccb5babdfe66029a8c238eb68329a25cb4f44ad728e52d4",
     "cmd/cheapshark-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -63,7 +63,7 @@
     "internal/cli/price_test.go": "d50de95b00c462a4bc693f2e85db387f606d57b885f13963885e437ac1252dc6",
     "internal/cli/profile.go": "bb9084c093e30256c727337405206f7d97a0f5b7f04c4c39f331a5410d60fb57",
     "internal/cli/resource_paths.go": "a65e6075b169a475d177cb4e5e9b2fa9e41f44227dc2f3639ef775259230da29",
-    "internal/cli/root.go": "ca1f3765afec4e7de1079c298b22576a71522eaa7e20324dcba591d5aa49e677",
+    "internal/cli/root.go": "102e5e31875ae408acaf862e418559c31899bd1305b4596752c070fa599fe8dd",
     "internal/cli/root_test.go": "35de7b72ecaeee7a9a3552e64d2ca9f55075c0015306b3c5f7dc26f5d335651c",
     "internal/cli/search.go": "445b6c320126b4184deed7e9bcda5584e872c9cca320eef9b5003fb8cf44dc46",
     "internal/cli/stores.go": "48ed57baf875dcc425826bcfd383647388960219d40dc13daa4464fe96830898",
@@ -81,7 +81,8 @@
     "internal/cli/verdict_test.go": "ed3382896bd6a3344e01493bd1afb409f1acab942ceb31074eb3da9d69dd4e41",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
     "internal/cli/watch.go": "54125a2d0d7887304ea8592b667aeae0f7b4627022abc0e3624860298a7a9c4c",
-    "internal/cli/watch_check.go": "b7242a866ccdf6811082f841493f084aec23205d74d4fb812cffc1db49a0cfdd",
+    "internal/cli/watch_behavior_test.go": "60356030b75b492329d65fbdb323339708259e54a1b45c9f5ddc78e08cf721db",
+    "internal/cli/watch_check.go": "33c280456be18d0cc70a4169b9ff34f18e5649a2bf24ab98606d8beef5f39037",
     "internal/cli/watch_test.go": "23e24c8f91dddaf3cc471a43aab26890c40126fdbaf6c5e2662901fb8038b1ad",
     "internal/cli/which.go": "fa02f3d664410f39548350104dc909dcb426af6e7b466c733809e3efde56b4ba",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",

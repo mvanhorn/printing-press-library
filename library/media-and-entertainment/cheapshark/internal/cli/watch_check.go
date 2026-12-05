@@ -259,13 +259,29 @@ Do NOT use it for an ad hoc list of games; use 'compare' instead.`, "\n"),
 					}
 					fmt.Fprintf(tw, "%s\t%s (%s)\t$%.2f\t%s\t%s\t$%.2f\t%s\n", flag, termSafe(r.Title), termSafe(r.GameID), r.Price, termSafe(r.Store), fmtOptPrice(r.Target), r.CheapestEver, change)
 				}
-				return tw.Flush()
+				if err := tw.Flush(); err != nil {
+					return err
+				}
+				return watchCheckOutcome(view, len(entries))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			if err := printJSONFiltered(cmd.OutOrStdout(), view, flags); err != nil {
+				return err
+			}
+			return watchCheckOutcome(view, len(entries))
 		},
 	}
 	cmd.Flags().BoolVar(&onlyHits, "hits", false, "Only list games at or below target or at their all-time low")
 	return cmd
+}
+
+// watchCheckOutcome turns a run where no watched game could be checked into
+// an API error, so a scheduled check sees an outage as a failure. The output
+// (with fetch_failures) has already been written.
+func watchCheckOutcome(view watchCheckView, watched int) error {
+	if watched > 0 && view.Checked == 0 && len(view.Failures) > 0 {
+		return apiErr(fmt.Errorf("none of the %d watched games could be checked", watched))
+	}
+	return nil
 }
 
 func nullableFloat(f float64) any {

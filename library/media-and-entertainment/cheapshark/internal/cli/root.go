@@ -985,7 +985,9 @@ func localDataDisabled() bool {
 
 // localDataWriterCommands are the generated commands whose job is to copy API
 // data into the local store, keyed by command path below the root.
-var localDataWriterCommands = map[string]bool{"sync": true, "workflow archive": true}
+// The hand-written watch writers save game titles and price snapshots, so
+// they are blocked too.
+var localDataWriterCommands = map[string]bool{"sync": true, "workflow archive": true, "watch add": true, "watch check": true}
 
 // applyLocalDataEnv folds the local-data env switches into the parsed flags.
 // The disable switch outranks every flag so an agent-supplied argument cannot
