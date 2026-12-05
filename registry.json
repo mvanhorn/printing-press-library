@@ -5347,6 +5347,12 @@
         "Filter deals by store name (steam, gog, fanatical) instead of numeric store IDs."
       ],
       "path": "library/media-and-entertainment/cheapshark",
+      "release": {
+        "cli_name": "cheapshark-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:25:22Z",
+        "source_commit": "ea6fcb694a326d0b839ad21f82c0bd602113d57d"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
