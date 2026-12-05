@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/citybikes-pp-cli
+/citybikes-pp-cli.exe
+/citybikes-pp-mcp
+/citybikes-pp-mcp.exe
+/bin/
+/build/
+/dist/
