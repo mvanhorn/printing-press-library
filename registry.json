@@ -5632,6 +5632,12 @@
         "See how a station's bikes and docks changed over time, or its typical availability by hour of day, from snapshots this CLI records on each live fetch."
       ],
       "path": "library/travel/citybikes",
+      "release": {
+        "cli_name": "citybikes-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:20:55Z",
+        "source_commit": "789de4e133d7c23d70d40336d360b6b4826b1caa"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
@@ -7903,6 +7909,63 @@
         ],
         "tool_count": 4,
         "public_tool_count": 4,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
+      "name": "deps-dev",
+      "category": "developer-tools",
+      "api": "deps.dev",
+      "description": "Open source package due diligence from the terminal: transitive advisory audits, license rollups, keyless OpenSSF Scorecards and nearest clean versions for npm, PyPI, Go, Maven, Cargo and NuGet packages (transitive graph commands cover npm, PyPI, Maven and Cargo).",
+      "homepage": "https://deps.dev",
+      "search_terms": [
+        "deps-dev",
+        "deps.dev",
+        "deps-dev-pp-cli",
+        "Open source package due diligence from the terminal: transitive advisory audits, license rollups, keyless OpenSSF Scorecards and nearest clean versions for npm, PyPI, Go, Maven, Cargo and NuGet packages (transitive graph commands cover npm, PyPI, Maven and Cargo).",
+        "Transitive advisory audit",
+        "audit",
+        "List every node in a package's resolved dependency graph that carries a security advisory, with path, aliases and CVSS.",
+        "Keyless scorecard",
+        "scorecard",
+        "Show a project's OpenSSF Scorecard worst-first, from a repo id or a package name.",
+        "One-shot package verdict",
+        "vet",
+        "One row per package: default version, deprecation, days since release, licenses, direct advisories, provenance, stars and scorecard.",
+        "Version dependency diff",
+        "compare",
+        "See dependencies added, removed and bumped between two versions, plus advisories introduced or fixed.",
+        "Nearest clean version",
+        "upgrade",
+        "Find the nearest newer version with no known advisories, in the same major and overall.",
+        "Graph license inventory",
+        "licenses",
+        "Group every dependency in the resolved graph by license, flag copyleft and unknown licenses, and fail on a deny list.",
+        "Identify artifact by hash",
+        "identify",
+        "Hash a local file and find which package versions ship it, with licenses and advisories.",
+        "CVE blast radius over cached graphs",
+        "affected",
+        "Find which packages you already audited contain a given advisory, offline from the local cache (run audit first)."
+      ],
+      "path": "library/developer-tools/deps-dev",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "deps-dev-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 8,
+        "public_tool_count": 8,
         "auth_type": "none",
         "env_vars": [],
         "mcp_ready": "full",
