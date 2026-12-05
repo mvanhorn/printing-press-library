@@ -1,0 +1,55 @@
+version: 2
+project_name: us-treasury-fiscaldata-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: us-treasury-fiscaldata-pp-cli
+    main: ./cmd/us-treasury-fiscaldata-pp-cli
+    binary: us-treasury-fiscaldata-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: us-treasury-fiscaldata-pp-mcp
+    main: ./cmd/us-treasury-fiscaldata-pp-mcp
+    binary: us-treasury-fiscaldata-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: us-treasury-fiscaldata-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Every U.S. Treasury Fiscal Data table as a command, plus answers like debt change, debt-limit headroom and FX as-of rates."
+    install: |
+      bin.install "us-treasury-fiscaldata-pp-cli"
+      bin.install "us-treasury-fiscaldata-pp-mcp"
