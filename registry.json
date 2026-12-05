@@ -18239,6 +18239,12 @@
         "Resample locally stored candle history (filled by candles pull) to any interval such as 2h, 4h, or 12h, past Kraken's 720-bar limit."
       ],
       "path": "library/payments/kraken",
+      "release": {
+        "cli_name": "kraken-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:57:58Z",
+        "source_commit": "f8f9a096dcbac25ca9131560439115db46702303"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
