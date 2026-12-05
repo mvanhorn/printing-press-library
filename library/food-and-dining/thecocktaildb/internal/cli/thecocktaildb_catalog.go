@@ -326,14 +326,32 @@ func emptyResultNote(scanned int, fallback string) string {
 // usable either way. A variable so tests can shorten it.
 var catalogRetryBudget = 15 * time.Second
 
-// loadCatalog opens the local store and returns every synced drink. It fills
-// the catalog on first use and retries letters that failed earlier.
-func loadCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbPath string) (*store.Store, []cocktail.Drink, error) {
+// loadCatalog opens the local store and returns every synced drink plus the
+// bar inventory. It fills the catalog on first use and retries letters that
+// failed earlier. The bar is read before any network work, so a retry that
+// outlasts --timeout cannot leave the caller with an expired context for its
+// remaining local reads.
+func loadCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbPath string) (*store.Store, []cocktail.Drink, []string, error) {
 	path := catalogDBPath(dbPath)
 	db, err := store.OpenWithContext(ctx, path)
 	if err != nil {
-		return nil, nil, fmt.Errorf("opening database: %w", err)
+		return nil, nil, nil, fmt.Errorf("opening database: %w", err)
 	}
+	bar, err := barNames(ctx, db)
+	if err != nil {
+		_ = db.Close() // already returning the read error
+		return nil, nil, nil, err
+	}
+	db, drinks, err := loadCatalogDrinks(ctx, cmd, flags, db)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return db, drinks, bar, nil
+}
+
+// loadCatalogDrinks reads the stored catalog from an open store, filling or
+// retrying it as needed. It closes db on error.
+func loadCatalogDrinks(ctx context.Context, cmd *cobra.Command, flags *rootFlags, db *store.Store) (*store.Store, []cocktail.Drink, error) {
 	drinks, err := readCatalog(ctx, db)
 	if err != nil {
 		_ = db.Close() // already returning the read error

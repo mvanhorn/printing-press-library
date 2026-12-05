@@ -35,17 +35,13 @@ Do NOT use this command for an unconstrained live random drink; use 'drinks rand
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			db, drinks, err := loadCatalog(ctx, cmd, flags, dbPath)
+			db, drinks, bar, err := loadCatalog(ctx, cmd, flags, dbPath)
 			if err != nil {
 				return err
 			}
 			defer db.Close()
 			pool := filterDrinks(drinks, category, glass, nonAlcoholic, iba)
 			if makeable {
-				bar, err := barNames(ctx, db)
-				if err != nil {
-					return err
-				}
 				have := cocktail.NormSet(append(append([]string{}, bar...), cocktail.Staples...))
 				ok := make([]cocktail.Drink, 0, len(pool))
 				for _, m := range cocktail.Makeable(pool, have, 0) {

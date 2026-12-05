@@ -66,15 +66,11 @@ free key exposes (25 per first letter), not the full database.`, "\n"),
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			db, drinks, err := loadCatalog(ctx, cmd, flags, dbPath)
+			db, drinks, bar, err := loadCatalog(ctx, cmd, flags, dbPath)
 			if err != nil {
 				return err
 			}
 			defer db.Close()
-			bar, err := barNames(ctx, db)
-			if err != nil {
-				return err
-			}
 			assumed := cocktail.Staples
 			if cmd.Flags().Changed("assume") {
 				assumed = assume

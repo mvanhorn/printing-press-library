@@ -269,7 +269,7 @@ func TestLoadCatalogRetryUsesOwnBudgetAndFallsBack(t *testing.T) {
 	cmd.SetContext(cmdCtx)
 
 	start := time.Now()
-	db, drinks, err := loadCatalog(cmdCtx, cmd, flags, path)
+	db, drinks, _, err := loadCatalog(cmdCtx, cmd, flags, path)
 	if err != nil {
 		t.Fatalf("loadCatalog: %v (stderr: %s)", err, stderr.String())
 	}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "thecocktaildb-store-id-overrides",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011304-8acf9e13",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The store keys drinks by idDrink and ingredients by idIngredient instead of a content hash.",
+  "reason": "resourceIDFieldOverrides was generated empty and the generic id fallbacks miss TheCocktailDB's idDrink/idIngredient, so every row was stored under a parameter fingerprint. A changed drink became a second row instead of replacing the first, and partial lookups could not merge into full records.",
+  "files": ["internal/store/store.go"],
+  "markers": ["\"drinks\":      \"idDrink\"", "\"ingredients\": \"idIngredient\""],
+  "validated_outcome": "TestCatalogRefreshDropsClearedFields: a refreshed drink replaces its stored row, so a cleared ingredient and measure are gone; fails with the merge on the catalog write path."
+}

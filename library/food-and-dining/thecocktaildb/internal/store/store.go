@@ -2778,7 +2778,13 @@ func (s *Store) UpsertLists(data json.RawMessage) error {
 // Includes both flat resources and dependent (parent-child) resources so a
 // child path-item annotated with x-resource-id resolves the same as a flat
 // path-item.
-var resourceIDFieldOverrides = map[string]string{}
+var resourceIDFieldOverrides = map[string]string{
+	// TheCocktailDB names its ids idDrink / idIngredient, which the generic
+	// fallbacks miss; without these, rows were keyed by a content hash, so a
+	// changed drink became a second row instead of replacing the first.
+	"drinks":      "idDrink",
+	"ingredients": "idIngredient",
+}
 
 // Only typed resources with no identity field may be stored under a
 // parameter fingerprint. Unlisted resources still increment extractFailures

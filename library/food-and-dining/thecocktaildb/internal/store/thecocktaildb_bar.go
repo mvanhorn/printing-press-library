@@ -289,11 +289,11 @@ func (s *Store) upsertCatalogItemTx(tx *sql.Tx, resourceType string, item json.R
 	if id == "" {
 		return false, nil
 	}
+	// Catalog items are full search.php records, so they replace the stored
+	// row outright: a field the API cleared (an ingredient or measure set to
+	// null) must not survive the refresh. The keep-richer merge stays on the
+	// partial-lookup write paths (filter results, single lookups).
 	storageID := resourceStorageID(resourceType, id, obj)
-	item = s.mergeIncomingResourceData(tx, resourceType, storageID, item)
-	if merged, err := DecodeJSONObject(item); err == nil {
-		obj = merged
-	}
 	if err := s.upsertGenericResourceTx(tx, resourceType, storageID, item); err != nil {
 		return false, fmt.Errorf("upserting %s/%s: %w", resourceType, storageID, err)
 	}

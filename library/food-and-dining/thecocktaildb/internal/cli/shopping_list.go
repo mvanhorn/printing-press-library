@@ -127,6 +127,21 @@ With --subtract-bar, ingredients in your local bar are left off the list.`, "\n"
 			if err != nil {
 				return err
 			}
+			// Read the bar before the live fetches so slow lookups that use up
+			// --timeout cannot fail this local read afterwards.
+			have := map[string]bool{}
+			if subtractBar {
+				db, err := openBar(ctx, dbPath)
+				if err != nil {
+					return err
+				}
+				bar, err := barNames(ctx, db)
+				_ = db.Close() // read-only handle; barNames error takes precedence
+				if err != nil {
+					return err
+				}
+				have = cocktail.NormSet(bar)
+			}
 			drinks := make([]cocktail.Drink, 0, len(args))
 			names := make([]string, 0, len(args))
 			failures := make([]string, 0)
@@ -148,19 +163,6 @@ With --subtract-bar, ingredients in your local bar are left off the list.`, "\n"
 			}
 			if len(failures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d drinks could not be fetched; list built from the remaining %d\n", len(failures), len(args), len(drinks))
-			}
-			have := map[string]bool{}
-			if subtractBar {
-				db, err := openBar(ctx, dbPath)
-				if err != nil {
-					return err
-				}
-				bar, err := barNames(ctx, db)
-				_ = db.Close() // read-only handle; barNames error takes precedence
-				if err != nil {
-					return err
-				}
-				have = cocktail.NormSet(bar)
 			}
 			items, inBar := buildShoppingList(drinks, servings, have)
 			view := shoppingView{Drinks: names, Servings: servings, Items: items, AlreadyInBar: inBar, FetchFailures: failures}

@@ -36,15 +36,11 @@ list those drinks. Use it to decide which bottle to buy next.`, "\n"),
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			db, drinks, err := loadCatalog(ctx, cmd, flags, dbPath)
+			db, drinks, bar, err := loadCatalog(ctx, cmd, flags, dbPath)
 			if err != nil {
 				return err
 			}
 			defer db.Close()
-			bar, err := barNames(ctx, db)
-			if err != nil {
-				return err
-			}
 			have := cocktail.NormSet(append(append([]string{}, bar...), cocktail.Staples...))
 			ranking := cocktail.RankUnlocks(drinks, have)
 			if top > 0 && len(ranking) > top {
