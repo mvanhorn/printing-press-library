@@ -72,3 +72,26 @@ func lookupTableArg(name string) (nlm.Table, error) {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
+
+// nlmItemsData returns the items array of a normalized search envelope
+// ({table,total,returned,total_capped,items}) so human tables, counts and CSV
+// see one row per code. Any other payload is returned unchanged.
+func nlmItemsData(data json.RawMessage) json.RawMessage {
+	var env struct {
+		Table string          `json:"table"`
+		Items json.RawMessage `json:"items"`
+	}
+	if json.Unmarshal(data, &env) != nil || env.Table == "" || len(env.Items) == 0 || env.Items[0] != '[' {
+		return data
+	}
+	return env.Items
+}
+
+// nlmHasPrefix compares a code prefix the way the table matches codes:
+// case-sensitive for UCUM (mg and Mg are different units), case-insensitive otherwise.
+func nlmHasPrefix(t nlm.Table, s, prefix string) bool {
+	if t.Command == "ucum" {
+		return strings.HasPrefix(s, prefix)
+	}
+	return strings.HasPrefix(strings.ToUpper(s), strings.ToUpper(prefix))
+}

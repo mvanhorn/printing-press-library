@@ -29,11 +29,15 @@ type crosswalkRow struct {
 }
 
 type crosswalkView struct {
-	Input    string         `json:"input"`
-	Mode     string         `json:"mode"`
-	ICD9Name string         `json:"icd9_name,omitempty"`
-	Rows     []crosswalkRow `json:"rows"`
-	Note     string         `json:"note"`
+	Input    string `json:"input"`
+	Mode     string `json:"mode"`
+	ICD9Code string `json:"icd9_code,omitempty"`
+	ICD9Name string `json:"icd9_name,omitempty"`
+	// ICD9Procedure is set when the input also reads as an ICD-9-CM procedure
+	// code; the crosswalk source tables carry only diagnosis codes.
+	ICD9Procedure string         `json:"icd9_procedure,omitempty"`
+	Rows          []crosswalkRow `json:"rows"`
+	Note          string         `json:"note"`
 }
 
 func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
@@ -43,6 +47,7 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 		Short: "Map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes.",
 		Long: "Map a legacy ICD-9-CM code or a condition/procedure name (the <query>) to suggested ICD-10-CM codes using the " +
 			"conditions and procedures tables' crosswalk fields. Suggestions only, not CMS GEMs; codes ending in '?' need an episode character. " +
+			"The source tables carry ICD-9-CM diagnosis codes only; procedure-shaped input is named in icd9_procedure but not mapped. " +
 			"Use this command to map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes. " +
 			"Do NOT use it for general multi-table text search; use 'find'.",
 		Example: strings.Trim(`
@@ -72,28 +77,33 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 			}
 			view := crosswalkView{Input: input, Mode: "term", Rows: make([]crosswalkRow, 0),
 				Note: "suggested mappings from the NLM conditions/procedures tables; not CMS GEMs"}
-			isICD9 := false
-			icd9Table := ""
+			// The conditions and procedures tables store ICD-9-CM *diagnosis*
+			// codes in term_icd9_code (even the procedures table), so lookups
+			// use the dotted diagnosis form (25000 -> 250.00). An undotted input
+			// that also fits the ICD-9 procedure shape (4513 -> 45.13) is named
+			// separately so the caller can see the ambiguity.
+			dxCode, sgCode := "", ""
 			for _, ct := range nlm.CandidateTables(input) {
-				if (ct == "icd9cm-dx" || ct == "icd9cm-sg") && icd9Table == "" {
-					isICD9 = true
-					icd9Table = ct
+				variants := nlm.CodeVariants(ct, input)
+				switch ct {
+				case "icd9cm-dx":
+					dxCode = variants[len(variants)-1]
+				case "icd9cm-sg":
+					sgCode = variants[len(variants)-1]
 				}
 			}
-			queryCode := input
-			if isICD9 {
-				// term_icd9_code stores the dotted form; normalize 25000 -> 250.00.
-				variants := nlm.CodeVariants(icd9Table, input)
-				queryCode = variants[len(variants)-1]
-			}
+			isICD9 := dxCode != "" || sgCode != ""
 			ef := "primary_name,icd10cm,term_icd9_code,term_icd9_text"
 			for _, name := range []string{"conditions", "procedures"} {
 				t, _ := nlm.Lookup(name)
 				params := map[string]string{"terms": input, "maxList": itoa(max), "ef": ef}
 				if isICD9 {
-					params["terms"] = queryCode
+					if dxCode == "" {
+						continue
+					}
+					params["terms"] = dxCode
 					params["sf"] = "term_icd9_code"
-					params["q"] = nlm.ExactQuery("term_icd9_code", queryCode)
+					params["q"] = nlm.ExactQuery("term_icd9_code", dxCode)
 				}
 				res, err := nlmSearch(ctx, c, t, params)
 				if err != nil {
@@ -105,19 +115,34 @@ func newNovelCrosswalkCmd(flags *rootFlags) *cobra.Command {
 			}
 			if isICD9 {
 				view.Mode = "icd9"
-				for _, name := range []string{"icd9cm-dx", "icd9cm-sg"} {
-					t9, _ := nlm.Lookup(name)
-					if item, _, err := nlmExact(ctx, c, t9, input); err == nil && item != nil {
+				view.ICD9Code = dxCode
+				if dxCode != "" {
+					t9, _ := nlm.Lookup("icd9cm-dx")
+					if item, _, err := nlmExact(ctx, c, t9, dxCode); err == nil && item != nil {
 						view.ICD9Name = item.Name(t9)
-						break
 					}
+				}
+				if sgCode != "" {
+					t9, _ := nlm.Lookup("icd9cm-sg")
+					if item, _, err := nlmExact(ctx, c, t9, sgCode); err == nil && item != nil {
+						view.ICD9Procedure = item.DisplayCode() + " " + item.Name(t9)
+					}
+				}
+				switch {
+				case dxCode == "":
+					view.Note = "ICD-9-CM procedure codes are not in the crosswalk source tables (they carry diagnosis codes only); " + view.Note
+				case view.ICD9Procedure != "":
+					view.Note = "input also reads as ICD-9-CM procedure " + view.ICD9Procedure + ", which the crosswalk source tables do not carry; rows are for diagnosis " + dxCode + "; " + view.Note
 				}
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 			}
 			if view.ICD9Name != "" {
-				fmt.Fprintf(cmd.OutOrStdout(), "ICD-9 %s: %s\n", input, view.ICD9Name)
+				fmt.Fprintf(cmd.OutOrStdout(), "ICD-9 diagnosis %s: %s\n", view.ICD9Code, view.ICD9Name)
+			}
+			if view.ICD9Procedure != "" {
+				fmt.Fprintf(cmd.OutOrStdout(), "ICD-9 procedure %s (not covered by the crosswalk tables)\n", view.ICD9Procedure)
 			}
 			if len(view.Rows) == 0 {
 				fmt.Fprintln(cmd.OutOrStdout(), "No crosswalk suggestions found.")

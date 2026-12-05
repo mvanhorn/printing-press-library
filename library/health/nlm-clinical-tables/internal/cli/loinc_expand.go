@@ -82,6 +82,7 @@ func newNovelLoincExpandCmd(flags *rootFlags) *cobra.Command {
 				items = res.Items
 			}
 			out := make([]loincExpanded, 0, len(items))
+			failed := 0
 			for _, it := range items {
 				row := loincExpanded{LoincNum: it.Code(), Text: it.Name(t), Answers: make([]loincAnswer, 0)}
 				data, err := c.Get(ctx, "/loinc_answers", map[string]string{"loinc_num": row.LoincNum})
@@ -94,17 +95,31 @@ func newNovelLoincExpandCmd(flags *rootFlags) *cobra.Command {
 						SequenceNo     any    `json:"SequenceNo"`
 						Score          any    `json:"Score"`
 					}
-					if err := json.Unmarshal(data, &raw); err == nil {
+					if err := json.Unmarshal(data, &raw); err != nil {
+						row.Error = "decoding answer list: " + err.Error()
+					} else {
 						for _, a := range raw {
 							row.Answers = append(row.Answers, loincAnswer{AnswerStringID: a.AnswerStringID, DisplayText: a.DisplayText, SequenceNo: a.SequenceNo, Score: a.Score})
 						}
 					}
 				}
 				row.HasAnswers = len(row.Answers) > 0
+				if row.Error != "" {
+					failed++
+				}
 				out = append(out, row)
 			}
+			answersErr := func() error {
+				if failed == 0 {
+					return nil
+				}
+				return apiErr(fmt.Errorf("answer list lookup failed for %d of %d questions (see error fields); results are incomplete", failed, len(out)))
+			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "error")
+				if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "error"); err != nil {
+					return err
+				}
+				return answersErr()
 			}
 			if len(out) == 0 {
 				fmt.Fprintln(cmd.OutOrStdout(), "No matching LOINC questions found.")
@@ -112,14 +127,17 @@ func newNovelLoincExpandCmd(flags *rootFlags) *cobra.Command {
 			}
 			for _, r := range out {
 				fmt.Fprintf(cmd.OutOrStdout(), "%s  %s\n", r.LoincNum, r.Text)
-				if !r.HasAnswers {
+				switch {
+				case r.Error != "":
+					fmt.Fprintf(cmd.OutOrStdout(), "    (answer lookup failed: %s)\n", r.Error)
+				case !r.HasAnswers:
 					fmt.Fprintln(cmd.OutOrStdout(), "    (no answer list)")
 				}
 				for _, a := range r.Answers {
 					fmt.Fprintf(cmd.OutOrStdout(), "    %-10s %s\n", a.AnswerStringID, a.DisplayText)
 				}
 			}
-			return nil
+			return answersErr()
 		},
 	}
 	cmd.Flags().IntVar(&max, "max", 3, "Maximum questions to expand when searching by phrase (1-50)")

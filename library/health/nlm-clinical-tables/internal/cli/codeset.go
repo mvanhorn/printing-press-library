@@ -114,7 +114,7 @@ func newNovelCodesetCmd(flags *rootFlags) *cobra.Command {
 					code := it.Code()
 					if prefix != "" {
 						display, _ := it[nlm.FieldKey(field)].(string)
-						if !strings.HasPrefix(strings.ToUpper(code), strings.ToUpper(prefix)) && !strings.HasPrefix(strings.ToUpper(display), strings.ToUpper(prefix)) {
+						if !nlmHasPrefix(t, code, prefix) && !nlmHasPrefix(t, display, prefix) {
 							continue
 						}
 					}

@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -74,5 +75,32 @@ func TestLookupTableArg(t *testing.T) {
 	}
 	if _, err := lookupTableArg("nope"); err == nil || !strings.Contains(err.Error(), "valid tables") {
 		t.Fatalf("expected usage error, got %v", err)
+	}
+}
+
+func TestNLMItemsData(t *testing.T) {
+	env := json.RawMessage(`{"table":"icd10cm","total":2,"returned":2,"total_capped":false,"items":[{"code":"E11.9"},{"code":"E10.9"}]}`)
+	got := nlmItemsData(env)
+	var rows []map[string]any
+	if err := json.Unmarshal(got, &rows); err != nil || len(rows) != 2 {
+		t.Fatalf("expected 2 rows, got %s (%v)", got, err)
+	}
+	other := json.RawMessage(`[{"AnswerStringID":"LA1"}]`)
+	if string(nlmItemsData(other)) != string(other) {
+		t.Fatalf("non-envelope payload must pass through unchanged")
+	}
+}
+
+func TestNLMHasPrefixUCUMCaseSensitive(t *testing.T) {
+	ucum, _ := nlm.Lookup("ucum")
+	if nlmHasPrefix(ucum, "Mg", "mg") {
+		t.Fatal("ucum prefix must be case-sensitive (Mg is not mg)")
+	}
+	if !nlmHasPrefix(ucum, "mg/dL", "mg") {
+		t.Fatal("ucum prefix should match same case")
+	}
+	icd, _ := nlm.Lookup("icd10cm")
+	if !nlmHasPrefix(icd, "E11.9", "e11") {
+		t.Fatal("icd10cm prefix should be case-insensitive")
 	}
 }

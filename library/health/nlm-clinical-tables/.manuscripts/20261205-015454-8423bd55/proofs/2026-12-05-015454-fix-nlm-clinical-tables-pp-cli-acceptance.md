@@ -11,3 +11,9 @@ Acceptance Report: nlm-clinical-tables
   Printing Press issues: 1
     - live dogfood classifies search-ness only by a positional literally named <query>; a <terms> positional on a search command is probed as a lookup and fails on empty results
   Gate: PASS
+
+Review round 1 fixes (re-verified with full live dogfood, 198/198):
+  - crosswalk: ICD-9 lookups use the dotted diagnosis form for both source tables (their term_icd9_code holds diagnosis codes); procedure-shaped input (4513 -> 45.13) is reported in icd9_procedure instead of being silently mapped
+  - codeset: --prefix matching is case-sensitive for UCUM (mg vs Mg)
+  - loinc expand: failed or undecodable answer lookups are reported per row and exit 5
+  - endpoint commands: human tables, counts and CSV use the normalized items array
