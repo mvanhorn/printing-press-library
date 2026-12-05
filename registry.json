@@ -7952,6 +7952,12 @@
         "Find which packages you already audited contain a given advisory, offline from the local cache (run audit first)."
       ],
       "path": "library/developer-tools/deps-dev",
+      "release": {
+        "cli_name": "deps-dev-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:22:04Z",
+        "source_commit": "e594a9ed55e481e81a1a9fdff90a71a8b5993395"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
