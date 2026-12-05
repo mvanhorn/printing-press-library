@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/kraken-pp-cli
+/kraken-pp-cli.exe
+/kraken-pp-mcp
+/kraken-pp-mcp.exe
+/bin/
+/build/
+/dist/
