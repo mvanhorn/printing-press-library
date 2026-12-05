@@ -20959,6 +20959,12 @@
         "Map a list of MONDO, OMIM, or Orphanet IDs to their equivalents, flagging unmapped and one-to-many IDs."
       ],
       "path": "library/health/monarch-initiative",
+      "release": {
+        "cli_name": "monarch-initiative-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:29:20Z",
+        "source_commit": "a22a804329705b594b4011fbfbc65aa7dbaa5056"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
@@ -22418,6 +22424,56 @@
         ],
         "tool_count": 28,
         "public_tool_count": 28,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
+      "name": "noaa-tides",
+      "category": "other",
+      "api": "NOAA Tides & Currents",
+      "description": "NOAA tide predictions, water levels, currents and weather sensor data from the terminal, plus tide windows, slack water, surge and flood checks the API does not compute.",
+      "homepage": "https://tidesandcurrents.noaa.gov",
+      "search_terms": [
+        "noaa-tides",
+        "NOAA Tides & Currents",
+        "noaa-tides-pp-cli",
+        "NOAA tide predictions, water levels, currents and weather sensor data from the terminal, plus tide windows, slack water, surge and flood checks the API does not compute.",
+        "Nearest-place tide answer",
+        "tides near",
+        "Get the next highs and lows at the closest tide station to a coordinate, with station name and distance.",
+        "Tide threshold windows",
+        "tides window",
+        "List the time windows when predicted water is below (or above) a height, with start, end, duration and extreme.",
+        "Slack-water windows",
+        "currents slack",
+        "Find slack-water windows at a current station and what flood or ebb follows.",
+        "Surge residual",
+        "surge",
+        "Observed minus predicted water level over any date range, with peak residual and when it happened.",
+        "Conditions snapshot",
+        "conditions",
+        "Latest water level, prediction, residual, wind, air and water temperature, and pressure at a station in one object.",
+        "Flood outlook",
+        "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds."
+      ],
+      "path": "library/other/noaa-tides",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "noaa-tides-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 30,
+        "public_tool_count": 30,
         "auth_type": "none",
         "env_vars": [],
         "mcp_ready": "full",
