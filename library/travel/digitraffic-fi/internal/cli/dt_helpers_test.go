@@ -179,3 +179,13 @@ func TestFlattenCoords(t *testing.T) {
 		t.Fatalf("flattenCoords = %v", got)
 	}
 }
+
+func TestMinDistanceKmGeoObject(t *testing.T) {
+	obj := json.RawMessage(`{"type":"Point","coordinates":[24.9384,60.1699]}`)
+	if d, ok := minDistanceKm(obj, 60.1699, 24.9384); !ok || d > 0.01 {
+		t.Fatalf("geometry object distance = %v %v", d, ok)
+	}
+	if got := flattenCoords(json.RawMessage(`{"geometry":{"coordinates":[[1,2],[3,4]]}}`)); len(got) != 2 {
+		t.Fatalf("flattenCoords feature object = %v", got)
+	}
+}

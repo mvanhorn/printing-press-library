@@ -130,7 +130,7 @@ Do NOT use it to list what departs from a station; use 'board' instead.`,
 			if flagDate != "" {
 				url = dtRailBase + "/api/v1/trains/" + flagDate + "/" + strconv.Itoa(num)
 			}
-			if err := dtGet(ctx, c, url, nil, &trains); err != nil {
+			if err := dtGetLive(ctx, c, url, nil, &trains); err != nil {
 				return classifyAPIErrorOnly(fmt.Errorf("fetching train %d: %w", num, err))
 			}
 			if len(trains) == 0 {

@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "8e4be7a7af9b746fdc10c13e59431179a734570279d60ba072a6ab8689e2a393",
+  "source_fingerprint": "d31dd67a87f4bdbd05162a5ad256b7922cd906d4c17ef04c7eff3df6331e202e",
   "source_files": {
     "cmd/digitraffic-fi-pp-cli/main.go": "e473f28dbc70078ff210f0e82ffd249f1de702250b3d437fb1f81ab61ba86510",
     "cmd/digitraffic-fi-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -37,11 +37,11 @@
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "cd01247aa7358f721599ba87fa72c6229d47308e6b910c3824faa7a78564cc8c",
     "internal/cli/deliver_spacefast_test.go": "8c3168a449295953b3f658ee61472541dddf1d0b5fa5bf4f3dee7e69feddf3a5",
-    "internal/cli/disruptions.go": "48f621953ac228043dc8a7bf9c0358ac931827cebfd21267cb0fa5921a8c54dd",
+    "internal/cli/disruptions.go": "2309b29808f8541e2c9ef2d0f5772c986dc4a1f65ad27105e9a2b97b9e514fc3",
     "internal/cli/disruptions_test.go": "d44537cc972783b160305b4c9e6cd8be3abb0ec6d2a2ad51016593636bded2ff",
     "internal/cli/doctor.go": "a9007a8ea885fd3f1982ff995b22f6969f6ddc0f9feb9c30eff200b3f5de8a4b",
-    "internal/cli/dt_helpers.go": "70a6a7d367da0eadec3d73f6a5b8dcc760a3d1b344daf445d02a1d0994c97456",
-    "internal/cli/dt_helpers_test.go": "7d9cf9a9c06aff1c4178079a0b729cd0d0c49502d62ca0d54de68d00e7e2b491",
+    "internal/cli/dt_helpers.go": "435e1ce096e6f17da3bbda33c2559411256bb959be8e957d9df892d771b4b77a",
+    "internal/cli/dt_helpers_test.go": "002f6f35ee44f26908de4219be15663cf6c2893f528d0c0324b6e6bc49ff210d",
     "internal/cli/export.go": "ba02f846c9c5f932efb8fa47bffd9216b985f586578a3a33342a9bb6ace54cf4",
     "internal/cli/export_perms_test.go": "aa0d292917e074dd65b4ff954f909ae2f24af2c3b044a85da85055100be6f9e1",
     "internal/cli/feedback.go": "2f07d0b419343d3a7906747e62996c372c2212c946e9e611ee22eec42ab93c0a",
@@ -120,7 +120,7 @@
     "internal/cli/traffic_message.go": "c1d930713f1da879ecd230a29f27bb31e007f0eaf35f81d1ddc9627ca7a88c06",
     "internal/cli/traffic_roadworks.go": "5280b2d784b68f9ed7ca15bc11efcd4c13a71d3b236300b4845d26d4ff5a15b8",
     "internal/cli/traffic_weight-restrictions.go": "59646a8085e20d4ee2778a45a693d44a4f4dfaeb152bcd8da48083a1a529ed53",
-    "internal/cli/train.go": "4c821b0d8d8db7294d5923fb5a162e7b8d9f02045d74dc514f5310e514649d85",
+    "internal/cli/train.go": "b2cd52f51fe27479703c588d5a671e9163050fadd0ea853c80af64d1fa551db3",
     "internal/cli/train_locations.go": "4ea7f5dd1b80e4330c321905ec06b87d0bbbd786aa087c1f359c761725bf613d",
     "internal/cli/train_locations_all.go": "4137d91d085c8705fe7f72ae3f7137d761bd87478bfc2b69c052e4893dca6943",
     "internal/cli/train_locations_get.go": "0723e99b61c720448c8d62d0e66eb60f5f99f937032439653d1c225315a2c4d4",

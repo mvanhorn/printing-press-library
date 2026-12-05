@@ -303,6 +303,10 @@ func minDistanceKm(coords json.RawMessage, lat, lon float64) (float64, bool) {
 	best := math.Inf(1)
 	var walk func(x any)
 	walk = func(x any) {
+		if obj, isObj := x.(map[string]any); isObj {
+			walk(geoObjectCoords(obj))
+			return
+		}
 		arr, ok := x.([]any)
 		if !ok || len(arr) == 0 {
 			return
@@ -600,6 +604,10 @@ func flattenCoords(coords json.RawMessage) [][2]float64 {
 	var out [][2]float64
 	var walk func(x any)
 	walk = func(x any) {
+		if obj, isObj := x.(map[string]any); isObj {
+			walk(geoObjectCoords(obj))
+			return
+		}
 		arr, ok := x.([]any)
 		if !ok {
 			return
@@ -641,4 +649,17 @@ func dtGetAll(ctx context.Context, c *client.Client, jobs []dtJob) []error {
 	}
 	wg.Wait()
 	return errs
+}
+
+// geoObjectCoords returns the coordinate payload of a GeoJSON geometry or
+// feature object, so location fields work whether the feed sends a bare
+// [lon,lat] array or a geometry object.
+func geoObjectCoords(obj map[string]any) any {
+	if c, ok := obj["coordinates"]; ok {
+		return c
+	}
+	if g, ok := obj["geometry"].(map[string]any); ok {
+		return g["coordinates"]
+	}
+	return nil
 }
