@@ -24860,6 +24860,12 @@
         "Go from a town or village name to its nearest outcodes and postcodes."
       ],
       "path": "library/maps/postcodes-io",
+      "release": {
+        "cli_name": "postcodes-io-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:07:26Z",
+        "source_commit": "2b1fdee4c6311f11702ef87d93b62af9f7e4efeb"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
