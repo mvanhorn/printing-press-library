@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "chembl",
+  "cli_name": "chembl-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T10:50:23Z",
+  "source_commit": "3aa8b63895e3ce72b5dbd172541cbea075a4fc02",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-004141-1bba55bb",
+  "changes": [
+    {
+      "title": "feat(chembl): add chembl",
+      "pr": 2548,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2548",
+      "commit": "3aa8b63895e3ce72b5dbd172541cbea075a4fc02"
+    }
+  ]
+}
