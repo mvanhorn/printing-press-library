@@ -1,0 +1,8 @@
+{
+  "descriptions": {
+    "tags_tags": "List every endoflife.date tag (about 90, such as framework, database, os, javascript-runtime). No parameters. Returns total plus result[] of {name, uri}. Call this to discover valid tag names before tags_products, which lists the products carrying one tag.",
+    "categories_categories": "List every endoflife.date product category (such as app, database, framework, lang, os, server-app, service). No parameters. Returns total plus result[] of {name, uri}. Call this to discover valid category names before categories_products-category.",
+    "identifiers_types": "List the identifier types endoflife.date maps to products: purl, cpe and repology. No parameters. Returns total plus result[] of {name, uri}. Pass one of these names to identifiers_by-type to dump every identifier of that type with its product.",
+    "products_releases_product": "Get one release cycle of a product. Required: product (slug such as python) and release (cycle name as endoflife.date spells it, such as 3.12 or 22, not a full patch version). Returns the cycle's releaseDate, eolFrom and eoasFrom dates, isEol/isLts/isMaintained flags and latest patch version. Use products_releases_product-latest when you only want the newest cycle."
+  }
+}

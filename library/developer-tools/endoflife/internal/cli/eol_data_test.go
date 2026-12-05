@@ -1,0 +1,136 @@
+// Copyright 2026 Matt Van Horn and contributors. Licensed under Apache-2.0. See LICENSE.
+
+package cli
+
+import (
+	"testing"
+	"time"
+)
+
+func sp(s string) *string { return &s }
+func bp(b bool) *bool     { return &b }
+
+func TestMatchCycle(t *testing.T) {
+	p := &eolProduct{Name: "python", Releases: []eolRelease{{Name: "3.10"}, {Name: "3.1"}, {Name: "3.9"}}}
+	cases := map[string]string{"3.9": "3.9", "3.9.18": "3.9", "v3.10.2": "3.10", "3.10": "3.10", "3.1.4": "3.1", "2.7": "", "": ""}
+	for in, want := range cases {
+		got := p.matchCycle(in)
+		name := ""
+		if got != nil {
+			name = got.Name
+		}
+		if name != want {
+			t.Errorf("matchCycle(%q) = %q, want %q", in, name, want)
+		}
+	}
+}
+
+func TestEOLStatus(t *testing.T) {
+	today := time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC)
+	cases := []struct {
+		name string
+		r    eolRelease
+		want string
+		days *int
+	}{
+		{"ok", eolRelease{EolFrom: sp("2028-01-01")}, "ok", nil},
+		{"warn", eolRelease{EolFrom: sp("2027-01-04")}, "warn", nil},
+		{"eol", eolRelease{EolFrom: sp("2025-01-01")}, "eol", nil},
+		{"extended", eolRelease{EolFrom: sp("2025-01-01"), EoesFrom: sp("2030-01-01")}, "extended", nil},
+		{"bool-only eol", eolRelease{IsEol: bp(true)}, "eol", nil},
+		{"no date", eolRelease{IsEol: bp(false)}, "ok", nil},
+	}
+	for _, c := range cases {
+		got, _ := eolStatus(&c.r, today, 90)
+		if got != c.want {
+			t.Errorf("%s: status = %q, want %q", c.name, got, c.want)
+		}
+	}
+	if _, d := eolStatus(&eolRelease{EolFrom: sp("2026-12-15")}, today, 90); d == nil || *d != 10 {
+		t.Errorf("days_to_eol = %v, want 10", d)
+	}
+}
+
+func TestSplitIdentifier(t *testing.T) {
+	cases := []struct{ in, base, version, kind string }{
+		{"pkg:npm/react@17.0.2", "pkg:npm/react", "17.0.2", "purl"},
+		{"pkg:npm/%40angular/core@15.1.0?x=y", "pkg:npm/%40angular/core", "15.1.0", "purl"},
+		{"pkg:github/nodejs/node", "pkg:github/nodejs/node", "", "purl"},
+		{"cpe:2.3:a:nodejs:node.js:20.11.0:*:*:*:*:*:*:*", "cpe:2.3:a:nodejs:node.js", "20.11.0", "cpe"},
+		{"cpe:2.3:a:nodejs:node.js:*", "cpe:2.3:a:nodejs:node.js", "", "cpe"},
+		{"cpe:/o:almalinux:almalinux:9.2", "cpe:/o:almalinux:almalinux", "9.2", "cpe"},
+		{"python", "python", "", ""},
+	}
+	for _, c := range cases {
+		b, v, k := splitIdentifier(c.in)
+		if b != c.base || v != c.version || k != c.kind {
+			t.Errorf("splitIdentifier(%q) = (%q,%q,%q), want (%q,%q,%q)", c.in, b, v, k, c.base, c.version, c.kind)
+		}
+	}
+}
+
+func TestSplitProductVersionAndCompareTargets(t *testing.T) {
+	for in, want := range map[string][2]string{"python@3.9": {"python", "3.9"}, "nodejs 20.11.0": {"nodejs", "20.11.0"}, "ruby": {"ruby", ""}} {
+		p, v := splitProductVersion(in)
+		if p != want[0] || v != want[1] {
+			t.Errorf("splitProductVersion(%q) = %q,%q", in, p, v)
+		}
+	}
+	got := compareTargets([]string{"postgresql", "13", "16"})
+	if len(got) != 2 || got[0] != "postgresql@13" || got[1] != "postgresql@16" {
+		t.Errorf("compareTargets bare form = %v", got)
+	}
+	got = compareTargets([]string{"python@3.12", "nodejs@22"})
+	if len(got) != 2 || got[1] != "nodejs@22" {
+		t.Errorf("compareTargets pair form = %v", got)
+	}
+}
+
+func TestMatchCycleSuffixes(t *testing.T) {
+	p := &eolProduct{Releases: []eolRelease{{Name: "1.1.1"}, {Name: "8"}, {Name: "3.1"}}}
+	for in, want := range map[string]string{"1.1.1w": "1.1.1", "8u392-b08": "8", "3.1r8": "3.1", "3.10": ""} {
+		got := p.matchCycle(in)
+		name := ""
+		if got != nil {
+			name = got.Name
+		}
+		if name != want {
+			t.Errorf("matchCycle(%q) = %q, want %q", in, name, want)
+		}
+	}
+}
+
+func TestExtendedSupportWithoutEndDate(t *testing.T) {
+	today := time.Date(2026, 12, 5, 0, 0, 0, 0, time.UTC)
+	r := eolRelease{IsEol: bp(true), EolFrom: sp("2025-04-30"), IsEoes: bp(false)}
+	if got, _ := eolStatus(&r, today, 90); got != "extended" {
+		t.Errorf("status = %q, want extended", got)
+	}
+	r = eolRelease{IsEol: bp(true), EolFrom: sp("2020-01-01"), IsEoes: bp(true), EoesFrom: sp("2024-01-01")}
+	if got, _ := eolStatus(&r, today, 90); got != "eol" {
+		t.Errorf("ended extended support: status = %q, want eol", got)
+	}
+}
+
+func TestIdentifierKeys(t *testing.T) {
+	has := func(keys []string, want string) bool {
+		for _, k := range keys {
+			if k == want {
+				return true
+			}
+		}
+		return false
+	}
+	a := identifierKeys("cpe:/a:nodejs:node.js")
+	b := identifierKeys("cpe:2.3:a:nodejs:node.js")
+	if !has(a, "cpe-key:a:nodejs:node.js") || !has(b, "cpe-key:a:nodejs:node.js") {
+		t.Errorf("CPE 2.2/2.3 keys do not meet: %v %v", a, b)
+	}
+	q := identifierKeys("pkg:oci/caddy?repository_url=quay.io/repository/caddy")
+	if !has(q, "pkg:oci/caddy") || !has(q, "pkg:oci/caddy?repository_url=quay.io/repository/caddy") {
+		t.Errorf("qualified purl keys = %v", q)
+	}
+	if got := identifierWithoutVersion("pkg:oci/caddy@2.8.4?repository_url=quay.io/repository/caddy", "pkg:oci/caddy"); got != "pkg:oci/caddy?repository_url=quay.io/repository/caddy" {
+		t.Errorf("identifierWithoutVersion = %q", got)
+	}
+}

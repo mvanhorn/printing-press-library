@@ -1,0 +1,188 @@
+{
+  "api_name": "endoflife",
+  "base_url": "https://endoflife.date/api/v1",
+  "description": "End-of-life dates for hundreds of products, plus stack-wide EOL checks, an upcoming-EOL radar and upgrade planning from one full-dataset request.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "categories_categories",
+      "description": "List all endoflife.date categories. Returns the UriListResponse.",
+      "method": "GET",
+      "path": "/categories",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "categories_products-category",
+      "description": "List all the products referenced on endoflife.date for the given category. Only a summary of each product is returned by this endpoint. Required: category. Returns the ProductListResponse.",
+      "method": "GET",
+      "path": "/categories/{category}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "category",
+          "type": "string",
+          "location": "path",
+          "description": "A category's name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "identifiers_by-type",
+      "description": "List all identifiers referenced on endoflife.date for the given identifier type. Each identifier reference its related product. Required: identifier_type. Returns the IdentifierListResponse.",
+      "method": "GET",
+      "path": "/identifiers/{identifier_type}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "identifier_type",
+          "type": "string",
+          "location": "path",
+          "description": "Identifier type.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "identifiers_types",
+      "description": "List all identifier types, such as a purl, known in endoflife.date. Returns the UriListResponse.",
+      "method": "GET",
+      "path": "/identifiers",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "products_full",
+      "description": "List all the products referenced on endoflife.date, with all their details. The full products data is returned by this endpoint, making the result a dump of nearly all endoflife.date data. Preferably, use the /products endpoint to get a summary of the products and reduce the amount of data transferred. Returns the FullProductListResponse.",
+      "method": "GET",
+      "path": "/products/full",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "products_product",
+      "description": "Get the given product data. This endpoint is returning all endoflife.date knows about the product, including release cycles data. Required: product. Returns the ProductResponse.",
+      "method": "GET",
+      "path": "/products/{product}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product",
+          "type": "string",
+          "location": "path",
+          "description": "A product name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "products_products",
+      "description": "List all the products referenced on endoflife.date. Only a summary of each product is returned by this endpoint. Returns the ProductListResponse.",
+      "method": "GET",
+      "path": "/products",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "products_releases_product",
+      "description": "Get the given product release cycle information. Required: product, release. Returns the ProductReleaseResponse.",
+      "method": "GET",
+      "path": "/products/{product}/releases/{release}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product",
+          "type": "string",
+          "location": "path",
+          "description": "A product name.",
+          "required": true
+        },
+        {
+          "name": "release",
+          "type": "string",
+          "location": "path",
+          "description": "A release cycle name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "products_releases_product-latest",
+      "description": "Get the latest release cycle information for the given product. Required: product. Returns the ProductReleaseResponse.",
+      "method": "GET",
+      "path": "/products/{product}/releases/latest",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product",
+          "type": "string",
+          "location": "path",
+          "description": "A product name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "tags_products",
+      "description": "List all the products referenced on endoflife.date for the given tag. Only a summary of each product is returned by this endpoint. Required: tag. Returns the ProductListResponse.",
+      "method": "GET",
+      "path": "/tags/{tag}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "tag",
+          "type": "string",
+          "location": "path",
+          "description": "A tag name.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "tags_tags",
+      "description": "List all endoflife.date tags. Returns the UriListResponse.",
+      "method": "GET",
+      "path": "/tags",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Stack check",
+      "command": "stack check",
+      "description": "Check a whole list of product@version pairs for end-of-life risk in one call, with CI-friendly exit codes."
+    },
+    {
+      "name": "Upcoming EOL radar",
+      "command": "upcoming",
+      "description": "List every release cycle reaching end-of-life (or end of active or extended support) in the next N days."
+    },
+    {
+      "name": "Upgrade path",
+      "command": "upgrade-path",
+      "description": "Rank the newer supported cycles of a product by remaining support runway, preferring LTS."
+    },
+    {
+      "name": "Compare cycles",
+      "command": "compare",
+      "description": "Show support windows side by side for cycles of one product or across products."
+    },
+    {
+      "name": "Identifier resolve",
+      "command": "resolve",
+      "description": "Turn a purl, CPE or repology id into the endoflife.date product, release cycle and support status."
+    },
+    {
+      "name": "Fresh releases",
+      "command": "fresh",
+      "description": "List new release cycles and patch releases from the last N days across every product."
+    }
+  ]
+}
