@@ -2367,7 +2367,6 @@ func defaultSyncResources() []string {
 	return []string{
 		"comments",
 		"communities",
-		"modlog",
 		"posts",
 	}
 }
@@ -2379,7 +2378,6 @@ func knownSyncResourceNames() []string {
 	names := []string{
 		"comments",
 		"communities",
-		"modlog",
 		"posts",
 	}
 	return names

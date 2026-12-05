@@ -162,12 +162,26 @@ http/https scheme); --loose keeps every search hit.`, "\n"),
 // crosspostQueryForms returns the URL with and without a trailing slash on
 // its path, so the exact-match Lemmy search finds posts stored either way.
 func crosspostQueryForms(target string) []string {
-	trimmed := strings.TrimRight(target, "/")
-	u, err := url.Parse(trimmed)
-	if err != nil || u.RawQuery != "" || u.Fragment != "" {
+	u, err := url.Parse(strings.TrimSpace(target))
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return []string{target}
 	}
-	return []string{trimmed, trimmed + "/"}
+	u.Fragment = ""
+	path := strings.TrimRight(u.Path, "/")
+	forms := []string{}
+	seen := map[string]bool{}
+	for _, scheme := range []string{u.Scheme, map[string]string{"https": "http", "http": "https"}[u.Scheme]} {
+		for _, p := range []string{path, path + "/"} {
+			v := *u
+			v.Scheme, v.Path, v.RawPath = scheme, p, ""
+			s := v.String()
+			if !seen[s] {
+				seen[s] = true
+				forms = append(forms, s)
+			}
+		}
+	}
+	return forms
 }
 
 // normalizeLinkURL compares links ignoring scheme, a leading www., case of the

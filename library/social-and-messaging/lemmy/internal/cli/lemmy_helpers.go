@@ -44,6 +44,10 @@ func clientForInstance(flags *rootFlags, host string) (*client.Client, string, e
 	}
 	flags.applyTLSFlags(cfg)
 	cfg.BaseURL = base
+	// Never forward the configured instance's credentials or custom headers
+	// to a caller-supplied host.
+	cfg.AuthHeaderVal = ""
+	cfg.Headers = nil
 	c := client.New(cfg, flags.timeout, flags.rateLimit)
 	if tlsErr := c.TLSConfigError(); tlsErr != nil {
 		return nil, "", configErr(tlsErr)

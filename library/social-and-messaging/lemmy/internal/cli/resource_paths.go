@@ -35,8 +35,8 @@ var resourceWritePaths = map[string]string{ // #nosec G101 -- endpoint paths, no
 }
 
 var resourceReadConfigs = map[string]resourceReadConfig{
-	"comments":    {responsePath: "comments", pageSize: 100},
-	"communities": {responsePath: "communities", pageSize: 100},
+	"comments":    {responsePath: "comments", paginationType: "page", cursorParam: "page", limitParam: "limit", pageSize: 50},
+	"communities": {responsePath: "communities", paginationType: "page", cursorParam: "page", limitParam: "limit", pageSize: 50},
 	"modlog":      {responsePath: "", pageSize: 100},
 	"posts":       {responsePath: "posts", paginationType: "cursor", cursorParam: "page_cursor", limitParam: "", nextCursorPath: "next_page", hasMoreField: "", pageSize: 100},
 }

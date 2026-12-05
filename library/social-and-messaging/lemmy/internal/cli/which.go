@@ -39,8 +39,8 @@ var whichIndex = []whichEntry{
 	{Command: "posts crossposts", Description: "Find posts linking a URL (first --pages search pages), grouped by community.", Group: "Discussion reading", WhyItMatters: "Use it to track how far a link spread and where it was discussed."},
 	{Command: "instance compare", Description: "Compare several Lemmy instances' versions, user counts and activity side by side.", Group: "Instance and moderation insight", WhyItMatters: "Use it to pick or benchmark an instance."},
 	{Command: "federation", Description: "List linked, allowed and blocked federated instances (large payload; use --select)", Group: "federation", WhyItMatters: "List linked, allowed and blocked federated instances (large payload; use --select)"}, // pp:which-promoted
-	{Command: "modlog", Description: "Read the public moderation log for the instance or one community", Group: "modlog", WhyItMatters: "Read the public moderation log for the instance or one community"}, // pp:which-promoted
-	{Command: "users", Description: "Get a user's profile, counts, moderated communities, and recent posts and comments", Group: "users", WhyItMatters: "Get a user's profile, counts, moderated communities, and recent posts and comments"}, // pp:which-promoted
+	{Command: "modlog", Description: "Read the public moderation log for the instance or one community", Group: "modlog", WhyItMatters: "Read the public moderation log for the instance or one community"},                                             // pp:which-promoted
+	{Command: "users", Description: "Get a user's profile, counts, moderated communities, and recent posts and comments", Group: "users", WhyItMatters: "Get a user's profile, counts, moderated communities, and recent posts and comments"},           // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.
