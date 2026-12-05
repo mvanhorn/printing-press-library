@@ -36687,6 +36687,12 @@
         "Keep a resumable, polite local mirror of comic images plus a manifest.json."
       ],
       "path": "library/media-and-entertainment/xkcd",
+      "release": {
+        "cli_name": "xkcd-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:19:43Z",
+        "source_commit": "8c2e946e4c5cad41560c76c874ce01655ca6d648"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
