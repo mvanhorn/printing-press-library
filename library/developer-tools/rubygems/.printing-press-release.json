@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "rubygems",
+  "cli_name": "rubygems-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:47:41Z",
+  "source_commit": "2b6036296517ae4389fe0ed384057d62f2f1a5b6",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-024630-b8d1fd77",
+  "changes": [
+    {
+      "title": "feat(rubygems): add rubygems",
+      "pr": 2571,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2571",
+      "commit": "2b6036296517ae4389fe0ed384057d62f2f1a5b6"
+    }
+  ]
+}
