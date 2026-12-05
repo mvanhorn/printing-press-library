@@ -18159,6 +18159,12 @@
         "Top finishers of an arena plus berserk rate and berserk win rate per player."
       ],
       "path": "library/media-and-entertainment/lichess",
+      "release": {
+        "cli_name": "lichess-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:45:02Z",
+        "source_commit": "eb669357ba8e67ac9675bb10a0a7fcd4e4760dcf"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
