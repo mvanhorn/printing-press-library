@@ -11,7 +11,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "f26793dad1f17ab7338a47373350b14e7267b7279fa6109313b35ac43b202a9f",
+  "source_fingerprint": "26dc220c65751f55fb78cf28abe477f8d5b36cb9b100b46a027c39f6dba6fa0a",
   "source_files": {
     "cmd/lobsters-pp-cli/main.go": "0b1351fcc178861d9139c507d593c9208d6ba9035e47890ef04bab94e6f73fcb",
     "cmd/lobsters-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -42,8 +42,8 @@
     "internal/cli/learnings_candidates_test.go": "18acee74c5cf46e785e0805366ab47ea569720ecaf46d1cc2df4481e21fa6800",
     "internal/cli/learnings_stats.go": "89ad81d1681e4c1943f55cdfe90a99878e87c7cf145fdb3aeb281a53d48f19c5",
     "internal/cli/learnings_stats_test.go": "13aa025ab58f206fc2011d625a609a6e2d2437174f66603756e7d6207d296901",
-    "internal/cli/lobsters_local_ids.go": "c270c786c4a0da00e9fb900907869c528965f0b2371ab0ce48b2315bbd075049",
-    "internal/cli/lobsters_local_ids_test.go": "a1f92d9eee00059325456a39a12dad48437fbfbbb09e5a12fca1719e6d2b2224",
+    "internal/cli/lobsters_local_ids.go": "a50bf30c13eddac28c3585d73122fdfcd61de7fd315e8dd58ae7d3fe13124995",
+    "internal/cli/lobsters_local_ids_test.go": "6c64ec9dbea19b838a151f3d25f60c486aa2dfdc568371b26d5ac9ead7127bdd",
     "internal/cli/lobsters_shared.go": "b0b97b9b59971eebd0a3a628fa1cbe44db42176bdd03f10755067095c45de00f",
     "internal/cli/lobsters_shared_test.go": "2331d6d74e209c8f406e4226af0fa8cc48adfc772ad0c6231cc6366337398195",
     "internal/cli/local_data.go": "d095c6b3c880ba0afe531c0c9d67643bc051f100df50e2fa3b3509c30f1111a5",

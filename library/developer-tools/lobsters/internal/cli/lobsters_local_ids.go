@@ -51,7 +51,20 @@ func compactStoryDetail(data json.RawMessage) json.RawMessage {
 	if err := json.Unmarshal(data, &story); err != nil || story == nil {
 		return data
 	}
+	// Only reshape real story payloads; dry-run previews ({"dry_run": true})
+	// and other shapes pass through untouched.
+	if _, ok := story["short_id"]; !ok {
+		if _, ok := story["comments"]; !ok {
+			return data
+		}
+	}
 	out := pickFields(story, storyDetailCompactFields)
+	// Keep the post text: the plain form when present, otherwise the HTML.
+	if v, ok := story["description_plain"]; ok {
+		out["description_plain"] = v
+	} else if v, ok := story["description"]; ok {
+		out["description"] = v
+	}
 	if raw, ok := story["comments"].([]any); ok {
 		comments := make([]any, 0, len(raw))
 		for _, c := range raw {

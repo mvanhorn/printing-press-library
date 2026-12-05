@@ -4,11 +4,12 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-001514-4b426e66",
   "base_printing_press_version": "4.36.2",
-  "summary": "stories get --compact/--agent compacts the story and its comments separately, keeping comment_plain, parent_comment, depth and commenting_user on every comment.",
+  "summary": "stories get --compact/--agent compacts the story and its comments separately: the story keeps its post text (description_plain, else description) and every comment keeps comment_plain, parent_comment, depth and commenting_user. Non-story payloads such as the dry-run preview pass through unchanged.",
   "reason": "The generic compactor treated the comments array as the payload list and filtered each comment by story fields, dropping the discussion text and thread links.",
   "files": [
     "internal/cli/stories_get.go",
-    "internal/cli/lobsters_local_ids.go"
+    "internal/cli/lobsters_local_ids.go",
+    "internal/cli/lobsters_local_ids_test.go"
   ],
   "markers": [
     "compactStoryDetail(filtered)"

@@ -85,7 +85,7 @@ func TestStoriesGetAgentKeepsDiscussion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("stories get --agent: %v\n%s", err, out)
 	}
-	for _, want := range []string{"Saved story", "Top-level reply", "Nested answer", `"parent_comment"`, `"commenting_user"`, "carol", `"depth"`} {
+	for _, want := range []string{"Saved story", `"description_plain"`, "long html", "Top-level reply", "Nested answer", `"parent_comment"`, `"commenting_user"`, "carol", `"depth"`} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("--agent output missing %q:\n%s", want, out)
 		}
@@ -94,5 +94,38 @@ func TestStoriesGetAgentKeepsDiscussion(t *testing.T) {
 		if strings.Contains(out, drop) {
 			t.Fatalf("--agent output should compact %q:\n%s", drop, out)
 		}
+	}
+}
+
+func TestCompactStoryDetailShapes(t *testing.T) {
+	dry := json.RawMessage(`{"dry_run":true}`)
+	if got := string(compactStoryDetail(dry)); got != string(dry) {
+		t.Fatalf("dry-run preview changed: %s", got)
+	}
+	htmlOnly := json.RawMessage(`{"short_id":"x1","title":"T","description":"<p>only html</p>","flags":0}`)
+	got := string(compactStoryDetail(htmlOnly))
+	if !strings.Contains(got, "only html") || strings.Contains(got, "flags") {
+		t.Fatalf("html-only story compacted wrong: %s", got)
+	}
+	both := string(compactStoryDetail(json.RawMessage(fixtureStory)))
+	if !strings.Contains(both, `"description_plain":"long html"`) || strings.Contains(both, "<p>long html</p>") {
+		t.Fatalf("story text not kept as plain: %s", both)
+	}
+}
+
+func TestStoriesGetAgentDryRunKeepsMarker(t *testing.T) {
+	testenv.Isolate(t)
+	out, err := runLobsters(t, "stories", "get", "abc123", "--agent", "--dry-run")
+	if err != nil {
+		t.Fatalf("dry-run: %v\n%s", err, out)
+	}
+	var env struct {
+		Results map[string]any `json:"results"`
+	}
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("parse: %v\n%s", err, out)
+	}
+	if env.Results["dry_run"] != true {
+		t.Fatalf("--agent --dry-run lost the preview marker:\n%s", out)
 	}
 }
