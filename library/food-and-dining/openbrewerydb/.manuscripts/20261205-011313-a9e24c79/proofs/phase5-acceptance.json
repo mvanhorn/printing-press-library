@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "e4e9b421ee43ea7808396cd451ac3f2a58518dab4c5235e38419ed156becaa92",
+  "source_fingerprint": "8ebfa6b42e1a25346494b3426376f7a13efe481f768354f14f7beff297965ff2",
   "source_files": {
     "cmd/openbrewerydb-pp-cli/main.go": "c7bf2b6733c76dce12b32ae04ff01bde6b0105d6ee74e278b2b2dbd60bf8027d",
     "cmd/openbrewerydb-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -31,9 +31,9 @@
     "internal/cli/breweries_meta.go": "12baa3f3d572b94ed7a63ce73bef7f7ad3e30b314c8e38bb2a6124cf0de6acdd",
     "internal/cli/breweries_random.go": "d075e468f2a697182397380a19748a248ebd087d093139f52b7e89bcde9a21f4",
     "internal/cli/breweries_search.go": "961ea3787849cf97099bd5e30ba659d696363c39cf621616218cb749ee5bab50",
-    "internal/cli/brewery_common.go": "c714b6c3dd9afcd01a274ccddae374a347e3e1959047daed62732308ef067ffb",
+    "internal/cli/brewery_common.go": "65e90dc69277af4f9ee38ef08a568bfc6cbb60dc7360fe99f455f41581bd1998",
     "internal/cli/brewery_logic_test.go": "3e1c133ac0ebc13b5759e1a3cc93cf610cba06b51e6668e411dd91ea1b805c5f",
-    "internal/cli/brewery_review_fixes_test.go": "3fef2decc30775dc40e4e762179484c2ee0ce36c0d0252e30b49199bcfd551d8",
+    "internal/cli/brewery_review_fixes_test.go": "14bcf39f141124314e4c9421c0f81e2cce20844861fc6a044b3e7882fdc6fcbc",
     "internal/cli/changes.go": "26342649f15f124772487825f2b0834227088b40d84231abd9ac867b84f8a78c",
     "internal/cli/changes_test.go": "f6b2e7ed8f6e01342822cc01d163313e97ddd1319fe11b955a7ecb65cae236d4",
     "internal/cli/channel_workflow.go": "9ea41dd5eebed2f669e6dba36a044555b5de2b4389ec7ed57ebd6def9c6ab74e",
@@ -77,7 +77,7 @@
     "internal/cli/root.go": "e227293267fedbbab87371ddc3e4f0148f686250fce068d60277316dfd025609",
     "internal/cli/root_test.go": "52b889acbf5bf60bfe2935630edd0b9b30ef79778738f0b55bc1242b511b6d7d",
     "internal/cli/search.go": "13698b3eddc8f554a5cde51c24a1c95ee819a9631b3dabfd4bc3e1da022e92d0",
-    "internal/cli/sync.go": "18c8e8214889e740d63a7395e117cc9ce943660b84a08da20e5a2e510cd0d196",
+    "internal/cli/sync.go": "be85bd3600da58bb750d4705e7db90192cf22db7663cedc467669ec9e5f1c236",
     "internal/cli/sync_hint.go": "29c1c68005ed022a2ff626b8902c0ab172e1ca48fb5dbf0075a4c682d5a0929e",
     "internal/cli/sync_hint_test.go": "dd95125e7abf9995e49797f0196a6fb94eba3bafb37ed5d0cb119285feeb5b13",
     "internal/cli/sync_numeric_id_test.go": "3c6ce58c60622a800aafefaca368c78464bb431e2510cd59b18ccb9c60dafef8",
@@ -200,7 +200,7 @@
     "internal/store/candidates_test.go": "337b198ddf2d5b96db23111736c0bb45f60ab972868301b792e7a2b862c8a478",
     "internal/store/events.go": "6474b91acbe2218fb4f7f063f5de4200b65ebf4ae2282f194dc088d779d8b34f",
     "internal/store/events_test.go": "64da82556976f59de75103f778ad682a728c3bf128e2decc6223ff773ebd8b1b",
-    "internal/store/extras.go": "29a84eea390768db612071bd315a7ded5a35857de7f75b135d98c123ecac81f9",
+    "internal/store/extras.go": "7a688eb6cd35d029a6cc33c7b54db7b43f4dbe343164b848cd247cf246e04d6f",
     "internal/store/learnings.go": "8f3fda3772f4827f2e842deb0f821485c8f1ab44b06adea9e168f1c5ec25aac9",
     "internal/store/learnings_test.go": "423cd054c635882488d1c66473170c89a9e94e3acb811a061a3f0c37be8edebb",
     "internal/store/playbooks.go": "e22a3746469157629e73c6f240aa8bd820e3d1f8264fbd2c8f8bc4b0650014c8",

@@ -24,6 +24,14 @@ func (s *Store) migrateExtras(ctx context.Context, conn *sql.Conn) error {
 			data JSON NOT NULL,
 			saved_at DATETIME NOT NULL
 		)`,
+		// brewery_mirror records the last complete, unfiltered breweries
+		// sync. sync_state alone cannot prove coverage: a filtered
+		// 'sync --param by_state=...' walk also finishes "complete".
+		`CREATE TABLE IF NOT EXISTS brewery_mirror (
+			id INTEGER PRIMARY KEY CHECK (id = 1),
+			completed_at DATETIME NOT NULL,
+			row_count INTEGER NOT NULL
+		)`,
 	}
 	for _, m := range migrations {
 		if _, err := conn.ExecContext(ctx, m); err != nil {

@@ -32,13 +32,14 @@ func seedLocalStore(t *testing.T, complete bool) {
 	if err := db.Upsert(breweryResource, "b1", json.RawMessage(row)); err != nil {
 		t.Fatal(err)
 	}
-	if complete {
-		err = db.SaveSyncState(breweryResource, "", 1)
-	} else {
-		err = db.SaveSyncProgress(breweryResource, "", 1)
-	}
-	if err != nil {
+	// A finished sync_state alone is never treated as a mirror.
+	if err := db.SaveSyncState(breweryResource, "", 1); err != nil {
 		t.Fatal(err)
+	}
+	if complete {
+		if err := recordBreweryMirror(db, 1); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 
@@ -79,7 +80,7 @@ func TestNearLocalMarksPartialMirror(t *testing.T) {
 	}
 }
 
-func TestMirrorCompleteRequiresFinishedSync(t *testing.T) {
+func TestMirrorCompleteRequiresCoverageMarker(t *testing.T) {
 	testenv.Isolate(t)
 	ctx := context.Background()
 	db, err := store.OpenWithContext(ctx, filepath.Join(t.TempDir(), "data.db"))
@@ -94,17 +95,44 @@ func TestMirrorCompleteRequiresFinishedSync(t *testing.T) {
 	if mirrorComplete(ctx, db) {
 		t.Fatal("rows cached by live calls are not a mirror")
 	}
-	if err := db.SaveSyncProgress(breweryResource, "", 1); err != nil {
-		t.Fatal(err)
-	}
-	if mirrorComplete(ctx, db) {
-		t.Fatal("an unfinished sync is not a mirror")
-	}
+	// A filtered sync (e.g. --param by_state=delaware) also finishes complete.
 	if err := db.SaveSyncState(breweryResource, "", 1); err != nil {
 		t.Fatal(err)
 	}
+	if mirrorComplete(ctx, db) {
+		t.Fatal("a finished sync_state without the coverage marker is not a mirror")
+	}
+	if err := recordBreweryMirror(db, 1); err != nil {
+		t.Fatal(err)
+	}
 	if !mirrorComplete(ctx, db) {
-		t.Fatal("a finished sync is a complete mirror")
+		t.Fatal("a recorded unfiltered full walk is a complete mirror")
+	}
+}
+
+func TestBreweryMirrorRunQualifies(t *testing.T) {
+	filtered := &syncUserParams{flatGlobal: map[string]string{"by_state": "delaware"}}
+	global := &syncUserParams{trueGlobal: map[string]string{"by_type": "micro"}}
+	cases := []struct {
+		name     string
+		resource string
+		complete bool
+		params   *syncUserParams
+		since    string
+		want     bool
+	}{
+		{"full unfiltered walk", breweryResource, true, nil, "", true},
+		{"empty params", breweryResource, true, &syncUserParams{}, "", true},
+		{"capped or failed walk", breweryResource, false, nil, "", false},
+		{"param filter", breweryResource, true, filtered, "", false},
+		{"global param filter", breweryResource, true, global, "", false},
+		{"incremental window", breweryResource, true, nil, "2026-12-01T00:00:00Z", false},
+		{"other resource", "other", true, nil, "", false},
+	}
+	for _, c := range cases {
+		if got := breweryMirrorRunQualifies(c.resource, c.complete, c.params, c.since); got != c.want {
+			t.Fatalf("%s: got %v want %v", c.name, got, c.want)
+		}
 	}
 }
 

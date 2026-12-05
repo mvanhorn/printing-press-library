@@ -1084,6 +1084,11 @@ func syncResource(ctx context.Context, c interface {
 	if stateErr != nil {
 		return syncResult{Resource: resource, Count: cachedCount, Err: fmt.Errorf("saving sync state for %s: %w", resource, stateErr), Duration: time.Since(started)}
 	}
+	if breweryMirrorRunQualifies(resource, outcome.complete, userParams, effectiveSince) {
+		if err := recordBreweryMirror(db, cachedCount); err != nil {
+			return syncResult{Resource: resource, Count: cachedCount, Err: fmt.Errorf("recording brewery mirror coverage: %w", err), Duration: time.Since(started)}
+		}
+	}
 
 	if reconcileErr != nil {
 		return syncResult{Resource: resource, Count: cachedCount, Warn: reconcileErr, Duration: time.Since(started)}

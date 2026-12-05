@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/openbrewerydb/internal/store"
 )
@@ -203,24 +204,46 @@ func loadLocalBreweries(ctx context.Context) ([]brewery, *store.Store, bool, err
 	return out, db, true, nil
 }
 
-// mirrorComplete reports whether the last breweries sync walked the whole
-// dataset. Live commands also cache individual breweries in the store, so a
-// store that merely has rows is not a mirror: only a sync attempt that reached
-// the proven end (sync_state.last_attempt_complete = 1) counts.
+// mirrorComplete reports whether the store holds a full copy of the dataset:
+// a breweries sync walked every page with no filters (see recordBreweryMirror).
+// Live commands also cache individual breweries in the store, and a filtered
+// sync also finishes "complete", so neither rows nor sync_state prove coverage.
 func mirrorComplete(ctx context.Context, db *store.Store) bool {
 	if db == nil {
 		return false
 	}
-	var complete int
-	err := db.DB().QueryRowContext(ctx,
-		`SELECT last_attempt_complete FROM sync_state WHERE resource_type = ? AND last_synced_at IS NOT NULL`,
-		breweryResource).Scan(&complete)
-	return err == nil && complete == 1
+	var n int
+	err := db.DB().QueryRowContext(ctx, `SELECT row_count FROM brewery_mirror WHERE id = 1`).Scan(&n)
+	return err == nil && n > 0
+}
+
+// breweryMirrorRunQualifies reports whether a finished sync run covered the
+// whole dataset: every page walked, no --param/--global-param filters, and no
+// incremental lower bound.
+func breweryMirrorRunQualifies(resource string, complete bool, userParams *syncUserParams, effectiveSince string) bool {
+	if resource != breweryResource || !complete || effectiveSince != "" {
+		return false
+	}
+	if userParams != nil && (len(userParams.flatGlobal) > 0 || len(userParams.trueGlobal) > 0 || len(userParams.perResource[resource]) > 0) {
+		return false
+	}
+	return true
+}
+
+// recordBreweryMirror marks the store as a full mirror after a qualifying
+// sync run. Non-qualifying runs leave an earlier marker in place: they only
+// add or refresh rows on top of an already complete copy.
+func recordBreweryMirror(db *store.Store, rowCount int) error {
+	_, err := db.DB().Exec(
+		`INSERT INTO brewery_mirror (id, completed_at, row_count) VALUES (1, ?, ?)
+		 ON CONFLICT(id) DO UPDATE SET completed_at = excluded.completed_at, row_count = excluded.row_count`,
+		time.Now().UTC().Format(time.RFC3339), rowCount)
+	return err
 }
 
 // partialMirrorNote marks local answers computed from a store that has not
 // completed a full breweries sync.
-const partialMirrorNote = "partial data: the local store has not completed a full 'sync --resources breweries --full'; results cover only breweries cached so far and may miss matches"
+const partialMirrorNote = "partial data: the local store has no complete, unfiltered 'sync --resources breweries --full'; results cover only breweries cached so far and may miss matches"
 
 // noMirrorHint prints the standard "run sync first" hint to stderr.
 func noMirrorHint(errw interface{ Write([]byte) (int, error) }) {

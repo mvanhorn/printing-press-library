@@ -9,3 +9,7 @@ Greptile round 1 (3/5, 5 findings). All fixed with regression tests:
 5. Bounds not enforced: `random --size` 1-50 and `list`/`search --per-page` 1-200 are checked locally (exit 2) and in MCP tool calls.
 
 Validation after fixes: go vet clean, go test 1398 passed, full live dogfood 122/122, publish validate passed.
+
+## Review round 2
+
+Greptile round 2 (4/5, no inline threads) asked for a coverage-aware mirror check. A filtered `sync --param by_state=delaware` also finished with `sync_state.last_attempt_complete = 1` (live: 28 rows, flagged complete). Mirror completeness now comes from a separate `brewery_mirror` marker, written only after a complete breweries walk with no `--param`/`--global-param` filters and no incremental window. Live check: after the filtered sync, `near --data-source local` reports `partial_mirror: true`. After `sync --resources breweries --full`, `gaps` reports `partial_mirror: false`. Tests: TestMirrorCompleteRequiresCoverageMarker, TestBreweryMirrorRunQualifies.
