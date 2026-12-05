@@ -22201,6 +22201,55 @@
       }
     },
     {
+      "name": "nhl",
+      "category": "media-and-entertainment",
+      "api": "NHL",
+      "description": "Every NHL standings, schedule, score, boxscore, roster, and player stat in one keyless CLI, plus playoff-race math and matchup answers the raw API can't give.",
+      "homepage": "https://www.nhl.com",
+      "search_terms": [
+        "nhl",
+        "nhl-pp-cli",
+        "Every NHL standings, schedule, score, boxscore, roster, and player stat in one keyless CLI, plus playoff-race math and matchup answers the raw API can't give.",
+        "Team next/last game",
+        "team next",
+        "See a team's next game, start time, broadcasts, and its last few results with the current streak in one call.",
+        "Wildcard and playoff race",
+        "standings race",
+        "Playoff positions with points above or below the playoff cutline, games in hand, and 82-game points pace.",
+        "Head-to-head season series",
+        "h2h",
+        "Completed meetings, series record, and remaining games between two teams this season.",
+        "Player recent form",
+        "players form",
+        "A player's last N games against his season per-game averages, for skaters and goalies.",
+        "Player comparison",
+        "players compare",
+        "Two players' season and career totals side by side, looked up by name.",
+        "Fantasy schedule density",
+        "schedule density",
+        "Games per team over the next 7 days, games on light nights, and back-to-backs, sorted for fantasy streaming."
+      ],
+      "path": "library/media-and-entertainment/nhl",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "nhl-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 45,
+        "public_tool_count": 45,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "nifty-onsen",
       "category": "travel",
       "api": "Nifty Onsen",
