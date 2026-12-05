@@ -56,9 +56,6 @@ Do NOT use it for plain nearest-first ordering without a cutoff; use
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "near")
-			}
 			if !cmd.Flags().Changed("lat") || !cmd.Flags().Changed("lng") {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("--lat and --lng are required"))
@@ -81,6 +78,10 @@ Do NOT use it for plain nearest-first ordering without a cutoff; use
 			}
 			if cliutil.IsDogfoodEnv() && maxScanPages > 2 {
 				maxScanPages = 2
+			}
+			// Preview only after every input check, so --dry-run rejects what a real run would.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "near")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

@@ -168,9 +168,6 @@ Do NOT use it when no filters are needed; 'breweries random' is a single API cal
 			"pp:happy-args":  "--city=asheville;--type=micro;--count=2",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "pick")
-			}
 			if err := validateBreweryType(f.Type); err != nil {
 				return err
 			}
@@ -179,6 +176,10 @@ Do NOT use it when no filters are needed; 'breweries random' is a single API cal
 			}
 			if !f.IncludeClosed && (f.Type == "closed" || f.Type == "planning") {
 				f.IncludeClosed = true
+			}
+			// Preview only after every input check, so --dry-run rejects what a real run would.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "pick")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

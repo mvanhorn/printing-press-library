@@ -54,6 +54,7 @@ type gapExample struct {
 type gapsView struct {
 	Total    int            `json:"total_breweries"`
 	Missing  map[string]int `json:"missing"`
+	Field    string         `json:"field"`
 	GroupBy  string         `json:"group_by"`
 	Groups   []gapGroup     `json:"groups"`
 	Examples []gapExample   `json:"examples"`
@@ -82,9 +83,6 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 			"pp:data-source": "local",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "gaps")
-			}
 			field = strings.ToLower(strings.TrimSpace(field))
 			if field != "" && field != "all" {
 				okField := false
@@ -103,11 +101,18 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 			if limit < 0 {
 				return usageErr(fmt.Errorf("--limit must be 0 or more"))
 			}
+			// Preview only after every input check, so --dry-run rejects what a real run would.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "gaps")
+			}
 			rows, db, ok, err := loadLocalBreweries(cmd.Context())
 			if err != nil {
 				return err
 			}
-			view := gapsView{Missing: map[string]int{}, GroupBy: groupBy, Groups: []gapGroup{}, Examples: []gapExample{}}
+			if field == "" {
+				field = "all"
+			}
+			view := gapsView{Missing: map[string]int{}, Field: field, GroupBy: groupBy, Groups: []gapGroup{}, Examples: []gapExample{}}
 			for _, f := range gapFields {
 				view.Missing[f] = 0
 			}
@@ -145,13 +150,15 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 				}
 				view.Total++
 				g.Total++
+				// Every check is always counted so no count reads as a false
+				// zero; --field narrows only the example rows and the ranking.
 				reasons := gapReasons(b)
 				var shown []string
 				for _, r := range reasons {
-					if field == "" || field == "all" || field == r {
+					view.Missing[r]++
+					g.Missing[r]++
+					if field == "all" || field == r {
 						shown = append(shown, r)
-						view.Missing[r]++
-						g.Missing[r]++
 					}
 				}
 				if len(shown) > 0 && limit > 0 {
@@ -162,6 +169,9 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 				view.Groups = append(view.Groups, *g)
 			}
 			sum := func(g gapGroup) int {
+				if field != "all" {
+					return g.Missing[field]
+				}
 				n := 0
 				for _, v := range g.Missing {
 					n += v
@@ -198,7 +208,7 @@ example rows to fix upstream. Requires a prior 'sync --resources breweries'.`, "
 			return emitGaps(cmd, flags, view)
 		},
 	}
-	cmd.Flags().StringVar(&field, "field", "all", "Which check to report: all, coords, phone, website, postal")
+	cmd.Flags().StringVar(&field, "field", "all", "Which check selects example rows and ranks groups: all, coords, phone, website, postal (counts always cover every check)")
 	cmd.Flags().StringVar(&groupBy, "group-by", "state", "Group counts by state or country")
 	cmd.Flags().StringVar(&state, "state", "", "Only breweries in this state or province, e.g. oregon")
 	cmd.Flags().StringVar(&country, "country", "", "Only breweries in this country, e.g. \"United States\"")

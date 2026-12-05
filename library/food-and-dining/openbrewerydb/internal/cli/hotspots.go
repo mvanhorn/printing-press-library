@@ -83,9 +83,6 @@ Do NOT use it for counts by state, country or type; use 'breweries meta' instead
 			"pp:data-source": "local",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "hotspots")
-			}
 			cellKm, err := parseDistanceKm(cell)
 			if err != nil {
 				return usageErr(fmt.Errorf("--cell: %w", err))
@@ -98,6 +95,10 @@ Do NOT use it for counts by state, country or type; use 'breweries meta' instead
 			}
 			if limit < 1 {
 				return usageErr(fmt.Errorf("--limit must be at least 1"))
+			}
+			// Preview only after every input check, so --dry-run rejects what a real run would.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "hotspots")
 			}
 			view := hotspotsView{CellKm: round2(cellKm), Hotspots: []hotspot{}}
 			rows, db, ok, err := loadLocalBreweries(cmd.Context())

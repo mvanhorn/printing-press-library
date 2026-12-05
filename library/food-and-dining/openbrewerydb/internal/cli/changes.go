@@ -218,11 +218,12 @@ from a completed full sync. --save-baseline writes only to the local store.`, "\
 			"pp:preview-happy-path":      "true",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "changes")
-			}
 			if limit < 0 {
 				return usageErr(fmt.Errorf("--limit must be 0 (no limit) or more"))
+			}
+			// Preview only after every input check, so --dry-run rejects what a real run would.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "changes")
 			}
 			ctx := cmd.Context()
 			rows, db, ok, err := loadLocalBreweries(ctx)
