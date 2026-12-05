@@ -20963,6 +20963,12 @@
         "Find every organization where a person is the authorized official, with org NPI, AO title, phone, and status."
       ],
       "path": "library/health/npi-registry",
+      "release": {
+        "cli_name": "npi-registry-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:53:30Z",
+        "source_commit": "897ddc90bed9f4dae889658d45191f65241dbcb0"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
