@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "openbrewerydb-local-answers-require-completed-sync",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011313-a9e24c79",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Local near, crawl, pick, gaps, hotspots and changes treat the store as a mirror only when brewery_mirror records a breweries sync that walked from the first page to the end with no filters or incremental window; otherwise they flag partial_mirror, auto mode does not fall back, and changes refuses to save a baseline.",
+  "reason": "Live commands cache individual breweries, a filtered sync also finishes complete, and a plain sync can resume from a capped filtered run cursor, so stored rows, sync_state and a finished walk alone do not prove full coverage.",
+  "files": [
+    "internal/cli/brewery_common.go",
+    "internal/cli/sync.go",
+    "internal/store/extras.go",
+    "internal/cli/near.go",
+    "internal/cli/crawl.go",
+    "internal/cli/pick.go",
+    "internal/cli/gaps.go",
+    "internal/cli/hotspots.go",
+    "internal/cli/changes.go",
+    "internal/cli/brewery_review_fixes_test.go",
+    "internal/cli/brewery_mirror_sync_test.go"
+  ],
+  "validated_outcome": "Live: after a by_state=delaware sync, near local reports partial_mirror true; after sync --full it reports a complete mirror."
+}
