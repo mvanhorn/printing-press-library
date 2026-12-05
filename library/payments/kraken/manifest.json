@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "kraken-pp-mcp",
+  "display_name": "Kraken",
+  "version": "1.1.0",
+  "description": "Keyless Kraken market data with order-book math, tape summaries, and local candle history.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/kraken-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/kraken-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

@@ -1,0 +1,413 @@
+// Copyright 2026 Matt Van Horn and contributors. Licensed under Apache-2.0. See LICENSE.
+// pp:data-source local
+
+package cli
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/mvanhorn/printing-press-library/library/payments/kraken/internal/store"
+)
+
+// krakenIntervals are the OHLC intervals (minutes) Kraken serves.
+var krakenIntervals = []int{1, 5, 15, 30, 60, 240, 1440, 10080, 21600}
+
+type candle struct {
+	Time     int64   `json:"time"`
+	TimeUTC  string  `json:"time_utc"`
+	Open     float64 `json:"open"`
+	High     float64 `json:"high"`
+	Low      float64 `json:"low"`
+	Close    float64 `json:"close"`
+	VWAP     float64 `json:"vwap"`
+	Volume   float64 `json:"volume"`
+	Count    int64   `json:"count"`
+	Complete bool    `json:"complete"`
+}
+
+// canonPair gives one storage key for BTC/USD, btc-usd, XBTUSD.
+func canonPair(s string) string {
+	s = strings.ToUpper(strings.TrimSpace(s))
+	s = strings.NewReplacer("/", "", "-", "", "_", "").Replace(s)
+	// Kraken internal names: XXBTZUSD -> XBTUSD, XETHZEUR -> ETHEUR.
+	if len(s) == 8 && strings.ContainsRune("XZ", rune(s[0])) && strings.ContainsRune("XZ", rune(s[4])) {
+		s = s[1:4] + s[5:8]
+	}
+	if strings.HasPrefix(s, "BTC") {
+		s = "XBT" + strings.TrimPrefix(s, "BTC")
+	}
+	return s
+}
+
+// parseIntervalMinutes accepts plain minutes (60) or durations (4h, 1d, 1w).
+func parseIntervalMinutes(s string) (int, error) {
+	s = strings.TrimSpace(strings.ToLower(s))
+	if n, err := strconv.Atoi(s); err == nil && n > 0 {
+		return n, nil
+	}
+	if strings.HasSuffix(s, "w") {
+		n, err := strconv.Atoi(strings.TrimSuffix(s, "w"))
+		if err == nil && n > 0 {
+			return n * 10080, nil
+		}
+	}
+	d, err := parseWindow(s)
+	if err != nil || d < time.Minute || d%time.Minute != 0 {
+		return 0, fmt.Errorf("invalid interval %q (use minutes like 60 or durations like 4h, 1d, 1w)", s)
+	}
+	return int(d / time.Minute), nil
+}
+
+const candlesSchema = `CREATE TABLE IF NOT EXISTS kraken_candles (
+	pair TEXT NOT NULL, interval_min INTEGER NOT NULL, ts INTEGER NOT NULL,
+	open REAL, high REAL, low REAL, close REAL, vwap REAL, volume REAL, count INTEGER,
+	fetched_at INTEGER NOT NULL,
+	PRIMARY KEY (pair, interval_min, ts))`
+
+func openCandleStore(ctx context.Context, path string) (*store.Store, error) {
+	db, err := store.OpenWithContext(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := db.DB().ExecContext(ctx, candlesSchema); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return db, nil
+}
+
+// parseOHLCRows reads [time, open, high, low, close, vwap, volume, count].
+func parseOHLCRows(raw json.RawMessage) ([]candle, error) {
+	var rows [][]any
+	if err := json.Unmarshal(raw, &rows); err != nil {
+		return nil, fmt.Errorf("unexpected OHLC shape: %w", err)
+	}
+	out := make([]candle, 0, len(rows))
+	for _, r := range rows {
+		if len(r) < 8 {
+			continue
+		}
+		out = append(out, candle{Time: int64(num(r[0])), Open: num(r[1]), High: num(r[2]), Low: num(r[3]), Close: num(r[4]),
+			VWAP: num(r[5]), Volume: num(r[6]), Count: int64(num(r[7]))})
+	}
+	return out, nil
+}
+
+// resample aggregates source bars into target-minute buckets. A bucket is
+// complete when it holds every source bar it should.
+func resample(src []candle, srcMin, dstMin int) []candle {
+	return resampleAt(src, srcMin, dstMin, time.Now().Unix())
+}
+
+// resampleAt is resample with an explicit clock. A bar is complete only when
+// it has every source bar and its period has ended (the newest bar is still forming).
+func resampleAt(src []candle, srcMin, dstMin int, now int64) []candle {
+	if dstMin == srcMin {
+		for i := range src {
+			src[i].Complete = src[i].Time+int64(srcMin)*60 <= now
+		}
+		return src
+	}
+	step := int64(dstMin) * 60
+	want := int64(dstMin / srcMin)
+	var out []candle
+	var cur *candle
+	var n int64
+	var notional float64
+	flush := func() {
+		if cur != nil {
+			if cur.Volume > 0 {
+				cur.VWAP = round(notional/cur.Volume, 8)
+			}
+			cur.Complete = n == want && cur.Time+step <= now
+			out = append(out, *cur)
+		}
+	}
+	for _, b := range src {
+		bucket := b.Time - b.Time%step
+		if cur == nil || cur.Time != bucket {
+			flush()
+			cur = &candle{Time: bucket, Open: b.Open, High: b.High, Low: b.Low}
+			n, notional = 0, 0
+		}
+		if b.High > cur.High {
+			cur.High = b.High
+		}
+		if b.Low < cur.Low {
+			cur.Low = b.Low
+		}
+		cur.Close = b.Close
+		cur.Volume += b.Volume
+		cur.Count += b.Count
+		notional += b.VWAP * b.Volume
+		n++
+	}
+	flush()
+	return out
+}
+
+func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
+	var flagInterval, flagFrom, flagDB string
+	var flagLimit int
+
+	cmd := &cobra.Command{
+		Use:   "candles <pair>",
+		Short: "Resample locally stored candle history (filled by candles pull) to any interval such as 2h, 4h, or 12h, past Kraken's 720-bar limit.",
+		Long: "Use this command for OHLC history at any interval built from the local store, including beyond Kraken's 720-bar limit.\n" +
+			"Do NOT use this command for a live summary of the last few minutes or hours of trading flow; use 'tape' instead.\n\n" +
+			"Reads only local data. Fill the store with 'candles pull <pair> --interval <minutes>' (run it on a schedule to keep growing history).",
+		Example:     "  kraken-pp-cli candles BTC/USD --interval 4h --agent",
+		Args:        cobra.MaximumNArgs(1),
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local", "pp:happy-args": "pair=BTC/USD"},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
+				return cmd.Help()
+			}
+			if len(args) == 0 {
+				if dryRunOK(flags) || requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "candles")
+				}
+				_ = cmd.Usage()
+				return usageErr(fmt.Errorf("pair is required, e.g. kraken-pp-cli candles BTC/USD --interval 4h"))
+			}
+			dst, err := parseIntervalMinutes(flagInterval)
+			if err != nil {
+				return usageErr(err)
+			}
+			var since int64
+			if flagFrom != "" {
+				d, err := parseWindow(flagFrom)
+				if err != nil {
+					return usageErr(err)
+				}
+				since = time.Now().Add(-d).Unix()
+			}
+			if err := validatePairArg(args[0]); err != nil {
+				return usageErr(err)
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "candles "+canonPair(args[0]))
+			}
+			pair := canonPair(args[0])
+			path := flagDB
+			if path == "" {
+				path = defaultDBPath("kraken-pp-cli")
+			}
+			db, err := openCandleStore(cmd.Context(), path)
+			if err != nil {
+				return configErr(fmt.Errorf("open local store: %w", err))
+			}
+			defer db.Close()
+			// Pick the largest stored source interval that divides the target.
+			srcRows, err := db.DB().QueryContext(cmd.Context(), `SELECT DISTINCT interval_min FROM kraken_candles WHERE pair = ? ORDER BY interval_min DESC`, pair)
+			if err != nil {
+				return err
+			}
+			var stored []int
+			for srcRows.Next() {
+				var m int
+				if err := srcRows.Scan(&m); err != nil {
+					_ = srcRows.Close()
+					return err
+				}
+				stored = append(stored, m)
+			}
+			if err := srcRows.Err(); err != nil {
+				_ = srcRows.Close()
+				return err
+			}
+			if err := srcRows.Close(); err != nil {
+				return err
+			}
+			src := 0
+			for _, m := range stored {
+				if m <= dst && dst%m == 0 {
+					src = m
+					break
+				}
+			}
+			if src == 0 {
+				fmt.Fprintf(os.Stderr, "hint: no local candles for %s that divide %dm. Run: kraken-pp-cli candles pull %s --interval %d\n", pair, dst, args[0], bestPullInterval(dst))
+				return emitJSON(cmd, flags, []candle{})
+			}
+			rows, err := db.DB().QueryContext(cmd.Context(), `SELECT ts, open, high, low, close, vwap, volume, count FROM kraken_candles
+				WHERE pair = ? AND interval_min = ? AND ts >= ? ORDER BY ts`, pair, src, since)
+			if err != nil {
+				return err
+			}
+			var bars []candle
+			for rows.Next() {
+				var b candle
+				var vwap, vol sql.NullFloat64
+				if err := rows.Scan(&b.Time, &b.Open, &b.High, &b.Low, &b.Close, &vwap, &vol, &b.Count); err != nil {
+					_ = rows.Close()
+					return err
+				}
+				b.VWAP, b.Volume = vwap.Float64, vol.Float64
+				bars = append(bars, b)
+			}
+			if err := rows.Err(); err != nil {
+				_ = rows.Close()
+				return err
+			}
+			if err := rows.Close(); err != nil {
+				return err
+			}
+			if n := len(bars); n > 0 && flags.maxAge > 0 {
+				newest := time.Unix(bars[n-1].Time, 0).Add(time.Duration(src) * time.Minute)
+				if age := time.Since(newest); age > flags.maxAge {
+					fmt.Fprintf(os.Stderr, "hint: newest local %dm candle for %s ended %s ago; refresh with: kraken-pp-cli candles pull %s --interval %d\n", src, pair, age.Round(time.Minute), args[0], src)
+				}
+			}
+			out := resample(bars, src, dst)
+			if flagLimit > 0 && len(out) > flagLimit {
+				out = out[len(out)-flagLimit:]
+			}
+			for i := range out {
+				out[i].TimeUTC = time.Unix(out[i].Time, 0).UTC().Format(time.RFC3339)
+				out[i].Volume = round(out[i].Volume, 8)
+			}
+			if out == nil {
+				out = []candle{}
+			}
+			raw, err := json.Marshal(out)
+			if err != nil {
+				return err
+			}
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), raw, flags, map[string]any{"source": "local", "source_interval_min": src})
+		},
+	}
+	cmd.Flags().StringVar(&flagInterval, "interval", "1h", "Output bar size: minutes (60) or duration (2h, 4h, 12h, 1d, 1w)")
+	cmd.Flags().StringVar(&flagFrom, "from", "", "Only bars newer than this lookback (e.g. 30d); default all stored history")
+	cmd.Flags().IntVar(&flagLimit, "limit", 0, "Return only the most recent N bars (0 = all)")
+	cmd.Flags().StringVar(&flagDB, "db", "", "SQLite path (default: the CLI's local store)")
+	cmd.AddCommand(newCandlesPullCmd(flags))
+	return cmd
+}
+
+func bestPullInterval(dst int) int {
+	best := 1
+	for _, m := range krakenIntervals {
+		if m <= dst && dst%m == 0 {
+			best = m
+		}
+	}
+	return best
+}
+
+type pullReport struct {
+	Pair        string `json:"pair"`
+	IntervalMin int    `json:"interval_min"`
+	Fetched     int    `json:"fetched"`
+	StoredTotal int    `json:"stored_total"`
+	Oldest      string `json:"oldest_utc,omitempty"`
+	Newest      string `json:"newest_utc,omitempty"`
+	DB          string `json:"db"`
+}
+
+func newCandlesPullCmd(flags *rootFlags) *cobra.Command {
+	var flagInterval int
+	var flagDB string
+
+	cmd := &cobra.Command{
+		Use:   "pull <pair>",
+		Short: "Fetch the latest OHLC bars (up to 720) for a pair and add them to local candle history.",
+		Long: "Calls Kraken's public OHLC endpoint and upserts the bars into the local store, so repeated pulls grow history past the API's 720-bar window.\n" +
+			"The newest bar is still forming; later pulls overwrite it with the final values.",
+		Example:     "  kraken-pp-cli candles pull BTC/USD --interval 60",
+		Args:        cobra.MaximumNArgs(1),
+		Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "live", "pp:happy-args": "pair=BTC/USD;--interval=60"},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
+				return cmd.Help()
+			}
+			if len(args) == 0 {
+				if dryRunOK(flags) || requiredInputWaived() {
+					return writeDryRun(cmd.OutOrStdout(), flags, "candles pull")
+				}
+				_ = cmd.Usage()
+				return usageErr(fmt.Errorf("pair is required, e.g. kraken-pp-cli candles pull BTC/USD --interval 60"))
+			}
+			valid := false
+			for _, m := range krakenIntervals {
+				valid = valid || m == flagInterval
+			}
+			if !valid {
+				return usageErr(fmt.Errorf("--interval must be one of %v minutes", krakenIntervals))
+			}
+			if err := validatePairArg(args[0]); err != nil {
+				return usageErr(err)
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "candles pull "+canonPair(args[0]))
+			}
+			if localDataDisabled() {
+				return configErr(fmt.Errorf("%s is set, so candles pull will not write local history; unset it or use 'public get-ohlcdata' for a live read", noLocalDataEnvVar))
+			}
+			c, err := flags.newClient()
+			if err != nil {
+				return err
+			}
+			data, err := krakenGet(cmd.Context(), c, "/public/OHLC", map[string]string{"pair": normalizePairArg(args[0]), "interval": strconv.Itoa(flagInterval)})
+			if err != nil {
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}
+			_, raw, err := firstPairKey(data)
+			if err != nil {
+				return shapeErr(cmd, flags, pullReport{Pair: canonPair(args[0]), IntervalMin: flagInterval}, err)
+			}
+			bars, err := parseOHLCRows(raw)
+			if err != nil {
+				return shapeErr(cmd, flags, pullReport{Pair: canonPair(args[0]), IntervalMin: flagInterval}, err)
+			}
+			path := flagDB
+			if path == "" {
+				path = defaultDBPath("kraken-pp-cli")
+			}
+			db, err := openCandleStore(cmd.Context(), path)
+			if err != nil {
+				return configErr(fmt.Errorf("open local store: %w", err))
+			}
+			defer db.Close()
+			pair := canonPair(args[0])
+			tx, err := db.DB().BeginTx(cmd.Context(), nil)
+			if err != nil {
+				return err
+			}
+			now := time.Now().Unix()
+			for _, b := range bars {
+				if _, err := tx.ExecContext(cmd.Context(), `INSERT OR REPLACE INTO kraken_candles
+					(pair, interval_min, ts, open, high, low, close, vwap, volume, count, fetched_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+					pair, flagInterval, b.Time, b.Open, b.High, b.Low, b.Close, b.VWAP, b.Volume, b.Count, now); err != nil {
+					_ = tx.Rollback()
+					return err
+				}
+			}
+			if err := tx.Commit(); err != nil {
+				return err
+			}
+			r := pullReport{Pair: pair, IntervalMin: flagInterval, Fetched: len(bars), DB: path}
+			var oldest, newest sql.NullInt64
+			if err := db.DB().QueryRowContext(cmd.Context(), `SELECT COUNT(*), MIN(ts), MAX(ts) FROM kraken_candles WHERE pair = ? AND interval_min = ?`, pair, flagInterval).Scan(&r.StoredTotal, &oldest, &newest); err != nil {
+				return err
+			}
+			if oldest.Valid {
+				r.Oldest = time.Unix(oldest.Int64, 0).UTC().Format(time.RFC3339)
+				r.Newest = time.Unix(newest.Int64, 0).UTC().Format(time.RFC3339)
+			}
+			return emitJSON(cmd, flags, r)
+		},
+	}
+	cmd.Flags().IntVar(&flagInterval, "interval", 60, "Kraken OHLC interval in minutes (1, 5, 15, 30, 60, 240, 1440, 10080, 21600)")
+	cmd.Flags().StringVar(&flagDB, "db", "", "SQLite path (default: the CLI's local store)")
+	return cmd
+}
