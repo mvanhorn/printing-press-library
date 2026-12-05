@@ -7799,6 +7799,57 @@
       }
     },
     {
+      "name": "dexscreener",
+      "category": "payments",
+      "api": "DEX Screener",
+      "description": "DEX Screener pairs, tokens, boosts and takeovers from the terminal, with best-pool pricing, red-flag checks and local snapshot history.",
+      "homepage": "https://dexscreener.com",
+      "search_terms": [
+        "dexscreener",
+        "DEX Screener",
+        "dexscreener-pp-cli",
+        "DEX Screener pairs, tokens, boosts and takeovers from the terminal, with best-pool pricing, red-flag checks and local snapshot history.",
+        "Canonical pool resolver",
+        "best-pool",
+        "Find the deepest pool for a token and see how far other pools' prices drift from it.",
+        "Multi-token price board",
+        "price",
+        "Price a list of tokens in one table; up to 10 tokens are priced from their deepest pool.",
+        "Filtered live pair screener",
+        "screen",
+        "Search pairs and keep only those above liquidity, volume, age or buy-ratio thresholds.",
+        "Promoted-launch radar",
+        "fresh",
+        "See boosted, profiled, takeover and advertised tokens with their liquidity, age and momentum.",
+        "Token due-diligence sheet",
+        "vet",
+        "Get red flags and paid-promotion history for one token in one command.",
+        "Snapshot history with diff",
+        "snapshot",
+        "Record pair state locally and see what changed since the last snapshot."
+      ],
+      "path": "library/payments/dexscreener",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "dexscreener-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 13,
+        "public_tool_count": 13,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "dice-fm",
       "category": "media-and-entertainment",
       "api": "DICE",
