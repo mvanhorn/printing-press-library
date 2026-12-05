@@ -1,0 +1,155 @@
+name: npi-registry
+display_name: NPI Registry
+description: "Look up US healthcare providers and organizations in the CMS NPPES NPI Registry"
+version: "0.1.0"
+base_url: "https://npiregistry.cms.hhs.gov"
+website_url: "https://npiregistry.cms.hhs.gov/"
+category: health
+regions: [US]
+api_language: en
+spec_source: official
+http_transport: standard
+health_check_path: "/api/?version=2.1&number=1003000126"
+default_rate_limit: "2"
+rate_class: daily
+auth:
+  type: none
+# learn: taxonomy descriptions below are copied verbatim from live registry responses.
+learn:
+  ticker_patterns:
+    - "^[0-9]{10}$"
+  entity_lookup_seeds:
+    taxonomy:
+      - canonical: Internal Medicine
+        aliases: [internist, internal med]
+      - canonical: Family Medicine
+        aliases: [family doctor, family practice, family physician]
+      - canonical: Hospitalist
+        aliases: [hospital medicine]
+      - canonical: Nurse Practitioner
+        aliases: [np, nurse practitioners]
+      - canonical: Pharmacist
+        aliases: [pharmacists, rph]
+      - canonical: Dentist
+        aliases: [dentists, dds]
+      - canonical: Physical Therapist
+        aliases: [pt, physio, physiotherapist]
+      - canonical: Community/Behavioral Health
+        aliases: [behavioral health, mental health clinic]
+  synonyms:
+    "doctor": "provider"
+    "doctors": "providers"
+resources:
+  providers:
+    description: "Search and look up NPI records (individual NPI-1 and organization NPI-2 providers)"
+    syncable: false
+    endpoints:
+      search:
+        method: GET
+        path: "/api/"
+        description: "Search the NPI Registry by name, organization, taxonomy, and location. At least one criterion besides state/enumeration type is required; trailing * wildcards need 2+ characters."
+        example: "  npi-registry-pp-cli providers search --taxonomy-description Cardiology --city Seattle --state WA --limit 5"
+        happy_args: "--last-name=smith;--state=WA;--limit=3"
+        params:
+          - name: version
+            type: string
+            default: "2.1"
+            description: "NPI Registry API version (2.1 is the current version)"
+          - name: number
+            type: string
+            description: "Exact 10-digit NPI"
+          - name: enumeration_type
+            type: string
+            enum: [NPI-1, NPI-2]
+            description: "NPI-1 individual providers or NPI-2 organizations (needs another criterion)"
+          - name: taxonomy_description
+            type: string
+            description: "Exact taxonomy description or specialty, or a trailing * wildcard after 2 characters (e.g. Cardiology, Nurse Pract*)"
+          - name: name_purpose
+            type: string
+            enum: [AO, PROVIDER]
+            description: "Match names against Authorized Officials (AO) or Providers (needs another criterion)"
+          - name: first_name
+            type: string
+            description: "Individual provider first name; exact or trailing * after 2 characters"
+          - name: use_first_name_alias
+            type: string
+            enum: ["True", "False"]
+            description: "Include similar first names (Robert also matches Bob, Rob); registry default is True"
+          - name: last_name
+            type: string
+            description: "Individual provider last name; exact or trailing * after 2 characters"
+          - name: organization_name
+            type: string
+            description: "Organization name (LBN, DBA, former, other); exact or trailing * after 2 characters"
+          - name: address_purpose
+            type: string
+            enum: [LOCATION, MAILING, PRIMARY, SECONDARY]
+            description: "Which address the city/state/postal filters apply to (needs another criterion)"
+          - name: city
+            type: string
+            description: "City; exact or trailing * after 2 characters"
+          - name: state
+            type: string
+            description: "Two-letter state code (needs another criterion)"
+          - name: postal_code
+            type: string
+            description: "5 or 9 digit postal code; trailing * after 2 characters allowed"
+          - name: country_code
+            type: string
+            description: "Two-letter country code; usable alone only when not US"
+          - name: limit
+            type: int
+            default: 10
+            description: "Results per request, 1-200"
+          - name: skip
+            type: int
+            description: "Number of matching results to skip (the registry stops around 2100 results)"
+        response:
+          type: array
+          item: Provider
+        response_path: results
+      get:
+        method: GET
+        path: "/api/"
+        description: "Look up one NPI record by its 10-digit number"
+        example: "  npi-registry-pp-cli providers get 1003000126"
+        params:
+          - name: number
+            type: string
+            required: true
+            positional: true
+            description: "10-digit NPI"
+          - name: version
+            type: string
+            default: "2.1"
+            description: "NPI Registry API version (2.1 is the current version)"
+        response:
+          type: array
+          item: Provider
+        response_path: results
+types:
+  Provider:
+    fields:
+      - name: number
+        type: string
+      - name: enumeration_type
+        type: string
+      - name: basic
+        type: object
+      - name: addresses
+        type: array
+      - name: practiceLocations
+        type: array
+      - name: taxonomies
+        type: array
+      - name: identifiers
+        type: array
+      - name: other_names
+        type: array
+      - name: endpoints
+        type: array
+      - name: created_epoch
+        type: string
+      - name: last_updated_epoch
+        type: string
