@@ -21431,6 +21431,12 @@
         "Map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes."
       ],
       "path": "library/health/nlm-clinical-tables",
+      "release": {
+        "cli_name": "nlm-clinical-tables-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:51:44Z",
+        "source_commit": "292f8d4cc9d5c3ddc54db79adf6ed6c775470722"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
