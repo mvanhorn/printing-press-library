@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "monarch-initiative",
+  "cli_name": "monarch-initiative-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T13:29:20Z",
+  "source_commit": "61a56050c563be61f95f8d0976aaf7dcc612433a",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-035516-4d1f8680",
+  "changes": [
+    {
+      "title": "feat(monarch-initiative): add monarch-initiative",
+      "pr": 2582,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2582",
+      "commit": "61a56050c563be61f95f8d0976aaf7dcc612433a"
+    }
+  ]
+}
