@@ -20234,6 +20234,12 @@
         "Get Wikidata, Discogs, Spotify, AllMusic, Bandcamp and official-site IDs for an entity."
       ],
       "path": "library/media-and-entertainment/musicbrainz",
+      "release": {
+        "cli_name": "musicbrainz-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:36:03Z",
+        "source_commit": "f92cd6b8abf7c17eb56851efa03ab5819bc2fbb9"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
