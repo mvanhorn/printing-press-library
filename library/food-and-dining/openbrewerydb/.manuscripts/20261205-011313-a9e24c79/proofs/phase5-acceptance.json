@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "ecbac96d5ae4c0f35013f5bc3750adbfa193d2a6407ef472ff410a2cb45dd67b",
+  "source_fingerprint": "b820ab29b413744b165d5132f8287d444c0bf160f2f7ac88edcf07299e551b59",
   "source_files": {
     "cmd/openbrewerydb-pp-cli/main.go": "c7bf2b6733c76dce12b32ae04ff01bde6b0105d6ee74e278b2b2dbd60bf8027d",
     "cmd/openbrewerydb-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -33,7 +33,7 @@
     "internal/cli/breweries_search.go": "961ea3787849cf97099bd5e30ba659d696363c39cf621616218cb749ee5bab50",
     "internal/cli/brewery_common.go": "bb90c2e6769b212e143784560da94e790d95b4d4aed282eb8d9aa967717db87f",
     "internal/cli/brewery_logic_test.go": "3e1c133ac0ebc13b5759e1a3cc93cf610cba06b51e6668e411dd91ea1b805c5f",
-    "internal/cli/brewery_mirror_sync_test.go": "f3c2e3f8bd1f80e1bac8c1609a74b265baefb699ff069cef525bb394847ef841",
+    "internal/cli/brewery_mirror_sync_test.go": "d267abe2f9f64f0ecb0bba023c774d84c46dab5f1663e1945506c42ec2dcf18b",
     "internal/cli/brewery_review_fixes_test.go": "14bcf39f141124314e4c9421c0f81e2cce20844861fc6a044b3e7882fdc6fcbc",
     "internal/cli/changes.go": "26342649f15f124772487825f2b0834227088b40d84231abd9ac867b84f8a78c",
     "internal/cli/changes_test.go": "f6b2e7ed8f6e01342822cc01d163313e97ddd1319fe11b955a7ecb65cae236d4",
@@ -51,7 +51,7 @@
     "internal/cli/feedback.go": "38bd3d00cff7885bbe07ee86f183f15cf68a902dc60e63a42e9ebc421818d147",
     "internal/cli/gaps.go": "48d4331d10836892cb5dad77851838722fae788449a792e956ce481052c44426",
     "internal/cli/gaps_test.go": "1980097cf6b9a6ddacc13573ff46c903b1630b28ae492888916767092b8d7af1",
-    "internal/cli/helpers.go": "289aed8c19af29704f13b449868f0a803f0d608e92a3ab7170638bd44940e764",
+    "internal/cli/helpers.go": "66dadfadd86b12f15e299b0c776e88503d4a2bd4d6656b4900ba04db7ab7a2fc",
     "internal/cli/hotspots.go": "6323b9eeed9ee6d095408af55f7b8675ee66b5ecdf947bf037d8e5f7e36d2ae2",
     "internal/cli/hotspots_test.go": "2a90064d34b9e713e5731fcbe4d7899967dc3377a23a769270144f6647aeecbe",
     "internal/cli/learn_init.go": "15a31fc3916616b04d4556082336651f68880cadd05b19067741e2db131e7f68",
