@@ -175,7 +175,7 @@ func newMoleculeDruglikeCmd(flags *rootFlags) *cobra.Command {
 				rows = append(rows, assessDruglike(id, str(m["pref_name"]), nested(m, "molecule_properties")))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, "note", "missing_inputs", "lipinski_verdict", "veber_verdict", "lipinski_pass", "veber_pass")
 			}
 			items := make([]map[string]any, 0, len(rows))
 			for _, r := range rows {

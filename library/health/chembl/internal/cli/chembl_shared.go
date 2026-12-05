@@ -145,7 +145,16 @@ func chemblGetObject(ctx context.Context, c *client.Client, path string, params 
 // chemblSetFetch fetches records by ID in batches through /<resource>/set/<a;b;c>
 // and returns them keyed by idField.
 func chemblSetFetch(ctx context.Context, c *client.Client, resource, collKey, idField string, ids []string, only string) (map[string]map[string]any, error) {
+	out, _, err := chemblSetFetchTracked(ctx, c, resource, collKey, idField, ids, only)
+	return out, err
+}
+
+// chemblSetFetchTracked behaves like chemblSetFetch and also returns the set of
+// IDs whose batch succeeded, so callers can distinguish a genuinely missing or
+// null field from an ID in a failed or unattempted batch.
+func chemblSetFetchTracked(ctx context.Context, c *client.Client, resource, collKey, idField string, ids []string, only string) (map[string]map[string]any, map[string]bool, error) {
 	out := map[string]map[string]any{}
+	attemptedOK := map[string]bool{}
 	const batch = 50
 	for i := 0; i < len(ids); i += batch {
 		end := i + batch
@@ -158,7 +167,10 @@ func chemblSetFetch(ctx context.Context, c *client.Client, resource, collKey, id
 		}
 		rows, _, err := chemblPage(ctx, c, "/"+resource+"/set/"+strings.Join(ids[i:end], ";"), collKey, params)
 		if err != nil {
-			return out, err
+			return out, attemptedOK, err
+		}
+		for _, id := range ids[i:end] {
+			attemptedOK[id] = true
 		}
 		for _, r := range rows {
 			if id := str(r[idField]); id != "" {
@@ -166,7 +178,7 @@ func chemblSetFetch(ctx context.Context, c *client.Client, resource, collKey, id
 			}
 		}
 	}
-	return out, nil
+	return out, attemptedOK, nil
 }
 
 // str renders a JSON scalar as a string ("" for nil).

@@ -117,7 +117,7 @@ func newNovelTargetLigandsCmd(flags *rootFlags) *cobra.Command {
 				"target_chembl_id":   tid,
 				"pchembl_value__gte": fmt.Sprintf("%g", minP),
 				"only":               "molecule_chembl_id,molecule_pref_name,pchembl_value,standard_type",
-				"order_by":           "-pchembl_value",
+				"order_by":           "-pchembl_value,activity_id",
 			}
 			types := splitCSV(typesCSV)
 			if len(types) == 1 {
@@ -138,7 +138,11 @@ func newNovelTargetLigandsCmd(flags *rootFlags) *cobra.Command {
 				}
 				seen := map[string]bool{}
 				for _, r := range rows {
-					seen[str(r["molecule_chembl_id"])] = true
+					if id := str(r["molecule_chembl_id"]); id != "" {
+						if _, ok := num(r["pchembl_value"]); ok {
+							seen[id] = true
+						}
+					}
 				}
 				return len(seen) > limit
 			}

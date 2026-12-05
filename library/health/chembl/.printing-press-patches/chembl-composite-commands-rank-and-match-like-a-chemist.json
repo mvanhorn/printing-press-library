@@ -4,8 +4,8 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-004141-1bba55bb",
   "base_printing_press_version": "4.36.2",
-  "summary": "Hand-built ChEMBL commands work at the parent-molecule level, rank targets by replicated median pChEMBL with protein targets only by default, match indications exactly unless --fuzzy, batch __in filters at 50 IDs, exit 3 when nothing matches, never count a null property as a drug-likeness pass, and flag capped activity scans as partial.",
-  "reason": "Output and code review found substring indication matches (ocular hypertension under hypertension), single-measurement outliers topping target lists, cell-line targets mixed with proteins, salt-form activities missed, gene symbols like P2RY12 misread as UniProt accessions, and HTTP 400 from oversized __in queries. Review also found null ChEMBL properties scored as Lipinski/Veber passes and molecule profile rankings that hid the 2,000-activity scan cap.",
+  "summary": "Hand-built ChEMBL commands work at the parent-molecule level, rank targets by replicated median pChEMBL with protein targets only by default, match indications exactly unless --fuzzy, batch __in filters at 50 IDs, exit 3 when nothing matches, never count a null property as a drug-likeness pass, flag capped activity scans as partial, use deterministic ID tiebreakers on offset-paged scans, and keep filtering known phases while separating unverified drugs on partial detail-batch failures.",
+  "reason": "Output and code review found substring indication matches (ocular hypertension under hypertension), single-measurement outliers topping target lists, cell-line targets mixed with proteins, salt-form activities missed, gene symbols like P2RY12 misread as UniProt accessions, HTTP 400 from oversized __in queries, null ChEMBL properties scored as Lipinski/Veber passes, hidden 2,000-activity scan caps, offset-paged scans without ID tiebreakers skipping tied rows across pages, and target drugs dropping --min-phase filtering for already-fetched drugs when a later molecule-detail batch failed.",
   "files": [
     "internal/cli/chembl_shared.go",
     "internal/cli/molecule_targets.go",

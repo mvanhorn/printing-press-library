@@ -87,7 +87,7 @@ var resourceWritePaths = map[string]string{ // #nosec G101 -- endpoint paths, no
 var resourceReadConfigs = map[string]resourceReadConfig{
 	"activity":         {responsePath: "activities", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
 	"assay":            {responsePath: "assays", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
-	"assay-class":      {responsePath: "assay_class", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
+	"assay-class":      {responsePath: "assay_classifications", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
 	"atc-class":        {responsePath: "atc", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
 	"binding-site":     {responsePath: "binding_sites", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
 	"biotherapeutic":   {responsePath: "biotherapeutics", paginationType: "offset", cursorParam: "offset", limitParam: "limit", nextCursorPath: "", hasMoreField: "", pageSize: 20},
@@ -293,7 +293,7 @@ func resourceCursorValue(raw json.RawMessage) string {
 
 func resourceEnvelopeMetadataKey(key string) bool {
 	switch key {
-	case "total", "totalResults", "total_count", "count", "size", "links", "meta", "pagination", "next_cursor", "nextCursor", "next_token", "nextToken", "next_page_token", "nextPageToken", "has_more", "hasMore", "has_next", "hasNext", "errors", "warnings":
+	case "total", "totalResults", "total_count", "count", "size", "links", "meta", "page_meta", "pagination", "next_cursor", "nextCursor", "next_token", "nextToken", "next_page_token", "nextPageToken", "has_more", "hasMore", "has_next", "hasNext", "errors", "warnings":
 		return true
 	default:
 		return false

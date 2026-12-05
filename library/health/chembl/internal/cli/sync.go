@@ -3041,7 +3041,7 @@ func responsePathForResource(resource, path string) []string {
 	case "assay":
 		return []string{"assays"}
 	case "assay-class":
-		return []string{"assay_class"}
+		return []string{"assay_classifications"}
 	case "atc-class":
 		return []string{"atc"}
 	case "binding-site":
@@ -3131,7 +3131,7 @@ var pageEnvelopeMetadataKeys = map[string]bool{
 	"success": true, "status": true, "message": true, "error": true, "errors": true,
 	"warnings": true, "Warnings": true, "ok": true, "Ok": true,
 	// wrapper objects
-	"links": true, "meta": true, "pagination": true,
+	"links": true, "meta": true, "page_meta": true, "pagination": true,
 	"response_metadata": true, "paging": true,
 	// links shape
 	"next": true, "prev": true, "previous": true, "first": true, "last": true,

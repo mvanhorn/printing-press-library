@@ -22,11 +22,13 @@ type targetDrugRow struct {
 }
 
 type targetDrugsView struct {
-	TargetChEMBLID string          `json:"target_chembl_id"`
-	MatchedBy      string          `json:"matched_by,omitempty"`
-	Drugs          []targetDrugRow `json:"drugs"`
-	FetchFailures  []string        `json:"fetch_failures,omitempty"`
-	Note           string          `json:"note,omitempty"`
+	TargetChEMBLID  string          `json:"target_chembl_id"`
+	MatchedBy       string          `json:"matched_by,omitempty"`
+	Drugs           []targetDrugRow `json:"drugs"`
+	UnverifiedDrugs []targetDrugRow `json:"unverified_drugs,omitempty"`
+	Partial         bool            `json:"partial,omitempty"`
+	FetchFailures   []string        `json:"fetch_failures,omitempty"`
+	Note            string          `json:"note,omitempty"`
 }
 
 func sortTargetDrugs(rows []targetDrugRow) {
@@ -67,6 +69,9 @@ func newNovelTargetDrugsCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if minPhase < 0 {
+				return usageErr(fmt.Errorf("--min-phase must be zero or more"))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "target drugs")
 			}
@@ -87,13 +92,16 @@ func newNovelTargetDrugsCmd(flags *rootFlags) *cobra.Command {
 			if tid == "" {
 				return notFoundErr(fmt.Errorf("no ChEMBL target matches %q; try 'lookup resolve %s'", args[0], args[0]))
 			}
-			mechs, _, _, err := chemblScan(ctx, c, "/mechanism", "mechanisms", map[string]string{"target_chembl_id": tid}, 1000, 3)
+			mechs, scanned, total, err := chemblScan(ctx, c, "/mechanism", "mechanisms", map[string]string{"target_chembl_id": tid, "order_by": "mec_id"}, 1000, 3)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			view := targetDrugsView{TargetChEMBLID: tid, Drugs: make([]targetDrugRow, 0)}
 			if how != "chembl_id" {
 				view.MatchedBy = how
+			}
+			if scanned < total {
+				view.Partial = true
 			}
 			seen := map[string]bool{}
 			ids := []string{}
@@ -111,9 +119,12 @@ func newNovelTargetDrugsCmd(flags *rootFlags) *cobra.Command {
 				ids = append(ids, parent)
 			}
 			ids = uniqueSorted(ids)
+			var fetchedOK map[string]bool
 			if len(ids) > 0 {
-				mols, ferr := chemblSetFetch(ctx, c, "molecule", "molecules", "molecule_chembl_id", ids, "molecule_chembl_id,pref_name,max_phase,first_approval")
+				mols, okIDs, ferr := chemblSetFetchTracked(ctx, c, "molecule", "molecules", "molecule_chembl_id", ids, "molecule_chembl_id,pref_name,max_phase,first_approval")
+				fetchedOK = okIDs
 				if ferr != nil {
+					view.Partial = true
 					view.FetchFailures = append(view.FetchFailures, "molecule details: "+ferr.Error())
 					fmt.Fprintf(cmd.ErrOrStderr(), "warning: molecule detail fetch failed; names and phases may be missing: %v\n", ferr)
 				}
@@ -126,27 +137,38 @@ func newNovelTargetDrugsCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			mechCount := len(view.Drugs)
-			phaseFilterSkipped := minPhase > 0 && len(view.FetchFailures) > 0
-			if phaseFilterSkipped {
-				fmt.Fprintln(cmd.ErrOrStderr(), "warning: --min-phase not applied because molecule phases could not be fetched")
-			}
-			if minPhase > 0 && !phaseFilterSkipped {
+			if minPhase > 0 {
 				kept := make([]targetDrugRow, 0, len(view.Drugs))
+				unverified := make([]targetDrugRow, 0)
 				for _, d := range view.Drugs {
+					if !fetchedOK[d.ParentChEMBLID] {
+						unverified = append(unverified, d)
+						continue
+					}
 					if d.MaxPhase != nil && *d.MaxPhase >= minPhase {
 						kept = append(kept, d)
 					}
 				}
 				view.Drugs = kept
+				if len(unverified) > 0 {
+					sortTargetDrugs(unverified)
+					view.UnverifiedDrugs = unverified
+					view.Partial = true
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: --min-phase %g applied to verified drugs only; %d drug(s) could not be checked because molecule details failed to load\n", minPhase, len(unverified))
+				}
 			}
 			sortTargetDrugs(view.Drugs)
 			switch {
+			case len(view.UnverifiedDrugs) > 0:
+				view.Note = fmt.Sprintf("molecule detail fetch failed; --min-phase %g applied to verified drugs only, %d drugs could not be verified (see unverified_drugs)", minPhase, len(view.UnverifiedDrugs))
 			case len(view.Drugs) == 0 && mechCount > 0:
 				view.Note = fmt.Sprintf("%d drug mechanisms on %s, but none at phase >= %g; lower --min-phase", mechCount, tid, minPhase)
 			case len(view.Drugs) == 0:
 				view.Note = fmt.Sprintf("no curated drug mechanisms on %s; for research compounds use 'target ligands %s'", tid, tid)
-			case phaseFilterSkipped:
-				view.Note = "molecule phases could not be fetched, so --min-phase was not applied"
+			case scanned < total:
+				view.Note = fmt.Sprintf("scanned %d of %d mechanism records; results are partial", scanned, total)
+			case len(view.FetchFailures) > 0:
+				view.Note = "molecule detail fetch failed; names and phases are incomplete"
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)

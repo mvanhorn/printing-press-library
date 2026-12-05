@@ -88,6 +88,9 @@ func newNovelDrugForIndicationCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if minPhase < 0 {
+				return usageErr(fmt.Errorf("--min-phase must be zero or more"))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "drug for-indication")
 			}
@@ -155,7 +158,7 @@ func newNovelDrugForIndicationCmd(flags *rootFlags) *cobra.Command {
 								end = len(ids)
 							}
 							var part []map[string]any
-							part, _, _, merr = chemblScan(ctx, c, "/mechanism", "mechanisms", map[string]string{"parent_molecule_chembl_id__in": strings.Join(ids[i:end], ","), "only": "parent_molecule_chembl_id,mechanism_of_action,action_type"}, 1000, 2)
+							part, _, _, merr = chemblScan(ctx, c, "/mechanism", "mechanisms", map[string]string{"parent_molecule_chembl_id__in": strings.Join(ids[i:end], ","), "only": "parent_molecule_chembl_id,mechanism_of_action,action_type", "order_by": "mec_id"}, 1000, 2)
 							mechs = append(mechs, part...)
 						}
 					},
