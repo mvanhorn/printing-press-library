@@ -7571,6 +7571,12 @@
         "Find every cube that carries a measure, and which geography levels and dataset it covers."
       ],
       "path": "library/other/datausa",
+      "release": {
+        "cli_name": "datausa-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:37:34Z",
+        "source_commit": "7e38f70973e522ab15b867c1294d5abdfada79ad"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
