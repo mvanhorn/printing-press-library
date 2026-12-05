@@ -2,7 +2,7 @@
 
 **NOAA Aviation Weather Center data for pilots and agents, with preflight briefs, crosswind math and TAF windows built in.**
 
-Every AWC product (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.
+The current AWC data API products (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.
 
 Learn more at [Aviation Weather](https://aviationweather.gov).
 

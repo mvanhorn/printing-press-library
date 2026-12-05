@@ -37,7 +37,7 @@ go install github.com/mvanhorn/printing-press-library/library/travel/aviationwea
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-Every AWC product (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.
+The current AWC data API products (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.
 
 ## When to Use This CLI
 

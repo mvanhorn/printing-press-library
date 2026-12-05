@@ -155,7 +155,7 @@
   "narrative": {
     "display_name": "Aviation Weather",
     "headline": "NOAA Aviation Weather Center data for pilots and agents, with preflight briefs, crosswind math and TAF windows built in.",
-    "value_prop": "Every AWC product (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.",
+    "value_prop": "The current AWC data API products (METAR, TAF, PIREP, SIGMET, G-AIRMET, CWA, station and airport data) as keyless JSON commands, plus briefing-shaped commands like brief, taf-window and crosswind that would otherwise take several lookups and hand math. Not for flight-critical use: always get an official briefing before flight.",
     "quickstart": [
       {
         "command": "aviationweather-pp-cli doctor --dry-run",
