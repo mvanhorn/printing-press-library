@@ -1,0 +1,256 @@
+{
+  "api_name": "mastodon",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "toot",
+      "url": "https://github.com/ihabunek/toot",
+      "language": "Python",
+      "install_method": "",
+      "stars": 1331,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "madonctl",
+      "url": "https://github.com/McKael/madonctl",
+      "language": "Go",
+      "install_method": "",
+      "stars": 201,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mastodon-openapi",
+      "url": "https://github.com/abraham/mastodon-openapi",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 20,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T09:48:52Z",
+  "novel_features": [
+    {
+      "name": "Cross-instance trend compare",
+      "command": "trends compare",
+      "description": "See which hashtags, links or posts are trending on several instances at once, with per-instance rank and shared vs unique flags.",
+      "rationale": "Trends are per-instance; only a client that fans out and merges can show what the wider fediverse agrees on.",
+      "example": "mastodon-pp-cli trends compare --instance mastodon.social --instance fosstodon.org --kind tags --agent",
+      "why_it_matters": "Reach for this when asked what the fediverse (not one server) is talking about right now.",
+      "group": "Across the federation"
+    },
+    {
+      "name": "Thread tree",
+      "command": "thread",
+      "description": "Read a whole conversation as an indented reply tree with plain text, content warnings and counts.",
+      "rationale": "Joins the status and its context into a tree; the API returns two flat HTML-heavy arrays.",
+      "example": "mastodon-pp-cli thread https://mastodon.social/@Gargron/117424335791768954 --agent",
+      "why_it_matters": "Use this to summarize or quote a discussion without paging through raw context arrays.",
+      "group": "Reading conversations"
+    },
+    {
+      "name": "Instance side-by-side",
+      "command": "instance compare",
+      "description": "Compare instances on users, registrations, rules, weekly activity, languages and public domain blocks in one table.",
+      "rationale": "Joins five instance endpoints per host into one comparable row.",
+      "example": "mastodon-pp-cli instance compare --instance mastodon.social --instance fosstodon.org --agent",
+      "why_it_matters": "Use this when choosing or vetting a server instead of opening each about page.",
+      "group": "Across the federation"
+    },
+    {
+      "name": "Multi-tag pulse",
+      "command": "tags pulse",
+      "description": "Rank hashtags by momentum using their 7-day usage history: totals, today vs average, slope and peak day.",
+      "rationale": "Computes trend math across many tag and instance pairs that the API only exposes one tag at a time.",
+      "example": "mastodon-pp-cli tags pulse rustlang golang python --agent",
+      "why_it_matters": "Use this to answer whether a topic is rising or fading on the fediverse this week.",
+      "group": "Hashtag intelligence"
+    },
+    {
+      "name": "Account profile digest",
+      "command": "digest",
+      "description": "Summarize how an account posts: cadence, original/reply/boost mix, top hashtags, linked domains, languages and content-warning count.",
+      "rationale": "Pages recent statuses and computes behavior stats no single endpoint returns.",
+      "example": "mastodon-pp-cli digest Gargron@mastodon.social --agent",
+      "why_it_matters": "Use this to vet a source or understand an account quickly without reading its timeline.",
+      "group": "Reading conversations"
+    },
+    {
+      "name": "Tag co-occurrence",
+      "command": "tags cooccur",
+      "description": "Find the hashtags, accounts and link domains that show up alongside a tag in posts you have synced.",
+      "rationale": "Requires a local store of statuses; server-side status search is unavailable without login.",
+      "example": "mastodon-pp-cli tags cooccur rustlang --agent",
+      "why_it_matters": "Use this after syncing trends and the public timeline to map the community around a topic.",
+      "group": "Hashtag intelligence"
+    },
+    {
+      "name": "Post spread map",
+      "command": "spread",
+      "description": "See which instances boosted or favourited a post and who the biggest amplifiers were.",
+      "rationale": "Groups paged boost and favourite lists by home instance, which the API never aggregates.",
+      "example": "mastodon-pp-cli spread 117424335791768954 --agent",
+      "why_it_matters": "Use this to explain how a post traveled across the fediverse.",
+      "group": "Across the federation"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Cross-instance trend compare",
+      "command": "trends compare",
+      "description": "See which hashtags, links or posts are trending on several instances at once, with per-instance rank and shared vs unique flags.",
+      "rationale": "Trends are per-instance; only a client that fans out and merges can show what the wider fediverse agrees on.",
+      "example": "mastodon-pp-cli trends compare --instance mastodon.social --instance fosstodon.org --kind tags --agent",
+      "why_it_matters": "Reach for this when asked what the fediverse (not one server) is talking about right now.",
+      "group": "Across the federation"
+    },
+    {
+      "name": "Thread tree",
+      "command": "thread",
+      "description": "Read a whole conversation as an indented reply tree with plain text, content warnings and counts.",
+      "rationale": "Joins the status and its context into a tree; the API returns two flat HTML-heavy arrays.",
+      "example": "mastodon-pp-cli thread https://mastodon.social/@Gargron/117424335791768954 --agent",
+      "why_it_matters": "Use this to summarize or quote a discussion without paging through raw context arrays.",
+      "group": "Reading conversations"
+    },
+    {
+      "name": "Instance side-by-side",
+      "command": "instance compare",
+      "description": "Compare instances on users, registrations, rules, weekly activity, languages and public domain blocks in one table.",
+      "rationale": "Joins five instance endpoints per host into one comparable row.",
+      "example": "mastodon-pp-cli instance compare --instance mastodon.social --instance fosstodon.org --agent",
+      "why_it_matters": "Use this when choosing or vetting a server instead of opening each about page.",
+      "group": "Across the federation"
+    },
+    {
+      "name": "Multi-tag pulse",
+      "command": "tags pulse",
+      "description": "Rank hashtags by momentum using their 7-day usage history: totals, today vs average, slope and peak day.",
+      "rationale": "Computes trend math across many tag and instance pairs that the API only exposes one tag at a time.",
+      "example": "mastodon-pp-cli tags pulse rustlang golang python --agent",
+      "why_it_matters": "Use this to answer whether a topic is rising or fading on the fediverse this week.",
+      "group": "Hashtag intelligence"
+    },
+    {
+      "name": "Account profile digest",
+      "command": "digest",
+      "description": "Summarize how an account posts: cadence, original/reply/boost mix, top hashtags, linked domains, languages and content-warning count.",
+      "rationale": "Pages recent statuses and computes behavior stats no single endpoint returns.",
+      "example": "mastodon-pp-cli digest Gargron@mastodon.social --agent",
+      "why_it_matters": "Use this to vet a source or understand an account quickly without reading its timeline.",
+      "group": "Reading conversations"
+    },
+    {
+      "name": "Tag co-occurrence",
+      "command": "tags cooccur",
+      "description": "Find the hashtags, accounts and link domains that show up alongside a tag in posts you have synced.",
+      "rationale": "Requires a local store of statuses; server-side status search is unavailable without login.",
+      "example": "mastodon-pp-cli tags cooccur rustlang --agent",
+      "why_it_matters": "Use this after syncing trends and the public timeline to map the community around a topic.",
+      "group": "Hashtag intelligence"
+    },
+    {
+      "name": "Post spread map",
+      "command": "spread",
+      "description": "See which instances boosted or favourited a post and who the biggest amplifiers were.",
+      "rationale": "Groups paged boost and favourite lists by home instance, which the API never aggregates.",
+      "example": "mastodon-pp-cli spread 117424335791768954 --agent",
+      "why_it_matters": "Use this to explain how a post traveled across the fediverse.",
+      "group": "Across the federation"
+    }
+  ],
+  "narrative": {
+    "display_name": "Mastodon",
+    "headline": "Read the public fediverse from any Mastodon instance with no account, plus cross-instance trends, thread trees and hashtag momentum.",
+    "value_prop": "The main keyless Mastodon read endpoints (trends, hashtag and public timelines, accounts, statuses, instance metadata) against any server you point it at. On top: trends compare and instance compare fan out across servers, thread renders conversations as trees, tags pulse ranks hashtag momentum, and a local store powers tags cooccur and offline search.",
+    "auth_narrative": "No authentication. The CLI only uses Mastodon's public read endpoints, so there is no app registration or OAuth. Point it at any server with the MASTODON_BASE_URL environment variable or base_url in the config file (default https://mastodon.social). Some servers, including mastodon.social, disable the unauthenticated public timeline; use another instance for timelines public.",
+    "quickstart": [
+      {
+        "command": "mastodon-pp-cli doctor --dry-run",
+        "comment": "Check config without touching the network"
+      },
+      {
+        "command": "mastodon-pp-cli trends tags --limit 10",
+        "comment": "What hashtags are trending on the default instance"
+      },
+      {
+        "command": "mastodon-pp-cli timelines tag mastodon --limit 5",
+        "comment": "Latest posts for a hashtag"
+      },
+      {
+        "command": "mastodon-pp-cli accounts lookup --acct Gargron",
+        "comment": "Resolve an account handle to its profile and id"
+      },
+      {
+        "command": "mastodon-pp-cli trends compare --instance mastodon.social --instance fosstodon.org --kind tags",
+        "comment": "Compare what two servers are trending"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "timelines public returns 422 'This method requires an authenticated user'",
+        "fix": "That server disables the anonymous public timeline; rerun with MASTODON_BASE_URL=https://fosstodon.org or use timelines tag"
+      },
+      {
+        "symptom": "HTTP 429 Too Many Requests",
+        "fix": "Mastodon allows 300 requests per 5 minutes per IP; lower --max-pages or wait for the reset"
+      },
+      {
+        "symptom": "accounts lookup returns 404 for a remote user",
+        "fix": "Pass the full handle (user@domain) or query the user's home instance with MASTODON_BASE_URL=https://\u003ctheir-instance\u003e"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs to read public Mastodon or fediverse content without an account: trending posts, tags and links, hashtag timelines, a user's public posts, a full thread, or instance metadata. It works against any Mastodon-compatible server and can compare several servers in one call.",
+    "anti_triggers": [
+      "Posting, boosting, favouriting or any write action (needs OAuth)",
+      "Reading a home timeline, notifications, bookmarks or direct messages",
+      "Full-text search of post content on the server (requires login); sync and use local search instead"
+    ],
+    "recipes": [
+      {
+        "title": "Trending posts, narrowed for an agent",
+        "command": "mastodon-pp-cli trends statuses --limit 5 --agent --select id,url,account.acct,replies_count,reblogs_count,favourites_count",
+        "explanation": "Status objects are large; select only the fields you need."
+      },
+      {
+        "title": "Read a thread as a tree",
+        "command": "mastodon-pp-cli thread 117424335791768954 --agent",
+        "explanation": "Status plus ancestors and descendants as one indented tree."
+      },
+      {
+        "title": "Which tags are gaining momentum",
+        "command": "mastodon-pp-cli tags pulse rustlang golang --agent",
+        "explanation": "Ranks tags by 7-day slope and today vs average."
+      },
+      {
+        "title": "Map a hashtag community",
+        "command": "MASTODON_BASE_URL=https://fosstodon.org mastodon-pp-cli sync --resources trends,timelines",
+        "explanation": "Sync trending and public-timeline statuses from an instance whose public timeline is open (mastodon.social only allows trends without a login), then run tags cooccur \u003ctag\u003e to rank related tags and posters."
+      }
+    ],
+    "trigger_phrases": [
+      "what's trending on mastodon",
+      "fediverse trends",
+      "read this mastodon thread",
+      "mastodon hashtag timeline",
+      "look up a mastodon account",
+      "compare mastodon instances",
+      "is this hashtag rising on mastodon",
+      "who boosted this mastodon post",
+      "use mastodon",
+      "run mastodon"
+    ]
+  },
+  "homepage": "https://joinmastodon.org"
+}
