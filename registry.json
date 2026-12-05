@@ -12155,6 +12155,12 @@
         "Totals for a département, région or EPCI: commune count, population, surface, density, median commune size, largest and smallest commune."
       ],
       "path": "library/maps/geo-api-gouv",
+      "release": {
+        "cli_name": "geo-api-gouv-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:08:57Z",
+        "source_commit": "aa2fb14373e0821e9ebad1d12f1d7c9e6d03a1ab"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
