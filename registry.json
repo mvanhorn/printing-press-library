@@ -5321,6 +5321,53 @@
       }
     },
     {
+      "name": "cheapshark",
+      "category": "media-and-entertainment",
+      "api": "CheapShark",
+      "description": "PC game prices across every store CheapShark tracks, with all-time lows, store names, and a local watchlist.",
+      "homepage": "https://www.cheapshark.com/",
+      "search_terms": [
+        "cheapshark",
+        "cheapshark-pp-cli",
+        "PC game prices across every store CheapShark tracks, with all-time lows, store names, and a local watchlist.",
+        "One-shot price answer",
+        "price",
+        "See every store's current price for one game, with store names and its all-time low, in one command.",
+        "Wishlist batch compare",
+        "compare",
+        "Compare up to 25 games at once: cheapest store, price, and how far above the all-time low each one is.",
+        "Deal verdict",
+        "verdict",
+        "Judge one deal: at its all-time low, near it, cheaper elsewhere, or above the low.",
+        "Local watchlist with target prices",
+        "watch",
+        "Keep a local list of games with target prices and check them all in one pass, with the change since your last check.",
+        "Store-name resolution",
+        "deals list",
+        "Filter deals by store name (steam, gog, fanatical) instead of numeric store IDs."
+      ],
+      "path": "library/media-and-entertainment/cheapshark",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "cheapshark-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 7,
+        "public_tool_count": 7,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "chembl",
       "category": "health",
       "api": "ChEMBL",
