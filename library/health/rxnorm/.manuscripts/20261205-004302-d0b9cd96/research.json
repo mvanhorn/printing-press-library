@@ -1,0 +1,234 @@
+{
+  "api_name": "rxnorm",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "medical-terminologies-mcp",
+      "url": "https://github.com/sidneybissoli/medical-terminologies-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 5,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "medical-mcp",
+      "url": "https://github.com/JamesANZ/medical-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:47:06Z",
+  "novel_features": [
+    {
+      "name": "Resolve cascade",
+      "command": "resolve",
+      "description": "Turn any drug string, misspelling, or NDC into the best RXCUI with match method and confidence.",
+      "rationale": "Chains exact, approximate, and spelling lookups with NDC routing and a 20 req/s limiter in one call.",
+      "example": "rxnorm-pp-cli resolve \"lipitor 20 mg\" --agent",
+      "why_it_matters": "Reach for this whenever free text must become a canonical RxNorm identifier.",
+      "group": "Normalization"
+    },
+    {
+      "name": "Drug card",
+      "command": "card",
+      "description": "One record with a drug's properties, ingredients, brands, generic, NDC count, and drug classes.",
+      "rationale": "Joins five or six RxNav and RxClass calls into a single profile.",
+      "example": "rxnorm-pp-cli card atorvastatin --agent",
+      "why_it_matters": "Use it when an agent needs the whole picture of one drug without chaining calls.",
+      "group": "Drug profiles"
+    },
+    {
+      "name": "NDC audit",
+      "command": "ndc audit",
+      "description": "Normalize a list of NDCs in any format and report status, RXCUI, and labeler for each.",
+      "rationale": "Handles 4-4-2, 5-3-2, 5-4-1, and 11-digit codes and batch-checks them under the rate limit.",
+      "example": "rxnorm-pp-cli ndc audit 0071-0155-23 00069306030 --agent",
+      "why_it_matters": "Use it to clean claim or inventory NDC lists before analysis.",
+      "group": "Normalization"
+    },
+    {
+      "name": "RXCUI remap",
+      "command": "remap",
+      "description": "Find retired or remapped RXCUIs in a list and their current active replacements.",
+      "rationale": "Batches history status lookups and falls back to active-product search when no direct remap exists.",
+      "example": "rxnorm-pp-cli remap 1000004 617314 --agent",
+      "why_it_matters": "Run it after each monthly RxNorm release to keep stored identifiers current.",
+      "group": "Normalization"
+    },
+    {
+      "name": "Class overlap",
+      "command": "class-overlap",
+      "description": "Show drug classes shared by two or more drugs in a medication list.",
+      "rationale": "Fans out class lookups per drug and intersects them locally.",
+      "example": "rxnorm-pp-cli class-overlap lisinopril benazepril metoprolol --agent",
+      "why_it_matters": "Use it as a mechanical therapeutic-duplication flag during med list review.",
+      "group": "Drug profiles"
+    },
+    {
+      "name": "Value set",
+      "command": "valueset",
+      "description": "Expand a drug class into its clinical and branded products, optionally with NDCs.",
+      "rationale": "Walks class members then related products, which no single endpoint returns.",
+      "example": "rxnorm-pp-cli valueset N02BA --rela-source ATC --agent",
+      "why_it_matters": "Use it to build class-based value sets for quality measures or formularies.",
+      "group": "Drug profiles"
+    },
+    {
+      "name": "Code crosswalk",
+      "command": "crosswalk",
+      "description": "Map RXCUIs to their source codes such as VUID, MMSL, SNOMED CT, and ATC in one table.",
+      "rationale": "Pivots the CODES property category across many RXCUIs at once.",
+      "example": "rxnorm-pp-cli crosswalk 83367 617312 --agent",
+      "why_it_matters": "Use it when an interface needs RxNorm IDs translated to another vocabulary.",
+      "group": "Normalization"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Resolve cascade",
+      "command": "resolve",
+      "description": "Turn any drug string, misspelling, or NDC into the best RXCUI with match method and confidence.",
+      "rationale": "Chains exact, approximate, and spelling lookups with NDC routing and a 20 req/s limiter in one call.",
+      "example": "rxnorm-pp-cli resolve \"lipitor 20 mg\" --agent",
+      "why_it_matters": "Reach for this whenever free text must become a canonical RxNorm identifier.",
+      "group": "Normalization"
+    },
+    {
+      "name": "Drug card",
+      "command": "card",
+      "description": "One record with a drug's properties, ingredients, brands, generic, NDC count, and drug classes.",
+      "rationale": "Joins five or six RxNav and RxClass calls into a single profile.",
+      "example": "rxnorm-pp-cli card atorvastatin --agent",
+      "why_it_matters": "Use it when an agent needs the whole picture of one drug without chaining calls.",
+      "group": "Drug profiles"
+    },
+    {
+      "name": "NDC audit",
+      "command": "ndc audit",
+      "description": "Normalize a list of NDCs in any format and report status, RXCUI, and labeler for each.",
+      "rationale": "Handles 4-4-2, 5-3-2, 5-4-1, and 11-digit codes and batch-checks them under the rate limit.",
+      "example": "rxnorm-pp-cli ndc audit 0071-0155-23 00069306030 --agent",
+      "why_it_matters": "Use it to clean claim or inventory NDC lists before analysis.",
+      "group": "Normalization"
+    },
+    {
+      "name": "RXCUI remap",
+      "command": "remap",
+      "description": "Find retired or remapped RXCUIs in a list and their current active replacements.",
+      "rationale": "Batches history status lookups and falls back to active-product search when no direct remap exists.",
+      "example": "rxnorm-pp-cli remap 1000004 617314 --agent",
+      "why_it_matters": "Run it after each monthly RxNorm release to keep stored identifiers current.",
+      "group": "Normalization"
+    },
+    {
+      "name": "Class overlap",
+      "command": "class-overlap",
+      "description": "Show drug classes shared by two or more drugs in a medication list.",
+      "rationale": "Fans out class lookups per drug and intersects them locally.",
+      "example": "rxnorm-pp-cli class-overlap lisinopril benazepril metoprolol --agent",
+      "why_it_matters": "Use it as a mechanical therapeutic-duplication flag during med list review.",
+      "group": "Drug profiles"
+    },
+    {
+      "name": "Value set",
+      "command": "valueset",
+      "description": "Expand a drug class into its clinical and branded products, optionally with NDCs.",
+      "rationale": "Walks class members then related products, which no single endpoint returns.",
+      "example": "rxnorm-pp-cli valueset N02BA --rela-source ATC --agent",
+      "why_it_matters": "Use it to build class-based value sets for quality measures or formularies.",
+      "group": "Drug profiles"
+    },
+    {
+      "name": "Code crosswalk",
+      "command": "crosswalk",
+      "description": "Map RXCUIs to their source codes such as VUID, MMSL, SNOMED CT, and ATC in one table.",
+      "rationale": "Pivots the CODES property category across many RXCUIs at once.",
+      "example": "rxnorm-pp-cli crosswalk 83367 617312 --agent",
+      "why_it_matters": "Use it when an interface needs RxNorm IDs translated to another vocabulary.",
+      "group": "Normalization"
+    }
+  ],
+  "narrative": {
+    "display_name": "RxNorm",
+    "headline": "Turn any drug name, misspelling, or NDC into RxNorm identifiers, with profiles, NDC audits, remaps, and drug classes in one keyless CLI.",
+    "value_prop": "Every RxNav RxNorm and RxClass REST resource as a typed command, plus a resolve cascade that picks the best RXCUI, a one-shot drug card, batch NDC audits, and release remaps. Calls stay under the NLM 20 requests per second limit automatically.",
+    "auth_narrative": "No API key or account. RxNav is a free NLM service; the only rule is the 20 requests per second per IP limit. The batch and fan-out commands (resolve, card, ndc audit, remap, class-overlap, valueset, crosswalk) cap themselves at 20 requests per second; for scripted loops over the endpoint commands, pass --rate-limit 20.",
+    "quickstart": [
+      {
+        "command": "rxnorm-pp-cli doctor --dry-run",
+        "comment": "Check the install without touching the network"
+      },
+      {
+        "command": "rxnorm-pp-cli resolve \"lipitor 20 mg\"",
+        "comment": "Normalize a free-text drug name to an RXCUI"
+      },
+      {
+        "command": "rxnorm-pp-cli card atorvastatin",
+        "comment": "See properties, brands, generic, NDCs, and classes together"
+      },
+      {
+        "command": "rxnorm-pp-cli ndc audit 0071-0155-23",
+        "comment": "Check an NDC's status and RxNorm mapping"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 or empty responses during big batches",
+        "fix": "Lower the request rate with --rate-limit 10 and retry; NLM caps clients at 20 requests per second"
+      },
+      {
+        "symptom": "resolve returns no match",
+        "fix": "Try a shorter string such as the ingredient name, or run rxnorm-pp-cli spelling-suggestions --name ambienn"
+      }
+    ],
+    "when_to_use": "Use this CLI when a task needs US drug identifiers: normalizing medication names or NDCs to RXCUIs, finding generics, brands, NDCs, or drug classes, or keeping stored RXCUIs current across RxNorm releases.",
+    "anti_triggers": [
+      "Do not use it for clinical dosing, interaction, or safety advice; it reports terminology only",
+      "Do not use it for non-US drug products outside RxNorm coverage",
+      "Do not use it for FDA adverse events or recalls; use an openFDA tool"
+    ],
+    "recipes": [
+      {
+        "title": "Normalize a list of meds",
+        "command": "rxnorm-pp-cli resolve --file meds.txt --agent",
+        "explanation": "Each line becomes an RXCUI with method and confidence."
+      },
+      {
+        "title": "Narrow a drug card for an agent",
+        "command": "rxnorm-pp-cli card atorvastatin --agent --select rxcui,name,generic,classes",
+        "explanation": "Keep only the fields the agent needs from the joined profile."
+      },
+      {
+        "title": "Audit claim NDCs",
+        "command": "rxnorm-pp-cli ndc audit 0071-0155-23 00069306030 --agent",
+        "explanation": "Status, RXCUI, and labeler for each NDC regardless of format."
+      },
+      {
+        "title": "Check for duplicate therapy",
+        "command": "rxnorm-pp-cli class-overlap lisinopril benazepril --agent",
+        "explanation": "Lists classes both drugs share."
+      }
+    ],
+    "trigger_phrases": [
+      "get the rxcui for",
+      "normalize these drug names",
+      "what ndcs map to",
+      "what drug class is",
+      "is this ndc active",
+      "use rxnorm",
+      "run rxnorm"
+    ]
+  },
+  "homepage": "https://lhncbc.nlm.nih.gov/RxNav/"
+}
