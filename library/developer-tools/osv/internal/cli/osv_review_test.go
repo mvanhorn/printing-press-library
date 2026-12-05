@@ -137,12 +137,22 @@ func TestResolveSafeVersionRoundCap(t *testing.T) {
 		},
 	}
 	got, err := resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "1.0.0")
-	if err != nil || got.Status != safeSearchIncomplete || got.Version != "" || got.Candidate != "3.0.0" || len(got.Blocking) != 1 || got.Blocking[0] != "B" {
-		t.Fatalf("capped search = %+v %v, want search_incomplete at 3.0.0 after B", got, err)
+	// Two checks: 1.0.0 (blocked by A) then 2.0.0 (blocked by B). The result
+	// must pair the last checked version with its own blocker, not B with
+	// the unchecked 3.0.0.
+	if err != nil || got.Status != safeSearchIncomplete || got.Version != "" || got.Candidate != "2.0.0" || got.Next != "3.0.0" || len(got.Blocking) != 1 || got.Blocking[0] != "B" {
+		t.Fatalf("capped search = %+v %v, want search_incomplete at 2.0.0 blocked by B, next 3.0.0", got, err)
 	}
+	maxSafeVersionRounds = 1
+	got, _ = resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "1.0.0")
+	if got.Candidate != "1.0.0" || len(got.Blocking) != 1 || got.Blocking[0] != "A" || got.Next != "2.0.0" {
+		t.Fatalf("one-round cap = %+v, want 1.0.0 blocked by A, next 2.0.0", got)
+	}
+	maxSafeVersionRounds = 2
+	got, _ = resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "1.0.0")
 	var row fixRow
 	applySafeSearch(&row, got)
-	if row.MinimumSafe != "" || len(row.UnfixedBy) != 0 || row.SearchStatus != safeSearchIncomplete || row.LastChecked != "3.0.0" || row.FullyFixable {
+	if row.MinimumSafe != "" || len(row.UnfixedBy) != 0 || row.SearchStatus != safeSearchIncomplete || row.LastChecked != "2.0.0" || row.StillBlocked[0] != "B" || row.NextToCheck != "3.0.0" || row.FullyFixable {
 		t.Fatalf("fixes row for capped search = %+v; must not claim no fix or a safe version", row)
 	}
 }

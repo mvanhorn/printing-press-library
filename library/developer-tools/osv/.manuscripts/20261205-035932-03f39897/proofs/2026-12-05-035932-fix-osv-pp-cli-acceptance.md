@@ -25,3 +25,8 @@ Acceptance Report: osv
 - fixes: the safe-version search returns an explicit status (safe, no_fix_available, search_incomplete). Reaching the step limit is reported as search_incomplete with the last version checked and the advisories still affecting it, never as no fix available.
 - Each step moves to the highest fix any blocking advisory names above the current candidate, so the candidate only moves up.
 - Regression tests: TestResolveSafeVersionThreeRounds, TestResolveSafeVersionRoundCap. Full live dogfood after the fixes: 110 pass, 0 fail.
+
+## Review fixes (PR review round 3)
+
+- fixes: a capped safe-version search reports the last version actually checked together with that version's own blocking advisories, plus the unchecked next candidate separately (next_candidate_version).
+- Regression test: TestResolveSafeVersionRoundCap (caps of 1 and 2 rounds). Full live dogfood after the fix: 110 pass, 0 fail.

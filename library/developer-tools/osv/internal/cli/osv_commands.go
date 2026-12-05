@@ -90,6 +90,7 @@ type fixRow struct {
 	SearchStatus string   `json:"search_status,omitempty"`
 	LastChecked  string   `json:"last_checked_version,omitempty"`
 	StillBlocked []string `json:"still_affected_by,omitempty"`
+	NextToCheck  string   `json:"next_candidate_version,omitempty"`
 }
 
 // applySafeSearch records a safe-version search on a fixes row. Only a safe
@@ -108,7 +109,8 @@ func applySafeSearch(row *fixRow, s safeSearch) {
 	case safeSearchIncomplete:
 		row.LastChecked = s.Candidate
 		row.StillBlocked = s.Blocking
-		row.Note = fmt.Sprintf("search stopped after %d upgrade steps; %s is still affected and a later version may be safe", s.Rounds, s.Candidate)
+		row.NextToCheck = s.Next
+		row.Note = fmt.Sprintf("search stopped after %d upgrade steps; %s is still affected; %s was not checked and may be safe", s.Rounds, s.Candidate, s.Next)
 	}
 }
 
@@ -639,12 +641,15 @@ const (
 
 // safeSearch is the result of resolveSafeVersion. Version is set only when
 // Status is safe. Candidate is the last version checked and Blocking the
-// advisories still affecting it (no_fix_available or search_incomplete).
+// advisories still affecting it (no_fix_available or search_incomplete);
+// the two always describe the same checked version. Next is the unchecked
+// version a search_incomplete result would have tried next.
 type safeSearch struct {
 	Status    string
 	Version   string
 	Candidate string
 	Blocking  []string
+	Next      string
 	Rounds    int
 }
 
@@ -655,8 +660,10 @@ type safeSearch struct {
 // no fix above the candidate, and search_incomplete when the round cap is
 // reached while the search is still progressing.
 func resolveSafeVersion(ctx context.Context, c osvClient, d dep, candidate string) (safeSearch, error) {
+	var lastChecked string
 	var blocking []string
 	for round := 1; round <= maxSafeVersionRounds; round++ {
+		lastChecked = candidate
 		d.Version = candidate
 		ids, err := batchLookup(ctx, c, []dep{d})
 		if err != nil {
@@ -687,7 +694,9 @@ func resolveSafeVersion(ctx context.Context, c osvClient, d dep, candidate strin
 		}
 		candidate = next
 	}
-	return safeSearch{Status: safeSearchIncomplete, Candidate: candidate, Blocking: blocking, Rounds: maxSafeVersionRounds}, nil
+	// candidate has moved past the last checked version; report the checked
+	// version with its own blockers and the unchecked next step separately.
+	return safeSearch{Status: safeSearchIncomplete, Candidate: lastChecked, Blocking: blocking, Next: candidate, Rounds: maxSafeVersionRounds}, nil
 }
 
 func isNotFound(err error) bool {
