@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-100754-751e4206",
+  "base_printing_press_version": "4.35.6",
+  "id": "piloterr-transport-error-redaction",
+  "summary": "Transport errors drop the URL query (replaced by ?REDACTED) before masking.",
+  "reason": "Query values can carry secrets the key mask does not know (S3 URLs, proxy credentials).",
+  "files": [
+    "internal/client/client.go"
+  ],
+  "markers": [
+    "?REDACTED"
+  ]
+}
