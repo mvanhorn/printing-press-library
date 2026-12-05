@@ -7719,6 +7719,12 @@
         "Recent posts in chosen tags that have no comments yet, oldest first."
       ],
       "path": "library/social-and-messaging/devto",
+      "release": {
+        "cli_name": "devto-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:54:29Z",
+        "source_commit": "75a553b1086672d3026b22dc215d7c1fd8b0b8a9"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
