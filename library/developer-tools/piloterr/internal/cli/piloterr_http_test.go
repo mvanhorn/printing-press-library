@@ -313,3 +313,65 @@ func TestSecretCallErrorsWithheld(t *testing.T) {
 		t.Fatalf("secret echoed to the user:\n%s", out)
 	}
 }
+
+func TestEnrichTechnologyReadsObjectsAndAsksSimpleMode(t *testing.T) {
+	simple := 0
+	setupMock(t, func(r *http.Request) (int, string) {
+		if r.URL.Query().Get("mode") == "simple" {
+			simple++
+		}
+		if r.URL.Query().Get("mode") != "simple" {
+			return 200, `{"cms":"Webflow","technologies":[{"name":"Webflow","confidence":100},{"name":"HubSpot"}]}`
+		}
+		return 200, `{"cms":"Webflow","technologies":["Webflow","HubSpot"]}`
+	})
+	out, err := runPiloterr(t, "enrich", "example.com", "--sources", "technology", "--json")
+	if err != nil {
+		t.Fatalf("enrich: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, "HubSpot") {
+		t.Fatalf("technologies missing from the profile:\n%s", out)
+	}
+	if simple != 1 {
+		t.Errorf("technology call did not ask for mode=simple")
+	}
+	if got := stringList([]any{map[string]any{"name": "Nginx"}, "Go", map[string]any{"version": "1"}}); strings.Join(got, ",") != "Nginx,Go" {
+		t.Errorf("stringList = %v", got)
+	}
+}
+
+func TestNoCacheSkipsStoredAnswers(t *testing.T) {
+	m, _ := setupMock(t, func(r *http.Request) (int, string) {
+		return 200, `{"organic_results":[]}`
+	})
+	_, _ = runPiloterr(t, "request", "/v2/google/search", "--param", "query=n", "--json")
+	if _, err := runPiloterr(t, "request", "/v2/google/search", "--param", "query=n", "--reuse", "24h", "--json"); err != nil {
+		t.Fatal(err)
+	}
+	if got := m.count("/v2/google/search?n"); got != 1 {
+		t.Fatalf("--reuse should answer from the store, got %d calls", got)
+	}
+	if _, err := runPiloterr(t, "request", "/v2/google/search", "--param", "query=n", "--reuse", "24h", "--no-cache", "--json"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runPiloterr(t, "batch", "google search", "n", "--reuse", "24h", "--no-cache", "--json"); err != nil {
+		t.Fatal(err)
+	}
+	if got := m.count("/v2/google/search?n"); got != 3 {
+		t.Fatalf("--no-cache must call the API every time, got %d calls", got)
+	}
+}
+
+func TestPriceTrackDataSourcePerMode(t *testing.T) {
+	setupMock(t, func(r *http.Request) (int, string) { return 200, `{"price":10}` })
+	out, err := runPiloterr(t, "price", "track", "B09DFCB66S", "--history", "--data-source", "local", "--json")
+	if err != nil && strings.Contains(err.Error()+out, "data-source") {
+		t.Fatalf("--history --data-source local rejected: %v\n%s", err, out)
+	}
+	if _, err := runPiloterr(t, "price", "track", "B09DFCB66S", "--history", "--data-source", "live", "--json"); err == nil {
+		t.Errorf("--history --data-source live should fail")
+	}
+	if _, err := runPiloterr(t, "price", "track", "B09DFCB66S", "--data-source", "local", "--json"); err == nil {
+		t.Errorf("a live snapshot with --data-source local should fail")
+	}
+}

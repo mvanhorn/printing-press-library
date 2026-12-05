@@ -157,7 +157,7 @@ that were not done yet. A bad key, rate limit or empty balance stops the batch.`
 			if flagMaxCredits > 0 && ep.Credits < 0 {
 				return usageErr(fmt.Errorf("%s has no published price, so --max-credits cannot be enforced; drop it or check the price first", ep.Path))
 			}
-			maxAge, err := parseMaxAge(flagMaxAge)
+			maxAge, err := reuseWindow(flagMaxAge, flags.noCache)
 			if err != nil {
 				return err
 			}

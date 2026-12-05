@@ -136,7 +136,7 @@ NOT use this command to report credits already spent; use 'history' instead.`,
 			if flagFrom != "" && cmd.Flags().Changed("count") {
 				return usageErr(fmt.Errorf("use --count or --from, not both"))
 			}
-			maxAge, err := parseMaxAge(flagMaxAge)
+			maxAge, err := reuseWindow(flagMaxAge, flags.noCache)
 			if err != nil {
 				return err
 			}

@@ -29,7 +29,7 @@ var enrichSources = []struct {
 	{"linkedin", "/v2/linkedin/company/info", func(d string) map[string]string { return map[string]string{"domain": d} }},
 	{"crunchbase", "/v2/crunchbase/company/info", func(d string) map[string]string { return map[string]string{"domain": d} }},
 	{"trustpilot", "/v2/trustpilot/company/info", func(d string) map[string]string { return map[string]string{"query": d} }},
-	{"technology", "/v2/website/technology", func(d string) map[string]string { return map[string]string{"query": "https://" + d} }},
+	{"technology", "/v2/website/technology", func(d string) map[string]string { return map[string]string{"query": "https://" + d, "mode": "simple"} }},
 	{"whois", "/v2/domain/whois", func(d string) map[string]string { return map[string]string{"query": d} }},
 }
 
@@ -125,8 +125,16 @@ func stringList(v any) []string {
 	out := make([]string, 0)
 	if arr, ok := v.([]any); ok {
 		for _, x := range arr {
-			if s, ok := x.(string); ok && strings.TrimSpace(s) != "" {
-				out = append(out, s)
+			switch e := x.(type) {
+			case string:
+				if strings.TrimSpace(e) != "" {
+					out = append(out, e)
+				}
+			case map[string]any:
+				// expert-mode technology entries are objects with a name.
+				if s, ok := e["name"].(string); ok && strings.TrimSpace(s) != "" {
+					out = append(out, s)
+				}
 			}
 		}
 	}
@@ -326,7 +334,7 @@ saved locally by domain.`,
 			if err != nil {
 				return err
 			}
-			maxAge, err := parseMaxAge(flagMaxAge)
+			maxAge, err := reuseWindow(flagMaxAge, flags.noCache)
 			if err != nil {
 				return err
 			}

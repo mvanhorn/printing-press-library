@@ -151,7 +151,7 @@ you already have, use 'fetch'.`,
 			if err := validateFetchFlags(flagStart, flagMaxRung, flagMinBytes); err != nil {
 				return err
 			}
-			maxAge, err := parseMaxAge(flagMaxAge)
+			maxAge, err := reuseWindow(flagMaxAge, flags.noCache)
 			if err != nil {
 				return err
 			}

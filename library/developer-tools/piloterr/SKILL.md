@@ -340,7 +340,7 @@ Global format flags share one contract on promoted, novel, sync, and `--deliver`
   piloterr-pp-cli amazon search --query 'playstation 5' --agent --select asin,price,rating
   ```
 - **Previewable** — `--dry-run` shows the request without sending. A completed dry run exits 0 with `"success": true` and `"dry_run": true` and no HTTP `status`; validation failures still exit non-zero with `"success": false`.
-- **Offline-friendly** — `history show`, `price track --history` and the `--reuse` windows answer from the local store without spending credits
+- **Offline-friendly** — `history show`, `price track --history` and the `--reuse` windows answer from the local store without spending credits; `--no-cache` turns the `--reuse` windows off
 - **Non-interactive** — never prompts, every input is a flag
 - **Read-only** — do not use this CLI for create, update, delete, publish, comment, upvote, invite, order, send, or other mutating requests
 

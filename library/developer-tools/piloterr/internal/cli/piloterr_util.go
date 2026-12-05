@@ -51,6 +51,16 @@ func parseMaxAge(v string) (time.Duration, error) {
 	return d, nil
 }
 
+// reuseWindow parses a --reuse value and turns reuse off when --no-cache is
+// set, so a fresh read never comes from the CLI's stored answers.
+func reuseWindow(v string, noCache bool) (time.Duration, error) {
+	d, err := parseMaxAge(v)
+	if err != nil || noCache {
+		return 0, err
+	}
+	return d, nil
+}
+
 // splitList turns "a,b, c" into [a b c].
 func splitList(v string) []string {
 	out := make([]string, 0)

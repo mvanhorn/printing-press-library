@@ -663,7 +663,7 @@ This CLI is designed for AI agent consumption:
 - **Filterable** - `--select <field>[,<field>...]` returns only fields you need
 - **Previewable** - `--dry-run` shows the request without sending
 - **Read-only by default** - this CLI does not create, update, delete, publish, send, or mutate remote resources
-- **Offline-friendly** - `history show`, `price track --history` and the `--reuse` windows answer from the local store without spending credits
+- **Offline-friendly** - `history show`, `price track --history` and the `--reuse` windows answer from the local store without spending credits; `--no-cache` turns the `--reuse` windows off
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
 Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `7` rate limited, `10` config error.

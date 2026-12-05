@@ -479,9 +479,12 @@ type piloterrCall struct {
 }
 
 // callPiloterr GETs path, or reuses a stored answer for the same request no
-// older than maxAge (maxAge <= 0 always calls the API). The recording hook
+// older than maxAge (maxAge <= 0 or --no-cache always calls the API). The recording hook
 // logs live calls; a reuse is logged here with zero credits.
 func callPiloterr(ctx context.Context, c *client.Client, path string, params map[string]string, maxAge time.Duration, command string) (piloterrCall, error) {
+	if c != nil && c.NoCache {
+		maxAge = 0
+	}
 	if call, ok := reuseStored(ctx, path, params, maxAge, command); ok {
 		return call, nil
 	}

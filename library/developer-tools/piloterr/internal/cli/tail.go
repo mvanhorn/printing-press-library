@@ -139,7 +139,7 @@ native streaming instead of polling.`,
 			}
 		},
 	}
-	cmd.Annotations["pp:happy-args"] = "resource=crunchbase;--follow=false"
+	cmd.Annotations["pp:happy-args"] = "resource=crunchbase;--follow=false;--timeout=150s"
 
 	cmd.Flags().StringVar(&resource, "resource", "", "Resource type to tail")
 	cmd.Flags().DurationVar(&interval, "interval", 10*time.Second, "Poll interval (at least 1s when --follow is set)")

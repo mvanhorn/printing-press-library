@@ -307,9 +307,10 @@ The first run records the baseline.`,
   piloterr-pp-cli price track https://www.walmart.com/ip/5113183757 --json
   piloterr-pp-cli price track B09DFCB66S --history`, "\n"),
 		Annotations: map[string]string{
-			"mcp:read-only":  "true",
-			"pp:data-source": "live",
-			"pp:happy-args":  "product=B09DFCB66S;--domain=com",
+			// No pp:data-source: --history reads the local store, every other
+			// run calls the API, so RunE checks --data-source per mode.
+			"mcp:read-only": "true",
+			"pp:happy-args": "product=B09DFCB66S;--domain=com",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
@@ -354,6 +355,9 @@ The first run records the baseline.`,
 			ctx, cancel := workCtx(cmd, flags)
 			defer cancel()
 			if flagHistory {
+				if flags.dataSource == "live" {
+					return usageErr(fmt.Errorf("price track --history reads stored snapshots and has no live equivalent; drop --data-source live"))
+				}
 				flags.agentSource = "local"
 				snaps, err := priceSnapshots(ctx, piloterrStoreIfPresent(ctx), key, flagLimit)
 				if err != nil {
@@ -367,6 +371,10 @@ The first run records the baseline.`,
 				return emitResult(cmd, flags, map[string]any{"retailer": retailer, "product": id, "domain": domain, "history": snaps},
 					rows, "no snapshots stored for this product yet; run price track without --history first")
 			}
+			if flags.dataSource == "local" {
+				return usageErr(fmt.Errorf("price track calls the API to take a new snapshot; use --history to read stored snapshots with --data-source local"))
+			}
+			flags.agentSource = "live"
 			c, err := flags.newClient()
 			if err != nil {
 				return err

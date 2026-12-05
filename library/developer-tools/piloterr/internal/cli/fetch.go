@@ -313,7 +313,7 @@ you start from a search query; use 'serp pages' instead.`,
 			if flagHTML && len(args) != 1 {
 				return usageErr(fmt.Errorf("--html prints one page; pass a single URL or use --json"))
 			}
-			maxAge, err := parseMaxAge(flagMaxAge)
+			maxAge, err := reuseWindow(flagMaxAge, flags.noCache)
 			if err != nil {
 				return err
 			}

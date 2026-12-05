@@ -115,7 +115,7 @@ Use 'piloterr-pp-cli cost <endpoint>' to see the price first and
 			if flagWait && !flagAsync {
 				return usageErr(fmt.Errorf("--wait needs --async"))
 			}
-			maxAge, err := parseMaxAge(flagMaxAge)
+			maxAge, err := reuseWindow(flagMaxAge, flags.noCache)
 			if err != nil {
 				return err
 			}
