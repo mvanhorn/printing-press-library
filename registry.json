@@ -27112,6 +27112,12 @@
         "Count each gene's annotations against the generic GO slim."
       ],
       "path": "library/health/quickgo",
+      "release": {
+        "cli_name": "quickgo-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:49:45Z",
+        "source_commit": "d6d689a77aa7969eae9ab9ca7b950b59fd545b14"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
