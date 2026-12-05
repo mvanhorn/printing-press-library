@@ -20,10 +20,13 @@ func newMealsFilterCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "filter",
 		Short:       "Filter meal summaries by one main ingredient, category, or area (supply exactly one)",
-		Example:     "  themealdb-pp-cli meals filter",
+		Example:     "  themealdb-pp-cli meals filter --category Seafood",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "meals.filter", "pp:method": "GET", "pp:path": "/filter.php", "mcp:read-only": "true"},
+		Annotations: map[string]string{"pp:endpoint": "meals.filter", "pp:method": "GET", "pp:path": "/filter.php", "mcp:read-only": "true", "pp:happy-args": "--category=Seafood"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := requireOneMealSelector(cmd, flags, mealSelector{"ingredient", flagI}, mealSelector{"category", flagC}, mealSelector{"area", flagA}); err != nil {
+				return err
+			}
 			path := "/filter.php"
 			c, err := flags.newClient()
 			if err != nil {

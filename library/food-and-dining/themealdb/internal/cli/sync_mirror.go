@@ -71,7 +71,8 @@ func syncMealsMirror(ctx context.Context, c interface {
 	// fields or meals the API dropped do not survive via merge-on-upsert. A
 	// partial walk keeps existing rows rather than deleting unseen meals. The
 	// delete, upserts and sync_state write share one transaction.
-	count, err := db.ReplaceMealsMirror(ctx, all, len(failures) == 0)
+	complete := len(failures) == 0
+	count, err := db.ReplaceMealsMirror(ctx, all, complete, complete)
 	if err != nil {
 		return syncResult{Resource: "meals", Err: err, Duration: time.Since(started)}
 	}

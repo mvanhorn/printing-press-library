@@ -85,6 +85,9 @@ func parseMeasure(measure string) (qty float64, unit string, ok bool) {
 		}
 	}
 	unit = normalizeUnit(m[3])
+	if !summableUnit(unit) {
+		return 0, "", false
+	}
 	return qty, unit, true
 }
 
@@ -108,19 +111,34 @@ func isCanonicalUnit(unit string) bool {
 	return false
 }
 
+// normalizeUnit maps a measure's unit text to its canonical kitchen unit only
+// when the whole text is one unit alias ("cups", "Tbsp."). Anything longer,
+// such as "cup plus 2 tbsp" or "can (400g)", is returned lowercased and
+// intact so no part of the amount is silently dropped.
 func normalizeUnit(rest string) string {
 	rest = strings.ToLower(strings.TrimSpace(rest))
-	word := rest
-	if i := strings.IndexAny(rest, " ,("); i >= 0 {
-		word = rest[:i]
-	}
-	if canon, ok := unitAliases[word]; ok {
-		if canon == "" && rest != "" {
-			return rest
-		}
+	if canon, ok := unitAliases[strings.TrimSuffix(rest, ".")]; ok {
 		return canon
 	}
 	return rest
+}
+
+// summableUnit reports whether amounts with this unit can be added together:
+// a canonical unit, or a single plain word such as "large" or "pinch".
+// Compound text ("cup plus 2 tbsp", "can (400g)") is never summed.
+func summableUnit(unit string) bool {
+	if isCanonicalUnit(unit) {
+		return true
+	}
+	if len(strings.Fields(unit)) != 1 {
+		return false
+	}
+	for _, r := range unit {
+		if !unicode.IsLetter(r) {
+			return false
+		}
+	}
+	return true
 }
 
 var displayFractions = []struct {

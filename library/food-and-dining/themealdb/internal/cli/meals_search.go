@@ -19,10 +19,13 @@ func newMealsSearchCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "search",
 		Short:       "Search meals by full or partial name, or list meals starting with one letter (supply one of --name or --letter)",
-		Example:     "  themealdb-pp-cli meals search",
+		Example:     "  themealdb-pp-cli meals search --name Arrabiata",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "meals.search", "pp:method": "GET", "pp:path": "/search.php", "mcp:read-only": "true"},
+		Annotations: map[string]string{"pp:endpoint": "meals.search", "pp:method": "GET", "pp:path": "/search.php", "mcp:read-only": "true", "pp:happy-args": "--name=Arrabiata"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := requireOneMealSelector(cmd, flags, mealSelector{"name", flagS}, mealSelector{"letter", flagF}); err != nil {
+				return err
+			}
 			path := "/search.php"
 			c, err := flags.newClient()
 			if err != nil {

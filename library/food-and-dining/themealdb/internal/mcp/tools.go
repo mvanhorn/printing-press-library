@@ -85,7 +85,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/filter.php", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "ingredient", WireName: "i", Location: "query"}, {PublicName: "category", WireName: "c", Location: "query"}, {PublicName: "area", WireName: "a", Location: "query"}}, []string{}),
+		requireOneSelector([]string{"ingredient", "category", "area"}, makeAPIHandler("GET", "/filter.php", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "ingredient", WireName: "i", Location: "query"}, {PublicName: "category", WireName: "c", Location: "query"}, {PublicName: "area", WireName: "a", Location: "query"}}, []string{})),
 	)
 	s.AddTool(
 		mcplib.NewTool("meals_lookup",
@@ -118,7 +118,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/search.php", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "name", WireName: "s", Location: "query"}, {PublicName: "letter", WireName: "f", Location: "query"}}, []string{}),
+		requireOneSelector([]string{"name", "letter"}, makeAPIHandler("GET", "/search.php", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "name", WireName: "s", Location: "query"}, {PublicName: "letter", WireName: "f", Location: "query"}}, []string{})),
 	)
 	// Search tool — faster than iterating list endpoints for finding specific items
 	s.AddTool(

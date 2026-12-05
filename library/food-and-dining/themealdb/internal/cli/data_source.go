@@ -840,6 +840,13 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 
 	prov := localProvenance(db, storedType, reason)
 
+	if data, handled, err := resolveLocalMealsEndpoint(ctx, db, hintWriter, requestedType, path, params); handled {
+		if err != nil {
+			return nil, DataProvenance{}, err
+		}
+		return data, prov, nil
+	}
+
 	if localReadPathIsCollection(requestedType, path, isList) {
 		items, projection, rowSelecting, typedHint, sawValid, err := loadLocalList(db, storedType, requestedType, path, params)
 		if err != nil {

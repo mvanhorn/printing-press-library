@@ -13,7 +13,11 @@ import (
 // transaction. When replace is true the existing meal rows are deleted first,
 // inside the same transaction, so a failed refresh rolls back and leaves the
 // previous mirror intact and readers never see a half-written catalog.
-func (s *Store) ReplaceMealsMirror(ctx context.Context, meals []json.RawMessage, replace bool) (int, error) {
+// complete records whether every letter of the walk succeeded; a partial walk
+// is stamped last_attempt_complete = 0 so readers keep warning that the
+// mirror may be missing meals. The returned count is the number of meal rows
+// in the mirror after the write.
+func (s *Store) ReplaceMealsMirror(ctx context.Context, meals []json.RawMessage, replace, complete bool) (int, error) {
 	s.lockForWrite()
 	defer s.unlockAfterWrite()
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -30,7 +34,6 @@ func (s *Store) ReplaceMealsMirror(ctx context.Context, meals []json.RawMessage,
 			return 0, fmt.Errorf("clearing meals mirror: %w", err)
 		}
 	}
-	count := 0
 	for _, data := range meals {
 		obj, err := DecodeJSONObject(data)
 		if err != nil {
@@ -51,15 +54,22 @@ func (s *Store) ReplaceMealsMirror(ctx context.Context, meals []json.RawMessage,
 		if err := s.upsertMealsTx(tx, storageID, obj, data); err != nil {
 			return 0, fmt.Errorf("storing meal: %w", err)
 		}
-		count++
+	}
+	var count int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM meals`).Scan(&count); err != nil {
+		return 0, fmt.Errorf("counting meals mirror: %w", err)
+	}
+	completeFlag := 0
+	if complete {
+		completeFlag = 1
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO sync_state (resource_type, last_cursor, last_synced_at, total_count, last_attempt_complete)
-		 VALUES ('meals', '', ?, ?, 1)
+		 VALUES ('meals', '', ?, ?, ?)
 		 ON CONFLICT(resource_type) DO UPDATE SET last_cursor = excluded.last_cursor,
 		 last_synced_at = excluded.last_synced_at, total_count = excluded.total_count,
-		 last_attempt_complete = 1`,
-		time.Now().UTC().Format(time.RFC3339), count,
+		 last_attempt_complete = excluded.last_attempt_complete`,
+		time.Now().UTC().Format(time.RFC3339), count, completeFlag,
 	); err != nil {
 		return 0, err
 	}
