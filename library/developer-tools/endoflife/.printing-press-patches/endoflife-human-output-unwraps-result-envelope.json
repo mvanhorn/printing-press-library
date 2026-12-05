@@ -4,7 +4,7 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-043849-fa0450d6",
   "base_printing_press_version": "4.36.2",
-  "summary": "Every endoflife.date response is a {schema_version,total,result} envelope; human, CSV and plain output of generated endpoint commands render the unwrapped result while --json keeps the full response.",
+  "summary": "Every endoflife.date response is a {schema_version,total,result} envelope; human, CSV and plain output of generated endpoint commands render the unwrapped result, --select paths rooted in the envelope (result.name, total) filter the original response before unwrapping, row paths (name) filter the rows, and --json keeps the full response.",
   "reason": "The generated list commands decode the response as an array, so the envelope made terminal users get raw JSON instead of a table and a wrong result count.",
   "files": [
     "internal/cli/categories_categories.go",
@@ -21,7 +21,8 @@
     "internal/cli/eol_output.go"
   ],
   "markers": [
-    "unwrapResultEnvelope(data)"
+    "unwrapResultEnvelope(data)",
+    "envelopeFormatData(data, flags)"
   ],
-  "validated_outcome": "tags tags renders an 87-row table on a TTY; --csv prints name,uri rows; --json output unchanged."
+  "validated_outcome": "tags tags renders an 87-row table on a TTY; --csv/--plain with --select result.name or --select name both print filtered name rows and exit 0; --json unchanged."
 }

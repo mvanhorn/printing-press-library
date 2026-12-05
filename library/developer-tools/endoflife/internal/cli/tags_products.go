@@ -104,11 +104,11 @@ func newTagsProductsCmd(flags *rootFlags) *cobra.Command {
 					return nil
 				}
 			}
-			formatData := data
+			formatData, formatFlags := data, flags
 			if flags.csv || flags.plain {
-				formatData = outputData
+				formatData, formatFlags = envelopeFormatData(data, flags)
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"generated_at": true})
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, formatFlags, map[string]any{"source": "live"}, map[string]bool{"generated_at": true})
 		},
 	}
 

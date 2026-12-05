@@ -3,8 +3,10 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -183,5 +185,59 @@ func TestThresholdExitIsDetectedThroughCliError(t *testing.T) {
 	}
 	if isThresholdExit(apiErr(fmt.Errorf("boom"))) {
 		t.Fatal("api error treated as threshold exit")
+	}
+}
+
+func TestEnvelopeFormatDataSelect(t *testing.T) {
+	env := json.RawMessage(`{"schema_version":"1.2.0","total":2,"result":[{"name":"a","uri":"u1"},{"name":"b","uri":"u2"}]}`)
+
+	got, f := envelopeFormatData(env, &rootFlags{csv: true, selectFields: "result.name"})
+	if string(got) != `[{"name":"a"},{"name":"b"}]` || f.selectFields != "" {
+		t.Fatalf("result.name: %s select=%q", got, f.selectFields)
+	}
+
+	orig := &rootFlags{csv: true, selectFields: "name"}
+	got, f = envelopeFormatData(env, orig)
+	if f != orig || f.selectFields != "name" {
+		t.Fatal("row-level select must stay on the unwrapped rows")
+	}
+	var rows []map[string]any
+	if json.Unmarshal(got, &rows) != nil || len(rows) != 2 {
+		t.Fatalf("row-level select must see unwrapped rows: %s", got)
+	}
+
+	got, _ = envelopeFormatData(env, &rootFlags{plain: true, selectFields: "total"})
+	if string(got) != `{"total":2}` {
+		t.Fatalf("total: %s", got)
+	}
+
+	shared := &rootFlags{csv: true, selectFields: "result.name"}
+	envelopeFormatData(env, shared)
+	if shared.selectFields != "result.name" {
+		t.Fatal("caller flags were mutated")
+	}
+}
+
+func TestStackCheckCompactKeepsLatestMismatch(t *testing.T) {
+	report := stackCheckReport{
+		CheckedAt: "2026-12-05", WarnDays: 90, FailOn: "eol",
+		Results: []stackCheckRow{
+			{Input: "python@3.12.6", Product: "python", Cycle: "3.12", Version: "3.12.6", Status: "ok", Latest: "3.12.7", BehindLatest: true},
+			{Input: "python@3.12.8", Product: "python", Cycle: "3.12", Version: "3.12.8", Status: "ok", Latest: "3.12.7"},
+			{Input: "openssl@1.1.1w", Product: "openssl", Cycle: "1.1.1", Version: "1.1.1w", Status: "extended", Latest: "1.1.1x", LatestMismatch: true},
+		},
+		Summary: map[string]int{"ok": 2, "extended": 1},
+	}
+	var buf bytes.Buffer
+	flags := &rootFlags{asJSON: true, compact: true, agent: true}
+	if err := printJSONFilteredKeep(&buf, report, flags, stackCheckKeep...); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if strings.Count(out, `"latest_mismatch"`) != 1 || !strings.Contains(out, `"latest_mismatch": true`) && !strings.Contains(out, `"latest_mismatch":true`) {
+		t.Fatalf("compact agent output lost latest_mismatch:\n%s", out)
+	}
+	if strings.Count(out, `"behind_latest"`) != 3 {
+		t.Fatalf("expected behind_latest on every row:\n%s", out)
 	}
 }

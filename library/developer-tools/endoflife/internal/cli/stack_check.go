@@ -42,7 +42,7 @@ type stackCheckReport struct {
 	ExitReason string          `json:"exit_reason,omitempty"`
 }
 
-var stackCheckKeep = []string{"input", "product", "cycle", "version", "status", "eol_from", "days_to_eol", "latest", "behind_latest", "note"}
+var stackCheckKeep = []string{"input", "product", "cycle", "version", "status", "eol_from", "days_to_eol", "latest", "behind_latest", "latest_mismatch", "note"}
 
 func newNovelStackCheckCmd(flags *rootFlags) *cobra.Command {
 	var warnDays int

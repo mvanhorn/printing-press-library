@@ -32,6 +32,56 @@ func unwrapResultEnvelope(data json.RawMessage) json.RawMessage {
 	return result
 }
 
+// envelopeKeys are the top-level fields of an endoflife.date response.
+var envelopeKeys = map[string]bool{"schema_version": true, "generated_at": true, "last_modified": true, "total": true, "result": true}
+
+// envelopeFormatData prepares CSV/plain output for an envelope response so
+// --select behaves the same as it does for --json. Field paths rooted in the
+// envelope (result.name, total) are applied to the original response first
+// and the filtered result is then unwrapped into rows; row paths (name) are
+// applied to the unwrapped rows downstream. The returned flags are a copy,
+// never the caller's shared flags.
+func envelopeFormatData(data json.RawMessage, flags *rootFlags) (json.RawMessage, *rootFlags) {
+	rows := unwrapResultEnvelope(data)
+	if string(rows) == string(data) || flags.selectFields == "" {
+		return rows, flags
+	}
+	envelopeRooted := false
+	for _, field := range strings.Split(flags.selectFields, ",") {
+		root, _, _ := strings.Cut(strings.TrimSpace(field), ".")
+		if envelopeKeys[root] {
+			envelopeRooted = true
+			break
+		}
+	}
+	if !envelopeRooted {
+		return rows, flags
+	}
+	filtered, err := filterFieldsChecked(data, flags.selectFields)
+	if err != nil {
+		// Let the shared output path report the selection error exactly as
+		// --json does.
+		return data, flags
+	}
+	cp := *flags
+	cp.selectFields = ""
+	return unwrapFilteredResult(filtered), &cp
+}
+
+// unwrapFilteredResult unwraps "result" from a --select-filtered envelope,
+// which no longer carries schema_version. A filtered object holding other
+// envelope fields (total) besides result stays as-is.
+func unwrapFilteredResult(data json.RawMessage) json.RawMessage {
+	var env map[string]json.RawMessage
+	if json.Unmarshal(data, &env) != nil {
+		return data
+	}
+	if result, ok := env["result"]; ok && len(env) == 1 && len(result) > 0 {
+		return result
+	}
+	return data
+}
+
 // thresholdMet marks a command that completed its report but exits non-zero
 // because a CI threshold was met (stack check --fail-on). Execute still
 // delivers --deliver output for it; real failures skip delivery.
