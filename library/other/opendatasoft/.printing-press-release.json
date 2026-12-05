@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "opendatasoft",
+  "cli_name": "opendatasoft-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:39:43Z",
+  "source_commit": "701749779fc1a90089d889f448b41df3f8b86a03",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-014910-a6a02099",
+  "changes": [
+    {
+      "title": "feat(opendatasoft): add opendatasoft",
+      "pr": 2556,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2556",
+      "commit": "701749779fc1a90089d889f448b41df3f8b86a03"
+    }
+  ]
+}
