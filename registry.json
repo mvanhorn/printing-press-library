@@ -7544,6 +7544,54 @@
       }
     },
     {
+      "name": "datausa",
+      "category": "other",
+      "api": "Data USA",
+      "description": "US population, income, housing and jobs data by place and year, with place-name resolution and cross-cube comparisons the raw API lacks.",
+      "homepage": "https://datausa.io",
+      "search_terms": [
+        "datausa",
+        "Data USA",
+        "datausa-pp-cli",
+        "US population, income, housing and jobs data by place and year, with place-name resolution and cross-cube comparisons the raw API lacks.",
+        "Place resolver",
+        "place find",
+        "Turn a place name like Seattle into Data USA geo IDs across Place, County, MSA, State, Congressional District and Nation levels in one call.",
+        "Place profile",
+        "Headline facts for one place: population, median household income, median property value and wage Gini, latest year.",
+        "Place compare",
+        "Side-by-side table of headline measures for two or more places.",
+        "Place trend",
+        "One place's measure over the last N years with year-over-year change and CAGR.",
+        "Ranked screen",
+        "rank",
+        "Rank the counties or places inside a state by a headline measure, optionally keeping only rows above a threshold on a second measure.",
+        "Measure coverage",
+        "measure find",
+        "Find every cube that carries a measure, and which geography levels and dataset it covers."
+      ],
+      "path": "library/other/datausa",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "datausa-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "defillama",
       "category": "other",
       "api": "Defillama",
