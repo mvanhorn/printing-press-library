@@ -67,6 +67,11 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 				if err != nil {
 					return err
 				}
+				// pp:patch count the xkcd archive that sync writes.
+				var comics int
+				if qerr := s.DB().QueryRowContext(cmd.Context(), `SELECT COUNT(*) FROM xkcd_comics`).Scan(&comics); qerr == nil && comics > 0 {
+					status["xkcd_comics"] = comics
+				}
 			} else if !os.IsNotExist(err) {
 				return fmt.Errorf("checking store path: %w", err)
 			}

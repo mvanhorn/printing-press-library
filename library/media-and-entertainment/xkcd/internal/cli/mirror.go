@@ -65,7 +65,7 @@ Do NOT use it for one comic; use 'download' instead.`, "\n"),
 		Example: strings.Trim(`
   xkcd-pp-cli mirror --dir ./xkcd-images --since-num 3300
   xkcd-pp-cli mirror --dir ./xkcd-images --max 100 --agent`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "local", "pp:live-happy-path": "true", "pp:happy-args": "--dir=./xkcd-images;--since-num=3300;--max=1"},
+		Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "local", "mcp:write-flags": "dir", "pp:live-happy-path": "true", "pp:happy-args": "--dir=./xkcd-images;--since-num=3300;--max=1"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
@@ -101,7 +101,9 @@ Do NOT use it for one comic; use 'download' instead.`, "\n"),
 			if err != nil {
 				return err
 			}
-			recs, err := queryComics(ctx, db, `WHERE num >= ? ORDER BY num`, sinceNum)
+			// Load the whole archive so manifest.json always lists every comic;
+			// --since-num limits only which images are downloaded.
+			recs, err := queryComics(ctx, db, `ORDER BY num`)
 			count, _, cerr := localComicStats(ctx, db)
 			if err == nil {
 				hintIfLocalEmpty(cmd, flags, db, count)
@@ -120,8 +122,19 @@ Do NOT use it for one comic; use 'download' instead.`, "\n"),
 			entries := make([]mirrorEntry, 0, len(recs))
 			hc := imageHTTPClient(flags.timeout)
 			requests := 0
+			report.Considered = 0
 			for _, r := range recs {
 				e := mirrorEntry{Num: r.Num, Title: r.Title, Date: r.Date, Img: r.Img}
+				if r.Num < sinceNum {
+					if !hasDownloadableImage(r) {
+						e.Skip = "no static image (interactive or special comic)"
+					} else if st, statErr := os.Stat(filepath.Join(dir, mirrorFileName(r))); statErr == nil && st.Size() > 0 {
+						e.File = mirrorFileName(r)
+					}
+					entries = append(entries, e)
+					continue
+				}
+				report.Considered++
 				if !hasDownloadableImage(r) {
 					e.Skip = "no static image (interactive or special comic)"
 					report.NoImage++

@@ -261,7 +261,13 @@ full sync is a few thousand small requests and takes several minutes.`, "\n"),
 				return err
 			}
 			report.Stored = count
-			if err := db.SaveSyncState("comics", strconv.Itoa(latest.Num), count); err != nil {
+			// Only a run that left no gaps marks the archive complete; partial,
+			// failed, capped or cancelled runs record progress instead.
+			saveState := db.SaveSyncState
+			if len(report.Missing) > 0 || len(report.Failed) > 0 || ctx.Err() != nil || latestOnly {
+				saveState = db.SaveSyncProgress
+			}
+			if err := saveState("comics", strconv.Itoa(latest.Num), count); err != nil {
 				return fmt.Errorf("saving sync state: %w", err)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {

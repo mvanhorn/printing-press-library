@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+
+	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/xkcd/internal/cliutil"
 )
 
 const freshCursorKey = "fresh_seen_max"
@@ -51,6 +53,14 @@ Do NOT use it to just show the current comic; use 'comics latest' instead.`, "\n
 			if maxNew <= 0 {
 				return usageErr(fmt.Errorf("--max must be at least 1"))
 			}
+			if localDataDisabled() {
+				return usageErr(fmt.Errorf("fresh stores new comics and its seen cursor locally; unset %s to use it", noLocalDataEnvVar))
+			}
+			if markSeen && flags.deliverSpec != "" && flags.deliverSpec != "stdout" {
+				// --deliver sends output after the command returns, so the cursor
+				// could advance for output that never arrived.
+				return usageErr(fmt.Errorf("--mark-seen cannot be combined with --deliver %s; deliver without --mark-seen, then advance the cursor with a separate fresh --mark-seen run", flags.deliverSpec))
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			c, err := flags.newClient()
@@ -64,75 +74,87 @@ Do NOT use it to just show the current comic; use 'comics latest' instead.`, "\n
 			if !ok {
 				return apiErr(fmt.Errorf("xkcd.com did not return a current comic"))
 			}
-			db, err := openXkcdStore(ctx, xkcdDBPath(dbPath))
-			if err != nil {
-				return err
-			}
-			defer db.Close()
-			seenMax := latest.Num - 1
-			if v, found, err := metaGet(ctx, db, freshCursorKey); err != nil {
-				return err
-			} else if found {
-				if n, convErr := strconv.Atoi(v); convErr == nil {
-					seenMax = n
-				}
-			}
-			report := freshReport{Latest: latest.Num, SeenMax: seenMax, New: make([]comicRec, 0)}
-			start := seenMax + 1
-			end := latest.Num
-			if end-start+1 > maxNew {
-				// Show the oldest unseen comics first so --mark-seen never
-				// skips anything; the next run picks up where this one stopped.
-				end = start + maxNew - 1
-				report.Truncated = true
-				report.Note = fmt.Sprintf("more than %d comics are new; showing the oldest %d unseen (run again or raise --max to see more)", maxNew, maxNew)
-			}
-			for n := start; n <= end; n++ {
-				if n == xkcdMissingComic || n <= 0 {
-					continue
-				}
-				if n == latest.Num {
-					report.New = append(report.New, latest)
-					continue
-				}
-				rec, found, err := fetchComic(ctx, c, n)
+			path := xkcdDBPath(dbPath)
+			var report freshReport
+			// One lock spans reading the cursor, choosing comics, printing and
+			// saving the cursor, so overlapping runs never report the same
+			// comics or move the cursor backward.
+			lockErr := cliutil.WithFileLock(path+".fresh.lock", func() error {
+				db, err := openXkcdStore(ctx, path)
 				if err != nil {
-					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+					return err
 				}
-				if found {
-					report.New = append(report.New, rec)
+				defer func() { _ = db.Close() }()
+				seenMax := latest.Num - 1
+				if v, found, err := metaGet(ctx, db, freshCursorKey); err != nil {
+					return err
+				} else if found {
+					if n, convErr := strconv.Atoi(v); convErr == nil {
+						seenMax = n
+					}
 				}
-			}
-			if err := upsertComics(ctx, db, report.New); err != nil {
-				return err
-			}
-			if markSeen && end > seenMax {
-				if err := metaSet(ctx, db, freshCursorKey, strconv.Itoa(end)); err != nil {
-					return fmt.Errorf("saving seen cursor: %w", err)
+				report = freshReport{Latest: latest.Num, SeenMax: seenMax, New: make([]comicRec, 0)}
+				start := seenMax + 1
+				end := latest.Num
+				if end-start+1 > maxNew {
+					// Show the oldest unseen comics first so --mark-seen never
+					// skips anything; the next run picks up where this one stopped.
+					end = start + maxNew - 1
+					report.Truncated = true
+					report.Note = fmt.Sprintf("more than %d comics are new; showing the oldest %d unseen (run again or raise --max to see more)", maxNew, maxNew)
 				}
-				report.Marked = true
-			}
-			if len(report.New) == 0 && report.Note == "" {
-				report.Note = fmt.Sprintf("nothing new since #%d", seenMax)
-			}
-			var printErr error
-			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				printErr = printJSONFiltered(cmd.OutOrStdout(), report, flags)
-			} else if len(report.New) == 0 {
-				fmt.Fprintf(cmd.OutOrStdout(), "Nothing new since #%d.\n", seenMax)
-			} else {
-				for _, r := range report.New {
-					fmt.Fprintf(cmd.OutOrStdout(), "#%d  %s  (%s)  %s\n", r.Num, r.Title, r.Date, r.URL)
+				for n := start; n <= end; n++ {
+					if n == xkcdMissingComic || n <= 0 {
+						continue
+					}
+					if n == latest.Num {
+						report.New = append(report.New, latest)
+						continue
+					}
+					rec, found, err := fetchComic(ctx, c, n)
+					if err != nil {
+						return classifyAPIError(cmd.OutOrStdout(), err, flags)
+					}
+					if found {
+						report.New = append(report.New, rec)
+					}
 				}
-				if report.Note != "" {
-					fmt.Fprintln(cmd.OutOrStdout(), report.Note)
+				if err := upsertComics(ctx, db, report.New); err != nil {
+					return err
 				}
-			}
-			if printErr != nil {
-				return printErr
+				report.Marked = markSeen && end > seenMax
+				if len(report.New) == 0 && report.Note == "" {
+					report.Note = fmt.Sprintf("nothing new since #%d", seenMax)
+				}
+				var printErr error
+				if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+					printErr = printJSONFiltered(cmd.OutOrStdout(), report, flags)
+				} else if len(report.New) == 0 {
+					fmt.Fprintf(cmd.OutOrStdout(), "Nothing new since #%d.\n", seenMax)
+				} else {
+					for _, r := range report.New {
+						fmt.Fprintf(cmd.OutOrStdout(), "#%d  %s  (%s)  %s\n", r.Num, r.Title, r.Date, r.URL)
+					}
+					if report.Note != "" {
+						fmt.Fprintln(cmd.OutOrStdout(), report.Note)
+					}
+				}
+				if printErr != nil {
+					return printErr
+				}
+				// The cursor moves only after the output was written, and only forward.
+				if report.Marked {
+					if err := metaSet(ctx, db, freshCursorKey, strconv.Itoa(end)); err != nil {
+						return fmt.Errorf("saving seen cursor: %w", err)
+					}
+				}
+				return nil
+			})
+			if lockErr != nil {
+				return lockErr
 			}
 			if exitCode && len(report.New) == 0 {
-				return &cliError{code: 2, err: fmt.Errorf("no new comics since #%d", seenMax)}
+				return &cliError{code: 2, err: fmt.Errorf("no new comics since #%d", report.SeenMax)}
 			}
 			return nil
 		},

@@ -189,15 +189,28 @@ func openXkcdStore(ctx context.Context, dbPath string) (*store.Store, error) {
 	return db, nil
 }
 
-// openXkcdStoreIfExists opens an existing store for reads. It returns
-// (nil, nil) when no store file exists yet. Opening read-write keeps the
-// extras migration idempotent so a store created by an older build still
-// gets the xkcd tables.
+// openXkcdStoreIfExists opens an existing store read-only for lookups. It
+// returns (nil, nil) when no store file exists yet. Commands that write the
+// archive (sync, fresh) use openXkcdStore, which runs migrations.
 func openXkcdStoreIfExists(ctx context.Context, dbPath string) (*store.Store, error) {
 	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
 		return nil, nil
 	}
-	return openXkcdStore(ctx, dbPath)
+	return store.OpenReadOnlyContext(ctx, dbPath)
+}
+
+// latestLocalComic returns the newest comic in the local archive.
+func latestLocalComic(ctx context.Context, dbPath string) (comicRec, bool, error) {
+	db, err := openXkcdStoreIfExists(ctx, xkcdDBPath(dbPath))
+	if err != nil || db == nil {
+		return comicRec{}, false, err
+	}
+	defer func() { _ = db.Close() }()
+	recs, err := queryComics(ctx, db, `ORDER BY num DESC LIMIT 1`)
+	if err != nil || len(recs) == 0 {
+		return comicRec{}, false, err
+	}
+	return recs[0], true, nil
 }
 
 // upsertComics writes comics and their FTS rows in a single transaction.

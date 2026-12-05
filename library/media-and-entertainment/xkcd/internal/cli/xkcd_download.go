@@ -43,7 +43,7 @@ Do NOT use it to keep a full image mirror; use 'mirror' instead.`, "\n"),
 		Example: strings.Trim(`
   xkcd-pp-cli download 614
   xkcd-pp-cli download 927 --output standards.png --agent`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "num=614"},
+		Annotations: map[string]string{"mcp:read-only": "false", "mcp:hidden": "true", "pp:data-source": "live", "pp:happy-args": "num=614"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "download xkcd comic image")

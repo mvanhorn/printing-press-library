@@ -27,8 +27,26 @@ func newComicsLatestCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
+			// pp:patch the archive lives in xkcd_comics, not the generic
+			// resources table, so local reads resolve the newest synced comic.
+			if flags.dataSource == "local" {
+				rec, ok, lerr := latestLocalComic(cmd.Context(), "")
+				if lerr != nil {
+					return lerr
+				}
+				if !ok {
+					return notFoundErr(fmt.Errorf("no comics in the local archive; run 'xkcd-pp-cli sync' first"))
+				}
+				return printComic(cmd, flags, rec)
+			}
 			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "comics", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
+				if flags.dataSource != "live" {
+					if rec, ok, lerr := latestLocalComic(cmd.Context(), ""); lerr == nil && ok {
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: xkcd.com unreachable (%v); showing newest archived comic #%d\n", err, rec.Num)
+						return printComic(cmd, flags, rec)
+					}
+				}
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			data = repairComicJSON(data) // pp:patch strip title HTML, repair double-encoded text
