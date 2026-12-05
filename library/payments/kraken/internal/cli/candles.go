@@ -40,8 +40,9 @@ type candle struct {
 	Final bool `json:"-"`
 	// FetchedAt is the newest fetch time of the stored bars behind this candle.
 	FetchedAt int64 `json:"-"`
-	// CoverageGap is set when no stored source has bars from the start of
-	// the bucket, so open, low, high and volume miss the earliest trades.
+	// CoverageGap is set when no stored source covers the bucket continuously
+	// from its start through its latest data (missing start or internal hole),
+	// so open, low, high or volume may be partial.
 	CoverageGap bool `json:"coverage_gap,omitempty"`
 	// VolumeApproximate is set when a snapshot was extended and the finer bar
 	// straddling its fetch time was counted pro-rata by time.
@@ -70,7 +71,7 @@ func parseIntervalMinutes(s string) (int, error) {
 	}
 	if strings.HasSuffix(s, "w") {
 		n, err := strconv.Atoi(strings.TrimSuffix(s, "w"))
-		if err == nil && n > 0 {
+		if err == nil && n > 0 && n <= 100000 {
 			return n * 10080, nil
 		}
 	}
@@ -210,6 +211,9 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 				}
 				since = time.Now().Add(-d).Unix()
 			}
+			if flagLimit < 0 {
+				return usageErr(fmt.Errorf("--limit must be 0 or more"))
+			}
 			if err := validatePairArg(args[0]); err != nil {
 				return usageErr(err)
 			}
@@ -310,7 +314,7 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			if gaps > 0 {
-				fmt.Fprintf(os.Stderr, "note: %d bar(s) marked coverage_gap: no stored source covers the start of the period, so open, high, low and volume are partial. Pull a coarser interval to fill them: kraken-pp-cli candles pull %s --interval %d\n", gaps, args[0], bestPullInterval(dst))
+				fmt.Fprintf(os.Stderr, "note: %d bar(s) marked coverage_gap: stored bars do not cover the period continuously, so open, high, low or volume may be partial. Pull a coarser interval to fill them: kraken-pp-cli candles pull %s --interval %d\n", gaps, args[0], bestPullInterval(dst))
 			}
 			if approx > 0 {
 				fmt.Fprintf(os.Stderr, "note: %d bar(s) marked volume_approximate: a saved snapshot was extended with finer bars and the bar straddling the snapshot time was counted pro-rata.\n", approx)
@@ -383,20 +387,23 @@ func loadCandles(ctx context.Context, db *store.Store, pair string, src int, sin
 // per bucket instead of picking one source:
 //
 //   - A complete bucket from any source wins (coarsest first).
-//   - Otherwise the base is a source whose bars start at the bucket start: the
-//     most recently fetched one, ties keeping the coarser source. If no source
-//     covers the start, the source whose first bar is earliest is the base.
+//   - Otherwise the base is chosen from sources whose bars start at the bucket
+//     start: a finer source replaces a coarser snapshot only when its
+//     contiguous (gap-free) coverage from the bucket start covers at least as
+//     much history as the current base, so a newer fine pull with holes never
+//     drops saved volume or price extremes. Ties keep the coarser source. If no
+//     source covers the start, the source whose first bar is earliest is the base.
 //   - A coarser base is an older snapshot of the forming bar, so it is extended
-//     with the finer bars that start at or after the snapshot's fetch time:
+//     with the finer bars that start at or after the snapshot's covered end:
 //     high is the max, low the min, close the latest bar's close, volume the
 //     snapshot volume plus those bars, and fetched_at the max.
 //
 // Only finer bars fetched after the snapshot extend it, so close always comes
 // from the most recently fetched data.
-// The finer bar that straddles the snapshot's fetch time is added pro-rata by
-// time (its share after the fetch), so volume is an estimate and the bucket
-// carries volume_approximate. A bucket no source covers from its start
-// carries coverage_gap and is never complete.
+// The finer bar that straddles the snapshot's covered end is added pro-rata by
+// time (its share after the snapshot), so volume is an estimate and the bucket
+// carries volume_approximate. A bucket with missing leading bars or an internal
+// hole carries coverage_gap and is never complete.
 func mergeCandleSources(sources []int, raw map[int][]candle, dstMin int, now int64) []candle {
 	step := int64(dstMin) * 60
 	type bucketBars struct {
@@ -437,6 +444,52 @@ func mergeCandleSources(sources []int, raw map[int][]candle, dstMin int, now int
 	return out
 }
 
+// barCoverageEnd returns the timestamp through which bar b observed trades.
+// A final bar covers its full period; a forming bar covers up to its fetch time
+// (clamped to [b.Time, b.Time+span]).
+func barCoverageEnd(b candle, span int64) int64 {
+	end := b.Time + span
+	if b.Final || b.FetchedAt >= end {
+		return end
+	}
+	if b.FetchedAt > b.Time {
+		return b.FetchedAt
+	}
+	return b.Time
+}
+
+// sourceCoverage returns how far bars cover a bucket starting at t without
+// holes (contiguousEnd), the end of the last bar in bars (maxEnd), and whether
+// bars miss the bucket start or contain any internal gap.
+func sourceCoverage(t int64, srcMin int, bars []candle) (contiguousEnd, maxEnd int64, hasGap bool) {
+	if len(bars) == 0 {
+		return t, t, true
+	}
+	span := int64(srcMin) * 60
+	maxEnd = barCoverageEnd(bars[len(bars)-1], span)
+	if bars[0].Time != t {
+		return t, maxEnd, true
+	}
+	expected := t
+	contiguousEnd = t
+	for i, b := range bars {
+		if b.Time != expected {
+			hasGap = true
+			break
+		}
+		end := barCoverageEnd(b, span)
+		contiguousEnd = end
+		// A non-final bar followed by later bars leaves trades between its
+		// fetch time and the next bar's start unrecorded.
+		if end < b.Time+span && i+1 < len(bars) {
+			hasGap = true
+			break
+		}
+		expected = b.Time + span
+	}
+	return contiguousEnd, maxEnd, hasGap
+}
+
 // combineBucket applies the mergeCandleSources rules to one bucket.
 func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool)) candle {
 	// Complete beats incomplete.
@@ -446,13 +499,25 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 		}
 	}
 	base, baseSrc := candle{}, 0
+	var baseCovEnd, baseMaxEnd int64
+	var baseHasGap bool
 	for _, src := range sources {
 		agg, bars, ok := get(src)
 		if !ok || len(bars) == 0 || bars[0].Time != t {
 			continue
 		}
-		if baseSrc == 0 || agg.FetchedAt > base.FetchedAt {
-			base, baseSrc = agg, src
+		covEnd, maxEnd, hasGap := sourceCoverage(t, src, bars)
+		if baseSrc == 0 {
+			base, baseSrc, baseCovEnd, baseMaxEnd, baseHasGap = agg, src, covEnd, maxEnd, hasGap
+			continue
+		}
+		// Never replace a snapshot with a finer source whose contiguous prefix
+		// ends earlier (e.g. early minute bars + a later pull after a hole).
+		if covEnd < baseCovEnd {
+			continue
+		}
+		if covEnd > baseCovEnd || (!hasGap && baseHasGap) || (hasGap == baseHasGap && agg.FetchedAt > base.FetchedAt) {
+			base, baseSrc, baseCovEnd, baseMaxEnd, baseHasGap = agg, src, covEnd, maxEnd, hasGap
 		}
 	}
 	if baseSrc == 0 {
@@ -464,18 +529,24 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 			}
 			if baseSrc == 0 || bars[0].Time < first {
 				base, baseSrc, first = agg, src, bars[0].Time
+				baseMaxEnd = barCoverageEnd(bars[len(bars)-1], int64(src)*60)
 			}
 		}
 		// Nothing covers the bucket start: never present it as a full candle.
 		base.CoverageGap = true
 		base.Complete = false
+	} else if baseHasGap {
+		base.CoverageGap = true
+		base.Complete = false
 	}
 	// Extend an older coarser snapshot with the freshest finer source. The
-	// finer bar that straddles the snapshot's fetch time is added pro-rata by
-	// the share of it after the fetch, and the bucket is marked approximate.
+	// finer bar that straddles the snapshot's covered end is added pro-rata by
+	// the share of it after the snapshot, and the bucket is marked approximate.
+	snapEnd := baseMaxEnd
 	snapAt := base.FetchedAt
 	var ext []candle
-	var extLast int64
+	var extLastEnd int64
+	var extHasGap bool
 	var straddle *candle
 	var straddleShare float64
 	for _, src := range sources {
@@ -491,29 +562,64 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 		var share float64
 		span := int64(src) * 60
 		for i, b := range bars {
-			// Only data fetched after the snapshot can extend it; an earlier
-			// fetch would roll prices back.
-			if b.FetchedAt <= snapAt {
-				continue
-			}
-			if b.Time >= snapAt {
+			if b.Time >= snapEnd {
+				// Only include bars with observations after snapEnd.
+				if b.FetchedAt <= snapEnd {
+					continue
+				}
 				after = append(after, b)
-			} else if b.Time+span > snapAt {
-				st, share = &bars[i], float64(b.Time+span-snapAt)/float64(span)
+			} else if b.Time+span > snapEnd {
+				// Only a straddling bar fetched after the snapshot can extend it;
+				// an earlier fetch would roll prices back.
+				if b.FetchedAt <= snapEnd || b.FetchedAt <= snapAt {
+					continue
+				}
+				barEnd := barCoverageEnd(b, span)
+				if barEnd > snapEnd && barEnd > b.Time {
+					st, share = &bars[i], float64(barEnd-snapEnd)/float64(barEnd-b.Time)
+				}
 			}
 		}
-		last := int64(-1)
+		lastEnd := int64(-1)
 		if n := len(after); n > 0 {
-			last = after[n-1].Time
+			lastEnd = barCoverageEnd(after[n-1], span)
 		} else if st != nil {
-			last = st.Time
+			lastEnd = barCoverageEnd(*st, span)
 		}
-		if last >= 0 && (extLast == 0 || last > extLast) {
-			ext, extLast, straddle, straddleShare = after, last, st, share
+		if lastEnd < 0 {
+			continue
+		}
+		gap := false
+		var expect int64
+		if st != nil {
+			if barCoverageEnd(*st, span) < st.Time+span && len(after) > 0 {
+				gap = true
+			}
+			expect = st.Time + span
+		} else if len(after) > 0 {
+			if after[0].Time > snapEnd {
+				gap = true
+			}
+			expect = after[0].Time
+		}
+		for i, b := range after {
+			if b.Time != expect {
+				gap = true
+			}
+			if barCoverageEnd(b, span) < b.Time+span && i+1 < len(after) {
+				gap = true
+			}
+			expect = b.Time + span
+		}
+		if extLastEnd == 0 || lastEnd > extLastEnd || (lastEnd == extLastEnd && !gap && extHasGap) {
+			ext, extLastEnd, extHasGap, straddle, straddleShare = after, lastEnd, gap, st, share
 		}
 	}
 	if len(ext) == 0 && straddle == nil {
 		return base
+	}
+	if extHasGap {
+		base.CoverageGap = true
 	}
 	notional := base.VWAP * base.Volume
 	if straddle != nil {

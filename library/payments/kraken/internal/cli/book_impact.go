@@ -46,6 +46,8 @@ func computeImpact(b *parsedBook, side string, size, notional float64) impactRep
 			if rem := size - r.FilledBase; take > rem {
 				take = rem
 			}
+		} else if l.Price <= 0 {
+			continue
 		} else if rem := notional - r.FilledQuote; take*l.Price > rem {
 			take = rem / l.Price
 		}
@@ -69,8 +71,12 @@ func computeImpact(b *parsedBook, side string, size, notional float64) impactRep
 		if side == "sell" {
 			sign = -1.0
 		}
-		r.SlippageBpsVsMid = round(sign*(r.AvgPrice-mid)/mid*1e4, 3)
-		r.SlippageBpsVsBest = round(sign*(r.AvgPrice-r.BestPrice)/r.BestPrice*1e4, 3)
+		if mid > 0 {
+			r.SlippageBpsVsMid = round(sign*(r.AvgPrice-mid)/mid*1e4, 3)
+		}
+		if r.BestPrice > 0 {
+			r.SlippageBpsVsBest = round(sign*(r.AvgPrice-r.BestPrice)/r.BestPrice*1e4, 3)
+		}
 	}
 	r.AvgPrice = round(r.AvgPrice, 8)
 	r.FilledBase = round(r.FilledBase, 8)

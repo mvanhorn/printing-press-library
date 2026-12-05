@@ -6,6 +6,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
@@ -41,8 +42,11 @@ func computeDepth(b *parsedBook, bands []float64) depthReport {
 	bestBid, bestAsk := b.Bids[0].Price, b.Asks[0].Price
 	mid := (bestBid + bestAsk) / 2
 	r := depthReport{Pair: b.Pair, BestBid: bestBid, BestAsk: bestAsk, Mid: round(mid, 8),
-		Spread: round(bestAsk-bestBid, 8), SpreadBps: round((bestAsk-bestBid)/mid*1e4, 3),
+		Spread: round(bestAsk-bestBid, 8),
 		Levels: len(b.Bids) + len(b.Asks)}
+	if mid > 0 {
+		r.SpreadBps = round((bestAsk-bestBid)/mid*1e4, 3)
+	}
 	for _, pct := range bands {
 		floor := mid * (1 - pct/100)
 		ceil := mid * (1 + pct/100)
@@ -82,7 +86,7 @@ func parseBands(s string) ([]float64, error) {
 			continue
 		}
 		v, err := strconv.ParseFloat(part, 64)
-		if err != nil || v <= 0 || v > 50 {
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v <= 0 || v > 50 {
 			return nil, fmt.Errorf("invalid band %q: use percentages between 0 and 50 like 0.1,0.5,1", part)
 		}
 		out = append(out, v)

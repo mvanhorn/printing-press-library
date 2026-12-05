@@ -137,9 +137,10 @@ func newNovelHealthCmd(flags *rootFlags) *cobra.Command {
 			var sched struct {
 				Events []maintenanceEvent `json:"events"`
 			}
-			if err := json.Unmarshal(schedData, &sched); err == nil {
-				events = append(events, sched.Events...)
+			if err := json.Unmarshal(schedData, &sched); err != nil {
+				return shapeErr(cmd, flags, healthReport{Reasons: []string{}, Warnings: []string{}, Maintenance: []maintenanceEvent{}, Emergencies: []json.RawMessage{}}, fmt.Errorf("unexpected MaintenanceSchedule response: %w", err))
 			}
+			events = append(events, sched.Events...)
 			var pairs []pairHealth
 			var names []string
 			for _, p := range strings.Split(flagPairs, ",") {

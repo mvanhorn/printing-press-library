@@ -223,7 +223,13 @@ func newNovelTapeCmd(flags *rootFlags) *cobra.Command {
 				reached := false
 				var lastSeen float64 = cutoff
 				for pages < flagMaxPages {
-					time.Sleep(time.Second) // stay under Kraken's ~1 req/s public limit
+					timer := time.NewTimer(time.Second) // stay under Kraken's ~1 req/s public limit
+					select {
+					case <-cmd.Context().Done():
+						timer.Stop()
+						return cmd.Context().Err()
+					case <-timer.C:
+					}
 					_, batch, next, err := fetch(since)
 					if err != nil {
 						return handle(err)

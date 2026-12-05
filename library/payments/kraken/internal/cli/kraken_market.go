@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"regexp"
 	"sort"
 	"strconv"
@@ -53,19 +54,23 @@ func firstPairKey(result json.RawMessage) (string, json.RawMessage, error) {
 	return keys[0], m[keys[0]], nil
 }
 
-// num parses Kraken's string-or-number numeric fields.
+// num parses Kraken's string-or-number numeric fields, ignoring non-finite values.
 func num(v any) float64 {
+	var f float64
 	switch t := v.(type) {
 	case string:
-		f, _ := strconv.ParseFloat(t, 64)
-		return f
+		f, _ = strconv.ParseFloat(t, 64)
 	case float64:
-		return t
+		f = t
 	case json.Number:
-		f, _ := t.Float64()
-		return f
+		f, _ = t.Float64()
+	default:
+		return 0
 	}
-	return 0
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return 0
+	}
+	return f
 }
 
 func round(v float64, places int) float64 {
@@ -90,10 +95,14 @@ func parseWindow(s string) (time.Duration, error) {
 	s = strings.TrimSpace(strings.ToLower(s))
 	if strings.HasSuffix(s, "d") {
 		n, err := strconv.ParseFloat(strings.TrimSuffix(s, "d"), 64)
-		if err != nil || n <= 0 {
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n <= 0 || n > 100000 {
 			return 0, fmt.Errorf("invalid duration %q", s)
 		}
-		return time.Duration(n * float64(24*time.Hour)), nil
+		d := time.Duration(n * float64(24*time.Hour))
+		if d <= 0 {
+			return 0, fmt.Errorf("invalid duration %q", s)
+		}
+		return d, nil
 	}
 	d, err := time.ParseDuration(s)
 	if err != nil || d <= 0 {
@@ -136,7 +145,11 @@ func fetchBook(ctx context.Context, c *client.Client, pair string, count int) (*
 			if len(r) < 2 {
 				continue
 			}
-			out = append(out, bookLevel{Price: num(r[0]), Volume: num(r[1])})
+			p, v := num(r[0]), num(r[1])
+			if p <= 0 || v <= 0 {
+				continue
+			}
+			out = append(out, bookLevel{Price: p, Volume: v})
 		}
 		return out
 	}

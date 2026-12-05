@@ -150,6 +150,9 @@ func newNovelMoversCmd(flags *rootFlags) *cobra.Command {
 			if flagTop < 1 {
 				return usageErr(fmt.Errorf("--top must be at least 1"))
 			}
+			if math.IsNaN(flagMinVolume) || math.IsInf(flagMinVolume, 0) || flagMinVolume < 0 {
+				return usageErr(fmt.Errorf("--min-volume must be 0 or a positive finite number"))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "movers")
 			}
