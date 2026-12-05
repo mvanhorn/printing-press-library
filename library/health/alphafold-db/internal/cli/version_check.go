@@ -160,7 +160,8 @@ func newNovelVersionCheckCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d lookups failed; counts cover the remaining %d accessions\n", n, len(accs), len(accs)-n)
 			}
 			if flags.csv {
-				return printJSONFiltered(cmd.OutOrStdout(), res.Results, flags)
+				// CSV keeps failed rows (status "error" with the error text) so callers can retry them.
+				return printJSONFiltered(cmd.OutOrStdout(), append(append([]versionCheckRow{}, res.Results...), res.FetchFailures...), flags)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)

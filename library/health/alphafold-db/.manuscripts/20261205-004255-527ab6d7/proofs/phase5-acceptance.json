@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "64189da1d16145b85ddbab1feba2eb439179ff481a22f83eef5204074b5379a8",
+  "source_fingerprint": "910b5906c41df54c0e6896f7bb918e08145bf3be08089b05341cdafb42c28370",
   "source_files": {
     "cmd/alphafold-db-pp-cli/main.go": "1f806ae9e59f0cf42e014fc8b60e25b480c03598906dc82c4dd1573341cb1ef3",
     "cmd/alphafold-db-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -21,8 +21,8 @@
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/afdb.go": "b34e908f07d82b519cbe521da8905469bea802054b654778cda18956c454af0b",
-    "internal/cli/afdb_lookup.go": "fc90aa88eb59f0ca989e6a0f8440b2c7d45e02c25826a9f5582ea94fc66373a1",
-    "internal/cli/afdb_test.go": "3407572503d8f7b25509d755a77b8088e1175cfc1cfe8bce97a9846b7e966c11",
+    "internal/cli/afdb_lookup.go": "ad4e69d80beaeaf7f9f2132f1d13257e0f5184d21530a07bc400690a71e03f37",
+    "internal/cli/afdb_test.go": "c461ab1c3094b5ad946bae3694f2897914484ef7d0f7f6501a6d5b2f3a73565c",
     "internal/cli/agent_context.go": "86b28424691e0dc3b73498f62729fecd9caebcbb0d6efbc8b1e5d01f72c5da28",
     "internal/cli/channel_workflow.go": "b7cde8237e76f3d7dca7b67d8f12257e520862cd38272170ddd384831bdf4c6a",
     "internal/cli/data_source.go": "924abcf2ac0b3907ca64a3cf460ef67d23a1b3ce96ecc73d7bd59d7132374525",
@@ -42,7 +42,7 @@
     "internal/cli/learnings_stats.go": "5b77a697c7d83e942356621d90ebddf756a2e9ab9acf32d67dcf224017301335",
     "internal/cli/learnings_stats_test.go": "a38d6ae356a844212bd8e5f22c47c666fbea7dc895831d62a91d05eb50582dda",
     "internal/cli/local_data.go": "1eb908c661b025e2582f2415cf8f21e54941a813a75189b511e3c561f8d7b166",
-    "internal/cli/missense.go": "233fc41116a68da697143feb78c4787c5a2b11b883dc6261ce912ff3c7fdf2f2",
+    "internal/cli/missense.go": "5d53ccb8312d38e7ed3c90c9cd5a5ba0379e8aa82ac1a2d753d5afa916bc6c19",
     "internal/cli/missense_test.go": "8d2d0d31a133d71fd1692179e8eacdfe67f925c3a5ec955cc22424991cd73b69",
     "internal/cli/pae.go": "36a484ffd68fbf5dce6ac045aa14ce541b1b95e9f9c0b57ba0fc634c1777dd6d",
     "internal/cli/pae_test.go": "a0c8bff5e00159e1bda03a11b1cd58381aad87410fb2883a95f9bc74faa4adae",
@@ -69,7 +69,7 @@
     "internal/cli/teach_playbook_test.go": "4480be0bee976e83d6a7ce4162c82d1389c49d38a4e2be2dbac908db98c0b624",
     "internal/cli/teach_test.go": "b64606a1214de69bc70002f66990443e56dd34115a1556983c47d550be78569e",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
-    "internal/cli/version_check.go": "a77f75ed043f5a53aff39f1bfb49307ef9bd916dfb3c540303ef395dcf1f379c",
+    "internal/cli/version_check.go": "c77ab484b67dd1e7585f5adb11210d7031b3e270a6cba335be9940e7f543aa5c",
     "internal/cli/version_check_test.go": "db458e86ec71214609fdde6794a19c1a370c7af875e0d5a7011824bc4dfb4fba",
     "internal/cli/which.go": "040cc333c06d280fc4592830e2d584e603420b48992780a3c6508a6f07e8e5eb",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",

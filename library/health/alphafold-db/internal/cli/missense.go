@@ -51,6 +51,8 @@ func alphaMissenseForModel(cmd *cobra.Command, flags *rootFlags, p afPrediction)
 		if data, err := fetchFile(cmd.Context(), flags, p.PlddtDocURL); err == nil {
 			if rc, err := parseResidueConfidence(data); err == nil {
 				scores = rc.scoreMap()
+			} else {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: per-residue pLDDT for %s could not be parsed, so residue bands are unknown: %v\n", p.id(), err)
 			}
 		} else {
 			fmt.Fprintf(cmd.ErrOrStderr(), "warning: per-residue pLDDT unavailable for %s: %v\n", p.id(), err)
