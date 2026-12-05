@@ -23,8 +23,9 @@ type resourceReadConfig struct {
 
 var resourceReadPaths = map[string]string{ // #nosec G101 -- endpoint paths, not credentials.
 	"activity": "/api/v1/activity/just_updated.json",
-	"gems":     "/api/v1/search/autocomplete",
-	"versions": "/api/v1/timeframe_versions.json",
+	// gems and versions have no argument-free collection endpoint
+	// (autocomplete needs query, timeframe needs from), so export supports
+	// them only by ID and tail does not offer them.
 }
 
 var resourceDetailPaths = map[string]string{ // #nosec G101 -- endpoint paths, not credentials.

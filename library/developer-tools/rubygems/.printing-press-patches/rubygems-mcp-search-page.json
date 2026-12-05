@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "rubygems-mcp-search-page",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-024630-b8d1fd77",
+  "base_printing_press_version": "4.36.2",
+  "summary": "gems_search MCP tool takes a numeric page argument instead of an opaque cursor.",
+  "reason": "search.json returns a bare array with no next-page signal, so the generated cursor was never emitted and agents could not reach page 2.",
+  "files": ["internal/mcp/tools.go"],
+  "markers": ["{PublicName: \"page\", WireName: \"page\", Location: \"query\"}"],
+  "validated_outcome": "go test ./internal/mcp; live dogfood pass."
+}

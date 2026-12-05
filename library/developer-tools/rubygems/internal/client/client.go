@@ -1281,6 +1281,20 @@ func redirectLeavesOrigin(next *url.URL, via []*http.Request) bool {
 	return false
 }
 
+// ShareLimiter replaces this client's rate limiter with l so several
+// short-lived clients (one per MCP call) pace against one budget.
+func (c *Client) ShareLimiter(l *cliutil.AdaptiveLimiter) {
+	if l != nil {
+		c.limiter = l
+	}
+}
+
+// NewRateLimiter exposes the --rate-limit mapping for callers that keep a
+// limiter beyond one client.
+func NewRateLimiter(rateLimit float64) *cliutil.AdaptiveLimiter {
+	return newRateLimiter(rateLimit)
+}
+
 func New(cfg *config.Config, timeout time.Duration, rateLimit float64) *Client {
 	cacheDir := ""
 	if dir, err := cliutil.CacheDir(); err == nil {

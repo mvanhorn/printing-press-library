@@ -34,6 +34,7 @@ type lockedGemSkip struct {
 type lockfileRow struct {
 	Name                 string `json:"name"`
 	Locked               string `json:"locked"`
+	LockedPlatform       string `json:"locked_platform,omitempty"`
 	Latest               string `json:"latest"`
 	Outdated             bool   `json:"outdated"`
 	MajorsBehind         int    `json:"majors_behind"`
@@ -67,7 +68,7 @@ var lockPlatformSuffix = regexp.MustCompile(`^([0-9][0-9A-Za-z.]*?)-(?:x86|x64|a
 // parseGemfileLock returns the gems from every GEM section's specs block whose
 // remote is rubygems.org, plus the specs skipped because they come from
 // another gem server. GIT and PATH sources are ignored entirely.
-func parseGemfileLock(r io.Reader) ([]lockedGem, []lockedGemSkip) {
+func parseGemfileLock(r io.Reader) ([]lockedGem, []lockedGemSkip, error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 	inGem, inSpecs := false, false
@@ -104,21 +105,25 @@ func parseGemfileLock(r io.Reader) ([]lockedGem, []lockedGemSkip) {
 		if m == nil {
 			continue
 		}
+		// Keep the platform suffix: each locked platform build is checked on
+		// its own so a yanked x86_64-linux build is not hidden by a surviving
+		// ruby build of the same number.
 		version := m[2]
-		if pm := lockPlatformSuffix.FindStringSubmatch(version); pm != nil {
-			version = pm[1]
-		}
-		if seen[m[1]] {
+		key := m[1] + " " + version
+		if seen[key] {
 			continue
 		}
-		seen[m[1]] = true
+		seen[key] = true
 		if remote != "" && !isRubyGemsRemote(remote) {
 			skipped = append(skipped, lockedGemSkip{Name: m[1], Remote: remote})
 			continue
 		}
 		out = append(out, lockedGem{Name: m[1], Version: version})
 	}
-	return out, skipped
+	if err := sc.Err(); err != nil {
+		return nil, nil, fmt.Errorf("reading lockfile: %w", err)
+	}
+	return out, skipped, nil
 }
 
 // isRubyGemsRemote reports whether a Gemfile.lock GEM remote points at the
@@ -159,9 +164,12 @@ func checkLockedGem(g lockedGem, versions []rgVersion, now time.Time) lockfileRo
 	for _, v := range versions {
 		// A locked platform gem reads "1.17.0-ppc64le-linux"; match it against
 		// the API's own platform field so every platform is covered.
-		if v.Number == g.Version || (v.Platform != "" && v.Platform != "ruby" && v.Number+"-"+v.Platform == g.Version) {
+		// A plain locked version matches only the ruby (source) build.
+		plain := v.Number == g.Version && (v.Platform == "" || v.Platform == "ruby")
+		if plain || (v.Platform != "" && v.Platform != "ruby" && v.Number+"-"+v.Platform == g.Version) {
 			if v.Number != g.Version {
 				row.Locked = v.Number
+				row.LockedPlatform = v.Platform
 			}
 			if !found {
 				row.LockedReleasedAt = v.CreatedAt
@@ -172,6 +180,11 @@ func checkLockedGem(g lockedGem, versions []rgVersion, now time.Time) lockfileRo
 	}
 	row.Yanked = !found
 	locked := row.Locked
+	if !found {
+		if pm := lockPlatformSuffix.FindStringSubmatch(g.Version); pm != nil {
+			locked = pm[1] // compare the release number, not the platform suffix
+		}
+	}
 	if latest, ok := rgLatestRelease(versions); ok {
 		row.Latest = latest.Number
 		row.LatestReleasedAt = latest.CreatedAt
@@ -229,8 +242,12 @@ version missing from the published version list is reported as yanked.`,
 				if err != nil {
 					return usageErr(fmt.Errorf("opening lockfile: %w", err))
 				}
-				gems, skipped = parseGemfileLock(f)
+				var perr error
+				gems, skipped, perr = parseGemfileLock(f)
 				_ = f.Close()
+				if perr != nil {
+					return usageErr(perr)
+				}
 				source = args[0]
 			default:
 				_ = cmd.Usage()
@@ -250,6 +267,7 @@ version missing from the published version list is reported as yanked.`,
 				return usageErr(fmt.Errorf("--stale-days must not be negative"))
 			}
 			rep := lockfileReport{Source: source, GemsInSource: len(gems), Gems: []lockfileRow{}, SkippedNonRubyGems: skipped}
+			history := map[string][]rgVersion{} // one versions fetch per gem name, even with several locked platforms
 			for i, g := range gems {
 				if i >= limit {
 					break
@@ -259,10 +277,13 @@ version missing from the published version list is reported as yanked.`,
 					break
 				}
 				rep.Checked++
-				var versions []rgVersion
-				if err := rgGet(ctx, c, rgVersionsPath(g.Name), nil, &versions); err != nil {
-					rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: g.Name, Error: err.Error()})
-					continue
+				versions, cached := history[g.Name]
+				if !cached {
+					if err := rgGet(ctx, c, rgVersionsPath(g.Name), nil, &versions); err != nil {
+						rep.FetchFailures = append(rep.FetchFailures, rgFetchFailure{Target: g.Name + " " + g.Version, Error: err.Error()})
+						continue
+					}
+					history[g.Name] = versions
 				}
 				row := checkLockedGem(g, versions, now)
 				if row.Outdated {

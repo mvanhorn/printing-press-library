@@ -62,9 +62,12 @@ large datasets as it has no memory pressure.`,
 				c.NoCache = true
 			}
 
-			path, err := resourceReadPath(resource)
-			if err != nil {
-				return usageErr(err)
+			var path string
+			if len(args) == 1 {
+				path, err = resourceReadPath(resource)
+				if err != nil {
+					return usageErr(fmt.Errorf("%q has no list endpoint; pass an ID, e.g. 'export %s rack'", resource, resource))
+				}
 			}
 			singleItem := len(args) > 1
 			if len(args) > 1 {

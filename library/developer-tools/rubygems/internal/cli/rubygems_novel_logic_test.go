@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -49,11 +50,14 @@ PLATFORMS
 DEPENDENCIES
   rack
 `
-	got, skipped := parseGemfileLock(strings.NewReader(lock + "GEM\n  remote: https://gems.contribsys.com/\n  specs:\n    sidekiq-pro (7.0.0)\n"))
+	got, skipped, err := parseGemfileLock(strings.NewReader(lock + "GEM\n  remote: https://gems.contribsys.com/\n  specs:\n    sidekiq-pro (7.0.0)\n"))
+	if err != nil {
+		t.Fatalf("parseGemfileLock error: %v", err)
+	}
 	if len(skipped) != 1 || skipped[0].Name != "sidekiq-pro" {
 		t.Fatalf("private remote not skipped: %v", skipped)
 	}
-	want := []lockedGem{{"nokogiri", "1.16.0"}, {"rack", "3.1.8"}, {"racc", "1.8.1"}}
+	want := []lockedGem{{"nokogiri", "1.16.0-arm64-darwin"}, {"rack", "3.1.8"}, {"racc", "1.8.1"}}
 	if len(got) != len(want) {
 		t.Fatalf("got %v want %v", got, want)
 	}
@@ -93,6 +97,17 @@ func TestCheckLockedGem(t *testing.T) {
 	row = checkLockedGem(lockedGem{"ffi", "1.17.0-ppc64le-linux"}, plat, now)
 	if row.Yanked || row.Outdated || row.Locked != "1.17.0" {
 		t.Fatalf("platform-locked gem misreported: %+v", row)
+	}
+	// A yanked platform build is yanked even when another platform of the
+	// same number survives, and a plain lock matches only the ruby build.
+	yankedPlat := []rgVersion{{Number: "1.17.0", Platform: "ruby", CreatedAt: "2026-01-01T00:00:00Z"}}
+	row = checkLockedGem(lockedGem{"nokogiri", "1.17.0-x86_64-linux"}, yankedPlat, now)
+	if !row.Yanked || row.Outdated {
+		t.Fatalf("yanked platform build misreported: %+v", row)
+	}
+	javaOnly := []rgVersion{{Number: "1.17.0", Platform: "java", CreatedAt: "2026-01-01T00:00:00Z"}}
+	if row = checkLockedGem(lockedGem{"ffi", "1.17.0"}, javaOnly, now); !row.Yanked {
+		t.Fatalf("plain lock matched a platform build: %+v", row)
 	}
 	row = checkLockedGem(lockedGem{"rack", "3.2.0"}, versions, now)
 	if row.Outdated || row.MajorsBehind != 0 {
@@ -181,3 +196,18 @@ func TestDecodeContents(t *testing.T) {
 		t.Fatalf("array form = %v, %v", got, err)
 	}
 }
+
+func TestParseGemfileLockPlatformsAndErrors(t *testing.T) {
+	lock := "GEM\n  remote: https://rubygems.org/\n  specs:\n    nokogiri (1.17.0-x86_64-linux)\n    nokogiri (1.17.0-arm64-darwin)\n    nokogiri (1.17.0-arm64-darwin)\n"
+	got, _, err := parseGemfileLock(strings.NewReader(lock))
+	if err != nil || len(got) != 2 {
+		t.Fatalf("each locked platform should be kept once: %v %v", got, err)
+	}
+	if _, _, err := parseGemfileLock(errReader{}); err == nil {
+		t.Fatal("read failure should be returned, not reported as an empty audit")
+	}
+}
+
+type errReader struct{}
+
+func (errReader) Read([]byte) (int, error) { return 0, errors.New("is a directory") }

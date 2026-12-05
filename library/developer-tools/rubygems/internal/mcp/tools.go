@@ -144,13 +144,13 @@ func RegisterTools(s *server.MCPServer) {
 		mcplib.NewTool("gems_search",
 			mcplib.WithDescription("Search gems by name or summary (30 results per page). Required: query. Optional: page. Returns array of Gem."),
 			mcplib.WithString("query", mcplib.Required(), mcplib.Description("Search text, e.g. cucumber")),
-			mcplib.WithString("cursor", mcplib.Description("Opaque pagination cursor returned by a previous MCP response")),
+			mcplib.WithNumber("page", mcplib.Description("Page number, starting at 1. A full page has 30 results; request the next page until fewer come back.")),
 			mcplib.WithSchemaAdditionalProperties(false),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/api/v1/search.json", true, false, nil, mcpPageConfig{CursorParam: "page", NextCursorPath: "", PaginationType: "page", LimitParam: ""}, []mcpParamBinding{{PublicName: "query", WireName: "query", Location: "query"}}, []string{"query"}),
+		makeAPIHandler("GET", "/api/v1/search.json", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "query", WireName: "query", Location: "query"}, {PublicName: "page", WireName: "page", Location: "query"}}, []string{"query"}),
 	)
 	s.AddTool(
 		mcplib.NewTool("owners_gems",
@@ -208,7 +208,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/api/v1/versions/{gem}/latest.json", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "gem", WireName: "gem", Location: "path"}}, []string{"gem"}),
+		withUnknownGemNotFound(makeAPIHandler("GET", "/api/v1/versions/{gem}/latest.json", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "gem", WireName: "gem", Location: "path"}}, []string{"gem"})),
 	)
 	s.AddTool(
 		mcplib.NewTool("versions_list",
@@ -921,6 +921,9 @@ func newMCPConfig() (*config.Config, error) {
 
 func newMCPClientFromConfig(ctx context.Context, cfg *config.Config) (*client.Client, *platform.Session, error) {
 	c := client.New(cfg, 60*time.Second, defaultMCPRateLimit)
+	// Every MCP call builds a fresh client; share one limiter so pacing holds
+	// across calls instead of resetting to an immediate first request.
+	c.ShareLimiter(sharedMCPLimiter())
 	if tlsErr := c.TLSConfigError(); tlsErr != nil {
 		return nil, nil, tlsErr
 	}

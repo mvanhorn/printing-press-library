@@ -154,8 +154,6 @@ native streaming instead of polling.`,
 func tailKnownResources() []string {
 	return []string{
 		"activity",
-		"gems",
-		"versions",
 	}
 }
 
