@@ -1,0 +1,207 @@
+
+=== verify ===
+Runtime Verification: <runstate>/slot-04-fb40d2af/runs/20261205-001541-8868c511/working/musicbrainz-pp-cli/musicbrainz-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:tail             static       PASS   PASS     PASS     3/3
+resource-path:export           static       PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+area                           read         PASS   PASS     PASS     3/3
+artist                         read         PASS   PASS     PASS     3/3
+cover                          write        PASS   PASS     FAIL     2/3
+credits                        write        PASS   PASS     FAIL     2/3
+discid                         read         PASS   PASS     PASS     3/3
+discography                    write        PASS   PASS     FAIL     2/3
+doctor                         local        PASS   PASS     PASS     3/3
+event                          read         PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+genre                          read         PASS   PASS     PASS     3/3
+instrument                     read         PASS   PASS     PASS     3/3
+isrc                           read         PASS   PASS     PASS     3/3
+iswc                           read         PASS   PASS     PASS     3/3
+label                          read         PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+match                          write        PASS   PASS     PASS     3/3
+members                        write        PASS   PASS     FAIL     2/3
+place                          read         PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+recording                      read         PASS   PASS     PASS     3/3
+release                        read         PASS   PASS     PASS     3/3
+release-group                  read         PASS   PASS     PASS     3/3
+resolve                        write        PASS   PASS     FAIL     2/3
+search                         data-layer   PASS   PASS     PASS     3/3
+series                         read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+tail                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+tracklist                      write        PASS   PASS     FAIL     2/3
+url                            read         PASS   PASS     PASS     3/3
+versions                       write        PASS   PASS     FAIL     2/3
+which                          read         PASS   PASS     PASS     3/3
+work                           read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+xref                           write        PASS   PASS     FAIL     2/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS area get
+  PASS area search
+  PASS artist get
+  PASS artist search
+  PASS event get
+  PASS event search
+  PASS genre get
+  PASS instrument get
+  PASS instrument search
+  PASS label get
+  PASS label search
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS place get
+  PASS place search
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS recording get
+  PASS recording search
+  PASS release get
+  PASS release search
+  PASS release-group get
+  PASS release-group search
+  PASS series get
+  PASS series search
+  PASS url get
+  PASS url lookup
+  PASS work get
+  PASS work search
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources area]
+Pass Rate: 100% (79/79 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 9 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-04-fb40d2af/runs/20261205-001541-8868c511/working/musicbrainz-pp-cli/spec.yaml (bundled)
+dogfood: caller --spec=<runstate>/slot-04-fb40d2af/runs/20261205-001541-8868c511/research/musicbrainz-spec.yaml overridden by bundled <runstate>/slot-04-fb40d2af/runs/20261205-001541-8868c511/working/musicbrainz-pp-cli/spec.yaml
+dogfood: synced internal/cli/which.go (whichIndex) from novel_features_built
+Dogfood Report: musicbrainz-pp-cli
+================================
+
+Path Validity:     0/0 valid (SKIP)
+  Detail: internal-yaml spec: paths validated at parse time
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     GOOD
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: calls domain-specific Search methods (GOOD)
+  Domain tables: 4
+
+Examples:          6/6 commands have examples (PASS)
+
+Novel Features:    8/8 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: musicbrainz-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== musicbrainz-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: musicbrainz
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       8/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          10/10
+  MCP Desc Quality     10/10
+  MCP Token Efficiency 10/10
+  MCP Remote Transport 5/10
+  MCP Tool Design      7/10
+  MCP Surface Strategy N/A
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              10/10
+  Vision               10/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           N/A
+  Data Pipeline Integrity 10/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 95/100 - Grade A
+  Denominator: infrastructure 190, domain 40
+  Note: omitted from denominator: mcp_surface_strategy, auth_protocol, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: pass
+  Passed: 8/8  (100% pass rate, 0 skipped)
+
+Gaps:
+  - MCP: 37 tools (37 public, 0 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         24.499s
+  validate-narrative  PASS    0         1m56.607s
+  dogfood           PASS    0         19.63s
+  workflow-verify   PASS    0         50ms
+  apify-audit       PASS    0         466ms
+  verify-skill      PASS    0         17.735s
+  scorecard         PASS    0         23.173s
+
+Verdict: PASS (7/7 legs passed)
