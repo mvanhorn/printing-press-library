@@ -1,0 +1,1 @@
+Novel features brainstorm (subagent aee3d324f76997aed): survivors near, crawl, pick, changes, gaps, hotspots; killed along, open-only flag (folded), rank states, compare, resolve, dupes, export, visited. Full text in conversation transcript of slot-18 lane.
