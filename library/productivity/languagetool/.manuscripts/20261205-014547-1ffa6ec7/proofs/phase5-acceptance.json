@@ -12,15 +12,15 @@
   "live_happy_path_runs": [
     {
       "command": "words add",
-      "source_fingerprint": "56e530a10d5e8cae71ed5c8778542bed17a1320db793fd5ce1e7af06db3d6cb7",
-      "ran_at": "2026-12-05T12:13:17.45281Z",
+      "source_fingerprint": "fffaec311f1c83bc0cd53314be4d7f64ac675c1c6f7dbd64ffcf2dda0ac4f1ca",
+      "ran_at": "2026-12-05T12:47:09.423115Z",
       "reused": true
     }
   ],
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "56e530a10d5e8cae71ed5c8778542bed17a1320db793fd5ce1e7af06db3d6cb7",
+  "source_fingerprint": "fffaec311f1c83bc0cd53314be4d7f64ac675c1c6f7dbd64ffcf2dda0ac4f1ca",
   "source_files": {
     "cmd/languagetool-pp-cli/main.go": "bfb38610698bcb6d0e89ef6edd5f8e80135b223df9c3ee21a759f274c042575f",
     "cmd/languagetool-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -176,9 +176,9 @@
     "internal/lt/filter.go": "49053977ef5279c39c84e1ca5ca660b1e9f8a642ffff0056918fd86d55345767",
     "internal/lt/gitdiff.go": "34ce6a9e564a4211a9f052cc44d40bd0192116945c3a359c4256c2f1cf22f61d",
     "internal/lt/history.go": "a75a0a72ff4cb74b75f4df6cd7b613b6b3c47e78200bbcf7fa696d34a25cdaa2",
-    "internal/lt/lt_test.go": "7ab4d1806152a1c8e1a7f09cd4de3536ce3b2bb24c53544ad27d3257a186912c",
+    "internal/lt/lt_test.go": "cf6e555c18f3466028e8eee223b34b95f929dd14d9ac671eb780749a07eeb93f",
     "internal/lt/report.go": "f86a91b6d052ffad4a497ca5c5b7ed9a30dd94346fac377d4bb1fb46022a6dff",
-    "internal/lt/text.go": "d941487320a8b7865dbba73efcd5790dda87331ed37315b998571c685b6fc179",
+    "internal/lt/text.go": "528322a3582ecafc8a504f3366f527754846e7601a289c024b37e72179fda078",
     "internal/lt/types.go": "05ce3c370b20d979af73094de6a64837a1c94d9f5fa0f8b18854e0b7c40e4275",
     "internal/mcp/bound/bound.go": "8ba1df4469e58bc32886a453e0f93f0662d84cfc4250e8e03b058fd7ddbb017d",
     "internal/mcp/bound/bound_test.go": "8cb8974032989b7c62d61173bc5ffc4fea319300aa6599363e6f69b11aacc04d",
@@ -190,8 +190,8 @@
     "internal/mcp/cobratree/typemap.go": "9bd6c59d27e8fdf7832e7d51b2b8e59cdedd289b2419a11085c274268dae976f",
     "internal/mcp/cobratree/walker.go": "fa42ca72bacc0843a049bf9d4cc5a81884869daa2ece945f2f3aebde93d304d5",
     "internal/mcp/intents.go": "31aed6aec28ae3497a5ae795a2a9bfb958097e6791633b9860dade7dfd1278ae",
-    "internal/mcp/lt_check.go": "2bffd054a87dd941776115fdb546b2a87db40604cc7c5310abd4422ee16733be",
-    "internal/mcp/lt_check_test.go": "edaea45d4fed4b32d9a41287f15b2676aed7440e562381f771381dd4a7e057e1",
+    "internal/mcp/lt_check.go": "1f4024b21ab9bf478ab47ba98b3d8d27ca01a81d4c555f458eee18e79d379c39",
+    "internal/mcp/lt_check_test.go": "bc0c2aaf32684ba119650e3ff0025fcafda449e4dcdcaae19225b084180dd705",
     "internal/mcp/mirror_property_names_test.go": "b433650f8322e3be9e8e86977020710e0b7fcebfe4b3d82413857e8b78388f01",
     "internal/mcp/platform_gate.go": "9b87c8544b3f778f806effe97362d5bc7f806112c6b42f76dc1832846b0514d7",
     "internal/mcp/platform_gate_test.go": "c06ad2f5edd940054e9f6c971ce06575a06658a57f2d130c7e71432a7ef5fbf8",

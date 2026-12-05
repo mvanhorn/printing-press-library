@@ -4,6 +4,7 @@ package mcp
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -153,5 +154,34 @@ func TestCheckCreateResultIsBounded(t *testing.T) {
 	}
 	if len(text) > bound.MaxBytes {
 		t.Fatalf("result is %d bytes, over the %d byte MCP budget", len(text), bound.MaxBytes)
+	}
+	// The bounded result keeps structured matches, not a text excerpt.
+	var got struct {
+		Language struct {
+			Code string `json:"code"`
+		} `json:"language"`
+		Matches []struct {
+			Message string `json:"message"`
+			Rule    struct {
+				ID string `json:"id"`
+			} `json:"rule"`
+		} `json:"matches"`
+		Truncated bool `json:"_pp_truncated"`
+		Total     int  `json:"_pp_total_count"`
+		Returned  int  `json:"_pp_returned_count"`
+	}
+	if err := json.Unmarshal([]byte(text), &got); err != nil {
+		t.Fatalf("bounded result is not the structured check response: %v\n%.300s", err, text)
+	}
+	if got.Language.Code != "en-US" || !got.Truncated || got.Total != 3000 {
+		t.Fatalf("envelope = language %q truncated %v total %d", got.Language.Code, got.Truncated, got.Total)
+	}
+	if len(got.Matches) < 10 || got.Returned != len(got.Matches) {
+		t.Fatalf("kept %d matches (returned_count %d), want many structured matches", len(got.Matches), got.Returned)
+	}
+	for i, m := range got.Matches {
+		if m.Message != fmt.Sprintf("m%d", i) || m.Rule.ID != fmt.Sprintf("R%d", i) {
+			t.Fatalf("match %d = %+v", i, m)
+		}
 	}
 }

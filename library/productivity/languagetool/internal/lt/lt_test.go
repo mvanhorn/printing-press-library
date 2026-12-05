@@ -470,3 +470,98 @@ func TestFencedCodeSpansIgnoreHTMLComments(t *testing.T) {
 		t.Fatalf("spans = %v", spans)
 	}
 }
+
+// TestFencedCodeSpansCommonMarkSpec runs CommonMark 0.31 spec examples for
+// fenced code (4.5), blockquotes (5.1), list items (5.2) and HTML comment
+// blocks (4.6). code lists text that must be inside a fence; prose lists text
+// that must not be.
+func TestFencedCodeSpansCommonMarkSpec(t *testing.T) {
+	cases := []struct {
+		name        string
+		doc         string
+		code, prose []string
+	}{
+		{"119 backticks", "```\n<\n >\n```\n", []string{"<\n >"}, nil},
+		{"121 two backticks is inline", "``\nfoo\n``\n", nil, []string{"foo"}},
+		{"122 tilde inside backtick fence", "```\naaa\n~~~\n```\nafter\n", []string{"aaa\n~~~"}, []string{"after"}},
+		{"123 backtick inside tilde fence", "~~~\naaa\n```\n~~~\nafter\n", []string{"aaa\n```"}, []string{"after"}},
+		{"124 shorter fence does not close", "````\naaa\n```\n``````\nafter\n", []string{"aaa\n```"}, []string{"after"}},
+		{"126 unclosed empty fence", "```", []string{"```"}, nil},
+		{"127 unclosed fence runs to EOF", "`````\n\n```\naaa\n", []string{"aaa"}, nil},
+		{"128 fence closes with its blockquote", "> ```\n> aaa\n\nbbb\n", []string{"aaa"}, []string{"bbb"}},
+		{"131 fence indented one space", " ```\n aaa\naaa\n```\nafter\n", []string{"aaa\naaa"}, []string{"after"}},
+		{"134 four spaces is not a fence", "    ```\n    aaa\n    ```\n", nil, []string{"aaa"}},
+		{"135 closing fence indented two", "```\naaa\n  ```\nafter\n", []string{"aaa"}, []string{"after"}},
+		{"137 closing fence indented four does not close", "```\naaa\n    ```\nstill code\n", []string{"still code"}, nil},
+		{"138 inline code span is not a fence", "``` ```\naaa\n", nil, []string{"aaa"}},
+		{"139 closing fence cannot have spaces inside", "~~~~~~\naaa\n~~~ ~~\nstill code\n", []string{"still code"}, nil},
+		{"140 fence interrupts a paragraph", "foo\n```\nbar\n```\nbaz\n", []string{"bar"}, []string{"foo", "baz"}},
+		{"145 backtick info with backtick is not a fence", "``` aa ```\nfoo\n", nil, []string{"foo"}},
+		{"146 tilde info may contain backticks", "~~~ aa ``` ~~~\nfoo\n~~~\nafter\n", []string{"foo"}, []string{"after"}},
+		{"147 closing fence cannot have info", "```\n``` aaa\n```\nafter\n", []string{"``` aaa"}, []string{"after"}},
+		{"5.2 fence in item with blank lines", "- a\n- ```\n  b\n\n\n  ```\n- c\n", []string{"b"}, []string{"c"}},
+		{"5.2 fence then paragraph in ordered item", "1. ```\n   foo\n   ```\n\n   bar\n", []string{"foo"}, []string{"bar"}},
+		{"5.2 fence after blockquote in item", "- a\n  > b\n  ```\n  c\n  ```\n- d\n", []string{"c"}, []string{"b", "d"}},
+		{"5.2 item starting blank", "-\n  foo\n-\n  ```\n  bar\n  ```\n- baz\n", []string{"bar"}, []string{"foo", "baz"}},
+		{"5.2 nested list fence", "- a\n  - b\n\n      ~~~\n      code\n      ~~~\n- after\n", []string{"code"}, []string{"after"}},
+		{"unclosed item fence then sibling item", "- ~~~\n  code\n\n- This are wrong.\n", []string{"code"}, []string{"This are wrong."}},
+		{"unclosed item fence then top-level prose", "1. ```\n   code\n\nThis are wrong.\n", []string{"code"}, []string{"This are wrong."}},
+		{"unclosed indented item fence then sibling", "- intro\n\n  ```\n  code\n- This are wrong.\n", []string{"code"}, []string{"This are wrong."}},
+		{"blockquote fence closed", "> ```\n> code\n> ```\n> prose\n", []string{"code"}, []string{"prose"}},
+		{"unclosed blockquote fence ends with quote", "> ~~~\n> code\nThis are wrong.\n", []string{"code"}, []string{"This are wrong."}},
+		{"list inside blockquote", "> - ```\n>   code\n> - This are wrong.\n", []string{"code"}, []string{"This are wrong."}},
+		{"fence line inside comment block", "<!--\n```\nexample\n-->\n\nReal prose.\n", nil, []string{"Real prose."}},
+		{"comment closed on its line", "<!-- x -->\n```\ncode\n```\nafter\n", []string{"code"}, []string{"after"}},
+		{"comment in list item ends with item", "- <!--\n  ```\n- Real prose.\n", nil, []string{"Real prose."}},
+		{"inline code mentioning comment", "Use `<!--` here.\n```\ncode\n```\nafter\n", []string{"code"}, []string{"after"}},
+		{"fence content looking like comment", "```\n<!--\n```\nReal prose.\n", []string{"<!--"}, []string{"Real prose."}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			spans := FencedCodeSpans(tc.doc)
+			in := func(sub string) bool {
+				i := strings.Index(tc.doc, sub)
+				if i < 0 {
+					t.Fatalf("fixture lacks %q", sub)
+				}
+				for _, sp := range spans {
+					if i >= sp[0] && i+len(sub) <= sp[1] {
+						return true
+					}
+				}
+				return false
+			}
+			for _, c := range tc.code {
+				if !in(c) {
+					t.Errorf("%q should be fenced code; spans %v", c, spans)
+				}
+			}
+			for _, p := range tc.prose {
+				i := strings.Index(tc.doc, p)
+				for _, sp := range spans {
+					if i < sp[1] && i+len(p) > sp[0] {
+						t.Errorf("%q should be prose; spans %v", p, spans)
+					}
+				}
+			}
+		})
+	}
+}
+
+// The prose after an unclosed fence in a list item is still sent as text.
+func TestUnclosedListFenceKeepsLaterProse(t *testing.T) {
+	for _, doc := range []string{"- ~~~\n  code\n\n- This are wrong.\n", "1. ```\n   code\n\nThis are wrong.\n"} {
+		found := false
+		for _, s := range MarkdownSegments(doc) {
+			if !s.Markup && strings.Contains(s.Text, "This are wrong.") {
+				found = true
+			}
+			if !s.Markup && strings.Contains(s.Text, "code") {
+				t.Fatalf("%q: fenced code checked as prose", doc)
+			}
+		}
+		if !found {
+			t.Fatalf("%q: prose after the list item was hidden", doc)
+		}
+	}
+}

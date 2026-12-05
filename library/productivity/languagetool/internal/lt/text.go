@@ -116,98 +116,130 @@ type span struct {
 }
 
 // FencedCodeSpans returns [start, end) byte ranges of CommonMark fenced code
-// blocks. A block opens with 3+ backticks or tildes (indented at most three
-// spaces past the enclosing list item's content column) and closes only on a
-// line of the same character that is at least as long as the opening fence;
-// an unclosed block runs to the end of the document. Fence-looking lines
-// inside an HTML comment are ignored, so a commented-out example cannot hide
-// the prose after it.
+// blocks. It follows the block structure that matters for fences:
+//
+//   - A fence opens with 3+ backticks or tildes indented at most three spaces
+//     past its container (list item content column and/or blockquote
+//     markers) and closes on a line of the same character, at least as long,
+//     with nothing after it.
+//   - A fence inside a list item or blockquote also closes when that
+//     container ends: a non-blank line indented less than the item's content
+//     column, or a line with fewer ">" markers.
+//   - A top-level fence that never closes runs to the end of the document.
+//   - Fence-looking lines inside an HTML comment block ("<!--" at the start
+//     of a line, through the line containing "-->") are not fences.
 func FencedCodeSpans(doc string) [][2]int {
+	type openBlock struct {
+		start   int  // byte offset where the block starts
+		comment bool // HTML comment block rather than a fence
+		ch      byte
+		n       int
+		bq      int // blockquote depth of the container
+		indent  int // list content column of the container
+	}
 	var out [][2]int
-	open := -1
-	var fenceChar byte
-	fenceLen := 0
-	fenceIndent := 0 // container indent stripped from the opening fence
-	listIndent := 0  // content column of the list item we are inside, if any
-	inComment := false
-	pos := 0
+	var blk *openBlock
+	listIndent, listBQ := 0, 0
+	pos, prevEnd := 0, 0
 	for pos < len(doc) {
-		end := strings.IndexByte(doc[pos:], '\n')
 		lineEnd := len(doc)
 		next := len(doc)
-		if end >= 0 {
-			lineEnd = pos + end
+		if i := strings.IndexByte(doc[pos:], '\n'); i >= 0 {
+			lineEnd = pos + i
 			next = lineEnd + 1
 		}
 		line := doc[pos:lineEnd]
-		pos = next
-		if open >= 0 {
-			ch, n, rest, ok := fenceRun(stripSpaces(line, fenceIndent))
-			if ok && ch == fenceChar && n >= fenceLen && strings.TrimSpace(rest) == "" {
-				out = append(out, [2]int{open, lineEnd})
-				open = -1
+		if blk != nil {
+			depth, rest := stripBlockquotes(line, blk.bq)
+			ended := depth < blk.bq || (strings.TrimSpace(rest) != "" && leadingSpaces(rest) < blk.indent)
+			if ended {
+				// The container ended: the block closes implicitly before
+				// this line, which is then scanned as ordinary content.
+				if !blk.comment {
+					out = append(out, [2]int{blk.start, prevEnd})
+				}
+				blk = nil
+				continue
 			}
+			body := stripSpaces(rest, blk.indent)
+			if blk.comment {
+				if strings.Contains(body, "-->") {
+					blk = nil
+				}
+			} else if ch, n, info, ok := fenceRun(body); ok && ch == blk.ch && n >= blk.n && strings.TrimSpace(info) == "" {
+				out = append(out, [2]int{blk.start, lineEnd})
+				blk = nil
+			}
+			prevEnd, pos = lineEnd, next
 			continue
 		}
-		if inComment {
-			if i := strings.Index(line, "-->"); i >= 0 {
-				inComment = commentOpensAfter(line[i+3:])
-			}
-			continue
+		depth, rest := stripBlockquotes(line, -1)
+		if depth != listBQ {
+			listIndent, listBQ = 0, depth
 		}
-		lead := leadingSpaces(line)
-		item := listItemContent(line, listIndent)
-		if strings.TrimSpace(line) != "" && lead < listIndent && item < 0 {
+		lead := leadingSpaces(rest)
+		item := listItemContent(rest, listIndent)
+		if strings.TrimSpace(rest) != "" && lead < listIndent && item < 0 {
 			listIndent = 0
 		}
 		indent := minInt(lead, listIndent)
-		candidate := stripSpaces(line, indent)
+		body := stripSpaces(rest, indent)
 		if item >= 0 {
-			// The item's own first line can open a fence: "- ```".
-			listIndent, indent, candidate = item, item, line[item:]
+			// The item's own first line can open a block: "- ```".
+			listIndent, indent, body = item, item, rest[minInt(item, len(rest)):]
 		}
-		ch, n, rest, ok := fenceRun(candidate)
-		if ok && !(ch == '`' && strings.ContainsRune(rest, '`')) {
-			open, fenceChar, fenceLen, fenceIndent = lineEnd-len(line), ch, n, indent
-			continue
+		if ch, n, info, ok := fenceRun(body); ok && !(ch == '`' && strings.ContainsRune(info, '`')) {
+			blk = &openBlock{start: pos, ch: ch, n: n, bq: depth, indent: indent}
+		} else if t := stripSpaces(body, 3); strings.HasPrefix(t, "<!--") && !strings.Contains(t[4:], "-->") {
+			blk = &openBlock{start: pos, comment: true, bq: depth, indent: indent}
 		}
-		inComment = commentOpensAfter(line)
+		prevEnd, pos = lineEnd, next
 	}
-	if open >= 0 {
-		out = append(out, [2]int{open, len(doc)})
+	if blk != nil && !blk.comment {
+		out = append(out, [2]int{blk.start, len(doc)})
 	}
 	return out
 }
 
-// commentOpensAfter reports whether s leaves an HTML comment open at its end.
-// Inline code spans are ignored so prose like "`<!--`" does not open one.
-func commentOpensAfter(s string) bool {
-	s = reInlineCode.ReplaceAllString(s, "")
-	for {
-		i := strings.Index(s, "<!--")
-		if i < 0 {
-			return false
+// stripBlockquotes removes up to max ">" markers (each after at most three
+// spaces, with one optional following space); max < 0 removes all of them.
+// It returns how many were removed and the rest of the line.
+func stripBlockquotes(line string, max int) (int, string) {
+	depth := 0
+	for max < 0 || depth < max {
+		lead := leadingSpaces(line)
+		if lead > 3 || lead >= len(line) || line[lead] != '>' {
+			break
 		}
-		s = s[i+4:]
-		j := strings.Index(s, "-->")
-		if j < 0 {
-			return true
+		line = line[lead+1:]
+		if strings.HasPrefix(line, " ") {
+			line = line[1:]
 		}
-		s = s[j+3:]
+		depth++
 	}
+	return depth, line
 }
 
-var reListItem = regexp.MustCompile(`^( *)(?:[-*+]|\d{1,9}[.)])( {1,4}|$)`)
+var reListItem = regexp.MustCompile(`^( *)([-*+]|\d{1,9}[.)])( *)`)
 
 // listItemContent returns the content column of a list item line, or -1. A
 // marker may be indented up to three spaces past the enclosing item's
-// content column, which is how nested lists are written.
+// content column, which is how nested lists are written. An item that starts
+// blank, or whose text starts 5+ spaces after the marker, has its content
+// column one space after the marker.
 func listItemContent(line string, parent int) int {
 	m := reListItem.FindStringSubmatchIndex(line)
 	if m == nil || m[3]-m[2] > parent+3 {
 		return -1
 	}
-	return m[1]
+	markerEnd, spaces := m[5], m[7]-m[6]
+	if spaces == 0 && m[1] < len(line) {
+		return -1 // "-foo" or "1.5" is not a list item
+	}
+	if m[1] == len(line) || spaces >= 5 {
+		return markerEnd + 1
+	}
+	return markerEnd + spaces
 }
 
 func leadingSpaces(line string) int {

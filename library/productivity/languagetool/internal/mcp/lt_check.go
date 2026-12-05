@@ -59,8 +59,12 @@ func ltCheckFormHandler() server.ToolHandlerFunc {
 		if err != nil {
 			return mcpToolError(err.Error()), nil
 		}
-		// Same result-size budget as every generated endpoint tool.
-		return mcpToolResultText("POST", out), nil
+		// /check is a POST but reads nothing it changes, so take the
+		// read-only path of the generated bounded-response helper: an
+		// oversized result keeps language and a structured, truncated
+		// matches array (with _pp_truncated counts) inside the MCP budget
+		// instead of collapsing to a text preview.
+		return mcpToolResultTextWithPlatform("POST", out, true, nil), nil
 	}
 }
 
