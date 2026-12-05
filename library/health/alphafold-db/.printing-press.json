@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T09:37:05.508184Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "alphafold-db",
+  "display_name": "AlphaFold DB",
+  "cli_name": "alphafold-db-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:291ce3af2bcf3a3f47df0d972e92e8d8bacf30efd42ac45dbbc1a84f691b52a0",
+  "run_id": "20261205-004255-527ab6d7",
+  "category": "health",
+  "description": "AlphaFold structure predictions, confidence and versioned file URLs by UniProt accession, plus per-residue confidence regions, PAE block stats and AlphaMissense lookups computed from the published per-residue files.",
+  "homepage": "https://alphafold.ebi.ac.uk",
+  "mcp_binary": "alphafold-db-pp-mcp",
+  "mcp_tool_count": 5,
+  "mcp_public_tool_count": 5,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Low-confidence regions",
+      "command": "regions",
+      "description": "Turn per-residue pLDDT into contiguous low- and high-confidence segments, with ready PyMOL or ChimeraX selections."
+    },
+    {
+      "name": "AlphaMissense variant lookup",
+      "command": "missense",
+      "description": "Get the AlphaMissense pathogenicity score and class for a substitution, or all substitutions at a position, next to that residue's pLDDT. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+    },
+    {
+      "name": "Model version check",
+      "command": "version-check",
+      "description": "See which accessions in a set have a newer model version than the one you pinned, and get the version-correct file names."
+    },
+    {
+      "name": "Inter-region PAE",
+      "command": "pae",
+      "description": "Get mean, median and max predicted aligned error between two residue ranges to judge whether two domains are placed reliably."
+    },
+    {
+      "name": "Confident pathogenic hotspots",
+      "command": "hotspots",
+      "description": "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Low-confidence regions",
+      "command": "regions",
+      "description": "Turn per-residue pLDDT into contiguous low- and high-confidence segments, with ready PyMOL or ChimeraX selections."
+    },
+    {
+      "name": "AlphaMissense variant lookup",
+      "command": "missense",
+      "description": "Get the AlphaMissense pathogenicity score and class for a substitution, or all substitutions at a position, next to that residue's pLDDT. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+    },
+    {
+      "name": "Model version check",
+      "command": "version-check",
+      "description": "See which accessions in a set have a newer model version than the one you pinned, and get the version-correct file names."
+    },
+    {
+      "name": "Inter-region PAE",
+      "command": "pae",
+      "description": "Get mean, median and max predicted aligned error between two residue ranges to judge whether two domains are placed reliably."
+    },
+    {
+      "name": "Confident pathogenic hotspots",
+      "command": "hotspots",
+      "description": "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 35,
+    "total": 35,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 87,
+      "grade": "A",
+      "total": 87
+    }
+  }
+}
