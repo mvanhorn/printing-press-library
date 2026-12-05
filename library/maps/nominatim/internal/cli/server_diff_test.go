@@ -33,3 +33,32 @@ func TestNovelServerDiffHelpWires(t *testing.T) {
 		}
 	}
 }
+
+// Run from an MCP server process, server-diff refuses an --against host on
+// the operator's internal network before sending anything.
+func TestServerDiffMCPChildRefusesInternalAgainst(t *testing.T) {
+	testenv.Isolate(t)
+	t.Setenv("NOMINATIM_MCP_CHILD", "1")
+	t.Setenv("NOMINATIM_BASE_URL", "http://127.0.0.1:9")
+	for _, target := range []string{"http://127.0.0.1:8080", "http://169.254.169.254", "http://localhost:8080", "http://10.0.0.5"} {
+		cmd := RootCmd()
+		cmd.SetArgs([]string{"server-diff", "Eiffel Tower", "--against", target})
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&out)
+		err := cmd.Execute()
+		if err == nil || !strings.Contains(err.Error(), "internal network address") {
+			t.Fatalf("--against %s under MCP: err = %v, want internal-address refusal", target, err)
+		}
+	}
+}
+
+func TestServerDiffHiddenFromMCP(t *testing.T) {
+	cmd, _, err := RootCmd().Find([]string{"server-diff"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cmd.Annotations["mcp:hidden"] != "true" {
+		t.Fatalf("server-diff must carry mcp:hidden=true so --against stays CLI-only")
+	}
+}

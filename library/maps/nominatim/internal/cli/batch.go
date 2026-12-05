@@ -5,6 +5,7 @@ package cli
 
 import (
 	"bufio"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -44,6 +45,7 @@ type batchView struct {
 	Matched   int        `json:"matched"`
 	NoMatch   int        `json:"no_match"`
 	Failed    int        `json:"failed"`
+	NotRun    int        `json:"not_run"`
 	LowConf   int        `json:"low_confidence"`
 	Truncated bool       `json:"truncated"`
 	Note      string     `json:"note,omitempty"`
@@ -143,6 +145,10 @@ The public server allows small jobs only: runs against nominatim.openstreetmap.o
 stop after 200 rows. For bigger files, run your own Nominatim and set
 NOMINATIM_BASE_URL. Rows get low_confidence=true when the runner-up is nearly
 as likely or the match is coarser than street level.
+
+--timeout applies to each request, not the whole run. If any row errors or
+the run is interrupted, every unfinished row is listed (status error or
+not_run) and the command exits 5 with the count of rows that did not complete.
 `, "\n"),
 		Example: strings.Trim(`
   nominatim-pp-cli batch --addresses "Eiffel Tower|Louvre Museum" --agent
@@ -171,8 +177,6 @@ as likely or the match is coarser than street level.
 			if len(inputs) == 0 {
 				return usageErr(fmt.Errorf("no addresses found in the input"))
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -194,37 +198,13 @@ as likely or the match is coarser than street level.
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: geocoding %d of %d rows\n", limit, len(inputs))
 				inputs = inputs[:limit]
 			}
-			for i, in := range inputs {
-				row := batchRow{Row: i + 1, Input: in}
-				places, err := searchPlaces(ctx, c, in, 2, map[string]string{"countrycodes": flagCountry})
-				switch {
-				case err != nil:
-					row.Status, row.Error = "error", err.Error()
-					view.Failed++
-				case len(places) == 0:
-					row.Status = "no_match"
-					view.NoMatch++
-				default:
-					top := places[0]
-					row.Status = "matched"
-					row.Lat, row.Lon, row.DisplayName = top.Lat, top.Lon, top.DisplayName
-					row.OSM, row.Category, row.Type = top.osmKey(), top.Category, top.Type
-					row.PlaceRank, row.Importance = top.PlaceRank, roundTo(top.Importance, 4)
-					if reason := confidenceReason(places); reason != "" {
-						row.LowConfidence, row.Reason = true, reason
-						view.LowConf++
-					}
-					view.Matched++
-				}
-				view.Rows = append(view.Rows, row)
-				if ctx.Err() != nil {
-					break
-				}
-			}
-			view.Total = len(view.Rows)
-			if view.Failed > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d rows failed; see the error field on those rows\n", view.Failed, view.Total)
-			}
+			// --timeout bounds each request, not the whole run: at 1 req/s a
+			// long list would otherwise hit the deadline part way through.
+			runBatchRows(cmd.Context(), &view, inputs, func(parent context.Context, in string) ([]geoPlace, error) {
+				ctx, cancel := boundCtx(parent, flags)
+				defer cancel()
+				return searchPlaces(ctx, c, in, 2, map[string]string{"countrycodes": flagCountry})
+			})
 			var printErr error
 			if flagGeoJSON {
 				printErr = printJSONFiltered(cmd.OutOrStdout(), batchGeoJSON(view.Rows), flags)
@@ -234,10 +214,7 @@ as likely or the match is coarser than street level.
 			if printErr != nil {
 				return printErr
 			}
-			if view.Total > 0 && view.Failed == view.Total {
-				return apiErr(fmt.Errorf("all %d rows failed", view.Total))
-			}
-			return nil
+			return batchOutcomeErr(view)
 		},
 	}
 	cmd.Flags().StringVar(&flagAddresses, "addresses", "", "Pipe-separated addresses, e.g. \"Eiffel Tower|Louvre Museum\"")
@@ -246,4 +223,54 @@ as likely or the match is coarser than street level.
 	cmd.Flags().IntVar(&flagMax, "max", 50, "Maximum rows to geocode this run (the public server caps runs at 200)")
 	cmd.Flags().BoolVar(&flagGeoJSON, "geojson", false, "Print matched rows as a GeoJSON FeatureCollection instead of the row report")
 	return cmd
+}
+
+// runBatchRows geocodes inputs one at a time. fetch gets the run's parent
+// context and applies its own per-request timeout. When the parent context
+// ends (Ctrl-C, MCP call cancelled), the remaining inputs are recorded as
+// not_run rows instead of being dropped, so the output never looks complete
+// when it is not.
+func runBatchRows(parent context.Context, view *batchView, inputs []string, fetch func(context.Context, string) ([]geoPlace, error)) {
+	for i, in := range inputs {
+		row := batchRow{Row: i + 1, Input: in}
+		if parent.Err() != nil {
+			row.Status, row.Error = "not_run", "stopped before this row: "+parent.Err().Error()
+			view.NotRun++
+			view.Rows = append(view.Rows, row)
+			continue
+		}
+		places, err := fetch(parent, in)
+		switch {
+		case err != nil:
+			row.Status, row.Error = "error", err.Error()
+			view.Failed++
+		case len(places) == 0:
+			row.Status = "no_match"
+			view.NoMatch++
+		default:
+			top := places[0]
+			row.Status = "matched"
+			row.Lat, row.Lon, row.DisplayName = top.Lat, top.Lon, top.DisplayName
+			row.OSM, row.Category, row.Type = top.osmKey(), top.Category, top.Type
+			row.PlaceRank, row.Importance = top.PlaceRank, roundTo(top.Importance, 4)
+			if reason := confidenceReason(places); reason != "" {
+				row.LowConfidence, row.Reason = true, reason
+				view.LowConf++
+			}
+			view.Matched++
+		}
+		view.Rows = append(view.Rows, row)
+	}
+	view.Total = len(view.Rows)
+}
+
+// batchOutcomeErr returns a non-zero exit (code 5) when any row errored or
+// never ran, with the counts in the message. Rows printed above still carry
+// the per-row detail.
+func batchOutcomeErr(view batchView) error {
+	if view.Failed == 0 && view.NotRun == 0 {
+		return nil
+	}
+	done := view.Total - view.Failed - view.NotRun
+	return apiErr(fmt.Errorf("batch incomplete: %d of %d rows did not complete (%d failed, %d not run); %d completed", view.Failed+view.NotRun, view.Total, view.Failed, view.NotRun, done))
 }

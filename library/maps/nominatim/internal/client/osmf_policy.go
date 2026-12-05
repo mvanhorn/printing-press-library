@@ -3,10 +3,13 @@
 package client
 
 import (
+	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -63,15 +66,20 @@ func (c *Client) SetBaseURL(baseURL string) {
 }
 
 // publicPacer spaces requests to the public server at least
-// minPublicInterval apart across separate CLI processes. The in-process
-// limiter only paces one process; a shell loop or an agent running the CLI
-// back to back starts a fresh limiter each time. The pacer keeps the time of
-// the last public request in a stamp file under the cache directory and
-// sleeps until a full interval has passed since then.
+// minPublicInterval apart across every process that shares stampDir: the
+// CLI, the MCP server and the CLI children it spawns. The in-process limiter
+// only paces one process, so a shell loop, an agent running the CLI back to
+// back, or concurrent MCP tool calls would each start a fresh limiter.
+//
+// The pacer takes an exclusive OS file lock (flock on Unix, LockFileEx on
+// Windows) on a lock file, reads the last request time stored in it, sleeps
+// until a full interval has passed, writes the new time and only then
+// releases the lock. Holding the lock across read, wait and write means two
+// callers can never both see the same old timestamp and send together.
 type publicPacer struct {
-	next      http.RoundTripper
-	stampPath string
-	mu        sync.Mutex
+	next     http.RoundTripper
+	lockPath string
+	mu       sync.Mutex
 }
 
 const minPublicInterval = time.Second
@@ -86,40 +94,69 @@ func NewPublicPacer(next http.RoundTripper, stampDir string) http.RoundTripper {
 	if stampDir == "" {
 		return next
 	}
-	return &publicPacer{next: next, stampPath: filepath.Join(stampDir, "public-nominatim-last-request")}
+	return &publicPacer{next: next, lockPath: filepath.Join(stampDir, "public-nominatim.lock")}
 }
 
 func (p *publicPacer) RoundTrip(req *http.Request) (*http.Response, error) {
 	if !isPublicHost(req.URL.Hostname()) {
 		return p.next.RoundTrip(req)
 	}
+	if err := p.wait(req.Context()); err != nil {
+		return nil, err
+	}
+	return p.next.RoundTrip(req)
+}
+
+// wait blocks until this caller owns the next public-server slot.
+func (p *publicPacer) wait(ctx context.Context) error {
 	p.mu.Lock()
-	if info, err := os.Stat(p.stampPath); err == nil {
-		if wait := minPublicInterval - time.Since(info.ModTime()); wait > 0 && wait <= minPublicInterval {
+	defer p.mu.Unlock()
+	if err := os.MkdirAll(filepath.Dir(p.lockPath), 0o700); err != nil {
+		return fmt.Errorf("public server pacer: %w", err)
+	}
+	f, err := os.OpenFile(p.lockPath, os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		return fmt.Errorf("public server pacer: %w", err)
+	}
+	defer f.Close()
+	if err := lockFile(ctx, f); err != nil {
+		return fmt.Errorf("public server pacer: %w", err)
+	}
+	defer func() { _ = unlockFile(f) }()
+
+	last := readPacerStamp(f)
+	if !last.IsZero() {
+		wait := minPublicInterval - time.Since(last)
+		if wait > minPublicInterval {
+			wait = minPublicInterval // clock moved backwards; never wait longer than one interval
+		}
+		if wait > 0 {
 			timer := time.NewTimer(wait)
 			select {
-			case <-req.Context().Done():
+			case <-ctx.Done():
 				timer.Stop()
-				p.mu.Unlock()
-				return nil, req.Context().Err()
+				return ctx.Err()
 			case <-timer.C:
 			}
 		}
 	}
-	p.touch()
-	p.mu.Unlock()
-	return p.next.RoundTrip(req)
+	return writePacerStamp(f, time.Now())
 }
 
-func (p *publicPacer) touch() {
-	now := time.Now()
-	if err := os.Chtimes(p.stampPath, now, now); err == nil {
-		return
+func readPacerStamp(f *os.File) time.Time {
+	buf := make([]byte, 32)
+	n, _ := f.ReadAt(buf, 0)
+	ns, err := strconv.ParseInt(strings.TrimSpace(string(buf[:n])), 10, 64)
+	if err != nil || ns <= 0 {
+		return time.Time{}
 	}
-	if err := os.MkdirAll(filepath.Dir(p.stampPath), 0o700); err != nil {
-		return
+	return time.Unix(0, ns)
+}
+
+func writePacerStamp(f *os.File, t time.Time) error {
+	if err := f.Truncate(0); err != nil {
+		return err
 	}
-	if f, err := os.OpenFile(p.stampPath, os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
-		_ = f.Close()
-	}
+	_, err := f.WriteAt([]byte(strconv.FormatInt(t.UnixNano(), 10)), 0)
+	return err
 }

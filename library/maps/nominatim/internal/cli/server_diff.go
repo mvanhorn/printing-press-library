@@ -9,6 +9,9 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
+
+	"github.com/mvanhorn/printing-press-library/library/maps/nominatim/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/maps/nominatim/internal/cliutil"
 )
 
 type serverDiffHit struct {
@@ -65,12 +68,18 @@ public server) and one against --against, then matches results by OSM type
 and id (place_id differs between servers) and reports top-hit agreement,
 rank changes, importance deltas and coordinate offsets. Requests stay serial
 and the public server is never queried faster than 1 request/second.
+
+This command is not exposed as an MCP tool. If it is ever run from an MCP
+server process, --against must resolve to a public address and the
+connection is checked again at dial time.
 `, "\n"),
 		Example: strings.Trim(`
   NOMINATIM_BASE_URL=http://localhost:8080 nominatim-pp-cli server-diff "Eiffel Tower" --against https://nominatim.openstreetmap.org
   nominatim-pp-cli server-diff "Eiffel Tower" --against https://nominatim.openstreetmap.org --agent
 `, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "query=Eiffel Tower;--against=https://nominatim.openstreetmap.org;--limit=3"},
+		// CLI only: --against picks an arbitrary host, which an MCP caller must
+		// not be able to aim at the operator's internal network.
+		Annotations: map[string]string{"mcp:hidden": "true", "mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "query=Eiffel Tower;--against=https://nominatim.openstreetmap.org;--limit=3"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
@@ -99,6 +108,12 @@ and the public server is never queried faster than 1 request/second.
 			if err != nil {
 				return err
 			}
+			mcpChild := cliutil.IsMCPChildEnv()
+			if mcpChild {
+				if err := client.CheckPublicHost(ctx, u.Hostname()); err != nil {
+					return usageErr(fmt.Errorf("--against: %w", err))
+				}
+			}
 			baseURL := c.BaseURL
 			basePlaces, err := searchPlaces(ctx, c, query, flagLimit, nil)
 			if err != nil {
@@ -106,9 +121,19 @@ and the public server is never queried faster than 1 request/second.
 			}
 			// Same client, same limiter: switching the base URL keeps requests
 			// serial and re-applies the 1 req/s ceiling for the public server.
+			// Under MCP the against request also gets the dial-time guard; the
+			// operator's own base URL (which may be localhost) does not.
+			restoreTransport := func() {}
+			if mcpChild {
+				restoreTransport, err = c.RefusePrivateDestinations()
+				if err != nil {
+					return err
+				}
+			}
 			c.SetBaseURL(flagAgainst)
 			againstPlaces, err := searchPlaces(ctx, c, query, flagLimit, nil)
 			c.SetBaseURL(baseURL)
+			restoreTransport()
 			if err != nil {
 				return classifyAPIError(cmd.ErrOrStderr(), fmt.Errorf("querying %s: %w", flagAgainst, err), flags)
 			}

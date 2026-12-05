@@ -4,13 +4,16 @@
   "base_run_id": "20261205-023527-0d7dc9fe",
   "base_printing_press_version": "4.36.2",
   "id": "nominatim-public-server-1rps-ceiling-and-cross-process-pacing",
-  "summary": "Requests to nominatim.openstreetmap.org never exceed 1 req/s, whatever --rate-limit says, including after a base URL switch and across back-to-back processes (shared stamp file pacer installed via a client hook).",
-  "reason": "The OSMF usage policy caps the public server at 1 req/s and blocks abusive clients; per-process limiters alone let shell loops, agents and MCP calls exceed it.",
+  "summary": "Requests to nominatim.openstreetmap.org never exceed 1 req/s, whatever --rate-limit says, including after a base URL switch and across concurrent clients and processes: an exclusive OS file lock (flock / LockFileEx) is held while reading the last-request time, waiting and writing the new time.",
+  "reason": "The OSMF usage policy caps the public server at 1 req/s and blocks abusive clients; per-process limiters and an unlocked stamp file let concurrent MCP calls or parallel CLI processes send together.",
   "files": [
     "internal/client/osmf_policy.go",
     "internal/client/osmf_policy_test.go",
     "internal/client/client.go",
-    "internal/cli/nominatim_transport.go"
+    "internal/cli/nominatim_transport.go",
+    "internal/client/pacer_lock_unix.go",
+    "internal/client/pacer_lock_windows.go",
+    "internal/client/pacer_concurrency_test.go"
   ],
-  "validated_outcome": "Two separate processes against the public host take >=1s; unit tests cover clamp, trailing-dot host, SetBaseURL and cross-pacer waits."
+  "validated_outcome": "Four concurrent pacers and two concurrent OS processes sharing one lock dir send requests at least ~1s apart (pacer_concurrency_test.go)."
 }

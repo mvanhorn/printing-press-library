@@ -4,7 +4,7 @@
   "base_run_id": "20261205-023527-0d7dc9fe",
   "base_printing_press_version": "4.36.2",
   "id": "nominatim-novel-geo-commands",
-  "summary": "Hand-authored batch, distance, where, freshness and server-diff commands plus shared geo helpers; batch stays serial and caps rows on the public server, and none of them do bulk or autocomplete work.",
+  "summary": "Hand-authored batch, distance, where, freshness and server-diff commands plus shared geo helpers. batch stays serial, caps rows on the public server, applies --timeout per request and exits 5 with a count when any row errored or never ran.",
   "reason": "These are the transcendence features from the absorb manifest; a regen does not emit them.",
   "files": [
     "internal/cli/novel_geo.go",
@@ -13,7 +13,8 @@
     "internal/cli/distance.go",
     "internal/cli/where.go",
     "internal/cli/freshness.go",
-    "internal/cli/server_diff.go"
+    "internal/cli/server_diff.go",
+    "internal/cli/batch_outcome_test.go"
   ],
   "validated_outcome": "Live: Eiffel Tower to Louvre 3.2 km E; batch flags ambiguous Springfield as low confidence."
 }

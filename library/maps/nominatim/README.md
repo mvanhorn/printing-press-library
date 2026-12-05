@@ -156,6 +156,8 @@ nominatim-pp-cli lookup --osm-ids W5013364
 
   _Reach for this instead of looping geocode calls: it respects the usage policy, resumes for free, and flags rows that need a human look._
 
+  _`--timeout` applies to each request. If any row errors or the run is interrupted, unfinished rows are listed as `error` or `not_run` and the command exits 5 with the count._
+
   ```bash
   nominatim-pp-cli batch --addresses "Eiffel Tower|Louvre Museum" --agent
   ```
@@ -187,6 +189,8 @@ nominatim-pp-cli lookup --osm-ids W5013364
 - **`server-diff`** — Run the same query against two Nominatim servers and see where their answers disagree.
 
   _Use it after an import or update to check a self-hosted instance against the public server._
+
+  _CLI only: it is not exposed as an MCP tool, because `--against` can name any host._
 
   ```bash
   nominatim-pp-cli server-diff "Eiffel Tower" --against https://nominatim.openstreetmap.org --agent
