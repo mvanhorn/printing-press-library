@@ -75,27 +75,27 @@ func resourceReadConfigFor(resource string) resourceReadConfig {
 	return resourceReadConfigs[resource]
 }
 
-func extractResourcePage(data json.RawMessage, config resourceReadConfig) ([]json.RawMessage, string, bool) {
+func extractResourcePage(data json.RawMessage, config resourceReadConfig) ([]json.RawMessage, string, bool, bool) {
 	if items, ok := resourceJSONArray(data); ok {
-		return items, "", false
+		return items, "", false, false
 	}
 
 	var envelope map[string]json.RawMessage
 	if json.Unmarshal(data, &envelope) != nil {
-		return nil, "", false
+		return nil, "", false, false
 	}
 	if config.responsePath != "" {
 		if payload, ok := responsePayloadAtPath(data, config.responsePath); ok {
 			if items, ok := resourceJSONArray(payload); ok {
-				next, hasMore := resourcePagination(data, envelope, config)
-				return items, next, hasMore
+				next, hasMore, hasMoreKnown := resourcePagination(data, envelope, config)
+				return items, next, hasMore, hasMoreKnown
 			}
 		}
 	}
 	for _, key := range []string{"data", "results", "items", "records", "nodes", "entries", "features", "Data", "Results", "Items", "Records", "Nodes", "Entries", "Features"} {
 		if items, ok := resourceJSONArray(envelope[key]); ok {
-			next, hasMore := resourcePagination(data, envelope, config)
-			return items, next, hasMore
+			next, hasMore, hasMoreKnown := resourcePagination(data, envelope, config)
+			return items, next, hasMore, hasMoreKnown
 		}
 	}
 	for _, key := range []string{"data", "result", "Data", "Result"} {
@@ -105,20 +105,20 @@ func extractResourcePage(data json.RawMessage, config resourceReadConfig) ([]jso
 		}
 		for _, nestedKey := range []string{"data", "results", "items", "records", "nodes", "entries", "features", "Data", "Results", "Items", "Records", "Nodes", "Entries", "Features"} {
 			if items, ok := resourceJSONArray(nested[nestedKey]); ok {
-				next, hasMore := resourcePagination(data, envelope, config)
-				return items, next, hasMore
+				next, hasMore, hasMoreKnown := resourcePagination(data, envelope, config)
+				return items, next, hasMore, hasMoreKnown
 			}
 		}
 		if items, ok := resourceSingleArray(nested); ok {
-			next, hasMore := resourcePagination(data, envelope, config)
-			return items, next, hasMore
+			next, hasMore, hasMoreKnown := resourcePagination(data, envelope, config)
+			return items, next, hasMore, hasMoreKnown
 		}
 	}
 	if items, ok := resourceSingleArray(envelope); ok {
-		next, hasMore := resourcePagination(data, envelope, config)
-		return items, next, hasMore
+		next, hasMore, hasMoreKnown := resourcePagination(data, envelope, config)
+		return items, next, hasMore, hasMoreKnown
 	}
-	return nil, "", false
+	return nil, "", false, false
 }
 
 func resourceSingleArray(envelope map[string]json.RawMessage) ([]json.RawMessage, bool) {
@@ -151,14 +151,14 @@ func resourceJSONArray(data json.RawMessage) ([]json.RawMessage, bool) {
 	return items, true
 }
 
-func resourcePagination(data json.RawMessage, envelope map[string]json.RawMessage, config resourceReadConfig) (string, bool) {
+func resourcePagination(data json.RawMessage, envelope map[string]json.RawMessage, config resourceReadConfig) (string, bool, bool) {
 	declaredMore := false
 	if config.hasMoreField != "" {
 		if raw, ok := responsePayloadAtPath(data, config.hasMoreField); ok {
 			var value bool
 			if json.Unmarshal(raw, &value) == nil {
 				if !value {
-					return "", false
+					return "", false, true
 				}
 				declaredMore = true
 			}
@@ -167,7 +167,7 @@ func resourcePagination(data json.RawMessage, envelope map[string]json.RawMessag
 	if config.nextCursorPath != "" {
 		if raw, ok := responsePayloadAtPath(data, config.nextCursorPath); ok {
 			if value := resourceCursorValue(raw); value != "" {
-				return value, true
+				return value, true, true
 			}
 		}
 	}
@@ -190,22 +190,27 @@ func resourcePagination(data json.RawMessage, envelope map[string]json.RawMessag
 				continue
 			}
 			if value := resourceCursorValue(raw); value != "" {
-				return value, true
+				return value, true, true
 			}
 		}
 	}
 	if declaredMore {
-		return "", true
+		return "", true, true
+	}
+	for _, candidate := range envelopes {
+		if cur, total, ok := pageInfoPosition(candidate); ok {
+			return "", cur < total, true
+		}
 	}
 	for _, candidate := range envelopes {
 		for _, key := range []string{"has_more", "hasMore", "has_next", "hasNext"} {
 			var value bool
 			if raw, ok := candidate[key]; ok && json.Unmarshal(raw, &value) == nil {
-				return "", value
+				return "", value, true
 			}
 		}
 	}
-	return "", false
+	return "", false, false
 }
 
 func resourceCursorValue(raw json.RawMessage) string {
@@ -222,7 +227,7 @@ func resourceCursorValue(raw json.RawMessage) string {
 
 func resourceEnvelopeMetadataKey(key string) bool {
 	switch key {
-	case "total", "totalResults", "total_count", "count", "size", "links", "meta", "pagination", "next_cursor", "nextCursor", "next_token", "nextToken", "next_page_token", "nextPageToken", "has_more", "hasMore", "has_next", "hasNext", "errors", "warnings":
+	case "total", "totalResults", "total_count", "count", "size", "links", "meta", "pagination", "numberOfHits", "pageInfo", "next_cursor", "nextCursor", "next_token", "nextToken", "next_page_token", "nextPageToken", "has_more", "hasMore", "has_next", "hasNext", "errors", "warnings":
 		return true
 	default:
 		return false
@@ -257,8 +262,11 @@ func resourcePageParams(config resourceReadConfig, cursor string, page int, rema
 	return params
 }
 
-func resourceNextCursor(config resourceReadConfig, current, next string, hasMore bool) (string, bool, error) {
+func resourceNextCursor(config resourceReadConfig, current, next string, hasMore, hasMoreKnown bool) (string, bool, error) {
 	if config.paginationType == "offset" || config.paginationType == "page" {
+		if hasMoreKnown && !hasMore {
+			return current, true, nil
+		}
 		return current, false, nil
 	}
 	if next == "" {

@@ -34,7 +34,7 @@ func newNovelTermGenesCmd(flags *rootFlags) *cobra.Command {
 			"with the number of distinct supporting terms and annotations, ranked by annotation count. By default only reviewed (Swiss-Prot) proteins are counted; use --reviewed=false to include TrEMBL and non-protein gene products. QuickGO returns rows in accession order, so ranking is only complete when every row is scanned: --max caps rows scanned (0 = all) and a note on stderr says when the scan was truncated.",
 		Example:     "  quickgo-pp-cli term genes GO:0008630 --taxon 9606 --agent\n  quickgo-pp-cli term genes GO:0008630 --taxon 9606 --evidence experimental",
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "go-id=GO:0008630;--taxon=9606"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return usageErr(fmt.Errorf("a GO term ID is required\nUsage: %s", cmd.UseLine()))

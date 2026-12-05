@@ -1941,6 +1941,21 @@ func pageInfoPosition(obj map[string]json.RawMessage) (current, total int, ok bo
 	return pi.Current, pi.Total, true
 }
 
+// pageInfoResultsPerPage reads QuickGO's pageInfo.resultsPerPage when positive.
+func pageInfoResultsPerPage(obj map[string]json.RawMessage) int {
+	raw, found := obj["pageInfo"]
+	if !found {
+		return 0
+	}
+	var pi struct {
+		ResultsPerPage int `json:"resultsPerPage"`
+	}
+	if json.Unmarshal(raw, &pi) != nil || pi.ResultsPerPage <= 0 {
+		return 0
+	}
+	return pi.ResultsPerPage
+}
+
 // collectionWalkComplete reports whether a paginated walk has reached the end
 // according to the server's own accounting: the fetched item count meets the
 // reported total, or the page counter says this is the last page.

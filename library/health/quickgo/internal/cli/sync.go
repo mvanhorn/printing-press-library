@@ -708,13 +708,18 @@ func syncResource(ctx context.Context, c interface {
 		// Guard on cursorType, not cursorParam name, so all canonical
 		// spellings (page / page_number / pageNumber / page[number]) work.
 		// A declared strategy without a request parameter cannot advance safely.
-		if pageSize.cursorParam != "" && pageSize.cursorType == "page" && nextCursor == "" && len(items) >= pageSize.limit && pageAllowsPageIntFallback(data) {
+		pageLimit := pageSize.limit
+		pageInfoRPP, pageInfoMore, hasPageInfo := syncPageInfo(data)
+		if hasPageInfo && pageInfoRPP > 0 && (pageSize.limitParam == "" || pageInfoRPP < pageLimit) {
+			pageLimit = pageInfoRPP
+		}
+		if pageSize.cursorParam != "" && pageSize.cursorType == "page" && nextCursor == "" && len(items) >= pageLimit && pageAllowsPageIntFallback(data) {
 			nextCursor = nextSyncPageNumber(cursor)
 			hasMore = true
 		}
-		if pageSize.cursorParam != "" && pageSize.cursorType == "offset" && nextCursor == "" && len(items) >= pageSize.limit && pageAllowsPageIntFallback(data) {
+		if pageSize.cursorParam != "" && pageSize.cursorType == "offset" && nextCursor == "" && len(items) >= pageLimit && pageAllowsPageIntFallback(data) {
 			currentOffset, _ := strconv.Atoi(cursor)
-			nextCursor = strconv.Itoa(currentOffset + pageSize.limit)
+			nextCursor = strconv.Itoa(currentOffset + pageLimit)
 			hasMore = true
 		}
 		if hasMore && previousPageItemsSet && syncPageItemsEqual(previousPageItems, items) && syncPaginationPageIsStuck(pageSize.cursorType, cursor, nextCursor) {
@@ -850,7 +855,7 @@ func syncResource(ctx context.Context, c interface {
 			}
 		}
 		totalProof.observe(resource, data, items)
-		if resourceSupportsPagination(resource) && nextCursor == "" && pageSize.cursorParam != "offset" && fetchedThisPage >= pageSize.limit && pageMayHaveMore(data, responsePathForResource(resource, path)...) && !totalProof.reached() {
+		if resourceSupportsPagination(resource) && nextCursor == "" && pageSize.cursorParam != "offset" && fetchedThisPage >= pageLimit && pageMayHaveMore(data, responsePathForResource(resource, path)...) && !totalProof.reached() {
 			emitSyncMissingPaginationCursorWarning(syncEvents, humanFriendly, resource, "")
 		}
 
@@ -878,8 +883,9 @@ func syncResource(ctx context.Context, c interface {
 		// warning per paginated resource would mask real sync_anomaly /
 		// sync_error output in the same stream.
 		if maxPages > 0 && pagesFetched >= maxPages {
+			shortPageEnded := shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageLimit) && !pageInfoMore
 			truncatedByCap := resourceSupportsPagination(resource) && hasMore
-			truncatedByCap = truncatedByCap && !shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)
+			truncatedByCap = truncatedByCap && !shortPageEnded
 			capResumed := false
 			if truncatedByCap {
 				capExitCursor = nextCursor
@@ -887,13 +893,13 @@ func syncResource(ctx context.Context, c interface {
 			if truncatedByCap && capExitCursor == "" {
 				if pageSize.cursorParam != "" && pageSize.cursorType == "offset" {
 					currentOffset, _ := strconv.Atoi(cursor)
-					capExitCursor = strconv.Itoa(currentOffset + pageSize.limit)
+					capExitCursor = strconv.Itoa(currentOffset + pageLimit)
 				} else {
 					truncatedByCap = false
 				}
 			}
 			capResumed = truncatedByCap && capExitCursor != cursor
-			capPageLimit := pageSize.limit
+			capPageLimit := pageLimit
 			// A resume cursor alone does not prove that the page window was
 			// truncated. Only a full page with a real continuation advances a
 			// watermark; short cursor pages retain the cursor but leave the
@@ -916,8 +922,7 @@ func syncResource(ctx context.Context, c interface {
 				outcome.reason = "max_pages_cap"
 			} else if unprovable := paginationEndUnprovable(resourceSupportsPagination(resource), nextCursor, fetchedThisPage, capPageLimit, data, responsePathForResource(resource, path)...); unprovable && !totalProof.reached() {
 				outcome.reason = "cursor_unavailable"
-			} else if !hasMore ||
-				shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, capPageLimit) {
+			} else if !hasMore || shortPageEnded {
 				outcome.complete = true
 				outcome.countProven = unprovable && totalProof.reached()
 			} else {
@@ -950,14 +955,14 @@ func syncResource(ctx context.Context, c interface {
 			outcome.complete = true // resource declares no pagination: one page is the whole set
 			break
 		}
-		if paginationEndUnprovable(true, nextCursor, fetchedThisPage, pageSize.limit, data, responsePathForResource(resource, path)...) {
+		if paginationEndUnprovable(true, nextCursor, fetchedThisPage, pageLimit, data, responsePathForResource(resource, path)...) {
 			if !totalProof.reached() {
 				outcome.reason = "cursor_unavailable"
 				break
 			}
 			outcome.countProven = true
 		}
-		if !hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit) {
+		if !hasMore || (shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageLimit) && !pageInfoMore) {
 			outcome.complete = true
 			break
 		}
@@ -1223,13 +1228,18 @@ func declaredTotalCount(data json.RawMessage) int {
 	if json.Unmarshal(data, &envelope) != nil {
 		return 0
 	}
-	if n := declaredCountAt(envelope, "total_count", "totalCount"); n > 0 {
+	if n := declaredCountAt(envelope, "total_count", "totalCount", "numberOfHits"); n > 0 {
 		return n
 	}
 	for _, key := range []string{"pagination", "meta", "paging", "page_info", "pageInfo"} {
 		raw, ok := envelope[key]
 		if !ok {
 			continue
+		}
+		if key == "pageInfo" {
+			if _, _, isPageCounter := pageInfoPosition(envelope); isPageCounter {
+				continue
+			}
 		}
 		var inner map[string]json.RawMessage
 		if json.Unmarshal(raw, &inner) != nil {
@@ -2125,11 +2135,21 @@ func extractPaginationFromEnvelope(envelope map[string]json.RawMessage, cursorPa
 	}
 
 	// Try common has_more field names
+	hasExplicitHasMore := false
 	hasMoreKeys := []string{"has_more", "hasMore", "has_next", "hasNext", "next_page"}
 	for _, key := range hasMoreKeys {
 		if raw, ok := envelope[key]; ok {
 			if err := json.Unmarshal(raw, &hasMore); err == nil {
+				hasExplicitHasMore = true
 				break
+			}
+		}
+	}
+	if !hasExplicitHasMore {
+		if cur, total, ok := pageInfoPosition(envelope); ok {
+			hasMore = cur < total
+			if hasMore && nextCursor == "" && cursorParam == "page" {
+				nextCursor = strconv.Itoa(cur + 1)
 			}
 		}
 	}
@@ -2140,6 +2160,18 @@ func extractPaginationFromEnvelope(envelope map[string]json.RawMessage, cursorPa
 	}
 
 	return nextCursor, hasMore
+}
+
+func syncPageInfo(data json.RawMessage) (resultsPerPage int, hasMore bool, ok bool) {
+	var envelope map[string]json.RawMessage
+	if json.Unmarshal(data, &envelope) != nil {
+		return 0, false, false
+	}
+	cur, total, found := pageInfoPosition(envelope)
+	if !found {
+		return 0, false, false
+	}
+	return pageInfoResultsPerPage(envelope), cur < total, true
 }
 
 func pageAllowsPageIntFallback(data json.RawMessage) bool {
@@ -2196,6 +2228,9 @@ func envelopeExplicitHasMore(envelope map[string]json.RawMessage) (bool, bool) {
 		if json.Unmarshal(raw, &hasMore) == nil {
 			return hasMore, true
 		}
+	}
+	if cur, total, ok := pageInfoPosition(envelope); ok {
+		return cur < total, true
 	}
 	return false, false
 }

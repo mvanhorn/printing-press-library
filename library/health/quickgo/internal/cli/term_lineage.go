@@ -32,7 +32,7 @@ func newNovelTermLineageCmd(flags *rootFlags) *cobra.Command {
 			"terms are listed; the deepest shared ancestor is the lowest common ancestor.",
 		Example:     "  quickgo-pp-cli term lineage GO:0006915 --agent\n  quickgo-pp-cli term lineage GO:0006915 --common-with GO:0006954",
 		Args:        cobra.MaximumNArgs(1),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "go-id=GO:0006915"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
 				return usageErr(fmt.Errorf("a GO term ID is required\nUsage: %s", cmd.UseLine()))

@@ -38,7 +38,8 @@ func SinglePageNextCursor(data json.RawMessage, nextCursorPath, hasMoreField, pa
 	}
 	var obj map[string]json.RawMessage
 	if json.Unmarshal(data, &obj) == nil {
-		sawTotal = reportedCollectionTotal(obj) > 0
+		_, _, hasPageInfo := pageInfoPosition(obj)
+		sawTotal = reportedCollectionTotal(obj) > 0 || hasPageInfo
 	}
 	return fields.NextCursor, sawTotal, replayPageSize, true
 }
@@ -137,12 +138,32 @@ func pageFieldsFrom(data json.RawMessage, nextCursorPath, hasMoreField, paginati
 }
 
 func singlePageTotalCursor(obj map[string]json.RawMessage, paginationType, cursorParam, limitParam string, params map[string]string, requestPath string) (string, int, bool) {
-	total := reportedCollectionTotal(obj)
-	if total <= 0 {
-		return "", 0, false
+	cur, totalPages, hasPageInfo := pageInfoPosition(obj)
+	if paginationType == "page" && hasPageInfo && cur >= totalPages {
+		return "", 0, true
 	}
+	total := reportedCollectionTotal(obj)
 	itemCount := fetchedPageItemCount(obj, requestPath)
 	pageSize := positiveQueryParam(params, limitParam)
+	if paginationType == "page" {
+		if rpp := pageInfoResultsPerPage(obj); rpp > 0 && (pageSize <= 0 || rpp < pageSize) {
+			pageSize = rpp
+		}
+	}
+	if total <= 0 {
+		if paginationType == "page" && hasPageInfo && itemCount > 0 {
+			next, ok := nextFullPageOffsetCursor(params, cursorParam, paginationType, pageSize, itemCount, true)
+			if !ok {
+				return "", 0, true
+			}
+			replay := pageSize
+			if replay <= 0 {
+				replay = itemCount
+			}
+			return next, replay, true
+		}
+		return "", 0, false
+	}
 	if !singlePageBeforeTotal(params, cursorParam, paginationType, pageSize, itemCount, total) {
 		return "", 0, true
 	}

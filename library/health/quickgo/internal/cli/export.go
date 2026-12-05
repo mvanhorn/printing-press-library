@@ -122,7 +122,7 @@ large datasets as it has no memory pressure.`,
 
 			allItems := []json.RawMessage{}
 			var singlePayload json.RawMessage
-			count, page, cursor := 0, 0, ""
+			count, fetched, page, cursor := 0, 0, 0, ""
 			for {
 				remaining := 0
 				if limit > 0 {
@@ -147,10 +147,11 @@ large datasets as it has no memory pressure.`,
 					}
 					break
 				}
-				items, nextCursor, hasMore := extractResourcePage(data, config)
+				items, nextCursor, hasMore, hasMoreKnown := extractResourcePage(data, config)
 				if items == nil {
 					items = []json.RawMessage{data}
 				}
+				fetched += len(items)
 				for _, item := range items {
 					if limit > 0 && count >= limit {
 						break
@@ -170,12 +171,18 @@ large datasets as it has no memory pressure.`,
 				}
 				page++
 				var stop bool
-				cursor, stop, err = resourceNextCursor(config, cursor, nextCursor, hasMore)
+				cursor, stop, err = resourceNextCursor(config, cursor, nextCursor, hasMore, hasMoreKnown)
 				if err != nil {
 					return fmt.Errorf("export pagination for %q: %w", resource, err)
 				}
 				if stop {
 					break
+				}
+				if !hasMoreKnown {
+					var env map[string]json.RawMessage
+					if json.Unmarshal(data, &env) == nil && collectionWalkComplete(env, reportedCollectionTotal(env), fetched) {
+						break
+					}
 				}
 				if config.limitParam != "" && !hasMore {
 					requested, _ := strconv.Atoi(params[config.limitParam])

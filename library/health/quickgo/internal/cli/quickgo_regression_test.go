@@ -3,10 +3,21 @@
 package cli
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/health/quickgo/internal/client"
+	"github.com/mvanhorn/printing-press-library/library/health/quickgo/internal/config"
+	"github.com/mvanhorn/printing-press-library/library/health/quickgo/internal/store"
 )
 
 // gene shared P04637 UniProtKB:P04637 must count one gene, not two.
@@ -149,5 +160,325 @@ func TestQuickGOWalkStopsAtLastPage(t *testing.T) {
 				t.Fatalf("last-page total=%d, want %d", total, tc.hits)
 			}
 		})
+	}
+}
+
+// go list --page N and eco list --page N send no limit param; SinglePageNextCursor
+// and pageFieldsFrom must use pageInfo to detect the last page and report the
+// server's resultsPerPage instead of comparing itemCount against numberOfHits.
+func TestQuickGOLastPageWithoutLimitParam(t *testing.T) {
+	cases := []struct {
+		name              string
+		n, hits, rpp, cur int
+		wantMore          bool
+		wantNext          string
+		wantReplay        int
+	}{
+		{"page 1 of 3", 25, 68, 25, 1, true, "2", 25},
+		{"page 2 of 3", 25, 68, 25, 2, true, "3", 25},
+		{"short final page 3 of 3", 18, 68, 25, 3, false, "", 0},
+		{"full final page 2 of 2", 25, 50, 25, 2, false, "", 0},
+		{"single page 1 of 1", 12, 12, 25, 1, false, "", 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := qgPage(t, tc.n, tc.hits, tc.rpp, tc.cur, true)
+			params := map[string]string{"page": strconv.Itoa(tc.cur)}
+			f, replay, ok := pageFieldsFrom(data, "", "", "page", "page", "", params, "/ontology/go/terms")
+			if !ok {
+				t.Fatal("pageFieldsFrom failed on QuickGO page")
+			}
+			if f.HasMore != tc.wantMore || f.NextCursor != tc.wantNext || replay != tc.wantReplay {
+				t.Fatalf("got has_more=%v next=%q replay=%d, want has_more=%v next=%q replay=%d",
+					f.HasMore, f.NextCursor, replay, tc.wantMore, tc.wantNext, tc.wantReplay)
+			}
+			next, sawTotal, mcpReplay, ok := SinglePageNextCursor(data, "", "", "page", "page", "", params, "/ontology/go/terms")
+			if !ok || !sawTotal {
+				t.Fatalf("SinglePageNextCursor ok=%v sawTotal=%v, want true/true", ok, sawTotal)
+			}
+			if next != tc.wantNext || mcpReplay != tc.wantReplay {
+				t.Fatalf("SinglePageNextCursor next=%q replay=%d, want %q/%d", next, mcpReplay, tc.wantNext, tc.wantReplay)
+			}
+		})
+	}
+}
+
+// End-to-end CLI check: go list --page 2 and eco list --page 2 on QuickGO's
+// last page report has_more: false and omit next_cursor.
+func TestQuickGOListLastPageCLIMetadata(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		if page < 1 || page > 2 {
+			http.Error(w, `{"messages":["Invalid page"]}`, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/ontology/go/terms":
+			n := 25
+			if page == 2 {
+				n = 18
+			}
+			_, _ = w.Write(qgPage(t, n, 43, 25, page, true))
+		case "/ontology/eco/terms":
+			_, _ = w.Write(qgPage(t, 25, 50, 25, page, true))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	t.Setenv("QUICKGO_BASE_URL", srv.URL)
+	t.Setenv("QUICKGO_NO_CACHE", "1")
+	t.Setenv("QUICKGO_CONFIG", filepath.Join(t.TempDir(), "config.toml"))
+
+	for _, args := range [][]string{
+		{"go", "list", "--page", "2", "--agent", "--no-cache"},
+		{"eco", "list", "--page", "2", "--agent", "--no-cache"},
+	} {
+		t.Run(strings.Join(args[:2], "_"), func(t *testing.T) {
+			var flags rootFlags
+			cmd := newRootCmd(&flags)
+			var out, errBuf bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetErr(&errBuf)
+			cmd.SetArgs(args)
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("execute %v: %v (stderr=%s)", args, err, errBuf.String())
+			}
+			var env struct {
+				Meta struct {
+					HasMore    bool   `json:"has_more"`
+					NextCursor string `json:"next_cursor"`
+				} `json:"meta"`
+			}
+			if err := json.Unmarshal(out.Bytes(), &env); err != nil {
+				t.Fatalf("parse output %q: %v", out.String(), err)
+			}
+			if env.Meta.HasMore || env.Meta.NextCursor != "" {
+				t.Fatalf("last page advertised more: has_more=%v next_cursor=%q", env.Meta.HasMore, env.Meta.NextCursor)
+			}
+		})
+	}
+}
+
+// export go, export eco, and export annotation must stop when pageInfo.current
+// reaches pageInfo.total instead of requesting a phantom page that returns HTTP 400.
+func TestExportStopsAtQuickGOLastPage(t *testing.T) {
+	requestedPages := map[string][]int{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		requestedPages[r.URL.Path] = append(requestedPages[r.URL.Path], page)
+		if page < 1 || page > 2 {
+			http.Error(w, `{"messages":["Invalid page"]}`, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/ontology/go/terms":
+			n := 25
+			if page == 2 {
+				n = 18 // short final page, no limitParam
+			}
+			_, _ = w.Write(qgPage(t, n, 43, 25, page, true))
+		case "/ontology/eco/terms":
+			// exact-multiple full final page, no limitParam
+			_, _ = w.Write(qgPage(t, 25, 50, 25, page, true))
+		case "/annotation/search":
+			// exact-multiple full final page, with limitParam
+			_, _ = w.Write(qgPage(t, 25, 50, 25, page, true))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	t.Setenv("QUICKGO_BASE_URL", srv.URL)
+	t.Setenv("QUICKGO_NO_CACHE", "1")
+	t.Setenv("QUICKGO_CONFIG", filepath.Join(t.TempDir(), "config.toml"))
+
+	cases := []struct {
+		resource string
+		format   string
+		path     string
+		wantRows int
+	}{
+		{"go", "json", "/ontology/go/terms", 43},
+		{"eco", "jsonl", "/ontology/eco/terms", 50},
+		{"annotation", "json", "/annotation/search", 50},
+	}
+	for _, tc := range cases {
+		t.Run(tc.resource+"_"+tc.format, func(t *testing.T) {
+			requestedPages[tc.path] = nil
+			var flags rootFlags
+			cmd := newRootCmd(&flags)
+			var out, errBuf bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetErr(&errBuf)
+			cmd.SetArgs([]string{"export", tc.resource, "--format", tc.format, "--no-cache"})
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("export %s failed: %v (stderr=%s)", tc.resource, err, errBuf.String())
+			}
+			if !reflect.DeepEqual(requestedPages[tc.path], []int{1, 2}) {
+				t.Fatalf("requested pages for %s = %v, want [1 2]", tc.resource, requestedPages[tc.path])
+			}
+			if tc.format == "json" {
+				var rows []json.RawMessage
+				if err := json.Unmarshal(out.Bytes(), &rows); err != nil {
+					t.Fatalf("invalid JSON export output: %v", err)
+				}
+				if len(rows) != tc.wantRows {
+					t.Fatalf("exported %d rows, want %d", len(rows), tc.wantRows)
+				}
+			} else {
+				lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+				if len(lines) != tc.wantRows {
+					t.Fatalf("exported %d jsonl lines, want %d", len(lines), tc.wantRows)
+				}
+			}
+		})
+	}
+}
+
+// sync must advance across QuickGO's real resultsPerPage (25) even when the
+// default limit is 100, and must stop at pageInfo.current == pageInfo.total
+// even when the final page is full so QuickGO never receives a phantom page+1.
+func TestSyncStopsAtQuickGOLastPage(t *testing.T) {
+	requestedPages := map[string][]int{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		requestedPages[r.URL.Path] = append(requestedPages[r.URL.Path], page)
+		if page < 1 || page > 2 {
+			http.Error(w, `{"messages":["Invalid page"]}`, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/ontology/go/terms":
+			// Full final page matching pageSize.limit (100).
+			_, _ = w.Write(qgPage(t, 100, 200, 100, page, true))
+		case "/ontology/eco/terms":
+			// Real QuickGO page size (25) < default limit (100), full final page.
+			_, _ = w.Write(qgPage(t, 25, 50, 25, page, true))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	cfg := &config.Config{BaseURL: srv.URL}
+	c := client.New(cfg, 10*time.Second, 0)
+
+	t.Run("go_full_final_page_100", func(t *testing.T) {
+		requestedPages["/ontology/go/terms"] = nil
+		db, err := store.Open(filepath.Join(t.TempDir(), "go.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+
+		var events bytes.Buffer
+		res := syncResource(context.Background(), c, db, "go", "", true, 0, false, false, nil, &events)
+		if res.Err != nil || res.Warn != nil {
+			t.Fatalf("sync go err=%v warn=%v events=%s", res.Err, res.Warn, events.String())
+		}
+		if res.Count != 200 {
+			t.Fatalf("sync go count=%d, want 200", res.Count)
+		}
+		if !reflect.DeepEqual(requestedPages["/ontology/go/terms"], []int{1, 2}) {
+			t.Fatalf("sync go pages=%v, want [1 2]", requestedPages["/ontology/go/terms"])
+		}
+	})
+
+	t.Run("eco_real_25_per_page_full_final_page", func(t *testing.T) {
+		requestedPages["/ontology/eco/terms"] = nil
+		db, err := store.Open(filepath.Join(t.TempDir(), "eco.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+
+		var events bytes.Buffer
+		res := syncResource(context.Background(), c, db, "eco", "", true, 0, false, false, nil, &events)
+		if res.Err != nil || res.Warn != nil {
+			t.Fatalf("sync eco err=%v warn=%v events=%s", res.Err, res.Warn, events.String())
+		}
+		if res.Count != 50 {
+			t.Fatalf("sync eco count=%d, want 50", res.Count)
+		}
+		if !reflect.DeepEqual(requestedPages["/ontology/eco/terms"], []int{1, 2}) {
+			t.Fatalf("sync eco pages=%v, want [1 2]", requestedPages["/ontology/eco/terms"])
+		}
+	})
+
+	t.Run("eco_max_pages_1_reports_cap_truncation", func(t *testing.T) {
+		requestedPages["/ontology/eco/terms"] = nil
+		db, err := store.Open(filepath.Join(t.TempDir(), "eco_cap.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+
+		var events bytes.Buffer
+		res := syncResource(context.Background(), c, db, "eco", "", true, 1, false, false, nil, &events)
+		if res.Err != nil {
+			t.Fatalf("sync eco capped err=%v", res.Err)
+		}
+		if res.Count != 25 {
+			t.Fatalf("sync eco capped count=%d, want 25", res.Count)
+		}
+		if !strings.Contains(events.String(), `"max_pages_cap_hit"`) {
+			t.Fatalf("expected max_pages_cap_hit warning for 1-page capped sync, got events: %s", events.String())
+		}
+	})
+
+	t.Run("declaredTotalCount_reads_numberOfHits_not_page_count", func(t *testing.T) {
+		withHits := qgPage(t, 25, 48443, 25, 1, true)
+		if got := declaredTotalCount(withHits); got != 48443 {
+			t.Fatalf("declaredTotalCount(withHits)=%d, want 48443", got)
+		}
+		pageInfoOnly := qgPage(t, 25, 48443, 25, 1, false)
+		if got := declaredTotalCount(pageInfoOnly); got != 0 {
+			t.Fatalf("declaredTotalCount(pageInfoOnly)=%d, want 0 (pageInfo.total is page count, not row count)", got)
+		}
+	})
+}
+
+// Novel commands paging /annotation/search must also stop when pageInfo.current
+// reaches pageInfo.total even if numberOfHits exceeds the capped page window.
+func TestQgAnnotationsStopsAtPageInfoTotal(t *testing.T) {
+	var pages []int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		pages = append(pages, page)
+		if page < 1 || page > 2 {
+			http.Error(w, `{"messages":["Invalid page"]}`, http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		body := map[string]any{
+			"numberOfHits": 500,
+			"results": []map[string]any{
+				{"geneProductId": "UniProtKB:P04637", "goId": "GO:0006915"},
+				{"geneProductId": "UniProtKB:P04637", "goId": "GO:0008150"},
+			},
+			"pageInfo": map[string]int{"resultsPerPage": 2, "current": page, "total": 2},
+		}
+		_ = json.NewEncoder(w).Encode(body)
+	}))
+	defer srv.Close()
+
+	cfg := &config.Config{BaseURL: srv.URL}
+	c := client.New(cfg, 10*time.Second, 0)
+
+	rows, total, err := qgAnnotations(context.Background(), c, map[string]string{"geneProductId": "P04637"}, 0)
+	if err != nil {
+		t.Fatalf("qgAnnotations err=%v", err)
+	}
+	if total != 500 || len(rows) != 4 {
+		t.Fatalf("got len(rows)=%d total=%d, want 4/500", len(rows), total)
+	}
+	if !reflect.DeepEqual(pages, []int{1, 2}) {
+		t.Fatalf("qgAnnotations pages=%v, want [1 2]", pages)
 	}
 }

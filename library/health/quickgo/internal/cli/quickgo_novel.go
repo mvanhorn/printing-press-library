@@ -37,6 +37,10 @@ type qgAnnotation struct {
 type qgAnnotationPage struct {
 	NumberOfHits int            `json:"numberOfHits"`
 	Results      []qgAnnotation `json:"results"`
+	PageInfo     *struct {
+		Current int `json:"current"`
+		Total   int `json:"total"`
+	} `json:"pageInfo"`
 }
 
 type qgTerm struct {
@@ -148,7 +152,7 @@ func qgAnnotations(ctx context.Context, c *client.Client, params map[string]stri
 		if maxRows > 0 && len(rows) > maxRows {
 			rows = rows[:maxRows]
 		}
-		if len(pg.Results) == 0 || len(rows) >= total || (maxRows > 0 && len(rows) >= maxRows) {
+		if len(pg.Results) == 0 || len(rows) >= total || (maxRows > 0 && len(rows) >= maxRows) || (pg.PageInfo != nil && pg.PageInfo.Total > 0 && pg.PageInfo.Current >= pg.PageInfo.Total) {
 			break
 		}
 	}

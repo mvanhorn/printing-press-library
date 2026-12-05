@@ -168,7 +168,7 @@ func fetchAndEmit(ctx context.Context, c interface {
 		return err
 	}
 
-	items, _, _ := extractResourcePage(data, config)
+	items, _, _, _ := extractResourcePage(data, config)
 	if items == nil {
 		event := map[string]any{
 			"event":     "data",
