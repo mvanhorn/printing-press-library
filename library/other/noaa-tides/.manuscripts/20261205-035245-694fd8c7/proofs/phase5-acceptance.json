@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "f97501d52401242cdbe78f7e13ed2549446ddacfe30014984c7b3fed97a12a5c",
+  "source_fingerprint": "5930e09f2a30e0f9f59435fdf3243332e791305c432eac63ece1a4c2e38084cf",
   "source_files": {
     "cmd/noaa-tides-pp-cli/main.go": "d730c63d4a4a3e4ed8101f92cc21d10e3528655a1eaf298eaab794f800f6c0dd",
     "cmd/noaa-tides-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -23,10 +23,10 @@
     "internal/cli/agent_context.go": "e445f5e15a3fb904f53d95c10affbd349ff1513eb6701d53664c295f26fb430f",
     "internal/cli/api_discovery.go": "dcf705534418a4324464aae7d987af504f1200bc5cfedb2a2213172e222a542e",
     "internal/cli/channel_workflow.go": "e42dfe50a5c2aca1659cd47df37147f39de9141e0d51cce541563cce7c78d039",
-    "internal/cli/conditions.go": "2e6e6260ccdca3e18055ca688dc236d79cce56b89f31ff4d2b3c05186f913e4c",
+    "internal/cli/conditions.go": "8b11009d1e119319d368003dfe0f938b5e91020ab15ea64a3f0fd6612ba1052d",
     "internal/cli/conditions_test.go": "c9bb1095ff8e4c42bd2f37b9b8acd3f73f505ae31b7f443732b52945369850a8",
     "internal/cli/currents.go": "68ed593016097f105a16867344f229cc4912d7fa65c2aa7dfd47be991f27cfad",
-    "internal/cli/currents_slack.go": "3be03b0b1cd69639f9eef963bdf928b6e74d06a2ed8442f435ed56b5d971e9d2",
+    "internal/cli/currents_slack.go": "1ad9288a0711e14c45b1f41eb5620451ed31f586a379bca9fd376d589c5329d5",
     "internal/cli/currents_slack_test.go": "77f7ab5ab71b5a1271457b1b1b110afe906926db5d0d220ea6e82ce99b2b10be",
     "internal/cli/data.go": "1aef9bb2810d73b0c340e5495f1e4dcbf8b4559b4b172d123d13c1bce2d604ba",
     "internal/cli/data_air-gap.go": "05c4e87bc0c8a42f1dba3ab570f07e4226b4ce746bede0872c228726ca04bf44",
@@ -69,7 +69,7 @@
     "internal/cli/local_data.go": "dd2d0b6770e9c381768806f87e1fb8b1eccf532163fa2474a378150102729f3d",
     "internal/cli/noaa_helpers.go": "ba6c5c6a84299fe03f5ea5a781e3c3966b0feff6a0ed42f673e3490cbf3a3082",
     "internal/cli/noaa_novel_test.go": "edee22d759b0493897c073c5cb505d9aa6ec85fde3eeee8fbaaed8bc3d5caa9d",
-    "internal/cli/noaa_review_test.go": "3815fdc11f7ffe466fd3b1f4211f6a08c4d10e287caf8f8b217187d5b56cda67",
+    "internal/cli/noaa_review_test.go": "06bf4f318554bceb6502a7ea879e7386462d22f75ae4bc39d7da0fd8d3bb67d1",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "07dc125fb4508518fb5f2708232cfbabb96cbb2881f04b9401772fbbe5fcd326",
     "internal/cli/platform_client.go": "facfd0250be274a47909e2684d5bf7a97d5ee20f0daba045b271aa198aa5e651",

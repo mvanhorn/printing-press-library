@@ -208,10 +208,8 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 				if res.Residual != nil {
 					fmt.Fprintf(w, "  %-18s %+.3f (predicted %s)\n", "residual", *res.Residual, sanitizeTerminal(res.Predicted.Value))
 				}
-				for _, product := range append(append([]string{}, conditionsProducts...), "predictions") {
-					if reason, ok := res.Failed[product]; ok {
-						fmt.Fprintf(w, "  %-18s FAILED: %s\n", product, sanitizeTerminal(reason))
-					}
+				for _, line := range conditionsStatusLines(res) {
+					fmt.Fprintln(w, line)
 				}
 				return conditionsExit(hardErr)
 			}
@@ -243,4 +241,19 @@ func conditionsExit(hardErr error) error {
 		return nil
 	}
 	return classifyAPIErrorOnly(fmt.Errorf("conditions incomplete: %w", hardErr))
+}
+
+// conditionsStatusLines explains every requested component that produced no
+// reading in human output: "not offered" for NOAA no-data responses and
+// "FAILED" for transport or server errors.
+func conditionsStatusLines(res conditionsResult) []string {
+	var lines []string
+	for _, product := range append(append([]string{}, conditionsProducts...), "predictions") {
+		if reason, ok := res.Failed[product]; ok {
+			lines = append(lines, fmt.Sprintf("  %-18s FAILED: %s", product, sanitizeTerminal(reason)))
+		} else if _, ok := res.Unavailable[product]; ok {
+			lines = append(lines, fmt.Sprintf("  %-18s not offered at this station right now", product))
+		}
+	}
+	return lines
 }

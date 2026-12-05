@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/mvanhorn/printing-press-library/library/other/noaa-tides/internal/client"
@@ -100,5 +101,40 @@ func TestCatalogStoreHonoursNoLocalData(t *testing.T) {
 	flags.dryRun = true
 	if catalogStoreEnabled(flags) {
 		t.Error("dry run must not open the store")
+	}
+}
+
+func TestSlackNextPeakStopsAtSignChange(t *testing.T) {
+	rows := []currentRow{
+		{Time: "2026-12-05 10:00", velocityValue: 0.10},
+		{Time: "2026-12-05 10:06", velocityValue: -0.20},
+		{Time: "2026-12-05 10:12", velocityValue: 0.90},
+	}
+	w := computeSlackWindows(rows, 0.01)
+	if len(w) != 2 {
+		t.Fatalf("windows = %d, want 2: %+v", len(w), w)
+	}
+	if w[0].Next != "ebb" || w[0].NextPeak != -0.2 {
+		t.Errorf("first window next=%s peak=%v, want ebb -0.2", w[0].Next, w[0].NextPeak)
+	}
+	if w[1].Next != "flood" || w[1].NextPeak != 0.9 {
+		t.Errorf("second window next=%s peak=%v, want flood 0.9", w[1].Next, w[1].NextPeak)
+	}
+}
+
+func TestConditionsStatusLinesExplainMissingProducts(t *testing.T) {
+	res := conditionsResult{
+		Unavailable: map[string]string{"water_temperature": "No data was found"},
+		Failed:      map[string]string{"predictions": "context deadline exceeded"},
+	}
+	out := ""
+	for _, l := range conditionsStatusLines(res) {
+		out += l + "\n"
+	}
+	if !strings.Contains(out, "water_temperature") || !strings.Contains(out, "not offered") {
+		t.Errorf("unavailable product not explained: %q", out)
+	}
+	if !strings.Contains(out, "predictions") || !strings.Contains(out, "FAILED") {
+		t.Errorf("failed product not explained: %q", out)
 	}
 }

@@ -55,9 +55,13 @@ func computeSlackWindows(rows []currentRow, maxSpeed float64) []slackWindow {
 	}
 	windows := []slackWindow{}
 	i := 0
+	// nextPeak scans the phase that starts at from and stops at the next slow
+	// sample or the next sign change, so the reported peak always belongs to
+	// the flood or ebb the window says comes next.
 	nextPeak := func(from int) (float64, time.Time) {
 		peak, peakAt := 0.0, pts[from].t
-		for k := from; k < len(pts) && math.Abs(pts[k].v) > maxSpeed; k++ {
+		positive := pts[from].v > 0
+		for k := from; k < len(pts) && math.Abs(pts[k].v) > maxSpeed && (pts[k].v > 0) == positive; k++ {
 			if math.Abs(pts[k].v) > math.Abs(peak) {
 				peak, peakAt = pts[k].v, pts[k].t
 			}

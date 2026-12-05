@@ -25,3 +25,12 @@ All 6 fixed. Re-review round: verified live (timeout exit 5, invalid station exi
 | 5 | noaa_helpers.go | catalog wrote to store under NOAA_TIDES_NO_LOCAL_DATA=1 | store not opened when opted out | TestCatalogStoreHonoursNoLocalData |
 
 Post-fix publish live gate: PASS 220/220.
+
+## Greptile round 2
+
+| # | File | Finding | Fix | Test |
+|---|------|---------|-----|------|
+| 6 | currents_slack.go | next-peak search ran past a sign change, so an ebb window could report a later flood peak | peak scan stops at the next slow sample or sign change | TestSlackNextPeakStopsAtSignChange |
+| 7 | conditions.go | human output did not explain unavailable products | status lines list not-offered and FAILED components | TestConditionsStatusLinesExplainMissingProducts |
+
+Post-fix publish live gate: first run 218/220 with 2 transient live failures, immediate rerun PASS 220/220.
