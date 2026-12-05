@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "32f8db7e9290b5fb15e629e70f24c00accf6e37b9d11bb9c022c0783b9fcdc2b",
+  "source_fingerprint": "1877cb859aeb7ed0c92223de65b232218b4ce3037ba0f4c341542128152574b5",
   "source_files": {
     "cmd/postcodes-io-pp-cli/main.go": "a7747ce06407220acf38d67b5b27afb7de110bbdb681366767df82d6b2a1b55e",
     "cmd/postcodes-io-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -27,7 +27,7 @@
     "internal/cli/check_test.go": "4f25c935c05fc44d1fa6908ca5adf4e32374911825e8ad394280f0c137136635",
     "internal/cli/closest.go": "aee281402a9df8978130ffe089d860535919faee677fca5aa801e0b0a2bb50df",
     "internal/cli/closest_test.go": "e21f43b5fa74d963f3cd230863bdabb748582386785bffb8c6d1abcfc65fcfbe",
-    "internal/cli/data_source.go": "c494c2b775501de9f0a072eb4eb4a18b155688848f0120467a871d9ceb558f60",
+    "internal/cli/data_source.go": "3eeda9fa2c239dab45c1ce223c8580338cd3358c281d77247d02a8c0d5c1e9de",
     "internal/cli/deliver.go": "38d251107eb007eff234507391174a500a449b299649ee6f3f1fec949e7e93f6",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "db2857055ca212f5cea019c7c2435c0827a760845edb9d9c4b3d9f32ac898738",
@@ -53,6 +53,7 @@
     "internal/cli/outcodes_nearest.go": "590a97b9a92c28d802a5720f7fc50503218a267c11d767850fe67db18cce52f1",
     "internal/cli/outcodes_reverse.go": "8c5a95fda32e1750a32dea3e3627e31dbe05061ce5344c4cf66b65cc66038b2f",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
+    "internal/cli/pcio_behavior_test.go": "0764481e191070468e9c225385b9f6c3a3819084b024f7e3d69e0a983d585995",
     "internal/cli/pcio_helpers.go": "00058ee0c45f416e9855f95d0c8eb3a78c65325f5e1325f266b019b6169c3fc5",
     "internal/cli/pcio_helpers_test.go": "bf5ed1f0077658d73380e53c8ceb8cd93f6a301a8f1f8f8f5f9b46211173d6b9",
     "internal/cli/places.go": "162b06e6f1ccdf08af7106fdfef71d43239a5244ff75eebcc6b5609f173014e4",

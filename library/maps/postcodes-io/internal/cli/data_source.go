@@ -871,7 +871,7 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 	}
 
 	parts := strings.Split(strings.Trim(path, "/"), "/")
-	id := parts[len(parts)-1]
+	id := localLookupID(storedType, parts[len(parts)-1])
 
 	item, err := db.Get(storedType, id)
 	if err != nil {
@@ -881,6 +881,21 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 	}
 	return item, prov, nil
+}
+
+// localLookupID turns the trailing path segment into the ID the store saved.
+// Paths carry the escaped user input (SW1A%202AA or SW1A2AA), while sync and
+// auto-save key postcode rows by the API's canonical "SW1A 2AA" spelling, so
+// decode the segment and normalize postcodes before reading.
+func localLookupID(storedType, segment string) string {
+	id := segment
+	if decoded, err := url.PathUnescape(segment); err == nil {
+		id = decoded
+	}
+	if storedType == "postcodes" {
+		id = normalizePostcode(id)
+	}
+	return id
 }
 
 func localReadPathIsCollection(resourceType, path string, isList bool) bool {
