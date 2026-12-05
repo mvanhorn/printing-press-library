@@ -1,0 +1,55 @@
+version: 2
+project_name: wikimedia-pageviews-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: wikimedia-pageviews-pp-cli
+    main: ./cmd/wikimedia-pageviews-pp-cli
+    binary: wikimedia-pageviews-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/wikimedia-pageviews/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: wikimedia-pageviews-pp-mcp
+    main: ./cmd/wikimedia-pageviews-pp-mcp
+    binary: wikimedia-pageviews-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: wikimedia-pageviews-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Wikipedia traffic answers with correct zero handling: summaries, spikes, trending movers, and project health in one command."
+    install: |
+      bin.install "wikimedia-pageviews-pp-cli"
+      bin.install "wikimedia-pageviews-pp-mcp"

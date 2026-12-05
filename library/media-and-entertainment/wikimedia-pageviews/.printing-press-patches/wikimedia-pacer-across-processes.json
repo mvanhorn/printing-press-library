@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "wikimedia-pacer-across-processes",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043735-67e83b8e",
+  "base_printing_press_version": "4.36.2",
+  "summary": "A client hook wraps every client's transport in a file-locked pacer that spaces request starts to wikimedia.org at least 1s apart across processes (CLI, MCP server, and the CLI children mirrored tools spawn).",
+  "reason": "The AQS storage layer answers bursts of uncached reads with 429, and each MCP tool call or shell-loop iteration starts a fresh process with its own in-process limiter. Modeled on the nominatim/osrm flock pacer.",
+  "files": [
+    "internal/client/wikimedia_pacer.go",
+    "internal/client/pacer_lock_unix.go",
+    "internal/client/pacer_lock_windows.go",
+    "internal/client/wikimedia_pacer_test.go",
+    "internal/cli/wikimedia_transport.go"
+  ],
+  "validated_outcome": "TestWikimediaPacerSpacesSeparatePacers: three concurrent pacers sharing one stamp dir span >= 2s; non-Wikimedia hosts are not paced. Live dogfood full matrix 200/200."
+}
