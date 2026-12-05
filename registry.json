@@ -18286,6 +18286,59 @@
       }
     },
     {
+      "name": "lemmy",
+      "category": "social-and-messaging",
+      "api": "Lemmy",
+      "description": "Read the Lemmy fediverse from your terminal: whole comment threads, community and instance comparisons, modlog and federation rollups, no account needed.",
+      "homepage": "https://join-lemmy.org",
+      "search_terms": [
+        "lemmy",
+        "lemmy-pp-cli",
+        "Read the Lemmy fediverse from your terminal: whole comment threads, community and instance comparisons, modlog and federation rollups, no account needed.",
+        "Thread view",
+        "thread",
+        "Read a post and its whole nested comment tree in one command, as an indented outline or nested JSON.",
+        "Federation summary",
+        "See how many instances this server links, allows and blocks, broken down by software and version.",
+        "Modlog digest",
+        "Count moderation actions over a window, grouped by action type and moderator.",
+        "Community compare",
+        "communities compare",
+        "Compare subscribers, activity and moderator counts for several communities side by side, across instances.",
+        "Community moderators",
+        "communities mods",
+        "List a community's moderators with their activity, account age and the other communities they moderate.",
+        "User activity",
+        "users activity",
+        "Summarize where a user posts and comments, with counts, score totals and top-scored items overall.",
+        "Crossposts",
+        "posts crossposts",
+        "Find posts linking a URL (first --pages search pages), grouped by community.",
+        "Instance compare",
+        "Compare several Lemmy instances' versions, user counts and activity side by side."
+      ],
+      "path": "library/social-and-messaging/lemmy",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "lemmy-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 11,
+        "public_tool_count": 11,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "lemonsqueezy",
       "category": "payments",
       "api": "Lemon Squeezy",
@@ -21661,6 +21714,12 @@
         "Run the same query against two Nominatim servers and see where their answers disagree."
       ],
       "path": "library/maps/nominatim",
+      "release": {
+        "cli_name": "nominatim-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:20:44Z",
+        "source_commit": "786728f0b4101496c3c806a013b2628a4f3839ef"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
