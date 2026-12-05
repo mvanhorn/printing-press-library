@@ -6269,6 +6269,12 @@
         "Show pairs that were added, removed, or changed trading status since the last check."
       ],
       "path": "library/payments/coinbase-exchange",
+      "release": {
+        "cli_name": "coinbase-exchange-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:06:19Z",
+        "source_commit": "97df4352aec789eb9207ca985338434be6bd0a68"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
