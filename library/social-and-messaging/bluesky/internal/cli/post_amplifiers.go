@@ -196,7 +196,7 @@ func newNovelPostAmplifiersCmd(flags *rootFlags) *cobra.Command {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s\n%d likes, %d reposts, %d quotes, %d replies\n", postPermalink(p.URI, p.Author.Handle), p.LikeCount, p.RepostCount, p.QuoteCount, p.ReplyCount)
+			fmt.Fprintf(w, "%s\n%d likes, %d reposts, %d quotes, %d replies\n", terminalText(w, postPermalink(p.URI, p.Author.Handle)), p.LikeCount, p.RepostCount, p.QuoteCount, p.ReplyCount)
 			if view.Note != "" {
 				fmt.Fprintln(w, view.Note)
 			}
@@ -206,7 +206,7 @@ func newNovelPostAmplifiersCmd(flags *rootFlags) *cobra.Command {
 				return nil
 			}
 			for i, a := range view.Amplifiers {
-				fmt.Fprintf(w, "%3d. @%-32s %8d followers  %s\n", i+1, a.Handle, a.FollowersCount, strings.Join(a.Engagement, ","))
+				fmt.Fprintf(w, "%3d. @%-32s %8d followers  %s\n", i+1, terminalText(w, a.Handle), a.FollowersCount, strings.Join(a.Engagement, ","))
 			}
 			return nil
 		},

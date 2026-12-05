@@ -302,7 +302,7 @@ Reads are saved locally by default: in `--data-source auto` mode every successfu
 None of it is encrypted. New files are created owner-only; beyond that the data relies on OS account permissions and full-disk encryption (FileVault, BitLocker, LUKS).
 
 - **Erase it:** `bluesky-pp-cli local-data purge` lists the store files, response cache, and learn journal it would delete; add `--yes` to delete them, or `--only store|cache|journal` to narrow it. Config and credentials are kept.
-- **Run without a local copy:** set `BLUESKY_NO_LOCAL_DATA=1`. Reads go to the API (`--data-source live`; `--data-source local` still reads an existing store), the response cache is off (`--no-cache`), nothing new is written to the store, and `sync` and `workflow archive` refuse to run. Set it in an MCP host's `env` block and every command the server runs inherits it.
+- **Run without a local copy:** set `BLUESKY_NO_LOCAL_DATA=1`. Reads go to the API (`--data-source live`; `--data-source local` still reads an existing store), the response cache is off (`--no-cache`), nothing new is written to the store, and `sync`, `workflow archive`, `fresh`, and `graph diff` refuse to run. Set it in an MCP host's `env` block and every command the server runs inherits it.
 - **Choose the read source without flags:** `BLUESKY_DATA_SOURCE=auto|live|local` sets the `--data-source` default; an explicit flag wins.
 
 ## Commands
@@ -501,7 +501,7 @@ Static request headers can be configured under `headers`; per-command header ove
 
 ### API-specific
 - **post search returns HTTP 403** — Drop --cursor; unauthenticated search only serves the first page.
-- **Profile not found for a handle** — Check the handle with bluesky-pp-cli identity resolve-handle --handle <handle>.
+- **Profile not found for a handle** — Check the handle with `bluesky-pp-cli identity --handle <handle>`.
 - **HTTP 429 rate limited** — Lower request pace with --rate-limit 2 and retry.
 
 ## Sources & Inspiration

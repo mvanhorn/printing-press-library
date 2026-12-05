@@ -320,7 +320,7 @@ func newNovelActivityCmd(flags *rootFlags) *cobra.Command {
 			}
 			w := cmd.OutOrStdout()
 			fmt.Fprintf(w, "%s, last %s: %d originals, %d replies, %d quotes, %d reposts (%.2f posts/day)\n",
-				actor, since, view.Originals, view.Replies, view.Quotes, view.Reposts, view.PostsPerDay)
+				terminalText(w, actor), since, view.Originals, view.Replies, view.Quotes, view.Reposts, view.PostsPerDay)
 			if view.Note != "" {
 				fmt.Fprintln(w, view.Note)
 			}
@@ -329,7 +329,7 @@ func newNovelActivityCmd(flags *rootFlags) *cobra.Command {
 				if r := []rune(text); len(r) > 90 {
 					text = string(r[:90]) + "..."
 				}
-				fmt.Fprintf(w, "  %5d  %s\n         %s\n", p.Engagement, text, p.Permalink)
+				fmt.Fprintf(w, "  %5d  %s\n         %s\n", p.Engagement, terminalText(w, text), terminalText(w, p.Permalink))
 			}
 			for _, group := range []struct {
 				label string
@@ -340,7 +340,7 @@ func newNovelActivityCmd(flags *rootFlags) *cobra.Command {
 				}
 				parts := make([]string, 0, len(group.rows))
 				for _, r := range group.rows {
-					parts = append(parts, fmt.Sprintf("%s (%d)", r.Key, r.Count))
+					parts = append(parts, fmt.Sprintf("%s (%d)", terminalText(w, r.Key), r.Count))
 				}
 				fmt.Fprintf(w, "%s: %s\n", group.label, strings.Join(parts, ", "))
 			}

@@ -106,9 +106,6 @@ func newNovelFreshCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "fresh")
-			}
 			if len(args) == 0 || strings.TrimSpace(strings.Join(args, " ")) == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("a search query is required"))
@@ -119,6 +116,12 @@ func newNovelFreshCmd(flags *rootFlags) *cobra.Command {
 			}
 			if limit < 1 || limit > 100 {
 				return usageErr(fmt.Errorf("--limit must be between 1 and 100"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "fresh")
+			}
+			if localDataDisabled() {
+				return errLocalDataDisabled("fresh")
 			}
 			params := map[string]string{"q": q, "sort": sort, "limit": itoa(limit)}
 			if author != "" {
@@ -217,7 +220,7 @@ func newNovelFreshCmd(flags *rootFlags) *cobra.Command {
 				return nil
 			}
 			for _, p := range view.New {
-				fmt.Fprintf(w, "@%s  %s\n  %s\n  %s\n\n", p.Handle, p.CreatedAt, strings.ReplaceAll(p.Text, "\n", "\n  "), p.Permalink)
+				fmt.Fprintf(w, "@%s  %s\n  %s\n  %s\n\n", terminalText(w, p.Handle), terminalText(w, p.CreatedAt), terminalLines(w, p.Text, "\n  "), terminalText(w, p.Permalink))
 			}
 			return nil
 		},

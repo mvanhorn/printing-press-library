@@ -226,11 +226,11 @@ func newNovelPostFlattenCmd(flags *rootFlags) *cobra.Command {
 				if !authorOnly && r.Depth > 0 {
 					indent = strings.Repeat("  ", r.Depth)
 				}
-				fmt.Fprintf(w, "%s@%s  %s  (%d likes, %d reposts)\n", indent, r.Handle, r.CreatedAt, r.LikeCount, r.RepostCount)
+				fmt.Fprintf(w, "%s@%s  %s  (%d likes, %d reposts)\n", indent, terminalText(w, r.Handle), terminalText(w, r.CreatedAt), r.LikeCount, r.RepostCount)
 				for _, line := range strings.Split(r.Text, "\n") {
-					fmt.Fprintf(w, "%s  %s\n", indent, line)
+					fmt.Fprintf(w, "%s  %s\n", indent, terminalText(w, line))
 				}
-				fmt.Fprintf(w, "%s  %s\n\n", indent, r.Permalink)
+				fmt.Fprintf(w, "%s  %s\n\n", indent, terminalText(w, r.Permalink))
 			}
 			return nil
 		},

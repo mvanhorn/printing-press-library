@@ -215,7 +215,7 @@
       },
       {
         "symptom": "Profile not found for a handle",
-        "fix": "Check the handle with bluesky-pp-cli identity resolve-handle --handle \u003chandle\u003e."
+        "fix": "Check the handle with bluesky-pp-cli identity --handle \u003chandle\u003e."
       },
       {
         "symptom": "HTTP 429 rate limited",

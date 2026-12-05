@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/url"
 	"strconv"
 	"strings"
@@ -365,4 +366,14 @@ func canonicalRecordURI(ctx context.Context, c *client.Client, uri string) (stri
 		return "", err
 	}
 	return "at://" + did + "/" + collection + "/" + rkey, nil
+}
+
+// terminalLines escapes remote multi-line text for a terminal while keeping
+// its line breaks: each line is escaped on its own and rejoined with sep.
+func terminalLines(w io.Writer, s, sep string) string {
+	lines := strings.Split(s, "\n")
+	for i, line := range lines {
+		lines[i] = terminalText(w, line)
+	}
+	return strings.Join(lines, sep)
 }

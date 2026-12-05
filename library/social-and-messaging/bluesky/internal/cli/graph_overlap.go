@@ -142,12 +142,12 @@ func newNovelGraphOverlapCmd(flags *rootFlags) *cobra.Command {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s: %s %d, %s %d, shared %d, Jaccard %.4f\n", edge, sides[0].Actor, sides[0].Count, sides[1].Actor, sides[1].Count, len(shared), j)
+			fmt.Fprintf(w, "%s: %s %d, %s %d, shared %d, Jaccard %.4f\n", edge, terminalText(w, sides[0].Actor), sides[0].Count, terminalText(w, sides[1].Actor), sides[1].Count, len(shared), j)
 			if view.Note != "" {
 				fmt.Fprintln(w, view.Note)
 			}
 			for _, m := range view.Shared {
-				fmt.Fprintf(w, "  @%s\n", m.Handle)
+				fmt.Fprintf(w, "  @%s\n", terminalText(w, m.Handle))
 			}
 			return nil
 		},

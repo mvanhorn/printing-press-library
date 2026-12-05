@@ -181,12 +181,12 @@ func newNovelStarterpackMembersCmd(flags *rootFlags) *cobra.Command {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%s by @%s: %d members, %d joined all time (%d this week)\n", view.Name, view.Creator, view.ListItemCount, view.JoinedAllTime, view.JoinedWeek)
+			fmt.Fprintf(w, "%s by @%s: %d members, %d joined all time (%d this week)\n", terminalText(w, view.Name), terminalText(w, view.Creator), view.ListItemCount, view.JoinedAllTime, view.JoinedWeek)
 			if view.Note != "" {
 				fmt.Fprintln(w, view.Note)
 			}
 			for i, m := range view.Members {
-				fmt.Fprintf(w, "%3d. @%-32s %8d followers %7d posts\n", i+1, m.Handle, m.FollowersCount, m.PostsCount)
+				fmt.Fprintf(w, "%3d. @%-32s %8d followers %7d posts\n", i+1, terminalText(w, m.Handle), m.FollowersCount, m.PostsCount)
 			}
 			return nil
 		},

@@ -37,9 +37,9 @@ var whichIndex = []whichEntry{
 	{Command: "post amplifiers", Description: "Rank a post's reposters and quoters by follower count (first 100 of each by default; raise --max-pages for more).", Group: "Cross-call joins", WhyItMatters: "Use it to see who actually spread a post, by reach."},
 	{Command: "graph overlap", Description: "Compare two accounts' followers or follows: shared accounts, counts, and Jaccard similarity over the pages read (check the complete flags before treating them as totals).", Group: "Cross-call joins", WhyItMatters: "Use it to measure how much two accounts' audiences overlap."},
 	{Command: "starterpack members", Description: "Get the full member roster of a starter pack, enriched with follower and post counts.", Group: "Cross-call joins", WhyItMatters: "Use it to audit who is in a starter pack and how big their audiences are."},
-	{Command: "identity", Description: "Resolves an atproto handle (hostname) to a DID.", Group: "identity", WhyItMatters: "Resolves an atproto handle (hostname) to a DID."}, // pp:which-promoted
+	{Command: "identity", Description: "Resolves an atproto handle (hostname) to a DID.", Group: "identity", WhyItMatters: "Resolves an atproto handle (hostname) to a DID."},   // pp:which-promoted
 	{Command: "labeler", Description: "Get information about a list of labeler services.", Group: "labeler", WhyItMatters: "Get information about a list of labeler services."}, // pp:which-promoted
-	{Command: "record", Description: "Get a single record from a repository.", Group: "record", WhyItMatters: "Get a single record from a repository."}, // pp:which-promoted
+	{Command: "record", Description: "Get a single record from a repository.", Group: "record", WhyItMatters: "Get a single record from a repository."},                         // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.
