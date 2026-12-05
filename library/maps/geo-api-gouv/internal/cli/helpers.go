@@ -689,8 +689,15 @@ func syncScopeVarIgnored(name string) bool {
 	return n == "apiversion" || n == "version"
 }
 
+// syncParamIsGlobalScope reports whether a user-supplied sync param keys the
+// checkpoint. Every API Géo list filter (codeDepartement, codeRegion,
+// codeEpci, nom, zone, type, ...) and fields change which rows or columns a
+// walk stores, so any user param scopes the checkpoint. A filtered sync then
+// records a non-empty scope_key and never counts as a complete mirror, and a
+// later unfiltered sync does not resume from a filtered walk's state. The
+// spec's default sync params are not user params and keep the unscoped key.
 func syncParamIsGlobalScope(name string) bool {
-	return false
+	return strings.TrimSpace(name) != ""
 }
 
 // syncCheckpointScope is the tenant identity for one resource checkpoint.

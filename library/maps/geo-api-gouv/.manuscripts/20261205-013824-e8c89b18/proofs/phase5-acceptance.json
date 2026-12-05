@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "2d8c828e53daf555763fdd304f25269b2ee5aa83870d70cd83f0b2dfb0e56a1c",
+  "source_fingerprint": "094a5ce0103aa80fb4ebf70f9cc265b54879a2a40b2f64bcda8d76052efb1d75",
   "source_files": {
     "cmd/geo-api-gouv-pp-cli/main.go": "f83e0f496db50528ed6226d464099b9f2817bd8d700d9ee0bba9d27ad90543cd",
     "cmd/geo-api-gouv-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -54,9 +54,10 @@
     "internal/cli/export_perms_test.go": "aa0d292917e074dd65b4ff954f909ae2f24af2c3b044a85da85055100be6f9e1",
     "internal/cli/feedback.go": "8fd7cca46e5f8a045e0c190788994933ae3f13b3e8ddaf70205cee3d79cc8412",
     "internal/cli/geo_common.go": "014f5834a1fef756d3256cc43f79f7d0b5f6cb151a9433acac68fcf5f8a156e2",
+    "internal/cli/geo_filtered_sync_test.go": "c8bd6d03601822f37f3e1f50d70b994a1f760a968e09b5b23a652ea45ac3c590",
     "internal/cli/geo_logic_test.go": "e0e380e41733a08afa77fb5f4994afefd2f81b8bb4afbd760e31c8504fe3bdea",
     "internal/cli/geo_review_fixes_test.go": "a1ce0487c7ee7b115b7a5b28c57b64b50a71813b48fe0dcac33d60005f53e196",
-    "internal/cli/helpers.go": "7a0c3430eed79465e3441e3c3d573392e6656388ae5ea824075410553a063324",
+    "internal/cli/helpers.go": "2fb1b3ae27bf1e07c84f22f6ed08f21722bcdd1148d602eca3fbd9e3ab40ee68",
     "internal/cli/learn_init.go": "851d7aca61f6a7c3edadc9c7625d0fb4151d147a94c92e30af134560fcb48434",
     "internal/cli/learn_init_test.go": "e67fa69594cb13047cafaa0dfc7f36f8ca5559240a765972433fdff6f7aec3b9",
     "internal/cli/learnings_candidates.go": "db4f9aed65f59e57e1a352d34e12c07840f6e9ee8345cc71add02da63bc18bd3",
