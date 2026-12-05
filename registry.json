@@ -14528,6 +14528,59 @@
       }
     },
     {
+      "name": "homebrew",
+      "category": "developer-tools",
+      "api": "Homebrew",
+      "description": "Homebrew package intelligence without brew: compare, audit Brewfiles, size dependency blast radius, and track install trends from the official formulae.brew.sh data.",
+      "homepage": "https://brew.sh",
+      "search_terms": [
+        "homebrew",
+        "homebrew-pp-cli",
+        "Homebrew package intelligence without brew: compare, audit Brewfiles, size dependency blast radius, and track install trends from the official formulae.brew.sh data.",
+        "Side-by-side compare",
+        "compare",
+        "Pick between alternative packages with versions, installs, dependency weight, deprecation and security findings in one table.",
+        "Brewfile audit",
+        "audit",
+        "Check a Brewfile or list of names for deprecated, disabled, renamed, conflicting or vulnerable packages.",
+        "Catalog deprecations",
+        "deprecated",
+        "List deprecated or disabled formulae and casks with reason, date and replacement, ranked by installs.",
+        "Install-weighted impact",
+        "impact",
+        "Size the blast radius of a library change: transitive dependents ranked by install count.",
+        "Build-failure rate",
+        "build-failures",
+        "Rank formulae by build errors per install instead of raw error counts.",
+        "Momentum",
+        "trending",
+        "Find packages whose recent install rate is rising or falling against the longer window.",
+        "Versioned families",
+        "versions",
+        "List every name@X version of a formula family with stable version, deprecation and installs."
+      ],
+      "path": "library/developer-tools/homebrew",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "homebrew-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 9,
+        "public_tool_count": 9,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "homedepot",
       "category": "commerce",
       "api": "Home Depot",
