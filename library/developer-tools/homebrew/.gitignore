@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/homebrew-pp-cli
+/homebrew-pp-cli.exe
+/homebrew-pp-mcp
+/homebrew-pp-mcp.exe
+/bin/
+/build/
+/dist/
