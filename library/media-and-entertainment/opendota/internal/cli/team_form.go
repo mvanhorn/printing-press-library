@@ -31,6 +31,7 @@ type teamFormView struct {
 	League         string          `json:"league,omitempty"`
 	Wins           int             `json:"wins"`
 	Losses         int             `json:"losses"`
+	Unknown        int             `json:"unknown,omitempty"`
 	Streak         string          `json:"streak"`
 	Matches        []teamFormMatch `json:"matches"`
 	ScannedMatches int             `json:"scanned_matches"`
@@ -44,7 +45,7 @@ func teamMatches(query, name string, id int64) bool {
 	if n, err := strconv.ParseInt(q, 10, 64); err == nil {
 		return n == id
 	}
-	return q != "" && strings.ToLower(name) == q
+	return q != "" && strings.ToLower(strings.TrimSpace(name)) == q
 }
 
 func teamMatchesLoose(query, name string) bool {
@@ -53,6 +54,98 @@ func teamMatchesLoose(query, name string) bool {
 		return false // numeric queries match team ids only
 	}
 	return q != "" && strings.Contains(strings.ToLower(name), q)
+}
+
+func teamMatchKey(name string, id int64) string {
+	if id != 0 {
+		return fmt.Sprintf("id:%d", id)
+	}
+	return "name:" + strings.ToLower(strings.TrimSpace(name))
+}
+
+func resolvedTeamMatcher(resolvedID int64, resolvedName string) func(name string, id int64) bool {
+	wantName := strings.ToLower(strings.TrimSpace(resolvedName))
+	return func(name string, id int64) bool {
+		if resolvedID != 0 && id != 0 {
+			return id == resolvedID
+		}
+		return wantName != "" && strings.ToLower(strings.TrimSpace(name)) == wantName
+	}
+}
+
+// resolveTeamFilter resolves query to exactly one team present in rows:
+// exact name or numeric team id first, then substring match only when unambiguous.
+func resolveTeamFilter(rows []map[string]any, query, label string) (func(name string, id int64) bool, string, error) {
+	type hit struct {
+		id   int64
+		name string
+	}
+	exactIDs := map[int64]string{}
+	var exactName string
+	exactFound := false
+	for _, r := range rows {
+		for _, side := range []string{"radiant", "dire"} {
+			name := strField(r, side+"_name")
+			id := int64(numField(r, side+"_team_id"))
+			if teamMatches(query, name, id) {
+				exactFound = true
+				if name != "" {
+					exactName = name
+				}
+				if id != 0 {
+					exactIDs[id] = name
+				}
+			}
+		}
+	}
+	if exactFound {
+		if len(exactIDs) > 1 {
+			parts := make([]string, 0, len(exactIDs))
+			for id, name := range exactIDs {
+				parts = append(parts, fmt.Sprintf("%s (%d)", name, id))
+			}
+			sort.Strings(parts)
+			return nil, "", usageErr(fmt.Errorf("%s %q matches several teams: %s; use the team id", label, query, strings.Join(parts, ", ")))
+		}
+		var resolvedID int64
+		for id, name := range exactIDs {
+			resolvedID = id
+			if name != "" {
+				exactName = name
+			}
+		}
+		if exactName == "" {
+			exactName = query
+		}
+		return resolvedTeamMatcher(resolvedID, exactName), exactName, nil
+	}
+
+	hits := map[string]hit{}
+	var onlyKey string
+	for _, r := range rows {
+		for _, side := range []string{"radiant", "dire"} {
+			name := strField(r, side+"_name")
+			id := int64(numField(r, side+"_team_id"))
+			if teamMatchesLoose(query, name) {
+				k := teamMatchKey(name, id)
+				hits[k] = hit{id: id, name: name}
+				onlyKey = k
+			}
+		}
+	}
+	if len(hits) == 0 {
+		return nil, "", notFoundErr(fmt.Errorf("%s %q not found in the %d synced pro matches; this is not proof the team has none. Page back with 'opendota-pp-cli pro-matches --less-than-match-id <oldest match id>' to store older matches", label, query, len(rows)))
+	}
+	if len(hits) > 1 {
+		names := make([]string, 0, len(hits))
+		for _, h := range hits {
+			names = append(names, h.name)
+		}
+		sort.Strings(names)
+		return nil, "", usageErr(fmt.Errorf("%s %q matches several teams: %s; use the full name or team id", label, query, strings.Join(names, ", ")))
+	}
+	h := hits[onlyKey]
+	return resolvedTeamMatcher(h.id, h.name), h.name, nil
 }
 
 func newNovelTeamFormCmd(flags *rootFlags) *cobra.Command {
@@ -83,7 +176,13 @@ window_from/window_to. Older matches are not in the default sync; page back live
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("team name or id is required"))
 			}
-			team := args[0]
+			team := strings.TrimSpace(args[0])
+			if team == "" {
+				_ = cmd.Usage()
+				return usageErr(fmt.Errorf("team name or id is required"))
+			}
+			vsQuery := strings.TrimSpace(vs)
+			leagueQuery := strings.TrimSpace(league)
 			if last < 0 {
 				return usageErr(fmt.Errorf("--last must be 0 or more, got %d", last))
 			}
@@ -113,46 +212,26 @@ window_from/window_to. Older matches are not in the default sync; page back live
 			if err != nil {
 				return err
 			}
-			// Exact name/id match first; fall back to substring only when nothing matches exactly.
-			matchFn := func(name string, id int64) bool { return teamMatches(team, name, id) }
-			exact := false
-			for _, r := range rows {
-				if matchFn(strField(r, "radiant_name"), int64(numField(r, "radiant_team_id"))) || matchFn(strField(r, "dire_name"), int64(numField(r, "dire_team_id"))) {
-					exact = true
-					break
+			matchFn, resolvedTeam, err := resolveTeamFilter(rows, team, "team")
+			if err != nil {
+				return err
+			}
+			var vsMatchFn func(name string, id int64) bool
+			resolvedOpp := ""
+			if vsQuery != "" {
+				vsMatchFn, resolvedOpp, err = resolveTeamFilter(rows, vsQuery, "opponent")
+				if err != nil {
+					return err
 				}
 			}
-			if !exact {
-				matchFn = func(name string, _ int64) bool { return teamMatchesLoose(team, name) }
-				// A fragment that hits several teams would blend their records; refuse it.
-				hits := map[int64]string{}
-				for _, r := range rows {
-					for _, side := range []string{"radiant", "dire"} {
-						name := strField(r, side+"_name")
-						if teamMatchesLoose(team, name) {
-							hits[int64(numField(r, side+"_team_id"))] = name
-						}
-					}
-				}
-				if len(hits) == 0 {
-					return notFoundErr(fmt.Errorf("team %q not found in the %d synced pro matches; this is not proof the team has none. Page back with 'opendota-pp-cli pro-matches --less-than-match-id <oldest match id>' to store older matches", team, len(rows)))
-				}
-				if len(hits) > 1 {
-					names := make([]string, 0, len(hits))
-					for _, n := range hits {
-						names = append(names, n)
-					}
-					sort.Strings(names)
-					return usageErr(fmt.Errorf("team %q matches several teams: %s; use the full name or team id", team, strings.Join(names, ", ")))
-				}
-			}
-			view := teamFormView{Team: team, Opponent: vs, League: league, Matches: make([]teamFormMatch, 0), ScannedMatches: len(rows)}
+			view := teamFormView{Team: resolvedTeam, Opponent: resolvedOpp, League: leagueQuery, Matches: make([]teamFormMatch, 0), ScannedMatches: len(rows)}
 			var minT, maxT int64
 			type cand struct {
 				start int64
 				m     teamFormMatch
 			}
 			var cands []cand
+			leagueLower := strings.ToLower(leagueQuery)
 			for _, r := range rows {
 				start := int64(numField(r, "start_time"))
 				if start > 0 && (minT == 0 || start < minT) {
@@ -172,73 +251,103 @@ window_from/window_to. Older matches are not in the default sync; page back live
 				default:
 					continue
 				}
-				if vs != "" {
+				if vsMatchFn != nil {
 					oppID := dID
 					if side == "dire" {
 						oppID = rID
 					}
-					if !teamMatches(vs, them, oppID) && !teamMatchesLoose(vs, them) {
+					if !vsMatchFn(them, oppID) {
 						continue
 					}
 				}
 				leagueName := strField(r, "league_name")
-				if league != "" && !teamMatchesLoose(league, leagueName) {
+				if leagueLower != "" && !strings.Contains(strings.ToLower(leagueName), leagueLower) {
 					continue
 				}
-				radiantWin, _ := r["radiant_win"].(bool)
-				won := (side == "radiant") == radiantWin
-				result := "loss"
-				if won {
-					result = "win"
+				result := "unknown"
+				if radiantWin, ok := boolField(r, "radiant_win"); ok {
+					if (side == "radiant") == radiantWin {
+						result = "win"
+					} else {
+						result = "loss"
+					}
 				}
 				rs, ds := int(numField(r, "radiant_score")), int(numField(r, "dire_score"))
 				score := fmt.Sprintf("%d-%d", rs, ds)
 				if side == "dire" {
 					score = fmt.Sprintf("%d-%d", ds, rs)
 				}
-				view.Team = us
+				if us != "" {
+					view.Team = us
+				}
 				cands = append(cands, cand{start, teamFormMatch{
 					MatchID: int64(numField(r, "match_id")), StartTime: time.Unix(start, 0).UTC().Format(time.RFC3339),
 					League: leagueName, Opponent: them, Side: side, Result: result, Score: score,
 				}})
 			}
-			sort.Slice(cands, func(i, j int) bool { return cands[i].start > cands[j].start })
+			sort.Slice(cands, func(i, j int) bool {
+				if cands[i].start != cands[j].start {
+					return cands[i].start > cands[j].start
+				}
+				return cands[i].m.MatchID > cands[j].m.MatchID
+			})
 			for i, c := range cands {
 				if last > 0 && i >= last {
 					break
 				}
 				view.Matches = append(view.Matches, c.m)
-				if c.m.Result == "win" {
+				switch c.m.Result {
+				case "win":
 					view.Wins++
-				} else {
+				case "loss":
 					view.Losses++
+				default:
+					view.Unknown++
 				}
 			}
-			if len(view.Matches) > 0 {
-				first := view.Matches[0].Result
-				n := 0
-				for _, m := range view.Matches {
-					if m.Result != first {
-						break
-					}
-					n++
+			first := ""
+			streakLen := 0
+			for _, m := range view.Matches {
+				if m.Result != "win" && m.Result != "loss" {
+					continue
 				}
-				view.Streak = fmt.Sprintf("%d %s", n, map[string]string{"win": "W", "loss": "L"}[first])
+				if first == "" {
+					first = m.Result
+				}
+				if m.Result != first {
+					break
+				}
+				streakLen++
+			}
+			if streakLen > 0 {
+				view.Streak = fmt.Sprintf("%d %s", streakLen, map[string]string{"win": "W", "loss": "L"}[first])
 			}
 			if minT > 0 {
 				view.WindowFrom = time.Unix(minT, 0).UTC().Format(time.RFC3339)
 				view.WindowTo = time.Unix(maxT, 0).UTC().Format(time.RFC3339)
 			}
 			if len(view.Matches) == 0 {
-				view.Note = fmt.Sprintf("no matches for %q in the %d synced pro matches; this is not proof the team has none. Page back with 'opendota-pp-cli pro-matches --less-than-match-id <oldest match id>' to store older matches", team, len(rows))
+				view.Note = fmt.Sprintf("no matches for %q in the %d synced pro matches; this is not proof the team has none. Page back with 'opendota-pp-cli pro-matches --less-than-match-id <oldest match id>' to store older matches", view.Team, len(rows))
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				out := cmd.OutOrStdout()
-				fmt.Fprintf(out, "%s: %d-%d, streak %s (window %s to %s)\n", view.Team, view.Wins, view.Losses, view.Streak, view.WindowFrom, view.WindowTo)
+				record := fmt.Sprintf("%d-%d", view.Wins, view.Losses)
+				if view.Unknown > 0 {
+					record = fmt.Sprintf("%s (%d unknown)", record, view.Unknown)
+				}
+				streakLabel := view.Streak
+				if streakLabel == "" {
+					streakLabel = "none"
+				}
+				fmt.Fprintf(out, "%s: %s, streak %s (window %s to %s)\n", view.Team, record, streakLabel, view.WindowFrom, view.WindowTo)
 				w := newTabWriter(out)
 				fmt.Fprintf(w, "DATE\tRESULT\tSCORE\tOPPONENT\tLEAGUE\tMATCH\n")
 				for _, m := range view.Matches {
-					fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%d\n", m.StartTime[:10], m.Result, m.Score, m.Opponent, m.League, m.MatchID)
+					date := m.StartTime
+					if len(date) >= 10 {
+						date = date[:10]
+					}
+					fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%d\n", date, m.Result, m.Score, m.Opponent, m.League, m.MatchID)
 				}
 				if view.Note != "" {
 					fmt.Fprintln(cmd.ErrOrStderr(), view.Note)

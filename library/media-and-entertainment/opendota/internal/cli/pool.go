@@ -56,12 +56,18 @@ Do NOT use it for a general player overview; use 'whois' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if len(args) == 0 {
+			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("player name or account id is required"))
 			}
 			if bracket < 0 || bracket > 8 {
 				return usageErr(fmt.Errorf("--bracket must be 1-8 (or 0 for all), got %d", bracket))
+			}
+			if minGames < 0 {
+				return usageErr(fmt.Errorf("--min-games must be 0 or more, got %d", minGames))
+			}
+			if limit < 0 {
+				return usageErr(fmt.Errorf("--limit must be 0 or more, got %d", limit))
 			}
 			switch sortBy {
 			case "games", "delta":
@@ -85,7 +91,7 @@ Do NOT use it for a general player overview; use 'whois' instead.`, "\n"),
 			if err != nil {
 				return err
 			}
-			db, _ := openStoreForRead(ctx, "opendota-pp-cli")
+			db := openStoreForLiveFallback(ctx, flags)
 			if db != nil {
 				defer db.Close()
 			}

@@ -56,10 +56,11 @@ func newNovelDraftCmd(flags *rootFlags) *cobra.Command {
 		Short: "Rank hero picks against a full enemy lineup using matchup win rates.",
 		Long: strings.Trim(`
 Rank candidate heroes against an enemy lineup. For each enemy (up to 5) it reads
-that hero's matchup table (one API call each), converts it to each candidate's win
-rate against that enemy, and averages the advantage (win rate minus 50%) across the
-enemies where the candidate has at least --min-games games. Already-picked heroes
-are excluded. Hero names accept common shorthand (am, sf, cm, np, ...).
+that hero's matchup table (one API call each, plus one /heroes call if heroes are
+not synced locally), converts it to each candidate's win rate against that enemy,
+and averages the advantage (win rate minus 50%) across the enemies where the
+candidate has at least --min-games games. Already-picked heroes are excluded.
+Hero names accept common shorthand (am, sf, cm, np, ...).
 
 Use this command to rank picks against a full enemy lineup.
 Do NOT use it for one hero's raw matchup table; use 'heroes matchups' instead.`, "\n"),
@@ -82,6 +83,12 @@ Do NOT use it for one hero's raw matchup table; use 'heroes matchups' instead.`,
 			if bracket < 0 || bracket > 8 {
 				return usageErr(fmt.Errorf("--bracket must be 1-8 (or 0 for all), got %d", bracket))
 			}
+			if minGames < 0 {
+				return usageErr(fmt.Errorf("--min-games must be 0 or more, got %d", minGames))
+			}
+			if limit < 0 {
+				return usageErr(fmt.Errorf("--limit must be 0 or more, got %d", limit))
+			}
 			// Validate inputs before the dry-run preview so bad calls fail here too.
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "draft")
@@ -92,7 +99,7 @@ Do NOT use it for one hero's raw matchup table; use 'heroes matchups' instead.`,
 			if err != nil {
 				return err
 			}
-			db, _ := openStoreForRead(ctx, "opendota-pp-cli")
+			db := openStoreForLiveFallback(ctx, flags)
 			if db != nil {
 				defer db.Close()
 			}

@@ -15,10 +15,11 @@ import (
 )
 
 // paceInterval keeps every opendota-pp-cli process on this machine, together,
-// under the free tier's 60 requests/minute (48/min, leaving headroom for other clients on the same IP). The in-process limiter only paces
-// one process, so agents running several commands back to back (or in
-// parallel) would otherwise burst past the per-minute bucket.
-const paceInterval = 1250 * time.Millisecond
+// under the free tier's 60 requests/minute (~37/min, leaving headroom for
+// rolling-window jitter and other clients on the same IP). The in-process
+// limiter only paces one process, so agents running several commands back to
+// back (or in parallel) would otherwise burst past the per-minute bucket.
+const paceInterval = 1600 * time.Millisecond
 
 // paceLockPoll is how often a waiting process retries the shared lock.
 const paceLockPoll = 20 * time.Millisecond

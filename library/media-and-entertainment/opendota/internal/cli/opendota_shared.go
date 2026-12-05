@@ -48,19 +48,42 @@ func termSafe(s string) string {
 	}, s)
 }
 
-// numField reads a JSON number (or numeric string) from a decoded object.
-func numField(obj map[string]any, key string) float64 {
+// numFieldOK reads a JSON number (or numeric string) from a decoded object,
+// returning (val, true) only when the key is present and parses as a number.
+func numFieldOK(obj map[string]any, key string) (float64, bool) {
 	switch v := obj[key].(type) {
 	case float64:
-		return v
+		return v, true
 	case json.Number:
-		f, _ := v.Float64()
-		return f
+		f, err := v.Float64()
+		return f, err == nil
 	case string:
-		f, _ := strconv.ParseFloat(v, 64)
-		return f
+		f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+		return f, err == nil
 	}
-	return 0
+	return 0, false
+}
+
+// numField reads a JSON number (or numeric string) from a decoded object.
+func numField(obj map[string]any, key string) float64 {
+	v, _ := numFieldOK(obj, key)
+	return v
+}
+
+// boolField reads a JSON boolean from obj, returning (val, true) only when present and boolean.
+func boolField(obj map[string]any, key string) (bool, bool) {
+	v, ok := obj[key].(bool)
+	return v, ok
+}
+
+// openStoreForLiveFallback opens the local store for read-only reference lookups
+// (such as hero name tables) unless --data-source live forbids store reads.
+func openStoreForLiveFallback(ctx context.Context, flags *rootFlags) *store.Store {
+	if flags != nil && flags.dataSource == "live" {
+		return nil
+	}
+	db, _ := openStoreForRead(ctx, "opendota-pp-cli")
+	return db
 }
 
 func strField(obj map[string]any, key string) string {

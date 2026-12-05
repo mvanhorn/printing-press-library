@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/opendota/internal/cliutil/testenv"
@@ -278,5 +279,218 @@ func TestWhoisAndPoolCombinePlayerData(t *testing.T) {
 	}
 	if _, code := runNovel(t, "pool", "87", "--bracket", "9", "--dry-run"); code != 2 {
 		t.Fatalf("pool bad bracket dry-run exit = %d, want 2", code)
+	}
+}
+
+func runNovelRaw(t *testing.T, args ...string) (string, string, int) {
+	t.Helper()
+	cmd := RootCmd()
+	var out, errb bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&errb)
+	cmd.SetArgs(args)
+	err := cmd.Execute()
+	code := 0
+	if err != nil {
+		code = ExitCode(err)
+	}
+	return out.String(), errb.String(), code
+}
+
+func TestTeamFormUnknownResultsExcludedFromWinsLossesAndStreak(t *testing.T) {
+	testenv.Isolate(t)
+	// Match 205: null radiant_win (newest) -> unknown
+	// Match 204: Spirit Radiant, radiant_win true -> win
+	// Match 203: Spirit Dire, radiant_win null -> unknown (must not count as Dire win!)
+	// Match 202: Spirit Dire, radiant_win false -> win
+	// Match 201: Spirit Radiant, radiant_win false -> loss
+	seedStore(t, "pro-matches", "match_id", `[
+ {"match_id":205,"start_time":1765000000,"radiant_name":"Team Spirit","radiant_team_id":7119388,"dire_name":"Team Liquid","dire_team_id":2163,"radiant_win":null,"radiant_score":10,"dire_score":10,"league_name":"DreamLeague"},
+ {"match_id":204,"start_time":1764900000,"radiant_name":"Team Spirit","radiant_team_id":7119388,"dire_name":"Team Liquid","dire_team_id":2163,"radiant_win":true,"radiant_score":30,"dire_score":12,"league_name":"DreamLeague"},
+ {"match_id":203,"start_time":1764800000,"radiant_name":"Team Liquid","radiant_team_id":2163,"dire_name":"Team Spirit","dire_team_id":7119388,"radiant_win":null,"radiant_score":15,"dire_score":15,"league_name":"DreamLeague"},
+ {"match_id":202,"start_time":1764700000,"radiant_name":"Team Liquid","radiant_team_id":2163,"dire_name":"Team Spirit","dire_team_id":7119388,"radiant_win":false,"radiant_score":14,"dire_score":29,"league_name":"DreamLeague"},
+ {"match_id":201,"start_time":1764600000,"radiant_name":"Team Spirit","radiant_team_id":7119388,"dire_name":"Team Liquid","dire_team_id":2163,"radiant_win":false,"radiant_score":11,"dire_score":27,"league_name":"DreamLeague"}]`)
+
+	v, code := runNovel(t, "team-form", "Team Spirit")
+	if code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	if v["wins"] != float64(2) || v["losses"] != float64(1) || v["unknown"] != float64(2) || v["streak"] != "2 W" {
+		t.Fatalf("form = wins:%v losses:%v unknown:%v streak:%v, want 2-1 (2 unknown) streak 2 W", v["wins"], v["losses"], v["unknown"], v["streak"])
+	}
+	matches := list(v, "matches")
+	if len(matches) != 5 || matches[0]["result"] != "unknown" || matches[1]["result"] != "win" || matches[2]["result"] != "unknown" || matches[3]["result"] != "win" || matches[4]["result"] != "loss" {
+		t.Fatalf("match results = %v", matches)
+	}
+
+	// All-unknown window produces empty streak and human output shows unknown count + streak none.
+	testenv.Isolate(t)
+	seedStore(t, "pro-matches", "match_id", `[
+ {"match_id":301,"start_time":1765000000,"radiant_name":"Team Liquid","radiant_team_id":2163,"dire_name":"Team Spirit","dire_team_id":7119388,"radiant_win":null,"radiant_score":0,"dire_score":0,"league_name":"DreamLeague"}]`)
+	v, code = runNovel(t, "team-form", "Team Spirit")
+	if code != 0 {
+		t.Fatalf("all-unknown exit %d", code)
+	}
+	if v["wins"] != float64(0) || v["losses"] != float64(0) || v["unknown"] != float64(1) || v["streak"] != "" {
+		t.Fatalf("all-unknown form = %v, want 0-0 unknown=1 streak=''", v)
+	}
+	out, _, code := runNovelRaw(t, "team-form", "Team Spirit", "--human-friendly")
+	if code != 0 {
+		t.Fatalf("human all-unknown exit %d", code)
+	}
+	if !strings.Contains(out, "0-0 (1 unknown)") || !strings.Contains(out, "streak none") {
+		t.Fatalf("human output missing unknown/streak none: %s", out)
+	}
+}
+
+func TestTeamFormVsResolutionAmbiguityAndNumericLeague(t *testing.T) {
+	testenv.Isolate(t)
+	seedStore(t, "pro-matches", "match_id", `[
+ {"match_id":405,"start_time":1765000000,"radiant_name":"Team Spirit","radiant_team_id":7119388,"dire_name":"Team Liquid","dire_team_id":2163,"radiant_win":true,"radiant_score":30,"dire_score":12,"league_name":"DreamLeague Season 25"},
+ {"match_id":404,"start_time":1764900000,"radiant_name":"Team Spirit","radiant_team_id":7119388,"dire_name":"Team Liquid Academy","dire_team_id":888888,"radiant_win":false,"radiant_score":15,"dire_score":28,"league_name":"DreamLeague Season 25"},
+ {"match_id":403,"start_time":1764800000,"radiant_name":"Team Falcons","radiant_team_id":9247354,"dire_name":"Team Spirit","dire_team_id":7119388,"radiant_win":true,"radiant_score":25,"dire_score":20,"league_name":"PGL Wallachia"},
+ {"match_id":402,"start_time":1764700000,"radiant_name":"Alpha Stack","radiant_team_id":0,"dire_name":"Alpha Mix","dire_team_id":0,"radiant_win":true,"radiant_score":20,"dire_score":10,"league_name":"Open Qualifier"}]`)
+
+	// Ambiguous --vs fragment must be rejected rather than blending multiple opponents.
+	if _, code := runNovel(t, "team-form", "Team Spirit", "--vs", "team"); code != 2 {
+		t.Fatalf("ambiguous --vs team exit = %d, want 2", code)
+	}
+	if _, code := runNovel(t, "team-form", "Team Spirit", "--vs", "liquid"); code != 2 {
+		t.Fatalf("ambiguous --vs liquid (Liquid vs Liquid Academy) exit = %d, want 2", code)
+	}
+	// Exact opponent name must match only Team Liquid, not Team Liquid Academy.
+	vsExact, code := runNovel(t, "team-form", "Team Spirit", "--vs", "Team Liquid")
+	if code != 0 {
+		t.Fatalf("exact --vs Team Liquid exit %d", code)
+	}
+	if got := list(vsExact, "matches"); len(got) != 1 || got[0]["match_id"] != float64(405) || vsExact["wins"] != float64(1) || vsExact["losses"] != float64(0) {
+		t.Fatalf("exact --vs Team Liquid mixed opponents: %v", vsExact)
+	}
+	// Numeric opponent team id resolves cleanly.
+	vsID, code := runNovel(t, "team-form", "Team Spirit", "--vs", "2163")
+	if code != 0 {
+		t.Fatalf("numeric --vs 2163 exit %d", code)
+	}
+	if got := list(vsID, "matches"); len(got) != 1 || got[0]["match_id"] != float64(405) || vsID["opponent"] != "Team Liquid" {
+		t.Fatalf("numeric --vs 2163 = %v", vsID)
+	}
+	// Unknown opponent returns exit 3.
+	if _, code := runNovel(t, "team-form", "Team Spirit", "--vs", "Nonexistent"); code != 3 {
+		t.Fatalf("unknown --vs exit = %d, want 3", code)
+	}
+	// Two id-less teams matching the same fragment are still treated as ambiguous.
+	if _, code := runNovel(t, "team-form", "alpha"); code != 2 {
+		t.Fatalf("ambiguous id-less teams exit = %d, want 2", code)
+	}
+	// Numeric --league fragment matches season numbers in league names.
+	lg, code := runNovel(t, "team-form", "Team Spirit", "--league", "25")
+	if code != 0 {
+		t.Fatalf("numeric --league 25 exit %d", code)
+	}
+	if got := list(lg, "matches"); len(got) != 2 {
+		t.Fatalf("--league 25 matches = %v, want 2 DreamLeague Season 25 matches", got)
+	}
+}
+
+func TestWhoisAndMatchesSummaryHandleNullRadiantWinAndPlayerSlot(t *testing.T) {
+	testenv.Isolate(t)
+	fixtureServer(t, map[string]string{
+		"/heroes":            fixtureHeroes,
+		"/players/87":        `{"profile":{"personaname":"tester"},"rank_tier":54,"computed_mmr":3200}`,
+		"/players/87/wl":     `{"win":60,"lose":40}`,
+		"/players/87/heroes": `[{"hero_id":1,"games":40,"win":28}]`,
+		"/players/87/recentMatches": `[
+ {"match_id":11,"hero_id":14,"player_slot":130,"radiant_win":null,"kills":5,"deaths":2,"assists":7,"duration":2400,"start_time":1764900000,"game_mode":22},
+ {"match_id":12,"hero_id":1,"player_slot":null,"radiant_win":true,"kills":3,"deaths":1,"assists":4,"duration":1800,"start_time":1764800000,"game_mode":22}]`,
+		"/matches/456": `{"match_id":456,"radiant_win":null,"radiant_score":11,"dire_score":12,"duration":1985,"start_time":1764900000,
+ "radiant_team":{"name":"Team Liquid"},"dire_team":{"name":"Team Spirit"},
+ "players":[{"player_slot":null,"personaname":"p0","hero_id":1,"kills":2,"deaths":1,"assists":3}]}`,
+	})
+
+	w, code := runNovel(t, "whois", "87")
+	if code != 0 {
+		t.Fatalf("whois exit %d", code)
+	}
+	rm := list(w, "recent_matches")
+	if len(rm) != 2 || rm[0]["result"] != "unknown" || rm[1]["result"] != "unknown" {
+		t.Fatalf("whois null radiant_win/player_slot should yield unknown results, got %v", rm)
+	}
+
+	s, code := runNovel(t, "matches", "summary", "456")
+	if code != 0 {
+		t.Fatalf("matches summary exit %d", code)
+	}
+	if s["winner"] != "unknown" {
+		t.Fatalf("matches summary null radiant_win winner = %v, want unknown", s["winner"])
+	}
+	players := list(s, "players")
+	if len(players) != 1 || players[0]["side"] != "unknown" {
+		t.Fatalf("matches summary null player_slot side = %v, want unknown", players)
+	}
+	human, _, code := runNovelRaw(t, "matches", "summary", "456", "--human-friendly")
+	if code != 0 {
+		t.Fatalf("matches summary human exit %d", code)
+	}
+	if !strings.Contains(human, "winner unknown") || strings.Contains(human, "Team Spirit won") {
+		t.Fatalf("matches summary human output invented winner: %s", human)
+	}
+}
+
+func TestWhoisHelpDocumentsAccurateAPICallCounts(t *testing.T) {
+	testenv.Isolate(t)
+	help, _, code := runNovelRaw(t, "whois", "--help")
+	if code != 0 {
+		t.Fatalf("whois --help exit %d", code)
+	}
+	if !strings.Contains(help, "4-5 API calls") || !strings.Contains(help, "5-6") {
+		t.Fatalf("whois --help must document 4-5 / 5-6 API calls, got:\n%s", help)
+	}
+}
+
+func TestLiveDataSourceSkipsLocalStoreOnWhoisAndPool(t *testing.T) {
+	testenv.Isolate(t)
+	// Seed stale local hero names that differ from the live API.
+	seedStore(t, "heroes", "id", `[{"id":1,"name":"npc_dota_hero_antimage","localized_name":"Stale Local Hero"}]`)
+	seedStore(t, "hero-stats", "id", `[{"id":1,"localized_name":"Stale Local Hero","5_pick":1000,"5_win":100}]`)
+
+	hits := map[string]int{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits[r.URL.Path]++
+		routes := map[string]string{
+			"/heroes":                   fixtureHeroes,
+			"/heroStats":                fixtureHeroStats,
+			"/players/87":               `{"profile":{"personaname":"tester"},"rank_tier":54}`,
+			"/players/87/wl":            `{"win":10,"lose":10}`,
+			"/players/87/heroes":        `[{"hero_id":1,"games":40,"win":28}]`,
+			"/players/87/recentMatches": `[{"match_id":9,"hero_id":1,"player_slot":0,"radiant_win":true,"kills":5,"deaths":2,"assists":7,"duration":2400,"start_time":1764900000,"game_mode":22}]`,
+		}
+		body, ok := routes[r.URL.Path]
+		if !ok {
+			http.Error(w, `{"error":"not found"}`, http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("OPENDOTA_BASE_URL", srv.URL)
+
+	w, code := runNovel(t, "whois", "87", "--data-source", "live")
+	if code != 0 {
+		t.Fatalf("whois --data-source live exit %d", code)
+	}
+	if hits["/heroes"] == 0 {
+		t.Fatalf("whois --data-source live read local store instead of fetching /heroes")
+	}
+	if th := list(w, "top_heroes"); len(th) == 0 || th[0]["hero"] != "Anti-Mage" {
+		t.Fatalf("whois --data-source live hero = %v, want live Anti-Mage", th)
+	}
+
+	p, code := runNovel(t, "pool", "87", "--bracket", "5", "--min-games", "5", "--data-source", "live")
+	if code != 0 {
+		t.Fatalf("pool --data-source live exit %d", code)
+	}
+	if hits["/heroStats"] == 0 || p["meta_source"] != "live" {
+		t.Fatalf("pool --data-source live did not fetch /heroStats live (hits=%d, meta_source=%v)", hits["/heroStats"], p["meta_source"])
 	}
 }

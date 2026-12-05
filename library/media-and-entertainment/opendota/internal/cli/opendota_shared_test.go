@@ -66,3 +66,28 @@ func TestMatchWonAndRankTier(t *testing.T) {
 		t.Fatalf("termSafe did not strip control characters: %q", termSafe("a\x1b[31mb\nc"))
 	}
 }
+
+func TestBoolAndNumFieldOK(t *testing.T) {
+	obj := map[string]any{"b_true": true, "b_false": false, "b_null": nil, "n_zero": float64(0), "n_null": nil, "n_str": "128"}
+	if v, ok := boolField(obj, "b_true"); !ok || !v {
+		t.Fatalf("boolField b_true = %v, %v", v, ok)
+	}
+	if v, ok := boolField(obj, "b_false"); !ok || v {
+		t.Fatalf("boolField b_false = %v, %v", v, ok)
+	}
+	if _, ok := boolField(obj, "b_null"); ok {
+		t.Fatalf("boolField b_null must be false")
+	}
+	if _, ok := boolField(obj, "missing"); ok {
+		t.Fatalf("boolField missing must be false")
+	}
+	if v, ok := numFieldOK(obj, "n_zero"); !ok || v != 0 {
+		t.Fatalf("numFieldOK n_zero = %v, %v", v, ok)
+	}
+	if v, ok := numFieldOK(obj, "n_str"); !ok || v != 128 {
+		t.Fatalf("numFieldOK n_str = %v, %v", v, ok)
+	}
+	if _, ok := numFieldOK(obj, "n_null"); ok {
+		t.Fatalf("numFieldOK n_null must be false")
+	}
+}

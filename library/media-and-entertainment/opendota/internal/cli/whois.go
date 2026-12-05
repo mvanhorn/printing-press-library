@@ -81,7 +81,8 @@ func newNovelWhoisCmd(flags *rootFlags) *cobra.Command {
 One view of a Dota 2 player: profile, medal, win/loss, most-played heroes and the
 last matches, with hero names resolved. Accepts a numeric account id (Steam32) or a
 persona name; a name is resolved through player search and the top hit is used.
-Costs 4 API calls (5 with a name search).`, "\n"),
+Costs 4-5 API calls for an account id (4 when heroes are synced locally, 5
+otherwise), or 5-6 with a name search.`, "\n"),
 		Example: strings.Trim(`
   opendota-pp-cli whois 87278757 --agent
   opendota-pp-cli whois miracle --heroes 3 --matches 5`, "\n"),
@@ -90,9 +91,15 @@ Costs 4 API calls (5 with a name search).`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if len(args) == 0 {
+			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("player name or account id is required"))
+			}
+			if heroesN < 0 {
+				return usageErr(fmt.Errorf("--heroes must be 0 or more, got %d", heroesN))
+			}
+			if matchesN < 0 {
+				return usageErr(fmt.Errorf("--matches must be 0 or more, got %d", matchesN))
 			}
 			// Validate inputs before the dry-run preview so bad calls fail here too.
 			if dryRunOK(flags) {
@@ -132,7 +139,7 @@ Costs 4 API calls (5 with a name search).`, "\n"),
 			view.Wins, view.Losses = int(numField(wl, "win")), int(numField(wl, "lose"))
 			view.WinRate = ratio(float64(view.Wins), float64(view.Wins+view.Losses))
 
-			db, _ := openStoreForRead(ctx, "opendota-pp-cli")
+			db := openStoreForLiveFallback(ctx, flags)
 			if db != nil {
 				defer db.Close()
 			}
@@ -167,10 +174,15 @@ Costs 4 API calls (5 with a name search).`, "\n"),
 				if len(view.RecentMatches) >= matchesN {
 					break
 				}
-				radiantWin, _ := m["radiant_win"].(bool)
-				res := "loss"
-				if matchWon(int(numField(m, "player_slot")), radiantWin) {
-					res = "win"
+				res := "unknown"
+				if radiantWin, ok := boolField(m, "radiant_win"); ok {
+					if slot, ok := numFieldOK(m, "player_slot"); ok {
+						if matchWon(int(slot), radiantWin) {
+							res = "win"
+						} else {
+							res = "loss"
+						}
+					}
 				}
 				view.RecentMatches = append(view.RecentMatches, whoisMatch{
 					MatchID: int64(numField(m, "match_id")), Hero: heroName(idx, int(numField(m, "hero_id"))), Result: res,

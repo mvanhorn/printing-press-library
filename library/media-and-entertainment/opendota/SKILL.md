@@ -41,7 +41,7 @@ Every read endpoint of the OpenDota API except the raw-SQL explorer and parse-jo
 
 ## When to Use This CLI
 
-Use for Dota 2 stats questions: a player's record and heroes, a match result, hero meta by rank bracket, counter picks, and pro team form. It is read-only and keyless. Limits: the free tier allows 60 requests/min and 2000/day and the CLI throttles to 1 req/s; whois costs 4 calls (5 with a name lookup), draft 1 per enemy, pool 1-2, so prefer synced data (meta, team-form) for repeated questions. team-form only sees the synced pro-match window; bracket 8 (Immortal) has no hero stats upstream.
+Use for Dota 2 stats questions: a player's record and heroes, a match result, hero meta by rank bracket, counter picks, and pro team form. It is read-only and keyless. Limits: the free tier allows 60 requests/min and 2000/day and the CLI throttles to 1 req/s; whois costs 4-5 calls (5-6 with a name lookup, depending on whether heroes are synced locally), draft 1 per enemy (+1 if heroes are not synced), pool 1-2 (2-3 with a name lookup), so prefer synced data (meta, team-form) for repeated questions. team-form only sees the synced pro-match window; bracket 8 (Immortal) has no hero stats upstream.
 
 ## Anti-triggers
 
@@ -57,7 +57,7 @@ Do not use this CLI for:
 ### Answers in one command
 - **`whois`** — One view of a player: profile, rank, win/loss, most-played heroes and last matches, by name or account ID.
 
-  _Reach for this first when asked about a Dota 2 player; it costs 4 API calls (5 with a name lookup) instead of separate profile, win/loss, heroes and recent-match calls._
+  _Reach for this first when asked about a Dota 2 player; it costs 4-5 API calls (5-6 with a name lookup, depending on whether heroes are synced locally) instead of separate profile, win/loss, heroes and recent-match calls._
 
   ```bash
   opendota-pp-cli whois 87278757 --agent

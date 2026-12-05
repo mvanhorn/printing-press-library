@@ -74,6 +74,12 @@ Run 'opendota-pp-cli sync --resources heroes,hero-stats' first.`, "\n"),
 			if pro && bracket != 0 {
 				return usageErr(fmt.Errorf("--pro and --bracket cannot be combined"))
 			}
+			if minPicks < 0 {
+				return usageErr(fmt.Errorf("--min-picks must be 0 or more, got %d", minPicks))
+			}
+			if limit < 0 {
+				return usageErr(fmt.Errorf("--limit must be 0 or more, got %d", limit))
+			}
 			// Validate inputs before the dry-run preview so bad calls fail here too.
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "meta")

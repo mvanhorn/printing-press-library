@@ -87,7 +87,7 @@ use 'matches <match_id>' with --select instead.`, "\n"),
 			if numField(m, "match_id") == 0 {
 				return notFoundErr(fmt.Errorf("match %d not found", matchID))
 			}
-			db, _ := openStoreForRead(ctx, "opendota-pp-cli")
+			db := openStoreForLiveFallback(ctx, flags)
 			if db != nil {
 				defer db.Close()
 			}
@@ -96,17 +96,21 @@ use 'matches <match_id>' with --select instead.`, "\n"),
 				return err
 			}
 			idx := heroIndex(heroRows)
-			radiantWin, _ := m["radiant_win"].(bool)
+			winnerVal := "unknown"
+			if radiantWin, ok := boolField(m, "radiant_win"); ok {
+				if radiantWin {
+					winnerVal = "radiant"
+				} else {
+					winnerVal = "dire"
+				}
+			}
 			view := matchSummaryView{
-				MatchID: matchID, Winner: "dire", RadiantName: "Radiant", DireName: "Dire",
+				MatchID: matchID, Winner: winnerVal, RadiantName: "Radiant", DireName: "Dire",
 				RadiantScore: int(numField(m, "radiant_score")), DireScore: int(numField(m, "dire_score")),
 				Duration:  fmtDuration(int(numField(m, "duration"))),
 				StartTime: time.Unix(int64(numField(m, "start_time")), 0).UTC().Format(time.RFC3339),
 				Patch:     int(numField(m, "patch")), Players: make([]summaryPlayer, 0, 10),
 				URL: fmt.Sprintf("https://www.opendota.com/matches/%d", matchID),
-			}
-			if radiantWin {
-				view.Winner = "radiant"
 			}
 			if t, ok := m["radiant_team"].(map[string]any); ok && strField(t, "name") != "" {
 				view.RadiantName = strField(t, "name")
@@ -123,9 +127,13 @@ use 'matches <match_id>' with --select instead.`, "\n"),
 				if !ok {
 					continue
 				}
-				side := "dire"
-				if int(numField(p, "player_slot")) < 128 {
-					side = "radiant"
+				side := "unknown"
+				if slot, ok := numFieldOK(p, "player_slot"); ok {
+					if int(slot) < 128 {
+						side = "radiant"
+					} else {
+						side = "dire"
+					}
 				}
 				name := strField(p, "personaname")
 				if name == "" {
@@ -143,11 +151,14 @@ use 'matches <match_id>' with --select instead.`, "\n"),
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				out := cmd.OutOrStdout()
-				winner := view.DireName
-				if radiantWin {
-					winner = view.RadiantName
+				switch view.Winner {
+				case "radiant":
+					fmt.Fprintf(out, "Match %d: %s %d - %d %s, %s won in %s\n", matchID, view.RadiantName, view.RadiantScore, view.DireScore, view.DireName, view.RadiantName, view.Duration)
+				case "dire":
+					fmt.Fprintf(out, "Match %d: %s %d - %d %s, %s won in %s\n", matchID, view.RadiantName, view.RadiantScore, view.DireScore, view.DireName, view.DireName, view.Duration)
+				default:
+					fmt.Fprintf(out, "Match %d: %s %d - %d %s, winner unknown in %s\n", matchID, view.RadiantName, view.RadiantScore, view.DireScore, view.DireName, view.Duration)
 				}
-				fmt.Fprintf(out, "Match %d: %s %d - %d %s, %s won in %s\n", matchID, view.RadiantName, view.RadiantScore, view.DireScore, view.DireName, winner, view.Duration)
 				if view.League != "" {
 					fmt.Fprintf(out, "League: %s\n", view.League)
 				}

@@ -150,7 +150,7 @@ opendota-pp-cli matches summary 9119576104
 ### Answers in one command
 - **`whois`** — One view of a player: profile, rank, win/loss, most-played heroes and last matches, by name or account ID.
 
-  _Reach for this first when asked about a Dota 2 player; it costs 4 API calls (5 with a name lookup) instead of separate profile, win/loss, heroes and recent-match calls._
+  _Reach for this first when asked about a Dota 2 player; it costs 4-5 API calls (5-6 with a name lookup, depending on whether heroes are synced locally) instead of separate profile, win/loss, heroes and recent-match calls._
 
   ```bash
   opendota-pp-cli whois 87278757 --agent
