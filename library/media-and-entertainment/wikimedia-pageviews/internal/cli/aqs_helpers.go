@@ -232,8 +232,11 @@ func pctChange(cur, prev int64) *float64 {
 
 // wantJSON mirrors the generated commands: JSON when asked or when stdout is
 // not a terminal.
+// outputIsTerminal is a seam so tests can exercise terminal-only output.
+var outputIsTerminal = isTerminal
+
 func wantJSON(cmd *cobra.Command, flags *rootFlags) bool {
-	return flags.asJSON || flags.selectFields != "" || !isTerminal(cmd.OutOrStdout())
+	return flags.asJSON || flags.selectFields != "" || !outputIsTerminal(cmd.OutOrStdout())
 }
 
 // emit prints v as JSON (honoring --select/--compact) or as a table.
@@ -300,4 +303,10 @@ func errNoArticleData(article, project string, start, end time.Time) error {
 func lastCompleteMonthEnd(now time.Time) time.Time {
 	first := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	return first.AddDate(0, 0, -1)
+}
+
+// humanTableOutput reports whether the command is printing the padded human
+// table, the only mode where extra prose lines may follow the rows.
+func humanTableOutput(cmd *cobra.Command, flags *rootFlags) bool {
+	return !flags.csv && !flags.plain && !wantJSON(cmd, flags)
 }

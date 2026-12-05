@@ -97,7 +97,7 @@ func newNovelSpikesCmd(flags *rootFlags) *cobra.Command {
 			for _, s := range res.Spikes {
 				rows = append(rows, []string{s.Date, i64(s.Views), fmt.Sprintf("%.1f", s.Baseline), fmt.Sprintf("%.2fx", s.Multiplier)})
 			}
-			if !wantJSON(cmd, flags) && len(rows) == 0 {
+			if humanTableOutput(cmd, flags) && len(rows) == 0 {
 				fmt.Fprintf(cmd.OutOrStdout(), "No spikes >= %.1fx in %s to %s.\n", threshold, res.Start, res.End)
 				return nil
 			}

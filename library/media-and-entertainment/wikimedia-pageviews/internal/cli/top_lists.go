@@ -121,3 +121,24 @@ func filterNoise(list []topArticle, include bool) []topArticle {
 	}
 	return out
 }
+
+// shouldSaveTopLists honors --no-save and the operator's local-data switch,
+// which outranks every flag.
+func shouldSaveTopLists(noSave bool) bool {
+	return !noSave && !localDataDisabled()
+}
+
+// topHistorySourceErr validates the mixed-mode top-history command: saved
+// lists are local, --fetch-days calls the API and saves what it fetches.
+func topHistorySourceErr(dataSource string, dataSourceSet bool, fetchDays int) error {
+	if fetchDays > 0 && localDataDisabled() {
+		return fmt.Errorf("--fetch-days is disabled while %s=1: it would save API data to the local store", noLocalDataEnvVar)
+	}
+	if fetchDays > 0 && dataSource == "local" {
+		return fmt.Errorf("--fetch-days calls the API, which --data-source local forbids; drop --fetch-days to read saved lists only")
+	}
+	if fetchDays == 0 && dataSourceSet && dataSource == "live" {
+		return fmt.Errorf("top-history reads saved top lists; with --data-source live add --fetch-days N to download them")
+	}
+	return nil
+}

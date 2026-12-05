@@ -106,7 +106,7 @@ func newNovelBreakdownCmd(flags *rootFlags) *cobra.Command {
 			if err := emit(cmd, flags, res, []string{"DIMENSION", "VALUE", "VIEWS", "SHARE"}, rows); err != nil {
 				return err
 			}
-			if !wantJSON(cmd, flags) {
+			if humanTableOutput(cmd, flags) {
 				fmt.Fprintf(cmd.OutOrStdout(), "\nbot_suspect: %v\n", res.BotSuspect)
 				for _, r := range res.BotReasons {
 					fmt.Fprintf(cmd.OutOrStdout(), "  - %s\n", r)

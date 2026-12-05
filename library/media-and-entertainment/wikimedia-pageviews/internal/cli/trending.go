@@ -86,7 +86,7 @@ func newNovelTrendingCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "trending",
 		Short: "Biggest risers and new entries in a project's daily top list versus a baseline day",
-		Long: "Diffs the daily top-1000 list against the list --baseline days earlier, with Main_Page, Special: and other non-article pages removed (English namespace names). dropped_out lists baseline top-100 articles missing from the day's list. Both lists are saved locally for top-history.\n\n" +
+		Long: "Diffs the daily top-1000 list against the list --baseline days earlier, with Main_Page, Special: and other non-article pages removed (English namespace names). dropped_out lists baseline top-100 articles missing from the day's list. Both lists are saved locally for top-history unless --no-save or WIKIMEDIA_PAGEVIEWS_NO_LOCAL_DATA=1 is set.\n\n" +
 			"Use this command for today's movers in a project's top list. Do NOT use this command for one article's history in top lists; use 'top-history' instead.",
 		Example:     "  wikimedia-pageviews-pp-cli trending --project en.wikipedia --date 2026-12-02 --agent",
 		Args:        cobra.NoArgs,
@@ -125,7 +125,7 @@ func newNovelTrendingCmd(flags *rootFlags) *cobra.Command {
 			if !ok {
 				return notFoundErr(fmt.Errorf("no top list for %s on %s", project, base.Format("2006-01-02")))
 			}
-			if !noSave {
+			if shouldSaveTopLists(noSave) {
 				if db, err := openTopStore(cmd.Context()); err == nil {
 					for _, snap := range []struct {
 						d time.Time

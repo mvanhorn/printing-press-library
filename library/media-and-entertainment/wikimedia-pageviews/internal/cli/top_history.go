@@ -1,6 +1,7 @@
 // Copyright 2026 Matt Van Horn and contributors. Licensed under Apache-2.0. See LICENSE.
 // Hand-written novel command.
-// pp:data-source local
+// Mixed-mode command (local reads, live --fetch-days): intentionally
+// unannotated for pp:data-source; RunE validates --data-source itself.
 
 package cli
 
@@ -112,10 +113,13 @@ func newNovelTopHistoryCmd(flags *rootFlags) *cobra.Command {
 			"Use this command for one article's record in saved top lists. Do NOT use this command for today's movers; use 'trending' instead.",
 		Example:     "  wikimedia-pageviews-pp-cli top-history Albert_Einstein --project en.wikipedia --fetch-days 7 --agent",
 		Args:        cobra.ExactArgs(1),
-		Annotations: map[string]string{"pp:happy-args": "article=Albert_Einstein;--fetch-days=2", "mcp:read-only": "true", "pp:data-source": "local"},
+		Annotations: map[string]string{"pp:happy-args": "article=Albert_Einstein;--fetch-days=2", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if fetchDays < 0 || fetchDays > 90 {
 				return usageErr(fmt.Errorf("--fetch-days must be between 0 and 90"))
+			}
+			if err := topHistorySourceErr(flags.dataSource, cmd.Flags().Changed("data-source"), fetchDays); err != nil {
+				return usageErr(err)
 			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "top-history")
