@@ -515,6 +515,9 @@ func TestFencedCodeSpansCommonMarkSpec(t *testing.T) {
 		{"comment in list item ends with item", "- <!--\n  ```\n- Real prose.\n", nil, []string{"Real prose."}},
 		{"inline code mentioning comment", "Use `<!--` here.\n```\ncode\n```\nafter\n", []string{"code"}, []string{"after"}},
 		{"fence content looking like comment", "```\n<!--\n```\nReal prose.\n", []string{"<!--"}, []string{"Real prose."}},
+		{"new fence after blockquote fence is not its closer", "> ```\n> code\n```\nteh code\n```\nafter\n", []string{"code", "teh code"}, []string{"after"}},
+		{"new fence after list item fence is not its closer", "- ```\n  code\n```\nteh code\n```\nafter\n", []string{"code", "teh code"}, []string{"after"}},
+		{"new fence after nested quote fence is not its closer", "> > ~~~\n> > code\n> ~~~\n> teh code\n> ~~~\nafter\n", []string{"teh code"}, []string{"after"}},
 		{"list then quote then fence", "1. Intro\n\n   > Quote\n\n   ~~~sh\n   echo teh\n   ~~~\n", []string{"echo teh"}, []string{"Intro", "Quote"}},
 		{"list then quote then unclosed fence then sibling", "1. Intro\n\n   > Quote\n\n   ~~~sh\n   echo teh\n2. This are wrong.\n", []string{"echo teh"}, []string{"This are wrong."}},
 	}
@@ -594,5 +597,29 @@ func TestMarkdownSegmentsMaskCodeAndHTMLNodes(t *testing.T) {
 	}
 	if all.String() != doc {
 		t.Fatal("segments do not reassemble the document")
+	}
+}
+
+// A fence that opens right after a blockquote or list item fence ends is its
+// own block: the closer check must not swallow its opening line, and its
+// content stays masked.
+func TestAdjacentFenceBlocksStayMasked(t *testing.T) {
+	for _, doc := range []string{"> ```\n> code\n```\nteh code\n```\nThis are wrong.\n", "- ```\n  code\n```\nteh code\n```\nThis are wrong.\n"} {
+		spans := FencedCodeSpans(doc)
+		if len(spans) != 2 {
+			t.Fatalf("%q: spans = %v, want two blocks", doc, spans)
+		}
+		if spans[0][1] >= spans[1][0] {
+			t.Fatalf("%q: first block %v runs into the second %v", doc, spans[0], spans[1])
+		}
+		var prose strings.Builder
+		for _, s := range MarkdownSegments(doc) {
+			if !s.Markup {
+				prose.WriteString(s.Text)
+			}
+		}
+		if strings.Contains(prose.String(), "teh") || !strings.Contains(prose.String(), "This are wrong.") {
+			t.Fatalf("%q: prose = %q", doc, prose.String())
+		}
 	}
 }

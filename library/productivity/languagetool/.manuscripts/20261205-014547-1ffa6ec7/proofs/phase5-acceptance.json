@@ -12,15 +12,15 @@
   "live_happy_path_runs": [
     {
       "command": "words add",
-      "source_fingerprint": "de84ebbd1d89163e094ca02bed85004a4301f061ec3f30bdb1cc0d54b49e64c1",
-      "ran_at": "2026-12-05T13:03:45.969679Z",
+      "source_fingerprint": "7de84daa7389250c031b5943701062e0f8dcf85763fa129994983af50dab2742",
+      "ran_at": "2026-12-05T13:15:34.59821Z",
       "reused": true
     }
   ],
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "de84ebbd1d89163e094ca02bed85004a4301f061ec3f30bdb1cc0d54b49e64c1",
+  "source_fingerprint": "7de84daa7389250c031b5943701062e0f8dcf85763fa129994983af50dab2742",
   "source_files": {
     "cmd/languagetool-pp-cli/main.go": "bfb38610698bcb6d0e89ef6edd5f8e80135b223df9c3ee21a759f274c042575f",
     "cmd/languagetool-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -176,8 +176,8 @@
     "internal/lt/filter.go": "49053977ef5279c39c84e1ca5ca660b1e9f8a642ffff0056918fd86d55345767",
     "internal/lt/gitdiff.go": "34ce6a9e564a4211a9f052cc44d40bd0192116945c3a359c4256c2f1cf22f61d",
     "internal/lt/history.go": "a75a0a72ff4cb74b75f4df6cd7b613b6b3c47e78200bbcf7fa696d34a25cdaa2",
-    "internal/lt/lt_test.go": "392500b83ddf5f2f0e05b3e9fa10ca591fab65323d96b8bfd25da5d2c59d68d6",
-    "internal/lt/markdown_ast.go": "ffdbff4bc80adf3c38f17356502b81a9e93bc1f9a3a0bccec0ea6f405967ee6d",
+    "internal/lt/lt_test.go": "2d359e2dd302e0f63ca66b576959020ad85e574bb57ef02dcba4aa1c49fbfae6",
+    "internal/lt/markdown_ast.go": "8534f2a3343bb4362ed0b90068391f94124334d7ea48f542fe31fb3783531969",
     "internal/lt/report.go": "f86a91b6d052ffad4a497ca5c5b7ed9a30dd94346fac377d4bb1fb46022a6dff",
     "internal/lt/text.go": "14980472004a0c45fd84a1ffa1ed3e4b39d4014d5730b8dba6da6d4865e3a859",
     "internal/lt/types.go": "05ce3c370b20d979af73094de6a64837a1c94d9f5fa0f8b18854e0b7c40e4275",

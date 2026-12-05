@@ -13,7 +13,8 @@
   ],
   "markers": [
     "markdownMarkup(doc)",
+    "fencedEnd(doc, f, opens)",
     "github.com/yuin/goldmark v1.8.7"
   ],
-  "validated_outcome": "TestFencedCodeSpansCommonMarkSpec (36 CommonMark cases, including list > quote > fence), TestUnclosedListFenceKeepsLaterProse and TestMarkdownSegmentsMaskCodeAndHTMLNodes pass; govulncheck reports 0 vulnerabilities."
+  "validated_outcome": "TestFencedCodeSpansCommonMarkSpec (39 CommonMark and review cases, including list > quote > fence and new fences right after blockquote and list item fences), TestAdjacentFenceBlocksStayMasked, TestUnclosedListFenceKeepsLaterProse and TestMarkdownSegmentsMaskCodeAndHTMLNodes pass; govulncheck reports 0 vulnerabilities."
 }

@@ -37,13 +37,14 @@ func markdownMarkup(doc string) []mdRange {
 	src := []byte(doc)
 	root := goldmark.New().Parser().Parse(text.NewReader(src))
 	var out []mdRange
+	var fences []*ast.FencedCodeBlock
 	_ = ast.Walk(root, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
 			return ast.WalkContinue, nil
 		}
 		switch v := n.(type) {
 		case *ast.FencedCodeBlock:
-			out = append(out, mdRange{start: v.Pos(), end: fencedEnd(doc, v), kind: mdBlock, fenced: true})
+			fences = append(fences, v)
 			return ast.WalkSkipChildren, nil
 		case *ast.CodeBlock:
 			if l := v.Lines(); l.Len() > 0 {
@@ -78,6 +79,16 @@ func markdownMarkup(doc string) []mdRange {
 		}
 		return ast.WalkContinue, nil
 	})
+	// A line where goldmark opened another fenced block belongs to that new
+	// block (for example a fence after a blockquote ends), so it can never
+	// be the closing fence of the block before it.
+	opens := make(map[int]bool, len(fences))
+	for _, f := range fences {
+		opens[lineStartOf(doc, f.Pos())] = true
+	}
+	for _, f := range fences {
+		out = append(out, mdRange{start: f.Pos(), end: fencedEnd(doc, f, opens), kind: mdBlock, fenced: true})
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].start < out[j].start })
 	return out
 }
@@ -98,9 +109,10 @@ func FencedCodeSpans(doc string) [][2]int {
 // fence position and the content lines but not the closing fence, so the
 // line after the content is included when it is a closing fence (same
 // character, at least as long, nothing after it once container markers are
-// stripped). Otherwise the block was closed implicitly by its container or
-// the end of the document.
-func fencedEnd(doc string, n *ast.FencedCodeBlock) int {
+// stripped) and goldmark did not open a new fenced block on it (opens holds
+// the line starts of every fenced block). Otherwise the block was closed
+// implicitly by its container or the end of the document.
+func fencedEnd(doc string, n *ast.FencedCodeBlock, opens map[int]bool) int {
 	open := doc[n.Pos():]
 	ch := open[0]
 	runLen := 0
@@ -115,6 +127,9 @@ func fencedEnd(doc string, n *ast.FencedCodeBlock) int {
 		return len(doc)
 	}
 	next := end + 1
+	if opens[next] {
+		return end
+	}
 	nextEnd := lineEndAt(doc, next)
 	line := strings.TrimLeft(doc[next:nextEnd], " >\t")
 	k := 0
