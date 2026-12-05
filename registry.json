@@ -14560,6 +14560,12 @@
         "List every name@X version of a formula family with stable version, deprecation and installs."
       ],
       "path": "library/developer-tools/homebrew",
+      "release": {
+        "cli_name": "homebrew-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:31:58Z",
+        "source_commit": "d93c7c70a99cb0d995ae76046712714870fff8fb"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
