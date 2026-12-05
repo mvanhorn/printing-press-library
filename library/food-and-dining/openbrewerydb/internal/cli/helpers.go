@@ -695,11 +695,13 @@ func syncCheckpointScope(resource string, dependent bool, userParams *syncUserPa
 		// Later sources overwrite earlier ones, matching applyTo. Dependent
 		// walks never send flat --param, so that map must not key them.
 		chosen := map[string]string{}
+		// Every filter param keys the checkpoint, not only tenant-scope ones:
+		// a resume cursor from a filtered walk (e.g. by_state=oregon) points
+		// into a different result list, so an unfiltered sync must never
+		// continue from it.
 		take := func(src map[string]string) {
 			for name, value := range src {
-				if syncParamIsGlobalScope(name) {
-					chosen[name] = value
-				}
+				chosen[name] = value
 			}
 		}
 		if !dependent {
