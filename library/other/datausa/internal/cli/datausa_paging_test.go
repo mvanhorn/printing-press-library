@@ -4,9 +4,11 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -69,9 +71,9 @@ func TestParseTesseractLimit(t *testing.T) {
 
 func TestWalkTesseractPagesDataUsesPageTotal(t *testing.T) {
 	f := &fakeTesseract{total: 25, itemsKey: "data", pageBlock: true}
-	raw, err := walkTesseractPages(context.Background(), f, "/tesseract/data.jsonrecords", map[string]string{"limit": "10", "cube": "c"}, "data")
-	if err != nil {
-		t.Fatal(err)
+	raw, truncated, err := walkTesseractPages(context.Background(), f, "/tesseract/data.jsonrecords", map[string]string{"limit": "10", "cube": "c"}, "data")
+	if err != nil || truncated {
+		t.Fatal(err, truncated)
 	}
 	items, page := decodeWalk(t, raw, "data")
 	if len(items) != 25 || items[24]["n"] != 24 {
@@ -92,9 +94,9 @@ func TestWalkTesseractPagesDataUsesPageTotal(t *testing.T) {
 
 func TestWalkTesseractPagesStartsAtOffset(t *testing.T) {
 	f := &fakeTesseract{total: 12, itemsKey: "data", pageBlock: true}
-	raw, err := walkTesseractPages(context.Background(), f, "/p", map[string]string{"limit": "5,4"}, "data")
-	if err != nil {
-		t.Fatal(err)
+	raw, truncated, err := walkTesseractPages(context.Background(), f, "/p", map[string]string{"limit": "5,4"}, "data")
+	if err != nil || truncated {
+		t.Fatal(err, truncated)
 	}
 	items, page := decodeWalk(t, raw, "data")
 	if len(items) != 8 || items[0]["n"] != 4 {
@@ -107,9 +109,9 @@ func TestWalkTesseractPagesStartsAtOffset(t *testing.T) {
 
 func TestWalkTesseractPagesMembersStopsOnShortPage(t *testing.T) {
 	f := &fakeTesseract{total: 7, itemsKey: "members"}
-	raw, err := walkTesseractPages(context.Background(), f, "/tesseract/members", map[string]string{"limit": "3"}, "members")
-	if err != nil {
-		t.Fatal(err)
+	raw, truncated, err := walkTesseractPages(context.Background(), f, "/tesseract/members", map[string]string{"limit": "3"}, "members")
+	if err != nil || truncated {
+		t.Fatal(err, truncated)
 	}
 	items, page := decodeWalk(t, raw, "members")
 	if len(items) != 7 || page != nil {
@@ -122,9 +124,9 @@ func TestWalkTesseractPagesMembersStopsOnShortPage(t *testing.T) {
 
 func TestWalkTesseractPagesExactMultipleWithoutPageBlock(t *testing.T) {
 	f := &fakeTesseract{total: 6, itemsKey: "members"}
-	raw, err := walkTesseractPages(context.Background(), f, "/p", map[string]string{"limit": "3"}, "members")
-	if err != nil {
-		t.Fatal(err)
+	raw, truncated, err := walkTesseractPages(context.Background(), f, "/p", map[string]string{"limit": "3"}, "members")
+	if err != nil || truncated {
+		t.Fatal(err, truncated)
 	}
 	items, _ := decodeWalk(t, raw, "members")
 	if len(items) != 6 || len(f.calls) != 3 {
@@ -180,5 +182,89 @@ func TestBuildTrendNoValues(t *testing.T) {
 	pts, first, _, missing, total, _ := buildTrend([]trendPoint{{Year: 2020}})
 	if first != 0 || total != nil || len(missing) != 0 || !pts[0].Missing {
 		t.Fatalf("unexpected %+v %d %v", pts, first, missing)
+	}
+}
+
+func withMaxPages(t *testing.T, n int) {
+	t.Helper()
+	old := tesseractMaxPages
+	tesseractMaxPages = n
+	t.Cleanup(func() { tesseractMaxPages = old })
+}
+
+func TestWalkTesseractPagesCapReportsTruncationWithPageBlock(t *testing.T) {
+	withMaxPages(t, 2)
+	f := &fakeTesseract{total: 25, itemsKey: "data", pageBlock: true}
+	raw, truncated, err := walkTesseractPages(context.Background(), f, "/p", map[string]string{"limit": "10"}, "data")
+	if err != nil || !truncated {
+		t.Fatalf("truncated=%v err=%v, want truncated", truncated, err)
+	}
+	items, page := decodeWalk(t, raw, "data")
+	if len(items) != 20 || page == nil || page.Total != 25 {
+		t.Fatalf("items=%d page=%+v", len(items), page)
+	}
+	meta := map[string]any{}
+	tesseractPageMetaMap(*page, len(items), meta)
+	if meta["has_more"] != true || meta["next_limit"] != "20,20" {
+		t.Fatalf("meta = %v", meta)
+	}
+}
+
+func TestWalkTesseractPagesCapReportsTruncationWithoutPageBlock(t *testing.T) {
+	withMaxPages(t, 2)
+	f := &fakeTesseract{total: 10, itemsKey: "members"}
+	raw, truncated, err := walkTesseractPages(context.Background(), f, "/p", map[string]string{"limit": "3"}, "members")
+	if err != nil || !truncated {
+		t.Fatalf("truncated=%v err=%v, want truncated", truncated, err)
+	}
+	var obj map[string]any
+	_ = json.Unmarshal(raw, &obj)
+	if obj["truncated"] != true || obj["next_limit"] != "3,6" {
+		t.Fatalf("truncation markers missing: %v %v", obj["truncated"], obj["next_limit"])
+	}
+}
+
+func TestReadTesseractAllWritesThroughAndWarns(t *testing.T) {
+	type write struct {
+		resource string
+		body     string
+	}
+	var writes []write
+	old := tesseractCacheWrite
+	tesseractCacheWrite = func(_ context.Context, r string, d json.RawMessage) { writes = append(writes, write{r, string(d)}) }
+	t.Cleanup(func() { tesseractCacheWrite = old })
+
+	f := &fakeTesseract{total: 5, itemsKey: "data", pageBlock: true}
+	data, pageRaw, prov, ok, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil)
+	if err != nil || !ok || prov.Source != "live" {
+		t.Fatalf("ok=%v err=%v prov=%+v", ok, err, prov)
+	}
+	var rows []map[string]int
+	if json.Unmarshal(data, &rows) != nil || len(rows) != 5 || pageRaw == nil {
+		t.Fatalf("data = %s", data)
+	}
+	if len(writes) != 1 || writes[0].resource != "data" || writes[0].body != string(data) {
+		t.Fatalf("write-through = %+v", writes)
+	}
+
+	writes = nil
+	m := &fakeTesseract{total: 4, itemsKey: "members"}
+	mdata, _, _, _, err := readTesseractAll(context.Background(), m, &rootFlags{dataSource: "auto"}, "members", "/m", map[string]string{"limit": "3"}, "members", "", nil)
+	if err != nil || len(writes) != 1 || writes[0].resource != "members" || !strings.Contains(string(mdata), `"members":[`) {
+		t.Fatalf("members write-through = %+v err=%v", writes, err)
+	}
+
+	writes = nil
+	if _, _, _, _, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "live"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil); err != nil || len(writes) != 0 {
+		t.Fatalf("--data-source live must not write through: %+v err=%v", writes, err)
+	}
+
+	withMaxPages(t, 1)
+	var warn bytes.Buffer
+	if _, _, _, _, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", &warn); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(warn.String(), "incomplete (has_more=true)") {
+		t.Fatalf("no truncation warning: %q", warn.String())
 	}
 }

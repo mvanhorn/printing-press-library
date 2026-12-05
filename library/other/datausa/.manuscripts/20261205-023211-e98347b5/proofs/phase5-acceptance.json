@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "4c103c66c25ceeff9651560674ff771b77e9def9853e1d081f20888fc62cbba4",
+  "source_fingerprint": "5f44afc2f33e60ea584fcca2395bed55bbfd02a78760d0afeadf09749462c417",
   "source_files": {
     "cmd/datausa-pp-cli/main.go": "6d4bac3b54513b55392512da6a6db735f698aa071dbf8f8593cd24e44a33ea49",
     "cmd/datausa-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -28,9 +28,9 @@
     "internal/cli/cubes_get.go": "d251ed7f10a3f43353592eecf55d997fed3c69108354cf1532caa4709fb56156",
     "internal/cli/cubes_list.go": "738315475d4aac72816b03e1fd998ed662bfdc036f45b92eb967eb53a5cc2cb5",
     "internal/cli/data_source.go": "fd2c139d60d07c74bc4c634f9511e240dd179c80b47ef707a206f2279f3f0e7b",
-    "internal/cli/datausa_lib.go": "f29714bb5fde5287f26f392380ddbe92aa6492c0df5157eb41db33b5aa8849b3",
+    "internal/cli/datausa_lib.go": "76e2459970a238475d4a9a604f9a90b1485c107ee9fa844f198c19fe80e64beb",
     "internal/cli/datausa_lib_test.go": "996afd3ac94d30be467467c350728bc7b911bb4e3a4600adefe1b86658a7c43e",
-    "internal/cli/datausa_paging_test.go": "33bf28f6a0b049d1efd8910a0287eccc921d409cf9568efd1edaf3ab2fb1071c",
+    "internal/cli/datausa_paging_test.go": "c993d1d3973b1fb82b53ec60abbfe86df9e35f32b9bfad34ac237f1901f42f2c",
     "internal/cli/deliver.go": "fc1c9f1ba9a0c951cf9a07508df5d7f88ef27c151305de30db5f12567e77dd7b",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "b567251dec096001c93e122949bd20eebee3cab1048f38d9fa9828d55bb58062",
@@ -68,8 +68,8 @@
     "internal/cli/playbook_init_test.go": "2df8cbeb87aff8945d9986033a24c9f03e6e6d3916e4dac97673471aec8fbe02",
     "internal/cli/playbooks/embed.go": "0244e8dedda515d87ccac70c19a2e9bc0482013c5f3e33c80b7bda2d870afb35",
     "internal/cli/profile.go": "0d43a7eb86d0797267bdbc86177182820f18b1434fd5791c65afb12d43e88ba3",
-    "internal/cli/promoted_data.go": "14c12004a8bc991361e4807e05e7df38f0a2a6aafadf6ec3114b62fb6e3910ca",
-    "internal/cli/promoted_members.go": "b881d9d6a1c22a91ab3438df65198789a431006871627e62ad05086cc4b904df",
+    "internal/cli/promoted_data.go": "b6f5f500bba4e5e442579942a7ff294fc0753d5227a3447868abaea84593d45e",
+    "internal/cli/promoted_members.go": "df0e9a5ae292195b4acdf492aea9595c0bd4e64c62a1edd2eaaf41b83d4c6a17",
     "internal/cli/promoted_server.go": "ebc9b224025503bdb56d872b308b5a3fe6ca21569768463ab93099817ea2d967",
     "internal/cli/rank.go": "88969d6f94b51ffc69e27d7e009a1ae460f4234b1f7f78040f39b11db82acd40",
     "internal/cli/rank_test.go": "e76f2d9700b98ed7484da68130db0f171db6ba06dcc1f285370120b339b555e6",

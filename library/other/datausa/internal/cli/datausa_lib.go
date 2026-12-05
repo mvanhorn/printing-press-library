@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math"
 	"regexp"
 	"sort"
@@ -413,8 +414,9 @@ func tesseractPageMetaMap(page tesseractPage, n int, meta map[string]any) {
 const tesseractDefaultPageSize = 1000
 
 // tesseractMaxPages caps --all so a server that never shortens a page cannot
-// loop forever.
-const tesseractMaxPages = 5000
+// loop forever. A walk that hits the cap with rows left reports truncation.
+// It is a var so tests can lower it.
+var tesseractMaxPages = 5000
 
 // parseTesseractLimit splits Tesseract's packed "limit[,offset]" value.
 func parseTesseractLimit(v string) (size, offset int, err error) {
@@ -448,10 +450,15 @@ type tesseractGetter interface {
 // no page block, when a page comes back shorter than the page size. The last
 // response is returned with itemsKey replaced by every collected item and,
 // when the server reported a total, a page block covering the full walk.
-func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, params map[string]string, itemsKey string) (json.RawMessage, error) {
+//
+// truncated is true when the page cap stopped the walk with rows left. The
+// returned object then keeps a page block whose total exceeds the rows
+// collected (so has_more is true) or, when the server sent no page block,
+// carries "truncated": true and "next_limit".
+func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, params map[string]string, itemsKey string) (json.RawMessage, bool, error) {
 	size, start, err := parseTesseractLimit(params["limit"])
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if size == 0 {
 		size = tesseractDefaultPageSize
@@ -466,21 +473,22 @@ func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, par
 		total = -1
 	)
 	offset := start
+	done := false
 	for i := 0; i < tesseractMaxPages; i++ {
 		p["limit"] = fmt.Sprintf("%d,%d", size, offset)
 		raw, err := c.Get(ctx, path, p)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		var obj map[string]json.RawMessage
 		if err := json.Unmarshal(raw, &obj); err != nil {
-			return nil, fmt.Errorf("parsing %s page at offset %d: %w", path, offset, err)
+			return nil, false, fmt.Errorf("parsing %s page at offset %d: %w", path, offset, err)
 		}
 		last = obj
 		var items []json.RawMessage
 		if v, ok := obj[itemsKey]; ok {
 			if err := json.Unmarshal(v, &items); err != nil {
-				return nil, fmt.Errorf("parsing %s.%s at offset %d: %w", path, itemsKey, offset, err)
+				return nil, false, fmt.Errorf("parsing %s.%s at offset %d: %w", path, itemsKey, offset, err)
 			}
 		}
 		all = append(all, items...)
@@ -490,13 +498,16 @@ func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, par
 			total = page.Total
 		}
 		if len(items) == 0 {
+			done = true
 			break
 		}
 		if total >= 0 {
 			if offset >= total {
+				done = true
 				break
 			}
 		} else if len(items) < size {
+			done = true
 			break
 		}
 	}
@@ -508,12 +519,54 @@ func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, par
 	}
 	itemsRaw, err := json.Marshal(all)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	last[itemsKey] = itemsRaw
 	if total >= 0 {
 		pageRaw, _ := json.Marshal(tesseractPage{Limit: len(all), Offset: start, Total: total})
 		last["page"] = pageRaw
+	} else if !done {
+		last["truncated"] = json.RawMessage("true")
+		next, _ := json.Marshal(fmt.Sprintf("%d,%d", size, offset))
+		last["next_limit"] = next
 	}
-	return json.Marshal(last)
+	out, err := json.Marshal(last)
+	if err != nil {
+		return nil, false, err
+	}
+	return out, !done, nil
+}
+
+// tesseractCacheWrite is the write-through hook; tests replace it.
+var tesseractCacheWrite = writeThroughCache
+
+// readTesseractAll serves --all for data and members. It walks every page,
+// writes the result through to the local store in auto mode (the same as the
+// generic paginated read), and on truncation warns on stderr. responsePath
+// selects what the caller treats as its data ("data" for data.jsonrecords,
+// "" for the whole members object). pageRaw is the full walked body for page
+// metadata. ok is false when the caller should fall back to the generic read:
+// a network error in auto mode, where the generic read can serve local rows.
+func readTesseractAll(ctx context.Context, c tesseractGetter, flags *rootFlags, resourceType, path string, params map[string]string, itemsKey, responsePath string, warn io.Writer) (data, pageRaw json.RawMessage, prov DataProvenance, ok bool, err error) {
+	walked, truncated, err := walkTesseractPages(ctx, c, path, params, itemsKey)
+	if err != nil {
+		if flags.dataSource != "live" && isNetworkError(err) {
+			return nil, nil, DataProvenance{}, false, nil
+		}
+		return nil, nil, DataProvenance{}, true, err
+	}
+	data = walked
+	if responsePath != "" {
+		var obj map[string]json.RawMessage
+		if json.Unmarshal(walked, &obj) == nil {
+			data = obj[responsePath]
+		}
+	}
+	if flags.dataSource != "live" {
+		tesseractCacheWrite(ctx, resourceType, data)
+	}
+	if truncated && warn != nil {
+		fmt.Fprintf(warn, "warning: --all stopped after %d pages with rows left; the result is incomplete (has_more=true). Narrow the query or page on with --limit.\n", tesseractMaxPages)
+	}
+	return data, walked, attachFreshness(DataProvenance{Source: "live", ResourceType: resourceType}, flags), true, nil
 }
