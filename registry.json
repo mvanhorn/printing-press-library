@@ -12125,6 +12125,57 @@
       }
     },
     {
+      "name": "geo-api-gouv",
+      "category": "maps",
+      "api": "API Géo",
+      "description": "Every API Géo lookup for French communes, EPCI, départements and régions, plus exact name resolution, postal code checks and offline territory rankings.",
+      "homepage": "https://geo.api.gouv.fr",
+      "search_terms": [
+        "geo-api-gouv",
+        "API Géo",
+        "geo-api-gouv-pp-cli",
+        "Every API Géo lookup for French communes, EPCI, départements and régions, plus exact name resolution, postal code checks and offline territory rankings.",
+        "Exact-first name resolution",
+        "resolve",
+        "Turn a free-text French commune name into its INSEE code, postal codes and EPCI/département/région, with an explicit flag when the name is ambiguous.",
+        "Territory ranking",
+        "rank",
+        "List the communes of a département, région or EPCI ordered by population, density or surface.",
+        "Postal code validation",
+        "postcode-check",
+        "Check whether a postal code and city name belong together, with candidate communes when they do not.",
+        "INSEE code audit",
+        "audit-codes",
+        "Classify a list of INSEE codes as current, merged into a commune nouvelle, or unknown; with --dept, also list current communes missing from the list.",
+        "Nearby communes",
+        "near",
+        "Find communes within a radius of a point, or the nearest ones, filtered by population.",
+        "Territory rollup",
+        "rollup",
+        "Totals for a département, région or EPCI: commune count, population, surface, density, median commune size, largest and smallest commune."
+      ],
+      "path": "library/maps/geo-api-gouv",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "geo-api-gouv-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 13,
+        "public_tool_count": 13,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "gfonts",
       "category": "developer-tools",
       "api": "Google Fonts Metadata",
