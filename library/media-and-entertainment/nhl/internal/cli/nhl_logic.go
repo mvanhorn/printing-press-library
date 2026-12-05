@@ -18,6 +18,7 @@ import (
 	"unicode"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/nhl/internal/client"
+	"github.com/spf13/cobra"
 )
 
 const nhlPlayerSearchURL = "https://search.d3.nhle.com/api/v1/search/player"
@@ -505,6 +506,24 @@ func (t termSafeWriter) Write(p []byte) (int, error) {
 		return 0, err
 	}
 	return len(p), nil
+}
+
+// novelValidationErr reports a novel-command usage error. Under --dry-run --json
+// it emits the standard {dry_run: true, success: false, error} JSON envelope;
+// under --json/--agent without --dry-run it emits {error, usage} so machine
+// callers never receive empty stdout on exit 2.
+func novelValidationErr(cmd *cobra.Command, flags *rootFlags, err error) error {
+	uerr := usageErr(err)
+	if flags != nil && flags.dryRun {
+		return dryRunValidationErr(cmd, flags, uerr)
+	}
+	if cmd != nil && flags != nil && flags.asJSON {
+		_ = writeEncodedJSON(cmd.OutOrStdout(), map[string]any{
+			"error": err.Error(),
+			"usage": endpointUsageLine(cmd),
+		}, "", "")
+	}
+	return uerr
 }
 
 // resolvePlayerErr reports a player-resolution failure. Typed not-found errors

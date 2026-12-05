@@ -58,4 +58,5 @@ var nhlFlatLocalResources = map[string]bool{
 	"stats-team":     true,
 	"stats-season":   true,
 	"stats-glossary": true,
+	"stats-summary":  true,
 }

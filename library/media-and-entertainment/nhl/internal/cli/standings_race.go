@@ -24,12 +24,15 @@ func newNovelStandingsRaceCmd(flags *rootFlags) *cobra.Command {
 		Example:     "  nhl-pp-cli standings race --conference E --agent",
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "--conference=W"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "standings race")
+			if len(args) > 0 {
+				return novelValidationErr(cmd, flags, fmt.Errorf("standings race takes no positional arguments"))
 			}
 			conf := strings.ToUpper(strings.TrimSpace(conference))
 			if conf != "" && conf != "E" && conf != "W" {
-				return usageErr(fmt.Errorf("--conference must be E or W"))
+				return novelValidationErr(cmd, flags, fmt.Errorf("--conference must be E or W"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "standings race")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

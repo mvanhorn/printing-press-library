@@ -7,6 +7,7 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -35,15 +36,23 @@ func newNovelPlayersFormCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "players form")
+			if len(args) < 1 || strings.TrimSpace(args[0]) == "" {
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("player name or ID is required (e.g. mcdavid or 8478402)"))
 			}
-			if len(args) < 1 {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("player name or ID is required (e.g. mcdavid or 8478402)"))
+			if len(args) > 1 {
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("expected one player name or ID (quote multi-word names, e.g. \"Connor McDavid\")"))
 			}
 			if last < 1 {
-				return usageErr(fmt.Errorf("--last must be at least 1"))
+				return novelValidationErr(cmd, flags, fmt.Errorf("--last must be at least 1"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "players form")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

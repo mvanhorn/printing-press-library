@@ -1332,9 +1332,10 @@ func cursorPageHasContinuation(cursorType string, hasMore bool, nextCursor strin
 func determinePaginationDefaults(resource string) paginationDefaults {
 	switch resource {
 	case "stats-summary":
+		// PATCH(nhl-stats-summary-sync-paging): NHL stats REST summary endpoints paginate via 0-based `start` row offset paired with `limit`.
 		return paginationDefaults{
-			cursorParam:    "",
-			cursorType:     "",
+			cursorParam:    "start",
+			cursorType:     "offset",
 			initialCursor:  "",
 			nextCursorPath: "",
 			limitParam:     "limit",
@@ -2559,7 +2560,10 @@ func syncHTMLRequestHeaders(resource, parentResource string) map[string]string {
 // Includes both flat resources and dependent (parent-child) resources so
 // annotations on a child path-item are honored at runtime, not just on
 // flat paths.
-var resourceIDFieldOverrides = map[string]string{}
+// PATCH(nhl-stats-summary-sync-paging): goalie/summary rows have playerId and seasonId (no generic id field).
+var resourceIDFieldOverrides = map[string]string{
+	"stats-summary": "playerId+seasonId",
+}
 
 // partitionOutcome tracks whether a sync loop (flat tenant-scoped, single-tenant
 // whole-table, OR dependent per-parent) enumerated its partition.
@@ -2746,7 +2750,7 @@ func responsePathForResource(resource, path string) []string {
 	// endpoint's envelope so fetch and unwrap stay aligned;
 	// endpoint-mirror commands bake each endpoint's own path separately.
 	switch resource {
-	case "stats":
+	case "stats", "stats-glossary", "stats-season", "stats-summary", "stats-team":
 		return []string{"data"}
 	}
 	return nil

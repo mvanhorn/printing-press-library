@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "nhl-stats-summary-sync-paging",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035729-c31ad702",
+  "base_printing_press_version": "4.36.2",
+  "summary": "stats-summary sync uses offset pagination via the 'start' query parameter and keys stored rows on playerId+seasonId.",
+  "reason": "The generated pagination defaults left cursorParam and cursorType empty, halting multi-page stats-summary syncs after 100 rows with cursor_unavailable, and goalie/summary rows carry playerId+seasonId without a generic id field.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/store/store.go",
+    "internal/cli/stats_sort.go",
+    "internal/cli/nhl_pr_review_test.go"
+  ],
+  "markers": [
+    "PATCH(nhl-stats-summary-sync-paging)"
+  ],
+  "validated_outcome": "TestSyncStatsSummaryOffsetPagingTwoPages verifies two-page (125-row) and exact-boundary (100-row) syncs advance start=100 and store all goalie rows."
+}

@@ -23,7 +23,7 @@ func newStatsSkaterSummaryCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Skater summary stats table with Cayenne filtering and sorting",
 		Example:     "  nhl-pp-cli stats skater-summary --cayenne-exp 'seasonId=20252026 and gameTypeId=2' --limit 10",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "stats.skater-summary", "pp:method": "GET", "pp:path": "https://api.nhle.com/stats/rest/en/skater/summary", "mcp:read-only": "true", "pp:requires-input": "true", "pp:happy-args": "--cayenne-exp=seasonId=20252026 and gameTypeId=2;--limit=5"},
+		Annotations: map[string]string{"pp:endpoint": "stats.skater-summary", "pp:method": "GET", "pp:path": "https://api.nhle.com/stats/rest/en/skater/summary", "mcp:read-only": "true", "pp:data-source": "live", "pp:requires-input": "true", "pp:happy-args": "--cayenne-exp=seasonId=20252026 and gameTypeId=2;--limit=5"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Bare invocation of a command with required input prints help
 			// instead of pflag's terse "required flag not set" error. Optional-
@@ -69,7 +69,8 @@ func newStatsSkaterSummaryCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("start") || flagStart != 0 {
 				params["start"] = formatCLIParamValue(flagStart)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "stats", false, path, params, nil, "data", cmd.ErrOrStderr())
+			// PATCH(nhl-stats-summary-live-only): skater summaries are not synced and require server-side Cayenne expressions, so mark live-only instead of reading the franchises ("stats") collection.
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "stats-skater-summary", true, path, params, nil, "data", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

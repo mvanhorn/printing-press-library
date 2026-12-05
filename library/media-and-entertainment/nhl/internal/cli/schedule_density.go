@@ -31,20 +31,26 @@ func newNovelScheduleDensityCmd(flags *rootFlags) *cobra.Command {
 		Example:     "  nhl-pp-cli schedule density --agent\n  nhl-pp-cli schedule density --date 2026-12-07 --light-threshold 6",
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "schedule density")
+			if len(args) > 0 {
+				return novelValidationErr(cmd, flags, fmt.Errorf("schedule density takes no positional arguments"))
 			}
 			// Default to the local calendar date: /schedule/now can start the week
 			// on yesterday (US time), which would count games already played.
 			datePath := time.Now().Format("2006-01-02")
 			if date != "" {
 				if !nhlDateRe.MatchString(date) {
-					return usageErr(fmt.Errorf("--date must be YYYY-MM-DD"))
+					return novelValidationErr(cmd, flags, fmt.Errorf("--date must be YYYY-MM-DD"))
+				}
+				if _, err := time.Parse("2006-01-02", date); err != nil {
+					return novelValidationErr(cmd, flags, fmt.Errorf("--date %q is not a valid calendar date (YYYY-MM-DD)", date))
 				}
 				datePath = date
 			}
 			if lightThreshold < 1 {
-				return usageErr(fmt.Errorf("--light-threshold must be at least 1"))
+				return novelValidationErr(cmd, flags, fmt.Errorf("--light-threshold must be at least 1"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "schedule density")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

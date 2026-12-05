@@ -24,30 +24,38 @@ func newNovelH2hCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "h2h")
-			}
 			if len(args) < 2 {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("two team abbreviations are required (e.g. TOR MTL)"))
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("two team abbreviations are required (e.g. TOR MTL)"))
+			}
+			if len(args) > 2 {
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("expected two team abbreviations (e.g. TOR MTL)"))
 			}
 			team, err := normalizeTeam(args[0])
 			if err != nil {
-				return usageErr(err)
+				return novelValidationErr(cmd, flags, err)
 			}
 			opp, err := normalizeTeam(args[1])
 			if err != nil {
-				return usageErr(err)
+				return novelValidationErr(cmd, flags, err)
 			}
 			if team == opp {
-				return usageErr(fmt.Errorf("pick two different teams"))
+				return novelValidationErr(cmd, flags, fmt.Errorf("pick two different teams"))
 			}
 			seasonPath := "now"
 			if season != "" {
 				if !nhlSeasonRe.MatchString(season) {
-					return usageErr(fmt.Errorf("--season must look like 20252026"))
+					return novelValidationErr(cmd, flags, fmt.Errorf("--season must look like 20252026"))
 				}
 				seasonPath = season
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "h2h")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

@@ -10,6 +10,7 @@ import (
 	"math"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -53,12 +54,23 @@ func newNovelPlayersCompareCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if len(args) < 2 || strings.TrimSpace(args[0]) == "" || strings.TrimSpace(args[1]) == "" {
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("two player names or IDs are required (e.g. mcdavid matthews)"))
+			}
+			if len(args) > 2 {
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("expected two player names or IDs (quote multi-word names)"))
+			}
+			if strings.EqualFold(strings.TrimSpace(args[0]), strings.TrimSpace(args[1])) {
+				return novelValidationErr(cmd, flags, fmt.Errorf("pick two different players"))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "players compare")
-			}
-			if len(args) < 2 {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("two player names or IDs are required (e.g. mcdavid matthews)"))
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -72,7 +84,7 @@ func newNovelPlayersCompareCmd(flags *rootFlags) *cobra.Command {
 				if err != nil {
 					return resolvePlayerErr(cmd.OutOrStdout(), flags, err)
 				}
-				data, err := c.Get(ctx, "/player/"+id+"/landing", nil)
+				data, err := c.GetNoCache(ctx, "/player/"+id+"/landing", nil)
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), fmt.Errorf("player %s: %w", id, err), flags)
 				}

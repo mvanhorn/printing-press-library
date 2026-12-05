@@ -36,19 +36,27 @@ func newNovelTeamNextCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "team next")
-			}
 			if len(args) < 1 {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("team abbreviation is required (e.g. TOR)"))
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("team abbreviation is required (e.g. TOR)"))
+			}
+			if len(args) > 1 {
+				if !flags.asJSON {
+					_ = cmd.Usage()
+				}
+				return novelValidationErr(cmd, flags, fmt.Errorf("expected one team abbreviation (e.g. TOR)"))
 			}
 			team, err := normalizeTeam(args[0])
 			if err != nil {
-				return usageErr(err)
+				return novelValidationErr(cmd, flags, err)
 			}
 			if last < 0 {
-				return usageErr(fmt.Errorf("--last must be zero or more"))
+				return novelValidationErr(cmd, flags, fmt.Errorf("--last must be zero or more"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "team next")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
