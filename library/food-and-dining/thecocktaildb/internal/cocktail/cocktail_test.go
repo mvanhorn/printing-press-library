@@ -126,3 +126,15 @@ func TestNormSetCitrusCoversJuice(t *testing.T) {
 		t.Errorf("lime must not cover lemon juice")
 	}
 }
+
+func TestRankUnlocksCountsCitrusAsOnePurchase(t *testing.T) {
+	d := Drink{Name: "Citrus Gin", Ingredients: []Ingredient{{Name: "Gin"}, {Name: "Lime juice"}, {Name: "Lime peel"}}}
+	got := RankUnlocks([]Drink{d}, NormSet([]string{"gin"}))
+	if len(got) != 1 || got[0].Ingredient != "Lime" || got[0].Unlocks != 1 {
+		t.Fatalf("RankUnlocks = %+v, want one Lime purchase unlocking Citrus Gin", got)
+	}
+	two := Drink{Name: "Two Short", Ingredients: []Ingredient{{Name: "Gin"}, {Name: "Lime juice"}, {Name: "Mint"}}}
+	if got := RankUnlocks([]Drink{two}, NormSet([]string{"gin"})); len(got) != 0 {
+		t.Fatalf("drink two purchases short must not rank: %+v", got)
+	}
+}

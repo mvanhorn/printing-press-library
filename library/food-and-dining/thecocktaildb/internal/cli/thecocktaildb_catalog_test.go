@@ -72,8 +72,8 @@ func TestBuildRecipeScales(t *testing.T) {
 	d, _ := cocktail.ParseDrink(json.RawMessage(`{"idDrink":"1","strDrink":"Margarita","strInstructions":"Shake.","strIngredient1":"Tequila","strMeasure1":"1 1/2 oz","strIngredient2":"Salt","strMeasure2":"Rim"}`))
 	one := buildRecipe(d, 1, "")
 	four := buildRecipe(d, 4, "fr")
-	if one.Ingredients[0].Measure == four.Ingredients[0].Measure || four.Ingredients[0].Measure != "6 oz" {
-		t.Fatalf("scaling did not run: %q vs %q", one.Ingredients[0].Measure, four.Ingredients[0].Measure)
+	if one.Ingredients[0].Measure == nil || four.Ingredients[0].Measure == nil || *one.Ingredients[0].Measure == *four.Ingredients[0].Measure || *four.Ingredients[0].Measure != "6 oz" {
+		t.Fatalf("scaling did not run: %+v vs %+v", one.Ingredients[0], four.Ingredients[0])
 	}
 	if four.Language != "en" || !strings.Contains(four.Note, "no fr instructions") {
 		t.Fatalf("lang fallback: %+v", four)

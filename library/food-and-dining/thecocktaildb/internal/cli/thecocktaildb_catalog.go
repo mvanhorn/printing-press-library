@@ -164,9 +164,6 @@ func catalogDBPath(dbPath string) string {
 	return defaultDBPath("thecocktaildb-pp-cli")
 }
 
-// refreshCatalog sweeps the first-letter index and stores every full drink
-// record locally. Under live dogfood it sweeps a few letters to fit the
-// per-command time budget.
 // catalogSweepRate is the request ceiling (per second) for a catalog sweep
 // when --rate-limit is left on auto. TheCocktailDB sends no rate-limit headers,
 // so auto mode would stay at its 2/s start pace and a 36-letter sweep would take
@@ -186,14 +183,30 @@ func newSweepClient(flags *rootFlags) (*client.Client, error) {
 // catalogWorkers bounds concurrent letter requests during a catalog sweep.
 const catalogWorkers = 4
 
-func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, progress io.Writer) (int, []string, error) {
+// refreshCatalog sweeps the first-letter index and stores every full drink
+// record locally. Under live dogfood it sweeps a few letters to fit the
+// per-command time budget.
+//
+// only names the letters to fetch; "" means a full sweep. A full sweep that
+// succeeds for every letter prunes drinks it no longer returned and records the
+// sync time. Letters that fail are saved as pending: the sync time is not
+// recorded, the rows already stored are kept, and the next catalog use (or
+// catalog refresh) retries them.
+func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, progress io.Writer, only string) (int, []string, error) {
+	if localDataDisabled() {
+		return 0, nil, usageErr(fmt.Errorf("local copies are disabled (%s=1), so the catalog cannot be stored; unset it to use catalog refresh, makeable, unlock, and pick", noLocalDataEnvVar))
+	}
 	c, err := newSweepClient(flags)
 	if err != nil {
 		return 0, nil, err
 	}
-	letters := []rune(catalogLetters)
-	if cliutil.IsDogfoodEnv() {
-		letters = []rune("mg")
+	fullSweep := only == ""
+	letters := []rune(only)
+	if fullSweep {
+		letters = []rune(catalogLetters)
+		if cliutil.IsDogfoodEnv() {
+			letters = []rune("mg")
+		}
 	}
 	// Fetch letters with a small worker pool (the free API answers each letter
 	// in well under a second; sequential sweeps took ~15s), then merge in
@@ -226,43 +239,52 @@ func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, prog
 	wg.Wait()
 	all := make([]json.RawMessage, 0, 512)
 	failures := make([]string, 0)
+	var pending strings.Builder
 	for i, l := range letters {
 		if results[i].err != nil {
 			failures = append(failures, fmt.Sprintf("%c: %v", l, results[i].err))
+			pending.WriteRune(l)
 			continue
 		}
 		all = append(all, results[i].items...)
 	}
-	if ctx.Err() != nil {
-		// Keep what was already fetched; a later refresh fills the rest.
-		if len(all) > 0 {
-			_, _, _ = db.UpsertBatch(catalogResource, all)
-		}
-		return 0, failures, fmt.Errorf("catalog refresh interrupted after %d drinks (raise --timeout): %w", len(all), ctx.Err())
-	}
-	if len(all) == 0 && len(failures) > 0 {
-		return 0, failures, fmt.Errorf("catalog refresh failed for every letter: %s", strings.Join(failures, "; "))
-	}
-	if len(failures) == 0 && len(letters) == len(catalogLetters) {
-		if err := db.ClearResourceType(ctx, catalogResource); err != nil {
-			return 0, failures, err
+	cutoff := time.Now().UTC().Truncate(time.Second).Format(time.RFC3339)
+	if len(all) > 0 {
+		if _, _, err := db.UpsertBatch(catalogResource, all); err != nil {
+			return 0, failures, fmt.Errorf("storing drinks: %w", err)
 		}
 	}
-	stored, _, err := db.UpsertBatch(catalogResource, all)
-	if err != nil {
-		return 0, failures, fmt.Errorf("storing drinks: %w", err)
+	if pending.Len() > 0 {
+		if err := db.SetCatalogPending(ctx, pending.String()); err != nil {
+			return len(all), failures, err
+		}
+		if ctx.Err() != nil {
+			return len(all), failures, fmt.Errorf("catalog refresh interrupted after %d drinks; letters %q will be retried on next use (raise --timeout): %w", len(all), pending.String(), ctx.Err())
+		}
+		if len(all) == 0 {
+			return 0, failures, fmt.Errorf("catalog refresh failed for every letter: %s", strings.Join(failures, "; "))
+		}
+		if progress != nil {
+			fmt.Fprintf(progress, "warning: %d of %d letters failed (%s); kept %d fetched drinks, the failed letters will be retried on next use or with 'thecocktaildb-pp-cli catalog refresh'\n", len(failures), len(letters), pending.String(), len(all))
+		}
+		return len(all), failures, nil
 	}
-	if err := db.SaveSyncState(catalogResource, "", stored); err != nil {
-		return stored, failures, fmt.Errorf("saving sync state: %w", err)
+	if fullSweep && len(letters) == len(catalogLetters) {
+		if _, err := db.PruneResourcesBefore(ctx, catalogResource, cutoff); err != nil {
+			return len(all), failures, err
+		}
 	}
-	if progress != nil && len(failures) > 0 {
-		fmt.Fprintf(progress, "warning: %d of %d letters failed: %s\n", len(failures), len(letters), strings.Join(failures, "; "))
+	if err := db.SetCatalogPending(ctx, ""); err != nil {
+		return len(all), failures, err
 	}
-	return stored, failures, nil
+	if err := db.SaveSyncState(catalogResource, "", len(all)); err != nil {
+		return len(all), failures, fmt.Errorf("saving sync state: %w", err)
+	}
+	return len(all), failures, nil
 }
 
-// loadCatalog opens the local store and returns every synced drink. When the
-// catalog is empty it refreshes it first (one sweep of the free letter index).
+// loadCatalog opens the local store and returns every synced drink. It fills
+// the catalog on first use and retries letters that failed earlier.
 // thinCatalogThreshold is the drink count below which the local catalog is
 // treated as incomplete; a full first-letter sweep holds about 440 drinks.
 const thinCatalogThreshold = 300
@@ -287,22 +309,47 @@ func loadCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbPa
 		_ = db.Close() // already returning the read error
 		return nil, nil, err
 	}
+	if localDataDisabled() {
+		// Read whatever catalog already exists, but never fill it.
+		if len(drinks) == 0 {
+			_ = db.Close() // returning the disabled-store error
+			return nil, nil, usageErr(fmt.Errorf("no local catalog and local copies are disabled (%s=1); makeable, unlock, and pick need a stored catalog", noLocalDataEnvVar))
+		}
+		return db, drinks, nil
+	}
 	// Live lookups (drinks get/random/filter) can leave a few rows behind, so
-	// decide on the parsed full recipes and whether a sweep ever ran.
+	// decide on the parsed full recipes, whether a sweep ever completed, and
+	// whether letters from an earlier sweep still need a retry.
 	_, lastSynced, _, _ := db.GetSyncState(catalogResource)
-	if lastSynced.IsZero() && len(drinks) < thinCatalogThreshold {
+	pending, err := db.CatalogPending(ctx)
+	if err != nil {
+		_ = db.Close() // returning the read error
+		return nil, nil, err
+	}
+	switch {
+	case lastSynced.IsZero() && len(drinks) < thinCatalogThreshold && pending == "":
 		hintIfUnsynced(cmd, db, catalogResource)
 		fmt.Fprintln(cmd.ErrOrStderr(), "local cocktail catalog has not been fetched yet; fetching it now (thecocktaildb-pp-cli catalog refresh)")
-		if _, _, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr()); err != nil {
-			_ = db.Close() // already returning the read error
+		if _, _, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), ""); err != nil {
+			_ = db.Close() // returning the refresh error
 			return nil, nil, err
 		}
-		if drinks, err = readCatalog(ctx, db); err != nil {
-			_ = db.Close() // already returning the read error
-			return nil, nil, err
+	case pending != "":
+		fmt.Fprintf(cmd.ErrOrStderr(), "retrying catalog letters that failed last time: %s\n", pending)
+		if _, _, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), pending); err != nil {
+			if len(drinks) == 0 {
+				_ = db.Close() // returning the refresh error
+				return nil, nil, err
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "warning: retry failed (%v); using the %d drinks already stored\n", err, len(drinks))
 		}
-	} else {
+	default:
 		hintIfStale(cmd, db, catalogResource, flags.maxAge)
+		return db, drinks, nil
+	}
+	if drinks, err = readCatalog(ctx, db); err != nil {
+		_ = db.Close() // returning the read error
+		return nil, nil, err
 	}
 	return db, drinks, nil
 }
@@ -376,7 +423,9 @@ Fetch every drink TheCocktailDB's free test key exposes by sweeping the
 first-letter index (a-z, 0-9) and store the full records locally. The free key
 returns at most 25 drinks per letter, so the local catalog holds the few hundred
 drinks reachable without a Premium key. makeable, unlock, and pick run this
-automatically the first time; run it again to refresh.`, "\n"),
+automatically the first time; run it again to refresh. A refresh only replaces
+the stored catalog after every letter succeeds; failed letters are kept as
+pending and retried on the next use. Refused when THECOCKTAILDB_NO_LOCAL_DATA=1.`, "\n"),
 		Example: "  thecocktaildb-pp-cli catalog refresh",
 		Annotations: map[string]string{
 			"pp:data-source": "live",
@@ -393,7 +442,7 @@ automatically the first time; run it again to refresh.`, "\n"),
 				return fmt.Errorf("opening database: %w", err)
 			}
 			defer db.Close()
-			stored, failures, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr())
+			stored, failures, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), "")
 			if err != nil {
 				return err
 			}

@@ -195,22 +195,47 @@ type Unlock struct {
 	Drinks     []string `json:"drinks"`
 }
 
+// PurchaseFor maps a missing ingredient to what you would buy: citrus juice and
+// peel map to the whole fruit (matching NormSet); anything else is itself.
+// It returns the normalized key and a display label.
+func PurchaseFor(ingredient string) (string, string) {
+	n := Norm(ingredient)
+	for _, c := range citrus {
+		if n == c || n == c+"s" || n == c+" juice" || n == c+" peel" {
+			return c, strings.ToUpper(c[:1]) + c[1:]
+		}
+	}
+	return n, ingredient
+}
+
 // RankUnlocks counts, for every ingredient not in have, how many drinks would
-// become fully makeable if only that ingredient were added.
+// become fully makeable if only that purchase were added.
 func RankUnlocks(drinks []Drink, have map[string]bool) []Unlock {
 	byIng := map[string]*Unlock{}
 	for _, d := range drinks {
 		if len(d.Ingredients) == 0 {
 			continue
 		}
+		// Count purchases, not ingredient names: a whole lime covers both
+		// "lime juice" and "lime peel", the same rule NormSet applies to the bar.
 		miss := Missing(d, have)
-		if len(miss) != 1 {
+		purchases := map[string]string{}
+		for _, m := range miss {
+			key, label := PurchaseFor(m)
+			if _, ok := purchases[key]; !ok {
+				purchases[key] = label
+			}
+		}
+		if len(purchases) != 1 {
 			continue
 		}
-		key := Norm(miss[0])
+		var key, label string
+		for k, l := range purchases {
+			key, label = k, l
+		}
 		u, ok := byIng[key]
 		if !ok {
-			u = &Unlock{Ingredient: miss[0], Drinks: make([]string, 0)}
+			u = &Unlock{Ingredient: label, Drinks: make([]string, 0)}
 			byIng[key] = u
 		}
 		u.Unlocks++

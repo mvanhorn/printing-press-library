@@ -26,6 +26,9 @@ func newDrinksRandomCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Every call must ask the random endpoint again; a cached response
+			// would repeat the same drink for the cache lifetime.
+			c.NoCache = true
 			params := map[string]string{}
 			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "drinks", false, path, params, nil, "drinks", cmd.ErrOrStderr())
 			if err != nil {

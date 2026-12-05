@@ -10,3 +10,5 @@ Acceptance Report: thecocktaildb
     - live dogfood hollow matcher does not credit a novel feature that names a parent command ("bar") from its passing subcommands; worked around by making bare `bar` list the bar.
     - scorecard --live-check uses a 10s per-feature budget with no dogfood/verify env, so a novel command whose first use fills a local cache from a search-only API times out and caps Insight at 4.
   Gate: PASS
+
+Greptile round 1 (PR 2550) fixes: partial sweeps keep failed letters pending (no sync stamp, retried next use); catalog refresh and lazy fills refuse under THECOCKTAILDB_NO_LOCAL_DATA=1; complete sweeps upsert then prune stale rows in one transaction so a failed refresh keeps the old catalog; drinks random bypasses the response cache; unlock counts citrus juice/peel as one purchase; recipe JSON always carries measure (null when absent) and keeps it under --agent. Tests added for each. Publish live gate after fixes: 147/147 pass.

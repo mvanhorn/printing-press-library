@@ -4,6 +4,8 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -117,11 +119,80 @@ func (s *Store) ListResourceData(ctx context.Context, resourceType string) ([][]
 	return out, rows.Err()
 }
 
-// ClearResourceType deletes every stored row of one resource type. Used before
-// a complete catalog sweep so edited upstream records do not leave stale copies.
-func (s *Store) ClearResourceType(ctx context.Context, resourceType string) error {
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM resources WHERE resource_type = ?`, resourceType); err != nil {
-		return fmt.Errorf("clearing %s: %w", resourceType, err)
+// PruneResourcesBefore deletes rows of one resource type last written before
+// cutoff (RFC3339, UTC), together with their search-index and typed-table rows,
+// in one transaction. A complete catalog sweep upserts the new rows first and
+// prunes afterwards, so a failed or interrupted refresh never loses the old
+// catalog.
+func (s *Store) PruneResourcesBefore(ctx context.Context, resourceType, cutoff string) (int, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, fmt.Errorf("starting prune of %s: %w", resourceType, err)
 	}
-	return nil
+	defer tx.Rollback()
+	rows, err := tx.QueryContext(ctx, `SELECT id FROM resources WHERE resource_type = ? AND updated_at < ?`, resourceType, cutoff)
+	if err != nil {
+		return 0, fmt.Errorf("listing stale %s: %w", resourceType, err)
+	}
+	stale := make([]string, 0)
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return 0, fmt.Errorf("scanning stale %s: %w", resourceType, err)
+		}
+		stale = append(stale, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	typedTable := map[string]string{"drinks": "drinks", "ingredients": "ingredients", "lists": "lists"}[resourceType]
+	for _, id := range stale {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM resources WHERE resource_type = ? AND id = ?`, resourceType, id); err != nil {
+			return 0, fmt.Errorf("pruning %s/%s: %w", resourceType, id, err)
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM resources_fts WHERE rowid = ?`, ftsRowID(resourceType, id)); err != nil {
+			return 0, fmt.Errorf("pruning search index for %s/%s: %w", resourceType, id, err)
+		}
+		if typedTable != "" {
+			// Table name comes from the fixed map above, never from input.
+			if _, err := tx.ExecContext(ctx, `DELETE FROM "`+typedTable+`" WHERE id = ?`, id); err != nil && !strings.Contains(err.Error(), "no such table") {
+				return 0, fmt.Errorf("pruning typed %s/%s: %w", resourceType, id, err)
+			}
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("committing prune of %s: %w", resourceType, err)
+	}
+	return len(stale), nil
+}
+
+const catalogMetaDDL = `CREATE TABLE IF NOT EXISTS catalog_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`
+
+// CatalogPending returns the first letters whose last catalog fetch failed and
+// still need a retry.
+func (s *Store) CatalogPending(ctx context.Context) (string, error) {
+	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
+		return "", fmt.Errorf("creating catalog_meta: %w", err)
+	}
+	var v string
+	err := s.db.QueryRowContext(ctx, `SELECT value FROM catalog_meta WHERE key = 'pending_letters'`).Scan(&v)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("reading pending letters: %w", err)
+	}
+	return v, nil
+}
+
+// SetCatalogPending records the letters still to retry; "" clears it.
+func (s *Store) SetCatalogPending(ctx context.Context, letters string) error {
+	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
+		return fmt.Errorf("creating catalog_meta: %w", err)
+	}
+	if letters == "" {
+		_, err := s.db.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key = 'pending_letters'`)
+		return err
+	}
+	_, err := s.db.ExecContext(ctx, `INSERT INTO catalog_meta (key, value) VALUES ('pending_letters', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, letters)
+	return err
 }

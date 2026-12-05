@@ -14,8 +14,9 @@ import (
 
 type recipeLine struct {
 	Ingredient string `json:"ingredient"`
-	Measure    string `json:"measure,omitempty"`
-	Scaled     bool   `json:"scaled"`
+	// Measure is always present; null means the source lists no amount.
+	Measure *string `json:"measure"`
+	Scaled  bool    `json:"scaled"`
 }
 
 type recipeView struct {
@@ -41,7 +42,11 @@ func buildRecipe(d cocktail.Drink, servings float64, lang string) recipeView {
 		if !ok {
 			unscaled++
 		}
-		v.Ingredients = append(v.Ingredients, recipeLine{Ingredient: ing.Name, Measure: m, Scaled: ok})
+		line := recipeLine{Ingredient: ing.Name, Scaled: ok}
+		if m != "" {
+			line.Measure = &m
+		}
+		v.Ingredients = append(v.Ingredients, line)
 	}
 	if unscaled > 0 {
 		v.Note = fmt.Sprintf("%d measure(s) are free text and were not scaled", unscaled)
@@ -117,7 +122,7 @@ back to English when TheCocktailDB has no translation.`, "\n"),
 			}
 			view := buildRecipe(d, servings, lang)
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "measure")
 			}
 			printRecipeHuman(cmd, d, servings, view.Instructions)
 			if view.Note != "" {
