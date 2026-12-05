@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -157,7 +158,11 @@ func newLTClient(flags *rootFlags, rate float64) (*lt.Client, error) {
 	if tlsErr := gen.TLSConfigError(); tlsErr != nil {
 		return nil, configErr(tlsErr)
 	}
-	c := lt.NewClient(base, flags.timeout, ltEffectiveRate(base, rate))
+	eff := ltEffectiveRate(base, rate)
+	c := lt.NewClient(base, flags.timeout, eff)
+	if isPublicLT(base) && eff > 0 {
+		c.Bytes = lt.NewByteWindow(lt.FreeTierBytesPerMinute, time.Minute)
+	}
 	if gen.HTTPClient != nil {
 		c.HTTP = gen.HTTPClient
 	}
@@ -199,6 +204,57 @@ func maxInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+// openLTStoreOptional opens the history store unless LANGUAGETOOL_NO_LOCAL_DATA=1
+// is set, in which case it returns (nil, nil): nothing is read from or written
+// to disk and the accepted-word list is not applied.
+func openLTStoreOptional(ctx context.Context) (*store.Store, error) {
+	if localDataDisabled() {
+		return nil, nil
+	}
+	return openLTStore(ctx)
+}
+
+// requireLocalData refuses commands whose whole purpose is persisting local
+// state when LANGUAGETOOL_NO_LOCAL_DATA=1 is set.
+func requireLocalData(command string) error {
+	if localDataDisabled() {
+		return usageErr(fmt.Errorf("%s needs the local history database, which %s=1 disables", command, noLocalDataEnvVar))
+	}
+	return nil
+}
+
+// ltBaselineKey identifies a file across runs: its absolute, symlink-resolved
+// path, so two checkouts with the same relative names never share a baseline.
+func ltBaselineKey(file string) string {
+	if strings.HasPrefix(file, "<") {
+		return file
+	}
+	abs, err := filepath.Abs(file)
+	if err != nil {
+		return file
+	}
+	if real, err := filepath.EvalSymlinks(abs); err == nil {
+		return real
+	}
+	return abs
+}
+
+// ltBaselineMatches converts matches into baseline entries keyed by
+// ltBaselineKey with a position-independent fingerprint on that key.
+func ltBaselineMatches(diags []lt.Diag) []lt.BaselineMatch {
+	out := make([]lt.BaselineMatch, 0, len(diags))
+	keys := map[string]string{}
+	for _, d := range diags {
+		k, ok := keys[d.File]
+		if !ok {
+			k = ltBaselineKey(d.File)
+			keys[d.File] = k
+		}
+		out = append(out, lt.BaselineMatch{Key: k, Fingerprint: lt.Fingerprint(k, d.Rule, d.MatchedText, d.Sentence), RuleID: d.Rule.ID, Message: d.Message})
+	}
+	return out
 }
 
 // storeErr marks local history database failures (exit 10) so CI can tell
@@ -323,7 +379,7 @@ func runLTCheck(ctx context.Context, flags *rootFlags, docs []ltDoc, o *ltCheckO
 		}
 	}
 	res.Total = len(res.Matches)
-	if st != nil && save {
+	if st != nil && save && !localDataDisabled() {
 		id, err := lt.SaveRun(ctx, st.DB(), command, lang, files, words, res.Matches)
 		if err != nil {
 			return nil, storeErr(fmt.Errorf("storing check run: %w", err))

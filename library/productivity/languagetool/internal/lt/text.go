@@ -95,7 +95,6 @@ func PlainSegments(doc string) []Segment {
 }
 
 var (
-	reFence      = regexp.MustCompile("(?m)^[ \t]*(```|~~~)[^\n]*\n(?s:.*?)\n?[ \t]*(```|~~~)[ \t]*$")
 	reInlineCode = regexp.MustCompile("`[^`\n]+`")
 	reLinkTarget = regexp.MustCompile(`\]\([^)\s]*(?:\s+"[^"]*")?\)`)
 	// reLink matches an inline link or image so its opening "[" (or "![")
@@ -114,6 +113,65 @@ var (
 type span struct {
 	start, end int
 	interpret  string
+}
+
+// FencedCodeSpans returns [start, end) byte ranges of CommonMark fenced code
+// blocks. A block opens with 3+ backticks or tildes (indented at most three
+// spaces) and closes only on a line of the same character that is at least as
+// long as the opening fence; an unclosed block runs to the end of the
+// document.
+func FencedCodeSpans(doc string) [][2]int {
+	var out [][2]int
+	open := -1
+	var fenceChar byte
+	fenceLen := 0
+	pos := 0
+	for pos < len(doc) {
+		end := strings.IndexByte(doc[pos:], '\n')
+		lineEnd := len(doc)
+		next := len(doc)
+		if end >= 0 {
+			lineEnd = pos + end
+			next = lineEnd + 1
+		}
+		line := doc[pos:lineEnd]
+		ch, n, rest, ok := fenceRun(line)
+		if open < 0 {
+			if ok && !(ch == '`' && strings.ContainsRune(rest, '`')) {
+				open, fenceChar, fenceLen = pos, ch, n
+			}
+		} else if ok && ch == fenceChar && n >= fenceLen && strings.TrimSpace(rest) == "" {
+			out = append(out, [2]int{open, lineEnd})
+			open = -1
+		}
+		pos = next
+	}
+	if open >= 0 {
+		out = append(out, [2]int{open, len(doc)})
+	}
+	return out
+}
+
+// fenceRun reports whether line starts (after at most three spaces) with a
+// run of 3+ backticks or tildes, returning the character, run length and the
+// rest of the line.
+func fenceRun(line string) (byte, int, string, bool) {
+	i := 0
+	for i < len(line) && i < 3 && line[i] == ' ' {
+		i++
+	}
+	if i >= len(line) || (line[i] != '`' && line[i] != '~') {
+		return 0, 0, "", false
+	}
+	ch := line[i]
+	j := i
+	for j < len(line) && line[j] == ch {
+		j++
+	}
+	if j-i < 3 {
+		return 0, 0, "", false
+	}
+	return ch, j - i, line[j:], true
 }
 
 // MarkdownSegments splits a Markdown document into text and markup so that
@@ -155,7 +213,9 @@ func MarkdownSegments(doc string) []Segment {
 		}
 		spans = append(spans, span{start, end, interpret})
 	}
-	add(reFence, "\n\n")
+	for _, loc := range FencedCodeSpans(doc) {
+		addLoc(loc[0], loc[1], "\n\n")
+	}
 	for _, loc := range reInlineCode.FindAllStringIndex(doc, -1) {
 		// Read inline code as a capitalized word at a sentence start so
 		// LanguageTool does not report UPPERCASE_SENTENCE_START on it.

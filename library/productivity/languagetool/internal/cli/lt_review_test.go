@@ -1,0 +1,170 @@
+// Copyright 2026 Matt Van Horn and contributors. Licensed under Apache-2.0. See LICENSE.
+
+package cli
+
+import (
+	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/cliutil/testenv"
+	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/lt"
+)
+
+func runRoot(t *testing.T, args ...string) (string, error) {
+	t.Helper()
+	cmd := RootCmd()
+	cmd.SetArgs(args)
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&out)
+	err := cmd.Execute()
+	return out.String(), err
+}
+
+func gitRun(t *testing.T, dir string, args ...string) string {
+	t.Helper()
+	c := exec.Command("git", args...)
+	c.Dir = dir
+	c.Env = append(os.Environ(), "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.com", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.com")
+	b, err := c.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, b)
+	}
+	return string(b)
+}
+
+func fakeLT(t *testing.T) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"language":{"code":"en-US","detectedLanguage":{"code":"en-US"}},"matches":[]}`))
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("LANGUAGETOOL_BASE_URL", srv.URL+"/v2")
+	return srv
+}
+
+// diff.relative=true must not change which file 'changed' reads.
+func TestChangedDiffArgsIgnoreDiffRelative(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not installed")
+	}
+	repo := t.TempDir()
+	gitRun(t, repo, "init", "-q")
+	gitRun(t, repo, "commit", "-q", "--allow-empty", "-m", "init")
+	if err := os.MkdirAll(filepath.Join(repo, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "docs", "guide.md"), []byte("Some text.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun(t, repo, "add", ".")
+	gitRun(t, repo, "config", "diff.relative", "true")
+	out := gitRun(t, filepath.Join(repo, "docs"), changedDiffArgs(true, "")...)
+	hunks := lt.ParseDiffHunks(out)
+	if _, ok := hunks["docs/guide.md"]; !ok {
+		t.Fatalf("want repo-root-relative docs/guide.md, got %v", hunks)
+	}
+}
+
+// A clean 'changed' run is recorded so 'report' does not re-render an older
+// run's findings.
+func TestChangedCleanDiffRecordsEmptyRun(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not installed")
+	}
+	testenv.Isolate(t)
+	fakeLT(t)
+	ctx := context.Background()
+	st, err := openLTStore(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old, err := lt.SaveRun(ctx, st.DB(), "check", "en-US", []string{"a.md"}, 3, []lt.Diag{{File: "a.md", Line: 1, Column: 1, Rule: lt.Rule{ID: "OLD"}, Message: "old"}})
+	_ = st.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	repo := t.TempDir()
+	gitRun(t, repo, "init", "-q")
+	gitRun(t, repo, "commit", "-q", "--allow-empty", "-m", "init")
+	t.Chdir(repo)
+	if out, err := runRoot(t, "changed", "--json"); err != nil {
+		t.Fatalf("changed: %v\n%s", err, out)
+	}
+	st, err = openLTStore(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	latest, err := lt.LatestRunID(ctx, st.DB())
+	if err != nil || latest <= old {
+		t.Fatalf("latest run %d (old %d): %v", latest, old, err)
+	}
+	diags, err := lt.RunDiags(ctx, st.DB(), latest)
+	if err != nil || len(diags) != 0 {
+		t.Fatalf("clean run has diags: %v %v", diags, err)
+	}
+}
+
+// LANGUAGETOOL_NO_LOCAL_DATA=1 keeps checked prose off disk and refuses
+// commands that exist only to persist local state.
+func TestNoLocalDataPersistsNothing(t *testing.T) {
+	testenv.Isolate(t)
+	fakeLT(t)
+	t.Setenv(noLocalDataEnvVar, "1")
+	if out, err := runRoot(t, "check", "--text", "Private text.", "--json"); err != nil {
+		t.Fatalf("check: %v\n%s", err, out)
+	}
+	if _, err := os.Stat(defaultDBPath("languagetool-pp-cli")); !os.IsNotExist(err) {
+		t.Fatalf("history database written despite opt-out: %v", err)
+	}
+	dir := t.TempDir()
+	f := filepath.Join(dir, "a.md")
+	if err := os.WriteFile(f, []byte("Text.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"baseline", "save", f}, {"baseline", "diff", f}, {"words", "add", "Kubernetes"}, {"words", "remove", "Kubernetes"}} {
+		out, err := runRoot(t, args...)
+		if err == nil || !strings.Contains(out+err.Error(), noLocalDataEnvVar) {
+			t.Fatalf("%v should refuse under %s: %v\n%s", args, noLocalDataEnvVar, err, out)
+		}
+		if ExitCode(err) != 2 {
+			t.Fatalf("%v exit = %d, want 2", args, ExitCode(err))
+		}
+		if _, err := os.Stat(defaultDBPath("languagetool-pp-cli")); !os.IsNotExist(err) {
+			t.Fatalf("history database written by %v: %v", args, err)
+		}
+	}
+	if _, err := os.Stat(defaultDBPath("languagetool-pp-cli")); !os.IsNotExist(err) {
+		t.Fatalf("history database written by refused commands: %v", err)
+	}
+}
+
+// The same relative path in two checkouts maps to different baseline keys.
+func TestBaselineKeyIsAbsolutePerCheckout(t *testing.T) {
+	a, b := t.TempDir(), t.TempDir()
+	for _, d := range []string{a, b} {
+		if err := os.WriteFile(filepath.Join(d, "README.md"), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Chdir(a)
+	ka := ltBaselineKey("README.md")
+	t.Chdir(b)
+	kb := ltBaselineKey("README.md")
+	if ka == kb || !filepath.IsAbs(ka) || !filepath.IsAbs(kb) {
+		t.Fatalf("keys not per checkout: %q %q", ka, kb)
+	}
+	ms := ltBaselineMatches([]lt.Diag{{File: "README.md", Rule: lt.Rule{ID: "R"}, MatchedText: "teh", Sentence: "teh x"}})
+	if ms[0].Key != kb || ms[0].Fingerprint == "" {
+		t.Fatalf("baseline match: %+v", ms[0])
+	}
+}

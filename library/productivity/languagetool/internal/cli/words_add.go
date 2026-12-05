@@ -33,6 +33,9 @@ dictionary for keyless users; nothing is sent to the server.`, "\n"),
 			if len(args) == 0 {
 				return usageErr(fmt.Errorf("at least one word is required"))
 			}
+			if err := requireLocalData("words add"); err != nil {
+				return err
+			}
 			st, err := openLTStore(cmd.Context())
 			if err != nil {
 				return err

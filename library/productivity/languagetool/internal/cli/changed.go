@@ -16,6 +16,23 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/lt"
 )
 
+// changedDiffArgs builds the git diff argv for 'changed'. --no-relative keeps
+// paths repo-root-relative even when the user's config sets diff.relative, so
+// they resolve against --show-toplevel; quotePath, fixed prefixes and
+// --no-renames keep the "+++ b/<path>" headers predictable.
+func changedDiffArgs(staged bool, base string) []string {
+	args := []string{"-c", "core.quotePath=false", "diff", "--no-relative", "--unified=0", "--no-color", "--no-ext-diff",
+		"--no-renames", "--src-prefix=a/", "--dst-prefix=b/", "--diff-filter=AM"}
+	if staged {
+		args = append(args, "--cached")
+	}
+	args = append(args, "--end-of-options")
+	if base != "" {
+		args = append(args, base)
+	}
+	return append(args, "--")
+}
+
 func newNovelChangedCmd(flags *rootFlags) *cobra.Command {
 	var o ltCheckOpts
 	var base string
@@ -49,16 +66,7 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 			if strings.HasPrefix(base, "-") {
 				return usageErr(fmt.Errorf("--base must be a git revision, not an option: %q", base))
 			}
-			gitArgs := []string{"-c", "core.quotePath=false", "diff", "--unified=0", "--no-color", "--no-ext-diff",
-				"--no-renames", "--src-prefix=a/", "--dst-prefix=b/", "--diff-filter=AM"}
-			if staged {
-				gitArgs = append(gitArgs, "--cached")
-			}
-			gitArgs = append(gitArgs, "--end-of-options")
-			if base != "" {
-				gitArgs = append(gitArgs, base)
-			}
-			gitArgs = append(gitArgs, "--")
+			gitArgs := changedDiffArgs(staged, base)
 			// Check for a work tree first: outside one, git diff falls back
 			// to --no-index mode and treats the revision as a path.
 			top, topErr := exec.CommandContext(cmd.Context(), "git", "rev-parse", "--show-toplevel").Output()
@@ -114,7 +122,25 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 			if len(skipped) > 0 {
 				out["skipped_files"] = skipped
 			}
+			ctx, cancel := ltBoundCtx(cmd.Context(), flags, docs, &o)
+			defer cancel()
+			st, err := openLTStoreOptional(ctx)
+			if err != nil {
+				return err
+			}
+			if st != nil {
+				defer st.Close()
+			}
 			if len(docs) == 0 {
+				// Record the clean run so a following 'report' reflects this
+				// check instead of re-rendering an older run's findings.
+				if st != nil {
+					runID, err := lt.SaveRun(ctx, st.DB(), "changed", "", paths, 0, nil)
+					if err != nil {
+						return storeErr(err)
+					}
+					out["run_id"] = runID
+				}
 				out["note"] = "no changed prose files in the diff"
 				if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 					return printJSONFiltered(cmd.OutOrStdout(), out, flags)
@@ -122,13 +148,6 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 				fmt.Fprintln(cmd.OutOrStdout(), "No changed prose files in the diff.")
 				return nil
 			}
-			ctx, cancel := ltBoundCtx(cmd.Context(), flags, docs, &o)
-			defer cancel()
-			st, err := openLTStore(ctx)
-			if err != nil {
-				return err
-			}
-			defer st.Close()
 			// Pass the store for the word list; the run is saved below with
 			// only the matches on changed lines.
 			res, err := runLTCheck(ctx, flags, docs, &o, "changed", st, false)
@@ -145,9 +164,12 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 			for _, d := range docs {
 				words += lt.WordCount(d.Content)
 			}
-			runID, err := lt.SaveRun(ctx, st.DB(), "changed", "", paths, words, kept)
-			if err != nil {
-				return storeErr(err)
+			var runID int64
+			if st != nil {
+				runID, err = lt.SaveRun(ctx, st.DB(), "changed", "", paths, words, kept)
+				if err != nil {
+					return storeErr(err)
+				}
 			}
 			out["matches"], out["total"], out["checked_matches"], out["run_id"] = kept, len(kept), res.Total, runID
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {

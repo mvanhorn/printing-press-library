@@ -74,11 +74,14 @@ category, issueType), message and replacements. Every run is stored locally for
 			defer cancel()
 			// The store is opened even with --no-store so the word list
 			// still applies; --no-store only skips recording the run.
-			st, err := openLTStore(ctx)
+			// LANGUAGETOOL_NO_LOCAL_DATA=1 skips the store entirely.
+			st, err := openLTStoreOptional(ctx)
 			if err != nil {
 				return err
 			}
-			defer st.Close()
+			if st != nil {
+				defer st.Close()
+			}
 			res, err := runLTCheck(ctx, flags, docs, &o, "check", st, !noStore)
 			if err != nil {
 				return classifyLTErr(err)
@@ -168,11 +171,13 @@ corrected text to stdout; files are never modified in place. --json returns
 			}
 			ctx, cancel := ltBoundCtx(cmd.Context(), flags, docs, &o)
 			defer cancel()
-			st, err := openLTStore(ctx)
+			st, err := openLTStoreOptional(ctx)
 			if err != nil {
 				return err
 			}
-			defer st.Close()
+			if st != nil {
+				defer st.Close()
+			}
 			res, err := runLTCheck(ctx, flags, docs, &o, "fix", st, true)
 			if err != nil {
 				return classifyLTErr(err)

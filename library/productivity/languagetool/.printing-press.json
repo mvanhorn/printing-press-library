@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-05T10:53:35.583641Z",
+  "generated_at": "2026-12-05T11:49:03.515092Z",
   "printing_press_version": "4.36.2",
   "api_name": "languagetool",
   "display_name": "LanguageTool",
@@ -100,9 +100,9 @@
   },
   "scorecard": {
     "steinberger": {
-      "percentage": 90,
+      "percentage": 93,
       "grade": "A",
-      "total": 90
+      "total": 93
     }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "languagetool-no-local-data-store-init",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014547-1ffa6ec7",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Skips the learn/playbook store seed in PersistentPreRunE when LANGUAGETOOL_NO_LOCAL_DATA=1.",
+  "reason": "The generated seed opened and migrated data.db for every non-read-only command even when the operator opted out of local data.",
+  "files": ["internal/cli/root.go"],
+  "markers": ["PATCH(languagetool-no-local-data-store-init)"],
+  "validated_outcome": "TestNoLocalDataPersistsNothing asserts no data.db is created by check or by refused baseline/words commands."
+}

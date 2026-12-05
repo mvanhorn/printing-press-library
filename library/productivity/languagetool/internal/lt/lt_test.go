@@ -5,6 +5,7 @@ package lt
 import (
 	"context"
 	"database/sql"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -189,12 +190,103 @@ func TestHistoryStoreRoundTrip(t *testing.T) {
 	if !set["kubernetes"] {
 		t.Fatal("word missing")
 	}
-	if n, _ := SaveBaseline(ctx, db, []string{"a.md"}, ds); n != 1 {
-		t.Fatalf("SaveBaseline: %d", n)
+	// Two checkouts with the same relative name keep separate baselines,
+	// and a fingerprint saved twice is stored with an occurrence count of 2.
+	bm := []BaselineMatch{{Key: "/repo-a/a.md", Fingerprint: "f1"}, {Key: "/repo-a/a.md", Fingerprint: "f1"}}
+	if n, err := SaveBaseline(ctx, db, []string{"/repo-a/a.md"}, bm); err != nil || n != 2 {
+		t.Fatalf("SaveBaseline: %v %d", err, n)
 	}
-	fps, c, _ := BaselineFingerprints(ctx, db, []string{"a.md"})
-	if c != 1 || !fps["a.md\x00f1"] {
-		t.Fatalf("baseline: %v", fps)
+	if _, err := SaveBaseline(ctx, db, []string{"/repo-b/a.md"}, []BaselineMatch{{Key: "/repo-b/a.md", Fingerprint: "f9"}}); err != nil {
+		t.Fatal(err)
+	}
+	counts, total, err := BaselineCounts(ctx, db, []string{"/repo-a/a.md"})
+	if err != nil || total != 2 || counts["/repo-a/a.md\x00f1"] != 2 || len(counts) != 1 {
+		t.Fatalf("baseline counts: %v %d %v", err, total, counts)
+	}
+}
+
+func TestRunDoesNotPersistSentences(t *testing.T) {
+	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "s.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := context.Background()
+	ds := []Diag{{File: "a.md", Line: 1, Column: 1, Rule: Rule{ID: "R1"}, Message: "m", MatchedText: "teh", Sentence: "My private sentence with teh typo.", Fingerprint: "f1"}}
+	id, err := SaveRun(ctx, db, "check", "en-US", []string{"a.md"}, 6, ds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored string
+	if err := db.QueryRowContext(ctx, `SELECT COALESCE(sentence,'') FROM lt_matches WHERE run_id=?`, id).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != "" {
+		t.Fatalf("sentence persisted: %q", stored)
+	}
+}
+
+func TestDiffBaselineCountsOccurrences(t *testing.T) {
+	saved := map[string]int{"k\x00f1": 1, "k\x00f2": 1}
+	cur := []BaselineMatch{{Key: "k", Fingerprint: "f1"}, {Key: "k", Fingerprint: "f1"}, {Key: "k", Fingerprint: "f3"}}
+	newIdx, still, fixed := DiffBaseline(saved, cur)
+	// The second copy of f1 is new even though its fingerprint is known.
+	if len(newIdx) != 2 || newIdx[0] != 1 || newIdx[1] != 2 || still != 1 || fixed != 1 {
+		t.Fatalf("diff: new=%v still=%d fixed=%d", newIdx, still, fixed)
+	}
+}
+
+func TestFencedCodeSpansCommonMark(t *testing.T) {
+	doc := "Intro.\n\n````md\nInside teh block\n```\nstill code\n```\n````\n\nAfter text.\n~~~\ntilde code\n```\nstill tilde\n~~~~\nTail.\n"
+	spans := FencedCodeSpans(doc)
+	if len(spans) != 2 {
+		t.Fatalf("spans: %v", spans)
+	}
+	first := doc[spans[0][0]:spans[0][1]]
+	if !strings.HasPrefix(first, "````md") || !strings.HasSuffix(first, "````") || !strings.Contains(first, "still code") {
+		t.Fatalf("four-backtick block not kept whole: %q", first)
+	}
+	second := doc[spans[1][0]:spans[1][1]]
+	if !strings.Contains(second, "still tilde") || !strings.HasSuffix(second, "~~~~") {
+		t.Fatalf("tilde block closed by backticks: %q", second)
+	}
+	// Masked text must not reach LanguageTool as prose.
+	var prose strings.Builder
+	for _, seg := range MarkdownSegments(doc) {
+		if !seg.Markup {
+			prose.WriteString(seg.Text)
+		}
+	}
+	if strings.Contains(prose.String(), "still code") || strings.Contains(prose.String(), "still tilde") {
+		t.Fatalf("code leaked into prose: %q", prose.String())
+	}
+	// Unclosed fences run to the end of the document.
+	if sp := FencedCodeSpans("a\n```\ncode"); len(sp) != 1 || sp[0][1] != len("a\n```\ncode") {
+		t.Fatalf("unclosed: %v", sp)
+	}
+}
+
+func TestByteWindowLimitsBytesPerMinute(t *testing.T) {
+	now := time.Unix(0, 0)
+	var slept time.Duration
+	w := NewByteWindow(75000, time.Minute)
+	w.now = func() time.Time { return now }
+	w.sleep = func(_ context.Context, d time.Duration) error { slept += d; now = now.Add(d); return nil }
+	for i := 0; i < 4; i++ {
+		if err := w.Wait(context.Background(), 18000); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if slept != 0 {
+		t.Fatalf("72000 bytes should fit in the first minute, slept %v", slept)
+	}
+	// The fifth 18 KB request would exceed 75 KB in the window: it waits for
+	// the first send to age out.
+	if err := w.Wait(context.Background(), 18000); err != nil {
+		t.Fatal(err)
+	}
+	if slept != time.Minute {
+		t.Fatalf("fifth chunk waited %v, want 1m", slept)
 	}
 }
 

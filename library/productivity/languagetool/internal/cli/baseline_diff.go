@@ -23,8 +23,9 @@ Use this command to adopt prose linting on existing files by failing only on
 matches that are new since a saved snapshot. Do NOT use it to restrict checking
 to lines changed in a git diff; use changed instead.
 
-Checks the files live and compares each match fingerprint with 'baseline save'.
-Reports new matches (not in the baseline) and how many baseline matches are now
+Checks the files live and compares each match fingerprint with 'baseline save',
+consuming one saved occurrence per match: a second copy of a known mistake is
+reported as new. Reports new matches and how many baseline occurrences are now
 fixed. --fail-on-new exits 1 when anything new appears.`, "\n"),
 		Example: strings.Trim(`
   languagetool-pp-cli baseline diff README.md --fail-on-new
@@ -50,6 +51,9 @@ fixed. --fail-on-new exits 1 when anything new appears.`, "\n"),
 			if err != nil {
 				return err
 			}
+			if err := requireLocalData("baseline diff"); err != nil {
+				return err
+			}
 			ctx, cancel := ltBoundCtx(cmd.Context(), flags, docs, &o)
 			defer cancel()
 			st, err := openLTStore(ctx)
@@ -58,10 +62,12 @@ fixed. --fail-on-new exits 1 when anything new appears.`, "\n"),
 			}
 			defer st.Close()
 			files := make([]string, 0, len(docs))
+			keys := make([]string, 0, len(docs))
 			for _, d := range docs {
 				files = append(files, d.File)
+				keys = append(keys, ltBaselineKey(d.File))
 			}
-			base, baseCount, err := lt.BaselineFingerprints(ctx, st.DB(), files)
+			base, baseCount, err := lt.BaselineCounts(ctx, st.DB(), keys)
 			if err != nil {
 				return storeErr(err)
 			}
@@ -69,25 +75,12 @@ fixed. --fail-on-new exits 1 when anything new appears.`, "\n"),
 			if err != nil {
 				return classifyLTErr(err)
 			}
-			newOnes := make([]lt.Diag, 0)
-			still := 0
-			seen := map[string]bool{}
-			for _, d := range res.Matches {
-				key := d.File + "\x00" + d.Fingerprint
-				if base[key] {
-					still++
-					seen[key] = true
-					continue
-				}
-				newOnes = append(newOnes, d)
+			newIdx, still, fixed := lt.DiffBaseline(base, ltBaselineMatches(res.Matches))
+			newOnes := make([]lt.Diag, 0, len(newIdx))
+			for _, i := range newIdx {
+				newOnes = append(newOnes, res.Matches[i])
 			}
-			fixed := 0
-			for k := range base {
-				if !seen[k] {
-					fixed++
-				}
-			}
-			out := map[string]any{"files": files, "baseline_fingerprints": baseCount, "new": newOnes, "new_count": len(newOnes), "still_present": still, "fixed_since_baseline": fixed, "run_id": res.RunID}
+			out := map[string]any{"files": files, "baseline_occurrences": baseCount, "new": newOnes, "new_count": len(newOnes), "still_present": still, "fixed_since_baseline": fixed, "run_id": res.RunID}
 			if baseCount == 0 {
 				out["note"] = "no baseline saved for these files; every match counts as new. Run 'baseline save' first."
 			}

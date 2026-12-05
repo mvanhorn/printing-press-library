@@ -31,8 +31,10 @@ func newNovelBaselineSaveCmd(flags *rootFlags) *cobra.Command {
 		Use:   "save <file> [file...]",
 		Short: "Check files and save every current match as the accepted baseline",
 		Long: strings.Trim(`
-Check the files live and store each match's fingerprint (file + rule + matched
-text + sentence, position independent) as the accepted baseline for that file.
+Check the files live and store each match's fingerprint (absolute file path +
+rule + matched text + sentence, position independent) with its occurrence count
+as the accepted baseline for that file. Keys use the absolute path, so two
+checkouts never share a baseline; sentences themselves are not stored.
 Re-running replaces the baseline for those files. Pair with 'baseline diff'.`, "\n"),
 		Example:     "  languagetool-pp-cli baseline save README.md docs/guide.md",
 		Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "live", "pp:happy-args": "file=CHANGELOG.md"},
@@ -52,6 +54,9 @@ Re-running replaces the baseline for those files. Pair with 'baseline diff'.`, "
 			if err := o.rejectData("baseline save"); err != nil {
 				return err
 			}
+			if err := requireLocalData("baseline save"); err != nil {
+				return err
+			}
 			docs, err := readLTInputs(cmd, args, "", &o)
 			if err != nil {
 				return err
@@ -68,18 +73,20 @@ Re-running replaces the baseline for those files. Pair with 'baseline diff'.`, "
 				return classifyLTErr(err)
 			}
 			files := make([]string, 0, len(docs))
+			keys := make([]string, 0, len(docs))
 			for _, d := range docs {
 				files = append(files, d.File)
+				keys = append(keys, ltBaselineKey(d.File))
 			}
-			n, err := lt.SaveBaseline(ctx, st.DB(), files, res.Matches)
+			n, err := lt.SaveBaseline(ctx, st.DB(), keys, ltBaselineMatches(res.Matches))
 			if err != nil {
 				return storeErr(err)
 			}
-			out := map[string]any{"files": files, "saved_fingerprints": n, "matches": res.Total, "run_id": res.RunID}
+			out := map[string]any{"files": files, "saved_occurrences": n, "matches": res.Total, "run_id": res.RunID}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), out, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "baseline saved: %d fingerprint(s) from %d match(es) across %d file(s)\n", n, res.Total, len(files))
+			fmt.Fprintf(cmd.OutOrStdout(), "baseline saved: %d occurrence(s) across %d file(s)\n", n, len(files))
 			return nil
 		},
 	}

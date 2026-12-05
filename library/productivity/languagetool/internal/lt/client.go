@@ -27,9 +27,11 @@ const DefaultBaseURL = "https://api.languagetool.org/v2"
 
 // Client talks to a LanguageTool /v2 server with form-encoded POSTs.
 type Client struct {
-	BaseURL   string
-	HTTP      *http.Client
-	Limiter   *cliutil.AdaptiveLimiter
+	BaseURL string
+	HTTP    *http.Client
+	Limiter *cliutil.AdaptiveLimiter
+	// Bytes caps request bytes per minute (set for the public API).
+	Bytes     *ByteWindow
 	UserAgent string
 	// Headers are static request headers from config (Content-Type and
 	// User-Agent set by the client take precedence).
@@ -152,7 +154,11 @@ func (c *Client) do(ctx context.Context, method, path string, form url.Values) (
 		}
 		var body io.Reader
 		if form != nil {
-			body = strings.NewReader(form.Encode())
+			encoded := form.Encode()
+			if err := c.Bytes.Wait(ctx, len(encoded)); err != nil {
+				return nil, err
+			}
+			body = strings.NewReader(encoded)
 		}
 		req, err := http.NewRequestWithContext(ctx, method, endpoint, body)
 		if err != nil {

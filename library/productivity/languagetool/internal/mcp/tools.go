@@ -51,7 +51,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithString("enabledCategories", mcplib.Description("IDs of categories to be enabled, comma-separated")),
 			mcplib.WithBoolean("enabledOnly", mcplib.Description("If true, only the rules and categories whose IDs are specified with `enabledRules` or `enabledCategories` are enabled. (default: false)")),
 			mcplib.WithString("enabledRules", mcplib.Description("IDs of rules to be enabled, comma-separated.")),
-			mcplib.WithString("language", mcplib.Required(), mcplib.Description("A language code like `en-US`, `de-DE`, `fr`")),
+			mcplib.WithString("language", mcplib.Required(), mcplib.Description("A language code like `en-US`, `de-DE`, `fr`, or `auto`")),
 			mcplib.WithString("level", mcplib.Description("If set to `picky`, additional rules will be activated, i.e.")),
 			mcplib.WithString("motherTongue", mcplib.Description("A language code of the user's native language, enabling false friends checks for some language pairs.")),
 			mcplib.WithString("preferredVariants", mcplib.Description("Comma-separated list of preferred language variants. The language detector used with `language=auto` can detect e.g.")),
@@ -59,7 +59,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithSchemaAdditionalProperties(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("POST", "/check", false, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "data", WireName: "data", Location: "body"}, {PublicName: "disabledCategories", WireName: "disabledCategories", Location: "body"}, {PublicName: "disabledRules", WireName: "disabledRules", Location: "body"}, {PublicName: "enabledCategories", WireName: "enabledCategories", Location: "body"}, {PublicName: "enabledOnly", WireName: "enabledOnly", Location: "body"}, {PublicName: "enabledRules", WireName: "enabledRules", Location: "body"}, {PublicName: "language", WireName: "language", Location: "body"}, {PublicName: "level", WireName: "level", Location: "body"}, {PublicName: "motherTongue", WireName: "motherTongue", Location: "body"}, {PublicName: "preferredVariants", WireName: "preferredVariants", Location: "body"}, {PublicName: "text", WireName: "text", Location: "body"}}, []string{}),
+		ltCheckFormHandler(),
 	)
 	s.AddTool(
 		mcplib.NewTool("languages_list",

@@ -297,12 +297,12 @@ Existing installs keep working because the platform-default rung matches the leg
 
 ### Local data
 
-Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db`) in the data directory. GET responses are cached for five minutes under `http/` in the cache directory. The learn journal lives under `learn/` in the state directory. `languagetool-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
+Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db`) in the data directory. GET responses are cached for five minutes under `http/` in the cache directory. The learn journal lives under `learn/` in the state directory. Check history keeps each match's flagged text, rule, message and position, not the surrounding sentence or the full document. `languagetool-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
 
 None of it is encrypted. New files are created owner-only; beyond that the data relies on OS account permissions and full-disk encryption (FileVault, BitLocker, LUKS).
 
 - **Erase it:** `languagetool-pp-cli local-data purge` lists the store files, response cache, and learn journal it would delete; add `--yes` to delete them, or `--only store|cache|journal` to narrow it. Config is kept.
-- **Run without a local copy:** set `LANGUAGETOOL_NO_LOCAL_DATA=1`. Reads go to the API (`--data-source live`; `--data-source local` still reads an existing store), the response cache is off (`--no-cache`), nothing new is written to the store, and `sync` and `workflow archive` refuse to run. Set it in an MCP host's `env` block and every command the server runs inherits it.
+- **Run without a local copy:** set `LANGUAGETOOL_NO_LOCAL_DATA=1`. Reads go to the API (`--data-source live`; `--data-source local` still reads an existing store), the response cache is off (`--no-cache`), nothing new is written to the store, and `sync` and `workflow archive` refuse to run. LanguageTool commands follow the same rule: `check`, `fix` and `changed` keep no history and skip the accepted-word list, and `baseline save`, `baseline diff`, `words add` and `words remove` refuse to run (exit 2). Set it in an MCP host's `env` block and every command the server runs inherits it.
 - **Upgrades:** the store's schema stamp is one-way. Once a newer binary opens `data.db`, older binaries refuse it; upgrade every copy together or `local-data purge --only store` to start fresh.
 - **Choose the read source without flags:** `LANGUAGETOOL_DATA_SOURCE=auto|live|local` sets the `--data-source` default; an explicit flag wins.
 
@@ -343,7 +343,7 @@ export LANGUAGETOOL_BASE_URL=http://localhost:8081/v2
 languagetool-pp-cli check docs/*.md --rate 0
 ```
 
-Against a self-hosted server pacing is off by default; against `api.languagetool.org` it defaults to 20 requests/minute.
+Against a self-hosted server pacing is off by default; against `api.languagetool.org` requests are paced to 20 per minute and at most 75KB of request body in any 60-second window.
 
 ## Output Formats
 

@@ -36,13 +36,14 @@ CREATE TABLE IF NOT EXISTS lt_words (
   word TEXT PRIMARY KEY,
   added_at TEXT NOT NULL
 );
-CREATE TABLE IF NOT EXISTS lt_baseline (
+CREATE TABLE IF NOT EXISTS lt_baseline_v2 (
+  file_key TEXT NOT NULL,
   fingerprint TEXT NOT NULL,
-  file TEXT NOT NULL,
+  occurrences INTEGER NOT NULL,
   rule_id TEXT,
   message TEXT,
   saved_at TEXT NOT NULL,
-  PRIMARY KEY (fingerprint, file)
+  PRIMARY KEY (file_key, fingerprint)
 );
 `
 
@@ -55,7 +56,8 @@ func EnsureSchema(ctx context.Context, db *sql.DB) error {
 // WordCount counts whitespace-separated words.
 func WordCount(s string) int { return len(strings.Fields(s)) }
 
-// SaveRun stores a check run and its diagnostics, returning the run id.
+// SaveRun stores a check run and its diagnostics, returning the run id. The
+// flagged text, message and fingerprint are kept; whole sentences are not.
 func SaveRun(ctx context.Context, db *sql.DB, command, language string, files []string, words int, diags []Diag) (int64, error) {
 	if err := EnsureSchema(ctx, db); err != nil {
 		return 0, err
@@ -83,7 +85,7 @@ func SaveRun(ctx context.Context, db *sql.DB, command, language string, files []
 	for _, d := range diags {
 		rb, _ := json.Marshal(d.Replacements)
 		if _, err := stmt.ExecContext(ctx, id, d.File, d.Line, d.Column, d.ByteOffset, d.ByteLength, d.Rule.ID, d.Rule.SubID, d.Rule.Description,
-			d.Rule.Category.ID, d.Rule.Category.Name, d.Rule.IssueType, d.Message, d.ShortMessage, string(rb), d.MatchedText, d.Sentence, d.Fingerprint); err != nil {
+			d.Rule.Category.ID, d.Rule.Category.Name, d.Rule.IssueType, d.Message, d.ShortMessage, string(rb), d.MatchedText, "", d.Fingerprint); err != nil { // whole sentences are not persisted
 			return 0, err
 		}
 	}
@@ -332,8 +334,19 @@ func WordSet(ctx context.Context, db *sql.DB) (map[string]bool, error) {
 	return set, nil
 }
 
-// SaveBaseline replaces the baseline for the given files with diags.
-func SaveBaseline(ctx context.Context, db *sql.DB, files []string, diags []Diag) (int, error) {
+// BaselineMatch is one current match identified by a stable file key (the
+// absolute path, so different checkouts never share a baseline) and a
+// position-independent fingerprint.
+type BaselineMatch struct {
+	Key         string
+	Fingerprint string
+	RuleID      string
+	Message     string
+}
+
+// SaveBaseline replaces the baselines for keys with the occurrence count of
+// every fingerprint in matches. It returns the number of saved occurrences.
+func SaveBaseline(ctx context.Context, db *sql.DB, keys []string, matches []BaselineMatch) (int, error) {
 	if err := EnsureSchema(ctx, db); err != nil {
 		return 0, err
 	}
@@ -342,53 +355,75 @@ func SaveBaseline(ctx context.Context, db *sql.DB, files []string, diags []Diag)
 		return 0, err
 	}
 	defer tx.Rollback() //nolint:errcheck
-	for _, f := range files {
-		if _, err := tx.ExecContext(ctx, `DELETE FROM lt_baseline WHERE file = ?`, f); err != nil {
+	for _, k := range keys {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM lt_baseline_v2 WHERE file_key = ?`, k); err != nil {
 			return 0, err
 		}
 	}
 	now := time.Now().UTC().Format(time.RFC3339)
-	n := 0
-	for _, d := range diags {
-		res, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO lt_baseline(fingerprint, file, rule_id, message, saved_at) VALUES(?,?,?,?,?)`, d.Fingerprint, d.File, d.Rule.ID, d.Message, now)
-		if err != nil {
+	for _, m := range matches {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO lt_baseline_v2(file_key, fingerprint, occurrences, rule_id, message, saved_at) VALUES(?,?,1,?,?,?)
+ON CONFLICT(file_key, fingerprint) DO UPDATE SET occurrences = occurrences + 1`, m.Key, m.Fingerprint, m.RuleID, m.Message, now); err != nil {
 			return 0, err
 		}
-		if c, _ := res.RowsAffected(); c > 0 {
-			n++
-		}
 	}
-	return n, tx.Commit()
+	return len(matches), tx.Commit()
 }
 
-// BaselineFingerprints returns the saved fingerprints for files.
-func BaselineFingerprints(ctx context.Context, db *sql.DB, files []string) (map[string]bool, int, error) {
+// BaselineCounts returns saved occurrence counts keyed by key+"\x00"+fingerprint
+// and the total number of saved occurrences for keys.
+func BaselineCounts(ctx context.Context, db *sql.DB, keys []string) (map[string]int, int, error) {
 	if err := EnsureSchema(ctx, db); err != nil {
 		return nil, 0, err
 	}
-	set := map[string]bool{}
-	for _, f := range files {
-		rows, err := db.QueryContext(ctx, `SELECT fingerprint FROM lt_baseline WHERE file = ?`, f)
+	counts := map[string]int{}
+	total := 0
+	for _, k := range keys {
+		rows, err := db.QueryContext(ctx, `SELECT fingerprint, occurrences FROM lt_baseline_v2 WHERE file_key = ?`, k)
 		if err != nil {
 			return nil, 0, err
 		}
-		var fps []string
 		for rows.Next() {
 			var fp string
-			if err := rows.Scan(&fp); err != nil {
+			var n int
+			if err := rows.Scan(&fp, &n); err != nil {
 				_ = rows.Close()
 				return nil, 0, err
 			}
-			fps = append(fps, fp)
+			counts[k+"\x00"+fp] += n
+			total += n
 		}
 		err = rows.Err()
 		_ = rows.Close()
 		if err != nil {
 			return nil, 0, err
 		}
-		for _, fp := range fps {
-			set[f+"\x00"+fp] = true
-		}
 	}
-	return set, len(set), nil
+	return counts, total, nil
+}
+
+// DiffBaseline consumes one saved occurrence per current match. Matches with
+// no saved occurrence left are new, so a second copy of a known mistake is
+// reported even though it shares the fingerprint. It returns the indexes of
+// new matches, how many were still present, and how many saved occurrences
+// were not seen (fixed).
+func DiffBaseline(saved map[string]int, current []BaselineMatch) (newIdx []int, still, fixed int) {
+	remaining := make(map[string]int, len(saved))
+	for k, v := range saved {
+		remaining[k] = v
+	}
+	newIdx = []int{}
+	for i, m := range current {
+		k := m.Key + "\x00" + m.Fingerprint
+		if remaining[k] > 0 {
+			remaining[k]--
+			still++
+			continue
+		}
+		newIdx = append(newIdx, i)
+	}
+	for _, v := range remaining {
+		fixed += v
+	}
+	return newIdx, still, fixed
 }

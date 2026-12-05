@@ -613,6 +613,12 @@ func commandMayWriteStore(cmd *cobra.Command) bool {
 	if cmd.Name() == "doctor" {
 		return false
 	}
+	// PATCH(languagetool-no-local-data-store-init): LANGUAGETOOL_NO_LOCAL_DATA=1
+	// promises nothing new is written to the store, so skip the learn and
+	// playbook seed that would otherwise create and migrate it.
+	if localDataDisabled() {
+		return false
+	}
 	ann := cmd.Annotations
 	if ann["mcp:read-only"] == "true" {
 		return false
