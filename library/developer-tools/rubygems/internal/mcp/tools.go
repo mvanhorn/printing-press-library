@@ -142,15 +142,16 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("gems_search",
-			mcplib.WithDescription("Search gems by name or summary (30 results per page). Required: query. Optional: page. Returns array of Gem."),
+			mcplib.WithDescription("Search gems by name or summary (30 results per page). Required: query. Optional: page, offset. Returns array of Gem."),
 			mcplib.WithString("query", mcplib.Required(), mcplib.Description("Search text, e.g. cucumber")),
 			mcplib.WithNumber("page", mcplib.Description("Page number, starting at 1. A full page has 30 results; request the next page until fewer come back.")),
+			mcplib.WithNumber("offset", mcplib.Description("Skip this many entries of the page. When a response is truncated (returned_count < count), repeat the same page with offset increased by returned_count to read the rest.")),
 			mcplib.WithSchemaAdditionalProperties(false),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/api/v1/search.json", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "query", WireName: "query", Location: "query"}, {PublicName: "page", WireName: "page", Location: "query"}}, []string{"query"}),
+		gemsSearchHandler,
 	)
 	s.AddTool(
 		mcplib.NewTool("owners_gems",

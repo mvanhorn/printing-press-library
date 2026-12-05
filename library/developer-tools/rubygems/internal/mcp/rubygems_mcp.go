@@ -5,12 +5,17 @@ package mcp
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"regexp"
+	"strconv"
+	"strings"
 	"sync"
 
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
+	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/cli"
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/cliutil"
 )
@@ -47,4 +52,69 @@ func withUnknownGemNotFound(next server.ToolHandlerFunc) server.ToolHandlerFunc 
 		}
 		return res, nil
 	}
+}
+
+// gemsSearchHandler serves gems_search with a numeric page plus an offset into
+// that page. search.json returns a bare array with no continuation token, and
+// a page with long entries can exceed the MCP byte budget; offset lets an
+// agent read the entries a truncated response left out.
+func gemsSearchHandler(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
+	args := req.GetArguments()
+	if err := rejectUndeclaredMCPArgs(args, map[string]bool{"query": true, "page": true, "offset": true}, nil); err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	query, _ := args["query"].(string)
+	if strings.TrimSpace(query) == "" {
+		return mcpToolError("query is required"), nil
+	}
+	page, err := mcpWholeNumber(args, "page", 1)
+	if err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	offset, err := mcpWholeNumber(args, "offset", 0)
+	if err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	if page < 1 {
+		return mcpToolError("page must be at least 1"), nil
+	}
+	c, platformSession, err := newMCPClient(ctx)
+	if err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	if platformSession != nil {
+		defer platformSession.ZeroCredentials()
+	}
+	if err := cli.AdoptMCPOutputSemantics(platformSession, args); err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	data, err := c.Get(ctx, "/api/v1/search.json", map[string]string{"query": query, "page": strconv.Itoa(page)})
+	if err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	var items []json.RawMessage
+	if err := json.Unmarshal(data, &items); err != nil {
+		return mcpToolError("decoding search results: " + err.Error()), nil
+	}
+	if offset > len(items) {
+		offset = len(items)
+	}
+	sliced, err := json.Marshal(items[offset:])
+	if err != nil {
+		return mcpToolError(err.Error()), nil
+	}
+	return mcpToolResultTextWithPlatform("GET", sliced, true, platformSession), nil
+}
+
+// mcpWholeNumber reads an optional non-negative integer argument.
+func mcpWholeNumber(args map[string]any, name string, fallback int) (int, error) {
+	v, ok := args[name]
+	if !ok || v == nil {
+		return fallback, nil
+	}
+	f, ok := v.(float64)
+	if !ok || f < 0 || f != float64(int(f)) {
+		return 0, fmt.Errorf("%s must be a non-negative whole number", name)
+	}
+	return int(f), nil
 }

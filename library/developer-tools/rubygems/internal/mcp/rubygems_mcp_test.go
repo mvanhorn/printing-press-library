@@ -27,3 +27,17 @@ func TestWithUnknownGemNotFound(t *testing.T) {
 		t.Fatal("MCP calls must share one limiter")
 	}
 }
+
+func TestMCPWholeNumber(t *testing.T) {
+	if n, err := mcpWholeNumber(map[string]any{}, "offset", 0); err != nil || n != 0 {
+		t.Fatalf("default = %d, %v", n, err)
+	}
+	if n, err := mcpWholeNumber(map[string]any{"offset": float64(12)}, "offset", 0); err != nil || n != 12 {
+		t.Fatalf("12 = %d, %v", n, err)
+	}
+	for _, bad := range []any{float64(-1), 1.5, "3"} {
+		if _, err := mcpWholeNumber(map[string]any{"offset": bad}, "offset", 0); err == nil {
+			t.Fatalf("%v should be rejected", bad)
+		}
+	}
+}
