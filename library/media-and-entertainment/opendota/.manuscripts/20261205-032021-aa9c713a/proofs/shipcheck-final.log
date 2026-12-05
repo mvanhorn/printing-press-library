@@ -1,0 +1,216 @@
+
+=== verify ===
+Runtime Verification: <runstate>/slot-18-b09c13c7/runs/20261205-032021-aa9c713a/working/opendota-pp-cli/opendota-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:export           static       PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+benchmarks                     read         PASS   PASS     PASS     3/3
+constants                      read         PASS   PASS     PASS     3/3
+distributions                  write        PASS   PASS     PASS     3/3
+doctor                         local        PASS   PASS     PASS     3/3
+draft                          write        PASS   PASS     FAIL     2/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+find-matches                   read         PASS   PASS     PASS     3/3
+health                         data-layer   PASS   PASS     PASS     3/3
+hero-stats                     read         PASS   PASS     PASS     3/3
+heroes                         read         PASS   PASS     PASS     3/3
+leagues                        read         PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+live                           write        PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+matches                        read         PASS   PASS     PASS     3/3
+meta                           write        PASS   PASS     PASS     3/3
+metadata                       write        PASS   PASS     PASS     3/3
+parsed-matches                 write        PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+players                        read         PASS   PASS     PASS     3/3
+pool                           write        PASS   PASS     PASS     3/3
+pro-matches                    write        PASS   PASS     PASS     3/3
+pro-players                    write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+public-matches                 write        PASS   PASS     PASS     3/3
+rankings                       read         PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+records                        write        PASS   PASS     PASS     3/3
+scenarios                      read         PASS   PASS     PASS     3/3
+schema                         write        PASS   PASS     PASS     3/3
+search                         data-layer   PASS   PASS     PASS     3/3
+search-players                 read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+team-form                      write        PASS   PASS     PASS     3/3
+teams                          read         PASS   PASS     PASS     3/3
+top-players                    write        PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+whois                          write        PASS   PASS     FAIL     2/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS heroes durations get
+  PASS heroes item-popularity get
+  PASS heroes matches get
+  PASS heroes matchups get
+  PASS heroes players get
+  PASS leagues get
+  PASS leagues match-ids get
+  PASS leagues matches get
+  PASS leagues teams get
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS matches summary
+  PASS players counts get
+  PASS players heroes get
+  PASS players histograms get
+  PASS players matches get
+  PASS players peers get
+  PASS players pros get
+  PASS players rankings get
+  PASS players ratings get
+  PASS players recent-matches get
+  PASS players totals get
+  PASS players wardmap get
+  PASS players wl get
+  PASS players wordcloud get
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS teams get
+  PASS teams heroes get
+  PASS teams matches get
+  PASS teams players get
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources hero-stats]
+Pass Rate: 100% (82/82 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 9 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-18-b09c13c7/runs/20261205-032021-aa9c713a/working/opendota-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/slot-18-b09c13c7/runs/20261205-032021-aa9c713a/research/opendota-spec.json overridden by bundled <runstate>/slot-18-b09c13c7/runs/20261205-032021-aa9c713a/working/opendota-pp-cli/spec.json
+dogfood: synced README.md (Unique Features) from novel_features_built
+dogfood: synced SKILL.md (Unique Capabilities) from novel_features_built
+dogfood: synced internal/cli/which.go (whichIndex) from novel_features_built
+dogfood: synced README.md (Value Proposition) from research.json narrative
+dogfood: synced README.md (Quick Start) from research.json narrative
+dogfood: synced README.md (Troubleshooting) from research.json narrative
+dogfood: synced README.md (Recipes) from research.json narrative
+dogfood: synced SKILL.md (Recipes) from research.json narrative
+Dogfood Report: opendota-pp-cli
+================================
+
+Path Validity:     0/0 valid (N/A)
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     GOOD
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: calls domain-specific Search methods (GOOD)
+  Domain tables: 4
+
+Examples:          9/9 commands have examples (PASS)
+
+Novel Features:    6/6 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: opendota-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== opendota-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: opendota
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       8/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          8/10
+  MCP Desc Quality     N/A
+  MCP Token Efficiency N/A
+  MCP Remote Transport 10/10
+  MCP Tool Design      10/10
+  MCP Surface Strategy 10/10
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              10/10
+  Vision               9/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           N/A
+  Data Pipeline Integrity 10/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 96/100 - Grade A
+  Denominator: infrastructure 180, domain 40
+  Note: omitted from denominator: mcp_description_quality, mcp_token_efficiency, auth_protocol, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: pass
+  Passed: 6/6  (100% pass rate, 0 skipped)
+
+Gaps:
+  - MCP: 51 tools (51 public, 0 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         36.551s
+  validate-narrative  PASS    0         1.121s
+  dogfood           PASS    0         9.319s
+  workflow-verify   PASS    0         69ms
+  apify-audit       PASS    0         207ms
+  verify-skill      PASS    0         39.563s
+  scorecard         PASS    0         26.236s
+
+Verdict: PASS (7/7 legs passed)

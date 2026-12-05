@@ -1,0 +1,55 @@
+version: 2
+project_name: opendota-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: opendota-pp-cli
+    main: ./cmd/opendota-pp-cli
+    binary: opendota-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/opendota/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: opendota-pp-mcp
+    main: ./cmd/opendota-pp-mcp
+    binary: opendota-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: opendota-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Dota 2 players, matches, hero meta and the pro scene from one keyless CLI, with a local store that answers meta and team-form questions offline."
+    install: |
+      bin.install "opendota-pp-cli"
+      bin.install "opendota-pp-mcp"
