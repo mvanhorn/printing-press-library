@@ -38,9 +38,10 @@ type compareRow struct {
 	Deprecated      bool    `json:"deprecated"`
 	Disabled        bool    `json:"disabled"`
 	Replacement     string  `json:"replacement,omitempty"`
-	OpenFindings    int     `json:"open_security_findings"`
-	CriticalFinding int     `json:"critical_findings"`
-	HighFindings    int     `json:"high_findings"`
+	SecurityChecked bool    `json:"security_checked"`
+	OpenFindings    *int    `json:"open_security_findings"`
+	CriticalFinding *int    `json:"critical_findings"`
+	HighFindings    *int    `json:"high_findings"`
 	Homepage        string  `json:"homepage,omitempty"`
 }
 
@@ -144,7 +145,7 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 					"installs_30d": r.Installs30d, "installs_365d": r.Installs365d,
 					"on_request": fmt.Sprintf("%.0f%%", r.OnRequestRatio*100),
 					"build_err":  fmt.Sprintf("%.2f%%", r.BuildErrorRate*100),
-					"deps":       r.RuntimeDeps, "vulns": r.OpenFindings, "status": status,
+					"deps":       r.RuntimeDeps, "vulns": countCell(r.OpenFindings), "status": status,
 				})
 			}
 			return printAutoTable(cmd.OutOrStdout(), table)
@@ -179,8 +180,13 @@ func compareOne(cmd *cobra.Command, c *client.Client, q string, caskOnly bool, f
 			row.RuntimeDeps, row.BuildDeps, row.KegOnly = len(f.Dependencies), len(f.BuildDependencies), f.KegOnly
 			row.Deprecated, row.Disabled = f.Deprecated, f.Disabled
 			row.Replacement = firstNonEmpty(f.DisableReplacementFormula, f.DisableReplacementCask, f.DeprecationReplacementFormula, f.DeprecationReplacementCask)
-			if s, ok := findings[f.Name]; ok {
-				row.OpenFindings, row.CriticalFinding, row.HighFindings = s.Open, s.Critical, s.High
+			// findings is nil when the security feed failed or was
+			// unavailable: leave the counts null and security_checked
+			// false so an unchecked formula never looks clean.
+			if findings != nil {
+				s := findings[f.Name]
+				row.SecurityChecked = true
+				row.OpenFindings, row.CriticalFinding, row.HighFindings = intPtr(s.Open), intPtr(s.Critical), intPtr(s.High)
 			}
 			return row, nil
 		}
@@ -240,6 +246,8 @@ func tryLoadCatalog(cmd *cobra.Command) *brewCatalog {
 	}
 	return cat
 }
+
+func intPtr(v int) *int { return &v }
 
 func round4(v float64) float64 {
 	return float64(int(v*10000+0.5)) / 10000

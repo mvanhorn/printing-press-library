@@ -18,7 +18,7 @@ type deprecatedRow struct {
 	Date        string `json:"date,omitempty"`
 	Reason      string `json:"reason,omitempty"`
 	Replacement string `json:"replacement,omitempty"`
-	Installs30d int    `json:"installs_30d"`
+	Installs30d *int   `json:"installs_30d"`
 }
 
 func newNovelDeprecatedCmd(flags *rootFlags) *cobra.Command {
@@ -56,22 +56,17 @@ func newNovelDeprecatedCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			defer closeFn()
+			// Local mode never contacts the API; install counts are then
+			// reported as unknown (null) rather than 0.
 			var fInst, cInst map[string]int
-			{
-				if c, err := flags.newClient(); err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: install analytics unavailable: %v\n", err)
-				} else {
-					if kind != "cask" {
-						if fInst, err = fetchGroupedCounts(cmd.Context(), c, "install", "30d"); err != nil {
-							fmt.Fprintf(cmd.ErrOrStderr(), "warning: install analytics unavailable: %v\n", err)
-						}
-					}
-					if kind != "formula" {
-						if cInst, err = fetchGroupedCounts(cmd.Context(), c, "cask-install", "30d"); err != nil {
-							fmt.Fprintf(cmd.ErrOrStderr(), "warning: cask analytics unavailable: %v\n", err)
-						}
-					}
-				}
+			if kind != "cask" {
+				fInst = optionalGroupedCounts(cmd, flags, "install", "30d")
+			}
+			if kind != "formula" {
+				cInst = optionalGroupedCounts(cmd, flags, "cask-install", "30d")
+			}
+			if sortBy == "installs" && ((kind != "cask" && fInst == nil) || (kind != "formula" && cInst == nil)) {
+				fmt.Fprintln(cmd.ErrOrStderr(), "note: install counts are unknown, so --sort installs cannot rank those rows; they fall back to name order")
 			}
 			rows := collectDeprecated(cat, kind, disabledOnly, withReplacement, cutoff, fInst, cInst)
 			sortDeprecated(rows, sortBy)
@@ -88,7 +83,7 @@ func newNovelDeprecatedCmd(flags *rootFlags) *cobra.Command {
 			table := make([]map[string]any, 0, len(rows))
 			for _, r := range rows {
 				table = append(table, map[string]any{"name": r.Name, "kind": r.Kind, "state": r.State, "date": r.Date,
-					"replacement": r.Replacement, "installs_30d": r.Installs30d, "reason": r.Reason})
+					"replacement": r.Replacement, "installs_30d": countCell(r.Installs30d), "reason": r.Reason})
 			}
 			return printAutoTable(cmd.OutOrStdout(), table)
 		},
@@ -137,18 +132,18 @@ func collectDeprecated(cat *brewCatalog, kind string, disabledOnly, withReplacem
 	if kind != "cask" {
 		for name, f := range cat.Formulae {
 			if f.Disabled {
-				keep(deprecatedRow{name, "formula", "disabled", f.DisableDate, f.DisableReason, firstNonEmpty(f.DisableReplacementFormula, f.DisableReplacementCask), fInst[name]})
+				keep(deprecatedRow{name, "formula", "disabled", f.DisableDate, f.DisableReason, firstNonEmpty(f.DisableReplacementFormula, f.DisableReplacementCask), countOrNil(fInst, name)})
 			} else if f.Deprecated {
-				keep(deprecatedRow{name, "formula", "deprecated", f.DeprecationDate, f.DeprecationReason, firstNonEmpty(f.DeprecationReplacementFormula, f.DeprecationReplacementCask), fInst[name]})
+				keep(deprecatedRow{name, "formula", "deprecated", f.DeprecationDate, f.DeprecationReason, firstNonEmpty(f.DeprecationReplacementFormula, f.DeprecationReplacementCask), countOrNil(fInst, name)})
 			}
 		}
 	}
 	if kind != "formula" {
 		for token, c := range cat.Casks {
 			if c.Disabled {
-				keep(deprecatedRow{token, "cask", "disabled", c.DisableDate, c.DisableReason, firstNonEmpty(c.DisableReplacementCask, c.DisableReplacementFormula), cInst[token]})
+				keep(deprecatedRow{token, "cask", "disabled", c.DisableDate, c.DisableReason, firstNonEmpty(c.DisableReplacementCask, c.DisableReplacementFormula), countOrNil(cInst, token)})
 			} else if c.Deprecated {
-				keep(deprecatedRow{token, "cask", "deprecated", c.DeprecationDate, c.DeprecationReason, firstNonEmpty(c.DeprecationReplacementCask, c.DeprecationReplacementFormula), cInst[token]})
+				keep(deprecatedRow{token, "cask", "deprecated", c.DeprecationDate, c.DeprecationReason, firstNonEmpty(c.DeprecationReplacementCask, c.DeprecationReplacementFormula), countOrNil(cInst, token)})
 			}
 		}
 	}
@@ -159,8 +154,8 @@ func sortDeprecated(rows []deprecatedRow, by string) {
 	sort.SliceStable(rows, func(i, j int) bool {
 		switch by {
 		case "installs":
-			if rows[i].Installs30d != rows[j].Installs30d {
-				return rows[i].Installs30d > rows[j].Installs30d
+			if a, b := countValue(rows[i].Installs30d), countValue(rows[j].Installs30d); a != b {
+				return a > b
 			}
 		case "date":
 			if rows[i].Date != rows[j].Date {

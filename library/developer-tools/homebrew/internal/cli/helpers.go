@@ -3850,7 +3850,7 @@ func printOutput(w io.Writer, data json.RawMessage, asJSON bool) error {
 		}
 		// Agent-friendly: show count and suggest narrowing when results are large
 		if len(items) >= 25 {
-			fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items))
+			fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: use --json --select or filter flags.\n", len(items))
 		}
 		return nil
 	}

@@ -14,7 +14,7 @@ type impactDependent struct {
 	Name        string `json:"name"`
 	Depth       int    `json:"depth"`
 	Via         string `json:"via"`
-	Installs30d int    `json:"installs_30d"`
+	Installs30d *int   `json:"installs_30d"`
 	Deprecated  bool   `json:"deprecated,omitempty"`
 	Disabled    bool   `json:"disabled,omitempty"`
 }
@@ -23,8 +23,9 @@ type impactReport struct {
 	Formula              string            `json:"formula"`
 	DirectDependents     int               `json:"direct_dependents"`
 	TransitiveDependents int               `json:"transitive_dependents"`
-	TotalInstalls30d     int               `json:"dependent_installs_30d"`
-	OwnInstalls30d       int               `json:"own_installs_30d"`
+	AnalyticsAvailable   bool              `json:"analytics_available"`
+	TotalInstalls30d     *int              `json:"dependent_installs_30d"`
+	OwnInstalls30d       *int              `json:"own_installs_30d"`
 	DeprecatedDependents int               `json:"deprecated_or_disabled_dependents"`
 	Dependents           []impactDependent `json:"dependents"`
 }
@@ -59,12 +60,9 @@ func newNovelImpactCmd(flags *rootFlags) *cobra.Command {
 			if !ok {
 				return notFoundErr(fmt.Errorf("formula %q not found in the synced catalog", args[0]))
 			}
-			var inst map[string]int
-			if c, err := flags.newClient(); err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: install analytics unavailable: %v\n", err)
-			} else if inst, err = fetchGroupedCounts(cmd.Context(), c, "install", "30d"); err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: install analytics unavailable: %v\n", err)
-			}
+			// Local mode never contacts the API; install counts are then
+			// reported as unknown (null) rather than 0.
+			inst := optionalGroupedCounts(cmd, flags, "install", "30d")
 			report := buildImpact(cat, name, includeBuild, inst)
 			if limit > 0 && len(report.Dependents) > limit {
 				report.Dependents = report.Dependents[:limit]
@@ -72,15 +70,15 @@ func newNovelImpactCmd(flags *rootFlags) *cobra.Command {
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), report, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "%s: %d direct, %d transitive dependents, %d dependent installs (30d), %d deprecated/disabled\n\n",
-				report.Formula, report.DirectDependents, report.TransitiveDependents, report.TotalInstalls30d, report.DeprecatedDependents)
+			fmt.Fprintf(cmd.OutOrStdout(), "%s: %d direct, %d transitive dependents, %v dependent installs (30d), %d deprecated/disabled\n\n",
+				report.Formula, report.DirectDependents, report.TransitiveDependents, countCell(report.TotalInstalls30d), report.DeprecatedDependents)
 			if len(report.Dependents) == 0 {
 				fmt.Fprintln(cmd.OutOrStdout(), "No formulae depend on it.")
 				return nil
 			}
 			table := make([]map[string]any, 0, len(report.Dependents))
 			for _, d := range report.Dependents {
-				table = append(table, map[string]any{"name": d.Name, "depth": d.Depth, "via": d.Via, "installs_30d": d.Installs30d, "deprecated": d.Deprecated || d.Disabled})
+				table = append(table, map[string]any{"name": d.Name, "depth": d.Depth, "via": d.Via, "installs_30d": countCell(d.Installs30d), "deprecated": d.Deprecated || d.Disabled})
 			}
 			return printAutoTable(cmd.OutOrStdout(), table)
 		},
@@ -93,10 +91,11 @@ func newNovelImpactCmd(flags *rootFlags) *cobra.Command {
 
 func buildImpact(cat *brewCatalog, name string, includeBuild bool, inst map[string]int) impactReport {
 	nodes := cat.transitiveDependents(name, includeBuild, true)
-	rep := impactReport{Formula: name, OwnInstalls30d: inst[name], Dependents: make([]impactDependent, 0, len(nodes))}
+	rep := impactReport{Formula: name, AnalyticsAvailable: inst != nil, OwnInstalls30d: countOrNil(inst, name), Dependents: make([]impactDependent, 0, len(nodes))}
+	total := 0
 	for _, n := range nodes {
 		f := cat.Formulae[n.Name]
-		d := impactDependent{Name: n.Name, Depth: n.Depth, Via: n.Parent, Installs30d: inst[n.Name]}
+		d := impactDependent{Name: n.Name, Depth: n.Depth, Via: n.Parent, Installs30d: countOrNil(inst, n.Name)}
 		if f != nil {
 			d.Deprecated, d.Disabled = f.Deprecated, f.Disabled
 		}
@@ -106,13 +105,16 @@ func buildImpact(cat *brewCatalog, name string, includeBuild bool, inst map[stri
 		if d.Deprecated || d.Disabled {
 			rep.DeprecatedDependents++
 		}
-		rep.TotalInstalls30d += d.Installs30d
+		total += countValue(d.Installs30d)
 		rep.Dependents = append(rep.Dependents, d)
 	}
 	rep.TransitiveDependents = len(nodes)
+	if inst != nil {
+		rep.TotalInstalls30d = &total
+	}
 	sort.SliceStable(rep.Dependents, func(i, j int) bool {
-		if rep.Dependents[i].Installs30d != rep.Dependents[j].Installs30d {
-			return rep.Dependents[i].Installs30d > rep.Dependents[j].Installs30d
+		if a, b := countValue(rep.Dependents[i].Installs30d), countValue(rep.Dependents[j].Installs30d); a != b {
+			return a > b
 		}
 		return rep.Dependents[i].Name < rep.Dependents[j].Name
 	})

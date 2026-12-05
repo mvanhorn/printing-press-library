@@ -118,7 +118,7 @@ func TestDepsAndDependents(t *testing.T) {
 		t.Errorf("all dependents = %+v", all)
 	}
 	rep := buildImpact(cat, "openssl@3", false, map[string]int{"git": 100, "curl": 50, "python@3.13": 10, "openssl@3": 7})
-	if rep.DirectDependents != 2 || rep.TransitiveDependents != 3 || rep.TotalInstalls30d != 160 || rep.Dependents[0].Name != "git" || rep.OwnInstalls30d != 7 {
+	if rep.DirectDependents != 2 || rep.TransitiveDependents != 3 || countValue(rep.TotalInstalls30d) != 160 || rep.Dependents[0].Name != "git" || countValue(rep.OwnInstalls30d) != 7 {
 		t.Errorf("impact = %+v", rep)
 	}
 }
@@ -132,7 +132,7 @@ func TestVersionFamily(t *testing.T) {
 	if strings.Join(names, ",") != "python@3.13,python@3.10,python@3.9" {
 		t.Errorf("family order = %v", names)
 	}
-	if rows[0].Installs30d != 5 {
+	if countValue(rows[0].Installs30d) != 5 || rows[0].Installs365d != nil {
 		t.Errorf("installs not joined: %+v", rows[0])
 	}
 }

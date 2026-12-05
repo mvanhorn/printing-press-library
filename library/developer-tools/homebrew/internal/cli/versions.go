@@ -19,8 +19,8 @@ type versionRow struct {
 	Deprecated   bool     `json:"deprecated"`
 	Disabled     bool     `json:"disabled"`
 	Date         string   `json:"deprecation_or_disable_date,omitempty"`
-	Installs30d  int      `json:"installs_30d"`
-	Installs365d int      `json:"installs_365d"`
+	Installs30d  *int     `json:"installs_30d"`
+	Installs365d *int     `json:"installs_365d"`
 }
 
 func newNovelVersionsCmd(flags *rootFlags) *cobra.Command {
@@ -46,15 +46,12 @@ func newNovelVersionsCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			defer closeFn()
-			var i30, i365 map[string]int
-			if c, err := flags.newClient(); err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: install analytics unavailable: %v\n", err)
-			} else {
-				if i30, err = fetchGroupedCounts(cmd.Context(), c, "install", "30d"); err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: install analytics unavailable: %v\n", err)
-				} else if i365, err = fetchGroupedCounts(cmd.Context(), c, "install", "365d"); err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: 365d install analytics unavailable: %v\n", err)
-				}
+			// Local mode never contacts the API; install counts are then
+			// reported as unknown (null) rather than 0.
+			i30 := optionalGroupedCounts(cmd, flags, "install", "30d")
+			var i365 map[string]int
+			if i30 != nil {
+				i365 = optionalGroupedCounts(cmd, flags, "install", "365d")
 			}
 			rows := versionFamily(cat, args[0], i30, i365)
 			if len(rows) == 0 {
@@ -77,7 +74,7 @@ func newNovelVersionsCmd(flags *rootFlags) *cobra.Command {
 					state = "deprecated"
 				}
 				table = append(table, map[string]any{"name": r.Name, "stable": r.Stable, "aliases": strings.Join(r.Aliases, ","),
-					"state": state, "date": r.Date, "installs_30d": r.Installs30d, "installs_365d": r.Installs365d})
+					"state": state, "date": r.Date, "installs_30d": countCell(r.Installs30d), "installs_365d": countCell(r.Installs365d)})
 			}
 			return printAutoTable(cmd.OutOrStdout(), table)
 		},
@@ -99,7 +96,7 @@ func versionFamily(cat *brewCatalog, base string, i30, i365 map[string]int) []ve
 		}
 		r := versionRow{Name: name, Stable: f.Versions.Stable, Aliases: f.Aliases, KegOnly: f.KegOnly,
 			Deprecated: f.Deprecated, Disabled: f.Disabled, Date: firstNonEmpty(f.DisableDate, f.DeprecationDate),
-			Installs30d: i30[name], Installs365d: i365[name]}
+			Installs30d: countOrNil(i30, name), Installs365d: countOrNil(i365, name)}
 		rows = append(rows, r)
 	}
 	sort.SliceStable(rows, func(i, j int) bool {

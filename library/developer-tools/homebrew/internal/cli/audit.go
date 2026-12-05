@@ -116,7 +116,13 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 			}
 			defer closeFn()
 			var findings map[string]brewSecurityFinding
-			if !noSecurity {
+			securityChecked := !noSecurity && liveEnrichmentAllowed(flags)
+			if !noSecurity && !securityChecked {
+				// --data-source local promises synced data only; the
+				// security feed is live-only, so report it as unchecked.
+				fmt.Fprintln(cmd.ErrOrStderr(), "warning: security findings need the live API and were skipped under --data-source local (security_checked=false)")
+			}
+			if securityChecked {
 				// A requested security check that cannot finish fails the
 				// audit instead of reporting unchecked packages as ok.
 				c, err := flags.newClient()
@@ -130,7 +136,7 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 			}
 			report := runAudit(cat, entries, findings)
 			report.Skipped = skipped
-			report.SecurityChecked = !noSecurity
+			report.SecurityChecked = securityChecked
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				if err := printJSONFiltered(cmd.OutOrStdout(), report, flags); err != nil {
 					return err

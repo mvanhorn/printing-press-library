@@ -54,7 +54,7 @@ func newCaskListCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, map[string]bool{"name": true, "version": true})
+					filtered = compactFieldsKeep(filtered, []string{"token"}, map[string]bool{"token": true, "name": true, "version": true})
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)
 				if wrapErr != nil {
@@ -77,7 +77,7 @@ func newCaskListCmd(flags *rootFlags) *cobra.Command {
 						return err
 					}
 					if len(items) >= 25 {
-						fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items))
+						fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: use --json --select or filter flags.\n", len(items))
 					}
 					return nil
 				}
@@ -86,7 +86,7 @@ func newCaskListCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"name": true, "version": true})
+			return printOutputWithFlagsMetaAndKeep(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, []string{"token"}, map[string]bool{"token": true, "name": true, "version": true})
 		},
 	}
 
