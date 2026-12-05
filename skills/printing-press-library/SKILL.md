@@ -62,7 +62,7 @@ The library is an open-source catalog of focused CLIs and matching agent skills 
    - In OpenClaw, use `npx -y @mvanhorn/printing-press-library install <slug> --agent openclaw` so the focused skill is materialized under OpenClaw's managed skills root; the installer defaults the Go binary into a per-user bin directory.
    - The install command installs both the CLI and the matching focused agent skill.
    - `install <slug>` is idempotent: re-running it on an already-installed tool refreshes the Go binary and overwrites/re-adds the focused skill in place.
-   - Behind the scenes, the installer uses `go install <module>@latest` for the CLI and the Vercel Agent Skills-compatible `skills` CLI to install the focused `pp-*` skill globally from this repo.
+   - Behind the scenes, the installer uses `go install <module>@<ref>` for the CLI, where `<ref>` is the catalog release's `source_commit` for released entries and `latest` for legacy entries without release metadata. It also uses the Vercel Agent Skills-compatible `skills` CLI to install the focused `pp-*` skill globally from this repo.
    - If the Go binary installs successfully but is not on the current process `PATH`, treat that as a warning, not a failed skill install. The installer should still install the focused skill and print platform-specific PATH instructions.
    - In agent/gateway environments, shell startup files may not affect the already-running process. Restart the session/gateway after PATH changes, and verify the default user bin directory is visible to the harness.
    - For OpenClaw gateway/service deployments, verify the gateway process PATH can resolve `<slug>-pp-cli`; an interactive shell `which` is not enough.
@@ -132,7 +132,7 @@ npx -y skills@latest add mvanhorn/printing-press-library/cli-skills/pp-<slug> -g
 
 So the catalog installer is still the right top-level command: it installs the CLI, then installs the focused skill globally using the same agent-skills mechanism rather than asking the agent to hand-roll a separate skill install path.
 
-The install operation is idempotent and works as a reinstall for one tool. Re-running `install <slug>` uses `go install <module>@latest` for the binary and re-adds the focused skill non-interactively, overwriting the existing install in place. No uninstall-first step is needed.
+The install operation is idempotent and works as a reinstall for one tool. Re-running `install <slug>` resolves the same Go module ref from the current catalog (`release.source_commit` for released entries, or `latest` for legacy entries without release metadata) and re-adds the focused skill non-interactively, overwriting the existing install in place. No uninstall-first step is needed.
 
 If install warns that the binary directory is not on `PATH`, the binary and focused skill can still be installed successfully. Follow the printed platform-specific PATH instructions, then restart the running agent session or gateway if it inherits a fixed environment. Use `--bin-dir <dir>` only when the default user bin directory is wrong for that machine.
 
