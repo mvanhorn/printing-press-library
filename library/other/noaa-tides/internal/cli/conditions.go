@@ -34,6 +34,7 @@ type conditionsResult struct {
 	Predicted   *conditionsReading           `json:"predicted_water_level,omitempty"`
 	Residual    *float64                     `json:"residual,omitempty"`
 	Unavailable map[string]string            `json:"unavailable,omitempty"`
+	Failed      map[string]string            `json:"failed,omitempty"`
 }
 
 var conditionsProducts = []string{"water_level", "wind", "air_temperature", "water_temperature", "air_pressure"}
@@ -83,7 +84,7 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 				return err
 			}
 			res := conditionsResult{Station: station, Datum: datum, Units: units, TimeZone: timeZone,
-				Readings: map[string]conditionsReading{}, Unavailable: map[string]string{}}
+				Readings: map[string]conditionsReading{}, Unavailable: map[string]string{}, Failed: map[string]string{}}
 			type outcome struct {
 				product string
 				rows    []noaaRow
@@ -121,10 +122,13 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 			for _, o := range results {
 				if o.err != nil && !isNoaaNoData(o.err) {
 					// Timeouts, network errors, 5xx and 429 are real failures,
-					// not "this station has no such sensor".
+					// not "this station has no such sensor". Record them so
+					// partial output still shows what failed, then exit
+					// non-zero after printing.
 					if hardErr == nil {
 						hardErr = o.err
 					}
+					res.Failed[o.product] = o.err.Error()
 					continue
 				}
 				if o.err != nil || len(o.rows) == 0 {
@@ -148,7 +152,7 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 				}
 				res.Readings[o.product] = reading
 			}
-			if hardErr != nil {
+			if hardErr != nil && len(res.Readings) == 0 {
 				return classifyAPIError(cmd.OutOrStdout(), hardErr, flags)
 			}
 			if len(res.Readings) == 0 {
@@ -173,13 +177,21 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 								}
 							}
 						}
-					} else {
+					} else if isNoaaNoData(err) {
 						res.Unavailable["predictions"] = err.Error()
+					} else {
+						res.Failed["predictions"] = err.Error()
+						if hardErr == nil {
+							hardErr = err
+						}
 					}
 				}
 			}
 			if len(res.Unavailable) == 0 {
 				res.Unavailable = nil
+			}
+			if len(res.Failed) == 0 {
+				res.Failed = nil
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				w := cmd.OutOrStdout()
@@ -196,9 +208,17 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 				if res.Residual != nil {
 					fmt.Fprintf(w, "  %-18s %+.3f (predicted %s)\n", "residual", *res.Residual, sanitizeTerminal(res.Predicted.Value))
 				}
-				return nil
+				for _, product := range append(append([]string{}, conditionsProducts...), "predictions") {
+					if reason, ok := res.Failed[product]; ok {
+						fmt.Fprintf(w, "  %-18s FAILED: %s\n", product, sanitizeTerminal(reason))
+					}
+				}
+				return conditionsExit(hardErr)
 			}
-			return flags.printJSON(cmd, res)
+			if err := flags.printJSON(cmd, res); err != nil {
+				return err
+			}
+			return conditionsExit(hardErr)
 		},
 	}
 	cmd.Flags().StringVar(&datum, "datum", "MLLW", "Vertical datum for water level (MLLW, MHHW, MSL, NAVD, STND)")
@@ -213,4 +233,14 @@ residuals over a time range; use 'surge' instead.`, "\n"),
 func isNoaaNoData(err error) bool {
 	var apiErr *client.APIError
 	return errors.As(err, &apiErr) && apiErr.StatusCode == 404
+}
+
+// conditionsExit turns a transport or server failure on any requested
+// component into a non-zero exit after the partial snapshot was printed.
+// "Not offered at this station" is never passed here.
+func conditionsExit(hardErr error) error {
+	if hardErr == nil {
+		return nil
+	}
+	return classifyAPIErrorOnly(fmt.Errorf("conditions incomplete: %w", hardErr))
 }

@@ -210,7 +210,7 @@ func loadStationCatalog(ctx context.Context, flags *rootFlags, stationType strin
 	}
 	dbPath := defaultDBPath("noaa-tides-pp-cli")
 	var db *store.Store
-	if !flags.dryRun {
+	if catalogStoreEnabled(flags) {
 		// The catalog is a cache: if the store cannot be opened, fall back
 		// to a live fetch instead of failing the command.
 		if opened, openErr := store.OpenWithContext(ctx, dbPath); openErr == nil {
@@ -400,4 +400,18 @@ func checkStationID(id string) error {
 		}
 	}
 	return nil
+}
+
+// noaaRowCompactKeep lists datagetter row keys that --agent/--compact must
+// keep: a tide or sensor row means nothing without its time and value, and
+// current rows carry speed, direction and bin in their own keys.
+var noaaRowCompactKeep = []string{
+	"t", "v", "type", "s", "d", "dr", "g", "f", "q", "b",
+	"Time", "Velocity_Major", "Type", "Speed", "Direction", "Bin", "Depth", "meanFloodDir", "meanEbbDir",
+}
+
+// catalogStoreEnabled reports whether the station catalog may open and write
+// the local store. Dry runs and NOAA_TIDES_NO_LOCAL_DATA=1 keep it live-only.
+func catalogStoreEnabled(flags *rootFlags) bool {
+	return !flags.dryRun && !localDataDisabled()
 }

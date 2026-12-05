@@ -13,3 +13,15 @@ Checks run by reviewer: go build, -race unit tests, -race live `conditions` fan-
 | 6 | Low | internal/cli/noaa_helpers.go | --refresh still served the 5-minute response cache | --refresh uses GetNoCache |
 
 All 6 fixed. Re-review round: verified live (timeout exit 5, invalid station exit 3, metric unit label). Tests: 1368 passed.
+
+## Greptile round 1 (PR review), all fixed with regression tests
+
+| # | File | Finding | Fix | Test |
+|---|------|---------|-----|------|
+| 1 | data_*.go | --agent compact kept only `type` | compact keeps t, v, type and current/met keys | TestCompactKeepsTideTimesAndHeights |
+| 2 | currents_slack.go | zero crossing between two fast samples produced no window | interpolated minimal slack window at the crossing | TestComputeSlackWindowsZeroCrossingBetweenFastSamples |
+| 3 | conditions.go | prediction timeout/5xx exited 0 | transport/server failure on any component prints partial output plus `failed` and exits non-zero; not-offered stays soft | TestConditionsFailureClassification |
+| 4 | data_source.go | local station lookup used `<id>.json` | strip `.json` suffix | TestLocalResourceIDStripsJSONSuffix |
+| 5 | noaa_helpers.go | catalog wrote to store under NOAA_TIDES_NO_LOCAL_DATA=1 | store not opened when opted out | TestCatalogStoreHonoursNoLocalData |
+
+Post-fix publish live gate: PASS 220/220.

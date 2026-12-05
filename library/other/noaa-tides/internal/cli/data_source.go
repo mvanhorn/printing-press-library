@@ -870,8 +870,7 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 		return data, prov, nil
 	}
 
-	parts := strings.Split(strings.Trim(path, "/"), "/")
-	id := parts[len(parts)-1]
+	id := localResourceID(path)
 
 	item, err := db.Get(storedType, id)
 	if err != nil {
@@ -1556,3 +1555,11 @@ func localFieldEquals(got any, want string) bool {
 var _ = time.Now
 var _ = applyLocalParentScope
 var _ = applyLocalListFilters
+
+// localResourceID returns the stored row ID for a single-resource path. NOAA
+// Metadata API paths end in "<id>.json" while sync stores the bare ID, so a
+// trailing ".json" is stripped.
+func localResourceID(path string) string {
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	return strings.TrimSuffix(parts[len(parts)-1], ".json")
+}

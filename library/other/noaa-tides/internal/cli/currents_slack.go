@@ -37,7 +37,8 @@ type slackResult struct {
 	Note     string        `json:"note,omitempty"`
 }
 
-// computeSlackWindows finds intervals where |Velocity_Major| <= maxSpeed and
+// computeSlackWindows finds intervals where |Velocity_Major| <= maxSpeed,
+// including sign changes between two samples that both exceed maxSpeed, and
 // labels the flood (positive) or ebb (negative) phase that follows each one.
 func computeSlackWindows(rows []currentRow, maxSpeed float64) []slackWindow {
 	type pt struct {
@@ -54,8 +55,34 @@ func computeSlackWindows(rows []currentRow, maxSpeed float64) []slackWindow {
 	}
 	windows := []slackWindow{}
 	i := 0
+	nextPeak := func(from int) (float64, time.Time) {
+		peak, peakAt := 0.0, pts[from].t
+		for k := from; k < len(pts) && math.Abs(pts[k].v) > maxSpeed; k++ {
+			if math.Abs(pts[k].v) > math.Abs(peak) {
+				peak, peakAt = pts[k].v, pts[k].t
+			}
+		}
+		return peak, peakAt
+	}
 	for i < len(pts) {
 		if math.Abs(pts[i].v) > maxSpeed {
+			// Consecutive samples can both exceed maxSpeed yet straddle
+			// zero: the current passed through the slack band between
+			// them. Interpolate that short window instead of dropping it.
+			if i+1 < len(pts) && math.Abs(pts[i+1].v) > maxSpeed && (pts[i].v > 0) != (pts[i+1].v > 0) {
+				a, b := pts[i], pts[i+1]
+				startT := crossing(a.t, a.v, b.t, b.v, math.Copysign(maxSpeed, a.v))
+				endT := crossing(a.t, a.v, b.t, b.v, math.Copysign(maxSpeed, b.v))
+				win := slackWindow{Start: startT.Format(noaaTimeLayout), End: endT.Format(noaaTimeLayout), DurationMin: int(endT.Sub(startT).Minutes())}
+				win.Next = "flood"
+				if b.v < 0 {
+					win.Next = "ebb"
+				}
+				peak, peakAt := nextPeak(i + 1)
+				win.NextPeak = round2(peak)
+				win.NextPeakAt = peakAt.Format(noaaTimeLayout)
+				windows = append(windows, win)
+			}
 			i++
 			continue
 		}
@@ -85,12 +112,7 @@ func computeSlackWindows(rows []currentRow, maxSpeed float64) []slackWindow {
 			if nxt.v < 0 {
 				win.Next = "ebb"
 			}
-			peak, peakAt := 0.0, nxt.t
-			for k := j + 1; k < len(pts) && math.Abs(pts[k].v) > maxSpeed; k++ {
-				if math.Abs(pts[k].v) > math.Abs(peak) {
-					peak, peakAt = pts[k].v, pts[k].t
-				}
-			}
+			peak, peakAt := nextPeak(j + 1)
 			win.NextPeak = round2(peak)
 			win.NextPeakAt = peakAt.Format(noaaTimeLayout)
 		}
