@@ -191,3 +191,125 @@ func TestRecipeAgentOutputKeepsMeasures(t *testing.T) {
 }
 
 func strPtr(s string) *string { return &s }
+
+func TestPendingRetryCompletingSweepPrunesRetired(t *testing.T) {
+	failing := &atomic.Value{}
+	failing.Store("b")
+	srv := letterServer(t, failing)
+	defer srv.Close()
+	flags := testCatalogFlags(t, srv)
+	db := testCatalogStore(t)
+	ctx := context.Background()
+
+	retired := json.RawMessage(`{"idDrink":"gone-1","strDrink":"Retired Drink","strIngredient1":"Rum"}`)
+	if _, _, err := db.UpsertBatch(catalogResource, []json.RawMessage{retired}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.DB().Exec(`UPDATE resources SET updated_at = '2000-01-01T00:00:00Z' WHERE resource_type = ?`, catalogResource); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, ""); err != nil {
+		t.Fatalf("partial sweep: %v", err)
+	}
+	if started, _ := db.CatalogSweepStarted(ctx); started == "" {
+		t.Fatalf("interrupted complete sweep did not record its start")
+	}
+	if !hasDrink(t, db, "Retired Drink") {
+		t.Fatalf("partial sweep must not prune")
+	}
+
+	failing.Store("")
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, "b"); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+	if hasDrink(t, db, "Retired Drink") {
+		t.Fatalf("retry that completed the sweep did not prune the retired drink")
+	}
+	if p, _ := db.CatalogPending(ctx); p != "" {
+		t.Fatalf("pending after completion = %q", p)
+	}
+	if started, _ := db.CatalogSweepStarted(ctx); started != "" {
+		t.Fatalf("sweep start marker not cleared: %q", started)
+	}
+	if _, last, _, _ := db.GetSyncState(catalogResource); last.IsZero() {
+		t.Fatalf("sync state not saved after completion")
+	}
+	if drinks, _ := readCatalog(ctx, db); len(drinks) != len(catalogLetters) {
+		t.Fatalf("catalog holds %d drinks, want %d", len(drinks), len(catalogLetters))
+	}
+}
+
+func TestLoadCatalogRetryUsesOwnBudgetAndFallsBack(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(5 * time.Second):
+		}
+	}))
+	defer srv.Close()
+	flags := testCatalogFlags(t, srv)
+	path := filepath.Join(t.TempDir(), "c.db")
+	ctx := context.Background()
+	seed, err := store.OpenWithContext(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := json.RawMessage(`{"idDrink":"keep-1","strDrink":"Saved Drink","strIngredient1":"Gin"}`)
+	if _, _, err := seed.UpsertBatch(catalogResource, []json.RawMessage{saved}); err != nil {
+		t.Fatal(err)
+	}
+	if err := seed.SetCatalogPending(ctx, "z"); err != nil {
+		t.Fatal(err)
+	}
+	_ = seed.Close()
+
+	old := catalogRetryBudget
+	catalogRetryBudget = 600 * time.Millisecond
+	t.Cleanup(func() { catalogRetryBudget = old })
+
+	// The command deadline (100ms) runs out during the retry; the retry must
+	// keep its own budget and the stored drinks must still come back.
+	cmdCtx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
+	defer cancel()
+	cmd := newCatalogCmd(flags)
+	var stderr bytes.Buffer
+	cmd.SetErr(&stderr)
+	cmd.SetContext(cmdCtx)
+
+	start := time.Now()
+	db, drinks, err := loadCatalog(cmdCtx, cmd, flags, path)
+	if err != nil {
+		t.Fatalf("loadCatalog: %v (stderr: %s)", err, stderr.String())
+	}
+	defer db.Close()
+	if elapsed := time.Since(start); elapsed < 500*time.Millisecond || elapsed > 4*time.Second {
+		t.Fatalf("retry did not run on its own budget: took %v", elapsed)
+	}
+	if cmdCtx.Err() == nil {
+		t.Fatalf("test setup: command deadline should have passed")
+	}
+	if len(drinks) != 1 || drinks[0].Name != "Saved Drink" {
+		t.Fatalf("did not fall back to stored drinks: %+v", drinks)
+	}
+	if !strings.Contains(stderr.String(), "using the 1 drinks already stored") {
+		t.Fatalf("missing fallback warning: %s", stderr.String())
+	}
+	if p, _ := db.CatalogPending(context.Background()); p != "z" {
+		t.Fatalf("pending letters lost after a failed retry: %q", p)
+	}
+}
+
+func hasDrink(t *testing.T, db *store.Store, name string) bool {
+	t.Helper()
+	drinks, err := readCatalog(context.Background(), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range drinks {
+		if d.Name == name {
+			return true
+		}
+	}
+	return false
+}

@@ -254,9 +254,20 @@ func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, prog
 			return 0, failures, fmt.Errorf("storing drinks: %w", err)
 		}
 	}
+	completeSweep := fullSweep && len(letters) == len(catalogLetters)
 	if pending.Len() > 0 {
-		if err := db.SetCatalogPending(ctx, pending.String()); err != nil {
+		// Use a fresh context for bookkeeping: the sweep context may already be
+		// past its deadline, and losing these markers would hide the gap.
+		bctx := context.WithoutCancel(ctx)
+		if err := db.SetCatalogPending(bctx, pending.String()); err != nil {
 			return len(all), failures, err
+		}
+		if completeSweep {
+			// Remember when this sweep started so the retry that finishes it
+			// can prune retired drinks exactly as a clean full sweep would.
+			if err := db.SetCatalogSweepStarted(bctx, cutoff); err != nil {
+				return len(all), failures, err
+			}
 		}
 		if ctx.Err() != nil {
 			return len(all), failures, fmt.Errorf("catalog refresh interrupted after %d drinks; letters %q will be retried on next use (raise --timeout): %w", len(all), pending.String(), ctx.Err())
@@ -269,12 +280,23 @@ func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, prog
 		}
 		return len(all), failures, nil
 	}
-	if fullSweep && len(letters) == len(catalogLetters) {
-		if _, err := db.PruneResourcesBefore(ctx, catalogResource, cutoff); err != nil {
+	sweepStart := ""
+	switch {
+	case completeSweep:
+		sweepStart = cutoff
+	case !fullSweep:
+		// A retry of pending letters finishes the sweep that left them.
+		started, err := db.CatalogSweepStarted(ctx)
+		if err != nil {
 			return len(all), failures, err
 		}
+		sweepStart = started
 	}
-	if err := db.SetCatalogPending(ctx, ""); err != nil {
+	if sweepStart != "" {
+		if _, err := db.CompleteCatalogSweep(ctx, catalogResource, sweepStart); err != nil {
+			return len(all), failures, err
+		}
+	} else if err := db.SetCatalogPending(ctx, ""); err != nil {
 		return len(all), failures, err
 	}
 	if err := db.SaveSyncState(catalogResource, "", len(all)); err != nil {
@@ -283,8 +305,6 @@ func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, prog
 	return len(all), failures, nil
 }
 
-// loadCatalog opens the local store and returns every synced drink. It fills
-// the catalog on first use and retries letters that failed earlier.
 // thinCatalogThreshold is the drink count below which the local catalog is
 // treated as incomplete; a full first-letter sweep holds about 440 drinks.
 const thinCatalogThreshold = 300
@@ -298,6 +318,14 @@ func emptyResultNote(scanned int, fallback string) string {
 	return fallback
 }
 
+// catalogRetryBudget bounds the pending-letter retry inside makeable, unlock,
+// and pick. It runs on its own context, separate from --timeout, so a slow
+// retry cannot use up the command's deadline and the stored catalog stays
+// usable either way. A variable so tests can shorten it.
+var catalogRetryBudget = 15 * time.Second
+
+// loadCatalog opens the local store and returns every synced drink. It fills
+// the catalog on first use and retries letters that failed earlier.
 func loadCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbPath string) (*store.Store, []cocktail.Drink, error) {
 	path := catalogDBPath(dbPath)
 	db, err := store.OpenWithContext(ctx, path)
@@ -336,13 +364,23 @@ func loadCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbPa
 		}
 	case pending != "":
 		fmt.Fprintf(cmd.ErrOrStderr(), "retrying catalog letters that failed last time: %s\n", pending)
-		if _, _, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), pending); err != nil {
+		retryCtx, cancelRetry := context.WithTimeout(context.WithoutCancel(ctx), catalogRetryBudget)
+		_, _, rerr := refreshCatalog(retryCtx, flags, db, cmd.ErrOrStderr(), pending)
+		cancelRetry()
+		// Re-read on a context independent of --timeout so the fallback to the
+		// stored rows works even when the command deadline has passed.
+		fresh, readErr := readCatalog(context.WithoutCancel(ctx), db)
+		if readErr == nil {
+			drinks = fresh
+		}
+		if rerr != nil {
 			if len(drinks) == 0 {
 				_ = db.Close() // returning the refresh error
-				return nil, nil, err
+				return nil, nil, rerr
 			}
-			fmt.Fprintf(cmd.ErrOrStderr(), "warning: retry failed (%v); using the %d drinks already stored\n", err, len(drinks))
+			fmt.Fprintf(cmd.ErrOrStderr(), "warning: retry failed (%v); using the %d drinks already stored\n", rerr, len(drinks))
 		}
+		return db, drinks, nil
 	default:
 		hintIfStale(cmd, db, catalogResource, flags.maxAge)
 		return db, drinks, nil

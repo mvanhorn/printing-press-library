@@ -130,6 +130,17 @@ func (s *Store) PruneResourcesBefore(ctx context.Context, resourceType, cutoff s
 		return 0, fmt.Errorf("starting prune of %s: %w", resourceType, err)
 	}
 	defer tx.Rollback()
+	n, err := pruneResourcesBeforeTx(ctx, tx, resourceType, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("committing prune of %s: %w", resourceType, err)
+	}
+	return n, nil
+}
+
+func pruneResourcesBeforeTx(ctx context.Context, tx *sql.Tx, resourceType, cutoff string) (int, error) {
 	rows, err := tx.QueryContext(ctx, `SELECT id FROM resources WHERE resource_type = ? AND updated_at < ?`, resourceType, cutoff)
 	if err != nil {
 		return 0, fmt.Errorf("listing stale %s: %w", resourceType, err)
@@ -162,37 +173,82 @@ func (s *Store) PruneResourcesBefore(ctx context.Context, resourceType, cutoff s
 			}
 		}
 	}
-	if err := tx.Commit(); err != nil {
-		return 0, fmt.Errorf("committing prune of %s: %w", resourceType, err)
-	}
 	return len(stale), nil
+}
+
+// CompleteCatalogSweep finishes a first-letter sweep in one transaction: it
+// prunes rows not rewritten since cutoff (the sweep start) and clears the
+// pending-letter and sweep-start markers, so either everything is applied or
+// the store keeps its previous state.
+func (s *Store) CompleteCatalogSweep(ctx context.Context, resourceType, cutoff string) (int, error) {
+	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
+		return 0, fmt.Errorf("creating catalog_meta: %w", err)
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, fmt.Errorf("starting sweep completion: %w", err)
+	}
+	defer tx.Rollback()
+	n, err := pruneResourcesBeforeTx(ctx, tx, resourceType, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key IN ('pending_letters', 'sweep_started')`); err != nil {
+		return 0, fmt.Errorf("clearing sweep markers: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("committing sweep completion: %w", err)
+	}
+	return n, nil
 }
 
 const catalogMetaDDL = `CREATE TABLE IF NOT EXISTS catalog_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`
 
-// CatalogPending returns the first letters whose last catalog fetch failed and
-// still need a retry.
-func (s *Store) CatalogPending(ctx context.Context) (string, error) {
+// CatalogMeta reads one catalog bookkeeping value ("" when unset).
+func (s *Store) CatalogMeta(ctx context.Context, key string) (string, error) {
 	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
 		return "", fmt.Errorf("creating catalog_meta: %w", err)
 	}
 	var v string
-	err := s.db.QueryRowContext(ctx, `SELECT value FROM catalog_meta WHERE key = 'pending_letters'`).Scan(&v)
+	err := s.db.QueryRowContext(ctx, `SELECT value FROM catalog_meta WHERE key = ?`, key).Scan(&v)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return "", fmt.Errorf("reading pending letters: %w", err)
+		return "", fmt.Errorf("reading catalog %s: %w", key, err)
 	}
 	return v, nil
 }
 
-// SetCatalogPending records the letters still to retry; "" clears it.
-func (s *Store) SetCatalogPending(ctx context.Context, letters string) error {
+// SetCatalogMeta stores one catalog bookkeeping value; "" deletes it.
+func (s *Store) SetCatalogMeta(ctx context.Context, key, value string) error {
 	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
 		return fmt.Errorf("creating catalog_meta: %w", err)
 	}
-	if letters == "" {
-		_, err := s.db.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key = 'pending_letters'`)
+	if value == "" {
+		_, err := s.db.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key = ?`, key)
 		return err
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO catalog_meta (key, value) VALUES ('pending_letters', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, letters)
+	_, err := s.db.ExecContext(ctx, `INSERT INTO catalog_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value)
 	return err
+}
+
+// CatalogPending returns the first letters whose last catalog fetch failed and
+// still need a retry.
+func (s *Store) CatalogPending(ctx context.Context) (string, error) {
+	return s.CatalogMeta(ctx, "pending_letters")
+}
+
+// SetCatalogPending records the letters still to retry; "" clears it.
+func (s *Store) SetCatalogPending(ctx context.Context, letters string) error {
+	return s.SetCatalogMeta(ctx, "pending_letters", letters)
+}
+
+// CatalogSweepStarted returns the start time (RFC3339) of a complete sweep
+// that ended with pending letters, or "" when no sweep is unfinished.
+func (s *Store) CatalogSweepStarted(ctx context.Context) (string, error) {
+	return s.CatalogMeta(ctx, "sweep_started")
+}
+
+// SetCatalogSweepStarted records the start of a complete sweep that still has
+// pending letters, so the retry that finishes it can prune like a full sweep.
+func (s *Store) SetCatalogSweepStarted(ctx context.Context, cutoff string) error {
+	return s.SetCatalogMeta(ctx, "sweep_started", cutoff)
 }
