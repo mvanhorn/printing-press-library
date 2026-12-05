@@ -7982,6 +7982,12 @@
         "Rail and road incidents, restrictions and roadworks within a radius of a station or coordinates."
       ],
       "path": "library/travel/digitraffic-fi",
+      "release": {
+        "cli_name": "digitraffic-fi-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:01:15Z",
+        "source_commit": "07b2f13bab8f7b0c83b0cb2ee229a93051ea7451"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
