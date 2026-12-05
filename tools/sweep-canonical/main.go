@@ -152,6 +152,7 @@ var cliAuthorByAPIName = map[string]string{
 	"dominos":         "Matt Van Horn",
 	"dub":             "Trevin Chow",
 	"ebay":            "Matt Van Horn",
+	"ebi-ols":         "Matt Van Horn",
 	"espn":            "Matt Van Horn",
 	"fedex":           "Trevin Chow",
 	"firecrawl":       "Hiten Shah",

@@ -86,6 +86,27 @@ func mapTerm(ctx context.Context, c olsGetter, src olsTerm, target string) (mapR
 	return res, nil
 }
 
+// mapOne maps a single input into the target ontology. failed reports a
+// request failure: those rows carry method "error", never "none", so callers
+// grouping by method do not count them as confirmed misses.
+func mapOne(ctx context.Context, c olsGetter, in, to string) (r mapResult, failed bool) {
+	src, ok, err := lookupTerm(ctx, c, in, "")
+	if err != nil {
+		return mapResult{Input: in, Method: "error", Error: err.Error()}, true
+	}
+	if !ok {
+		return mapResult{Input: in, Method: "none", Error: "source term not found"}, false
+	}
+	r, err = mapTerm(ctx, c, src, to)
+	r.Input = in
+	if err != nil {
+		r.Target, r.Method, r.Via = nil, "error", ""
+		r.Error = err.Error()
+		return r, true
+	}
+	return r, false
+}
+
 func newNovelMapCmd(flags *rootFlags) *cobra.Command {
 	var to, file string
 	cmd := &cobra.Command{
@@ -125,24 +146,9 @@ Use this command to translate terms into a named target ontology. Do NOT use it 
 			results := make([]mapResult, 0, len(inputs))
 			hadErr := false
 			for _, in := range inputs {
-				src, ok, err := lookupTerm(ctx, c, in, "")
-				if err != nil {
+				r, failed := mapOne(ctx, c, in, to)
+				if failed {
 					hadErr = true
-					results = append(results, mapResult{Input: in, Method: "none", Error: err.Error()})
-					continue
-				}
-				if !ok {
-					results = append(results, mapResult{Input: in, Method: "none", Error: "source term not found"})
-					continue
-				}
-				r, err := mapTerm(ctx, c, src, to)
-				r.Input = in
-				if err != nil {
-					// Report the failure instead of a method:none row that
-					// looks like a confirmed absence.
-					hadErr = true
-					r.Target, r.Method, r.Via = nil, "error", ""
-					r.Error = err.Error()
 				}
 				results = append(results, r)
 			}

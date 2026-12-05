@@ -436,7 +436,7 @@ func isPartialResult(err error) bool {
 var resultKeepFields = []string{
 	"input", "kind", "found", "obo_id", "label", "iri", "ontology", "definition",
 	"is_obsolete", "replaced_by", "source", "target", "method", "via", "error",
-	"definition_error",
+	"definition_error", "replaced_by_error",
 }
 
 // pickDefinition chooses the definition from an OLS v2 class document.

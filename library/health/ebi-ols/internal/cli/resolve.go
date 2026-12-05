@@ -5,6 +5,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -25,6 +26,49 @@ type resolveResult struct {
 	// DefinitionError is set when the definition lookup failed; the term
 	// itself resolved, so the row is still usable.
 	DefinitionError string `json:"definition_error,omitempty"`
+	// ReplacedByError is set when the replacement term lookup failed; the
+	// replaced_by reference still carries the raw ID from term_replaced_by.
+	ReplacedByError string `json:"replaced_by_error,omitempty"`
+}
+
+// resolveOne resolves a single input. failed reports whether any lookup
+// (term, definition or replacement) failed, which makes the command exit 5.
+func resolveOne(ctx context.Context, c olsGetter, in, ontology string) (r resolveResult, failed bool) {
+	r = resolveResult{Input: in, Kind: classifyTermInput(in)}
+	t, ok, err := lookupTerm(ctx, c, in, ontology)
+	if err != nil {
+		r.Error = err.Error()
+		return r, true
+	}
+	if !ok {
+		return r, false
+	}
+	r.Found = true
+	r.OboID, r.Label, r.IRI, r.Ontology, r.IsObsolete = t.OboID, t.Label, t.IRI, t.OntologyName, t.IsObsolete
+	def, derr := termDefinition(ctx, c, t)
+	r.Definition = def
+	if derr != nil {
+		r.DefinitionError = derr.Error()
+		failed = true
+	}
+	if ref := replacementRef(t.TermReplacedBy); ref != "" {
+		rt, rok, rerr := lookupTerm(ctx, c, ref, "")
+		if rerr == nil && rok {
+			s := summarize(rt)
+			r.ReplacedBy = &s
+			return r, failed
+		}
+		fallback := termSummary{OboID: ref}
+		if classifyTermInput(ref) == "iri" {
+			fallback = termSummary{IRI: ref}
+		}
+		r.ReplacedBy = &fallback
+		if rerr != nil {
+			r.ReplacedByError = rerr.Error()
+			failed = true
+		}
+	}
+	return r, failed
 }
 
 func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
@@ -36,7 +80,8 @@ func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
 "type 2 diabetes mellitus") to its term in the defining ontology. Obsolete terms
 report the replacement OLS records in term_replaced_by. Definitions come from
 the OLS v2 class record only; if that request fails, definition is empty and
-definition_error says why. Any failed lookup makes the command exit 5 after
+definition_error says why. If the replacement lookup fails, replaced_by keeps
+the raw reference and replaced_by_error says why. Any failed lookup makes the command exit 5 after
 printing every row.
 
 Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT use it to translate a term into another ontology; use 'map' instead. Do NOT use it to list every cross-reference; use 'xrefs' instead.`,
@@ -65,35 +110,9 @@ Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT
 			results := make([]resolveResult, 0, len(inputs))
 			hadErr := false
 			for _, in := range inputs {
-				r := resolveResult{Input: in, Kind: classifyTermInput(in)}
-				t, ok, err := lookupTerm(ctx, c, in, ontology)
-				if err != nil {
-					r.Error = err.Error()
+				r, failed := resolveOne(ctx, c, in, ontology)
+				if failed {
 					hadErr = true
-					results = append(results, r)
-					continue
-				}
-				if ok {
-					r.Found = true
-					r.OboID, r.Label, r.IRI, r.Ontology, r.IsObsolete = t.OboID, t.Label, t.IRI, t.OntologyName, t.IsObsolete
-					def, derr := termDefinition(ctx, c, t)
-					r.Definition = def
-					if derr != nil {
-						r.DefinitionError = derr.Error()
-						hadErr = true
-					}
-					if ref := replacementRef(t.TermReplacedBy); ref != "" {
-						if rt, rok, rerr := lookupTerm(ctx, c, ref, ""); rerr == nil && rok {
-							s := summarize(rt)
-							r.ReplacedBy = &s
-						} else {
-							fallback := termSummary{OboID: ref}
-							if classifyTermInput(ref) == "iri" {
-								fallback = termSummary{IRI: ref}
-							}
-							r.ReplacedBy = &fallback
-						}
-					}
 				}
 				results = append(results, r)
 			}
@@ -101,7 +120,7 @@ Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT
 				return err
 			}
 			if hadErr {
-				return partialResultErr(fmt.Errorf("some lookups failed; results are partial, see the error and definition_error fields"))
+				return partialResultErr(fmt.Errorf("some lookups failed; results are partial, see the error, definition_error and replaced_by_error fields"))
 			}
 			return nil
 		},

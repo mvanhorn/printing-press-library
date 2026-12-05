@@ -26,6 +26,11 @@ type isAReport struct {
 	Results  []isAResult `json:"results"`
 }
 
+// isAKeepFields are the row keys --agent/--compact must keep on is-a output:
+// via and error are sparse, so the generic compactor would otherwise drop them
+// and a failed lookup would look like a plain is_a:false row.
+var isAKeepFields = []string{"input", "term", "is_a", "via", "error"}
+
 func newNovelIsACmd(flags *rootFlags) *cobra.Command {
 	var under, file string
 	var hierarchical bool
@@ -101,7 +106,7 @@ Use this command to test whether terms fall under a category. Do NOT use it to d
 				}
 				rep.Results = append(rep.Results, r)
 			}
-			if err := printJSONFiltered(cmd.OutOrStdout(), rep, flags); err != nil {
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), rep, flags, isAKeepFields...); err != nil {
 				return err
 			}
 			if hadErr {

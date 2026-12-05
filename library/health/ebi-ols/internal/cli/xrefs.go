@@ -148,7 +148,7 @@ Use this command to list all cross-references of one term. Do NOT use it to get 
 				return notFoundErr(fmt.Errorf("no OLS term found for %q", args[0]))
 			}
 			res := xrefsResult{Term: summarize(t), Xrefs: filterXrefs(mergeXrefs(t), prefix)}
-			return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "curie", "prefix", "id", "url", "sources")
 		},
 	}
 	cmd.Flags().StringVar(&prefix, "prefix", "", "Only keep these prefixes (comma-separated, case-insensitive), e.g. MONDO,DOID")

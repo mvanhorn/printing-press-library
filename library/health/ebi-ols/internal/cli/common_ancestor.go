@@ -102,7 +102,7 @@ Use this command to find what several terms share. Do NOT use it to test a term 
 			}
 			res.SharedAll = len(shared)
 			res.Ancestors = h.summaries(mostSpecific(&h, shared))
-			return printJSONFiltered(cmd.OutOrStdout(), res, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "obo_id", "label", "iri", "ontology")
 		},
 	}
 	cmd.Flags().StringVar(&ontology, "ontology", "", "Ontology to compare in (default: first term's defining ontology)")
