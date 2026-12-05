@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "musicbrainz",
+  "cli_name": "musicbrainz-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T10:36:03Z",
+  "source_commit": "08d85036fb01b2d8f3b37de2607c6695b84bbefe",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-001541-8868c511",
+  "changes": [
+    {
+      "title": "feat(musicbrainz): add musicbrainz",
+      "pr": 2538,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2538",
+      "commit": "08d85036fb01b2d8f3b37de2607c6695b84bbefe"
+    }
+  ]
+}
