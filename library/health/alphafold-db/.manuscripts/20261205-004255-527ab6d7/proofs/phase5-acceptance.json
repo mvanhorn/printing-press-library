@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "910b5906c41df54c0e6896f7bb918e08145bf3be08089b05341cdafb42c28370",
+  "source_fingerprint": "c894929f93c652867210d3996e86f11a4fc3da4511d3a1a1caa8a1f2215971bb",
   "source_files": {
     "cmd/alphafold-db-pp-cli/main.go": "1f806ae9e59f0cf42e014fc8b60e25b480c03598906dc82c4dd1573341cb1ef3",
     "cmd/alphafold-db-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -21,8 +21,8 @@
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/afdb.go": "b34e908f07d82b519cbe521da8905469bea802054b654778cda18956c454af0b",
-    "internal/cli/afdb_lookup.go": "ad4e69d80beaeaf7f9f2132f1d13257e0f5184d21530a07bc400690a71e03f37",
-    "internal/cli/afdb_test.go": "c461ab1c3094b5ad946bae3694f2897914484ef7d0f7f6501a6d5b2f3a73565c",
+    "internal/cli/afdb_lookup.go": "504a80b117b77f716182d19854caf075c4f6faf2813d75cfa81123e57aba05af",
+    "internal/cli/afdb_test.go": "ebd05024ddd6c815330046fe54284921cdb3b14424c3aa475acf39566c5f5d28",
     "internal/cli/agent_context.go": "86b28424691e0dc3b73498f62729fecd9caebcbb0d6efbc8b1e5d01f72c5da28",
     "internal/cli/channel_workflow.go": "b7cde8237e76f3d7dca7b67d8f12257e520862cd38272170ddd384831bdf4c6a",
     "internal/cli/data_source.go": "924abcf2ac0b3907ca64a3cf460ef67d23a1b3ce96ecc73d7bd59d7132374525",

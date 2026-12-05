@@ -218,11 +218,11 @@ func TestReviewFixes(t *testing.T) {
 	// strict file tokens skip gene symbols
 	dir := t.TempDir()
 	f := dir + "/ids.csv"
-	if err := os.WriteFile(f, []byte("P00520,ABL1\nQ5VSL9-2\tTP53\n>\nAF-P69905-F1\n\"P00519\",\"ABL1\"\n"), 0o644); err != nil {
+	if err := os.WriteFile(f, []byte("P00520,ABL1\nQ5VSL9-2\tTP53\n>\nAF-P69905-F1\n\"P00519\",\"ABL1\"\n\"P04637\"\t\"TP53, tumor protein\"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	got, err = readAccessionList(nil, f, nil)
-	if err != nil || strings.Join(got, ",") != "P00520,Q5VSL9-2,AF-P69905-F1,P00519" {
+	if err != nil || strings.Join(got, ",") != "P00520,Q5VSL9-2,AF-P69905-F1,P00519,P04637" {
 		t.Fatalf("csv tokens: %v %v", got, err)
 	}
 	// download names drop query strings and reject odd names

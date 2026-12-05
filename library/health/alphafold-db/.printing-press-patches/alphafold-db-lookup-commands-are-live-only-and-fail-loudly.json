@@ -4,7 +4,7 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-004255-527ab6d7",
   "base_printing_press_version": "4.36.2",
-  "summary": "confidence, files, download and batch are hand-built live lookups: --file input takes only strict (optionally quoted) UniProt or AF model IDs, failed lookups stay visible (fetch_failures in JSON, status=error rows in CSV, non-zero exit when all fail), and downloads keep the versioned file name from the URL path and write atomically.",
+  "summary": "confidence, files, download and batch are hand-built live lookups: --file input takes only strict UniProt or AF model IDs, with CSV/TSV lines parsed by encoding/csv so quoted cells work, failed lookups stay visible (fetch_failures in JSON, status=error rows in CSV, non-zero exit when all fail), and downloads keep the versioned file name from the URL path and write atomically.",
   "reason": "The API has no list endpoint to sync, so these commands replace the generator's store-backed list/search; gene symbols in CSVs, query strings in URLs and silent all-failure exits were real failure modes found in review.",
   "files": [
     "internal/cli/afdb_lookup.go",

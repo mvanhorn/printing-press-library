@@ -5,6 +5,7 @@ package cli
 
 import (
 	"bufio"
+	"encoding/csv"
 	"fmt"
 	"net/url"
 	"os"
@@ -268,6 +269,36 @@ type batchResult struct {
 // optional isoform suffix) or an AlphaFold model ID; used for --file tokens.
 var strictAccessionPattern = regexp.MustCompile(`^(?:AF-)?(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-[0-9]+)?(?:-F[0-9]+)?$`)
 
+// splitAccessionLine splits one --file line into cells. Comma- and
+// tab-separated lines go through encoding/csv so quoted cells ("P00519")
+// and quoted commas parse correctly; other lines split on whitespace.
+func splitAccessionLine(line string) []string {
+	sep := rune(0)
+	switch {
+	case strings.Contains(line, "\t"):
+		sep = '\t'
+	case strings.Contains(line, ","):
+		sep = ','
+	}
+	if sep == 0 {
+		return strings.Fields(line)
+	}
+	r := csv.NewReader(strings.NewReader(line))
+	r.Comma = sep
+	r.LazyQuotes = true
+	r.TrimLeadingSpace = true
+	r.FieldsPerRecord = -1
+	rec, err := r.Read()
+	if err != nil {
+		return strings.FieldsFunc(line, func(c rune) bool { return c == sep || c == ' ' })
+	}
+	cells := make([]string, 0, len(rec))
+	for _, c := range rec {
+		cells = append(cells, strings.Fields(c)...)
+	}
+	return cells
+}
+
 func readAccessionList(args []string, file string, stdin *os.File) ([]string, error) {
 	seen := map[string]bool{}
 	out := make([]string, 0, len(args))
@@ -323,10 +354,8 @@ func readAccessionList(args []string, file string, stdin *os.File) ([]string, er
 			if strings.HasPrefix(line, "#") {
 				continue
 			}
-			for _, f := range strings.FieldsFunc(line, func(r rune) bool { return r == ',' || r == '\t' || r == ' ' }) {
-				// CSV/TSV cells may be quoted; strict UniProt/AlphaFold ID match
-				// skips sequence lines and gene symbols.
-				f = strings.Trim(f, `"'`)
+			for _, f := range splitAccessionLine(line) {
+				// Strict UniProt/AlphaFold ID match skips sequence lines and gene symbols.
 				if strictAccessionPattern.MatchString(strings.ToUpper(f)) {
 					add(f)
 				}
