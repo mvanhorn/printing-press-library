@@ -133,6 +133,30 @@ func TestCompareVersionsFor(t *testing.T) {
 		{"pypi", "1.0rc1", "1.0", -1},
 		{"pypi", "2.31.0", "2.4.0", 1},
 		{"pypi", "1.0.post1", "1.0.1", -1},
+		// Epochs compare first (regression: "1.1" used to beat "1!1.0").
+		{"pypi", "1!1.0", "1.1", 1},
+		{"pypi", "1.1", "1!1.0", -1},
+		{"pypi", "1!1.0", "1!0.9", 1},
+		{"pypi", "0!1.0", "1.0", 0},
+		{"pypi", "2!0.1", "1!99.0", 1},
+		// Implicit zero padding.
+		{"pypi", "1.0", "1.0.0", 0},
+		{"pypi", "1.0.0.0", "1", 0},
+		// Local version labels sort after the public version.
+		{"pypi", "1.0+local", "1.0", 1},
+		{"pypi", "1.0+abc.2", "1.0+abc.10", -1},
+		{"pypi", "1.0+5", "1.0+abc", 1},
+		{"pypi", "1.0+abc", "1.0+abc.1", -1},
+		{"pypi", "1.0+local", "1.0.post1", -1},
+		// Post/dev and pre/dev combinations.
+		{"pypi", "1.0.post1.dev1", "1.0.post1", -1},
+		{"pypi", "1.0.post1.dev1", "1.0", 1},
+		{"pypi", "1.0.post1.dev1", "1.0.post0", 1},
+		{"pypi", "1.0a1.dev1", "1.0a1", -1},
+		{"pypi", "1.0a1.dev1", "1.0.dev1", 1},
+		{"pypi", "1.0.dev1", "1.0.dev2", -1},
+		{"pypi", "1.0rc1.post1", "1.0rc1", 1},
+		{"pypi", "1.0rc1.post1", "1.0", -1},
 		// Maven: sp/ga/final/release are releases or later; alpha..snapshot precede.
 		{"maven", "1.0-sp1", "1.0", 1},
 		{"maven", "1.0-ga", "1.0", 0},
@@ -258,5 +282,42 @@ func TestLicenseDenied(t *testing.T) {
 		if got := licenseDenied(expr, deny); got != want {
 			t.Errorf("licenseDenied(%q)=%v want %v", expr, got, want)
 		}
+	}
+}
+
+func TestMajorOfKeepsEpoch(t *testing.T) {
+	for in, want := range map[string]string{"1!2.0": "1!2", "2.0": "2", "0!3.1": "0!3", "!1": ""} {
+		if got := majorOf(in); got != want {
+			t.Errorf("majorOf(%q)=%q want %q", in, got, want)
+		}
+	}
+}
+
+// Regression: upgrade must never offer a lower-epoch version as an upgrade
+// from an epoch-1 version, and must offer epoch-1 versions from epoch 0.
+func TestUpgradeCandidatesRespectEpochs(t *testing.T) {
+	mk := func(vs ...string) []depsPackageVersion {
+		out := make([]depsPackageVersion, 0, len(vs))
+		for _, v := range vs {
+			out = append(out, depsPackageVersion{VersionKey: depsVersionKey{System: "PYPI", Name: "pkg", Version: v}})
+		}
+		return out
+	}
+	versions := mk("2.0", "1.1", "1!1.1", "1!1.0", "1!2.0rc1", "1!1.0.post1", "1.5+local")
+	names := func(vs []depsPackageVersion) []string {
+		out := make([]string, 0, len(vs))
+		for _, v := range vs {
+			out = append(out, v.VersionKey.Version)
+		}
+		return out
+	}
+	if got, want := names(upgradeCandidates("pypi", "1!1.0", versions, false)), []string{"1!1.0.post1", "1!1.1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("from 1!1.0 got %v want %v", got, want)
+	}
+	if got, want := names(upgradeCandidates("pypi", "1!1.0", versions, true)), []string{"1!1.0.post1", "1!1.1", "1!2.0rc1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("from 1!1.0 with pre-releases got %v want %v", got, want)
+	}
+	if got, want := names(upgradeCandidates("pypi", "1.1", versions, false)), []string{"1.5+local", "2.0", "1!1.0", "1!1.0.post1", "1!1.1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("from 1.1 got %v want %v", got, want)
 	}
 }

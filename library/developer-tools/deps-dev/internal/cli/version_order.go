@@ -111,10 +111,10 @@ func compareSemver(a, b string) int {
 
 // --- PEP 440 (PyPI) ---
 
-var pep440Re = regexp.MustCompile(`^v?(?:\d+!)?(\d+(?:\.\d+)*)` +
+var pep440Re = regexp.MustCompile(`^v?(?:(\d+)!)?(\d+(?:\.\d+)*)` +
 	`(?:[-_.]?(a|alpha|b|beta|c|rc|pre|preview)[-_.]?(\d*))?` +
 	`(?:-(\d+)|[-_.]?(post|rev|r)[-_.]?(\d*))?` +
-	`(?:[-_.]?(dev)[-_.]?(\d*))?(?:\+.*)?$`)
+	`(?:[-_.]?(dev)[-_.]?(\d*))?(?:\+([a-z0-9]+(?:[-_.][a-z0-9]+)*))?$`)
 
 const (
 	pepMinus = -1 << 30
@@ -122,8 +122,10 @@ const (
 )
 
 type pep440Key struct {
+	epoch                     int
 	release                   []int
 	preRank, preN, post, devN int
+	local                     []string
 }
 
 func parsePEP440(v string) (pep440Key, bool) {
@@ -131,12 +133,14 @@ func parsePEP440(v string) (pep440Key, bool) {
 	if m == nil {
 		return pep440Key{}, false
 	}
-	k := pep440Key{preRank: pepPlus, preN: 0, post: pepMinus, devN: pepPlus}
-	for _, p := range strings.Split(m[1], ".") {
+	// Groups: 1 epoch, 2 release, 3 pre label, 4 pre n, 5 implicit post n,
+	// 6 post label, 7 post n, 8 dev label, 9 dev n, 10 local label.
+	k := pep440Key{epoch: atoiOr(m[1], 0), preRank: pepPlus, post: pepMinus, devN: pepPlus}
+	for _, p := range strings.Split(m[2], ".") {
 		k.release = append(k.release, atoiOr(p, 0))
 	}
-	if m[2] != "" {
-		switch m[2] {
+	if m[3] != "" {
+		switch m[3] {
 		case "a", "alpha":
 			k.preRank = 0
 		case "b", "beta":
@@ -144,29 +148,62 @@ func parsePEP440(v string) (pep440Key, bool) {
 		default:
 			k.preRank = 2
 		}
-		k.preN = atoiOr(m[3], 0)
+		k.preN = atoiOr(m[4], 0)
 	}
 	switch {
-	case m[4] != "":
-		k.post = atoiOr(m[4], 0)
 	case m[5] != "":
-		k.post = atoiOr(m[6], 0)
+		k.post = atoiOr(m[5], 0)
+	case m[6] != "":
+		k.post = atoiOr(m[7], 0)
 	}
-	if m[7] != "" {
-		k.devN = atoiOr(m[8], 0)
+	if m[8] != "" {
+		k.devN = atoiOr(m[9], 0)
 		// "1.0.dev1" (dev of a final release) sorts before "1.0a1".
-		if m[2] == "" && k.post == pepMinus {
+		if m[3] == "" && k.post == pepMinus {
 			k.preRank = pepMinus
 		}
+	}
+	if m[10] != "" {
+		k.local = strings.FieldsFunc(m[10], func(r rune) bool { return r == '.' || r == '-' || r == '_' })
 	}
 	return k, true
 }
 
+// compareLocal orders PEP 440 local labels: no label sorts first; segments
+// compare numerically when both are numbers, a number beats a word, words
+// compare lexically, and a longer label wins a shared prefix.
+func compareLocal(a, b []string) int {
+	for i := 0; i < len(a) && i < len(b); i++ {
+		x, xerr := strconv.Atoi(a[i])
+		y, yerr := strconv.Atoi(b[i])
+		switch {
+		case xerr == nil && yerr == nil:
+			if c := cmpInt(x, y); c != 0 {
+				return c
+			}
+		case xerr == nil:
+			return 1
+		case yerr == nil:
+			return -1
+		default:
+			if c := strings.Compare(a[i], b[i]); c != 0 {
+				return c
+			}
+		}
+	}
+	return cmpInt(len(a), len(b))
+}
+
+// comparePEP440 orders by epoch, release (zero padded), pre, post, dev and
+// finally the local label.
 func comparePEP440(a, b string) int {
 	ka, okA := parsePEP440(a)
 	kb, okB := parsePEP440(b)
 	if !okA || !okB {
 		return compareSemver(a, b)
+	}
+	if c := cmpInt(ka.epoch, kb.epoch); c != 0 {
+		return c
 	}
 	if c := compareNumericLists(ka.release, kb.release); c != 0 {
 		return c
@@ -176,7 +213,7 @@ func comparePEP440(a, b string) int {
 			return c
 		}
 	}
-	return 0
+	return compareLocal(ka.local, kb.local)
 }
 
 // --- Maven ComparableVersion (simplified) ---

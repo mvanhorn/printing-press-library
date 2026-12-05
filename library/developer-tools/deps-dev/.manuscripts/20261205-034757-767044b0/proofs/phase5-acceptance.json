@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "fd2d76db9e15737189105ca78cb71061e3f51a4ead38f0960c778761f1ceec38",
+  "source_fingerprint": "ce4d59952dd33b0f62916ea03ec63446a298dfc068584e6e37a8e0e97a3f8a24",
   "source_files": {
     "cmd/deps-dev-pp-cli/main.go": "4445613cf495137a7845784c1dab3ac60706b636e6ffc0d030d26c3a6135effe",
     "cmd/deps-dev-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -35,7 +35,7 @@
     "internal/cli/deliver_spacefast.go": "199e4bd06dce14bbeddc968b46d83f732558b6a7903bce85f1664c8623450823",
     "internal/cli/deliver_spacefast_test.go": "b6afc8e62ea6d89dac5fcc67a8b241f9907dc81d382e5ceac60ca6089e921eef",
     "internal/cli/depsdev_core.go": "df35bae3713b2f7ee187acccc006a7177441fe4871c4ae679fa9f2544daa258a",
-    "internal/cli/depsdev_core_test.go": "83f0adc2ee52c929d242efb9f0be0d18fa9c33ce4c8dc09e6fee9d10cf721309",
+    "internal/cli/depsdev_core_test.go": "a387d08ea22f9409ca3bfb20ee596271791f9ea8328881719066d38ee8424717",
     "internal/cli/doctor.go": "ff7de75f9bf0bf5f3d9fa957c81d40304ca9d52c4ec40d3f80a2fa591c296e30",
     "internal/cli/feedback.go": "90ace36b826ce38caa7043d89d228895cc2aada38365271d2e626b84ba44f9e1",
     "internal/cli/graph.go": "0109f1f9795818b9e138b711097ab7a924032a3b6b9363d0993c1d771f42fb24",
@@ -74,10 +74,10 @@
     "internal/cli/teach_playbook.go": "801e59279a073d947ef3f0d9ac2f7d64310bda59e6dfac82ce355665f22788a3",
     "internal/cli/teach_playbook_test.go": "8668c31849f6368675216dd86408ee110d9f9224d54cc43eddc8f13d8f69f9fa",
     "internal/cli/teach_test.go": "260251da457b36fed41dbb4fe91b6c540213dba3ac29440cb1aa7c338cd3f89a",
-    "internal/cli/upgrade.go": "e0cbe22c969d0ee02422cafdbf1bccb55d29751acd204fde827bcf088acc52fa",
+    "internal/cli/upgrade.go": "848cbb815b19311933301915eaaf0ec5f75eab073c6d223b4557a2f46e37f93e",
     "internal/cli/upgrade_test.go": "18c387361db19bdc767847ba517f97896015783e6041a01f8ff83ebbd01e7d77",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
-    "internal/cli/version_order.go": "709cfd7900dd1460d4f4f9f080ee14ba79a4e3f2ef0d8781ef5129bb52e1d4bd",
+    "internal/cli/version_order.go": "36403f638080f7b525304cd4953652a0c9819b421ee6592dcdf2425ead6a3e72",
     "internal/cli/versions.go": "fad964c9ea75ee6e4b3150556acffbcd56461077b7baa0803dae018104bbdcdb",
     "internal/cli/versions_dependencies.go": "369acd554e01d8dc68475a9facf40b34777379c8406fded13971506c5032c097",
     "internal/cli/versions_get.go": "23e707bcb5cb4cc8574fa7d7440eaa39fd4f029a636453c7adc4e887fbd03076",

@@ -36,9 +36,17 @@ func isPrerelease(system, v string) bool {
 	return false
 }
 
-// majorOf returns the leading numeric component ("v1.2.3" -> "1").
+// majorOf returns the leading numeric component ("v1.2.3" -> "1"). A PEP 440
+// epoch stays part of the major ("1!2.0" -> "1!2") so versions in different
+// epochs never count as the same major line.
 func majorOf(v string) string {
 	v = strings.TrimPrefix(strings.TrimPrefix(v, "v"), "V")
+	if epoch, rest, ok := strings.Cut(v, "!"); ok {
+		if m := majorOf(rest); m != "" && epoch != "" {
+			return epoch + "!" + m
+		}
+		return ""
+	}
 	end := 0
 	for end < len(v) && v[end] >= '0' && v[end] <= '9' {
 		end++
@@ -130,16 +138,7 @@ func newNovelUpgradeCmd(flags *rootFlags) *cobra.Command {
 			}
 			report := upgradeReport{System: system, Package: name, Current: current, DefaultVersion: defaultVersion(pkg), MaxProbe: maxProbe,
 				CurrentAdvisories: make([]string, 0), Probed: make([]upgradeCandidate, 0), FetchFailures: make([]fetchFailure, 0)}
-			candidates := make([]depsPackageVersion, 0)
-			for _, v := range versions {
-				if compareVersionsFor(system, v.VersionKey.Version, current) <= 0 || v.IsDeprecated {
-					continue
-				}
-				if !includePre && isPrerelease(system, v.VersionKey.Version) {
-					continue
-				}
-				candidates = append(candidates, v)
-			}
+			candidates := upgradeCandidates(system, current, versions, includePre)
 			curMajor := majorOf(current)
 			var curV depsVersion
 			if err := depsGet(ctx, c, versionPath(system, name, current), nil, &curV); err != nil {
@@ -219,4 +218,24 @@ func allOtherMajor(rest []depsPackageVersion, major string) bool {
 		}
 	}
 	return true
+}
+
+// upgradeCandidates returns the non-deprecated versions newer than current,
+// in ascending order for the package system, optionally without pre-releases.
+func upgradeCandidates(system, current string, versions []depsPackageVersion, includePre bool) []depsPackageVersion {
+	sorted := append([]depsPackageVersion{}, versions...)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		return compareVersionsFor(system, sorted[i].VersionKey.Version, sorted[j].VersionKey.Version) < 0
+	})
+	out := make([]depsPackageVersion, 0)
+	for _, v := range sorted {
+		if compareVersionsFor(system, v.VersionKey.Version, current) <= 0 || v.IsDeprecated {
+			continue
+		}
+		if !includePre && isPrerelease(system, v.VersionKey.Version) {
+			continue
+		}
+		out = append(out, v)
+	}
+	return out
 }
