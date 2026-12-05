@@ -23150,9 +23150,9 @@
       "path": "library/food-and-dining/openbrewerydb",
       "release": {
         "cli_name": "openbrewerydb-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-05T11:19:16Z",
-        "source_commit": "b5c48d23bbbed5b449bdd5f96c9bfec360c548ef"
+        "version": "2026.12.2",
+        "released_at": "2026-12-05T12:22:43Z",
+        "source_commit": "fbceb7b1062b4ebf918ec2469ff0875fb3aed812"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
