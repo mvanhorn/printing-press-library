@@ -412,6 +412,57 @@
       }
     },
     {
+      "name": "adsb-lol",
+      "category": "travel",
+      "api": "adsb.lol",
+      "description": "Keyless live aircraft tracking from the adsb.lol network, plus emergency sweeps, airport views and trace forensics.",
+      "homepage": "https://www.adsb.lol",
+      "search_terms": [
+        "adsb-lol",
+        "adsb.lol",
+        "adsb-lol-pp-cli",
+        "Keyless live aircraft tracking from the adsb.lol network, plus emergency sweeps, airport views and trace forensics.",
+        "Emergency scan",
+        "emergencies",
+        "See every aircraft squawking 7500, 7600 or 7700 worldwide in one answer, with what each code means.",
+        "Aircraft near an airport",
+        "near-airport",
+        "List traffic around an airport by ICAO code, with distance from the field and airborne or ground state.",
+        "Notable traffic near a point",
+        "notable",
+        "Find military, privacy-flagged, emergency or chosen-type aircraft near a location.",
+        "Aircraft whois",
+        "whois",
+        "One aircraft's live state plus a readable summary of its recent track, from a hex, registration or callsign.",
+        "Flight legs",
+        "flight-legs",
+        "Break an aircraft's full-day trace into separate flights with times, endpoints, max altitude and distance.",
+        "Seen log",
+        "seen",
+        "Review which military, LADD and PIA airframes your synced snapshots recorded, and when each was last recorded."
+      ],
+      "path": "library/travel/adsb-lol",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "adsb-lol-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 14,
+        "public_tool_count": 14,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "agent-capture",
       "category": "developer-tools",
       "api": "Agent Capture",
