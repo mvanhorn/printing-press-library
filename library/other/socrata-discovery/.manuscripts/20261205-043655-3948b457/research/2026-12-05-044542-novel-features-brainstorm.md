@@ -1,0 +1,1 @@
+Survivors: portals 9, columns 9, profile 9, stale 8, joinable 7, lineage 6. Killed: popular, compare, coverage, trending, new, dupes, owners, licenses, describe, fields (see subagent output in lane transcript).

@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "socrata-novel-commands-are-hand-built-live-catalog-reads",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043655-3948b457",
+  "base_printing_press_version": "4.36.2",
+  "summary": "portals, columns, overview, stale, joinable and lineage are hand-built live reads over /api/catalog/v1 sharing internal/cli/socrata_catalog.go; they page within the API's offset+limit<=10000 window and must stay pp:data-source live.",
+  "reason": "The Discovery API has no group-by, multi-column, staleness or lineage queries, so these commands page and aggregate client-side; a regen emits only TODO scaffolds for them and would lose the window guard, the display-name column fallback and the validation-before-dry-run ordering.",
+  "files": ["internal/cli/socrata_catalog.go", "internal/cli/portals.go", "internal/cli/columns.go", "internal/cli/overview.go", "internal/cli/stale.go", "internal/cli/joinable.go", "internal/cli/lineage.go"],
+  "validated_outcome": "Live dogfood full matrix 136 pass / 0 fail on 2026-12-05."
+}

@@ -1,0 +1,208 @@
+name: socrata-discovery
+description: "Search the open-data catalogs of every Socrata portal (city, state and federal) by keyword, portal, category, tag, column and type, no key needed"
+version: "0.1.0"
+category: other
+base_url: "https://api.us.socrata.com/api/catalog"
+health_check_path: "/v1?limit=1"
+auth:
+  type: none
+# Source: hand-authored from live probes of the Socrata Discovery (Cetera) API on
+# 2026-12-05. Every endpoint below answered anonymously with HTTP 200.
+# Dropped: /v1/users (401 "User is not authorized to search users"), and the legacy
+# /v1/domains, /v1/categories and /v1/tags (all 404 {"error":"not found"}).
+# Hard limit: offset+limit <= 10000; deeper paging uses scroll_id (last 4x4 id).
+# EU portals live on https://api.eu.socrata.com (same paths); override with the
+# base-URL env var or --base-url.
+learn:
+  ticker_patterns:
+    - "^[a-z0-9]{4}-[a-z0-9]{4}$"
+  entity_lookup_seeds:
+    domain:
+      - canonical: data.cityofchicago.org
+        aliases: [chicago, chicago data portal]
+      - canonical: data.cityofnewyork.us
+        aliases: [nyc open data, new york city]
+      - canonical: data.sfgov.org
+        aliases: [san francisco, datasf]
+      - canonical: data.cdc.gov
+        aliases: [cdc]
+      - canonical: data.ny.gov
+        aliases: [new york state]
+resources:
+  assets:
+    description: "Search catalog assets (datasets, maps, charts, filtered views, files, stories) across every Socrata portal"
+    id_field: resource.id
+    endpoints:
+      list:
+        method: GET
+        path: "/v1"
+        description: "Search the cross-portal catalog with keyword and metadata filters"
+        response_path: results
+        example: "  socrata-discovery-pp-cli assets list --q crime --domains data.cityofchicago.org --only dataset --limit 5"
+        params:
+          - name: q
+            type: string
+            description: "Full-text keyword query over names, descriptions, columns and tags"
+            example: "crime"
+          - name: domains
+            type: string
+            description: "Comma-separated portal domains to search, e.g. data.cityofchicago.org,data.ny.gov"
+          - name: search_context
+            type: string
+            description: "Portal domain whose custom categories and tags the --categories and --tags filters refer to"
+          - name: categories
+            type: string
+            description: "Domain category to match, e.g. Public Safety (pair with --search-context for portal-specific categories)"
+          - name: tags
+            type: string
+            description: "Domain tag to match, e.g. police (pair with --search-context for portal-specific tags)"
+          - name: only
+            type: string
+            description: "Comma-separated asset types: dataset, map, chart, filter, file, story, href, calendar, visualization, measure, system_dataset"
+          - name: ids
+            type: string
+            description: "Comma-separated 4x4 asset ids, e.g. ijzp-q8t2"
+          - name: names
+            type: string
+            description: "Exact asset name to match"
+          - name: attribution
+            type: string
+            description: "Publishing organization (attribution) to match, e.g. Chicago Police Department"
+          - name: license
+            type: string
+            description: "License name to match, e.g. Public Domain"
+          - name: column_names
+            type: string
+            description: "Only assets that contain this column name, e.g. latitude"
+          - name: provenance
+            type: string
+            description: "official (published by the portal owner) or community (user-derived)"
+            enum: [official, community]
+          - name: parent_ids
+            type: string
+            description: "Only views derived from this parent 4x4 id"
+          - name: derived
+            type: string
+            description: "true for derived views only, false for source assets only"
+            enum: ["true", "false"]
+          - name: order
+            type: string
+            description: "Sort: relevance, name, createdAt, updatedAt, page_views_last_week, page_views_last_month, page_views_total; append ' DESC' for descending"
+          - name: offset
+            type: int
+            description: "Result offset (offset+limit may not exceed 10000; use --all to scroll deeper)"
+          - name: limit
+            type: int
+            default: 25
+            description: "Results per page (offset+limit may not exceed 10000)"
+          - name: scroll_id
+            type: string
+            description: "Deep-scroll cursor: return results after this 4x4 id (results are then ordered by id)"
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: "/v1"
+        description: "Get full catalog metadata for one or more 4x4 asset ids: columns, owner, license, freshness, views and permalink"
+        response_path: results
+        example: "  socrata-discovery-pp-cli assets get --ids ijzp-q8t2"
+        happy_args: "--ids=ijzp-q8t2"
+        params:
+          - name: ids
+            type: string
+            required: true
+            description: "Comma-separated 4x4 asset ids, e.g. ijzp-q8t2"
+            example: "ijzp-q8t2"
+  categories:
+    description: "Domain category counts across all portals or within chosen portals"
+    endpoints:
+      list:
+        method: GET
+        path: "/v1/domain_categories"
+        description: "Count catalog assets per domain category, globally or for --domains"
+        response_path: results
+        example: "  socrata-discovery-pp-cli categories list --domains data.cityofchicago.org"
+        params:
+          - name: domains
+            type: string
+            description: "Comma-separated portal domains to count within"
+          - name: q
+            type: string
+            description: "Only count assets matching this keyword"
+          - name: only
+            type: string
+            description: "Comma-separated asset types to count, e.g. dataset"
+          - name: limit
+            type: int
+            description: "Maximum categories to return"
+  tags:
+    description: "Domain tag counts across all portals or within chosen portals"
+    endpoints:
+      list:
+        method: GET
+        path: "/v1/domain_tags"
+        description: "Count catalog assets per domain tag, globally or for --domains"
+        response_path: results
+        example: "  socrata-discovery-pp-cli tags list --domains data.cityofchicago.org --limit 20"
+        params:
+          - name: domains
+            type: string
+            description: "Comma-separated portal domains to count within"
+          - name: q
+            type: string
+            description: "Only count assets matching this keyword"
+          - name: only
+            type: string
+            description: "Comma-separated asset types to count, e.g. dataset"
+          - name: limit
+            type: int
+            description: "Maximum tags to return"
+  autocomplete:
+    description: "Title completions for a partial query"
+    endpoints:
+      list:
+        method: GET
+        path: "/v1/autocomplete"
+        description: "Suggest asset titles that complete a partial query"
+        response_path: results
+        example: "  socrata-discovery-pp-cli autocomplete list --q crim --limit 5"
+        happy_args: "--q=crim"
+        params:
+          - name: q
+            type: string
+            required: true
+            description: "Partial title text, e.g. crim"
+            example: "crim"
+          - name: domains
+            type: string
+            description: "Comma-separated portal domains to complete within"
+          - name: only
+            type: string
+            description: "Comma-separated asset types, e.g. dataset"
+          - name: limit
+            type: int
+            description: "Maximum suggestions"
+  facets:
+    description: "Facet counts for one portal: asset types, categories, tags and custom metadata"
+    endpoints:
+      get:
+        method: GET
+        path: "/v1/domains/{domain}/facets"
+        description: "Get facet counts (datatypes, categories, tags, custom metadata) for one portal domain"
+        example: "  socrata-discovery-pp-cli facets get data.cityofchicago.org"
+        happy_args: "domain=data.cityofchicago.org"
+        params:
+          - name: domain
+            type: string
+            required: true
+            positional: true
+            description: "Portal domain, e.g. data.cityofchicago.org"
+            example: "data.cityofchicago.org"
+          - name: q
+            type: string
+            description: "Only facet assets matching this keyword"
+          - name: only
+            type: string
+            description: "Comma-separated asset types, e.g. dataset"
