@@ -27429,6 +27429,12 @@
         "Find objects that share a maker or a curated set with a given object, tagged with why they match."
       ],
       "path": "library/media-and-entertainment/rijksmuseum",
+      "release": {
+        "cli_name": "rijksmuseum-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:23:37Z",
+        "source_commit": "3f0159d7e7947bb4997aafb015df3f44a9c9d033"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
