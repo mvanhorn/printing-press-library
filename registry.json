@@ -23912,6 +23912,53 @@
       }
     },
     {
+      "name": "osrm",
+      "category": "maps",
+      "api": "OSRM",
+      "description": "Drive times, routes and closest-of-N answers from any OSRM server, without hand-building URLs or reshaping matrices.",
+      "homepage": "https://project-osrm.org",
+      "search_terms": [
+        "osrm",
+        "osrm-pp-cli",
+        "Drive times, routes and closest-of-N answers from any OSRM server, without hand-building URLs or reshaping matrices.",
+        "Closest-of-N ranking",
+        "closest",
+        "Rank candidate places by real drive time or distance from one origin, with an optional time threshold.",
+        "Readable directions",
+        "directions",
+        "Numbered turn-by-turn instructions with road names and distances for a drive.",
+        "Nearest-depot assignment",
+        "assign",
+        "Give each job its nearest depot or driver by drive time, with per-depot job counts.",
+        "Ordered stop plan",
+        "tour",
+        "Best visiting order for a set of stops with per-leg and cumulative drive time, mapped back to your input order.",
+        "Detour cost",
+        "detour",
+        "Rank candidate stops by how much time and distance each adds to an A-to-B drive."
+      ],
+      "path": "library/maps/osrm",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "osrm-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "oura",
       "category": "health",
       "api": "Oura",
