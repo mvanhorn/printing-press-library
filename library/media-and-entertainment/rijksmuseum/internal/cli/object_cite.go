@@ -48,9 +48,13 @@ func formatCitation(s ObjectSummary, style string) string {
 		if s.YearStart != 0 {
 			year = fmt.Sprint(s.YearStart)
 		}
-		esc := func(v string) string { return strings.NewReplacer("{", "\\{", "}", "\\}").Replace(v) }
-		return fmt.Sprintf("@misc{rijksmuseum_%s,\n  author = {%s},\n  title = {%s},\n  year = {%s},\n  note = {%s. Rijksmuseum, Amsterdam, %s},\n  howpublished = {\\url{%s}}\n}",
-			strings.ReplaceAll(key, ".", "_"), esc(citeMaker(s)), esc(s.Title), year, esc(medium), s.ObjectNumber, permalink(s))
+		esc := bibtexEscape
+		note := "Rijksmuseum, Amsterdam, " + esc(s.ObjectNumber)
+		if medium != "" {
+			note = esc(medium) + ". " + note
+		}
+		return fmt.Sprintf("@misc{rijksmuseum_%s,\n  author = {%s},\n  title = {%s},\n  year = {%s},\n  note = {%s},\n  howpublished = {\\url{%s}}\n}",
+			strings.ReplaceAll(key, ".", "_"), esc(citeMaker(s)), esc(s.Title), year, note, permalink(s))
 	default: // chicago
 		parts := []string{citeMaker(s) + ",", s.Title + ",", date + ","}
 		if medium != "" {
@@ -77,15 +81,15 @@ func newNovelObjectCiteCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "object cite")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("at least one object number or ID is required, e.g. SK-C-5"))
 			}
 			if style != "chicago" && style != "mla" && style != "bibtex" {
 				return usageErr(fmt.Errorf("--style must be chicago, mla, or bibtex"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "object cite")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -119,3 +123,13 @@ func newNovelObjectCiteCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&style, "style", "chicago", "Citation style: chicago, mla, or bibtex")
 	return cmd
 }
+
+// bibtexEscaper escapes the characters LaTeX treats specially in BibTeX text fields.
+var bibtexEscaper = strings.NewReplacer(
+	"\\", "\\textbackslash{}",
+	"{", "\\{", "}", "\\}",
+	"&", "\\&", "%", "\\%", "$", "\\$", "#", "\\#", "_", "\\_",
+	"~", "\\textasciitilde{}", "^", "\\textasciicircum{}",
+)
+
+func bibtexEscape(v string) string { return bibtexEscaper.Replace(v) }

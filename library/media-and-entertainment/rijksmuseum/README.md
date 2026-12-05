@@ -97,6 +97,7 @@ If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), i
 
 
 ```bash
+go install github.com/mvanhorn/printing-press-library/library/media-and-entertainment/rijksmuseum/cmd/rijksmuseum-pp-cli@latest
 go install github.com/mvanhorn/printing-press-library/library/media-and-entertainment/rijksmuseum/cmd/rijksmuseum-pp-mcp@latest
 ```
 

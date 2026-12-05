@@ -21,7 +21,15 @@ import (
 // separate from the data.rijksmuseum.nl client.
 var iiifLimiter = cliutil.NewAdaptiveLimiter(5)
 
-var iiifHTTP = &http.Client{Timeout: 20 * time.Second}
+var iiifHTTP = &http.Client{
+	Timeout: 20 * time.Second,
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 5 {
+			return fmt.Errorf("too many redirects")
+		}
+		return checkImageURL(req.URL.String())
+	},
+}
 
 type iiifInfo struct {
 	Width  int `json:"width"`
@@ -32,6 +40,9 @@ func fetchIIIFInfo(ctx context.Context, imageURL string) (iiifInfo, error) {
 	base := iiifBase(imageURL)
 	if base == "" {
 		return iiifInfo{}, fmt.Errorf("not a IIIF image URL: %s", imageURL)
+	}
+	if err := checkImageURL(base + "/info.json"); err != nil {
+		return iiifInfo{}, err
 	}
 	if err := iiifLimiter.Wait(ctx); err != nil {
 		return iiifInfo{}, err
@@ -114,9 +125,6 @@ func newNovelCollectionWallpapersCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "collection wallpapers")
-			}
 			if err := f.validate(); err != nil {
 				return err
 			}
@@ -133,6 +141,9 @@ func newNovelCollectionWallpapersCmd(flags *rootFlags) *cobra.Command {
 			}
 			params := f.params()
 			params["imageAvailable"] = "true"
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "collection wallpapers")
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err

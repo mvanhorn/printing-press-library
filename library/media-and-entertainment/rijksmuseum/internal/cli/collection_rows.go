@@ -13,18 +13,19 @@ import (
 )
 
 type rowsView struct {
-	Query         map[string]string `json:"query"`
-	TotalMatches  int               `json:"total_matches"`
-	Returned      int               `json:"returned"`
-	PagesScanned  int               `json:"pages_scanned"`
-	Items         []ObjectSummary   `json:"items"`
-	FetchFailures []FetchFailure    `json:"fetch_failures,omitempty"`
-	Note          string            `json:"note,omitempty"`
+	Query          map[string]string `json:"query"`
+	TotalMatches   int               `json:"total_matches"`
+	Returned       int               `json:"returned"`
+	PagesScanned   int               `json:"pages_scanned"`
+	ScannedObjects int               `json:"scanned_objects,omitempty"`
+	Items          []ObjectSummary   `json:"items"`
+	FetchFailures  []FetchFailure    `json:"fetch_failures,omitempty"`
+	Note           string            `json:"note,omitempty"`
 }
 
 func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 	var f searchFilters
-	var limit, concurrency int
+	var limit, concurrency, maxScan int
 	var publicDomain bool
 	cmd := &cobra.Command{
 		Use:   "rows",
@@ -39,9 +40,6 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
-			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "collection rows")
 			}
 			if err := f.validate(); err != nil {
 				return err
@@ -59,32 +57,60 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 				}
 				params["imageAvailable"] = "true"
 			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "collection rows")
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err
 			}
 			ctx := cmd.Context()
-			maxPages := (limit + searchPageSize - 1) / searchPageSize
-			if publicDomain {
-				maxPages++
-			}
-			fetch := limit
-			if publicDomain {
-				fetch = limit * 2
-			}
-			ids, total, pages, err := searchIDs(ctx, c, params, fetch, maxPages)
-			if err != nil {
-				return classifyAPIError(cmd.OutOrStdout(), err, flags)
-			}
-			rows, failures := hydrateObjects(ctx, c, ids, concurrency)
-			if publicDomain {
-				kept := make([]ObjectSummary, 0, len(rows))
-				for _, r := range rows {
-					if isPublicDomain(r.Rights) {
-						kept = append(kept, r)
-					}
+			scannedObjects := 0
+			capNote := ""
+			var (
+				ids      []string
+				total    int
+				pages    int
+				rows     []ObjectSummary
+				failures []FetchFailure
+			)
+			if !publicDomain {
+				ids, total, pages, err = searchIDs(ctx, c, params, limit, (limit+searchPageSize-1)/searchPageSize)
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
-				rows = kept
+				rows, failures = hydrateObjects(ctx, c, ids, concurrency)
+			} else {
+				// Rights are only known after resolving each record, so scan
+				// candidates in batches until enough public-domain rows are found,
+				// the search ends, or --max-scan is reached.
+				if maxScan < limit {
+					maxScan = limit
+				}
+				if cliutil.IsDogfoodEnv() && maxScan > 50 {
+					maxScan = 50
+				}
+				ids, total, pages, err = searchIDs(ctx, c, params, maxScan, (maxScan+searchPageSize-1)/searchPageSize)
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
+				batch := max(limit*2, concurrency)
+				scanned := 0
+				for scanned < len(ids) && len(rows) < limit {
+					end := min(scanned+batch, len(ids))
+					got, fails := hydrateObjects(ctx, c, ids[scanned:end], concurrency)
+					failures = append(failures, fails...)
+					for _, r := range got {
+						if isPublicDomain(r.Rights) {
+							rows = append(rows, r)
+						}
+					}
+					scanned = end
+				}
+				scannedObjects = scanned
+				if len(rows) < limit && scanned >= maxScan && total > scanned {
+					capNote = fmt.Sprintf("stopped after scanning %d of %d matches (--max-scan); raise --max-scan to look further", scanned, total)
+				}
 			}
 			if len(rows) > limit {
 				rows = rows[:limit]
@@ -92,8 +118,11 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 			if len(failures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d resolves failed; returning %d rows\n", len(failures), len(ids), len(rows))
 			}
-			view := rowsView{Query: params, TotalMatches: total, Returned: len(rows), PagesScanned: pages, Items: rows, FetchFailures: failures}
-			if len(rows) == 0 {
+			view := rowsView{Query: params, TotalMatches: total, Returned: len(rows), PagesScanned: pages, ScannedObjects: scannedObjects, Items: rows, FetchFailures: failures}
+			if capNote != "" {
+				view.Note = capNote
+				fmt.Fprintln(cmd.ErrOrStderr(), "note: "+capNote)
+			} else if len(rows) == 0 {
 				view.Note = "no matching objects; filters are keyword matches in Dutch or English"
 				zeroHitHint(cmd, params)
 			}
@@ -125,6 +154,7 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&f.objectNumber, "object-number", "", "Object number, e.g. SK-C-5; supports wildcards like SK-C-5*")
 	cmd.Flags().IntVar(&limit, "limit", 25, "Maximum rows to return (each row costs one resolve call)")
 	cmd.Flags().IntVar(&concurrency, "concurrency", 6, "Parallel resolve calls")
-	cmd.Flags().BoolVar(&publicDomain, "public-domain", false, "Keep only objects whose image is public domain")
+	cmd.Flags().BoolVar(&publicDomain, "public-domain", false, "Keep only objects whose image is public domain (scans matches until --limit rows qualify)")
+	cmd.Flags().IntVar(&maxScan, "max-scan", 500, "With --public-domain, the most matches to resolve while looking for qualifying rows")
 	return cmd
 }

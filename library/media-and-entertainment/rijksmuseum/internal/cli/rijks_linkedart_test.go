@@ -186,3 +186,16 @@ func TestCheckImageURL(t *testing.T) {
 		}
 	}
 }
+
+func TestBibtexEscape(t *testing.T) {
+	s := ObjectSummary{ObjectNumber: "RP-P_1#2", Title: "Prints & Drawings 50% _draft_ #1 {x}", Makers: []MakerRef{{Name: "A & B"}}, Maker: "A & B", Materials: []string{"ink"}, PID: "https://id.rijksmuseum.nl/1", YearStart: 1650}
+	got := formatCitation(s, "bibtex")
+	for _, want := range []string{`title = {Prints \& Drawings 50\% \_draft\_ \#1 \{x\}}`, `RP-P\_1\#2`, `\url{https://id.rijksmuseum.nl/1}`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("bibtex output missing %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "note = {. ") {
+		t.Errorf("empty medium produced a leading period: %s", got)
+	}
+}

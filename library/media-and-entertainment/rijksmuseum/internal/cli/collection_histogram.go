@@ -79,9 +79,6 @@ func newNovelCollectionHistogramCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "collection histogram")
-			}
 			if err := f.validate(); err != nil {
 				return err
 			}
@@ -107,6 +104,12 @@ func newNovelCollectionHistogramCmd(flags *rootFlags) *cobra.Command {
 			base := f.params()
 			if (by == "year" || by == "decade" || by == "century") && base["creationDate"] != "" {
 				return usageErr(fmt.Errorf("--creation-date conflicts with --by %s; use --from/--to", by))
+			}
+			if (by == "type" || by == "material" || by == "technique") && base[by] != "" {
+				return usageErr(fmt.Errorf("--%s conflicts with --by %s; list the buckets with --values instead", by, by))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "collection histogram")
 			}
 			c, err := flags.newClient()
 			if err != nil {

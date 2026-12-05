@@ -83,12 +83,12 @@ func newObjectGetCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "object get")
-			}
 			if len(args) != 1 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("exactly one object number or ID is required, e.g. SK-C-5"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "object get")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -169,15 +169,15 @@ func newObjectImageCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "object image")
-			}
 			if len(args) != 1 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("exactly one object number or ID is required, e.g. SK-C-5"))
 			}
 			if width < 0 {
 				return usageErr(fmt.Errorf("--width must be >= 0"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "object image")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -314,14 +314,7 @@ func downloadImage(cmd *cobra.Command, flags *rootFlags, imageURL, out, name str
 }
 
 // imageDownloadClient only follows redirects that stay on the IIIF host.
-var imageDownloadClient = &http.Client{
-	CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if len(via) >= 5 {
-			return fmt.Errorf("too many redirects")
-		}
-		return checkImageURL(req.URL.String())
-	},
-}
+var imageDownloadClient = &http.Client{CheckRedirect: iiifHTTP.CheckRedirect}
 
 // checkImageURL refuses anything but an https URL on the Rijksmuseum IIIF host
 // before the CLI downloads it or hands it to the OS browser launcher.
@@ -361,12 +354,12 @@ func newMakerGetCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "maker get")
-			}
 			if len(args) != 1 || !isNumericID(args[0]) {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("a numeric maker ID is required, e.g. 2103429 (see 'object get' makers[].id)"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "maker get")
 			}
 			c, err := flags.newClient()
 			if err != nil {

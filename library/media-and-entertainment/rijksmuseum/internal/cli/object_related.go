@@ -41,9 +41,6 @@ func newNovelObjectRelatedCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "object related")
-			}
 			if len(args) != 1 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("exactly one object number or ID is required, e.g. SK-C-5"))
@@ -68,6 +65,9 @@ func newNovelObjectRelatedCmd(flags *rootFlags) *cobra.Command {
 			}
 			if cliutil.IsDogfoodEnv() && limit > 5 {
 				limit = 5
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "object related")
 			}
 			c, err := flags.newClient()
 			if err != nil {

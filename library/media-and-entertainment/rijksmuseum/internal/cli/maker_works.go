@@ -38,9 +38,6 @@ func newNovelMakerWorksCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "maker works")
-			}
 			if len(args) != 1 || strings.TrimSpace(args[0]) == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("one maker ID (e.g. 2103429) or name (e.g. \"Rembrandt van Rijn\") is required"))
@@ -53,6 +50,9 @@ func newNovelMakerWorksCmd(flags *rootFlags) *cobra.Command {
 			}
 			if cliutil.IsDogfoodEnv() && limit > 5 {
 				limit = 5
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "maker works")
 			}
 			c, err := flags.newClient()
 			if err != nil {
