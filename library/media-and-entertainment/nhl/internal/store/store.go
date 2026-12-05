@@ -2531,9 +2531,9 @@ func extendedJSONIDMapString(object map[string]any) string {
 // Includes both flat resources and dependent (parent-child) resources so a
 // child path-item annotated with x-resource-id resolves the same as a flat
 // path-item.
-// PATCH(nhl-stats-summary-sync-paging): goalie/summary rows have playerId and seasonId (no generic id field).
+// PATCH(nhl-stats-summary-sync-paging): goalie/summary rows key on playerId+seasonId+gameTypeId so regular-season and playoff syncs never overwrite each other.
 var resourceIDFieldOverrides = map[string]string{
-	"stats-summary": "playerId+seasonId",
+	"stats-summary": "playerId+seasonId+gameTypeId",
 }
 
 // Only typed resources with no identity field may be stored under a

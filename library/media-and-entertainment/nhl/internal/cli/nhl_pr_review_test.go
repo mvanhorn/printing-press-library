@@ -191,7 +191,7 @@ func TestStatsSummaryCommandsRejectLocalDataSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, _, _, err := upsertResourceBatch(db, "stats-summary", []json.RawMessage{
-		json.RawMessage(`{"playerId":8481611,"seasonId":20252026,"goalieFullName":"Pyotr Kochetkov","wins":22}`),
+		json.RawMessage(`{"playerId":8481611,"seasonId":20252026,"gameTypeId":2,"goalieFullName":"Pyotr Kochetkov","wins":22}`),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -327,6 +327,135 @@ func TestSyncStatsSummaryOffsetPagingTwoPages(t *testing.T) {
 			}
 			if strings.Contains(events.String(), "cursor_unavailable") {
 				t.Errorf("unexpected cursor_unavailable in sync events:\n%s", events.String())
+			}
+		})
+	}
+}
+
+// Regression: NHL stats/rest goalie/summary rows omit gameTypeId, so keying only
+// on playerId+seasonId caused playoff syncs to overwrite regular-season rows for
+// the same player and season. Sync must attach gameTypeId from cayenneExp, include
+// it in the storage key, and reject ambiguous/unsupported queries before storing.
+func TestSyncStatsSummarySeparatesRegularSeasonAndPlayoffs(t *testing.T) {
+	testenv.Isolate(t)
+	db, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	regClient := &fakeSyncClient{
+		total: 1,
+		pages: func(start, _ int) []json.RawMessage {
+			if start > 0 {
+				return nil
+			}
+			// Real API rows omit gameTypeId.
+			return []json.RawMessage{
+				json.RawMessage(`{"playerId":8481611,"seasonId":20252026,"goalieFullName":"Pyotr Kochetkov","gamesPlayed":40,"wins":22}`),
+			}
+		},
+	}
+	regParams, err := parseSyncUserParams(nil, []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId=2"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var regEvents bytes.Buffer
+	regRes := syncResource(context.Background(), regClient, db, "stats-summary", "", false, 0, false, false, regParams, &regEvents)
+	if regRes.Err != nil || regRes.Warn != nil {
+		t.Fatalf("regular-season sync failed: err=%v warn=%v\nevents:\n%s", regRes.Err, regRes.Warn, regEvents.String())
+	}
+
+	poClient := &fakeSyncClient{
+		total: 1,
+		pages: func(start, _ int) []json.RawMessage {
+			if start > 0 {
+				return nil
+			}
+			return []json.RawMessage{
+				json.RawMessage(`{"playerId":8481611,"seasonId":20252026,"goalieFullName":"Pyotr Kochetkov","gamesPlayed":12,"wins":8}`),
+			}
+		},
+	}
+	poParams, err := parseSyncUserParams(nil, []string{"stats-summary:cayenneExp=(teamAbbrevs='CAR' or teamAbbrevs='TOR') and seasonId=20252026 and gameTypeId=3"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var poEvents bytes.Buffer
+	poRes := syncResource(context.Background(), poClient, db, "stats-summary", "", false, 0, false, false, poParams, &poEvents)
+	if poRes.Err != nil || poRes.Warn != nil {
+		t.Fatalf("playoff sync failed: err=%v warn=%v\nevents:\n%s", poRes.Err, poRes.Warn, poEvents.String())
+	}
+
+	stored, err := db.Count("stats-summary")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored != 2 {
+		t.Fatalf("stored stats-summary rows = %d, want 2 (regular season + playoffs)", stored)
+	}
+
+	for _, tc := range []struct {
+		id       string
+		wantGT   float64
+		wantWins float64
+	}{
+		{"8481611+20252026+2", 2, 22},
+		{"8481611+20252026+3", 3, 8},
+	} {
+		raw, err := db.Get("stats-summary", tc.id)
+		if err != nil {
+			t.Fatalf("db.Get(stats-summary, %q): %v", tc.id, err)
+		}
+		var row map[string]any
+		if err := json.Unmarshal(raw, &row); err != nil {
+			t.Fatalf("unmarshal %s: %v", tc.id, err)
+		}
+		if row["gameTypeId"] != tc.wantGT || row["wins"] != tc.wantWins {
+			t.Errorf("row %s = %v, want gameTypeId=%v wins=%v", tc.id, row, tc.wantGT, tc.wantWins)
+		}
+	}
+
+	rejected := []struct {
+		name           string
+		resourceParams []string
+	}{
+		{"missing_game_type", []string{"stats-summary:cayenneExp=seasonId=20252026"}},
+		{"in_list_game_types", []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId in (2,3)"}},
+		{"parenthesized_or_game_types", []string{"stats-summary:cayenneExp=seasonId=20252026 and (gameTypeId=2 or gameTypeId=3)"}},
+		{"top_level_or", []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId=2 or gameTypeId=3"}},
+		{"range_game_type", []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId>=2"}},
+		{"conflicting_game_types", []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId=2 and gameTypeId=3"}},
+		{"aggregate_true", []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId=2", "stats-summary:isAggregate=true"}},
+		{"per_game_true", []string{"stats-summary:cayenneExp=seasonId=20252026 and gameTypeId=2", "stats-summary:isGame=true"}},
+	}
+	for _, tc := range rejected {
+		t.Run("reject_"+tc.name, func(t *testing.T) {
+			testenv.Isolate(t)
+			tdb, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer tdb.Close()
+			fc := &fakeSyncClient{
+				total: 1,
+				pages: func(start, _ int) []json.RawMessage {
+					return []json.RawMessage{json.RawMessage(`{"playerId":8481611,"seasonId":20252026}`)}
+				},
+			}
+			up, err := parseSyncUserParams(nil, tc.resourceParams, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			res := syncResource(context.Background(), fc, tdb, "stats-summary", "", false, 0, false, false, up, &bytes.Buffer{})
+			if res.Err == nil {
+				t.Fatalf("%s succeeded, want error rejecting unsupported query", tc.name)
+			}
+			if len(fc.calls) != 0 {
+				t.Errorf("%s made %d HTTP request(s), want 0", tc.name, len(fc.calls))
+			}
+			if n, _ := tdb.Count("stats-summary"); n != 0 {
+				t.Errorf("%s stored %d row(s), want 0", tc.name, n)
 			}
 		})
 	}

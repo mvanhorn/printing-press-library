@@ -568,6 +568,19 @@ func syncResource(ctx context.Context, c interface {
 			Duration: time.Since(started),
 		}
 	}
+	// PATCH(nhl-stats-summary-sync-paging): require an unambiguous single gameTypeId
+	// in cayenneExp before fetching or storing stats-summary rows, since API rows omit it.
+	var statsSummaryGameType int
+	if resource == "stats-summary" {
+		var gtErr error
+		statsSummaryGameType, gtErr = validateStatsSummarySyncParams(userParams)
+		if gtErr != nil {
+			if !humanFriendly {
+				fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", gtErr))
+			}
+			return syncResult{Resource: resource, Err: gtErr, Duration: time.Since(started)}
+		}
+	}
 	// Preflight skips must preserve readiness. Once requests can run, mark
 	// the attempt incomplete without moving the persisted resume boundary.
 	// Bind here, not at the read above, so a skipped resource does not drop
@@ -760,6 +773,19 @@ func syncResource(ctx context.Context, c interface {
 		fetchedThisPage := len(items)
 		_, hydrationEnabled := itemHydrationPaths[resource]
 		items, hydrateFailures := hydrateScalarItems(ctx, c, resource, items)
+
+		// PATCH(nhl-stats-summary-sync-paging): attach the queried gameTypeId to each
+		// stats-summary row so regular-season and playoff records keep distinct keys.
+		if resource == "stats-summary" {
+			var attachErr error
+			items, attachErr = attachStatsSummaryGameType(items, statsSummaryGameType)
+			if attachErr != nil {
+				if !humanFriendly {
+					fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", attachErr))
+				}
+				return syncResult{Resource: resource, Count: totalCount, Err: attachErr, IntegrityFailure: true, Duration: time.Since(started)}
+			}
+		}
 
 		// Keep page consumption separate from stored rows so integrity-loss
 		// outcomes are classified precisely: all items rejected by ID extraction,
@@ -2560,9 +2586,9 @@ func syncHTMLRequestHeaders(resource, parentResource string) map[string]string {
 // Includes both flat resources and dependent (parent-child) resources so
 // annotations on a child path-item are honored at runtime, not just on
 // flat paths.
-// PATCH(nhl-stats-summary-sync-paging): goalie/summary rows have playerId and seasonId (no generic id field).
+// PATCH(nhl-stats-summary-sync-paging): goalie/summary rows key on playerId+seasonId+gameTypeId so regular-season and playoff syncs never overwrite each other.
 var resourceIDFieldOverrides = map[string]string{
-	"stats-summary": "playerId+seasonId",
+	"stats-summary": "playerId+seasonId+gameTypeId",
 }
 
 // partitionOutcome tracks whether a sync loop (flat tenant-scoped, single-tenant

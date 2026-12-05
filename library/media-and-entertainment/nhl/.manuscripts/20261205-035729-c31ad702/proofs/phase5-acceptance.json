@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "4cd4c862c6aca1680faf88fa9c18148b7cfd52e0cd1191f6938af6ba60e5761a",
+  "source_fingerprint": "f27d08f0141221c8fe395bcc39a0329f2efce4eeb2ef9c75cdad07cadcf20e5c",
   "source_files": {
     "cmd/nhl-pp-cli/main.go": "7f1faf22642271d01f52eebbd6f5513f2687b56fc115ee6932dbed18aa08b0b5",
     "cmd/nhl-pp-mcp/main.go": "c332d0c665fe3d93fb4da2b19feb32b01e8daf0f3101cddd94d721abed9f07fc",
@@ -66,7 +66,7 @@
     "internal/cli/local_data.go": "caf245dcf7c079ded09921caa2d662b2da592b9e1af0d68f4159da6a4eb111af",
     "internal/cli/nhl_logic.go": "97cba3e8a1a411aeb64d9f1a490ce9da145a458b76e91de02ce0b0c28b2a32c5",
     "internal/cli/nhl_logic_test.go": "8f146abef8dd810a4fb6618e9db74ed41abef7bf0c8a9fd011c7b521647db9b9",
-    "internal/cli/nhl_pr_review_test.go": "b508eb410d6489341f61350ccfe52298915650532994f83ee14c4fc4e264e359",
+    "internal/cli/nhl_pr_review_test.go": "0336ffc702904c1759ccb5289a042cf33ea18286c5bf10e908901c6841e25fa5",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "be408979dffa2f3191ebc877e74e7ac1ae7ee8cbfb144cc4932ca0c0f04fbfc6",
     "internal/cli/platform_client.go": "0bb3d00e7dce6f97cd04fe602346770c6f57ba79685e01dfce8fa3eb5ee31a58",
@@ -122,9 +122,10 @@
     "internal/cli/stats_seasons.go": "8f8d44c2a2a0a9ffcc24a09085cb0866390d948414769d1498b8be39137b8fa1",
     "internal/cli/stats_skater-summary.go": "5ad06374903344a5e15be6c2e3b921da435f25cc44596a80e131cadc2711116a",
     "internal/cli/stats_sort.go": "463e3193923ae7c4d217100ce8c70dfbceb161baddbd0aa7385b8c8d583d7bc9",
+    "internal/cli/stats_summary_sync.go": "6387fb785c5d48ea5ac213b9186eca1b9707c1821cd6ab9e5abd986ed2285ae3",
     "internal/cli/stats_team-summary.go": "c8bc4329a728b6dc9025cb0d07ebe0197f95ea5b3451f3aaf78e8f1261ccaeb2",
     "internal/cli/stats_teams.go": "8b2e63c9a4363f21f57f23f8c6e99983f0518e5136c3c630c9f6497e72a0aa16",
-    "internal/cli/sync.go": "19e0106ee3710bb449ebd6b7a8d6b8a58eae0933bba1dd18de3fd1c2274b78e9",
+    "internal/cli/sync.go": "945e7ad442e7d1e47fd27fe97c1bc509c63c6d80eacfc83fbf9000cecabd0a3b",
     "internal/cli/sync_hint.go": "4428254eb1b5b08311b12c60dc08aaf4c6f4db27b5bd1f70a63bce701fffffe0",
     "internal/cli/sync_hint_test.go": "a90cea65fccf8ed8d9bacdff64021982b4f5155a8109169b52b6dbbad14f489a",
     "internal/cli/sync_numeric_id_test.go": "069cbec5cb876d4028b823b516b9fe53ec85db835979733de68366ddfd469e70",
@@ -254,7 +255,7 @@
     "internal/store/playbooks.go": "e22a3746469157629e73c6f240aa8bd820e3d1f8264fbd2c8f8bc4b0650014c8",
     "internal/store/playbooks_test.go": "7783835edc337154233cafcb8121744537a29520fbf4a5a4da945689b8ad7178",
     "internal/store/schema_version_test.go": "19f3159da8a09444edb043f4446025dbc867a30015ce277008907f3c9572af96",
-    "internal/store/store.go": "19098b701068e04e78ef43657a73848b85b2254e321767b7b72b2ba5719a7cf8",
+    "internal/store/store.go": "b13b4fd417acbd1b51de763516c5b1297fbfdcec5aa27ff90e4767b1928d4bd2",
     "internal/store/upsert_batch_test.go": "775ccf94d3c570ff02e3819358636df8c7596350f66cc0219d5ca72d6f9d9962",
     "internal/types/types.go": "b76e37fd86ca6d6e565ab6cb83767d34b2c07b0f6d9af479a2a70335fc761e47",
     "spec.yaml": "acbef236e0ae46f69e104cc9b68d1897a59dac8690088e1f4f0a1f5d3c158680"
