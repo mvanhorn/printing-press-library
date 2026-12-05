@@ -57,9 +57,6 @@ Do NOT use it for a single-point lookup; use 'nearest' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "trip")
-			}
 			if len(args) > 0 {
 				return usageErr(fmt.Errorf("unexpected argument %q", args[0]))
 			}
@@ -78,9 +75,18 @@ Do NOT use it for a single-point lookup; use 'nearest' instead.`, "\n"),
 			if minBikes < 1 || minDocks < 1 {
 				return usageErr(fmt.Errorf("--min-bikes and --min-docks must be at least 1"))
 			}
+			explicitNet := strings.TrimSpace(network)
+			if explicitNet != "" {
+				if err := validNetworkID(explicitNet); err != nil {
+					return usageErr(err)
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "trip")
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			netID, _, _, err := resolveNetworkForPoint(ctx, cmd, flags, strings.TrimSpace(network), fromLat, fromLng)
+			netID, _, _, err := resolveNetworkForPoint(ctx, cmd, flags, explicitNet, fromLat, fromLng)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -126,9 +132,10 @@ Do NOT use it for a single-point lookup; use 'nearest' instead.`, "\n"),
 				}
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s (%s)\n", d.Name, d.ID)
+				out := cmd.OutOrStdout()
+				fmt.Fprintf(out, "%s (%s)\n", terminalText(out, d.Name), terminalText(out, string(d.ID)))
 				if view.Note != "" {
-					fmt.Fprintln(cmd.OutOrStdout(), view.Note)
+					fmt.Fprintln(out, terminalText(out, view.Note))
 				}
 				rows := [][]string{}
 				if view.Pickup != nil {

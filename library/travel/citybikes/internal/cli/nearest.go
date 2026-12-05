@@ -67,9 +67,6 @@ Do NOT use it to list a known network's stations sorted by availability; use 'st
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "nearest")
-			}
 			if len(args) > 0 {
 				return usageErr(fmt.Errorf("unexpected argument %q", args[0]))
 			}
@@ -80,8 +77,8 @@ Do NOT use it to list a known network's stations sorted by availability; use 'st
 			if err := validLatLng(lat, lng); err != nil {
 				return usageErr(err)
 			}
-			if minAvail < 0 || radius < 0 {
-				return usageErr(fmt.Errorf("--min and --radius must be zero or positive"))
+			if minAvail < 0 || radius < 0 || limit < 0 {
+				return usageErr(fmt.Errorf("--min, --radius, and --limit must be zero or positive"))
 			}
 			if ebike && dock {
 				return usageErr(fmt.Errorf("--ebike cannot be combined with --dock (it filters on bikes, not docks)"))
@@ -89,9 +86,18 @@ Do NOT use it to list a known network's stations sorted by availability; use 'st
 			if vehicles && dock {
 				return usageErr(fmt.Errorf("--vehicles cannot be combined with --dock (free-floating vehicles have no docks)"))
 			}
+			explicitNet := strings.TrimSpace(network)
+			if explicitNet != "" {
+				if err := validNetworkID(explicitNet); err != nil {
+					return usageErr(err)
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "nearest")
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
-			netID, centroidM, others, err := resolveNetworkForPoint(ctx, cmd, flags, strings.TrimSpace(network), lat, lng)
+			netID, centroidM, others, err := resolveNetworkForPoint(ctx, cmd, flags, explicitNet, lat, lng)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -161,12 +167,13 @@ Do NOT use it to list a known network's stations sorted by availability; use 'st
 				view.Note = "no stations matched; lower --min, widen --radius, or drop --ebike"
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s (%s), nearest with %s >= %d\n", d.Name, d.ID, mode, minAvail)
+				out := cmd.OutOrStdout()
+				fmt.Fprintf(out, "%s (%s), nearest with %s >= %d\n", terminalText(out, d.Name), terminalText(out, string(d.ID)), mode, minAvail)
 				if view.Note != "" {
-					fmt.Fprintln(cmd.OutOrStdout(), view.Note)
+					fmt.Fprintln(out, terminalText(out, view.Note))
 				}
 				if len(others) > 0 {
-					fmt.Fprintf(cmd.OutOrStdout(), "other networks nearby: %s (use --network)\n", strings.Join(others, ", "))
+					fmt.Fprintf(out, "other networks nearby: %s (use --network)\n", terminalText(out, strings.Join(others, ", ")))
 				}
 				table := make([][]string, 0, len(rows))
 				for _, r := range rows {

@@ -52,9 +52,6 @@ share of online capacity holding a bike, and stations whose last update
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "summary")
-			}
 			if len(args) > 1 {
 				return usageErr(fmt.Errorf("unexpected argument %q", args[1]))
 			}
@@ -62,8 +59,15 @@ share of online capacity holding a bike, and stations whose last update
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("network_id is required, e.g. 'summary bicing'"))
 			}
+			netID := strings.TrimSpace(args[0])
+			if err := validNetworkID(netID); err != nil {
+				return usageErr(err)
+			}
 			if staleAfter <= 0 {
 				return usageErr(fmt.Errorf("--stale-after must be positive, e.g. 1h"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "summary")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -71,7 +75,7 @@ share of online capacity holding a bike, and stations whose last update
 			if err != nil {
 				return err
 			}
-			d, err := fetchNetworkDetail(ctx, c, strings.TrimSpace(args[0]), cmd.ErrOrStderr())
+			d, err := fetchNetworkDetail(ctx, c, netID, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -111,11 +115,12 @@ share of online capacity holding a bike, and stations whose last update
 				v.UtilizationPct = &pct
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
+				out := cmd.OutOrStdout()
 				pct := "-"
 				if v.UtilizationPct != nil {
 					pct = strconv.FormatFloat(*v.UtilizationPct, 'f', 1, 64) + "%"
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "%s (%s), %s %s\n", v.NetworkName, v.Network, v.City, v.Country)
+				fmt.Fprintf(out, "%s (%s), %s %s\n", terminalText(out, v.NetworkName), terminalText(out, v.Network), terminalText(out, v.City), terminalText(out, v.Country))
 				rows := [][]string{
 					{"stations", strconv.Itoa(v.Stations)},
 					{"free bikes", strconv.Itoa(v.FreeBikes)},

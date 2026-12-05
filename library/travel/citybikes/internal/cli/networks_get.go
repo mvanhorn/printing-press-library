@@ -48,6 +48,9 @@ func newNetworksGetCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Station counts change by the minute; bypass the response cache so
+			// repeated live lookups never return stale bike or dock availability.
+			c.NoCache = true
 			params := map[string]string{}
 			if cmd.Flags().Changed("fields") || flagFields != "" {
 				params["fields"] = formatCLIParamValue(flagFields)

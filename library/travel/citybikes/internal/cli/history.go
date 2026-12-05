@@ -81,9 +81,6 @@ docks per UTC hour of day and the share of samples with no bikes.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "history")
-			}
 			if len(args) > 1 {
 				return usageErr(fmt.Errorf("unexpected argument %q", args[1]))
 			}
@@ -91,10 +88,19 @@ docks per UTC hour of day and the share of samples with no bikes.`, "\n"),
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("network_id is required, e.g. 'history bicing'"))
 			}
+			netID := strings.TrimSpace(args[0])
+			if err := validNetworkID(netID); err != nil {
+				return usageErr(err)
+			}
 			if since <= 0 {
 				return usageErr(fmt.Errorf("--since must be positive, e.g. 24h or 168h"))
 			}
-			netID := strings.TrimSpace(args[0])
+			if limit < 0 {
+				return usageErr(fmt.Errorf("--limit must be zero or positive, got %d", limit))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "history")
+			}
 			cutoff := time.Now().UTC().Add(-since).Format(time.RFC3339)
 			view := historyView{Network: netID, Station: station, Since: cutoff, Points: []historyPoint{}, ByHour: []historyHour{}}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
@@ -117,7 +123,8 @@ docks per UTC hour of day and the share of samples with no bikes.`, "\n"),
 				}
 				view.Note = "no snapshots recorded yet; run 'stations " + netID + "' (or summary, nearest, trip) to record one"
 				if wantsHumanTable(cmd.OutOrStdout(), flags) {
-					fmt.Fprintln(cmd.OutOrStdout(), view.Note)
+					out := cmd.OutOrStdout()
+					fmt.Fprintln(out, terminalText(out, view.Note))
 					return nil
 				}
 				return flags.printJSON(cmd, view)
@@ -220,8 +227,9 @@ docks per UTC hour of day and the share of samples with no bikes.`, "\n"),
 				view.Points = points
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
+				out := cmd.OutOrStdout()
 				if view.Note != "" {
-					fmt.Fprintln(cmd.OutOrStdout(), view.Note)
+					fmt.Fprintln(out, terminalText(out, view.Note))
 				}
 				if byHour {
 					table := make([][]string, 0, len(view.ByHour))

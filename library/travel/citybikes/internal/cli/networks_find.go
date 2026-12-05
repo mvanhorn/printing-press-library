@@ -57,9 +57,6 @@ Do NOT use it for free-text matching; use 'search --type networks' instead.`, "\
   citybikes-pp-cli networks find --country DE --gbfs`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "auto", "pp:happy-args": "--country=ES;--limit=5"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "networks find")
-			}
 			if len(args) > 0 {
 				return usageErr(fmt.Errorf("unexpected argument %q", args[0]))
 			}
@@ -71,6 +68,12 @@ Do NOT use it for free-text matching; use 'search --type networks' instead.`, "\
 				if err := validLatLng(nearLat, nearLng); err != nil {
 					return usageErr(err)
 				}
+			}
+			if limit < 0 {
+				return usageErr(fmt.Errorf("--limit must be zero or positive, got %d", limit))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "networks find")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

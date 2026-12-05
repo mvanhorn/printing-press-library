@@ -56,9 +56,6 @@ Do NOT use it to find the closest stations to a point; use 'nearest' instead.`, 
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "stations")
-			}
 			if len(args) > 1 {
 				return usageErr(fmt.Errorf("unexpected argument %q", args[1]))
 			}
@@ -66,10 +63,20 @@ Do NOT use it to find the closest stations to a point; use 'nearest' instead.`, 
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("network_id is required, e.g. 'stations bicing' (find ids with 'networks find --city <name>')"))
 			}
+			netID := strings.TrimSpace(args[0])
+			if err := validNetworkID(netID); err != nil {
+				return usageErr(err)
+			}
+			if minBikes < 0 || minDocks < 0 || limit < 0 {
+				return usageErr(fmt.Errorf("--min-bikes, --min-docks, and --limit must be zero or positive"))
+			}
 			switch sortBy {
 			case "bikes", "docks", "name":
 			default:
 				return usageErr(fmt.Errorf("--sort must be bikes, docks, or name, got %q", sortBy))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "stations")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -77,7 +84,7 @@ Do NOT use it to find the closest stations to a point; use 'nearest' instead.`, 
 			if err != nil {
 				return err
 			}
-			d, err := fetchNetworkDetail(ctx, c, strings.TrimSpace(args[0]), cmd.ErrOrStderr())
+			d, err := fetchNetworkDetail(ctx, c, netID, cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -115,7 +122,8 @@ Do NOT use it to find the closest stations to a point; use 'nearest' instead.`, 
 			}
 			view := stationsView{Network: string(d.ID), NetworkName: d.Name, TotalStations: len(d.Stations), Matched: matched, Stations: rows}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s (%s): %d of %d stations match\n", d.Name, d.ID, matched, len(d.Stations))
+				out := cmd.OutOrStdout()
+				fmt.Fprintf(out, "%s (%s): %d of %d stations match\n", terminalText(out, d.Name), terminalText(out, string(d.ID)), matched, len(d.Stations))
 				table := make([][]string, 0, len(rows))
 				for _, r := range rows {
 					docks := "-"

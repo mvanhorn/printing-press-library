@@ -5,6 +5,7 @@ package cli
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -221,14 +222,17 @@ func haversineMeters(lat1, lng1, lat2, lng2 float64) float64 {
 	dLat := toRad(lat2 - lat1)
 	dLng := toRad(lng2 - lng1)
 	a := math.Sin(dLat/2)*math.Sin(dLat/2) + math.Cos(toRad(lat1))*math.Cos(toRad(lat2))*math.Sin(dLng/2)*math.Sin(dLng/2)
+	if a > 1 {
+		a = 1
+	}
 	return 2 * r * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 }
 
 func validLatLng(lat, lng float64) error {
-	if lat < -90 || lat > 90 {
+	if math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 {
 		return fmt.Errorf("--lat must be between -90 and 90, got %g", lat)
 	}
-	if lng < -180 || lng > 180 {
+	if math.IsNaN(lng) || math.IsInf(lng, 0) || lng < -180 || lng > 180 {
 		return fmt.Errorf("--lng must be between -180 and 180, got %g", lng)
 	}
 	return nil
@@ -236,10 +240,10 @@ func validLatLng(lat, lng float64) error {
 
 // loadNetworkCatalog returns the network list. The catalog changes rarely
 // and the API allows about 300 requests per hour, so --data-source auto
-// reads the synced local store when it has networks (printing a stderr hint
-// when the sync is older than --max-age) and otherwise makes one live
-// /v2/networks call. --data-source live always calls the API; local never
-// does. The returned string is "local" or "live".
+// reads the synced local store only when a complete networks sync has been
+// recorded (printing a stderr hint when the sync is older than --max-age)
+// and otherwise makes one live /v2/networks call. --data-source live always
+// calls the API; local never does. The returned string is "local" or "live".
 func loadNetworkCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags) ([]cbNetwork, string, error) {
 	if flags.dataSource != "live" {
 		nets, err := loadNetworksFromStore(ctx, cmd, flags)
@@ -250,7 +254,7 @@ func loadNetworkCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlag
 			return nets, "local", nil
 		}
 		if flags.dataSource == "local" {
-			return nil, "local", notFoundErr(fmt.Errorf("no synced networks in the local store; run 'citybikes-pp-cli sync --resources networks'"))
+			return nil, "local", notFoundErr(fmt.Errorf("no complete synced network catalog in the local store; run 'citybikes-pp-cli sync --resources networks'"))
 		}
 	}
 	c, err := flags.newClient()
@@ -279,8 +283,35 @@ func fetchNetworkCatalog(ctx context.Context, c *client.Client) ([]cbNetwork, er
 	return bare, nil
 }
 
-// loadNetworksFromStore returns synced networks, or nil when the store or
-// the resource does not exist yet. Other store errors are returned.
+// hasCompleteNetworkCatalog reports whether sync_state records a completed
+// full sync of the networks catalog. Single-network rows written by
+// writeThroughCache (e.g. `networks get divvy`) do not populate sync_state,
+// so they are never mistaken for the full worldwide catalog.
+func hasCompleteNetworkCatalog(ctx context.Context, db *store.Store) (bool, error) {
+	var cursor sql.NullString
+	var lastSynced sql.NullTime
+	var totalCount int
+	var complete int
+	err := db.DB().QueryRowContext(ctx,
+		`SELECT last_cursor, last_synced_at, total_count, last_attempt_complete
+		 FROM sync_state WHERE resource_type = ?`,
+		"networks",
+	).Scan(&cursor, &lastSynced, &totalCount, &complete)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		if strings.Contains(err.Error(), "no such table") || strings.Contains(err.Error(), "no such column") {
+			return false, nil
+		}
+		return false, err
+	}
+	return complete == 1 && lastSynced.Valid && !lastSynced.Time.IsZero() && cursor.String == "" && totalCount > 0, nil
+}
+
+// loadNetworksFromStore returns synced networks when a complete catalog sync
+// is present, or nil when the store does not exist yet or only holds partial
+// write-through rows. Other store errors are returned.
 func loadNetworksFromStore(ctx context.Context, cmd *cobra.Command, flags *rootFlags) ([]cbNetwork, error) {
 	db, err := openStoreForRead(ctx, "citybikes-pp-cli")
 	if err != nil {
@@ -290,6 +321,13 @@ func loadNetworksFromStore(ctx context.Context, cmd *cobra.Command, flags *rootF
 		return nil, nil
 	}
 	defer db.Close()
+	complete, err := hasCompleteNetworkCatalog(ctx, db)
+	if err != nil {
+		return nil, err
+	}
+	if !complete {
+		return nil, nil
+	}
 	rows, err := db.List("networks", 0)
 	if err != nil {
 		if strings.Contains(err.Error(), "no such table") {
