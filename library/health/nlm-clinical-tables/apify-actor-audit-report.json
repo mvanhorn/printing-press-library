@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/nlm-clinical-tables-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-015454-8423bd55",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
