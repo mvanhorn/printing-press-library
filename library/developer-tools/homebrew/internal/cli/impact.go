@@ -50,7 +50,7 @@ func newNovelImpactCmd(flags *rootFlags) *cobra.Command {
 			if len(args) != 1 {
 				return usageErr(fmt.Errorf("impact needs one formula name, e.g. impact openssl@3"))
 			}
-			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, false)
+			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, true, false)
 			if err != nil {
 				return err
 			}

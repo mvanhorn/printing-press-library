@@ -110,7 +110,7 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 			if len(entries) == 0 && len(skipped) == 0 {
 				return usageErr(fmt.Errorf("give package names or --brewfile <path>"))
 			}
-			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, true)
+			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, true, true)
 			if err != nil {
 				return err
 			}
@@ -125,7 +125,7 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 				}
 				findings, err = fetchSecurityFindings(cmd.Context(), c)
 				if err != nil {
-					return apiErr(fmt.Errorf("security findings unavailable (pass --no-security to audit without them): %w", err))
+					return securityLookupErr(err)
 				}
 			}
 			report := runAudit(cat, entries, findings)
@@ -286,4 +286,11 @@ func containsString(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// securityLookupErr wraps a failed security-feed lookup while keeping the
+// typed exit code: HTTP 429 stays a rate-limit exit 7, everything else that
+// is not already classified is an API error (exit 5).
+func securityLookupErr(err error) error {
+	return classifyAPIErrorOnly(fmt.Errorf("security findings unavailable (pass --no-security to audit without them): %w", err))
 }

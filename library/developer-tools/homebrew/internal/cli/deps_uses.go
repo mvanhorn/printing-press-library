@@ -34,7 +34,7 @@ func newDepsCmd(flags *rootFlags) *cobra.Command {
 			if len(args) != 1 {
 				return usageErr(fmt.Errorf("deps needs one formula name, e.g. deps wget"))
 			}
-			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, false)
+			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, true, false)
 			if err != nil {
 				return err
 			}
@@ -118,7 +118,7 @@ func newUsesCmd(flags *rootFlags) *cobra.Command {
 			if len(args) != 1 {
 				return usageErr(fmt.Errorf("uses needs one formula name, e.g. uses openssl@3"))
 			}
-			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, false)
+			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, true, false)
 			if err != nil {
 				return err
 			}

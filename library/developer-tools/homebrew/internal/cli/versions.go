@@ -41,7 +41,7 @@ func newNovelVersionsCmd(flags *rootFlags) *cobra.Command {
 			if len(args) != 1 {
 				return usageErr(fmt.Errorf("versions needs a family name, e.g. versions python"))
 			}
-			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, false)
+			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, true, false)
 			if err != nil {
 				return err
 			}

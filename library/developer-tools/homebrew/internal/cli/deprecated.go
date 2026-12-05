@@ -51,7 +51,7 @@ func newNovelDeprecatedCmd(flags *rootFlags) *cobra.Command {
 				}
 				cutoff = time.Now().Add(-d).Format("2006-01-02")
 			}
-			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, kind != "formula")
+			cat, closeFn, err := openSyncedCatalog(cmd, flags, dbPath, kind != "cask", kind != "formula")
 			if err != nil {
 				return err
 			}

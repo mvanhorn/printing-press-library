@@ -181,12 +181,16 @@ func (c *brewCatalog) resolveCask(token string) (string, bool) {
 	return "", false
 }
 
-// openSyncedCatalog returns the formula (and optionally cask) catalog.
+// openSyncedCatalog returns the formula and/or cask catalogs the caller
+// asks for.
 // --data-source local reads only the synced store; live always downloads
 // the catalogs from formulae.brew.sh into memory; auto (the default)
 // uses the store when it has been synced and otherwise downloads, so the
 // command works on a fresh machine without a prior sync.
-func openSyncedCatalog(cmd *cobra.Command, flags *rootFlags, dbPath string, needCasks bool) (*brewCatalog, func(), error) {
+func openSyncedCatalog(cmd *cobra.Command, flags *rootFlags, dbPath string, needFormulae, needCasks bool) (*brewCatalog, func(), error) {
+	if !needFormulae && !needCasks {
+		needFormulae = true
+	}
 	noop := func() {}
 	mode := flags.dataSource
 	if mode == "" {
@@ -205,7 +209,10 @@ func openSyncedCatalog(cmd *cobra.Command, flags *rootFlags, dbPath string, need
 			// Every catalog the command needs must be synced before the
 			// store is trusted; a formula-only sync must not make casks
 			// look missing.
-			required := []string{"formula"}
+			required := make([]string, 0, 2)
+			if needFormulae {
+				required = append(required, "formula")
+			}
 			if needCasks {
 				required = append(required, "cask")
 			}
@@ -241,7 +248,7 @@ func openSyncedCatalog(cmd *cobra.Command, flags *rootFlags, dbPath string, need
 		return nil, nil, err
 	}
 	fmt.Fprintln(cmd.ErrOrStderr(), "hint: downloading the Homebrew catalog (run 'homebrew-pp-cli sync' once to reuse a local copy)")
-	cat, err := fetchLiveCatalog(cmd.Context(), c, needCasks)
+	cat, err := fetchLiveCatalog(cmd.Context(), c, needFormulae, needCasks)
 	if err != nil {
 		return nil, nil, classifyAPIErrorOnly(err)
 	}
@@ -250,19 +257,21 @@ func openSyncedCatalog(cmd *cobra.Command, flags *rootFlags, dbPath string, need
 
 // fetchLiveCatalog downloads formula.json (and cask.json when asked) and
 // builds the same name indexes as the synced store path.
-func fetchLiveCatalog(ctx context.Context, c *client.Client, needCasks bool) (*brewCatalog, error) {
+func fetchLiveCatalog(ctx context.Context, c *client.Client, needFormulae, needCasks bool) (*brewCatalog, error) {
 	cat := newBrewCatalog()
-	raw, err := c.Get(ctx, "/formula.json", nil)
-	if err != nil {
-		return nil, err
-	}
-	var formulae []*brewFormula
-	if err := json.Unmarshal(raw, &formulae); err != nil {
-		return nil, fmt.Errorf("decoding formula catalog: %w", err)
-	}
-	for _, f := range formulae {
-		if f != nil && f.Name != "" {
-			cat.Formulae[f.Name] = f
+	if needFormulae {
+		raw, err := c.Get(ctx, "/formula.json", nil)
+		if err != nil {
+			return nil, err
+		}
+		var formulae []*brewFormula
+		if err := json.Unmarshal(raw, &formulae); err != nil {
+			return nil, fmt.Errorf("decoding formula catalog: %w", err)
+		}
+		for _, f := range formulae {
+			if f != nil && f.Name != "" {
+				cat.Formulae[f.Name] = f
+			}
 		}
 	}
 	if needCasks {
