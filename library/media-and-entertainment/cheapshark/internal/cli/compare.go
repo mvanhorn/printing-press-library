@@ -22,19 +22,20 @@ import (
 const maxBatchGames = 25
 
 type compareRow struct {
-	Input         string  `json:"input"`
-	GameID        string  `json:"gameID"`
-	Title         string  `json:"title"`
-	CheapestStore string  `json:"cheapestStore"`
-	StoreID       string  `json:"storeID"`
-	Price         float64 `json:"price"`
-	RetailPrice   float64 `json:"retailPrice"`
-	CheapestEver  float64 `json:"cheapestEver"`
-	PctAboveLow   float64 `json:"pctAboveLow"`
-	AtAllTimeLow  bool    `json:"atAllTimeLow"`
-	StoreCount    int     `json:"storeCount"`
-	DealID        string  `json:"dealID"`
-	Link          string  `json:"link"`
+	Input          string   `json:"input"`
+	GameID         string   `json:"gameID"`
+	Title          string   `json:"title"`
+	CheapestStore  string   `json:"cheapestStore"`
+	StoreID        string   `json:"storeID"`
+	Price          float64  `json:"price"`
+	RetailPrice    float64  `json:"retailPrice"`
+	CheapestEver   float64  `json:"cheapestEver"`
+	PctAboveLow    *float64 `json:"pctAboveLow"`
+	PreviouslyFree bool     `json:"previouslyFree"`
+	AtAllTimeLow   bool     `json:"atAllTimeLow"`
+	StoreCount     int      `json:"storeCount"`
+	DealID         string   `json:"dealID"`
+	Link           string   `json:"link"`
 }
 
 type compareStoreTotal struct {
@@ -100,8 +101,10 @@ func isRateLimited(err error) bool {
 	return errors.As(err, &rl)
 }
 
-func buildCompareRow(input, id string, g *csGameDetail, stores *storeDirectory) compareRow {
-	row := compareRow{Input: input, GameID: id, Title: g.Info.Title, StoreCount: len(g.Deals)}
+// buildCompareRow picks the cheapest usable deal. ok is false when no deal
+// has a parseable price, so callers report a failure instead of a $0 row.
+func buildCompareRow(input, id string, g *csGameDetail, stores *storeDirectory) (row compareRow, ok bool) {
+	row = compareRow{Input: input, GameID: id, Title: g.Info.Title, StoreCount: len(g.Deals)}
 	low := parsePrice(g.CheapestPriceEver.Price)
 	row.CheapestEver = round2(low)
 	best := math.Inf(1)
@@ -118,11 +121,14 @@ func buildCompareRow(input, id string, g *csGameDetail, stores *storeDirectory) 
 		row.DealID = d.DealID
 		row.Link = dealLink(d.DealID)
 	}
-	if !math.IsInf(best, 1) && !math.IsNaN(low) {
-		row.PctAboveLow = pctAbove(best, low)
+	if math.IsInf(best, 1) {
+		return row, false
+	}
+	row.PctAboveLow, row.PreviouslyFree = pctAboveLow(best, low)
+	if !math.IsNaN(low) {
 		row.AtAllTimeLow = row.Price <= row.CheapestEver
 	}
-	return row
+	return row, true
 }
 
 func storeTotals(games map[string]*csGameDetail, order []string, titles map[string]string, stores *storeDirectory) []compareStoreTotal {
@@ -238,7 +244,11 @@ Do NOT use this command for games you track over time with target prices; use 'w
 					view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "no current deals for gameID " + id})
 					continue
 				}
-				row := buildCompareRow(inputs[id], id, g, stores)
+				row, ok := buildCompareRow(inputs[id], id, g, stores)
+				if !ok {
+					view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "no usable price for gameID " + id})
+					continue
+				}
 				titles[id] = row.Title
 				view.Games = append(view.Games, row)
 				view.CheapestTotal += row.Price
@@ -261,7 +271,7 @@ Do NOT use this command for games you track over time with target prices; use 'w
 				tw := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 2, ' ', 0)
 				fmt.Fprintln(tw, "GAME\tCHEAPEST\tSTORE\tALL-TIME LOW\tABOVE LOW")
 				for _, r := range view.Games {
-					above := fmt.Sprintf("%.0f%%", r.PctAboveLow)
+					above := fmtPctAboveLow(r.PctAboveLow, r.PreviouslyFree, "")
 					if r.AtAllTimeLow {
 						above = "at low"
 					}

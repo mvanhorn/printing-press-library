@@ -206,6 +206,31 @@ func round2(f float64) float64 {
 	return math.Round(f*100) / 100
 }
 
+// pctAboveLow is pctAbove for JSON output. It returns nil when there is no
+// recorded low, and nil plus previouslyFree=true when the all-time low was $0
+// but the game now costs money, so a percentage would be meaningless.
+func pctAboveLow(price, low float64) (pct *float64, previouslyFree bool) {
+	if math.IsNaN(price) || math.IsNaN(low) {
+		return nil, false
+	}
+	if low <= 0 && price > 0 {
+		return nil, true
+	}
+	v := pctAbove(price, low)
+	return &v, false
+}
+
+// fmtPctAboveLow renders pctAboveLow for human output.
+func fmtPctAboveLow(pct *float64, previouslyFree bool, suffix string) string {
+	switch {
+	case previouslyFree:
+		return "previously free"
+	case pct == nil:
+		return "no recorded low"
+	}
+	return fmt.Sprintf("%.0f%%%s", *pct, suffix)
+}
+
 // pctAbove returns how far price is above low, in percent (0 when at or below).
 func pctAbove(price, low float64) float64 {
 	if math.IsNaN(price) || math.IsNaN(low) || low <= 0 || price <= low {

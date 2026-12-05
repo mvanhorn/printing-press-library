@@ -34,7 +34,8 @@ type priceView struct {
 	CheapestStore    string          `json:"cheapestStore"`
 	CheapestEver     float64         `json:"cheapestEver"`
 	CheapestEverDate string          `json:"cheapestEverDate,omitempty"`
-	PctAboveLow      float64         `json:"pctAboveLow"`
+	PctAboveLow      *float64        `json:"pctAboveLow"`
+	PreviouslyFree   bool            `json:"previouslyFree"`
 	AtAllTimeLow     bool            `json:"atAllTimeLow"`
 	Stores           []priceStoreRow `json:"stores"`
 	OtherMatches     []string        `json:"otherMatches,omitempty"`
@@ -143,8 +144,8 @@ func buildPriceView(hit csGameSearchHit, game *csGameDetail, stores *storeDirect
 	if len(view.Stores) > 0 {
 		view.CheapestNow = view.Stores[0].Price
 		view.CheapestStore = view.Stores[0].Store
+		view.PctAboveLow, view.PreviouslyFree = pctAboveLow(view.CheapestNow, low)
 		if !math.IsNaN(low) {
-			view.PctAboveLow = pctAbove(view.CheapestNow, low)
 			view.AtAllTimeLow = view.CheapestNow <= round2(low)
 		}
 	}
@@ -162,7 +163,7 @@ func renderPriceTable(cmd *cobra.Command, v priceView) error {
 	if v.CheapestEverDate != "" {
 		lowNote += " on " + v.CheapestEverDate
 	}
-	status := fmt.Sprintf("%.0f%% above the low", v.PctAboveLow)
+	status := fmtPctAboveLow(v.PctAboveLow, v.PreviouslyFree, " above the low")
 	if v.AtAllTimeLow {
 		status = "at the all-time low"
 	}

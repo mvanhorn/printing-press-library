@@ -37,7 +37,8 @@ type verdictView struct {
 	RetailPrice      float64          `json:"retailPrice"`
 	CheapestEver     float64          `json:"cheapestEver"`
 	CheapestEverDate string           `json:"cheapestEverDate,omitempty"`
-	PctAboveLow      float64          `json:"pctAboveLow"`
+	PctAboveLow      *float64         `json:"pctAboveLow"`
+	PreviouslyFree   bool             `json:"previouslyFree"`
 	WithinPct        float64          `json:"withinPct"`
 	CheaperStores    []verdictCheaper `json:"cheaperStores"`
 	DealID           string           `json:"dealID"`
@@ -180,7 +181,7 @@ Do NOT use this command to look up a game by title; use 'price' instead.`, "\n")
 			if d.CheapestPrice.Date > 0 {
 				view.CheapestEverDate = time.Unix(d.CheapestPrice.Date, 0).UTC().Format("2006-01-02")
 			}
-			view.PctAboveLow = pctAbove(sale, low)
+			view.PctAboveLow, view.PreviouslyFree = pctAboveLow(sale, low)
 			for _, cs := range d.CheaperStores {
 				view.CheaperStores = append(view.CheaperStores, verdictCheaper{
 					Store: stores.name(cs.StoreID), StoreID: cs.StoreID,

@@ -20,3 +20,7 @@ Printing Press issues: 3
   - required_headers User-Agent is baked with a literal version instead of the build version
   - generated compact allowlist for list endpoints ignores the domain's price/ID fields
 Gate: PASS
+
+## Review round 1 (Greptile on PR 2566)
+
+Fixes: pctAboveLow is null with previouslyFree=true when the all-time low was $0 (price, compare, verdict); compare and watch check report games whose deals carry no usable price in fetch_failures instead of $0 rows. Unit tests added. Full live dogfood re-run on the final tree: 131/131 passed, 0 failed (an earlier attempt hit CheapShark 429s and was discarded; the run was repeated after the throttle cleared).

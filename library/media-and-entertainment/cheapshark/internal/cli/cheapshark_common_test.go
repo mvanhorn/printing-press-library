@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"math"
 	"strings"
 	"testing"
@@ -122,5 +123,45 @@ func TestTermSafe(t *testing.T) {
 	in := "Half\x1b[31m-Life‮ 2\x07\tGOTY"
 	if got, want := termSafe(in), "Half[31m-Life 2 GOTY"; got != want {
 		t.Errorf("termSafe(%q) = %q, want %q", in, got, want)
+	}
+}
+
+func TestPctAboveLowPreviouslyFree(t *testing.T) {
+	pct, free := pctAboveLow(9.99, 0)
+	if pct != nil || !free {
+		t.Fatalf("free low with paid price: got pct=%v free=%v, want nil,true", pct, free)
+	}
+	if got := fmtPctAboveLow(pct, free, " above the low"); got != "previously free" {
+		t.Errorf("fmtPctAboveLow = %q", got)
+	}
+	pct, free = pctAboveLow(0, 0)
+	if pct == nil || *pct != 0 || free {
+		t.Errorf("free now and free low: got pct=%v free=%v, want 0,false", pct, free)
+	}
+	pct, free = pctAboveLow(5.40, 4.99)
+	if pct == nil || *pct != 8.22 || free {
+		t.Errorf("normal: got pct=%v free=%v, want 8.22,false", pct, free)
+	}
+	if pct, free = pctAboveLow(5, math.NaN()); pct != nil || free {
+		t.Errorf("no recorded low: got pct=%v free=%v, want nil,false", pct, free)
+	}
+}
+
+func TestBuildCompareRowRejectsUnusablePrices(t *testing.T) {
+	g := &csGameDetail{}
+	g.Info.Title = "Example"
+	g.CheapestPriceEver.Price = "0.00"
+	if err := json.Unmarshal([]byte(`[{"storeID":"1","dealID":"a","price":"n/a"},{"storeID":"7","dealID":"b","price":""}]`), &g.Deals); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := buildCompareRow("x", "1", g, &storeDirectory{}); ok {
+		t.Fatal("buildCompareRow ok=true for deals with no usable price")
+	}
+	if err := json.Unmarshal([]byte(`[{"storeID":"1","dealID":"a","price":"4.99"}]`), &g.Deals); err != nil {
+		t.Fatal(err)
+	}
+	row, ok := buildCompareRow("x", "1", g, &storeDirectory{})
+	if !ok || row.Price != 4.99 || row.PctAboveLow != nil || !row.PreviouslyFree {
+		t.Fatalf("got ok=%v price=%v pct=%v free=%v, want true,4.99,nil,true", ok, row.Price, row.PctAboveLow, row.PreviouslyFree)
 	}
 }

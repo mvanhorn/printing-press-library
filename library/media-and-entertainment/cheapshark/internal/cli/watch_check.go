@@ -205,7 +205,11 @@ Do NOT use it for an ad hoc list of games; use 'compare' instead.`, "\n"),
 						view.Failures = append(view.Failures, compareFailure{Input: e.GameID, Error: "no current deals returned"})
 						continue
 					}
-					r := buildCompareRow(e.GameID, e.GameID, g, stores)
+					r, ok := buildCompareRow(e.GameID, e.GameID, g, stores)
+					if !ok {
+						view.Failures = append(view.Failures, compareFailure{Input: e.GameID, Error: "no usable price returned"})
+						continue
+					}
 					row := watchCheckRow{GameID: e.GameID, Title: r.Title, Target: e.Target, Price: r.Price, Store: r.CheapestStore,
 						CheapestEver: r.CheapestEver, AtAllTimeLow: r.AtAllTimeLow, PreviousPrice: e.LastPrice, Link: r.Link}
 					if row.Title == "" {
