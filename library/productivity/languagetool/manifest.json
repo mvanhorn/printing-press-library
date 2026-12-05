@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "languagetool-pp-mcp",
+  "display_name": "LanguageTool",
+  "version": "1.1.2",
+  "description": "Lint prose like code: grammar, style and spelling checks for text, files and git diffs, keyless on the free tier or any self-hosted LanguageTool server.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/languagetool-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/languagetool-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
