@@ -1,0 +1,1791 @@
+{
+  "api_name": "nlm-clinical-tables",
+  "base_url": "https://clinicaltables.nlm.nih.gov",
+  "description": "Free text to ICD-10, LOINC, RxTerms, HPO and more, with named fields instead of positional arrays.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "conditions_search",
+      "description": "Search Consumer-friendly medical conditions with ICD crosswalk fields. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/conditions/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "cosmic_search",
+      "description": "Search COSMIC somatic mutations. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/cosmic/v4/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "cosmic-struct_search",
+      "description": "Search COSMIC structural genomic rearrangements. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/cosmic_struct/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "cytogenetic-locs_search",
+      "description": "Search Cytogenetic band locations. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/cytogenetic_locs/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "dbvar_search",
+      "description": "Search dbVar germline structural variants. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/dbvar/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "disease-names_search",
+      "description": "Search Genetic disease names (MedGen). Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/disease_names/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "drug-ingredients_search",
+      "description": "Search Prescribable drug ingredients from RxTerms. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/drug_ingredients/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "genes_search",
+      "description": "Search HGNC human gene nomenclature. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/genes/v4/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "hcpcs_search",
+      "description": "Search HCPCS Level II procedure and supply codes. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/hcpcs/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "hla_search",
+      "description": "Search HLA alleles. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/hla/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "hpo_search",
+      "description": "Search Human Phenotype Ontology terms. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/hpo/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "icd10cm_search",
+      "description": "Search ICD-10-CM diagnosis codes (US clinical modification). Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/icd10cm/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "icd11_search",
+      "description": "Search ICD-11 codes (WHO). Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/icd11_codes/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "icd9cm-dx_search",
+      "description": "Search ICD-9-CM diagnosis codes (legacy). Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/icd9cm_dx/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "icd9cm-sg_search",
+      "description": "Search ICD-9-CM procedure codes (legacy). Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/icd9cm_sg/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "loinc_answers",
+      "description": "Get the answer list for a LOINC question. Required: loinc-num. Returns array.",
+      "method": "GET",
+      "path": "/loinc_answers",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "loinc-num",
+          "wire_name": "loinc_num",
+          "type": "string",
+          "location": "query",
+          "description": "LOINC number, e.g. 45592-3",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "loinc_form",
+      "description": "Get the LHC-Forms definition for a LOINC form. Required: loinc-num.",
+      "method": "GET",
+      "path": "/loinc_form_definitions",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "loinc-num",
+          "wire_name": "loinc_num",
+          "type": "string",
+          "location": "query",
+          "description": "LOINC form number, e.g. 34565-2",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "loinc_search",
+      "description": "Search LOINC questions and forms. Required: terms. Optional: type, available, max-list (plus 7 more).",
+      "method": "GET",
+      "path": "/api/loinc_items/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Item type: question, form, or form_and_section"
+        },
+        {
+          "name": "available",
+          "type": "bool",
+          "location": "query",
+          "description": "Only forms with a form definition (use with --type form)"
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "ncbi-genes_search",
+      "description": "Search NCBI Gene records. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/ncbi_genes/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "npi-idv_search",
+      "description": "Search NPI records for individual providers. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/npi_idv/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "npi-org_search",
+      "description": "Search NPI records for organizations. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/npi_org/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "procedures_search",
+      "description": "Search Major surgeries and implants. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/procedures/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "refseqs_search",
+      "description": "Search NCBI RefSeq transcripts. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/refseqs/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "rxterms_search",
+      "description": "Search RxTerms drug names with strengths, forms and RXCUIs. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/rxterms/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "snps_search",
+      "description": "Search dbSNP variants (rsIDs, GRCh38 positions). Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/snps/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "star-alleles_search",
+      "description": "Search PharmVar star alleles. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/star_alleles/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "ucum_search",
+      "description": "Search UCUM units of measure. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/ucum/v3/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    },
+    {
+      "name": "variants_search",
+      "description": "Search ClinVar variants. Required: terms. Optional: max-list, count, offset (plus 5 more).",
+      "method": "GET",
+      "path": "/api/variants/v4/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "terms",
+          "type": "string",
+          "location": "query",
+          "description": "Search string (partial words allowed; multiple words are ANDed)",
+          "required": true
+        },
+        {
+          "name": "max-list",
+          "wire_name": "maxList",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to return (default 7, max 500)"
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "Page size for offset paging (max 500)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "0-based start for paging (offset+count must be \u003c= 7500)"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Extra Elasticsearch query-string filter, e.g. code:E11*"
+        },
+        {
+          "name": "df",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated display fields"
+        },
+        {
+          "name": "sf",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to search"
+        },
+        {
+          "name": "cf",
+          "type": "string",
+          "location": "query",
+          "description": "Field to use as the code"
+        },
+        {
+          "name": "ef",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated extra fields (field:alias allowed)"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Cross-table find",
+      "command": "find",
+      "description": "Search one phrase across ICD-10-CM, ICD-11, conditions, HPO, LOINC, and RxTerms at once, with hits grouped by table."
+    },
+    {
+      "name": "Batch resolve",
+      "command": "resolve",
+      "description": "Name and validate one or many codes from args, stdin, or a CSV column, flagging unknown codes."
+    },
+    {
+      "name": "Code-system identify",
+      "command": "identify",
+      "description": "Tell which code system a bare code belongs to and what it means."
+    },
+    {
+      "name": "LOINC question expand",
+      "command": "loinc expand",
+      "description": "Go from a question phrase or LOINC number to the code plus its answer list in one step."
+    },
+    {
+      "name": "RxTerms expand",
+      "command": "rxterms expand",
+      "description": "Get one row per strength and form with its RXCUI for a drug name."
+    },
+    {
+      "name": "Table registry",
+      "command": "tables",
+      "description": "List every table with its API version, code field, default display and search fields, and extra fields."
+    },
+    {
+      "name": "Value-set builder",
+      "command": "codeset",
+      "description": "Pull a complete, deduplicated list of codes under a prefix or matching terms, with a warning when results are truncated."
+    },
+    {
+      "name": "ICD-9 to ICD-10 crosswalk",
+      "command": "crosswalk",
+      "description": "Map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes."
+    }
+  ]
+}
