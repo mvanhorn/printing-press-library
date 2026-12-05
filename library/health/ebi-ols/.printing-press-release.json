@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "ebi-ols",
+  "cli_name": "ebi-ols-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:27:10Z",
+  "source_commit": "378c5a7fc2681357f38c7367047b743faec590d7",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-023652-3457e2d3",
+  "changes": [
+    {
+      "title": "feat(ebi-ols): add ebi-ols",
+      "pr": 2567,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2567",
+      "commit": "378c5a7fc2681357f38c7367047b743faec590d7"
+    }
+  ]
+}
