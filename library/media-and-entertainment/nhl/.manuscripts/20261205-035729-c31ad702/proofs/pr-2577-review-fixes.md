@@ -10,3 +10,7 @@ Greptile scored the first head 3/5 with 4 threads. Each is fixed with a regressi
 | duplicate dir flags overwrite each other | one repeatable `--sort field[:ASC|DESC]` sent as the API's JSON sort array; dir-2/dir-3 removed from CLI, MCP tools and tools manifest; spec declares dir once (patch nhl-stats-sort-spec) | TestStatsSortSpec | `--sort goals:ASC --sort points:DESC` returns 0-goal skaters ordered by points |
 
 Verification: go vet clean; go test ./... 1330 passed; full live dogfood 278/278 PASS, novel features 6/6; phase5-acceptance.json refreshed in both the embedded and archived copies.
+
+## Follow-up: cross-platform MCP mirror test
+
+Greptile flagged that TestPlayersCompareMCPMirrorsBothPlayers wrote and executed a POSIX shell script, which fails on Windows. The test now uses the Go test binary itself as the fake companion CLI (helper-process pattern: an init hook echoes argv and exits when NHL_TEST_ARGV_ECHO=1), so it runs on every OS. `GOOS=windows go vet ./internal/cli/` passes. The acceptance fingerprint covers test files, so live dogfood was re-run: 278/278 PASS, novel features 6/6, and the marker was refreshed in the embedded and archived copies.

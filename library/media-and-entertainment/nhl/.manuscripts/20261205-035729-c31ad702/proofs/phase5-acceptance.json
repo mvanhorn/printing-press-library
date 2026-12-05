@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "343dd2b404e4a6b0844e75a6d8c6cfd614e9f679f1cd7444f0ec697663ddf628",
+  "source_fingerprint": "8a23d37458ee1ea6d87b00475f15674f426c4e76ca195f4b753b82a54c63d8db",
   "source_files": {
     "cmd/nhl-pp-cli/main.go": "7f1faf22642271d01f52eebbd6f5513f2687b56fc115ee6932dbed18aa08b0b5",
     "cmd/nhl-pp-mcp/main.go": "c332d0c665fe3d93fb4da2b19feb32b01e8daf0f3101cddd94d721abed9f07fc",
@@ -66,7 +66,7 @@
     "internal/cli/local_data.go": "caf245dcf7c079ded09921caa2d662b2da592b9e1af0d68f4159da6a4eb111af",
     "internal/cli/nhl_logic.go": "6b0ea8569ffd705a4d8191580b97f8018d1b95cf29979643ebbbc3cd7a9eaf31",
     "internal/cli/nhl_logic_test.go": "8f146abef8dd810a4fb6618e9db74ed41abef7bf0c8a9fd011c7b521647db9b9",
-    "internal/cli/nhl_pr_review_test.go": "e7b47c610ae4d14adaa6ecc0fc6925a8b2a6a41e7439a0e0be2dca6b72841b54",
+    "internal/cli/nhl_pr_review_test.go": "54561bb0afcdbd72643481f3d49906dcdd2a429e54be74dcf5b626e755094514",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "be408979dffa2f3191ebc877e74e7ac1ae7ee8cbfb144cc4932ca0c0f04fbfc6",
     "internal/cli/platform_client.go": "0bb3d00e7dce6f97cd04fe602346770c6f57ba79685e01dfce8fa3eb5ee31a58",

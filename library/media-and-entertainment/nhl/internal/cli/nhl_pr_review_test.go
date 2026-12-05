@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,14 +19,29 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/nhl/internal/store"
 )
 
+// argvEchoEnv turns this test binary into a fake companion CLI: when set, the
+// process prints its arguments one per line and exits before any test runs.
+// This is the helper-process pattern, so the MCP mirror test needs no shell
+// script and runs on every OS.
+const argvEchoEnv = "NHL_TEST_ARGV_ECHO"
+
+func init() {
+	if os.Getenv(argvEchoEnv) == "1" {
+		for _, a := range os.Args[1:] {
+			fmt.Println(a)
+		}
+		os.Exit(0)
+	}
+}
+
 // Regression: players compare published only one MCP input because its Use
 // string repeated <player>. Both players must reach the CLI argv.
 func TestPlayersCompareMCPMirrorsBothPlayers(t *testing.T) {
-	dir := t.TempDir()
-	bin := filepath.Join(dir, "argv-echo")
-	if err := os.WriteFile(bin, []byte("#!/bin/sh\nprintf '%s\\n' \"$@\"\n"), 0o755); err != nil {
+	bin, err := os.Executable()
+	if err != nil {
 		t.Fatal(err)
 	}
+	t.Setenv(argvEchoEnv, "1")
 	s := server.NewMCPServer("test", "0.0.0")
 	cobratree.RegisterAll(s, RootCmd(), func() (string, error) { return bin, nil })
 	var tool *server.ServerTool
