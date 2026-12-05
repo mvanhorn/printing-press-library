@@ -1334,6 +1334,12 @@
         "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
       ],
       "path": "library/health/alphafold-db",
+      "release": {
+        "cli_name": "alphafold-db-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:11:04Z",
+        "source_commit": "64aa3c77d9139e4d754efd816e50dac08eea7da8"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
