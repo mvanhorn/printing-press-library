@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/bluesky-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-004332-d3668b6c",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

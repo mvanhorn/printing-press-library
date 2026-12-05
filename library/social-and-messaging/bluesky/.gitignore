@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/bluesky-pp-cli
+/bluesky-pp-cli.exe
+/bluesky-pp-mcp
+/bluesky-pp-mcp.exe
+/bin/
+/build/
+/dist/
