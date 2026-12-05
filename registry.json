@@ -8877,6 +8877,12 @@
         "Your usual products (from this CLI's add history) that are on promotion now, against the lowest price seen before."
       ],
       "path": "library/commerce/elcorteingles-supermercado",
+      "release": {
+        "cli_name": "elcorteingles-supermercado-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:58:20Z",
+        "source_commit": "bf6470443ea1aeb99f5c62c173cd84a4eb728957"
+      },
       "printer": "lamelas",
       "printer_name": "André Lamelas",
       "creator": {
@@ -14973,6 +14979,12 @@
         "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved."
       ],
       "path": "library/media-and-entertainment/huntapi",
+      "release": {
+        "cli_name": "huntapi-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:58:20Z",
+        "source_commit": "bf6470443ea1aeb99f5c62c173cd84a4eb728957"
+      },
       "printer": "josselinlbe",
       "printer_name": "Josselin",
       "creator": {
@@ -26350,6 +26362,12 @@
         "Merge the modqueue across every subreddit you moderate into one aged, sortable view."
       ],
       "path": "library/social-and-messaging/reddit",
+      "release": {
+        "cli_name": "reddit-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:58:20Z",
+        "source_commit": "bf6470443ea1aeb99f5c62c173cd84a4eb728957"
+      },
       "printer": "ElizabethcStone",
       "printer_name": "Mini",
       "creator": {
@@ -27533,6 +27551,57 @@
       "creator": {
         "handle": "jiahongc",
         "name": "Jiahong Chen"
+      }
+    },
+    {
+      "name": "rxnorm",
+      "category": "health",
+      "api": "RxNorm",
+      "description": "Turn any drug name, misspelling, or NDC into RxNorm identifiers, with profiles, NDC audits, remaps, and drug classes in one keyless CLI.",
+      "homepage": "https://lhncbc.nlm.nih.gov/RxNav/",
+      "search_terms": [
+        "rxnorm",
+        "rxnorm-pp-cli",
+        "Turn any drug name, misspelling, or NDC into RxNorm identifiers, with profiles, NDC audits, remaps, and drug classes in one keyless CLI.",
+        "Resolve cascade",
+        "resolve",
+        "Turn any drug string, misspelling, or NDC into the best RXCUI with match method and confidence.",
+        "Drug card",
+        "card",
+        "One record with a drug's properties, ingredients, brands, generic, NDC count, and drug classes.",
+        "NDC audit",
+        "Normalize a list of NDCs in any format and report status, RXCUI, and labeler for each.",
+        "RXCUI remap",
+        "remap",
+        "Find retired or remapped RXCUIs in a list and their current active replacements.",
+        "Class overlap",
+        "class-overlap",
+        "Show drug classes shared by two or more drugs in a medication list.",
+        "Value set",
+        "valueset",
+        "Expand a drug class into its clinical and branded products, optionally with NDCs.",
+        "Code crosswalk",
+        "crosswalk",
+        "Map RXCUIs to their source codes such as VUID, MMSL, SNOMED CT, and ATC in one table."
+      ],
+      "path": "library/health/rxnorm",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "rxnorm-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 49,
+        "public_tool_count": 49,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
       }
     },
     {
