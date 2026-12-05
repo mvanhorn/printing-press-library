@@ -10,3 +10,8 @@ Fixes applied during Phase 5:
 - Stale build/stage binary rebuilt before shipcheck (recipe with --fail-on had failed against the old binary).
 
 Marker: phase5-acceptance.json status pass, minted after the final source edit.
+
+## Re-run after Greptile round 1 (PR #2586)
+
+Fixes: stack check --deliver now ships the report when --fail-on is met (threshold exit keeps code 1); behind_latest compares version order (newer-than-feed patches are not behind; unorderable versions report latest_mismatch); generated endpoint commands unwrap the {schema_version,total,result} envelope for table/CSV/plain output while --json keeps the full response.
+Full live matrix re-run on the final source: PASS, 136/136, 0 failed, coverage not hollow. Marker re-minted and synced to the embedded and archived proofs.

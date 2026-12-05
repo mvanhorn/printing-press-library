@@ -3,6 +3,8 @@
 package cli
 
 import (
+	"encoding/json"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -132,5 +134,54 @@ func TestIdentifierKeys(t *testing.T) {
 	}
 	if got := identifierWithoutVersion("pkg:oci/caddy@2.8.4?repository_url=quay.io/repository/caddy", "pkg:oci/caddy"); got != "pkg:oci/caddy?repository_url=quay.io/repository/caddy" {
 		t.Errorf("identifierWithoutVersion = %q", got)
+	}
+}
+
+func TestCompareVersions(t *testing.T) {
+	cases := []struct {
+		a, b string
+		want int
+		ok   bool
+	}{
+		{"3.12.8", "3.12.7", 1, true},
+		{"3.12.6", "3.12.7", -1, true},
+		{"3.12", "3.12.0", 0, true},
+		{"v20.11.0", "20.11.1", -1, true},
+		{"3.12.10", "3.12.9", 1, true},
+		{"1.1.1w", "1.1.1x", 0, false},
+	}
+	for _, c := range cases {
+		got, ok := compareVersions(c.a, c.b)
+		if got != c.want || ok != c.ok {
+			t.Errorf("compareVersions(%q,%q) = %d,%v want %d,%v", c.a, c.b, got, ok, c.want, c.ok)
+		}
+	}
+}
+
+func TestUnwrapResultEnvelope(t *testing.T) {
+	env := json.RawMessage(`{"schema_version":"1.2.0","total":2,"result":[{"name":"a"},{"name":"b"}]}`)
+	if got := string(unwrapResultEnvelope(env)); got != `[{"name":"a"},{"name":"b"}]` {
+		t.Fatalf("unwrap list: %s", got)
+	}
+	plain := json.RawMessage(`[{"name":"a"}]`)
+	if string(unwrapResultEnvelope(plain)) != string(plain) {
+		t.Fatal("non-envelope array must pass through")
+	}
+	noSchema := json.RawMessage(`{"result":[1]}`)
+	if string(unwrapResultEnvelope(noSchema)) != string(noSchema) {
+		t.Fatal("object without schema_version must pass through")
+	}
+}
+
+func TestThresholdExitIsDetectedThroughCliError(t *testing.T) {
+	err := error(&cliError{code: 1, err: &thresholdMet{reason: "1 of 1 pairs meet --fail-on eol"}})
+	if !isThresholdExit(err) {
+		t.Fatal("threshold exit not detected")
+	}
+	if ExitCode(err) != 1 {
+		t.Fatalf("exit code %d", ExitCode(err))
+	}
+	if isThresholdExit(apiErr(fmt.Errorf("boom"))) {
+		t.Fatal("api error treated as threshold exit")
 	}
 }

@@ -26,7 +26,10 @@ type stackCheckRow struct {
 	IsLts        bool   `json:"is_lts"`
 	Latest       string `json:"latest,omitempty"`
 	BehindLatest bool   `json:"behind_latest"`
-	Note         string `json:"note,omitempty"`
+	// LatestMismatch is set when the given version differs from the feed's
+	// latest patch but the two cannot be ordered (non-numeric segments).
+	LatestMismatch bool   `json:"latest_mismatch,omitempty"`
+	Note           string `json:"note,omitempty"`
 }
 
 type stackCheckReport struct {
@@ -155,7 +158,13 @@ usage errors.`,
 					row.Latest = latestName(r)
 					trimmed := strings.TrimPrefix(version, "v")
 					if row.Latest != "" && trimmed != r.Name && !strings.EqualFold(trimmed, row.Latest) {
-						row.BehindLatest = true
+						if cmp, ok := compareVersions(trimmed, row.Latest); ok {
+							// Only an older install is behind; a newer patch than
+							// the feed knows about (feed lag) is not.
+							row.BehindLatest = cmp < 0
+						} else {
+							row.LatestMismatch = true
+						}
 					}
 				}
 				report.Summary[row.Status]++
@@ -168,6 +177,8 @@ usage errors.`,
 				latest := dashIfEmpty(r.Latest)
 				if r.BehindLatest {
 					latest += " (behind)"
+				} else if r.LatestMismatch {
+					latest += " (differs)"
 				}
 				rows = append(rows, []string{r.Input, r.Product, dashIfEmpty(r.Cycle), r.Status, dashIfEmpty(r.EolFrom), intPtrString(r.DaysToEOL), latest})
 			}
@@ -183,7 +194,7 @@ usage errors.`,
 			switch {
 			case failOn != "none" && risky > 0:
 				report.ExitReason = fmt.Sprintf("%d of %d pairs meet --fail-on %s", risky, len(report.Results), failOn)
-				exitErr = &cliError{code: 1, err: fmt.Errorf("%s", report.ExitReason)}
+				exitErr = &cliError{code: 1, err: &thresholdMet{reason: report.ExitReason}}
 			case unknown == len(report.Results):
 				report.ExitReason = "no pair matched an endoflife.date product and cycle"
 				exitErr = notFoundErr(fmt.Errorf("%s", report.ExitReason))

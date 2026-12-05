@@ -15,7 +15,8 @@
     "internal/cli/compare.go",
     "internal/cli/resolve.go",
     "internal/cli/fresh.go",
-    "internal/cli/eol_data_test.go"
+    "internal/cli/eol_data_test.go",
+    "internal/cli/eol_output.go"
   ],
   "validated_outcome": "Full live dogfood 136/136; stack check nodejs@18 exits 1 (extended), openssl@1.1.1w resolves to cycle 1.1.1, cpe:/a:nodejs:node.js:20.11.0 resolves to nodejs 20."
 }

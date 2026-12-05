@@ -217,7 +217,9 @@ func Execute() (retErr error) {
 			}
 		}
 	}
-	if err == nil && flags.deliverBuf != nil {
+	// A completed report that met a CI threshold (stack check --fail-on) is
+	// still a full report: deliver it, then keep the threshold exit code.
+	if (err == nil || isThresholdExit(err)) && flags.deliverBuf != nil {
 		if derr := deliverCapturedOutput(&flags); derr != nil {
 			return derr
 		}
