@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "noaa-tides",
+  "cli_name": "noaa-tides-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T13:31:55Z",
+  "source_commit": "c8423680b83f02996d0dad3e06227de9c7873bce",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-035245-694fd8c7",
+  "changes": [
+    {
+      "title": "feat(noaa-tides): add noaa-tides",
+      "pr": 2580,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2580",
+      "commit": "c8423680b83f02996d0dad3e06227de9c7873bce"
+    }
+  ]
+}
