@@ -34856,6 +34856,12 @@
         "Field names, labels, data types and definitions for any table, looked up by API path or command name."
       ],
       "path": "library/other/us-treasury-fiscaldata",
+      "release": {
+        "cli_name": "us-treasury-fiscaldata-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:54:35Z",
+        "source_commit": "b26d1608c07ff65cc45050eebf8665afc291d1ec"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
