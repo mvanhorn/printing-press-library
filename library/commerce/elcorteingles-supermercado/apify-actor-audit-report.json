@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/elcorteingles-supermercado-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261204-114231-8b8b1cf5",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "manifest_version": "0.3",
+  "name": "elcorteingles-supermercado-pp-mcp",
+  "display_name": "El Corte Inglés Supermercado",
+  "version": "0.1.0",
+  "description": "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/elcorteingles-supermercado-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/elcorteingles-supermercado-pp-mcp",
+      "args": [],
+      "env": {
+        "ECI_SUPERMERCADO_COOKIES": "${user_config.eci_supermercado_cookies}"
+      }
+    }
+  },
+  "user_config": {
+    "eci_supermercado_cookies": {
+      "type": "string",
+      "title": "ECI_SUPERMERCADO_COOKIES",
+      "description": "Optional. Sets ECI_SUPERMERCADO_COOKIES for the El Corte Inglés Supermercado MCP server.",
+      "sensitive": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

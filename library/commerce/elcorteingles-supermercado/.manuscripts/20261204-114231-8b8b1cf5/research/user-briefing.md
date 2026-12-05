@@ -1,0 +1,1 @@
+User vision (verbatim): I want to be able to use this for adding stuff to the cart and manage my online supermerket shopping via an MCP. I want to tell claude or hermes or chatgpt "add this to the shopping list"

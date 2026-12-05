@@ -1,0 +1,90 @@
+{
+  "api_name": "elcorteingles-supermercado",
+  "base_url": "https://www.elcorteingles.pt",
+  "description": "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first.",
+  "mcp_ready": "partial",
+  "http_transport": "standard",
+  "auth": {
+    "type": "cookie",
+    "env_vars": [
+      "ECI_SUPERMERCADO_COOKIES"
+    ],
+    "env_var_specs": [
+      {
+        "name": "ECI_SUPERMERCADO_COOKIES",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ],
+    "cookie_domain": ".elcorteingles.pt",
+    "cookies": [
+      "msh.sid"
+    ]
+  },
+  "required_headers": [
+    {
+      "name": "User-Agent",
+      "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "Accept",
+      "value": "application/json, text/plain, */*"
+    }
+  ],
+  "tools": [
+    {
+      "name": "products_suggest",
+      "description": "Typeahead related search terms for a partial query. Required: query. Returns array.",
+      "method": "GET",
+      "path": "/api/food-firefly/typeahead_related_terms/supermercado/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "question",
+          "type": "string",
+          "location": "query",
+          "description": "Partial search text, e.g. 'leite'",
+          "required": true,
+          "aliases": [
+            "question"
+          ]
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Deterministic product resolver",
+      "command": "products match",
+      "description": "Turn free text like '2 kg laranjas' into ranked concrete products with reasons and a valid quantity, without touching the cart."
+    },
+    {
+      "name": "Text to shopping list",
+      "command": "lists add-text",
+      "description": "Say 'add azeite and leite to the shopping list' and each line lands on your ECI list, with a matched/ambiguous/unmatched report."
+    },
+    {
+      "name": "The usual",
+      "command": "usual",
+      "description": "See and re-add the products you add most often through this CLI, ranked by frequency and recency."
+    },
+    {
+      "name": "Cart preflight",
+      "command": "cart check",
+      "description": "One readiness report before checkout: stock at your store, promotions, the free-shipping gap and the earliest delivery slot."
+    },
+    {
+      "name": "Swap a cart line",
+      "command": "cart swap",
+      "description": "Replace an out-of-stock line with the closest in-stock alternative, or with --cheaper a lower price-per-unit one (own brand first)."
+    },
+    {
+      "name": "My deals",
+      "command": "deals",
+      "description": "Your usual products (from this CLI's add history) that are on promotion now, against the lowest price seen before."
+    }
+  ]
+}

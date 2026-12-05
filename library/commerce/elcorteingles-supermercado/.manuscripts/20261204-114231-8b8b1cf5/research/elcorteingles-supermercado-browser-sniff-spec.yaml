@@ -1,0 +1,1631 @@
+name: elcorteingles-supermercado
+description: Discovered API spec for elcorteingles
+version: 0.1.0
+base_url: https://www.elcorteingles.pt
+spec_source: sniffed
+auth:
+    type: none
+    header: ""
+    format: ""
+    env_vars: []
+config:
+    format: toml
+    path: ~/.config/elcorteingles-supermercado-pp-cli/config.toml
+resources:
+    food-firefly:
+        description: Operations on supermercado
+        endpoints:
+            create_add_to_cart:
+                method: POST
+                path: /api/food-firefly/add-to-cart/
+                description: POST /api/food-firefly/add-to-cart/
+                params: []
+                body:
+                    - name: product
+                      type: object
+                      required: true
+                      positional: false
+                      default: null
+                      description: ""
+                      fields:
+                        - name: additional_product_descriptions
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: badges
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: common
+                              type: array
+                              required: false
+                              positional: false
+                              default: []
+                              description: ""
+                              fields: []
+                            - name: fresh
+                              type: array
+                              required: false
+                              positional: false
+                              default: []
+                              description: ""
+                              fields: []
+                        - name: brand
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: name
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: url
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: cart
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: id
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: in_cart
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: low_quantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: purchase_as
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: quantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: sale_type
+                              type: object
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: top_quantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: catalog
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: categories
+                          type: array
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: identifier
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: data_pagination
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: config
+                              type: object
+                              required: false
+                              positional: false
+                              default: {}
+                              description: ""
+                              fields: []
+                            - name: page
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: path
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: description
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: id_atg
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: image
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                          format: url
+                        - name: isDeliveryExpress
+                          type: boolean
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: isFixedPrice
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: has_fixed_price
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: subsite_id
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: observer_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: origin_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: packingUnits
+                          type: integer
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: preparation
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: id
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                              format: uuid
+                            - name: incrementQuantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: maxQuantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: measureType
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: minQuantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: saleType
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: showComments
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: presentation_detail_description
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: presentation_detail_quantity
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: priceSpecification
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: measurementUnitPrice
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: price
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: pum_description
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: salePrice
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: promotional_actions
+                          type: array
+                          required: false
+                          positional: false
+                          default: []
+                          description: ""
+                          fields: []
+                        - name: pum
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: quantity
+                          type: integer
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: random_giveaway
+                          type: boolean
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: random_offer
+                          type: boolean
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: sale_type
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: description
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: identifier
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: name
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: type_lookup
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: sales_reference
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: seller_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: show_sell_data
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: button_add_to_cart
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: favorite
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: price
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: status_flow
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: status_flow_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: temporalDescription
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: time_restriction
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: is_alcohol
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_bread
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_cooled
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_frozen
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_required_preparation
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: type
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: url
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                request_content_type: application/json
+                response:
+                    type: object
+                    item: AddToCart
+                pagination: null
+            delete_delete_from_cart:
+                method: DELETE
+                path: /api/food-firefly/delete-from-cart/
+                description: DELETE /api/food-firefly/delete-from-cart/
+                params: []
+                body:
+                    - name: loyaltyPromotionId
+                      type: string
+                      required: true
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: productId
+                      type: string
+                      required: true
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                request_content_type: application/json
+                response:
+                    type: object
+                    item: DeleteFromCart
+                pagination: null
+            list_get_cart:
+                method: GET
+                path: /api/food-firefly/get-cart/
+                description: GET /api/food-firefly/get-cart/
+                params: []
+                body: []
+                response:
+                    type: array
+                    item: GetCartProduct
+                pagination: null
+                response_path: products
+            list_get_first_delivery_slot:
+                method: GET
+                path: /api/food-firefly/get-first-delivery-slot/
+                description: GET /api/food-firefly/get-first-delivery-slot/
+                params: []
+                body: []
+                response:
+                    type: object
+                    item: GetFirstDeliverySlot
+                pagination: null
+            list_get_previous_orders:
+                method: GET
+                path: /api/food-firefly/get-previous-orders
+                description: GET /api/food-firefly/get-previous-orders
+                params: []
+                body: []
+                response:
+                    type: array
+                    item: GetPreviousOrder
+                pagination: null
+            list_supermarketPortugal:
+                method: GET
+                path: /api/food-firefly/get-lists/supermarketPortugal
+                description: GET /api/food-firefly/get-lists/supermarketPortugal
+                params: []
+                body: []
+                response:
+                    type: array
+                    item: SupermarketPortugal
+                pagination: null
+            list_supermarketPortugal_2:
+                method: GET
+                path: /api/food-firefly/product-favorites-lists/supermarketPortugal
+                description: GET /api/food-firefly/product-favorites-lists/supermarketPortugal
+                params: []
+                body: []
+                response:
+                    type: object
+                    item: SupermarketPortugal2
+                pagination: null
+            list_supermercado:
+                method: GET
+                path: /api/food-firefly/typeahead_related_terms/supermercado/
+                description: GET /api/food-firefly/typeahead_related_terms/supermercado/
+                params:
+                    - name: question
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                body: []
+                response:
+                    type: array
+                    item: Supermercado
+                pagination: null
+            update_update_from_cart:
+                method: PATCH
+                path: /api/food-firefly/update-from-cart/
+                description: PATCH /api/food-firefly/update-from-cart/
+                params: []
+                body:
+                    - name: loyaltyPromotionId
+                      type: string
+                      required: true
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: product
+                      type: object
+                      required: true
+                      positional: false
+                      default: null
+                      description: ""
+                      fields:
+                        - name: additional_product_descriptions
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: badges
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: common
+                              type: array
+                              required: false
+                              positional: false
+                              default: []
+                              description: ""
+                              fields: []
+                            - name: fresh
+                              type: array
+                              required: false
+                              positional: false
+                              default: []
+                              description: ""
+                              fields: []
+                        - name: brand
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: name
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: url
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: cart
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: id
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: in_cart
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: low_quantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: purchase_as
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: quantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: sale_type
+                              type: object
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: top_quantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: catalog
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: categories
+                          type: array
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: identifier
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: data_pagination
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: config
+                              type: object
+                              required: false
+                              positional: false
+                              default: {}
+                              description: ""
+                              fields: []
+                            - name: page
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: path
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: description
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: id_atg
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: image
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                          format: url
+                        - name: isDeliveryExpress
+                          type: boolean
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: isFixedPrice
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: has_fixed_price
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: subsite_id
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: observer_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: origin_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: packingUnits
+                          type: integer
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: preparation
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: id
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                              format: uuid
+                            - name: incrementQuantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: maxQuantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: measureType
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: minQuantity
+                              type: integer
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: saleType
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: showComments
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: presentation_detail_description
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: presentation_detail_quantity
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: priceSpecification
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: measurementUnitPrice
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: price
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: pum_description
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: salePrice
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: promotional_actions
+                          type: array
+                          required: false
+                          positional: false
+                          default: []
+                          description: ""
+                          fields: []
+                        - name: pum
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: quantity
+                          type: integer
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: random_giveaway
+                          type: boolean
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: random_offer
+                          type: boolean
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: sale_type
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: description
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: identifier
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: name
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: type_lookup
+                              type: string
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: sales_reference
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: seller_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: show_sell_data
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: button_add_to_cart
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: favorite
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: price
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: status_flow
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: status_flow_id
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: temporalDescription
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: time_restriction
+                          type: object
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields:
+                            - name: is_alcohol
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_bread
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_cooled
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_frozen
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                            - name: is_required_preparation
+                              type: boolean
+                              required: true
+                              positional: false
+                              default: null
+                              description: ""
+                              fields: []
+                        - name: type
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                        - name: url
+                          type: string
+                          required: true
+                          positional: false
+                          default: null
+                          description: ""
+                          fields: []
+                request_content_type: application/json
+                response:
+                    type: object
+                    item: UpdateFromCart
+                pagination: null
+    supermercado:
+        description: Operations on pesquisar
+        endpoints:
+            list_frescos:
+                method: GET
+                path: /supermercado/frescos/
+                description: Fetch structured links from /supermercado/frescos/
+                params: []
+                body: []
+                response:
+                    type: object
+                    item: html
+                response_format: html
+                html_extract:
+                    mode: page
+                    limit: 50
+                pagination: null
+            list_pesquisar:
+                method: GET
+                path: /supermercado/pesquisar
+                description: Fetch structured links from /supermercado/pesquisar
+                params:
+                    - name: catalog
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: question
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: stype
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                body: []
+                response:
+                    type: object
+                    item: html
+                response_format: html
+                html_extract:
+                    mode: page
+                    limit: 50
+                pagination: null
+types:
+    AddToCart:
+        fields:
+            - name: datalayer
+              type: ref:Datalayer
+            - name: order_quantity
+              type: ref:OrderQuantity2
+            - name: price_specification
+              type: ref:PriceSpecification3
+    Center:
+        fields:
+            - name: additional_address
+              type: string
+            - name: address
+              type: object
+            - name: available_sell_scopes
+              type: array
+            - name: center_names
+              type: array
+            - name: country_id
+              type: string
+            - name: default_site_id
+              type: string
+            - name: drive_description
+              type: string
+            - name: fireflyId
+              type: string
+            - name: id
+              type: string
+            - name: identifier
+              type: string
+            - name: is_cedial
+              type: bool
+            - name: is_virtual_catalog
+              type: bool
+            - name: languages
+              type: array
+            - name: latitude
+              type: string
+            - name: locales
+              type: object
+            - name: locality_name
+              type: string
+            - name: longitude
+              type: string
+            - name: min_amount_free_shipping
+              type: integer
+            - name: min_amount_free_shipping_eci
+              type: integer
+            - name: name
+              type: string
+            - name: postal_code
+              type: string
+            - name: province_id
+              type: string
+            - name: province_name
+              type: string
+            - name: shipping_methods
+              type: array
+            - name: street_address
+              type: string
+            - name: street_number
+              type: string
+            - name: telephone1
+              type: string
+            - name: timetable
+              type: array
+            - name: timezone
+              type: string
+            - name: town_name
+              type: string
+            - name: type
+              type: string
+    ContainerPrice:
+        fields:
+            - name: amount
+              type: string
+    ContainerPrice2:
+        fields:
+            - name: amount
+              type: string
+    Datalayer:
+        fields:
+            - name: identifier
+              type: string
+              format: uuid
+    DeleteFromCart:
+        fields:
+            - name: datalayer
+              type: object
+            - name: order_quantity
+              type: ref:OrderQuantity3
+            - name: price_specification
+              type: ref:PriceSpecification4
+    Delivery:
+        fields:
+            - name: center
+              type: ref:Center
+            - name: enabled
+              type: bool
+            - name: firstDeliverySlot
+              type: ref:FirstDeliverySlot
+            - name: isDefault
+              type: bool
+            - name: isExpressDelivery
+              type: bool
+            - name: isPlannedDelivery
+              type: bool
+            - name: isStorePickUpDelivery
+              type: bool
+            - name: postalCode
+              type: string
+            - name: type
+              type: string
+    FavoritesList:
+        fields:
+            - name: date
+              type: string
+            - name: in_localStorage
+              type: bool
+            - name: list
+              type: '[]ref:List'
+    FirstDeliverySlot:
+        fields:
+            - name: center
+              type: object
+            - name: company
+              type: object
+            - name: date
+              type: string
+            - name: end_date
+              type: string
+            - name: identifier
+              type: string
+            - name: isClosed
+              type: bool
+            - name: isNoDelivery
+              type: bool
+            - name: isOpen
+              type: bool
+            - name: is_available
+              type: bool
+            - name: limit_date
+              type: string
+            - name: maximum_capacity
+              type: integer
+            - name: period
+              type: object
+            - name: remaining_capacity
+              type: integer
+            - name: restriction
+              type: array
+              omit_empty: true
+            - name: start_date
+              type: string
+            - name: zone
+              type: object
+    GetCartProduct:
+        fields:
+            - name: data_layer
+              type: string
+              omit_empty: true
+              format: uuid
+            - name: identifier
+              type: string
+              omit_empty: true
+            - name: offer
+              type: ref:Offer
+              omit_empty: true
+            - name: order_item_sequence
+              type: string
+              omit_empty: true
+            - name: order_quantity
+              type: ref:OrderQuantity
+              omit_empty: true
+            - name: packingUnits
+              type: integer
+              omit_empty: true
+            - name: priceSpecification
+              type: ref:PriceSpecification
+              omit_empty: true
+            - name: price_specification
+              type: ref:PriceSpecification2
+              omit_empty: true
+            - name: product
+              type: ref:Product
+              omit_empty: true
+            - name: sales_reference
+              type: string
+              omit_empty: true
+            - name: type
+              type: string
+              omit_empty: true
+            - name: url
+              type: string
+              omit_empty: true
+    GetFirstDeliverySlot:
+        fields:
+            - name: cartIdentifier
+              type: string
+              format: uuid
+            - name: delivery
+              type: ref:Delivery
+    GetPreviousOrder:
+        fields:
+            - name: channel
+              type: string
+            - name: identifier
+              type: string
+            - name: list_item
+              type: array
+              omit_empty: true
+            - name: name
+              type: string
+            - name: num_products
+              type: integer
+            - name: origin
+              type: string
+            - name: price
+              type: string
+    List:
+        fields:
+            - name: identifier
+              type: string
+              format: uuid
+            - name: is_default_list
+              type: bool
+            - name: is_private
+              type: bool
+            - name: list_item
+              type: array
+              omit_empty: true
+            - name: name
+              type: string
+            - name: num_products
+              type: integer
+            - name: scope
+              type: string
+    Offer:
+        fields:
+            - name: badges
+              type: array
+            - name: identifier
+              type: string
+            - name: item_offered
+              type: object
+            - name: origin
+              type: object
+            - name: seller
+              type: object
+            - name: subsite
+              type: object
+    OrderQuantity:
+        fields:
+            - name: unit_code
+              type: string
+            - name: value
+              type: integer
+    OrderQuantity2:
+        fields:
+            - name: value
+              type: string
+    OrderQuantity3:
+        fields:
+            - name: value
+              type: string
+    PriceSpecification:
+        fields:
+            - name: discount_amount
+              type: string
+            - name: discount_percentage
+              type: string
+            - name: has_discount
+              type: bool
+            - name: isCartPrice
+              type: bool
+            - name: measurementUnitPrice
+              type: string
+            - name: measurement_unit_price
+              type: string
+            - name: price
+              type: string
+            - name: pum_description
+              type: string
+            - name: salePrice
+              type: string
+            - name: sale_amount
+              type: string
+    PriceSpecification2:
+        fields:
+            - name: amount
+              type: string
+            - name: has_recommended_retail_price
+              type: bool
+            - name: measurement_unit_price
+              type: string
+            - name: price_including_packaging
+              type: object
+              omit_empty: true
+            - name: pum_description
+              type: string
+            - name: sale_amount
+              type: string
+            - name: total_amount
+              type: string
+    PriceSpecification3:
+        fields:
+            - name: container_price
+              type: ref:ContainerPrice
+            - name: discounts
+              type: string
+            - name: original_shipping_amount
+              type: string
+            - name: subtotal_amount
+              type: string
+            - name: subtotal_discount
+              type: string
+            - name: total_amount
+              type: string
+    PriceSpecification4:
+        fields:
+            - name: container_price
+              type: ref:ContainerPrice2
+            - name: discounts
+              type: string
+            - name: original_shipping_amount
+              type: string
+            - name: subtotal_amount
+              type: string
+            - name: subtotal_discount
+              type: string
+            - name: total_amount
+              type: string
+    Product:
+        fields:
+            - name: group_category
+              type: object
+            - name: sale_type
+              type: string
+    SupermarketPortugal:
+        fields:
+            - name: identifier
+              type: string
+              format: uuid
+            - name: is_default_list
+              type: bool
+            - name: is_private
+              type: bool
+            - name: list_item
+              type: array
+              omit_empty: true
+            - name: name
+              type: string
+            - name: num_products
+              type: integer
+            - name: scope
+              type: string
+    SupermarketPortugal2:
+        fields:
+            - name: favorites_list
+              type: ref:FavoritesList
+    Supermercado:
+        fields:
+            - name: name
+              type: string
+            - name: suggestions
+              type: array
+              omit_empty: true
+    UpdateFromCart:
+        fields:
+            - name: error
+              type: string

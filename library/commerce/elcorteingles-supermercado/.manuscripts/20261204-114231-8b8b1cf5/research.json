@@ -1,0 +1,238 @@
+{
+  "api_name": "elcorteingles-supermercado",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "mcp-picnic",
+      "url": "https://github.com/ivo-toby/mcp-picnic",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mcp-instacart",
+      "url": "https://github.com/markswendsen-code/mcp-instacart",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "kroger-mcp",
+      "url": "https://github.com/CupOfOwls/kroger-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-04T12:10:00Z",
+  "novel_features": [
+    {
+      "name": "Deterministic product resolver",
+      "command": "products match",
+      "description": "Turn free text like '2 kg laranjas' into ranked concrete products with reasons and a valid quantity, without touching the cart.",
+      "rationale": "Combines live search with your local purchase ledger, unit-price parsing and per-product quantity rules.",
+      "example": "elcorteingles-supermercado-pp-cli products match \"leite meio gordo\" --agent",
+      "why_it_matters": "Call this before any cart or list write when the user names an item loosely.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "Text to shopping list",
+      "command": "lists add-text",
+      "description": "Say 'add azeite and leite to the shopping list' and each line lands on your ECI list, with a matched/ambiguous/unmatched report.",
+      "rationale": "Resolver plus ECI favourite-list writes in one step; no other tool does this for ECI.",
+      "example": "elcorteingles-supermercado-pp-cli lists add-text \"Lista de compras\" \"azeite\" --dry-run",
+      "why_it_matters": "This is the tool for 'add X to the shopping list' requests.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "The usual",
+      "command": "usual",
+      "description": "See and re-add the products you add most often through this CLI, ranked by frequency and recency.",
+      "rationale": "ECI's habituais is empty for many accounts; a local ledger of every add builds it from day one.",
+      "example": "elcorteingles-supermercado-pp-cli usual --limit 10 --agent",
+      "why_it_matters": "Use for 'buy the usual' or 'reorder my regulars'.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Cart preflight",
+      "command": "cart check",
+      "description": "One readiness report before checkout: stock at your store, promotions, the free-shipping gap and the earliest delivery slot.",
+      "rationale": "Joins cart, stock-per-center and delivery-slot endpoints that the site shows on separate screens.",
+      "example": "elcorteingles-supermercado-pp-cli cart check --agent",
+      "why_it_matters": "Run before telling the user the cart is ready to check out.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "Swap a cart line",
+      "command": "cart swap",
+      "description": "Replace an out-of-stock line with the closest in-stock alternative, or with --cheaper a lower price-per-unit one (own brand first).",
+      "rationale": "Ranks substitutes by stock and price per unit across search results, then rewrites the cart line.",
+      "example": "elcorteingles-supermercado-pp-cli cart swap leite --cheaper --dry-run",
+      "why_it_matters": "Use when cart check flags a line out of stock or the user wants it cheaper.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "My deals",
+      "command": "deals",
+      "description": "Your usual products (from this CLI's add history) that are on promotion now, against the lowest price seen before.",
+      "rationale": "Needs locally recorded price snapshots of your own items; the site only shows today's price.",
+      "example": "elcorteingles-supermercado-pp-cli deals --limit 20 --agent",
+      "why_it_matters": "Use for 'what's on sale from my usual stuff?'.",
+      "group": "Local state that compounds"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Deterministic product resolver",
+      "command": "products match",
+      "description": "Turn free text like '2 kg laranjas' into ranked concrete products with reasons and a valid quantity, without touching the cart.",
+      "rationale": "Combines live search with your local purchase ledger, unit-price parsing and per-product quantity rules.",
+      "example": "elcorteingles-supermercado-pp-cli products match \"leite meio gordo\" --agent",
+      "why_it_matters": "Call this before any cart or list write when the user names an item loosely.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "Text to shopping list",
+      "command": "lists add-text",
+      "description": "Say 'add azeite and leite to the shopping list' and each line lands on your ECI list, with a matched/ambiguous/unmatched report.",
+      "rationale": "Resolver plus ECI favourite-list writes in one step; no other tool does this for ECI.",
+      "example": "elcorteingles-supermercado-pp-cli lists add-text \"Lista de compras\" \"azeite\" --dry-run",
+      "why_it_matters": "This is the tool for 'add X to the shopping list' requests.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "The usual",
+      "command": "usual",
+      "description": "See and re-add the products you add most often through this CLI, ranked by frequency and recency.",
+      "rationale": "ECI's habituais is empty for many accounts; a local ledger of every add builds it from day one.",
+      "example": "elcorteingles-supermercado-pp-cli usual --limit 10 --agent",
+      "why_it_matters": "Use for 'buy the usual' or 'reorder my regulars'.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Cart preflight",
+      "command": "cart check",
+      "description": "One readiness report before checkout: stock at your store, promotions, the free-shipping gap and the earliest delivery slot.",
+      "rationale": "Joins cart, stock-per-center and delivery-slot endpoints that the site shows on separate screens.",
+      "example": "elcorteingles-supermercado-pp-cli cart check --agent",
+      "why_it_matters": "Run before telling the user the cart is ready to check out.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "Swap a cart line",
+      "command": "cart swap",
+      "description": "Replace an out-of-stock line with the closest in-stock alternative, or with --cheaper a lower price-per-unit one (own brand first).",
+      "rationale": "Ranks substitutes by stock and price per unit across search results, then rewrites the cart line.",
+      "example": "elcorteingles-supermercado-pp-cli cart swap leite --cheaper --dry-run",
+      "why_it_matters": "Use when cart check flags a line out of stock or the user wants it cheaper.",
+      "group": "Agent shopping"
+    },
+    {
+      "name": "My deals",
+      "command": "deals",
+      "description": "Your usual products (from this CLI's add history) that are on promotion now, against the lowest price seen before.",
+      "rationale": "Needs locally recorded price snapshots of your own items; the site only shows today's price.",
+      "example": "elcorteingles-supermercado-pp-cli deals --limit 20 --agent",
+      "why_it_matters": "Use for 'what's on sale from my usual stuff?'.",
+      "group": "Local state that compounds"
+    }
+  ],
+  "narrative": {
+    "display_name": "El Corte Inglés Supermercado",
+    "headline": "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first.",
+    "value_prop": "Search, cart and shopping-list control for elcorteingles.pt/supermercado from the terminal or MCP. 'products match' resolves loose item names to concrete products, 'lists add-text' and 'cart add-list' write whole lists at once, and 'cart check' tells you if the order is ready. Checkout stays in your browser.",
+    "auth_narrative": "No API key. Log in at elcorteingles.pt in Google Chrome, then run 'auth login --chrome': the CLI reads your session cookies straight from Chrome's cookie store (macOS asks once for Keychain access). If commands start failing with 401/403 or a bot-check error, run it again. Native Chrome import is macOS-only; elsewhere use 'auth login --cookies-file <storage-state.json>'. Spain (elcorteingles.es) uses the same platform: set ELCORTEINGLES_SUPERMERCADO_BASE_URL=https://www.elcorteingles.es and run auth login --chrome after logging in there; use a separate ELCORTEINGLES_SUPERMERCADO_CONFIG per country to keep both logins.",
+    "quickstart": [
+      {
+        "command": "elcorteingles-supermercado-pp-cli doctor --dry-run",
+        "comment": "Check config and reachability without network calls"
+      },
+      {
+        "command": "elcorteingles-supermercado-pp-cli auth login --chrome",
+        "comment": "Import your logged-in Chrome session"
+      },
+      {
+        "command": "elcorteingles-supermercado-pp-cli products match \"leite meio gordo\"",
+        "comment": "See what a loose item name resolves to"
+      },
+      {
+        "command": "elcorteingles-supermercado-pp-cli lists add-text \"Lista de compras\" \"azeite\" --dry-run",
+        "comment": "Preview adding an item to your shopping list"
+      },
+      {
+        "command": "elcorteingles-supermercado-pp-cli cart check",
+        "comment": "Readiness report before checking out in the browser"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "403 Access Denied on every command",
+        "fix": "Open elcorteingles.pt in Chrome while logged in, then run 'elcorteingles-supermercado-pp-cli auth login --chrome'"
+      },
+      {
+        "symptom": "Keychain prompt every run",
+        "fix": "Click 'Always Allow' for 'Chrome Safe Storage' in the macOS prompt"
+      },
+      {
+        "symptom": "'O nome da lista não é válido' when creating a list",
+        "fix": "Use only letters, digits and spaces in list names (no hyphens)"
+      },
+      {
+        "symptom": "Cannot delete a list (409)",
+        "fix": "The default list cannot be deleted; rename it with 'lists rename' instead"
+      }
+    ],
+    "when_to_use": "Use this CLI when the user wants to add, remove or review items in their El Corte Inglés Portugal online supermarket cart or shopping lists, find a product, or check whether an order is ready. It is the right tool for natural 'add milk to the shopping list' requests because it resolves loose names to real products and previews writes.",
+    "anti_triggers": [
+      "Placing or paying for an order - checkout must be done by the user in the browser",
+      "El Corte Inglés Spain (elcorteingles.es) or non-grocery departments",
+      "Other supermarkets such as Continente or Pingo Doce"
+    ],
+    "recipes": [
+      {
+        "title": "Add a spoken list to the cart",
+        "command": "elcorteingles-supermercado-pp-cli cart add-list \"leite meio gordo\\n2 kg laranjas\\nazeite\" --dry-run",
+        "explanation": "Resolves each line, shows what would be added; drop --dry-run to write."
+      },
+      {
+        "title": "Shopping list from an agent",
+        "command": "elcorteingles-supermercado-pp-cli lists add-text \"Lista de compras\" \"iogurtes naturais\" --agent",
+        "explanation": "Adds to the ECI list so it shows on the website and app too."
+      },
+      {
+        "title": "Compact cart for agents",
+        "command": "elcorteingles-supermercado-pp-cli cart show --agent --select products.offer.item_offered.is_variant_of.description,products.order_quantity.value,price_specification.total_amount",
+        "explanation": "Narrows the large cart payload to names, quantities and total."
+      },
+      {
+        "title": "Pre-checkout check",
+        "command": "elcorteingles-supermercado-pp-cli cart check --agent",
+        "explanation": "Stock, promotions, free-shipping gap and earliest slot in one call."
+      }
+    ],
+    "trigger_phrases": [
+      "add this to the shopping list",
+      "add milk to my El Corte Inglés cart",
+      "what's in my supermarket cart",
+      "is my cart ready to check out",
+      "use elcorteingles-supermercado",
+      "run elcorteingles-supermercado"
+    ]
+  },
+  "homepage": "https://www.elcorteingles.pt/supermercado/"
+}

@@ -1,0 +1,966 @@
+{
+  "version": "1",
+  "summary": {
+    "target_url": "https://www.elcorteingles.pt/supermercado/",
+    "captured_at": "2026-12-04T11:58:58Z",
+    "entry_count": 13,
+    "api_entry_count": 11,
+    "noise_entry_count": 2,
+    "host_distribution": {
+      "www.elcorteingles.pt": 13
+    }
+  },
+  "reachability": {
+    "mode": "standard_http",
+    "confidence": 0.65,
+    "reasons": [
+      "no browser-only reachability signals observed"
+    ]
+  },
+  "protocols": [
+    {
+      "label": "rest_json",
+      "confidence": 0.75,
+      "evidence": [
+        {
+          "entry_index": 1,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/typeahead_related_terms/supermercado/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 2,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 3,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 4,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/product-favorites-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 5,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-previous-orders",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 6,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-first-delivery-slot/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 8,
+          "method": "POST",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/add-to-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 9,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 10,
+          "method": "PATCH",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/update-from-cart/",
+          "status": 400,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 11,
+          "method": "DELETE",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/delete-from-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        },
+        {
+          "entry_index": 12,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "JSON HTTP request/response without specialized protocol markers"
+        }
+      ]
+    },
+    {
+      "label": "html_scrape",
+      "confidence": 0.55,
+      "evidence": [
+        {
+          "entry_index": 0,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/supermercado/pesquisar",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "reason": "HTML response observed"
+        },
+        {
+          "entry_index": 7,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/supermercado/frescos/",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "reason": "HTML response observed"
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "candidates": [
+      {
+        "type": "chrome_mcp_session",
+        "confidence": 0.95
+      }
+    ]
+  },
+  "endpoint_clusters": [
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "POST",
+      "path": "/api/food-firefly/add-to-cart/",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "product",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "datalayer",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "order_quantity",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "price_specification",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 8,
+          "method": "POST",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/add-to-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "DELETE",
+      "path": "/api/food-firefly/delete-from-cart/",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "loyaltyPromotionId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "productId",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "datalayer",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "order_quantity",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "price_specification",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 11,
+          "method": "DELETE",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/delete-from-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "GET",
+      "path": "/api/food-firefly/get-cart/",
+      "count": 3,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "medium",
+      "request_shape": {},
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "checkoutUrl",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "identifier",
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          },
+          {
+            "name": "last_get_cart_timespan",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "order_messages",
+            "type": "array"
+          },
+          {
+            "name": "origin",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "price_specification",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "product_quantity",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "products",
+            "type": "array",
+            "required": true
+          },
+          {
+            "name": "selfService",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "name": "shippingMethod",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 2,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        },
+        {
+          "entry_index": 9,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        },
+        {
+          "entry_index": 12,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "GET",
+      "path": "/api/food-firefly/get-first-delivery-slot/",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "medium",
+      "request_shape": {},
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "cartIdentifier",
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          },
+          {
+            "name": "delivery",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 6,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-first-delivery-slot/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "GET",
+      "path": "/api/food-firefly/get-lists/supermarketPortugal",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {},
+      "response_shape": {
+        "kind": "array",
+        "fields": [
+          {
+            "name": "identifier",
+            "type": "string",
+            "required": true,
+            "format": "uuid"
+          },
+          {
+            "name": "is_default_list",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "name": "is_private",
+            "type": "boolean",
+            "required": true
+          },
+          {
+            "name": "list_item",
+            "type": "array"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "num_products",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 3,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "GET",
+      "path": "/api/food-firefly/get-previous-orders",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {},
+      "response_shape": {
+        "kind": "array",
+        "fields": [
+          {
+            "name": "channel",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "identifier",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "list_item",
+            "type": "array"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "num_products",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "origin",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "price",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 5,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-previous-orders",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "GET",
+      "path": "/api/food-firefly/product-favorites-lists/supermarketPortugal",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {},
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "favorites_list",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 4,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/product-favorites-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "GET",
+      "path": "/api/food-firefly/typeahead_related_terms/supermercado/",
+      "count": 1,
+      "statuses": [
+        200
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {},
+      "response_shape": {
+        "kind": "array",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "suggestions",
+            "type": "array"
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 1,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/typeahead_related_terms/supermercado/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "host": "www.elcorteingles.pt",
+      "method": "PATCH",
+      "path": "/api/food-firefly/update-from-cart/",
+      "count": 1,
+      "statuses": [
+        400
+      ],
+      "content_types": [
+        "application/json; charset=utf-8"
+      ],
+      "size_class": "small",
+      "request_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "loyaltyPromotionId",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "product",
+            "type": "object",
+            "required": true
+          }
+        ]
+      },
+      "response_shape": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "error",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "normalization_flags": [
+        "single-sample",
+        "single-status"
+      ],
+      "confidence": "low",
+      "evidence": [
+        {
+          "entry_index": 10,
+          "method": "PATCH",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/update-from-cart/",
+          "status": 400,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    }
+  ],
+  "request_sequences": [
+    {
+      "label": "observed_api_flow",
+      "confidence": 0.35,
+      "evidence": [
+        {
+          "entry_index": 1,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/typeahead_related_terms/supermercado/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 2,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 3,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 4,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/product-favorites-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 5,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-previous-orders",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 6,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-first-delivery-slot/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 8,
+          "method": "POST",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/add-to-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        },
+        {
+          "entry_index": 9,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "observed API request order"
+        }
+      ],
+      "notes": [
+        "Capture order used; timing unavailable."
+      ]
+    }
+  ],
+  "candidate_commands": [
+    {
+      "name": "create_add_to_cart",
+      "resource": "add_to_cart",
+      "confidence": 0.55,
+      "rationale": "Derived from observed POST /api/food-firefly/add-to-cart/ traffic.",
+      "evidence": [
+        {
+          "entry_index": 8,
+          "method": "POST",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/add-to-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "delete_delete_from_cart",
+      "resource": "delete_from_cart",
+      "confidence": 0.55,
+      "rationale": "Derived from observed DELETE /api/food-firefly/delete-from-cart/ traffic.",
+      "evidence": [
+        {
+          "entry_index": 11,
+          "method": "DELETE",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/delete-from-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "list_get_cart",
+      "resource": "get_cart",
+      "confidence": 0.55,
+      "rationale": "Derived from observed GET /api/food-firefly/get-cart/ traffic.",
+      "evidence": [
+        {
+          "entry_index": 2,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        },
+        {
+          "entry_index": 9,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        },
+        {
+          "entry_index": 12,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-cart/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "list_get_first_delivery_slot",
+      "resource": "get_first_delivery_slot",
+      "confidence": 0.55,
+      "rationale": "Derived from observed GET /api/food-firefly/get-first-delivery-slot/ traffic.",
+      "evidence": [
+        {
+          "entry_index": 6,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-first-delivery-slot/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "list_get_previous_orders",
+      "resource": "get_previous_orders",
+      "confidence": 0.55,
+      "rationale": "Derived from observed GET /api/food-firefly/get-previous-orders traffic.",
+      "evidence": [
+        {
+          "entry_index": 5,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-previous-orders",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "list_supermarketPortugal",
+      "resource": "supermarketPortugal",
+      "confidence": 0.55,
+      "rationale": "Derived from observed GET /api/food-firefly/get-lists/supermarketPortugal traffic.",
+      "evidence": [
+        {
+          "entry_index": 3,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/get-lists/supermarketPortugal",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "list_supermercado",
+      "resource": "supermercado",
+      "confidence": 0.55,
+      "rationale": "Derived from observed GET /api/food-firefly/typeahead_related_terms/supermercado/ traffic.",
+      "evidence": [
+        {
+          "entry_index": 1,
+          "method": "GET",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/typeahead_related_terms/supermercado/",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    },
+    {
+      "name": "update_update_from_cart",
+      "resource": "update_from_cart",
+      "confidence": 0.55,
+      "rationale": "Derived from observed PATCH /api/food-firefly/update-from-cart/ traffic.",
+      "evidence": [
+        {
+          "entry_index": 10,
+          "method": "PATCH",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/update-from-cart/",
+          "status": 400,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "type": "error_status_cluster",
+      "message": "Endpoint cluster only observed error HTTP statuses.",
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "entry_index": 10,
+          "method": "PATCH",
+          "host": "www.elcorteingles.pt",
+          "path": "/api/food-firefly/update-from-cart/",
+          "status": 400,
+          "content_type": "application/json; charset=utf-8",
+          "reason": "endpoint cluster member"
+        }
+      ]
+    }
+  ]
+}
