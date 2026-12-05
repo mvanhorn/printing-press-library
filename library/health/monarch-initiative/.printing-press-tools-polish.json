@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T13:01:51.964455Z",
+  "cli_dir": "\u003ccli-dir\u003e/monarch-initiative-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T12:53:55.061215Z"
+  }
+}
