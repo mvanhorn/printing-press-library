@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "lichess",
+  "cli_name": "lichess-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T10:45:02Z",
+  "source_commit": "18ddb3dc8d4471199bf5bf17744285041a7c52af",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-011303-3d7640de",
+  "changes": [
+    {
+      "title": "feat(lichess): add lichess",
+      "pr": 2546,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2546",
+      "commit": "18ddb3dc8d4471199bf5bf17744285041a7c52af"
+    }
+  ]
+}
