@@ -1,0 +1,224 @@
+{
+  "api_name": "thecocktaildb",
+  "base_url": "https://www.thecocktaildb.com/api/json/v1/1",
+  "description": "Search TheCocktailDB from the terminal, then ask what you can make with the bottles you actually own.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "drinks_filter",
+      "description": "Filter cocktails by one of ingredient, alcoholic, category, or glass (returns id, name, thumbnail). The free key returns only one match for --ingredient; use makeable for multi-ingredient questions. Optional: ingredient, alcoholic, category (plus 1 more).",
+      "method": "GET",
+      "path": "/filter.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ingredient",
+          "wire_name": "i",
+          "type": "string",
+          "location": "query",
+          "description": "Ingredient name (e.g. Gin); the free key returns only one match"
+        },
+        {
+          "name": "alcoholic",
+          "wire_name": "a",
+          "type": "string",
+          "location": "query",
+          "description": "Alcoholic classification: Alcoholic, Non_Alcoholic, Optional_alcohol"
+        },
+        {
+          "name": "category",
+          "wire_name": "c",
+          "type": "string",
+          "location": "query",
+          "description": "Category (e.g. Ordinary_Drink, Cocktail, Shot)"
+        },
+        {
+          "name": "glass",
+          "wire_name": "g",
+          "type": "string",
+          "location": "query",
+          "description": "Glass (e.g. Cocktail_glass, Champagne_flute)"
+        }
+      ]
+    },
+    {
+      "name": "drinks_get",
+      "description": "Look up full cocktail details by numeric drink ID. Required: id. Returns array of Drink.",
+      "method": "GET",
+      "path": "/lookup.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "wire_name": "i",
+          "type": "string",
+          "location": "query",
+          "description": "Numeric drink ID (e.g. 11007 for Margarita)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "drinks_random",
+      "description": "Get one random cocktail with full details. Returns array of Drink.",
+      "method": "GET",
+      "path": "/random.php",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "drinks_search",
+      "description": "Search cocktails by full or partial name, or list cocktails starting with one letter (the free key caps --first-letter at 25 drinks). Optional: name, first-letter. Returns array of Drink.",
+      "method": "GET",
+      "path": "/search.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "wire_name": "s",
+          "type": "string",
+          "location": "query",
+          "description": "Full or partial cocktail name (e.g. margarita)"
+        },
+        {
+          "name": "first-letter",
+          "wire_name": "f",
+          "type": "string",
+          "location": "query",
+          "description": "Single first letter or digit (e.g. a); the free key returns at most 25 drinks"
+        }
+      ]
+    },
+    {
+      "name": "ingredients_get",
+      "description": "Look up an ingredient by numeric ingredient ID. Required: id. Returns array of Ingredient.",
+      "method": "GET",
+      "path": "/lookup.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "wire_name": "iid",
+          "type": "string",
+          "location": "query",
+          "description": "Numeric ingredient ID (e.g. 552)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ingredients_search",
+      "description": "Search ingredients by name, with description, type, and ABV. Required: name. Returns array of Ingredient.",
+      "method": "GET",
+      "path": "/search.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "wire_name": "i",
+          "type": "string",
+          "location": "query",
+          "description": "Ingredient name (e.g. vodka)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "lists_alcoholic",
+      "description": "List alcoholic classifications. Optional: a (default: list). Returns array of ListValue.",
+      "method": "GET",
+      "path": "/list.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "a",
+          "type": "string",
+          "location": "query",
+          "description": "Fixed value 'list'"
+        }
+      ]
+    },
+    {
+      "name": "lists_categories",
+      "description": "List drink categories. Optional: c (default: list). Returns array of ListValue.",
+      "method": "GET",
+      "path": "/list.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "c",
+          "type": "string",
+          "location": "query",
+          "description": "Fixed value 'list'"
+        }
+      ]
+    },
+    {
+      "name": "lists_glasses",
+      "description": "List glass types. Optional: g (default: list). Returns array of ListValue.",
+      "method": "GET",
+      "path": "/list.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "g",
+          "type": "string",
+          "location": "query",
+          "description": "Fixed value 'list'"
+        }
+      ]
+    },
+    {
+      "name": "lists_ingredients",
+      "description": "List ingredient names (the free key returns the first 100). Optional: i (default: list).",
+      "method": "GET",
+      "path": "/list.php",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "i",
+          "type": "string",
+          "location": "query",
+          "description": "Fixed value 'list'"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Bar inventory",
+      "command": "bar",
+      "description": "Keep a local list of the bottles and mixers you have on hand."
+    },
+    {
+      "name": "What can I make",
+      "command": "makeable",
+      "description": "List every cocktail in the local catalog you can make with your bar, or that is only N ingredients short."
+    },
+    {
+      "name": "Best next bottle",
+      "command": "unlock",
+      "description": "Rank the ingredients you don't have by how many new cocktails each one would unlock."
+    },
+    {
+      "name": "Constrained random pick",
+      "command": "pick",
+      "description": "Pick a random cocktail from the local catalog that matches your bar, a category, a glass, or non-alcoholic only."
+    },
+    {
+      "name": "Scaled recipe card",
+      "command": "recipe",
+      "description": "Print a cocktail's ingredients, measures, glass, and steps, with parseable measures scaled to any number of servings and instructions in another language."
+    },
+    {
+      "name": "Party shopping list",
+      "command": "shopping-list",
+      "description": "Combine several cocktails into one scaled buy list, minus what's already in your bar."
+    }
+  ]
+}
