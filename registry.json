@@ -21635,6 +21635,53 @@
       }
     },
     {
+      "name": "nominatim",
+      "category": "maps",
+      "api": "Nominatim",
+      "description": "OpenStreetMap geocoding from the terminal, with the OSMF usage policy built in: 1 request/second, an identifying User-Agent, and a local cache.",
+      "homepage": "https://nominatim.org",
+      "search_terms": [
+        "nominatim",
+        "nominatim-pp-cli",
+        "OpenStreetMap geocoding from the terminal, with the OSMF usage policy built in: 1 request/second, an identifying User-Agent, and a local cache.",
+        "Resumable small-batch geocode",
+        "batch",
+        "Geocode a short list of addresses serially at 1 request/second, with cached rows skipped on re-runs and a low-confidence flag on weak matches.",
+        "Distance between places",
+        "distance",
+        "Get the great-circle distance and bearing between two places or coordinates in one command.",
+        "Caption-ready place label",
+        "where",
+        "Turn a coordinate into a short label like 'Pearl District, Portland, Oregon, United States' at the level you choose.",
+        "Instance freshness check",
+        "freshness",
+        "Check how old a Nominatim server's OSM data is and exit non-zero when it is older than your threshold.",
+        "Cross-server diff",
+        "server-diff",
+        "Run the same query against two Nominatim servers and see where their answers disagree."
+      ],
+      "path": "library/maps/nominatim",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "nominatim-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "normattiva",
       "category": "productivity",
       "api": "Normattiva",
