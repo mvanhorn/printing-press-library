@@ -28831,6 +28831,12 @@
         "Share of lifetime downloads per version, minor or major line."
       ],
       "path": "library/developer-tools/rubygems",
+      "release": {
+        "cli_name": "rubygems-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T12:47:41Z",
+        "source_commit": "e855ef438cded0343c632b1aee8745d800e87e95"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
