@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "csv-plain-export-rows-not-answer-object",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021809-c754f702",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Novel commands send --csv/--plain the prepared row slice (compare: the year-by-country table) while JSON keeps the full answer object, and compare's terminal view prints that year table under the summary.",
+  "reason": "The generic formatter turns a nested answer object into one row of JSON arrays, and compare's terminal view hid every year between first and latest.",
+  "files": ["internal/cli/gho_facts.go", "internal/cli/compare.go", "internal/cli/gho_output_test.go"],
+  "validated_outcome": "compare --csv prints one row per year; rank/movers --csv/--plain print one row per country."
+}
