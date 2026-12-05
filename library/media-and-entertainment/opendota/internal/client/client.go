@@ -2269,9 +2269,12 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		if err := c.limiter.Wait(opCtx); err != nil {
 			return nil, 0, err
 		}
-		// Hand-edited: pace across processes too (see opendota_pacer_unix.go).
-		if err := paceAcrossProcesses(opCtx); err != nil {
-			return nil, 0, err
+		// Hand-edited: pace across processes too (see opendota_pacer.go).
+		// --rate-limit 0 disables the limiter and this pacer together.
+		if c.limiter != nil {
+			if err := paceAcrossProcesses(opCtx); err != nil {
+				return nil, 0, err
+			}
 		}
 		if c.platformSession != nil {
 			c.platformSession.RecordRateLimitWait(time.Since(adaptiveStarted))

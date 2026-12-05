@@ -57,13 +57,10 @@ use 'matches <match_id>' with --select instead.`, "\n"),
 		Example: strings.Trim(`
   opendota-pp-cli matches summary 9119576104 --agent
   opendota-pp-cli matches summary 9119576104`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "match_id=9119576104"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
-			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "matches summary")
 			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
@@ -72,6 +69,10 @@ use 'matches <match_id>' with --select instead.`, "\n"),
 			matchID, err := strconv.ParseInt(strings.TrimSpace(args[0]), 10, 64)
 			if err != nil || matchID <= 0 {
 				return usageErr(fmt.Errorf("match_id must be a positive number, got %q", args[0]))
+			}
+			// Validate inputs before the dry-run preview so bad calls fail here too.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "matches summary")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

@@ -56,9 +56,6 @@ Do NOT use it for a general player overview; use 'whois' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "pool")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("player name or account id is required"))
@@ -70,6 +67,10 @@ Do NOT use it for a general player overview; use 'whois' instead.`, "\n"),
 			case "games", "delta":
 			default:
 				return usageErr(fmt.Errorf("--sort must be games or delta, got %q", sortBy))
+			}
+			// Validate inputs before the dry-run preview so bad calls fail here too.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "pool")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

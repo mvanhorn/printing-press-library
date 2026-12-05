@@ -79,14 +79,18 @@ window_from/window_to. Older matches are not in the default sync; page back live
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "team-form")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("team name or id is required"))
 			}
 			team := args[0]
+			if last < 0 {
+				return usageErr(fmt.Errorf("--last must be 0 or more, got %d", last))
+			}
+			// Validate inputs before the dry-run preview so bad calls fail here too.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "team-form")
+			}
 			dbPath := defaultDBPath("opendota-pp-cli")
 			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
 				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: opendota-pp-cli sync --resources pro-matches\n", dbPath)

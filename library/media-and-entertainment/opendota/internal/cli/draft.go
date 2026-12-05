@@ -71,9 +71,6 @@ Do NOT use it for one hero's raw matchup table; use 'heroes matchups' instead.`,
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "draft")
-			}
 			enemies := splitCSV(enemyCSV)
 			if len(enemies) == 0 {
 				_ = cmd.Usage()
@@ -84,6 +81,10 @@ Do NOT use it for one hero's raw matchup table; use 'heroes matchups' instead.`,
 			}
 			if bracket < 0 || bracket > 8 {
 				return usageErr(fmt.Errorf("--bracket must be 1-8 (or 0 for all), got %d", bracket))
+			}
+			// Validate inputs before the dry-run preview so bad calls fail here too.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "draft")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()

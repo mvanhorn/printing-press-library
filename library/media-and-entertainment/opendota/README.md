@@ -227,7 +227,7 @@ Pulls only the fields you need from a large match response.
 opendota-pp-cli team-form "Team Liquid" --last 10
 ```
 
-Recent results and streak from synced pro matches; widen the window with 'sync --resources pro-matches --max-pages 5'.
+Recent results and streak from synced pro matches; older matches are not synced; page back with 'pro-matches --less-than-match-id <oldest match id>', which stores each page locally.
 
 ## Usage
 
@@ -559,7 +559,7 @@ Static request headers can be configured under `headers`; per-command header ove
 ### API-specific
 - **HTTP 429 or daily limit reached** — The free tier allows 60 requests/min and 2000/day; wait, or rely on synced data with meta and team-form
 - **Hero names show as numbers** — Run opendota-pp-cli sync --resources heroes
-- **team-form shows few matches** — Run opendota-pp-cli sync --resources pro-matches --max-pages 5 to widen the window
+- **team-form shows few matches** — Sync only fetches the latest ~100 pro matches. Page back with opendota-pp-cli pro-matches --less-than-match-id <oldest match id> (repeat with the new oldest id); each page is stored locally and team-form reads it
 - **Bracket 8 (Immortal) returns nothing** — OpenDota's hero stats leave the Immortal bracket empty; use --bracket 7 (Divine) or meta --pro
 
 ## Sources & Inspiration

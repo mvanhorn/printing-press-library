@@ -281,7 +281,7 @@ Pulls only the fields you need from a large match response.
 opendota-pp-cli team-form "Team Liquid" --last 10
 ```
 
-Recent results and streak from synced pro matches; widen the window with 'sync --resources pro-matches --max-pages 5'.
+Recent results and streak from synced pro matches; older matches are not synced; page back with 'pro-matches --less-than-match-id <oldest match id>', which stores each page locally.
 
 ## Auth Setup
 

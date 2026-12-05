@@ -189,7 +189,7 @@
       },
       {
         "symptom": "team-form shows few matches",
-        "fix": "Run opendota-pp-cli sync --resources pro-matches --max-pages 5 to widen the window"
+        "fix": "Sync only fetches the latest ~100 pro matches. Page back with opendota-pp-cli pro-matches --less-than-match-id <oldest match id> (repeat with the new oldest id); each page is stored locally and team-form reads it"
       },
       {
         "symptom": "Bracket 8 (Immortal) returns nothing",
@@ -223,7 +223,7 @@
       {
         "title": "Prep a pro team",
         "command": "opendota-pp-cli team-form \"Team Liquid\" --last 10",
-        "explanation": "Recent results and streak from synced pro matches; widen the window with 'sync --resources pro-matches --max-pages 5'."
+        "explanation": "Recent results and streak from synced pro matches; older matches are not synced; page back with 'pro-matches --less-than-match-id <oldest match id>', which stores each page locally."
       }
     ],
     "trigger_phrases": [

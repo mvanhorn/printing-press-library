@@ -54,9 +54,6 @@ Run 'opendota-pp-cli sync --resources heroes,hero-stats' first.`, "\n"),
   opendota-pp-cli meta --pro --sort contests --limit 15`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "meta")
-			}
 			if bracket < 0 || bracket > 8 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("--bracket must be 1-8 (or 0 for all brackets), got %d", bracket))
@@ -76,6 +73,10 @@ Run 'opendota-pp-cli sync --resources heroes,hero-stats' first.`, "\n"),
 			}
 			if pro && bracket != 0 {
 				return usageErr(fmt.Errorf("--pro and --bracket cannot be combined"))
+			}
+			// Validate inputs before the dry-run preview so bad calls fail here too.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "meta")
 			}
 			dbPath := defaultDBPath("opendota-pp-cli")
 			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {

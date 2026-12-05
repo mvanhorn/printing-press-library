@@ -7,6 +7,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -89,12 +90,13 @@ Costs 4 API calls (5 with a name search).`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "whois")
-			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("player name or account id is required"))
+			}
+			// Validate inputs before the dry-run preview so bad calls fail here too.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "whois")
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -143,6 +145,8 @@ Costs 4 API calls (5 with a name search).`, "\n"),
 			if err != nil {
 				return err
 			}
+			// Rank by games played ourselves rather than trusting upstream order.
+			sort.SliceStable(heroes, func(i, j int) bool { return numField(heroes[i], "games") > numField(heroes[j], "games") })
 			for _, h := range heroes {
 				if len(view.TopHeroes) >= heroesN {
 					break

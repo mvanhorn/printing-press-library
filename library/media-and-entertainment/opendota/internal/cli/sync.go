@@ -3983,18 +3983,15 @@ func syncResourceHasDateWindow(resource string) bool {
 // "flat_global" is a single-tenant whole-table partition. resourceReconcileMode
 // returns "" for any resource absent here.
 var flatReconcileModes = map[string]string{
-	"hero-stats":     "flat_global",
-	"heroes":         "flat_global",
-	"leagues":        "flat_global",
-	"matches":        "flat_global",
-	"parsed-matches": "flat_global",
-	"peers":          "flat_global",
-	"pro-matches":    "flat_global",
-	"pro-players":    "flat_global",
-	"pros":           "flat_global",
-	"public-matches": "flat_global",
-	"teams":          "flat_global",
-	"top-players":    "flat_global",
+	// Hand-edited: only fully enumerated reference tables reconcile (prune).
+	// Rolling or sampled feeds (pro-matches, public-matches, parsed-matches,
+	// top-players) and per-entity reads (matches, peers, pros) are upsert-only:
+	// sync sees one window, so pruning would delete older saved rows.
+	"hero-stats":  "flat_global",
+	"heroes":      "flat_global",
+	"leagues":     "flat_global",
+	"pro-players": "flat_global",
+	"teams":       "flat_global",
 }
 
 // resourceReconcileMode returns the flat reconcile classification for a resource,
