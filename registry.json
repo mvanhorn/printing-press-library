@@ -5147,6 +5147,60 @@
       }
     },
     {
+      "name": "cdc-data",
+      "category": "health",
+      "api": "CDC Open Data",
+      "description": "Find, inspect, and query any data.cdc.gov dataset from the terminal, with ready answers for overdose, NNDSS, PLACES, and COVID data.",
+      "homepage": "https://data.cdc.gov",
+      "search_terms": [
+        "cdc-data",
+        "CDC Open Data",
+        "cdc-data-pp-cli",
+        "Find, inspect, and query any data.cdc.gov dataset from the terminal, with ready answers for overdose, NNDSS, PLACES, and COVID data.",
+        "Overdose trend and state ranking",
+        "overdose",
+        "See a state's 12-month-ending drug overdose death trend with year-over-year change, or rank every state by change for the latest month.",
+        "NNDSS weekly disease signal",
+        "nndss",
+        "Read the latest NNDSS weekly notifiable disease counts with labeled columns, flags for diseases whose current week is above the 52-week max, and year-to-date change.",
+        "Dataset value profile",
+        "values",
+        "See the real values and ranges in the columns you choose (the first 5 by default) of any CDC dataset before writing a filter.",
+        "PLACES county health card",
+        "places",
+        "Get one county's PLACES health measures as a single card, with its rank among counties in the same state.",
+        "Catalog freshness",
+        "fresh",
+        "List CDC datasets whose data changed recently, separated from metadata-only edits.",
+        "COVID weekly deaths by state",
+        "covid",
+        "Weekly COVID-19 deaths and percent of expected deaths for a state, with the change over the prior four weeks when no week is suppressed.",
+        "Find datasets by column",
+        "datasets with-column",
+        "Find every synced CDC dataset that has a given column, such as county_fips or mmwr_week (run sync first; it reads the local catalog)."
+      ],
+      "path": "library/health/cdc-data",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "cdc-data-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "cdc-pakistan",
       "category": "payments",
       "api": "CDC Pakistan",
