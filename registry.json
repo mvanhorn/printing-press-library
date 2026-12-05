@@ -32237,6 +32237,12 @@
         "Spot missing cuisines, empty measures, slot gaps and missing media before building on the data."
       ],
       "path": "library/food-and-dining/themealdb",
+      "release": {
+        "cli_name": "themealdb-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:41:59Z",
+        "source_commit": "92fe08471a5db6a159c718090c9dcd1026eb81b0"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
