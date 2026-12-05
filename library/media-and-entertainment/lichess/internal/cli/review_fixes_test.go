@@ -186,17 +186,30 @@ func TestSyncBroadcastWalksHistoryToWindow(t *testing.T) {
 	}
 }
 
-// Team directory sync is capped by default and says so.
+func teamDirectoryServer(t *testing.T, pages *[]string, mu *sync.Mutex) *httptest.Server {
+	t.Helper()
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page := r.URL.Query().Get("page")
+		mu.Lock()
+		*pages = append(*pages, page)
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		switch page {
+		case "", "1":
+			_, _ = w.Write([]byte(`{"currentPage":1,"currentPageResults":[{"id":"t1","name":"T1"}],"nextPage":2,"nbResults":3,"nbPages":3}`))
+		case "2":
+			_, _ = w.Write([]byte(`{"currentPage":2,"currentPageResults":[{"id":"t2","name":"T2"}],"nextPage":3,"nbResults":3,"nbPages":3}`))
+		default:
+			_, _ = w.Write([]byte(`{"currentPage":3,"currentPageResults":[{"id":"t3","name":"T3"}],"nextPage":null,"nbResults":3,"nbPages":3}`))
+		}
+	}))
+}
+
+// Omitted --max-pages: the team directory syncs one page and says so.
 func TestSyncTeamDefaultCapIsReported(t *testing.T) {
 	var pages []string
 	var mu sync.Mutex
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
-		pages = append(pages, r.URL.Query().Get("page"))
-		mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"currentPage":1,"currentPageResults":[{"id":"t1","name":"T1"}],"nextPage":2,"nbResults":500000,"nbPages":33334}`))
-	}))
+	server := teamDirectoryServer(t, &pages, &mu)
 	defer server.Close()
 	out, err := runLichessCLIStderr(t, server, "sync", "--resources", "team")
 	if err != nil {
@@ -204,8 +217,38 @@ func TestSyncTeamDefaultCapIsReported(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if len(pages) != 1 || !strings.Contains(out, "max_pages_cap_hit") {
-		t.Fatalf("expected one page and a cap warning, pages=%v out:\n%s", pages, out)
+	if len(pages) != 1 || !strings.Contains(out, "Lichess team directory; data is partial") {
+		t.Fatalf("expected one page and a partial-data warning, pages=%v out:\n%s", pages, out)
+	}
+}
+
+// Explicit --max-pages 0 means unlimited, for the team directory too.
+func TestSyncTeamExplicitZeroIsUnlimited(t *testing.T) {
+	var pages []string
+	var mu sync.Mutex
+	server := teamDirectoryServer(t, &pages, &mu)
+	defer server.Close()
+	out, err := runLichessCLIStderr(t, server, "sync", "--resources", "team", "--max-pages", "0")
+	if err != nil {
+		t.Fatalf("sync failed: %v\n%s", err, out)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(pages) != 3 || strings.Contains(out, "max_pages_cap_hit") || !strings.Contains(out, `"total":3`) {
+		t.Fatalf("expected all 3 pages with no cap warning, pages=%v out:\n%s", pages, out)
+	}
+}
+
+func TestSyncRejectsNegativeMaxPages(t *testing.T) {
+	var pages []string
+	var mu sync.Mutex
+	server := teamDirectoryServer(t, &pages, &mu)
+	defer server.Close()
+	if out, err := runLichessCLIStderr(t, server, "sync", "--resources", "team", "--max-pages", "-1"); err == nil {
+		t.Fatalf("expected --max-pages -1 to be rejected:\n%s", out)
+	}
+	if len(pages) != 0 {
+		t.Fatalf("rejected sync must not call the API, got pages %v", pages)
 	}
 }
 

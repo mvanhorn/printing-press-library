@@ -63,6 +63,10 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 			}
 			archiveTimeout := timeout
 			archiveMaxPages := maxPages
+			if archiveMaxPages == 0 && !cmd.Flags().Changed("max-pages") {
+				// Let per-resource defaults apply; explicit 0 stays unlimited.
+				archiveMaxPages = syncMaxPagesUnset
+			}
 			if cliutil.IsDogfoodEnv() {
 				if !cmd.Flags().Changed("max-pages") {
 					archiveMaxPages = 1
@@ -164,7 +168,7 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 
 	cmd.Flags().StringVar(&dbPath, "db", "", "SQLite database file path (default: resolved data directory data.db)")
 	cmd.Flags().BoolVar(&full, "full", false, "Full re-archive (ignore previous sync state)")
-	cmd.Flags().IntVar(&maxPages, "max-pages", 0, "Maximum pages to fetch per resource (0 = unlimited; cap-hit emits a sync_warning event)")
+	cmd.Flags().IntVar(&maxPages, "max-pages", 0, "Maximum pages to fetch per resource (0 = unlimited; cap-hit emits a sync_warning event). When omitted, the Lichess team directory (~33k pages) archives 1 page; pass 0 to walk it all")
 	cmd.Flags().DurationVar(&timeout, "timeout", 30*time.Minute, "Maximum time to spend archiving (0 = no timeout)")
 
 	return cmd

@@ -162,6 +162,9 @@ Resource scoping:
 			if err := userParams.validateResourceNames(knownSyncResourceNames()); err != nil {
 				return usageErr(err)
 			}
+			if maxPages < 0 {
+				return usageErr(fmt.Errorf("--max-pages must be greater than or equal to 0 (0 = unlimited)"))
+			}
 			// Resource eligibility and checkpoints are not checked here:
 			// that work opens the store.
 			if dryRunOK(flags) {
@@ -246,6 +249,12 @@ Resource scoping:
 			// cap hit reflects an explicit operator limit or the dogfood
 			// safety limit, which is a real anomaly worth surfacing.
 			effectiveLatestOnly := latestOnly && since == ""
+			// Omitted --max-pages lets per-resource defaults apply (the
+			// Lichess team directory syncs one page); an explicit 0 stays
+			// unlimited for every resource.
+			if maxPages == 0 && !cmd.Flags().Changed("max-pages") {
+				maxPages = syncMaxPagesUnset
+			}
 
 			// Worker pool: produce resources, N workers consume
 			if concurrency < 1 {
@@ -421,7 +430,7 @@ Resource scoping:
 	cmd.Flags().StringVar(&since, "since", "", "Incremental sync duration (e.g. 7d, 24h, 1w, 30m)")
 	cmd.Flags().IntVar(&concurrency, "concurrency", 4, "Number of parallel sync workers")
 	cmd.Flags().StringVar(&dbPath, "db", "", "SQLite database file path (default: resolved data directory data.db)")
-	cmd.Flags().IntVar(&maxPages, "max-pages", 0, "Maximum pages to fetch per resource (0 = unlimited; cap-hit emits a sync_warning event)")
+	cmd.Flags().IntVar(&maxPages, "max-pages", 0, "Maximum pages to fetch per resource (0 = unlimited; cap-hit emits a sync_warning event). When omitted, the Lichess team directory (~33k pages) syncs 1 page and reports the result as partial; pass 0 to walk it all")
 	cmd.Flags().BoolVar(&latestOnly, "latest-only", false, "Refresh head of each resource only; clears resume cursor and caps pages at 1. Mutually exclusive with --since (--since wins).")
 	cmd.Flags().BoolVar(&strict, "strict", false, "Exit non-zero on any per-resource failure (default: only critical failures or all-resource failure exit non-zero).")
 	cmd.Flags().StringArrayVar(&paramFlags, "param", nil, "Extra query param to inject into flat-list sync requests (repeatable, key=value). Skipped on path-scoped dependent requests so a top-level scope like workspace=<id> does not double up on /parents/<id>/children calls. Use --global-param to inject everywhere. Avoid pagination keys (limit/since/cursor) — overriding them corrupts resume state.")
@@ -443,9 +452,13 @@ func syncResource(ctx context.Context, c interface {
 	// explicit --max-pages, sync one page and report the cap honestly instead
 	// of either walking for hours or claiming the directory is complete.
 	teamPageCapDefaulted := false
-	if resource == "team" && maxPages == 0 {
-		maxPages = lichessTeamDefaultMaxPages
-		teamPageCapDefaulted = true
+	if maxPages < 0 {
+		// syncMaxPagesUnset: the operator did not pass --max-pages.
+		maxPages = 0
+		if resource == "team" {
+			maxPages = lichessTeamDefaultMaxPages
+			teamPageCapDefaulted = true
+		}
 	}
 	started := time.Now()
 	if syncEvents == nil {
@@ -3008,3 +3021,7 @@ func refreshLookupsFromSyncedStore(ctx context.Context, db *sql.DB, syncEvents i
 // lichessTeamDefaultMaxPages bounds team directory sync when --max-pages is
 // not set; /api/team/all reports ~33k pages of 15 teams.
 const lichessTeamDefaultMaxPages = 1
+
+// syncMaxPagesUnset is passed to syncResource when --max-pages was omitted,
+// so per-resource defaults apply while an explicit 0 stays unlimited.
+const syncMaxPagesUnset = -1

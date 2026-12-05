@@ -162,6 +162,7 @@ var cliAuthorByAPIName = map[string]string{
 	"instacart":       "Matt Van Horn",
 	"kalshi":          "Trevin Chow",
 	"klaviyo":         "Cathryn Lavery",
+	"lichess":         "Matt Van Horn",
 	"linear":          "Matt Van Horn",
 	"mercury":         "Cathryn Lavery",
 	"movie-goat":      "Trevin Chow",

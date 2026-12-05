@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "0738595fa9b0628843e5ec085aede55588ed9853b5598770e594f855999e4c32",
+  "source_fingerprint": "8009e3c2e803eade11e8e6c7491a3e632a3d0ec9da3acaaaa6810f70a97a83c6",
   "source_files": {
     "cmd/lichess-pp-cli/main.go": "88a1343f21ae44b40c87a3a4f1ba50b5f38ff71e0b2f661d2b1254e3f0840286",
     "cmd/lichess-pp-mcp/main.go": "7226a51397e3d09952a5fab84f8a44673ad1263d18d222978282a53b108da8a2",
@@ -32,7 +32,7 @@
     "internal/cli/broadcast_teams.go": "1dec319177fc2017d20b573c8344e3a440098750a638d2605fc5de5f83c8b0b4",
     "internal/cli/broadcast_teams_broadcast-leaderboard-get.go": "be03ca2c07a5a43a6dc1e88cf2673501103c4ab8cf8d37ecd7ac0cb55280d65b",
     "internal/cli/broadcast_top.go": "bf104ce5d14dea63ae319bc9aa0e91b0490ef7aed71b450f61e1dc64a84c6b4e",
-    "internal/cli/channel_workflow.go": "08ac738ec10188e551b7d4fcf2e833c9b2b74fe89ff2fa9ef9a562d645697fe7",
+    "internal/cli/channel_workflow.go": "cdef92c220e738a8b623da93a3f94a1ef02434aafd718f708ad4ff61e0fc96f5",
     "internal/cli/data_source.go": "04ef2eec734beccc621102f592cc9ee491484ea833af44495b61a02fe91c3f87",
     "internal/cli/deliver.go": "c2a1c4a7c3d608039216a8fda69d4b64e19a7d053326969e58332c0e6b883a3e",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
@@ -90,7 +90,7 @@
     "internal/cli/puzzle_daily.go": "3e8b1e1458ae4f7be551a6d08c035c688f426dccc6a0a7611131f51adcd6037b",
     "internal/cli/puzzle_id.go": "9f2e462b7cc989a2320329ef4469ca5c0983af39896d7c10be918748cc3f0f76",
     "internal/cli/resource_paths.go": "650c00b415af7571cc9d7279098b48362b6ebfc018a66694a54038cd65bc71fa",
-    "internal/cli/review_fixes_test.go": "d623eca9a9783c65dd54d87a6a34d8fae2a3b0305228067bac4f9620b4897a50",
+    "internal/cli/review_fixes_test.go": "22376230c3f6a28788a070b695ff62740a908486d6c85b61611b11df390ab89f",
     "internal/cli/root.go": "7cc088afc975f952d8190046d109b1cc8ecc0059874798f253c5e62e112a310b",
     "internal/cli/root_test.go": "e0b74c02ba798f0f5646bc0ec56f98744c763b1b1e7a9f8a754ce8833900e92b",
     "internal/cli/scout.go": "9dc07611cbbcc96d961cd5d90baa39b9bcacada4a4d8a5cb45610e9f62156db9",
@@ -100,7 +100,7 @@
     "internal/cli/swiss_games_by-swiss.go": "2a9e9f2011c4aa8de73b639b36c699dd25646259e0659d9f583b1b906db5cd7c",
     "internal/cli/swiss_results.go": "43a8c395827c9e36aabbe5c2a83cd0cf8102b2dbd9e70187d77e10732208d6a8",
     "internal/cli/swiss_results_by-swiss.go": "2795f71f4e1a9648b68144e5d188bdd88883481af300c1796766ff07242da8f1",
-    "internal/cli/sync.go": "1b9ffcae7ea7f4c8456259e612f826950f9c876ed727aba3cd088018393e1a49",
+    "internal/cli/sync.go": "03687f453c54882467f89ce90e37bd73da548690123a2b56a3be93fd0f7bf081",
     "internal/cli/sync_hint.go": "a7f5904592444f659e0c1342ae67ec08ba49086a2cf6453e0092cc8b3cc73939",
     "internal/cli/sync_hint_test.go": "f5c45f1fe896a93e2dc88176354cb9fc63bb7b6cd6574d051599e9dceecb8daf",
     "internal/cli/sync_numeric_id_test.go": "1151d08a257b7c8430c0f2297d708f9f647255ad1c806c84f5d007ed68d6f5a2",
