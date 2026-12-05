@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/nhl-pp-cli
+/nhl-pp-cli.exe
+/nhl-pp-mcp
+/nhl-pp-mcp.exe
+/bin/
+/build/
+/dist/
