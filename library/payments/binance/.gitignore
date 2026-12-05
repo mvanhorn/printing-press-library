@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/binance-pp-cli
+/binance-pp-cli.exe
+/binance-pp-mcp
+/binance-pp-mcp.exe
+/bin/
+/build/
+/dist/
