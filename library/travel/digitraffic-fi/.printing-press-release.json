@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "digitraffic-fi",
+  "cli_name": "digitraffic-fi-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:01:15Z",
+  "source_commit": "e0eaa1310951cfc9b63bc045a58d6ddb2cb9d559",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-020041-95526515",
+  "changes": [
+    {
+      "title": "feat(digitraffic-fi): add digitraffic-fi",
+      "pr": 2560,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2560",
+      "commit": "e0eaa1310951cfc9b63bc045a58d6ddb2cb9d559"
+    }
+  ]
+}
