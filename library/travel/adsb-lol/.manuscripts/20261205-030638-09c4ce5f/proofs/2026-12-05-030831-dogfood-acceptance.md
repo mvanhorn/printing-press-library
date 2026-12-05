@@ -8,3 +8,9 @@ Fixes made to reach pass:
 - adsb.lol's undocumented 30-second burst window returned 429 for back-to-back invocations; added a cross-process pacer (6.5s spacing, ADSB_LOL_MIN_INTERVAL override). Patch keyless-cross-process-pacer.
 
 Agent decision under overnight batch authorization (2026-12-05), lane policy rev 2.
+
+## Review round 1 (PR 2578, Greptile 4/5)
+
+- Pacer: concurrent processes, MCP calls and sync goroutines could read the same stamp and fire together. The stamp is now read, waited on and rewritten under an exclusive flock/LockFileEx lock plus an in-process mutex. Regression tests: TestPaceKeylessConcurrentGoroutines (5 goroutines) and TestPaceKeylessAcrossProcesses (3 OS processes) assert spacing.
+- flight-legs: parking time after touchdown extended the previous leg. Legs now end at the first ground point after airborne points and the next leg starts at the last ground point before takeoff. Regression test: TestSplitLegsEndsAtTouchdownNotParking.
+- Full live dogfood re-run on the fixed source at publish time: 160 passed, 0 failed, 108 skipped.

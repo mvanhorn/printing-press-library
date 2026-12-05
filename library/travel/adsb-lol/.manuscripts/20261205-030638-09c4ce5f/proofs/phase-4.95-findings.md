@@ -11,3 +11,5 @@ Fixed:
 
 Not fixed (generator-owned, reported in retro):
 - client.APIError.Body is printed without terminal scrubbing.
+
+Review round 1 (Greptile on PR 2578): fixed pacer race across processes and goroutines (file lock + mutex) and flight-legs extending legs through parking time (end at touchdown). Both have regression tests.

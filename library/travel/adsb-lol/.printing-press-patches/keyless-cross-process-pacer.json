@@ -4,7 +4,13 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-030638-09c4ce5f",
   "base_printing_press_version": "4.36.2",
-  "summary": "Space real requests to api.adsb.lol about 6.5s apart across CLI processes.",
-  "reason": "The keyless tier trips a 30-second burst window after a handful of calls (undocumented), and each invocation is a new process, so the in-process adaptive limiter never sees prior calls. A timestamp file in the cache dir paces them; ADSB_LOL_MIN_INTERVAL=0 disables it.",
-  "files": ["internal/client/client.go", "internal/client/keyless_pacer.go"]
+  "summary": "Space real requests to api.adsb.lol about 6.5s apart across CLI processes, MCP calls and goroutines.",
+  "reason": "The keyless tier trips an undocumented 30-second burst window after a handful of calls, and each invocation is a new process, so the in-process limiter never sees prior calls. A stamp file in the cache dir is read, waited on and rewritten under an exclusive flock/LockFileEx lock plus an in-process mutex, so concurrent callers queue instead of firing together. ADSB_LOL_MIN_INTERVAL=0 disables it.",
+  "files": [
+    "internal/client/client.go",
+    "internal/client/keyless_pacer.go",
+    "internal/client/pacer_lock_unix.go",
+    "internal/client/pacer_lock_windows.go"
+  ],
+  "validated_outcome": "keyless_pacer_test.go: concurrent goroutines and three concurrent processes stay spaced; full live dogfood passes."
 }

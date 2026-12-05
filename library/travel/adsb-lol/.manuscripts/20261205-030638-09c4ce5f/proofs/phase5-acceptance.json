@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "8c277cc0076bfc4664d490632a645b2fee963c19824429ab1a16f26a2c87f200",
+  "source_fingerprint": "10b7bf6b7206ab67b1255e6cf1c30d4ef45778adf0e32ced5a0a1b2063c10963",
   "source_files": {
     "cmd/adsb-lol-pp-cli/main.go": "475f796e2d30f79ec0a3d8215cff9d631aa6c2022af1f2cbf3b5277248cdd6c4",
     "cmd/adsb-lol-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -21,8 +21,8 @@
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/adsb_aircraft.go": "61f1af78200891ac40435bfee64367412787c96d88ca4dc44014efd163699d63",
-    "internal/cli/adsb_helpers_test.go": "b356e72bcd1e5c23c2a60bae1ac846ef5d210707d73e065edd71ad20c368eb8a",
-    "internal/cli/adsb_trace.go": "2384d3af4499db90505ee431924d8c65902700db3af9f7d4f6f17108b8509b6e",
+    "internal/cli/adsb_helpers_test.go": "3b16b33b7e02bc96d2e08f4f4b3a5b54a41764271e0b3998f340fbe301fd92bf",
+    "internal/cli/adsb_trace.go": "2a8fd86ecdb7d69d4851df4f59cfb3c03bbc5fd6aeaa37ec613fba247f7d9db6",
     "internal/cli/adsb_validate.go": "c152a2882f17eb0760ac0212ea2dbf4bd04f98c3df0b2516ec2ce22383f505cf",
     "internal/cli/agent_context.go": "dd2f8ff8a6405e94980deb52ae8fa211474b325072852a77a05eecb42426be4e",
     "internal/cli/aircraft.go": "c6cb14f6060ae0756de9b1a5ccde6784a561f6588b233a1c9e4b86f507b93f52",
@@ -99,7 +99,10 @@
     "internal/client/client.go": "f2870afc75dfef6e73ad6ff868adbdadcb8f2e852824087b6966181c74e198d7",
     "internal/client/client_test.go": "e9c5168d518ee1b04d13e94732d121536d54c43ea5e8c3287c4a868fd9d87f66",
     "internal/client/client_verify_short_circuit_test.go": "c8e1157e1280607915a121d0a677c94a9e892e9cb73c1fcd6fd7028b36278067",
-    "internal/client/keyless_pacer.go": "f3257bd94075b08ea9891621a308d2f5efd2fa96c8435e0d4983fb86f335742c",
+    "internal/client/keyless_pacer.go": "4388094daf49c9302d7bf969d7b189ef68167a0155aba7cb7e8beaedb3df2334",
+    "internal/client/keyless_pacer_test.go": "d931289c27e67b952d053d9141fa0052bfdf28ace31d4c0dd6f92f09de4d3903",
+    "internal/client/pacer_lock_unix.go": "b3aed31ff9b3f4975ea40fbd528df017bab863e52a1dd85da68eee2c2683eb4a",
+    "internal/client/pacer_lock_windows.go": "343f4a3e623206183ee1a67298b39a28cf926c8d24de98b1f762dab7fc8e7571",
     "internal/client/platform_budget_test.go": "de05584b8f94df741719d1319d674155032f9e48906eb40e23caa478db65ab84",
     "internal/client/platform_rate_limit_test.go": "faba9aba28d1a34fb032f20fbd01fb1f919b23cbca918f5c33013049187b80ea",
     "internal/cliutil/cliutil_test.go": "e911d4d4b3cff6a61c6bb4737986a8c93f7d6dc706e202506ce0a767056e11ba",

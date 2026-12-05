@@ -134,17 +134,10 @@ type flightLeg struct {
 func splitLegs(points []tracePoint, gap time.Duration) []flightLeg {
 	legs := make([]flightLeg, 0)
 	var cur []tracePoint
-	curAirborne := false
+	inFlight := false
+	var departure *tracePoint // last ground point seen while parked
 	flush := func() {
-		curAirborne = false
-		airborne := false
-		for _, p := range cur {
-			if !p.Ground {
-				airborne = true
-				break
-			}
-		}
-		if len(cur) >= 2 && airborne {
+		if len(cur) >= 2 {
 			sum := summarizeTrace(cur)
 			first, last := cur[0], cur[len(cur)-1]
 			legs = append(legs, flightLeg{
@@ -155,20 +148,40 @@ func splitLegs(points []tracePoint, gap time.Duration) []flightLeg {
 			})
 		}
 		cur = nil
+		inFlight = false
 	}
 	for i, p := range points {
-		if i > 0 {
-			prev := points[i-1]
-			landedThenMoved := prev.Ground && !p.Ground && curAirborne
-			if p.NewLeg || p.Time.Sub(prev.Time) > gap || landedThenMoved {
+		if i > 0 && (p.NewLeg || p.Time.Sub(points[i-1].Time) > gap) {
+			// A readsb new-leg marker or a long silence breaks any continuity:
+			// close the open leg and forget the parked departure point.
+			if inFlight {
 				flush()
 			}
+			departure = nil
+		}
+		if p.Ground {
+			if inFlight {
+				// Touchdown ends the leg; parking time after it belongs to no leg.
+				cur = append(cur, p)
+				flush()
+			}
+			pp := p
+			departure = &pp
+			continue
+		}
+		if !inFlight {
+			// Takeoff: the leg starts at the last ground point, not the whole
+			// taxi or parking period before it.
+			cur = nil
+			if departure != nil {
+				cur = append(cur, *departure)
+			}
+			inFlight = true
 		}
 		cur = append(cur, p)
-		if !p.Ground {
-			curAirborne = true
-		}
 	}
-	flush()
+	if inFlight {
+		flush()
+	}
 	return legs
 }

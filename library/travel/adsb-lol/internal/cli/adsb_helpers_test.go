@@ -163,3 +163,40 @@ func TestValidateLookupArg(t *testing.T) {
 		t.Error("non-ICAO ~ address rejected")
 	}
 }
+
+// Regression: ground points after touchdown (parking) must not extend the
+// previous leg, and the next leg starts at the last ground point before takeoff.
+func TestSplitLegsEndsAtTouchdownNotParking(t *testing.T) {
+	base := time.Unix(1000, 0).UTC()
+	mk := func(sec int, ground bool, alt float64) tracePoint {
+		return tracePoint{Time: base.Add(time.Duration(sec) * time.Second), Lat: 40, Lon: -73, Ground: ground, HasAlt: true, AltFt: alt, HasFix: true}
+	}
+	points := []tracePoint{
+		mk(0, true, 0), mk(300, true, 0), // taxi out
+		mk(600, false, 3000), mk(1200, false, 30000), // flight 1
+		mk(1800, true, 0),                                       // touchdown
+		mk(2100, true, 0), mk(2400, true, 0), mk(2700, true, 0), // parked, each ping inside the gap
+		mk(3000, false, 4000), mk(3600, false, 20000), // flight 2
+		mk(4200, true, 0), mk(4500, true, 0), // touchdown, then parked
+	}
+	legs := splitLegs(points, 10*time.Minute)
+	if len(legs) != 2 {
+		t.Fatalf("legs = %d, want 2: %+v", len(legs), legs)
+	}
+	want := []struct {
+		start, end string
+		points     int
+	}{
+		{base.Add(300 * time.Second).Format(time.RFC3339), base.Add(1800 * time.Second).Format(time.RFC3339), 4},
+		{base.Add(2700 * time.Second).Format(time.RFC3339), base.Add(4200 * time.Second).Format(time.RFC3339), 4},
+	}
+	for i, w := range want {
+		if legs[i].Start != w.start || legs[i].End != w.end || legs[i].Points != w.points {
+			t.Errorf("leg %d = start %s end %s points %d, want start %s end %s points %d",
+				i+1, legs[i].Start, legs[i].End, legs[i].Points, w.start, w.end, w.points)
+		}
+	}
+	if legs[0].DurationMin != 25 {
+		t.Errorf("leg 1 duration = %v min, want 25 (departure ground point to touchdown)", legs[0].DurationMin)
+	}
+}
