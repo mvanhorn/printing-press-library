@@ -452,14 +452,51 @@ func pointSegNM(p, a, b [2]float64) float64 {
 	return math.Hypot(p[0]-(a[0]+t*dx), p[1]-(a[1]+t*dy))
 }
 
-func minDistanceToSamples(lat, lon float64, samples [][2]float64) float64 {
+// minDistanceToRouteNM is the shortest great-circle distance from a point to
+// the route polyline: the cross-track distance to each segment when the
+// point projects onto it, otherwise the distance to the nearer endpoint.
+// Measuring to segments (not to sample points) keeps small corridors exact.
+func minDistanceToRouteNM(lat, lon float64, route [][2]float64) float64 {
+	if len(route) == 0 {
+		return math.Inf(1)
+	}
+	if len(route) == 1 {
+		return haversineNM(lat, lon, route[0][0], route[0][1])
+	}
 	best := math.Inf(1)
-	for _, s := range samples {
-		if d := haversineNM(lat, lon, s[0], s[1]); d < best {
+	for i := 0; i+1 < len(route); i++ {
+		if d := segmentCrossTrackNM(lat, lon, route[i], route[i+1]); d < best {
 			best = d
 		}
 	}
 	return best
+}
+
+func segmentCrossTrackNM(lat, lon float64, a, b [2]float64) float64 {
+	dAP := haversineNM(a[0], a[1], lat, lon)
+	dAB := haversineNM(a[0], a[1], b[0], b[1])
+	dBP := haversineNM(b[0], b[1], lat, lon)
+	endpoint := math.Min(dAP, dBP)
+	if dAB < 1e-9 {
+		return dAP
+	}
+	d13 := dAP / earthRadiusNM
+	brg := func(p, q [2]float64) float64 {
+		r := math.Pi / 180
+		y := math.Sin((q[1]-p[1])*r) * math.Cos(q[0]*r)
+		x := math.Cos(p[0]*r)*math.Sin(q[0]*r) - math.Sin(p[0]*r)*math.Cos(q[0]*r)*math.Cos((q[1]-p[1])*r)
+		return math.Atan2(y, x)
+	}
+	dTheta := brg(a, [2]float64{lat, lon}) - brg(a, b)
+	xt := math.Asin(math.Max(-1, math.Min(1, math.Sin(d13)*math.Sin(dTheta))))
+	if math.Cos(dTheta) < 0 {
+		return endpoint // projects before the segment start
+	}
+	along := math.Acos(math.Max(-1, math.Min(1, math.Cos(d13)/math.Cos(xt)))) * earthRadiusNM
+	if along > dAB {
+		return endpoint // projects past the segment end
+	}
+	return math.Abs(xt) * earthRadiusNM
 }
 
 // runwayLengthFt parses "10007x200" into 10007.

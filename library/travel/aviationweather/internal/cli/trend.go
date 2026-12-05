@@ -146,7 +146,7 @@ func newNovelTrendCmd(flags *rootFlags) *cobra.Command {
 		Long: "See how a station changed over the last hours: category transitions, pressure tendency and fog risk from a closing temperature/dewpoint spread.\n\n" +
 			"category_direction is improving, deteriorating, steady, or variable (same category at both ends with changes in between). " +
 			"ceiling_direction is rising, falling, steady, or recovering (net fall, but up since a mid-window low). " +
-			"Fog risk is flagged when the temperature/dewpoint spread is 3C or less and closing. " + awcNotice,
+			"Fog risk is flagged when the temperature/dewpoint spread is 1C or less, or 3C or less and closing over the window. " + awcNotice,
 		Example: strings.Trim(`
   aviationweather-pp-cli trend KSEA
   aviationweather-pp-cli trend KPDX --hours 12 --agent`, "\n"),
@@ -155,9 +155,6 @@ func newNovelTrendCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "trend")
-			}
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
 				_ = cmd.Usage()
@@ -165,6 +162,10 @@ func newNovelTrendCmd(flags *rootFlags) *cobra.Command {
 			}
 			if hours < 1 || hours > 72 {
 				return usageErr(fmt.Errorf("--hours must be between 1 and 72"))
+			}
+			// Validate inputs first so a dry run never previews an invalid call.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "trend")
 			}
 			c, err := flags.newClient()
 			if err != nil {

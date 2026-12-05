@@ -176,7 +176,7 @@ func filterPireps(reps []awcPirep, samples [][2]float64, corridorNM float64) []b
 		if !p.Lat.Valid || !p.Lon.Valid {
 			continue
 		}
-		d := minDistanceToSamples(p.Lat.Value, p.Lon.Value, samples)
+		d := minDistanceToRouteNM(p.Lat.Value, p.Lon.Value, samples)
 		if d > corridorNM {
 			continue
 		}
@@ -210,13 +210,10 @@ func newNovelBriefCmd(flags *rootFlags) *cobra.Command {
   aviationweather-pp-cli brief KSEA KPDX
   aviationweather-pp-cli brief KBFI KPDX KEUG --corridor 40 --agent
   aviationweather-pp-cli brief KSEA KPDX --agent --select airports,hazards`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "KSEA KPDX"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "airport=KSEA;airport=KPDX"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
-			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "brief")
 			}
 			ids := normalizeIDs(args)
 			if len(ids) == 0 {
@@ -231,6 +228,10 @@ func newNovelBriefCmd(flags *rootFlags) *cobra.Command {
 			}
 			if pirepAge < 1 || pirepAge > 24 {
 				return usageErr(fmt.Errorf("--pirep-age must be between 1 and 24 hours"))
+			}
+			// Validate inputs first so a dry run never previews an invalid call.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "brief")
 			}
 			c, err := flags.newClient()
 			if err != nil {

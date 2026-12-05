@@ -101,13 +101,10 @@ func newNovelCategoriesCmd(flags *rootFlags) *cobra.Command {
   aviationweather-pp-cli categories @WA
   aviationweather-pp-cli categories @OR --at-or-below IFR --agent
   aviationweather-pp-cli categories --bbox 45,-124,49,-117`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "@WA"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "selector=@WA"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
-			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "categories")
 			}
 			ids := normalizeIDs(args)
 			if len(ids) == 0 && bbox == "" {
@@ -116,6 +113,10 @@ func newNovelCategoriesCmd(flags *rootFlags) *cobra.Command {
 			}
 			if minCat != "" && !validCategory(minCat) {
 				return usageErr(fmt.Errorf("--at-or-below must be one of LIFR, IFR, MVFR, VFR"))
+			}
+			// Validate inputs first so a dry run never previews an invalid call.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "categories")
 			}
 			c, err := flags.newClient()
 			if err != nil {

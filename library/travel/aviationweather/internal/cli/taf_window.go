@@ -43,7 +43,62 @@ type tafGroupView struct {
 	CeilingFt    *float64 `json:"ceiling_ft"`
 	VisibilitySM *float64 `json:"visibility_sm"`
 	Wind         string   `json:"wind,omitempty"`
+	WindKt       *float64 `json:"wind_kt,omitempty"`
+	GustKt       *float64 `json:"gust_kt,omitempty"`
 	Weather      string   `json:"weather,omitempty"`
+}
+
+// tafEnvelope reports each element's own extreme across the overlapping
+// groups, with the group that drives it. The worst category, lowest ceiling,
+// lowest visibility and strongest wind can each come from a different group.
+type tafEnvelope struct {
+	Category       string   `json:"flight_category"`
+	CategoryFrom   string   `json:"flight_category_from,omitempty"`
+	CeilingFt      *float64 `json:"lowest_ceiling_ft"`
+	CeilingFrom    string   `json:"lowest_ceiling_from,omitempty"`
+	VisibilitySM   *float64 `json:"lowest_visibility_sm"`
+	VisibilityFrom string   `json:"lowest_visibility_from,omitempty"`
+	WindKt         *float64 `json:"strongest_wind_kt"`
+	WindFrom       string   `json:"strongest_wind_from,omitempty"`
+	GustKt         *float64 `json:"strongest_gust_kt"`
+	GustFrom       string   `json:"strongest_gust_from,omitempty"`
+	Weather        []string `json:"weather"`
+}
+
+func groupLabel(g tafGroupView) string {
+	return fmt.Sprintf("%s %s to %s", g.Change, g.From, g.To)
+}
+
+// add folds one group into the envelope, keeping each element's extreme.
+func (e *tafEnvelope) add(g tafGroupView) {
+	label := groupLabel(g)
+	if g.Category != "" && (e.Category == "" || categoryRank(g.Category) < categoryRank(e.Category)) {
+		e.Category, e.CategoryFrom = g.Category, label
+	}
+	if g.CeilingFt != nil && (e.CeilingFt == nil || *g.CeilingFt < *e.CeilingFt) {
+		v := *g.CeilingFt
+		e.CeilingFt, e.CeilingFrom = &v, label
+	}
+	if g.VisibilitySM != nil && (e.VisibilitySM == nil || *g.VisibilitySM < *e.VisibilitySM) {
+		v := *g.VisibilitySM
+		e.VisibilitySM, e.VisibilityFrom = &v, label
+	}
+	if g.WindKt != nil && (e.WindKt == nil || *g.WindKt > *e.WindKt) {
+		v := *g.WindKt
+		e.WindKt, e.WindFrom = &v, label
+	}
+	if g.GustKt != nil && (e.GustKt == nil || *g.GustKt > *e.GustKt) {
+		v := *g.GustKt
+		e.GustKt, e.GustFrom = &v, label
+	}
+	if w := strings.TrimSpace(g.Weather); w != "" {
+		for _, seen := range e.Weather {
+			if seen == w {
+				return
+			}
+		}
+		e.Weather = append(e.Weather, w)
+	}
 }
 
 type tafWindowResult struct {
@@ -51,9 +106,8 @@ type tafWindowResult struct {
 	Name       string         `json:"name"`
 	WindowFrom string         `json:"window_from"`
 	WindowTo   string         `json:"window_to"`
-	Prevailing *tafGroupView  `json:"prevailing"`
-	WorstCase  *tafGroupView  `json:"worst_case"`
-	DrivenBy   string         `json:"worst_case_driven_by,omitempty"`
+	Prevailing *tafEnvelope   `json:"prevailing"`
+	WorstCase  *tafEnvelope   `json:"worst_case"`
 	Groups     []tafGroupView `json:"groups"`
 	TafRaw     string         `json:"taf_raw"`
 	IssueTime  string         `json:"issue_time"`
@@ -76,6 +130,8 @@ func tafGroupFrom(p awcTafPeriod) tafGroupView {
 		CeilingFt:    optCeiling(p.Clouds, p.VertVis),
 		VisibilitySM: optFloat(p.Visib),
 		Wind:         windText(p.Wdir, p.Wspd, p.Wgst),
+		WindKt:       optFloat(p.Wspd),
+		GustKt:       optFloat(p.Wgst),
 	}
 	if g.Category == "" && (len(p.Clouds) > 0 || p.Visib.Valid) {
 		g.Category = "VFR"
@@ -86,27 +142,10 @@ func tafGroupFrom(p awcTafPeriod) tafGroupView {
 	return g
 }
 
-// worse reports whether a is worse than b by category, then ceiling.
-func worse(a, b *tafGroupView) bool {
-	if b == nil {
-		return true
-	}
-	ra, rb := categoryRank(a.Category), categoryRank(b.Category)
-	if ra != rb {
-		return ra < rb
-	}
-	ca, cb := 1e9, 1e9
-	if a.CeilingFt != nil {
-		ca = *a.CeilingFt
-	}
-	if b.CeilingFt != nil {
-		cb = *b.CeilingFt
-	}
-	return ca < cb
-}
-
 // buildTafWindow resolves TAF change groups overlapping [from, to].
-// Prevailing uses base/FM/BECMG groups; worst case also counts TEMPO/PROB.
+// Prevailing folds base/FM/BECMG groups; worst case also folds TEMPO/PROB.
+// Each element (category, ceiling, visibility, wind, gust) keeps its own
+// extreme, so a low-visibility TEMPO is not hidden by a lower-ceiling group.
 func buildTafWindow(t awcTaf, from, to time.Time) tafWindowResult {
 	res := tafWindowResult{
 		IcaoID: t.IcaoID, Name: t.Name, TafRaw: t.RawTAF, IssueTime: t.IssueTime,
@@ -123,15 +162,17 @@ func buildTafWindow(t awcTaf, from, to time.Time) tafWindowResult {
 		}
 		g := tafGroupFrom(p)
 		res.Groups = append(res.Groups, g)
-		gg := g
-		temporary := g.Change == "TEMPO" || g.Change == "PROB"
-		if !temporary && worse(&gg, res.Prevailing) {
-			res.Prevailing = &gg
+		temporary := g.Change == "TEMPO" || strings.HasPrefix(g.Change, "PROB")
+		if !temporary {
+			if res.Prevailing == nil {
+				res.Prevailing = &tafEnvelope{Weather: []string{}}
+			}
+			res.Prevailing.add(g)
 		}
-		if worse(&gg, res.WorstCase) {
-			res.WorstCase = &gg
-			res.DrivenBy = fmt.Sprintf("%s %s to %s", g.Change, g.From, g.To)
+		if res.WorstCase == nil {
+			res.WorstCase = &tafEnvelope{Weather: []string{}}
 		}
+		res.WorstCase.add(g)
 	}
 	if len(res.Groups) == 0 {
 		res.Note = "the requested window is outside this TAF's validity period"
@@ -147,7 +188,7 @@ func newNovelTafWindowCmd(flags *rootFlags) *cobra.Command {
 		Short: "See prevailing and worst-case forecast wind, visibility, ceiling and flight category for your arrival window.",
 		Long: "See prevailing and worst-case forecast wind, visibility, ceiling and flight category for your arrival window.\n\n" +
 			"Use this command for one airport's forecast conditions at a specific arrival/departure window. Do NOT use this command for a multi-airport preflight package; use 'brief' instead. " +
-			"Prevailing conditions come from base, FM and BECMG groups; the worst case also counts TEMPO and PROB groups. " + awcNotice,
+			"Prevailing conditions come from base, FM and BECMG groups; the worst case also counts TEMPO and PROB groups. Each element is reported at its own extreme with the group that drives it: worst flight category, lowest ceiling, lowest visibility, strongest wind and strongest gust. " + awcNotice,
 		Example: strings.Trim(`
   aviationweather-pp-cli taf-window KPDX --eta 3h --pad 1h
   aviationweather-pp-cli taf-window KSEA --from 2026-12-05T20:00:00Z --to 2026-12-05T22:00:00Z --agent`, "\n"),
@@ -155,9 +196,6 @@ func newNovelTafWindowCmd(flags *rootFlags) *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
-			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "taf-window")
 			}
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
@@ -183,6 +221,10 @@ func newNovelTafWindowCmd(flags *rootFlags) *cobra.Command {
 			}
 			if !to.After(from) {
 				return usageErr(fmt.Errorf("window end must be after window start"))
+			}
+			// Validate inputs first so a dry run never previews an invalid call.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "taf-window")
 			}
 			c, err := flags.newClient()
 			if err != nil {

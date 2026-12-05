@@ -5,6 +5,7 @@ package cli
 import (
 	"encoding/json"
 	"math"
+	"strings"
 	"testing"
 	"time"
 )
@@ -167,7 +168,7 @@ func TestTafWindowPrevailingVsTempo(t *testing.T) {
 	if res.Prevailing == nil || res.Prevailing.Category != "VFR" {
 		t.Fatalf("prevailing = %+v", res.Prevailing)
 	}
-	if res.WorstCase == nil || res.WorstCase.Category != "IFR" || res.WorstCase.Change != "TEMPO" {
+	if res.WorstCase == nil || res.WorstCase.Category != "IFR" || !strings.HasPrefix(res.WorstCase.CategoryFrom, "TEMPO") {
 		t.Fatalf("worst = %+v", res.WorstCase)
 	}
 	if len(res.Groups) != 2 {

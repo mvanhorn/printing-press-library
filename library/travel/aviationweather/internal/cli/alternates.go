@@ -116,9 +116,6 @@ func newNovelAlternatesCmd(flags *rootFlags) *cobra.Command {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "alternates")
-			}
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
 				_ = cmd.Usage()
@@ -129,6 +126,10 @@ func newNovelAlternatesCmd(flags *rootFlags) *cobra.Command {
 			}
 			if radius <= 0 || radius > 250 {
 				return usageErr(fmt.Errorf("--radius must be between 1 and 250 NM"))
+			}
+			// Validate inputs first so a dry run never previews an invalid call.
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "alternates")
 			}
 			c, err := flags.newClient()
 			if err != nil {

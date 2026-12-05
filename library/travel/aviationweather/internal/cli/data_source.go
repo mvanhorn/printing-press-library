@@ -1313,6 +1313,8 @@ func parseLocalListQuery(params map[string]string) localListQuery {
 			q.equality[key] = val
 		}
 	}
+	// AWC query parameters are API selectors, not stored field names.
+	awcAdjustLocalQuery(&q)
 	// Page 1 still uses the server's default page size, which this store
 	// does not know. Any supplied page without a usable limit fails closed.
 	if page >= 1 && q.limit < 0 {
