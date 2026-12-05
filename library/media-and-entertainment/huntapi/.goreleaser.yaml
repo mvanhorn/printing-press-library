@@ -1,0 +1,55 @@
+version: 2
+project_name: huntapi-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: huntapi-pp-cli
+    main: ./cmd/huntapi-pp-cli
+    binary: huntapi-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/huntapi/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: huntapi-pp-mcp
+    main: ./cmd/huntapi-pp-mcp
+    binary: huntapi-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: huntapi-pp-cli
+    repository:
+      owner: josselinlbe
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history."
+    install: |
+      bin.install "huntapi-pp-cli"
+      bin.install "huntapi-pp-mcp"

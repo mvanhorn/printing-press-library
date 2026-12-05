@@ -1,0 +1,256 @@
+{
+  "api_name": "huntapi",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "huntapi-mcp",
+      "url": "https://github.com/huntapi/huntapi-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 6,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "huntapi-cli",
+      "url": "https://github.com/huntapi/huntapi-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 7,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "huntapi-python",
+      "url": "https://github.com/huntapi/huntapi-python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "huntapi-node",
+      "url": "https://github.com/huntapi/huntapi-node",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-04T11:10:42Z",
+  "novel_features": [
+    {
+      "name": "One-shot download",
+      "command": "download",
+      "description": "Turn a media URL into a saved video or audio file in one command: submit, wait with progress, save.",
+      "rationale": "Chains submit, job polling and file save, and reuses an earlier job for the same URL and download options from the local store instead of paying again.",
+      "example": "huntapi-pp-cli download 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --audio --save ./media",
+      "why_it_matters": "Reach for this when an agent needs the actual file for a URL: one call instead of three. A new download costs 1 credit; the same URL with the same options is reused for free (pass --force to pay again).",
+      "group": "From URL to file"
+    },
+    {
+      "name": "Free pre-flight",
+      "command": "preflight",
+      "description": "Check a list of URLs for free and drop unavailable, too long, too large or already-downloaded items before spending credits.",
+      "rationale": "Joins free metadata, the local job history and the live credit balance, which no single API call does.",
+      "example": "huntapi-pp-cli preflight urls.txt --max-duration 3600 --out kept.txt --agent",
+      "why_it_matters": "Run this before any batch so credits only go to URLs that will succeed and are not already downloaded.",
+      "group": "Credit-aware batches"
+    },
+    {
+      "name": "Local job history",
+      "command": "history",
+      "description": "List the download jobs this CLI submitted or polled, with status, title and hosted file URL, even after a webhook was lost.",
+      "rationale": "HuntAPI has no list-jobs endpoint; the CLI records every job it submits or polls in a local store.",
+      "example": "huntapi-pp-cli history --status Running --since 7d --agent",
+      "why_it_matters": "Use this to find earlier jobs and their file URLs without keeping your own ledger.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Reconcile jobs",
+      "command": "reconcile",
+      "description": "Refresh every unfinished job at once, save finished files and optionally retry failures under a credit cap.",
+      "rationale": "Driven by the local job history, which the API cannot list.",
+      "example": "huntapi-pp-cli reconcile --save ./media --retry-failed --max-credits 5",
+      "why_it_matters": "Use this after a crash or lost webhooks to recover every job without re-submitting the ones that finished. --retry-failed spends 1 credit per resubmit, capped by --max-credits and your balance.",
+      "group": "Credit-aware batches"
+    },
+    {
+      "name": "Spend and runway",
+      "command": "spend",
+      "description": "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal.",
+      "rationale": "Computed from local jobs and usage snapshots over time; the API only returns the current balance.",
+      "example": "huntapi-pp-cli spend --by week --since 30d --agent",
+      "why_it_matters": "Use this to plan crawl size against the remaining credits and the renewal date.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Download manifest",
+      "command": "manifest",
+      "description": "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved.",
+      "rationale": "A local join of jobs, metadata snapshots and saved files that no API call returns.",
+      "example": "huntapi-pp-cli manifest --since 7d --format jsonl",
+      "why_it_matters": "Use this to hand a dataset or archive its provenance file in one step; --saved-only keeps only files saved to disk.",
+      "group": "Local state that compounds"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "One-shot download",
+      "command": "download",
+      "description": "Turn a media URL into a saved video or audio file in one command: submit, wait with progress, save.",
+      "rationale": "Chains submit, job polling and file save, and reuses an earlier job for the same URL and download options from the local store instead of paying again.",
+      "example": "huntapi-pp-cli download 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --audio --save ./media",
+      "why_it_matters": "Reach for this when an agent needs the actual file for a URL: one call instead of three. A new download costs 1 credit; the same URL with the same options is reused for free (pass --force to pay again).",
+      "group": "From URL to file"
+    },
+    {
+      "name": "Free pre-flight",
+      "command": "preflight",
+      "description": "Check a list of URLs for free and drop unavailable, too long, too large or already-downloaded items before spending credits.",
+      "rationale": "Joins free metadata, the local job history and the live credit balance, which no single API call does.",
+      "example": "huntapi-pp-cli preflight urls.txt --max-duration 3600 --out kept.txt --agent",
+      "why_it_matters": "Run this before any batch so credits only go to URLs that will succeed and are not already downloaded.",
+      "group": "Credit-aware batches"
+    },
+    {
+      "name": "Local job history",
+      "command": "history",
+      "description": "List the download jobs this CLI submitted or polled, with status, title and hosted file URL, even after a webhook was lost.",
+      "rationale": "HuntAPI has no list-jobs endpoint; the CLI records every job it submits or polls in a local store.",
+      "example": "huntapi-pp-cli history --status Running --since 7d --agent",
+      "why_it_matters": "Use this to find earlier jobs and their file URLs without keeping your own ledger.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Reconcile jobs",
+      "command": "reconcile",
+      "description": "Refresh every unfinished job at once, save finished files and optionally retry failures under a credit cap.",
+      "rationale": "Driven by the local job history, which the API cannot list.",
+      "example": "huntapi-pp-cli reconcile --save ./media --retry-failed --max-credits 5",
+      "why_it_matters": "Use this after a crash or lost webhooks to recover every job without re-submitting the ones that finished. --retry-failed spends 1 credit per resubmit, capped by --max-credits and your balance.",
+      "group": "Credit-aware batches"
+    },
+    {
+      "name": "Spend and runway",
+      "command": "spend",
+      "description": "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal.",
+      "rationale": "Computed from local jobs and usage snapshots over time; the API only returns the current balance.",
+      "example": "huntapi-pp-cli spend --by week --since 30d --agent",
+      "why_it_matters": "Use this to plan crawl size against the remaining credits and the renewal date.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Download manifest",
+      "command": "manifest",
+      "description": "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved.",
+      "rationale": "A local join of jobs, metadata snapshots and saved files that no API call returns.",
+      "example": "huntapi-pp-cli manifest --since 7d --format jsonl",
+      "why_it_matters": "Use this to hand a dataset or archive its provenance file in one step; --saved-only keeps only files saved to disk.",
+      "group": "Local state that compounds"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "HUNTAPI_API_KEY"
+  },
+  "narrative": {
+    "display_name": "HuntAPI",
+    "headline": "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history.",
+    "value_prop": "Download video and audio from YouTube, TikTok, Instagram, X, Vimeo, Twitch, Reddit and more without running yt-dlp yourself. download waits for the job and saves the file, preflight filters a URL list for free before you spend credits, and history, spend and manifest keep the history the API itself does not.",
+    "quickstart": [
+      {
+        "command": "huntapi-pp-cli doctor --dry-run",
+        "comment": "Check the install and configuration without calling the API"
+      },
+      {
+        "command": "huntapi-pp-cli usage --select remaining,renewal_date",
+        "comment": "See how many credits are left before downloading anything"
+      },
+      {
+        "command": "huntapi-pp-cli media --query 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --select metadata.title,metadata.duration,metadata.filesize_human",
+        "comment": "Inspect a URL for free: title, duration and file size"
+      },
+      {
+        "command": "huntapi-pp-cli download 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --audio --save ./media",
+        "comment": "Download the audio as mp3 and save it locally (1 credit)"
+      },
+      {
+        "command": "huntapi-pp-cli history --since 1d --json --select id,status,title,response_url",
+        "comment": "Review what you downloaded and the hosted file URLs"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 Invalid API Key",
+        "fix": "export HUNTAPI_API_KEY=\u003cyour key from https://app.huntapi.com\u003e"
+      },
+      {
+        "symptom": "HTTP 402 on a download",
+        "fix": "You are out of credits: check huntapi-pp-cli usage and top up at https://www.huntapi.com/pricing"
+      },
+      {
+        "symptom": "HTTP 403 (exit 4) on stats",
+        "fix": "Health stats are enabled per account; contact HuntAPI support to activate them. Your key is fine."
+      },
+      {
+        "symptom": "A job ends in Error for a private, deleted or age-restricted video",
+        "fix": "Run huntapi-pp-cli preflight on the URL list first; it drops URLs whose metadata cannot be read"
+      }
+    ],
+    "when_to_use": "Use this CLI when a task needs the video or audio file, or the metadata, of a public media URL (YouTube, TikTok, Instagram, Facebook, X, Vimeo, Twitch, Reddit, SoundCloud and others). It is the right choice for batch downloads where credits matter, for audio extraction ahead of transcription, and for keeping a record of which files came from which URLs.",
+    "anti_triggers": [
+      "Do not use it to download private, deleted or age-restricted content; the API refuses those",
+      "Do not use it for live-stream recording or clipping a time range other than a maximum duration",
+      "Do not use it for transcription or summarization; download the audio and pass it to a speech-to-text tool"
+    ],
+    "recipes": [
+      {
+        "title": "Audio for a transcription pipeline",
+        "command": "huntapi-pp-cli download 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --audio --max-duration 1800 --save ./audio",
+        "explanation": "Saves an mp3 capped at 30 minutes (1 credit). A later run with the same options reuses the job instead of paying again; different options, or --force, submit a new download."
+      },
+      {
+        "title": "Filter a list before paying",
+        "command": "huntapi-pp-cli preflight urls.txt --max-duration 3600 --out kept.txt",
+        "explanation": "Free metadata check that drops unavailable, too long or already-downloaded URLs and compares the rest with your credits."
+      },
+      {
+        "title": "Small metadata for an agent",
+        "command": "huntapi-pp-cli media --query 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --agent --select metadata.title,metadata.channel,metadata.duration,metadata.filesize_human,metadata.extractor",
+        "explanation": "The metadata payload is wide and nested under metadata; --select keeps only the fields the agent needs."
+      },
+      {
+        "title": "Recover after a crash",
+        "command": "huntapi-pp-cli reconcile --save ./media",
+        "explanation": "Re-polls every unfinished job and saves the files that finished meanwhile."
+      },
+      {
+        "title": "Weekly credit check",
+        "command": "huntapi-pp-cli spend --by week --since 30d",
+        "explanation": "Shows spend per week, burn rate and days left until renewal."
+      }
+    ],
+    "trigger_phrases": [
+      "download this video",
+      "get the audio from this YouTube link",
+      "how big is this video",
+      "how many HuntAPI credits are left",
+      "use huntapi",
+      "run huntapi"
+    ]
+  },
+  "homepage": "https://www.huntapi.com"
+}

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-04T16:38:38.633496Z",
+  "cli_dir": "\u003ccli-dir\u003e",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-04T16:30:44.755744Z"
+  }
+}

@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/huntapi-pp-cli
+/huntapi-pp-cli.exe
+/huntapi-pp-mcp
+/huntapi-pp-mcp.exe
+/bin/
+/build/
+/dist/

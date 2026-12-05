@@ -1,0 +1,2001 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HuntAPI",
+    "description": "HuntAPI downloads video and audio from public media URLs (YouTube, TikTok, Instagram, Facebook, X, Vimeo, Twitch, Reddit, Dailymotion, SoundCloud and more) and extracts their metadata. Authenticate with an API key sent in the x-api-key header (HUNTAPI_API_KEY).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.huntapi.com",
+      "description": "API Server"
+    }
+  ],
+  "paths": {
+    "/v1/stats": {
+      "get": {
+        "summary": "Stats",
+        "description": "Infrastructure health for an engine or endpoint over the last hour. Not scoped to your account or tenant. Enabled per account: HTTP 403 means contact support to activate it.",
+        "operationId": "stats",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "engine",
+            "in": "query",
+            "required": false,
+            "description": "API family to check, for example `video`. Provide at least `engine` or `path`.",
+            "schema": {
+              "type": "string",
+              "description": "API family to check, for example `video`. Provide at least `engine` or `path`."
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "description": "Specific endpoint to check, for example `/v1/video/download`. If you also pass `engine`, use an endpoint from that API.",
+            "schema": {
+              "type": "string",
+              "description": "Specific endpoint to check, for example `/v1/video/download`. If you also pass `engine`, use an endpoint from that API."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "nullable": true
+                    },
+                    "engine": {
+                      "type": "string"
+                    },
+                    "health": {
+                      "type": "string"
+                    },
+                    "window": {
+                      "type": "string"
+                    },
+                    "success_rate": {
+                      "type": "number"
+                    },
+                    "avg_response_time_ms": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "Engine health snapshot": {
+                    "value": {
+                      "path": null,
+                      "engine": "video",
+                      "health": "operational",
+                      "window": "1h",
+                      "success_rate": 99.412,
+                      "avg_response_time_ms": 840
+                    }
+                  },
+                  "Path health snapshot": {
+                    "value": {
+                      "path": "/v1/video/download",
+                      "engine": "video",
+                      "health": "operational",
+                      "window": "1h",
+                      "success_rate": 99.412,
+                      "avg_response_time_ms": 840
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request \u2014 missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded\u2026` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required \u2014 your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error \u2014 something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/media/metadata": {
+      "get": {
+        "summary": "Media Metadata",
+        "description": "Free: get a media URL's file size and full metadata without downloading the file.",
+        "operationId": "media-metadata",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Public media URL to inspect: YouTube (videos, Shorts, lives), TikTok, Instagram, Facebook, X, Vimeo, Twitch, Reddit, Dailymotion, SoundCloud and many other video and audio sites, plus Gemini, ChatGPT, Claude and NotebookLM share links.\n\nReturns the **file size** (`filesize`, `filesize_human`) and full metadata (title, duration, channel, engagement, codecs, resolution, chapters, subtitles\u2026) **without downloading** the file. **Free: 0 credits.**\n\n**Notes:** Some URLs cannot be inspected:\n\n- **Private content**\n- **Unavailable / deleted content**\n- **Age restricted content**\n\nIn these cases, the API returns an explanatory error message.",
+            "schema": {
+              "type": "string",
+              "description": "Public media URL to inspect: YouTube (videos, Shorts, lives), TikTok, Instagram, Facebook, X, Vimeo, Twitch, Reddit, Dailymotion, SoundCloud and many other video and audio sites, plus Gemini, ChatGPT, Claude and NotebookLM share links.\n\nReturns the **file size** (`filesize`, `filesize_human`) and full metadata (title, duration, channel, engagement, codecs, resolution, chapters, subtitles\u2026) **without downloading** the file. **Free: 0 credits.**\n\n**Notes:** Some URLs cannot be inspected:\n\n- **Private content**\n- **Unavailable / deleted content**\n- **Age restricted content**\n\nIn these cases, the API returns an explanatory error message."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "abr": {
+                          "type": "number"
+                        },
+                        "asr": {
+                          "type": "integer"
+                        },
+                        "ext": {
+                          "type": "string"
+                        },
+                        "fps": {
+                          "type": "integer"
+                        },
+                        "tbr": {
+                          "type": "number"
+                        },
+                        "vbr": {
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "album": {
+                          "nullable": true
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "track": {
+                          "nullable": true
+                        },
+                        "width": {
+                          "type": "integer"
+                        },
+                        "acodec": {
+                          "type": "string"
+                        },
+                        "artist": {
+                          "nullable": true
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "vcodec": {
+                          "type": "string"
+                        },
+                        "channel": {
+                          "type": "string"
+                        },
+                        "is_live": {
+                          "type": "boolean"
+                        },
+                        "chapters": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "end_time": {
+                                "type": "integer"
+                              },
+                              "start_time": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "duration": {
+                          "type": "integer"
+                        },
+                        "filesize": {
+                          "type": "integer"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "uploader": {
+                          "type": "string"
+                        },
+                        "was_live": {
+                          "type": "boolean"
+                        },
+                        "age_limit": {
+                          "type": "integer"
+                        },
+                        "extractor": {
+                          "type": "string"
+                        },
+                        "format_id": {
+                          "type": "string"
+                        },
+                        "thumbnail": {
+                          "type": "string"
+                        },
+                        "timestamp": {
+                          "type": "integer"
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "channel_id": {
+                          "type": "string"
+                        },
+                        "like_count": {
+                          "type": "integer"
+                        },
+                        "resolution": {
+                          "type": "string"
+                        },
+                        "thumbnails": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "integer"
+                              },
+                              "height": {
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        },
+                        "view_count": {
+                          "type": "integer"
+                        },
+                        "channel_url": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "live_status": {
+                          "type": "string"
+                        },
+                        "upload_date": {
+                          "type": "integer"
+                        },
+                        "uploader_id": {
+                          "type": "string"
+                        },
+                        "webpage_url": {
+                          "type": "string"
+                        },
+                        "aspect_ratio": {
+                          "type": "number"
+                        },
+                        "availability": {
+                          "type": "string"
+                        },
+                        "original_url": {
+                          "type": "string"
+                        },
+                        "release_year": {
+                          "nullable": true
+                        },
+                        "repost_count": {
+                          "nullable": true
+                        },
+                        "uploader_url": {
+                          "type": "string"
+                        },
+                        "comment_count": {
+                          "type": "integer"
+                        },
+                        "dynamic_range": {
+                          "type": "string"
+                        },
+                        "audio_channels": {
+                          "type": "integer"
+                        },
+                        "audio_filesize": {
+                          "type": "integer"
+                        },
+                        "filesize_human": {
+                          "type": "string"
+                        },
+                        "duration_string": {
+                          "type": "string"
+                        },
+                        "playable_in_embed": {
+                          "type": "boolean"
+                        },
+                        "release_timestamp": {
+                          "nullable": true
+                        },
+                        "filesize_estimated": {
+                          "type": "boolean"
+                        },
+                        "subtitle_languages": {
+                          "nullable": true
+                        },
+                        "channel_is_verified": {
+                          "nullable": true
+                        },
+                        "audio_filesize_human": {
+                          "type": "string"
+                        },
+                        "channel_follower_count": {
+                          "type": "integer"
+                        },
+                        "has_automatic_captions": {
+                          "type": "boolean"
+                        },
+                        "audio_filesize_estimated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "YouTube video (exact size)": {
+                    "value": {
+                      "metadata": {
+                        "id": "3g3Eow41B6I",
+                        "abr": 129.486,
+                        "asr": 44100,
+                        "ext": "mp4",
+                        "fps": 25,
+                        "tbr": 6159.209,
+                        "vbr": 6029.723,
+                        "tags": [
+                          "Interview",
+                          "comment faire une interview",
+                          "astuce tournage interview",
+                          "faire une interview professionnelle",
+                          "tuto interview"
+                        ],
+                        "album": null,
+                        "title": "Faire une interview Multicam avec UNE SEULE cam\u00e9ra",
+                        "track": null,
+                        "width": 3840,
+                        "acodec": "mp4a.40.2",
+                        "artist": null,
+                        "height": 2160,
+                        "vcodec": "vp9",
+                        "channel": "Alex Jackson",
+                        "is_live": false,
+                        "chapters": [
+                          {
+                            "title": "Intro cin\u00e9matique",
+                            "end_time": 34,
+                            "start_time": 0
+                          },
+                          {
+                            "title": "Astuce n\u00b01",
+                            "end_time": 89,
+                            "start_time": 34
+                          },
+                          {
+                            "title": "La r\u00e8gle des 30",
+                            "end_time": 114,
+                            "start_time": 89
+                          }
+                        ],
+                        "duration": 432,
+                        "filesize": 332659996,
+                        "language": "fr",
+                        "uploader": "Alex Jackson",
+                        "was_live": false,
+                        "age_limit": 0,
+                        "extractor": "Youtube",
+                        "format_id": "313+140",
+                        "thumbnail": "https://i.ytimg.com/vi_webp/3g3Eow41B6I/maxresdefault.webp",
+                        "timestamp": 1712243048,
+                        "categories": [
+                          "Education"
+                        ],
+                        "channel_id": "UCW0GdGxlRENND_ft84Cp5vg",
+                        "like_count": 4136,
+                        "resolution": "3840x2160",
+                        "thumbnails": [
+                          {
+                            "url": "https://i.ytimg.com/vi_webp/3g3Eow41B6I/maxresdefault.webp",
+                            "width": 1920,
+                            "height": 1080
+                          },
+                          {
+                            "url": "https://i.ytimg.com/vi/3g3Eow41B6I/hq720.jpg",
+                            "width": 1280,
+                            "height": 720
+                          }
+                        ],
+                        "view_count": 99574,
+                        "channel_url": "https://www.youtube.com/channel/UCW0GdGxlRENND_ft84Cp5vg",
+                        "description": "\ud83c\udf81 Starter Pack DaVinci Resolve GRATUIT : https://formations.alexjackson.io/starter-pack-davinci-resolve\n(2 co\u2026",
+                        "live_status": "not_live",
+                        "upload_date": 1712188800,
+                        "uploader_id": "@AlexJacksonVisuals",
+                        "webpage_url": "https://www.youtube.com/watch?v=3g3Eow41B6I",
+                        "aspect_ratio": 1.78,
+                        "availability": "public",
+                        "original_url": "https://www.youtube.com/watch?v=3g3Eow41B6I",
+                        "release_year": null,
+                        "repost_count": null,
+                        "uploader_url": "https://www.youtube.com/@AlexJacksonVisuals",
+                        "comment_count": 85,
+                        "dynamic_range": "SDR",
+                        "audio_channels": 2,
+                        "audio_filesize": 7075841,
+                        "filesize_human": "332.7 MB",
+                        "duration_string": "7:12",
+                        "playable_in_embed": true,
+                        "release_timestamp": null,
+                        "filesize_estimated": false,
+                        "subtitle_languages": null,
+                        "channel_is_verified": null,
+                        "audio_filesize_human": "7.1 MB",
+                        "channel_follower_count": 109000,
+                        "has_automatic_captions": true,
+                        "audio_filesize_estimated": false
+                      }
+                    }
+                  },
+                  "Facebook video (size read from the file)": {
+                    "value": {
+                      "metadata": {
+                        "id": "10153231379946729",
+                        "abr": null,
+                        "asr": null,
+                        "ext": "mp4",
+                        "fps": null,
+                        "tbr": null,
+                        "vbr": null,
+                        "tags": null,
+                        "album": null,
+                        "title": "How to Share With Just Friends",
+                        "track": null,
+                        "width": null,
+                        "acodec": null,
+                        "artist": null,
+                        "height": null,
+                        "vcodec": null,
+                        "channel": "Facebook",
+                        "is_live": null,
+                        "chapters": null,
+                        "duration": 74.304,
+                        "filesize": 5388007,
+                        "language": null,
+                        "uploader": "Facebook",
+                        "was_live": null,
+                        "age_limit": null,
+                        "extractor": "Facebook",
+                        "format_id": "hd",
+                        "thumbnail": null,
+                        "timestamp": 1417766402,
+                        "categories": null,
+                        "channel_id": null,
+                        "like_count": null,
+                        "resolution": null,
+                        "thumbnails": [],
+                        "view_count": 2826378,
+                        "channel_url": null,
+                        "description": "How to share with just friends.",
+                        "live_status": null,
+                        "upload_date": 1417737600,
+                        "uploader_id": "100064860875397",
+                        "webpage_url": "https://www.facebook.com/watch/?v=10153231379946729",
+                        "aspect_ratio": null,
+                        "availability": null,
+                        "original_url": "https://www.facebook.com/watch/?v=10153231379946729",
+                        "release_year": null,
+                        "repost_count": null,
+                        "uploader_url": null,
+                        "comment_count": null,
+                        "dynamic_range": "SDR",
+                        "audio_channels": null,
+                        "audio_filesize": null,
+                        "filesize_human": "5.4 MB",
+                        "duration_string": "1:14",
+                        "playable_in_embed": null,
+                        "release_timestamp": null,
+                        "filesize_estimated": false,
+                        "subtitle_languages": null,
+                        "channel_is_verified": null,
+                        "audio_filesize_human": null,
+                        "channel_follower_count": null,
+                        "has_automatic_captions": false,
+                        "audio_filesize_estimated": null
+                      }
+                    }
+                  },
+                  "X post (size estimated from bitrate)": {
+                    "value": {
+                      "metadata": {
+                        "id": "1732820284301058052",
+                        "abr": 128,
+                        "asr": null,
+                        "ext": "mp4",
+                        "fps": null,
+                        "tbr": 1588.92,
+                        "vbr": 1460.92,
+                        "tags": null,
+                        "album": null,
+                        "title": "SpaceX - At dawn from the gateway to Mars, the launch of Starship\u2019s second fli...",
+                        "track": null,
+                        "width": 1920,
+                        "acodec": null,
+                        "artist": null,
+                        "height": 1080,
+                        "vcodec": "avc1.640032",
+                        "channel": "SpaceX",
+                        "is_live": null,
+                        "chapters": null,
+                        "duration": 114.322,
+                        "filesize": 22706064,
+                        "language": null,
+                        "uploader": "SpaceX",
+                        "was_live": null,
+                        "age_limit": 0,
+                        "extractor": "Twitter",
+                        "format_id": "hls-1460+hls-audio-128000-Audio",
+                        "thumbnail": "https://pbs.twimg.com/ext_tw_video_thumb/1732820284301058052/pu/img/A-6jgWgxmMJ43_YO.jpg?name=orig",
+                        "timestamp": 1701972573,
+                        "categories": null,
+                        "channel_id": "34743251",
+                        "like_count": 33756,
+                        "resolution": "1920x1080",
+                        "thumbnails": [
+                          {
+                            "url": "https://pbs.twimg.com/ext_tw_video_thumb/1732820284301058052/pu/img/A-6jgWgxmMJ43_YO.jpg?name=large",
+                            "width": 1920,
+                            "height": 1080
+                          },
+                          {
+                            "url": "https://pbs.twimg.com/ext_tw_video_thumb/1732820284301058052/pu/img/A-6jgWgxmMJ43_YO.jpg?name=orig",
+                            "width": 1920,
+                            "height": 1080
+                          }
+                        ],
+                        "view_count": 5084668,
+                        "channel_url": "https://twitter.com/SpaceX",
+                        "description": "At dawn from the gateway to Mars, the launch of Starship\u2019s second flight test https://t.co/ffKnsVKwG4",
+                        "live_status": null,
+                        "upload_date": 1701907200,
+                        "uploader_id": "SpaceX",
+                        "webpage_url": "https://x.com/SpaceX/status/1732824684683784516",
+                        "aspect_ratio": 1.78,
+                        "availability": null,
+                        "original_url": "https://x.com/SpaceX/status/1732824684683784516",
+                        "release_year": null,
+                        "repost_count": 6545,
+                        "uploader_url": "https://twitter.com/SpaceX",
+                        "comment_count": 2404,
+                        "dynamic_range": "SDR",
+                        "audio_channels": null,
+                        "audio_filesize": null,
+                        "filesize_human": "22.7 MB",
+                        "duration_string": "1:54",
+                        "playable_in_embed": null,
+                        "release_timestamp": null,
+                        "filesize_estimated": true,
+                        "subtitle_languages": [
+                          "en"
+                        ],
+                        "channel_is_verified": null,
+                        "audio_filesize_human": null,
+                        "channel_follower_count": null,
+                        "has_automatic_captions": false,
+                        "audio_filesize_estimated": null
+                      }
+                    }
+                  },
+                  "SoundCloud track (audio only)": {
+                    "value": {
+                      "metadata": {
+                        "id": "293",
+                        "abr": 160,
+                        "asr": null,
+                        "ext": "m4a",
+                        "fps": null,
+                        "tbr": 160,
+                        "vbr": 0,
+                        "tags": [
+                          "downtempo"
+                        ],
+                        "album": null,
+                        "title": "Flickermood",
+                        "track": "Flickermood",
+                        "width": null,
+                        "acodec": "mp4a.40.2",
+                        "artist": "Forss",
+                        "height": null,
+                        "vcodec": "none",
+                        "channel": "Forss",
+                        "is_live": null,
+                        "chapters": null,
+                        "duration": 213.886,
+                        "filesize": 4277720,
+                        "language": null,
+                        "uploader": "Forss",
+                        "was_live": null,
+                        "age_limit": null,
+                        "extractor": "Soundcloud",
+                        "format_id": "hls_aac_160k",
+                        "thumbnail": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-original.jpg",
+                        "timestamp": 1190472346,
+                        "categories": null,
+                        "channel_id": null,
+                        "like_count": 2583,
+                        "resolution": "audio only",
+                        "thumbnails": [
+                          {
+                            "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-t500x500.jpg",
+                            "width": 500,
+                            "height": 500
+                          },
+                          {
+                            "url": "https://i1.sndcdn.com/artworks-000067273316-smsiqx-crop.jpg",
+                            "width": 400,
+                            "height": 400
+                          }
+                        ],
+                        "view_count": 975338,
+                        "channel_url": "https://soundcloud.com/forss",
+                        "description": "From the Soulhack album,&nbsp;recently featured in this ad <a href=\"https://www.dswshoes.com/tv_commercial.js\u2026",
+                        "live_status": null,
+                        "upload_date": 1190419200,
+                        "uploader_id": "183",
+                        "webpage_url": "https://soundcloud.com/forss/flickermood",
+                        "aspect_ratio": null,
+                        "availability": null,
+                        "original_url": "https://soundcloud.com/forss/flickermood",
+                        "release_year": 2003,
+                        "repost_count": 414,
+                        "uploader_url": "https://soundcloud.com/forss",
+                        "comment_count": 402,
+                        "dynamic_range": null,
+                        "audio_channels": null,
+                        "audio_filesize": 4277720,
+                        "filesize_human": "4.3 MB",
+                        "duration_string": "3:33",
+                        "playable_in_embed": null,
+                        "release_timestamp": 1054512000,
+                        "filesize_estimated": true,
+                        "subtitle_languages": null,
+                        "channel_is_verified": null,
+                        "audio_filesize_human": "4.3 MB",
+                        "channel_follower_count": null,
+                        "has_automatic_captions": false,
+                        "audio_filesize_estimated": true
+                      }
+                    }
+                  },
+                  "Gemini share with generated media": {
+                    "value": {
+                      "metadata": {
+                        "id": "a16930e06179",
+                        "abr": null,
+                        "asr": null,
+                        "ext": "mp4",
+                        "fps": null,
+                        "tbr": null,
+                        "vbr": null,
+                        "tags": null,
+                        "album": null,
+                        "media": [
+                          {
+                            "ext": "mp4",
+                            "url": "https://lh3.googleusercontent.com/gg/AJWXcNeiErb-x8u8sce-PIx1ZFpFxmxj78ZD0t0uUlryJ15ZPOCYefx4to39x1umU9UnszyvcKO91y_jDelRQkriw2e-eBjDmCNRG2f4SARTIx879h4HSV_WrGQHSlABhwAJNC95WXIYJfNyC7ZVRX9MSLjHG1rGDtho0JCXckOl9NuDuHE2_Ig=mm,22,18,15",
+                            "type": "video",
+                            "width": 1024,
+                            "height": 1024,
+                            "duration": 180.633,
+                            "filename": "mati_ra_nacha.mp4",
+                            "filesize": 16291054,
+                            "mime_type": "video/mp4",
+                            "thumbnail": "https://lh3.googleusercontent.com/gg/AJWXcNeiErb-x8u8sce-PIx1ZFpFxmxj78ZD0t0uUlryJ15ZPOCYefx4to39x1umU9UnszyvcKO91y_jDelRQkriw2e-eBjDmCNRG2f4SARTIx879h4HSV_WrGQHSlABhwAJNC95WXIYJfNyC7ZVRX9MSLjHG1rGDtho0JCXckOl9NuDuHE2_Ig",
+                            "filesize_human": "16.3 MB"
+                          }
+                        ],
+                        "title": "Make an Odia dj song",
+                        "track": null,
+                        "width": 1024,
+                        "acodec": null,
+                        "artist": null,
+                        "height": 1024,
+                        "vcodec": null,
+                        "channel": "Gemini",
+                        "is_live": null,
+                        "chapters": null,
+                        "duration": 180.633,
+                        "filesize": 16291054,
+                        "language": null,
+                        "messages": [
+                          {
+                            "role": "user",
+                            "text": "Make an Odia dj song"
+                          },
+                          {
+                            "role": "assistant",
+                            "text": "I've created a high-energy Odia DJ track blending Sambalpuri folk rhythms with\u2026"
+                          }
+                        ],
+                        "uploader": null,
+                        "was_live": null,
+                        "age_limit": null,
+                        "extractor": "GeminiShare",
+                        "format_id": null,
+                        "thumbnail": "https://lh3.googleusercontent.com/gg/AJWXcNeiErb-x8u8sce-PIx1ZFpFxmxj78ZD0t0uUlryJ15ZPOCYefx4to39x1umU9UnszyvcKO91y_jDelRQkriw2e-eBjDmCNRG2f4SARTIx879h4HSV_WrGQHSlABhwAJNC95WXIYJfNyC7ZVRX9MSLjHG1rGDtho0JCXckOl9NuDuHE2_Ig",
+                        "timestamp": 1795338483,
+                        "categories": null,
+                        "channel_id": null,
+                        "like_count": null,
+                        "resolution": "1024x1024",
+                        "thumbnails": null,
+                        "view_count": null,
+                        "channel_url": null,
+                        "description": "Make an Odia dj song",
+                        "live_status": null,
+                        "upload_date": 1795338483,
+                        "uploader_id": null,
+                        "webpage_url": "https://gemini.google.com/share/a16930e06179",
+                        "aspect_ratio": null,
+                        "availability": null,
+                        "original_url": "https://share.gemini.google/cvr7GrJT0Apn",
+                        "release_year": null,
+                        "repost_count": null,
+                        "uploader_url": null,
+                        "comment_count": null,
+                        "dynamic_range": null,
+                        "audio_channels": null,
+                        "audio_filesize": null,
+                        "filesize_human": "16.3 MB",
+                        "duration_string": null,
+                        "playable_in_embed": null,
+                        "release_timestamp": null,
+                        "filesize_estimated": false,
+                        "subtitle_languages": null,
+                        "channel_is_verified": null,
+                        "audio_filesize_human": null,
+                        "channel_follower_count": null,
+                        "has_automatic_captions": null,
+                        "audio_filesize_estimated": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request \u2014 missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded\u2026` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required \u2014 your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error \u2014 something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "summary": "Usage",
+        "description": "Retrieve real-time usage statistics and credit balance for your Huntapi account.",
+        "operationId": "usage",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "packs": {
+                      "nullable": true
+                    },
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "end": {
+                          "type": "string"
+                        },
+                        "start": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "account": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "api_key": {
+                      "type": "object",
+                      "properties": {
+                        "alias": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "quotas": {
+                          "type": "object",
+                          "properties": {
+                            "daily": {
+                              "nullable": true
+                            },
+                            "total": {
+                              "nullable": true
+                            },
+                            "weekly": {
+                              "nullable": true
+                            },
+                            "monthly": {
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "expires": {
+                          "nullable": true
+                        },
+                        "category": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "credits": {
+                      "type": "object",
+                      "properties": {
+                        "given": {
+                          "type": "integer"
+                        },
+                        "consumed": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        },
+                        "percent_used": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "remaining": {
+                      "type": "integer"
+                    },
+                    "rate_limit": {
+                      "type": "object",
+                      "properties": {
+                        "per_minute": {
+                          "nullable": true
+                        },
+                        "per_second": {
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "total_used": {
+                      "type": "integer"
+                    },
+                    "renewal_date": {
+                      "type": "string"
+                    },
+                    "subscription": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        },
+                        "percent_used": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Account usage overview": {
+                    "value": {
+                      "packs": null,
+                      "period": {
+                        "end": "2026-04-25",
+                        "start": "2026-03-25"
+                      },
+                      "account": {
+                        "name": "Microsoft",
+                        "slug": "microsoft"
+                      },
+                      "api_key": {
+                        "alias": "my-api-key",
+                        "active": true,
+                        "quotas": {
+                          "daily": null,
+                          "total": null,
+                          "weekly": null,
+                          "monthly": null
+                        },
+                        "expires": null,
+                        "category": "development"
+                      },
+                      "credits": {
+                        "given": 0,
+                        "consumed": 0,
+                        "remaining": 0,
+                        "percent_used": 0
+                      },
+                      "remaining": 0,
+                      "rate_limit": {
+                        "per_minute": null,
+                        "per_second": null
+                      },
+                      "total_used": 15871,
+                      "renewal_date": "2026-04-25",
+                      "subscription": {
+                        "used": 15871,
+                        "total": 50,
+                        "remaining": 0,
+                        "percent_used": 31742
+                      }
+                    }
+                  },
+                  "Account with one-time packs": {
+                    "value": {
+                      "packs": {
+                        "used": 15200000,
+                        "count": 2,
+                        "items": [
+                          {
+                            "id": "cmhtn\u2026",
+                            "used": 12500000,
+                            "title": "Ultimate",
+                            "total": 12500000,
+                            "exhausted": true,
+                            "remaining": 0,
+                            "percent_used": 100,
+                            "purchased_at": "2025-11-10"
+                          },
+                          {
+                            "id": "cmlc9\u2026",
+                            "used": 2700000,
+                            "title": "Ultimate",
+                            "total": 12500000,
+                            "exhausted": false,
+                            "remaining": 9800000,
+                            "percent_used": 21.6,
+                            "purchased_at": "2026-02-07"
+                          }
+                        ],
+                        "total": 25000000,
+                        "current": {
+                          "id": "cmlc9\u2026",
+                          "used": 2700000,
+                          "title": "Ultimate",
+                          "total": 12500000,
+                          "exhausted": false,
+                          "remaining": 9800000,
+                          "percent_used": 21.6,
+                          "purchased_at": "2026-02-07"
+                        },
+                        "remaining": 9800000,
+                        "percent_used": 60.8,
+                        "all_exhausted": false,
+                        "current_index": 2,
+                        "exhausted_count": 1
+                      },
+                      "period": {
+                        "end": "2026-10-01",
+                        "start": "2026-09-01"
+                      },
+                      "account": {
+                        "name": "Microsoft",
+                        "slug": "microsoft"
+                      },
+                      "api_key": {
+                        "alias": "my-api-key",
+                        "active": true,
+                        "quotas": {
+                          "daily": null,
+                          "total": null,
+                          "weekly": null,
+                          "monthly": null
+                        },
+                        "expires": null,
+                        "category": "development"
+                      },
+                      "credits": {
+                        "given": 0,
+                        "consumed": 0,
+                        "remaining": 0,
+                        "percent_used": 0
+                      },
+                      "remaining": 9800000,
+                      "rate_limit": {
+                        "per_minute": null,
+                        "per_second": null
+                      },
+                      "total_used": 15200000,
+                      "renewal_date": "2026-10-01",
+                      "subscription": {
+                        "used": 15200000,
+                        "total": 25000000,
+                        "remaining": 9800000,
+                        "percent_used": 60.8
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request \u2014 missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded\u2026` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required \u2014 your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error \u2014 something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "summary": "Jobs",
+        "description": "Poll status, progress (0\u2013100), and result of an async HuntAPI job.",
+        "operationId": "jobs-id",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Job UUID returned as `job_id` by async endpoints such as `/v1/video/download` and `/v1/audio/download`.\n\nPoll this endpoint until `status` is terminal (`CompletedJob`, `Error`, `NotFound`, or `BadRequest`). While the job runs, use `progress` (0\u2013100) to show a progress bar.",
+            "schema": {
+              "type": "string",
+              "description": "Job UUID returned as `job_id` by async endpoints such as `/v1/video/download` and `/v1/audio/download`.\n\nPoll this endpoint until `status` is terminal (`CompletedJob`, `Error`, `NotFound`, or `BadRequest`). While the job runs, use `progress` (0\u2013100) to show a progress bar."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "args": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "video_format": {
+                          "type": "string"
+                        },
+                        "download_type": {
+                          "type": "string"
+                        },
+                        "video_quality": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "result": {
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "nullable": true
+                    },
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "progress": {
+                      "type": "integer"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "started_at": {
+                      "type": "string"
+                    },
+                    "duration_ms": {
+                      "nullable": true
+                    },
+                    "completed_at": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "examples": {
+                  "Running (with progress)": {
+                    "value": {
+                      "id": "019ff14c-49fe-09b5-0cd5-e6c575481a6b",
+                      "args": {
+                        "query": "https://www.youtube.com/watch?v=Z5YP8kznWZs",
+                        "video_format": "mp4",
+                        "download_type": "audio_video",
+                        "video_quality": "720p"
+                      },
+                      "result": null,
+                      "status": "Running",
+                      "success": null,
+                      "endpoint": "/api/video/download",
+                      "progress": 63,
+                      "created_at": "2026-08-11T14:48:56.574227Z",
+                      "started_at": "2026-08-11T14:48:56.577590Z",
+                      "duration_ms": null,
+                      "completed_at": null
+                    }
+                  },
+                  "Completed": {
+                    "value": {
+                      "id": "0193305e-e144-a995-3acc-6703bb48e13a",
+                      "args": {
+                        "query": "https://www.youtube.com/watch?v=example"
+                      },
+                      "result": {
+                        "metadata": {
+                          "title": "The New Claude 3.5 Sonnet",
+                          "view_count": 82398,
+                          "upload_date": 1729641600
+                        },
+                        "response": "https://s3.huntapi.com/videos/32f88fc4-e728-4c45-b27c-6ee539575595.webm"
+                      },
+                      "status": "CompletedJob",
+                      "success": true,
+                      "endpoint": "/api/video/download",
+                      "progress": 100,
+                      "created_at": "2024-11-15T15:09:04.709497Z",
+                      "started_at": "2024-11-15T15:09:04.714422Z",
+                      "duration_ms": 99592,
+                      "completed_at": "2024-11-15T15:10:44.268Z"
+                    }
+                  },
+                  "Queued": {
+                    "value": {
+                      "id": "0193443f-fb80-9d19-29ba-82bc77c7cd8c",
+                      "args": {
+                        "query": "https://www.youtube.com/watch?v=example"
+                      },
+                      "result": null,
+                      "status": "Queued",
+                      "success": null,
+                      "endpoint": "/api/video/download",
+                      "progress": 0,
+                      "created_at": "2024-11-19T11:47:44.127229Z",
+                      "started_at": null,
+                      "duration_ms": null,
+                      "completed_at": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request \u2014 missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded\u2026` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required \u2014 your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error \u2014 something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audio/download": {
+      "post": {
+        "summary": "Audio Download",
+        "description": "Download audio from a URL via HuntAPI and receive a job id.\n\n**Credit cost:** 1 credit per call\n\n**Async:** This endpoint runs asynchronously. Use the jobs endpoint to poll for results.",
+        "operationId": "download",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "URL to download audio from.\n\n**Notes:** Some audios cannot be downloaded for the following reasons:\n\n- **Private content:** If the content is set as private by its owner\n\n- **Unavailable content:** If the content has been deleted or is no longer accessible\n\n- **Age restricted content:** If the content is age restricted In these cases, the API will return an explanatory error message."
+                  },
+                  "download_type": {
+                    "type": "string",
+                    "default": "audio",
+                    "description": "Desired download type. Supported values: `audio` (default)."
+                  },
+                  "max_duration": {
+                    "type": "number",
+                    "description": "Maximum duration of the downloaded content in seconds. If the audio is longer than this value, only the content up to this duration will be downloaded."
+                  },
+                  "audio_quality": {
+                    "type": "string",
+                    "default": "best",
+                    "description": "Desired audio quality. \n\nAvailable options:\n\n- `best`: Best available quality (default)\n\n- `320kbps`: High quality\n\n- `256kbps`: Standard quality\n\n- `128kbps`: Low quality"
+                  },
+                  "audio_format": {
+                    "type": "string",
+                    "default": "mp3",
+                    "description": "Desired output format for the audio. \n\nAvailable options:\n\n- `mp3`: MP3 format (default option)\n\n- `m4a`: MPEG-4 Audio format\n\n- `wav`: Waveform Audio File Format\n\n**Note:** This is a format preference. While we will do our best to provide the requested format, due to technical limitations or conversion issues, the final output format may differ from the requested one."
+                  },
+                  "webhook_url": {
+                    "type": "string",
+                    "description": "URL of the webhook where results will be sent. When specified, the system will attempt to send the response to this URL up to 3 times with a 5-second delay between each attempt. \nThe results will be sent as a POST request.\n\nThe payload will be sent in JSON format with one of the following structures:\n\nOn **success**:\n```json\n{\n    \"id\": \"string\", // the job id,\n    \"status\": \"CompletedJob\", // the job status,\n    \"result\": {\n        \"metadata\": {\n            // filtered metadata object\n        },\n        \"response\": \"https://s3.huntapi.com/audios/audio_id.mp3\"\n    }\n}\n```\n\nOn **error**:\n```json\n{\n    \"id\": \"string\", // the job id,\n    \"status\": \"Error\", // the job status,\n    \"error\": \"string\" // the error message (private, unavailable, age restricted, etc.)\n}\n```"
+                  },
+                  "webhook_authorization": {
+                    "type": "string",
+                    "description": "Authorization header for the webhook. This parameter allows you to add authentication to your webhook endpoint.\n\nThis value will be included in the **`Authorization`** header when making the webhook request to your server. \n\nExample:\n```\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n```"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "job_id": "0193443f-fb80-9d19-29ba-82bc77c7cd85"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request \u2014 missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded\u2026` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required \u2014 your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error \u2014 something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/video/download": {
+      "post": {
+        "summary": "Video Download",
+        "description": "**Credit cost:** 1 credit per call\n\n**Async:** This endpoint runs asynchronously. Use the jobs endpoint to poll for results.",
+        "operationId": "download",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Video URL to download.\n\n**Notes:**  Some videos cannot be downloaded for the following reasons:\n\n- **Private videos:** If the video is set as private by its owner\n\n- **Unavailable videos:** If the video has been deleted or is no longer accessible\n\n- **Age restricted videos:** If the video is age restricted. In these cases, the API will return an explanatory error message."
+                  },
+                  "download_type": {
+                    "type": "string",
+                    "default": "audio_video",
+                    "description": "Desired download type. You have three options:\n\n- `audio_video`: Downloads the complete video with audio (default option)\n\n- `audio`: Downloads only the audio track of the video (useful for extracting music or podcasts)\n\n- `video`: Downloads only the video part, without sound (ideal for visual content only)"
+                  },
+                  "max_duration": {
+                    "type": "number",
+                    "description": "Maximum duration of the downloaded content in seconds.  \nIf the video/audio is longer than this value, only the content up to this duration will be downloaded."
+                  },
+                  "video_quality": {
+                    "type": "string",
+                    "default": "best",
+                    "description": "Desired video quality. Available options:\n\n- `best`: Best available quality (default)\n\n- `1080p`: Full HD quality (1920x1080)\n\n- `720p`: HD quality (1280x720)\n\n- `480p`: SD quality (854x480)\n\n- `360p`: Low quality (640x360)\n    \n **Note:** If the video is **longer than 1 hour**, we automatically lower it to `720p`."
+                  },
+                  "video_format": {
+                    "type": "string",
+                    "default": "mp4",
+                    "description": "Desired output format for the video. Available options:\n\n- `mp4`: MP4 format (default option)\n\n- `webm`: WebM format\n\n- `mkv`: Matroska Video format\n\n**Note:** This is a format preference. While we will do our best to provide the requested format, \ndue to technical limitations or conversion issues, the final output format may differ from \nthe requested one.\nIn such cases, the video will be provided in the most compatible format available."
+                  },
+                  "webhook_url": {
+                    "type": "string",
+                    "description": "URL of the webhook where results will be sent. When specified, the system will attempt to send the response \nto this URL up to 3 times with a 5-second delay between each attempt. The results will be sent as a POST request.\n\nThe payload will be sent in JSON format with one of the following structures:\n\nOn success:\n```json\n    {\n        \"id\": \"string\", // the job id,\n        \"status\": \"CompletedJob\", // the job status,\n        \"result\": {\n            \"metadata\": {\n                // filtered metadata object\n            },\n            \"response\": \"https://s3.huntapi.com/videos/video_id.mp4\"\n        }\n    }\n```\n\nOn error:\n\n```json\n    {\n        \"id\": \"string\", // the job id,\n        \"status\": \"Error\", // the job status,\n        \"error\": \"string\" // the error message (private, unavailable, age restricted, etc.)\n    }\n```"
+                  },
+                  "webhook_authorization": {
+                    "type": "string",
+                    "description": "Authorization header for the webhook. This parameter allows you to add authentication to your webhook endpoint.\n    \nThis value will be included in the `Authorization` header when making the webhook request to your server.\n\nExample:\n    ```\n    Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n    ```"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job_id": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "job_id": "0193443f-fb80-9d19-29ba-82bc77c7cd84"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request \u2014 missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized \u2014 the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded\u2026` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required \u2014 your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error \u2014 something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "fields": {
+        "name": "fields",
+        "in": "query",
+        "required": false,
+        "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e.g. `name,location.city`).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "is_async": {
+        "name": "is_async",
+        "in": "query",
+        "required": false,
+        "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET /v1/jobs/{id}`.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "soft_fail": {
+        "name": "soft_fail",
+        "in": "query",
+        "required": false,
+        "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Your API key. Include it in the x-api-key header for every request."
+      }
+    }
+  },
+  "x-learn": {
+    "entity_lookup_seeds": {
+      "platform": [
+        {
+          "canonical": "youtube",
+          "aliases": [
+            "yt",
+            "youtube shorts",
+            "shorts",
+            "youtu.be"
+          ]
+        },
+        {
+          "canonical": "tiktok",
+          "aliases": [
+            "tik tok",
+            "tt"
+          ]
+        },
+        {
+          "canonical": "instagram",
+          "aliases": [
+            "ig",
+            "insta",
+            "reels",
+            "instagram reels"
+          ]
+        },
+        {
+          "canonical": "facebook",
+          "aliases": [
+            "fb",
+            "facebook video"
+          ]
+        },
+        {
+          "canonical": "twitter",
+          "aliases": [
+            "x",
+            "x.com",
+            "tweet video"
+          ]
+        },
+        {
+          "canonical": "vimeo",
+          "aliases": []
+        },
+        {
+          "canonical": "twitch",
+          "aliases": [
+            "twitch clip",
+            "twitch vod"
+          ]
+        },
+        {
+          "canonical": "reddit",
+          "aliases": [
+            "reddit video",
+            "v.redd.it"
+          ]
+        },
+        {
+          "canonical": "dailymotion",
+          "aliases": []
+        },
+        {
+          "canonical": "soundcloud",
+          "aliases": [
+            "sound cloud"
+          ]
+        }
+      ],
+      "download_type": [
+        {
+          "canonical": "audio_video",
+          "aliases": [
+            "video with audio",
+            "full video",
+            "both"
+          ]
+        },
+        {
+          "canonical": "audio",
+          "aliases": [
+            "audio only",
+            "sound only",
+            "mp3",
+            "music"
+          ]
+        },
+        {
+          "canonical": "video",
+          "aliases": [
+            "video only",
+            "no sound",
+            "muted",
+            "silent"
+          ]
+        }
+      ],
+      "job_status": [
+        {
+          "canonical": "CompletedJob",
+          "aliases": [
+            "completed",
+            "done",
+            "finished"
+          ]
+        },
+        {
+          "canonical": "Running",
+          "aliases": [
+            "in progress",
+            "processing"
+          ]
+        },
+        {
+          "canonical": "Queued",
+          "aliases": [
+            "pending",
+            "waiting"
+          ]
+        },
+        {
+          "canonical": "Error",
+          "aliases": [
+            "failed",
+            "error"
+          ]
+        }
+      ]
+    },
+    "synonyms": {
+      "rip": "download",
+      "grab": "download",
+      "save": "download",
+      "info": "metadata",
+      "details": "metadata",
+      "balance": "usage",
+      "credits": "usage"
+    }
+  }
+}
