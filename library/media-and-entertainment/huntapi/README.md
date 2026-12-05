@@ -328,8 +328,8 @@ None of it is encrypted. New files are created owner-only; beyond that the data 
 
 - **`huntapi-pp-cli download <url>`** - Submit, wait with progress and save one URL. 1 credit for a new download; the same URL with the same options is reused for free (`--force` pays again).
 - **`huntapi-pp-cli wait <job-id>`** - Block until a job finishes, then print or `--save` the file. Exit 0 completed, 2 rejected, 3 media not found, 5 failed or still running.
-- **`huntapi-pp-cli batch <file|->`** - Download a URL list with bounded concurrency; reuses earlier downloads and stops at `--max-credits`, your balance, or a 402.
-- **`huntapi-pp-cli preflight <file|-|url...>`** - Free check of a URL list: drops unavailable, too long, too large or already-downloaded URLs and compares the rest with your balance.
+- **`huntapi-pp-cli batch <file|-|url...>`** - Download a URL list (or URLs passed as arguments) with bounded concurrency; reuses earlier downloads and stops at `--max-credits`, your balance, or a 402. Through MCP, pass the URLs: local list files are refused.
+- **`huntapi-pp-cli preflight <file|-|url...>`** - Free check of a URL list: drops unavailable, too long, too large or already-downloaded URLs (same `--audio`, `--quality`, `--format` and `--download-type` as the next batch) and compares the rest with your balance.
 - **`huntapi-pp-cli history`** - List the jobs this CLI submitted or polled (local store), with status, title and hosted file URL.
 - **`huntapi-pp-cli reconcile`** - Re-poll unfinished jobs, `--save` finished files, and `--retry-failed` under a required `--max-credits`.
 - **`huntapi-pp-cli spend`** - Jobs per day, week, endpoint or platform, burn rate, runway to renewal, and credits spent outside this CLI.

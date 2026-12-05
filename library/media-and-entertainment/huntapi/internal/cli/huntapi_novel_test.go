@@ -22,16 +22,19 @@ import (
 // fakeHunt is a minimal in-memory HuntAPI: downloads queue a job that runs
 // on the first poll and completes on the second.
 type fakeHunt struct {
-	mu        sync.Mutex
-	srv       *httptest.Server
-	submits   int
-	polls     map[string]int
-	queries   map[string]string
-	kinds     map[string]string
-	remaining int
-	used      int
-	noFile    bool             // complete jobs with success=false and no file
-	jobID     func(int) string // custom job ids (path tests)
+	mu         sync.Mutex
+	srv        *httptest.Server
+	submits    int
+	polls      map[string]int
+	queries    map[string]string
+	kinds      map[string]string
+	remaining  int
+	used       int
+	noFile     bool             // complete jobs with success=false and no file
+	jobID      func(int) string // custom job ids (path tests)
+	pollFail   bool             // job polls answer 400
+	metaCalls  int
+	usageCalls int
 }
 
 func newFakeHunt(t *testing.T, remaining int) *fakeHunt {
@@ -45,6 +48,7 @@ func newFakeHunt(t *testing.T, remaining int) *fakeHunt {
 	mux.HandleFunc("/v1/usage", func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
 		defer f.mu.Unlock()
+		f.usageCalls++
 		fmt.Fprintf(w, `{"remaining":%d,"total_used":%d,"renewal_date":"2099-01-01"}`, f.remaining, f.used)
 	})
 	mux.HandleFunc("/files/", func(w http.ResponseWriter, r *http.Request) {
@@ -86,6 +90,11 @@ func (f *fakeHunt) job(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	q, ok := f.queries[id]
+	if f.pollFail {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"error":"poll refused"}`))
+		return
+	}
 	if !ok {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"error":"Job not found"}`))
@@ -110,6 +119,9 @@ func (f *fakeHunt) job(w http.ResponseWriter, r *http.Request) {
 
 func (f *fakeHunt) metadata(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query().Get("query")
+	f.mu.Lock()
+	f.metaCalls++
+	f.mu.Unlock()
 	switch {
 	case strings.Contains(q, "denied"):
 		w.WriteHeader(http.StatusUnauthorized)

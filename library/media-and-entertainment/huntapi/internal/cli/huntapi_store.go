@@ -223,7 +223,9 @@ type huntJobFilter struct {
 	URLContains  string
 	CanonicalURL string
 	Endpoint     string
-	Limit        int
+	// Unsaved keeps only jobs that have a hosted file but no local copy yet.
+	Unsaved bool
+	Limit   int
 }
 
 func listHuntJobs(ctx context.Context, db *store.Store, f huntJobFilter) ([]huntJob, error) {
@@ -261,6 +263,9 @@ func listHuntJobs(ctx context.Context, db *store.Store, f huntJobFilter) ([]hunt
 	if f.Endpoint != "" {
 		where = append(where, "endpoint = ?")
 		args = append(args, f.Endpoint)
+	}
+	if f.Unsaved {
+		where = append(where, "COALESCE(local_path, '') = '' AND COALESCE(response_url, '') <> ''")
 	}
 	q := `SELECT ` + huntJobColumns + ` FROM hunt_jobs`
 	if len(where) > 0 {

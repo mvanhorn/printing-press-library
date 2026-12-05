@@ -56,6 +56,7 @@ const metadataCacheTTL = 7 * 24 * time.Hour
 
 func newNovelPreflightCmd(flags *rootFlags) *cobra.Command {
 	var flagMaxDuration, flagMaxSize, flagOut string
+	var flagQuality, flagFormat, flagDownloadType string
 	var flagRefresh, flagAudio bool
 	var flagConcurrency int
 
@@ -66,7 +67,11 @@ func newNovelPreflightCmd(flags *rootFlags) *cobra.Command {
 as arguments) and check each with the free
 metadata endpoint (0 credits; answers are cached locally for 7 days). URLs that
 are unavailable, longer than --max-duration, larger than --max-size or already
-downloaded (local history) are dropped. The verdict compares the credits the
+downloaded are dropped. Already downloaded means a completed job in local
+history with the same --audio, --download-type, --quality and --format and no
+clip limit, so a URL that 'batch' would download again is kept.
+--data-source local uses only cached metadata and skips the balance; live
+always asks HuntAPI again. The verdict compares the credits the
 kept URLs need with your live balance. --out writes the kept URLs, ready for
 'batch'.
 
@@ -133,9 +138,12 @@ downloads; use 'batch' instead.`,
 			if cfg, lErr := config.Load(flags.configPath); lErr == nil && strings.TrimSpace(cfg.HuntapiApiKey) == "" {
 				noKey = true
 			}
-			kind := "video"
-			if flagAudio {
-				kind = "audio"
+			opts := downloadOptions{Audio: flagAudio, DownloadType: flagDownloadType, Quality: flagQuality, Format: flagFormat}
+			kind, optsKey := opts.kind(), opts.key()
+			localOnly := flags.dataSource == "local"
+			refresh := flagRefresh || flags.dataSource == "live"
+			if localOnly && flagRefresh {
+				return usageErr(fmt.Errorf("--refresh and --data-source local contradict each other"))
 			}
 
 			items := make([]preflightItem, len(urls))
@@ -151,18 +159,23 @@ downloads; use 'batch' instead.`,
 			for i, u := range urls {
 				canon := canonicalMediaURL(u)
 				item := preflightItem{URL: u}
-				if prior, ok, _ := findReusableJob(ctx, db, canon, kind, ""); ok && prior.Status == "CompletedJob" {
+				if prior, ok, _ := findReusableJob(ctx, db, canon, kind, optsKey); ok && prior.Status == "CompletedJob" {
 					item.Decision, item.Reason, item.JobID, item.Title = "dropped", "already_downloaded", prior.ID, prior.Title
 					items[i] = item
 					continue
 				}
-				if !flagRefresh {
+				if !refresh {
 					if m, ok, _ := getHuntMetadata(ctx, db, canon); ok {
-						if t, perr := time.Parse(time.RFC3339, m.FetchedAt); perr == nil && time.Since(t) < metadataCacheTTL {
+						if t, perr := time.Parse(time.RFC3339, m.FetchedAt); localOnly || (perr == nil && time.Since(t) < metadataCacheTTL) {
 							items[i] = judgePreflight(item, m, true, maxDur, maxSize)
 							continue
 						}
 					}
+				}
+				if localOnly {
+					items[i] = preflightItem{URL: u, Decision: "unknown", Reason: "not_cached"}
+					failures[i] = &fetchFailure{URL: u, Error: "no cached metadata (--data-source local)"}
+					continue
 				}
 				fetched++
 				wg.Add(1)
@@ -220,7 +233,9 @@ downloads; use 'batch' instead.`,
 				}
 			}
 			out.Verdict.CreditsNeeded = len(out.Kept)
-			if noKey {
+			if localOnly {
+				warnf(stderr, "--data-source local: credit balance not checked")
+			} else if noKey {
 				warnf(stderr, "could not read the credit balance: %s", noAuthSetupHint)
 			} else if usage, uErr := fetchUsage(ctx, c, db); uErr == nil {
 				rem := usage.Remaining
@@ -262,6 +277,9 @@ downloads; use 'batch' instead.`,
 	cmd.Flags().StringVar(&flagOut, "out", "", "Write the kept URLs, one per line, to this file (input for 'batch')")
 	cmd.Flags().BoolVar(&flagRefresh, "refresh", false, "Ignore cached metadata and ask HuntAPI again (still free)")
 	cmd.Flags().BoolVar(&flagAudio, "audio", false, "Check 'already downloaded' against audio downloads instead of video")
+	cmd.Flags().StringVar(&flagQuality, "quality", "", "Quality the next batch will use, for the 'already downloaded' check (best by default)")
+	cmd.Flags().StringVar(&flagFormat, "format", "", "Format the next batch will use, for the 'already downloaded' check (mp4, or mp3 with --audio)")
+	cmd.Flags().StringVar(&flagDownloadType, "download-type", "", "Download type the next batch will use: audio_video, audio or video")
 	cmd.Flags().IntVar(&flagConcurrency, "concurrency", 4, "How many metadata requests run at the same time (1-10)")
 	return cmd
 }

@@ -93,9 +93,10 @@ func newNovelSpendCmd(flags *rootFlags) *cobra.Command {
 		Short: "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal.",
 		Long: `Group the download jobs in local history (1 credit each) by day, week,
 endpoint or platform (extractor), compute the burn rate over the window, and
-compare it with your balance: live from /v1/usage unless --no-live, else the
-latest recorded snapshot. Runway is how many days the balance lasts at that
-rate; drift compares the API's own usage counter with local jobs to show
+compare it with your balance: live from /v1/usage unless --no-live or
+--data-source local, else the latest recorded snapshot (--data-source live
+fails instead of using a snapshot). Runway is how many days the balance lasts
+at that rate; drift compares the API's own usage counter with local jobs to show
 credits spent outside this CLI.
 
 Use this command for spend history, burn rate and runway. Do NOT use it for the
@@ -128,12 +129,19 @@ raw current balance; use 'usage' instead.`,
 			// Live balance first, recorded as a snapshot so it is part of drift.
 			var db *store.Store
 			var err2 error
-			liveProblem := ""
-			if !flagNoLive {
+			liveProblem, noKey := "", false
+			// --data-source local never calls the API; live never falls back
+			// to a recorded snapshot.
+			if flagNoLive && flags.dataSource == "live" {
+				return usageErr(fmt.Errorf("--no-live and --data-source live contradict each other"))
+			}
+			noLive := flagNoLive || flags.dataSource == "local"
+			if !noLive {
 				db = openHuntStoreForWrite(ctx, stderr)
 				c, cErr := flags.newClient()
 				if cfg, lErr := config.Load(flags.configPath); lErr == nil && strings.TrimSpace(cfg.HuntapiApiKey) == "" {
 					cErr = fmt.Errorf("%s", noAuthSetupHint)
+					noKey = true
 				}
 				if cErr == nil {
 					if u, uErr := fetchUsage(ctx, c, db); uErr == nil {
@@ -169,6 +177,12 @@ raw current balance; use 'usage' instead.`,
 				}
 			} else {
 				fmt.Fprintf(stderr, "no local history yet at %s; spend counts jobs this CLI records\n", huntDBPath())
+			}
+			if liveProblem != "" && flags.dataSource == "live" {
+				if noKey {
+					return authErr(fmt.Errorf("--data-source live needs the live balance: %s", liveProblem))
+				}
+				return apiErr(fmt.Errorf("--data-source live needs the live balance: %s", liveProblem))
 			}
 			if liveProblem != "" {
 				if len(snaps) > 0 {

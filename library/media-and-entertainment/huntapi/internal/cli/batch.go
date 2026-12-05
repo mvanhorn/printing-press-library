@@ -44,10 +44,10 @@ func newBatchCmd(flags *rootFlags) *cobra.Command {
 	var flagConcurrency int
 
 	cmd := &cobra.Command{
-		Use:   "batch <file|->",
+		Use:   "batch <file|-|url...>",
 		Short: "Download a list of URLs with bounded concurrency, skipping ones already downloaded and stopping at a credit cap",
-		Long: `Read one URL per line (a file, or - for stdin; # comments and duplicates are
-skipped) and download each with download's submit, wait and save flow. URLs
+		Long: `Read one URL per line (a file, or - for stdin; or pass the URLs themselves
+as arguments; # comments and duplicates are skipped) and download each with download's submit, wait and save flow. URLs
 already in local history with the same options are reused for free, unfinished jobs are resumed
 instead of resubmitted, and new submissions stop at --max-credits or at the
 live credit balance, whichever is lower.
@@ -56,7 +56,8 @@ Use this command to download many URLs at once. Do NOT use it to check a list
 before paying; use 'preflight' instead. Do NOT use it for one URL; use
 'download' instead.`,
 		Example: `  huntapi-pp-cli batch urls.txt --audio --save ./audio --max-credits 20
-  huntapi-pp-cli preflight urls.txt --out kept.txt && huntapi-pp-cli batch kept.txt --save ./media --concurrency 2`,
+  huntapi-pp-cli preflight urls.txt --out kept.txt && huntapi-pp-cli batch kept.txt --save ./media --concurrency 2
+  huntapi-pp-cli batch 'https://www.youtube.com/watch?v=Z5YP8kznWZs' --audio --save ./audio`,
 		Annotations: map[string]string{
 			"mcp:read-only":   "false",
 			"mcp:write-flags": "save",
@@ -69,9 +70,13 @@ before paying; use 'preflight' instead. Do NOT use it for one URL; use
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if len(args) != 1 {
+			if len(args) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("batch takes one URL list file, or - for stdin"))
+				return usageErr(fmt.Errorf("batch takes a URL list file, - for stdin, or URLs"))
+			}
+			if !looksLikeURL(args[0]) && len(args) > 1 {
+				_ = cmd.Usage()
+				return usageErr(fmt.Errorf("pass one URL list file, or URLs starting with http:// or https://"))
 			}
 			if err := resolveDownloadRun(&run, flagMaxDuration, flagWaitTimeout); err != nil {
 				return err
@@ -83,7 +88,12 @@ before paying; use 'preflight' instead. Do NOT use it for one URL; use
 			if flagConcurrency < 1 || flagConcurrency > 10 {
 				return usageErr(fmt.Errorf("--concurrency must be between 1 and 10"))
 			}
-			urls, err := readURLList(args[0], cmd.InOrStdin())
+			var urls []string
+			if looksLikeURL(args[0]) {
+				urls, err = readURLList("-", strings.NewReader(strings.Join(args, "\n")))
+			} else {
+				urls, err = readURLList(args[0], cmd.InOrStdin())
+			}
 			if err != nil {
 				return err
 			}

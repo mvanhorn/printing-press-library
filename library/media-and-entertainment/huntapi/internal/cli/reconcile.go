@@ -6,6 +6,7 @@ package cli
 import (
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -142,7 +143,9 @@ to block on a single job; use 'wait' instead.`,
 			}
 
 			if flagSave != "" {
-				done, err := listHuntJobs(ctx, db, huntJobFilter{Statuses: []string{"CompletedJob"}, Since: since, Limit: limit})
+				// Unsaved is filtered in SQL before the limit, so older unsaved jobs are
+				// reached once the newest ones have local files.
+				done, err := listHuntJobs(ctx, db, huntJobFilter{Statuses: []string{"CompletedJob"}, Unsaved: true, Since: since, Limit: limit})
 				if err != nil {
 					return err
 				}
@@ -229,7 +232,18 @@ to block on a single job; use 'wait' instead.`,
 					rows = append(rows, toRow(e, "job_id", "before", "after", "title", "local_path", "new_job_id", "error"))
 				}
 			}
-			return emitResult(cmd, flags, out, rows, "nothing to reconcile")
+			for _, f := range out.FetchFailures {
+				rows = append(rows, map[string]any{"job_id": "", "before": "", "after": "poll_failed", "title": f.URL, "local_path": "", "new_job_id": "", "error": f.Error})
+			}
+			if err := emitResult(cmd, flags, out, rows, "nothing to reconcile"); err != nil {
+				return err
+			}
+			// The report is printed first; the exit code then tells scripts
+			// that some requested work failed and can be retried.
+			if failed, first := reconcileFailures(out); failed > 0 {
+				return apiErr(fmt.Errorf("%d reconcile step(s) failed; first error: %s", failed, first))
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&flagSince, "since", "", "Only jobs submitted in this window: 2d, 12h or a date")
@@ -238,6 +252,28 @@ to block on a single job; use 'wait' instead.`,
 	cmd.Flags().StringVar(&flagMaxCredits, "max-credits", "", "Spend at most this many credits on retries")
 	cmd.Flags().IntVar(&flagLimit, "limit", 100, "Look at most at this many jobs per group")
 	return cmd
+}
+
+// reconcileFailures counts poll failures, failed saves and refused retries.
+func reconcileFailures(out reconcileOutput) (int, string) {
+	n, first := 0, ""
+	note := func(msg string) {
+		n++
+		if first == "" {
+			first = strings.TrimSpace(msg)
+		}
+	}
+	for _, f := range out.FetchFailures {
+		note(f.Error)
+	}
+	for _, group := range [][]reconcileEntry{out.Saved, out.Retried} {
+		for _, e := range group {
+			if e.Error != "" {
+				note(e.JobID + ": " + e.Error)
+			}
+		}
+	}
+	return n, first
 }
 
 // downloadOptionsFromArgs rebuilds submit options from a recorded job.

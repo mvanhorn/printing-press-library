@@ -117,6 +117,11 @@ func readURLList(src string, stdin io.Reader) ([]string, error) {
 	if src == "-" {
 		r = stdin
 	} else {
+		// The MCP server runs commands as its own account, so a tool call
+		// must not choose a local file to read. MCP callers pass URLs.
+		if cliutil.IsMCPChildEnv() {
+			return nil, usageErr(fmt.Errorf("reading a local URL list is not available through MCP; pass the URLs themselves as arguments"))
+		}
 		f, err := os.Open(filepath.Clean(src))
 		if err != nil {
 			return nil, usageErr(fmt.Errorf("reading URL list %q: %w", src, err))
