@@ -162,7 +162,8 @@ Do NOT use this command to order all countries; use 'rank' instead.`, "\n"),
 			for _, p := range res.Peers {
 				table = append(table, map[string]any{"kind": p.Kind, "code": p.Code, "year": p.Year, "value": floatOrNil(p.Value), "delta": floatOrNil(p.Delta)})
 			}
-			return emitRows(cmd.OutOrStdout(), flags, res, table)
+			export := append([]benchmarkPeer{{Kind: "country", Code: iso, Year: res.Year, Value: res.Value, Display: res.Display}}, res.Peers...)
+			return emitRows(cmd.OutOrStdout(), flags, res, table, export)
 		},
 	}
 	cmd.Flags().StringVar(&country, "country", "", "Country to benchmark: ISO3 code or WHO name (required)")

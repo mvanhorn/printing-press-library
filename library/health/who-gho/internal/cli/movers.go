@@ -180,7 +180,7 @@ Do NOT use this command for the current level; use 'rank' instead.`, "\n"),
 					"to": fmt.Sprintf("%d: %v", e.ToYear, e.ToValue), "change": e.Change, "pct": floatOrNil(e.PctChange),
 				})
 			}
-			return emitRows(cmd.OutOrStdout(), flags, res, table)
+			return emitRows(cmd.OutOrStdout(), flags, res, table, res.Results)
 		},
 	}
 	cmd.Flags().IntVar(&from, "from", 0, "Start year (required)")

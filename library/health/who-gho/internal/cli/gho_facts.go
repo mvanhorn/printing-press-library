@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"reflect"
 	"regexp"
 	"sort"
 	"strconv"
@@ -471,14 +472,16 @@ func wantsRowExport(flags *rootFlags) bool {
 	return flags != nil && (flags.csv || flags.plain)
 }
 
-// emitRows prints rows as a human table, rows as CSV/plain, or the full
-// answer object as filtered JSON.
-func emitRows(w io.Writer, flags *rootFlags, payload any, rows []map[string]any) error {
+// emitRows prints the condensed display rows as a human table, the caller's
+// export rows for --csv/--plain, or the full answer object as filtered JSON.
+// export is a slice of full records (never the display rows) so CSV/plain
+// keep every field and --select resolves against the exported field names.
+func emitRows(w io.Writer, flags *rootFlags, payload any, rows []map[string]any, export any) error {
 	if wantsRowExport(flags) {
-		if rows == nil {
-			rows = []map[string]any{}
+		if v := reflect.ValueOf(export); !v.IsValid() || (v.Kind() == reflect.Slice && v.IsNil()) {
+			export = []map[string]any{}
 		}
-		return printJSONFiltered(w, rows, flags)
+		return printJSONFiltered(w, export, flags)
 	}
 	if wantsHumanTable(w, flags) {
 		if len(rows) == 0 {

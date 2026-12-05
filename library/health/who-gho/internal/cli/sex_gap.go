@@ -204,7 +204,7 @@ separately instead of being dropped silently.`, "\n"),
 			for _, e := range entries {
 				table = append(table, map[string]any{"country": e.Country, "name": e.Name, "year": e.Year, "male": e.Male, "female": e.Female, "gap": e.Gap})
 			}
-			return emitRows(cmd.OutOrStdout(), flags, res, table)
+			return emitRows(cmd.OutOrStdout(), flags, res, table, res.Results)
 		},
 	}
 	cmd.Flags().IntVar(&since, "since", 0, "Only consider years from this one on (default: the last 12 years; -1 = all years, slower)")

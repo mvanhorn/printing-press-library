@@ -133,7 +133,7 @@ Do NOT use this command to compare several countries; use 'compare' instead.`, "
 			for _, e := range res.Indicators {
 				table = append(table, map[string]any{"indicator": e.Indicator, "name": e.Name, "year": e.Year, "value": e.Display, "note": e.Note})
 			}
-			return emitRows(cmd.OutOrStdout(), flags, res, table)
+			return emitRows(cmd.OutOrStdout(), flags, res, table, res.Indicators)
 		},
 	}
 	cmd.Flags().StringVar(&indicators, "indicators", "", "Indicator codes, comma-separated (default: life expectancy, HALE, under-five and maternal mortality)")

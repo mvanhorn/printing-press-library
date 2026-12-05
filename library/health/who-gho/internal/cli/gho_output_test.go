@@ -15,7 +15,7 @@ func TestEmitRowsExportsRowsForCSVAndPlain(t *testing.T) {
 	rows := []map[string]any{{"country": "JPN", "value": 84.5}, {"country": "USA", "value": 76.4}}
 	for _, f := range []*rootFlags{{csv: true}, {plain: true}} {
 		var buf bytes.Buffer
-		if err := emitRows(&buf, f, payload, rows); err != nil {
+		if err := emitRows(&buf, f, payload, rows, rows); err != nil {
 			t.Fatal(err)
 		}
 		out := buf.String()
@@ -55,5 +55,43 @@ func TestRenderComparisonShowsYearTable(t *testing.T) {
 		if strings.HasPrefix(line, "YEAR") && strings.Contains(line, "FRA") {
 			t.Fatalf("country without data should not get a column: %q", line)
 		}
+	}
+}
+
+// facts --csv --select must resolve against the full exported factRow fields,
+// not the condensed terminal table (which has no numeric_value).
+func TestFactsCSVSelectKeepsNumericValue(t *testing.T) {
+	v, lo, hi := 84.5, 84.2, 84.8
+	out := []factRow{{SpatialType: "COUNTRY", Spatial: "JPN", Region: "WPR", Year: 2021, Dim1: "SEX_BTSX", Value: "84.5 [84.2-84.8]", Numeric: &v, Low: &lo, High: &hi}}
+	table := []map[string]any{{"spatial": "JPN", "year": 2021, "series": "SEX_BTSX", "value": "84.5 [84.2-84.8]"}}
+	var buf bytes.Buffer
+	if err := emitRows(&buf, &rootFlags{csv: true, selectFields: "spatial,year,numeric_value"}, out, table, out); err != nil {
+		t.Fatal(err)
+	}
+	got := buf.String()
+	if !strings.Contains(got, "numeric_value") || !strings.Contains(got, "84.5") || !strings.Contains(got, "JPN") {
+		t.Fatalf("facts csv lost numeric_value: %q", got)
+	}
+	// Without --select, the export keeps the full record (bounds, region, dimensions).
+	buf.Reset()
+	if err := emitRows(&buf, &rootFlags{csv: true}, out, table, out); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"low", "high", "region", "dim1", "84.2", "WPR"} {
+		if !strings.Contains(buf.String(), want) {
+			t.Fatalf("facts csv missing %q: %q", want, buf.String())
+		}
+	}
+}
+
+// A nil export slice still produces an empty export, not a literal null.
+func TestEmitRowsNilExport(t *testing.T) {
+	var buf bytes.Buffer
+	var none []rankEntry
+	if err := emitRows(&buf, &rootFlags{csv: true}, nil, nil, none); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(buf.String(), "null") {
+		t.Fatalf("nil export printed null: %q", buf.String())
 	}
 }

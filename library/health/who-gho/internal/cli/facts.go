@@ -153,7 +153,7 @@ for reduced answers, and 'data' for raw OData query options.`, "\n"),
 					"spatial": r.SpatialDim, "year": r.TimeDim, "series": r.seriesKey(), "value": r.Value,
 				})
 			}
-			return emitRows(cmd.OutOrStdout(), flags, out, table)
+			return emitRows(cmd.OutOrStdout(), flags, out, table, out)
 		},
 	}
 	cmd.Flags().StringVar(&country, "country", "", "Countries as ISO3 codes or WHO names, comma-separated (e.g. USA,JPN or \"Japan\")")

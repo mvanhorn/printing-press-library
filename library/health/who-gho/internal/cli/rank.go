@@ -152,7 +152,7 @@ Do NOT use it for change between two years; use 'movers' instead.`, "\n"),
 			for _, e := range res.Results {
 				table = append(table, map[string]any{"rank": e.Rank, "country": e.Country, "name": e.Name, "year": e.Year, "value": e.Display})
 			}
-			return emitRows(cmd.OutOrStdout(), flags, res, table)
+			return emitRows(cmd.OutOrStdout(), flags, res, table, res.Results)
 		},
 	}
 	cmd.Flags().IntVar(&since, "since", 0, "Only consider years from this one on (default: the last 12 years; -1 = all years, slower)")
