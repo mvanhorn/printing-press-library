@@ -101,7 +101,7 @@ func newNovelObjectRelatedCmd(flags *rootFlags) *cobra.Command {
 					if mk.Name == "" || strings.EqualFold(mk.Name, "anonymous") {
 						continue
 					}
-					ids, _, _, err := searchIDs(ctx, c, map[string]string{"creator": mk.Name}, limit+1, 1)
+					ids, _, _, err := searchIDs(ctx, c, map[string]string{"creator": mk.Name}, limit+1, relatedSearchPages(limit))
 					if err != nil {
 						failures = append(failures, FetchFailure{ID: "maker:" + mk.Name, Error: err.Error()})
 						continue
@@ -114,7 +114,7 @@ func newNovelObjectRelatedCmd(flags *rootFlags) *cobra.Command {
 					if i >= maxSets {
 						break
 					}
-					ids, _, _, err := searchIDs(ctx, c, map[string]string{"memberOfSetId": set}, limit+1, 1)
+					ids, _, _, err := searchIDs(ctx, c, map[string]string{"memberOfSetId": set}, limit+1, relatedSearchPages(limit))
 					if err != nil {
 						failures = append(failures, FetchFailure{ID: "set:" + set, Error: err.Error()})
 						continue
@@ -159,4 +159,10 @@ func newNovelObjectRelatedCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&maxSets, "max-sets", 3, "Maximum sets of the source object to search")
 	cmd.Flags().IntVar(&concurrency, "concurrency", 6, "Parallel resolve calls")
 	return cmd
+}
+
+// relatedSearchPages returns how many search pages a maker or set lookup may
+// read: enough for limit+1 IDs (the source object can appear in the results).
+func relatedSearchPages(limit int) int {
+	return (limit + 1 + searchPageSize - 1) / searchPageSize
 }

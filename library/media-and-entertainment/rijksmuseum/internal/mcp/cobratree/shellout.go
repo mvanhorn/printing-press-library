@@ -570,8 +570,13 @@ func cliArgsFromMCP(args map[string]any, blocked map[string]bool) []string {
 		// re-parsed as its own flag (bool flags do not consume the next token).
 		switch tv := v.(type) {
 		case bool:
+			// true stays a bare flag (pflag fills optional values from
+			// NoOptDefVal). false is passed explicitly: dropping it would leave
+			// a flag that defaults to true (e.g. --public-domain) enabled.
 			if tv {
 				out = append(out, "--"+k)
+			} else {
+				out = append(out, "--"+k+"=false")
 			}
 		case float64:
 			out = append(out, "--"+k+"="+strconv.FormatFloat(tv, 'f', -1, 64))

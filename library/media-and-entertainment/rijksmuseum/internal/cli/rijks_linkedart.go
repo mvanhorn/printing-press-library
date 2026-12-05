@@ -552,23 +552,37 @@ func (sc *searchCursor) next(ctx context.Context) (ids []string, done bool, err 
 	return ids, sc.done, nil
 }
 
-// publicDomainScan is the result of scanForPublicDomain.
-type publicDomainScan struct {
+// candidateScan is the result of scanCandidates.
+type candidateScan struct {
 	Rows     []ObjectSummary
 	Failures []FetchFailure
 	Scanned  int
 	Capped   bool // maxScan stopped the scan while more matches remained
 }
 
+// publicDomainScan is the result of scanForPublicDomain.
+type publicDomainScan = candidateScan
+
 // scanForPublicDomain pulls candidate IDs page by page and resolves them in
 // batches, stopping as soon as limit public-domain rows are found, the search
 // ends, or maxScan candidates were resolved.
 func scanForPublicDomain(ctx context.Context, nextPage func(context.Context) ([]string, bool, error), hydrate func([]string) ([]ObjectSummary, []FetchFailure), limit, maxScan, batch int) (publicDomainScan, error) {
-	var res publicDomainScan
+	return scanCandidates(ctx, nextPage, hydrate, func(r ObjectSummary) bool { return isPublicDomain(r.Rights) }, limit, maxScan, batch)
+}
+
+// scanCandidates pulls candidate IDs page by page, resolves them in batches,
+// and keeps rows that pass keep. It stops as soon as limit rows are kept, the
+// search ends, or maxScan candidates were resolved. keep is never called once
+// limit rows are kept, so expensive per-row checks stop early too.
+func scanCandidates(ctx context.Context, nextPage func(context.Context) ([]string, bool, error), hydrate func([]string) ([]ObjectSummary, []FetchFailure), keep func(ObjectSummary) bool, limit, maxScan, batch int) (candidateScan, error) {
+	var res candidateScan
 	if batch < 1 {
 		batch = 1
 	}
 	for len(res.Rows) < limit {
+		if err := ctx.Err(); err != nil {
+			return res, err
+		}
 		ids, done, err := nextPage(ctx)
 		if err != nil {
 			return res, err
@@ -582,7 +596,10 @@ func scanForPublicDomain(ctx context.Context, nextPage func(context.Context) ([]
 			got, fails := hydrate(ids[start:end])
 			res.Failures = append(res.Failures, fails...)
 			for _, r := range got {
-				if isPublicDomain(r.Rights) && len(res.Rows) < limit {
+				if len(res.Rows) >= limit {
+					break
+				}
+				if keep(r) {
 					res.Rows = append(res.Rows, r)
 				}
 			}

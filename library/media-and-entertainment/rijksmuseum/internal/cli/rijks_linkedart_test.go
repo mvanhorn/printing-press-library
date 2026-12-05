@@ -288,3 +288,38 @@ func TestScanForPublicDomainNotCappedWhenSearchEnds(t *testing.T) {
 		t.Fatalf("capped=%v scanned=%d; want false,3", res.Capped, res.Scanned)
 	}
 }
+
+// collection wallpapers with --limit 1 must stop resolving (and stop IIIF
+// checks) once one image qualifies instead of resolving all of --max-scan.
+func TestScanCandidatesStopsKeepChecksAtLimit(t *testing.T) {
+	pages := &fakePages{pages: [][]string{idsRange("a", 100)}}
+	resolved, checks := 0, 0
+	keep := func(ObjectSummary) bool { checks++; return true }
+	res, err := scanCandidates(context.Background(), pages.next, hydrateRights(nil, &resolved), keep, 1, 60, wallpaperBatch(1, 6))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Rows) != 1 || checks != 1 || resolved != 6 || res.Scanned != 6 || res.Capped {
+		t.Fatalf("rows=%d checks=%d resolved=%d scanned=%d capped=%v; want 1,1,6,6,false", len(res.Rows), checks, resolved, res.Scanned, res.Capped)
+	}
+}
+
+func TestScanCandidatesCapsAtMaxScan(t *testing.T) {
+	pages := &fakePages{pages: [][]string{idsRange("a", 100)}}
+	resolved := 0
+	res, err := scanCandidates(context.Background(), pages.next, hydrateRights(nil, &resolved), func(ObjectSummary) bool { return false }, 1, 60, wallpaperBatch(1, 6))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resolved != 60 || !res.Capped || len(res.Rows) != 0 {
+		t.Fatalf("resolved=%d capped=%v rows=%d; want 60,true,0", resolved, res.Capped, len(res.Rows))
+	}
+}
+
+func TestWallpaperBatch(t *testing.T) {
+	for _, tc := range []struct{ limit, conc, want int }{{1, 6, 6}, {10, 6, 20}, {500, 6, 100}, {1, 0, 2}} {
+		if got := wallpaperBatch(tc.limit, tc.conc); got != tc.want {
+			t.Errorf("wallpaperBatch(%d,%d) = %d, want %d", tc.limit, tc.conc, got, tc.want)
+		}
+	}
+}

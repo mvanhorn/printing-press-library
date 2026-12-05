@@ -149,55 +149,66 @@ func newNovelCollectionWallpapersCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			ctx := cmd.Context()
-			ids, total, _, err := searchIDs(ctx, c, params, maxScan, (maxScan+searchPageSize-1)/searchPageSize)
-			if err != nil {
-				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			if out != "" {
+				if err := os.MkdirAll(out, 0o750); err != nil {
+					return err
+				}
 			}
-			rows, failures := hydrateObjects(ctx, c, ids, concurrency)
-			view := wallpapersView{Items: make([]wallpaper, 0), ScannedObjects: len(ids), MaxScan: maxScan, TotalMatches: total, FetchFailures: failures}
-			for _, r := range rows {
-				if len(view.Items) >= limit {
-					break
-				}
+			view := wallpapersView{Items: make([]wallpaper, 0), MaxScan: maxScan}
+			// Pixel size and rights are only known after resolving each record,
+			// so resolve candidates in small batches and stop as soon as --limit
+			// images qualify, the search ends, or --max-scan is reached.
+			keep := func(r ObjectSummary) bool {
 				if r.ImageURL == "" || (publicDomain && !isPublicDomain(r.Rights)) {
-					continue
+					return false
 				}
-				wp := wallpaper{ObjectNumber: r.ObjectNumber, Title: r.Title, Maker: r.Maker, Date: r.Date, ImageURL: r.ImageURL, Rights: r.Rights}
 				if cliutil.IsVerifyEnv() {
-					continue // never dial the real IIIF host from the mock verifier
+					return false // never dial the real IIIF host from the mock verifier
 				}
-				info, err := fetchIIIFInfo(ctx, r.ImageURL)
-				if err != nil {
-					view.FetchFailures = append(view.FetchFailures, FetchFailure{ID: r.ObjectNumber, Error: err.Error()})
-					continue
+				wp, ok, fail := qualifyWallpaper(ctx, r, minWidth, minHeight, orientation, downloadWidth)
+				if fail != nil {
+					view.FetchFailures = append(view.FetchFailures, *fail)
 				}
-				wp.Width, wp.Height = info.Width, info.Height
-				wp.Orientation = orientationOf(info.Width, info.Height)
-				if wp.Width < minWidth || wp.Height < minHeight {
-					continue
+				if !ok {
+					return false
 				}
-				if orientation != "" && orientation != "any" && wp.Orientation != orientation {
-					continue
-				}
-				wp.DownloadURL = iiifSized(r.ImageURL, downloadWidth)
 				if out != "" {
-					if err := os.MkdirAll(out, 0o750); err != nil {
-						return err
-					}
 					dest, err := downloadImage(cmd, flags, wp.DownloadURL, out, firstNonEmpty(r.ObjectNumber, r.ID))
 					if err != nil {
 						view.FetchFailures = append(view.FetchFailures, FetchFailure{ID: r.ObjectNumber, Error: err.Error()})
-						continue
+						return false
 					}
 					wp.SavedTo = dest
 				}
 				view.Items = append(view.Items, wp)
+				return true
 			}
+			cur := newSearchCursor(c, params)
+			scan, err := scanCandidates(ctx, cur.next, func(ids []string) ([]ObjectSummary, []FetchFailure) {
+				return hydrateObjects(ctx, c, ids, concurrency)
+			}, keep, limit, maxScan, wallpaperBatch(limit, concurrency))
+			searchErr := ""
+			if err != nil {
+				if len(view.Items) == 0 {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
+				// Keep images already found (and downloaded) but say the scan
+				// was cut short.
+				searchErr = err.Error()
+			}
+			view.ScannedObjects, view.TotalMatches = scan.Scanned, cur.total
+			view.FetchFailures = append(scan.Failures, view.FetchFailures...)
 			if len(view.FetchFailures) > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed out of %d scanned objects\n", len(view.FetchFailures), len(ids))
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed out of %d scanned objects\n", len(view.FetchFailures), scan.Scanned)
 			}
-			if len(view.Items) == 0 {
-				view.Note = fmt.Sprintf("scanned %d objects without a match; raise --max-scan or relax --min-width/--orientation", len(ids))
+			switch {
+			case searchErr != "":
+				view.Note = fmt.Sprintf("search stopped early after %d objects (%s); results are partial", scan.Scanned, searchErr)
+				fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+view.Note)
+			case scan.Capped:
+				view.Note = fmt.Sprintf("stopped after resolving %d of %d matches because of --max-scan %d; found %d of %d requested images; raise --max-scan to look further", scan.Scanned, cur.total, maxScan, len(view.Items), limit)
+			case len(view.Items) == 0:
+				view.Note = fmt.Sprintf("scanned %d objects without a match; relax --min-width/--orientation or the search filters", scan.Scanned)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
@@ -234,4 +245,31 @@ func newNovelCollectionWallpapersCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().BoolVar(&publicDomain, "public-domain", true, "Keep only public-domain images")
 	cmd.Flags().IntVar(&concurrency, "concurrency", 6, "Parallel resolve calls")
 	return cmd
+}
+
+// wallpaperBatch sizes each resolve batch: small enough that --limit 1 stops
+// after a handful of lookups, large enough to keep --concurrency busy.
+func wallpaperBatch(limit, concurrency int) int {
+	return max(min(limit*2, searchPageSize), concurrency, 1)
+}
+
+// qualifyWallpaper reads the real pixel size from IIIF info.json and reports
+// whether r meets the size and orientation filters. fail is set when the
+// IIIF lookup failed.
+func qualifyWallpaper(ctx context.Context, r ObjectSummary, minWidth, minHeight int, orientation string, downloadWidth int) (wallpaper, bool, *FetchFailure) {
+	wp := wallpaper{ObjectNumber: r.ObjectNumber, Title: r.Title, Maker: r.Maker, Date: r.Date, ImageURL: r.ImageURL, Rights: r.Rights}
+	info, err := fetchIIIFInfo(ctx, r.ImageURL)
+	if err != nil {
+		return wp, false, &FetchFailure{ID: r.ObjectNumber, Error: err.Error()}
+	}
+	wp.Width, wp.Height = info.Width, info.Height
+	wp.Orientation = orientationOf(info.Width, info.Height)
+	if wp.Width < minWidth || wp.Height < minHeight {
+		return wp, false, nil
+	}
+	if orientation != "" && orientation != "any" && wp.Orientation != orientation {
+		return wp, false, nil
+	}
+	wp.DownloadURL = iiifSized(r.ImageURL, downloadWidth)
+	return wp, true, nil
 }
