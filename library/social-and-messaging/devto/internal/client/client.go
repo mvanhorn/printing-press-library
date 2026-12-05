@@ -35,6 +35,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 	"unicode"
@@ -1357,6 +1358,7 @@ func (c *Client) GetWithHeaders(ctx context.Context, path string, params map[str
 	// Check cache for GET requests
 	if cacheEnabled {
 		if cached, ok := c.readCacheWithHeaders(path, params, headers); ok {
+			markCacheHit(ctx)
 			return cached, nil
 		}
 	}
@@ -1413,6 +1415,29 @@ func (c *Client) GetWithHeadersNoCache(ctx context.Context, path string, params 
 
 func (c *Client) GetWithHeadersNoCacheValues(ctx context.Context, path string, params url.Values, headers map[string]string) (json.RawMessage, error) {
 	return c.GetWithHeadersNoCache(ctx, pathWithQueryValues(path, params), nil, headers)
+}
+
+// cacheHitRecorderKey carries a per-read flag that GetWithHeaders sets when
+// any GET in that read was answered from the response cache. Callers use it
+// to avoid re-saving an older cached body to the local store with a new
+// synced_at, which would let it outrank a fresher synced row.
+// PATCH(devto-cache-hit-no-writeback)
+type cacheHitRecorderKey struct{}
+
+// WithCacheHitRecorder returns a context whose GETs report cache hits into
+// the returned flag.
+func WithCacheHitRecorder(ctx context.Context) (context.Context, *atomic.Bool) {
+	hit := &atomic.Bool{}
+	return context.WithValue(ctx, cacheHitRecorderKey{}, hit), hit
+}
+
+func markCacheHit(ctx context.Context) {
+	if ctx == nil {
+		return
+	}
+	if hit, ok := ctx.Value(cacheHitRecorderKey{}).(*atomic.Bool); ok && hit != nil {
+		hit.Store(true)
+	}
 }
 
 // liveDataPath reports dev.to feeds whose whole point is freshness: the

@@ -246,7 +246,9 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 		return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 
 	default: // "auto"
-		data, err := c.GetWithHeaders(ctx, path, params, headers)
+		// PATCH(devto-cache-hit-no-writeback): a cached body is not re-saved.
+		readCtx, cacheHit := client.WithCacheHitRecorder(ctx)
+		data, err := c.GetWithHeaders(readCtx, path, params, headers)
 		if err == nil {
 			if isDryRunResponse(c.IsDryRun(), data) {
 				return data, attachFreshness(DataProvenance{Source: "dry-run"}, flags), nil
@@ -257,7 +259,9 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 				}
 			}
 			data = applyResponsePath(data, responsePath)
-			writeThroughCache(ctx, resourceType, data)
+			if !cacheHit.Load() {
+				writeThroughCache(ctx, resourceType, data)
+			}
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {
@@ -347,7 +351,9 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 				return nil, DataProvenance{}, err
 			}
 		}
-		data, err := paginatedGetWithResponsePath(ctx, c, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, defaultPageSize, nextCursorPath, hasMoreField, responsePath)
+		// PATCH(devto-cache-hit-no-writeback): a cached page is not re-saved.
+		readCtx, cacheHit := client.WithCacheHitRecorder(ctx)
+		data, err := paginatedGetWithResponsePath(readCtx, c, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, defaultPageSize, nextCursorPath, hasMoreField, responsePath)
 		if err == nil {
 			if isDryRunResponse(c.IsDryRun(), data) {
 				return data, attachFreshness(DataProvenance{Source: "dry-run"}, flags), nil
@@ -357,7 +363,9 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 					return nil, DataProvenance{}, err
 				}
 			}
-			writeThroughCache(ctx, resourceType, data)
+			if !cacheHit.Load() {
+				writeThroughCache(ctx, resourceType, data)
+			}
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {

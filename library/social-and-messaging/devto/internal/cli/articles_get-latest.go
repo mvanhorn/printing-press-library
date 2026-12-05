@@ -24,13 +24,14 @@ func newArticlesGetLatestCmd(flags *rootFlags) *cobra.Command {
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "articles.get-latest", "pp:method": "GET", "pp:path": "/api/articles/latest", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// PATCH(devto-feed-partitions): sync stores this feed as articles-latest.
 			ctx := listPageContext(cmd.Context(), "--page")
 			path := "/api/articles/latest"
 			c, err := flags.newClient()
 			if err != nil {
 				return err
 			}
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "articles", path, retainCLIQueryParams(cmd, map[string]string{
+			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "articles-latest", path, retainCLIQueryParams(cmd, map[string]string{
 				"page":     formatCLIParamValue(flagPage),
 				"per_page": formatCLIParamValue(flagPerPage),
 			}, map[string][]string{"page": {"page"}, "per_page": {"per-page"}}, "page", "page"), nil, flagAll, "page", "page", "per_page", 30, "", "", "", cmd.ErrOrStderr())

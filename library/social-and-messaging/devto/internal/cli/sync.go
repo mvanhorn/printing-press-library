@@ -3825,9 +3825,11 @@ func dependentParentRows(db *store.Store, parentTable string, pathParams []depen
 // Includes both flat resources and dependent (parent-child) resources so
 // annotations on a child path-item are honored at runtime, not just on
 // flat paths.
+// PATCH(devto-comment-id-code): Forem comments are keyed by id_code, not id.
 var resourceIDFieldOverrides = map[string]string{
 	"articles":               "id",
 	"articles-latest":        "id",
+	"comments":               "id_code",
 	"organizations":          "username",
 	"organizations_articles": "id",
 	"organizations_users":    "id",

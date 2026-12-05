@@ -3567,9 +3567,11 @@ func (s *Store) UpsertVideos(data json.RawMessage) error {
 // Includes both flat resources and dependent (parent-child) resources so a
 // child path-item annotated with x-resource-id resolves the same as a flat
 // path-item.
+// PATCH(devto-comment-id-code): Forem comments are keyed by id_code, not id.
 var resourceIDFieldOverrides = map[string]string{
 	"articles":               "id",
 	"articles-latest":        "id",
+	"comments":               "id_code",
 	"organizations":          "username",
 	"organizations_articles": "id",
 	"organizations_users":    "id",
@@ -3586,7 +3588,6 @@ var resourceIDFieldOverrides = map[string]string{
 // parameter fingerprint. Unlisted resources still increment extractFailures
 // when an item has no usable id.
 var parameterKeyedResources = map[string]bool{
-	"comments":       true,
 	"profile-images": true,
 }
 

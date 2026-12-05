@@ -21,13 +21,14 @@ func newTagsGetSupportedCmd(flags *rootFlags) *cobra.Command {
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "tags.get-supported", "pp:method": "GET", "pp:path": "/api/tags/supported", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// PATCH(devto-feed-partitions): sync stores this list as tags-supported.
 			path := "/api/tags/supported"
 			c, err := flags.newClient()
 			if err != nil {
 				return err
 			}
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "tags", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "tags-supported", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
