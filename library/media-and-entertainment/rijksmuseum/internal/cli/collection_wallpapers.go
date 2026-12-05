@@ -207,6 +207,9 @@ func newNovelCollectionWallpapersCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+view.Note)
 			case scan.Capped:
 				view.Note = fmt.Sprintf("stopped after resolving %d of %d matches because of --max-scan %d; found %d of %d requested images; raise --max-scan to look further", scan.Scanned, cur.total, maxScan, len(view.Items), limit)
+				// stderr in every output mode, so human tables show the cap too
+				// and JSON stdout stays clean.
+				fmt.Fprintln(cmd.ErrOrStderr(), "note: "+view.Note)
 			case len(view.Items) == 0:
 				view.Note = fmt.Sprintf("scanned %d objects without a match; relax --min-width/--orientation or the search filters", scan.Scanned)
 			}

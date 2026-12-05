@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "67b6ec55d9abbf8eeb5ecd020a36fd9af4811f7cce038d8856245fd66be5f19c",
+  "source_fingerprint": "9242b675aa7936572a8dd48d73bed14b8fd28764b422a6577289301c9524d92b",
   "source_files": {
     "cmd/rijksmuseum-pp-cli/main.go": "37ba4f17b0f0705c1818551c65e9da77eae29744c9be957086dbe6de2ec01e5d",
     "cmd/rijksmuseum-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -26,8 +26,8 @@
     "internal/cli/collection_histogram_test.go": "c7f0199478d8e394a6e2c70f4dcf50ccbae8e2a021a05df7d7c38c4b0cbcde5d",
     "internal/cli/collection_rows.go": "d7744c2d99d6ef57b9255f21c0333377557f15e719448ea7a7d79b62f114f1d4",
     "internal/cli/collection_rows_test.go": "4d83ee0864e8f0101568131eccead69516faf3fafc5ccc5078c8e53d0667c241",
-    "internal/cli/collection_wallpapers.go": "dcb7e8b6434fb218042baedbf811ab0ced0c38cb5ed364b1e4121c82878b6c5b",
-    "internal/cli/collection_wallpapers_test.go": "a7175c2d20b574931462b3593dfe35178613075044d9dc063f0090136bf3bcbb",
+    "internal/cli/collection_wallpapers.go": "129e229b12bf0360b0f7b389b7fe55bbdc7bce2a624e01365f698df758a26b45",
+    "internal/cli/collection_wallpapers_test.go": "5bd39154d7eb6de18dc454eefa47e3b5b32edd182bb84c56647f604db444c47d",
     "internal/cli/data_source.go": "d29039ea4426965a7e3610693a5a2a31891461375b70456d6d3bdfbd95541000",
     "internal/cli/deliver.go": "4b673b9989e42b2fdd5210223c05e34a733f535e65a8724db345d46a3cb67cdd",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
