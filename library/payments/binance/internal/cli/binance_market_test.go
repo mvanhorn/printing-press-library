@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"math"
 	"reflect"
 	"testing"
@@ -164,5 +165,20 @@ func TestParseLookbackCap(t *testing.T) {
 	}
 	if _, err := parseLookback("30d"); err != nil {
 		t.Fatalf("30d: %v", err)
+	}
+}
+
+func TestNormalizeKlineSyncItems(t *testing.T) {
+	raw := json.RawMessage(`[1700000000000,"1.0","2.0","0.5","1.5","10",1700003599999,"15",3,"4","6","0"]`)
+	got := normalizeKlineSyncItems("klines", map[string]string{"symbol": "BTCUSDT", "interval": "1h"}, []json.RawMessage{raw})
+	var obj map[string]any
+	if err := json.Unmarshal(got[0], &obj); err != nil {
+		t.Fatalf("not an object: %s", got[0])
+	}
+	if obj["id"] != "BTCUSDT:1h:1700000000000" || obj["close"] != "1.5" {
+		t.Fatalf("unexpected %v", obj)
+	}
+	if out := normalizeKlineSyncItems("trades", nil, []json.RawMessage{raw}); string(out[0]) != string(raw) {
+		t.Fatal("non-kline resource changed")
 	}
 }

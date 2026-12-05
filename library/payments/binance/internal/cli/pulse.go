@@ -116,7 +116,14 @@ func newNovelPulseCmd(flags *rootFlags) *cobra.Command {
 			}
 			items := make([]map[string]any, 0, len(rows))
 			for _, r := range rows {
-				items = append(items, map[string]any{"symbol": r.Symbol, "last": r.LastPrice, "change_%": fmt.Sprintf("%.2f", r.PriceChangePercent), "quote_vol": fmt.Sprintf("%.0f", r.QuoteVolume), "range_pos": r.RangePosition, "spread_bps": fmt.Sprintf("%.2f", r.SpreadBps), "bid_1%": fmt.Sprintf("%.0f", r.BidQuote1Pct), "ask_1%": fmt.Sprintf("%.0f", r.AskQuote1Pct)})
+				spread, bid, ask, note := fmt.Sprintf("%.2f", r.SpreadBps), fmt.Sprintf("%.0f", r.BidQuote1Pct), fmt.Sprintf("%.0f", r.AskQuote1Pct), ""
+				switch {
+				case r.Error != "":
+					spread, bid, ask, note = "n/a", "n/a", "n/a", "depth error: "+r.Error
+				case r.Liquidity1PctLower:
+					bid, ask, note = ">="+bid, ">="+ask, "500-level book ends inside 1%; liquidity is a lower bound"
+				}
+				items = append(items, map[string]any{"symbol": r.Symbol, "last": r.LastPrice, "change_%": fmt.Sprintf("%.2f", r.PriceChangePercent), "quote_vol": fmt.Sprintf("%.0f", r.QuoteVolume), "range_pos": r.RangePosition, "spread_bps": spread, "bid_1%": bid, "ask_1%": ask, "note": note})
 			}
 			return printAutoTable(cmd.OutOrStdout(), items)
 		},

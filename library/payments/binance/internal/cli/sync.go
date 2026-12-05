@@ -760,6 +760,9 @@ func syncResource(ctx context.Context, c interface {
 		fetchedThisPage := len(items)
 		_, hydrationEnabled := itemHydrationPaths[resource]
 		items, hydrateFailures := hydrateScalarItems(ctx, c, resource, items)
+		// Binance candles arrive as positional arrays; give them named fields and
+		// a stable id so the store can keep them.
+		items = normalizeKlineSyncItems(resource, params, items)
 
 		// Keep page consumption separate from stored rows so integrity-loss
 		// outcomes are classified precisely: all items rejected by ID extraction,
@@ -1421,11 +1424,13 @@ func resourceSupportsPagination(resource string) bool {
 	case "depth":
 		return true
 	case "klines":
-		return true
+		// Binance klines page by time window, not cursor; sync stores the
+		// latest page and the candles command owns history backfill.
+		return false
 	case "trades":
 		return true
 	case "ui-klines":
-		return true
+		return false
 	}
 	return false
 }
