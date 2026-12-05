@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "musicbrainz-rate-limit-pacing",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001541-8868c511",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Pin default rate limit to 1 req/s for CLI and MCP and add a cross-process flock pacer for non-loopback hosts.",
+  "reason": "MusicBrainz allows 1 request/second per IP and advertises a higher header limit, so auto mode and independent processes overran it and drew 503s.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/mcp/tools.go",
+    "internal/client/client.go",
+    "internal/client/mbpace_unix.go",
+    "internal/client/mbpace_other.go"
+  ],
+  "markers": [
+    "paceAcrossProcesses",
+    "defaultMCPRateLimit = 1"
+  ],
+  "validated_outcome": "Four parallel CLI calls completed in 4s with no 503; live dogfood 232/232."
+}

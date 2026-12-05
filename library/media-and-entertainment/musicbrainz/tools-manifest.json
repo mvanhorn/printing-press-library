@@ -1,0 +1,1235 @@
+{
+  "api_name": "musicbrainz",
+  "base_url": "https://musicbrainz.org/ws/2",
+  "description": "The open music graph for agents: search, discographies, tracklists, credits and identifier resolution, with the 1 req/s rule built in.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [
+    {
+      "name": "User-Agent",
+      "value": "musicbrainz-pp-cli/0.1.0 ( https://github.com/mvanhorn/printing-press-library )"
+    },
+    {
+      "name": "Accept",
+      "value": "application/json"
+    }
+  ],
+  "tools": [
+    {
+      "name": "area_get",
+      "description": "Look up one area by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the area.",
+      "method": "GET",
+      "path": "/area/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the area",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "area_search",
+      "description": "Search areas with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of area.",
+      "method": "GET",
+      "path": "/area",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "artist_get",
+      "description": "Look up one artist by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the artist.",
+      "method": "GET",
+      "path": "/artist/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the artist",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases+tags+genres or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "artist_list",
+      "description": "Browse artists directly linked to another entity (pass one linked-entity MBID flag). Optional: area, recording, release (plus 5 more). Returns array of artist.",
+      "method": "GET",
+      "path": "/artist",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "area",
+          "type": "string",
+          "location": "query",
+          "description": "Browse artists linked to this area MBID"
+        },
+        {
+          "name": "recording",
+          "type": "string",
+          "location": "query",
+          "description": "Browse artists linked to this recording MBID"
+        },
+        {
+          "name": "release",
+          "type": "string",
+          "location": "query",
+          "description": "Browse artists linked to this release MBID"
+        },
+        {
+          "name": "release-group",
+          "type": "string",
+          "location": "query",
+          "description": "Browse artists linked to this release group MBID"
+        },
+        {
+          "name": "work",
+          "type": "string",
+          "location": "query",
+          "description": "Browse artists linked to this work MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "artist_search",
+      "description": "Search artists with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of artist.",
+      "method": "GET",
+      "path": "/artist",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "discid_get",
+      "description": "Find releases for a CD disc ID, or fuzzy-match a TOC (pass '-' as disc ID with --toc). Required: discid. Optional: toc, inc, cdstubs (plus 1 more). Returns the discid_result.",
+      "method": "GET",
+      "path": "/discid/{discid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "discid",
+          "type": "string",
+          "location": "path",
+          "description": "Disc ID, or '-' to match by --toc only",
+          "required": true
+        },
+        {
+          "name": "toc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated TOC: first track, track count, leadout offset, track offsets"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Release includes, e.g. artist-credits+recordings"
+        },
+        {
+          "name": "cdstubs",
+          "type": "string",
+          "location": "query",
+          "description": "Pass no to hide CD stubs"
+        },
+        {
+          "name": "media-format",
+          "type": "string",
+          "location": "query",
+          "description": "Pass all to fuzzy-match non-CD media"
+        }
+      ]
+    },
+    {
+      "name": "event_get",
+      "description": "Look up one event by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the event.",
+      "method": "GET",
+      "path": "/event/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the event",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases+artist-rels or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "event_list",
+      "description": "Browse events directly linked to another entity (pass one linked-entity MBID flag). Optional: area, artist, event (plus 4 more). Returns array of event.",
+      "method": "GET",
+      "path": "/event",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "area",
+          "type": "string",
+          "location": "query",
+          "description": "Browse events linked to this area MBID"
+        },
+        {
+          "name": "artist",
+          "type": "string",
+          "location": "query",
+          "description": "Browse events linked to this artist MBID"
+        },
+        {
+          "name": "event",
+          "type": "string",
+          "location": "query",
+          "description": "Browse events linked to this event MBID"
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "location": "query",
+          "description": "Browse events linked to this place MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "event_search",
+      "description": "Search events with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of event.",
+      "method": "GET",
+      "path": "/event",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "genre_all",
+      "description": "List every genre MusicBrainz recognizes (paged). Optional: limit (default: 100), offset (default: 0). Returns array of genre.",
+      "method": "GET",
+      "path": "/genre/all",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "genre_get",
+      "description": "Look up a genre by MBID. Required: mbid. Returns the genre.",
+      "method": "GET",
+      "path": "/genre/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "Genre MBID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "instrument_get",
+      "description": "Look up one instrument by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the instrument.",
+      "method": "GET",
+      "path": "/instrument/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the instrument",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "instrument_search",
+      "description": "Search instruments with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of instrument.",
+      "method": "GET",
+      "path": "/instrument",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "isrc_get",
+      "description": "List every recording carrying an ISRC (International Standard Recording Code). Required: isrc. Optional: inc. Returns the isrc_result.",
+      "method": "GET",
+      "path": "/isrc/{isrc}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "isrc",
+          "type": "string",
+          "location": "path",
+          "description": "ISRC code, e.g. GBAYE9701376",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Recording includes, e.g. artist-credits+releases"
+        }
+      ]
+    },
+    {
+      "name": "iswc_get",
+      "description": "List every work carrying an ISWC (International Standard Musical Work Code). Required: iswc. Optional: inc. Returns the iswc_result.",
+      "method": "GET",
+      "path": "/iswc/{iswc}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "iswc",
+          "type": "string",
+          "location": "path",
+          "description": "ISWC code, e.g. T-010.257.771-8",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Work includes, e.g. aliases+artist-rels"
+        }
+      ]
+    },
+    {
+      "name": "label_get",
+      "description": "Look up one label by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the label.",
+      "method": "GET",
+      "path": "/label/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the label",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases+tags or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "label_list",
+      "description": "Browse labels directly linked to another entity (pass one linked-entity MBID flag). Optional: area, release, inc (plus 2 more). Returns array of label.",
+      "method": "GET",
+      "path": "/label",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "area",
+          "type": "string",
+          "location": "query",
+          "description": "Browse labels linked to this area MBID"
+        },
+        {
+          "name": "release",
+          "type": "string",
+          "location": "query",
+          "description": "Browse labels linked to this release MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "label_search",
+      "description": "Search labels with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of label.",
+      "method": "GET",
+      "path": "/label",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "place_get",
+      "description": "Look up one place by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the place.",
+      "method": "GET",
+      "path": "/place/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the place",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "place_list",
+      "description": "Browse places directly linked to another entity (pass one linked-entity MBID flag). Optional: area, inc, limit (default: 25) (plus 1 more). Returns array of place.",
+      "method": "GET",
+      "path": "/place",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "area",
+          "type": "string",
+          "location": "query",
+          "description": "Browse places linked to this area MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "place_search",
+      "description": "Search places with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of place.",
+      "method": "GET",
+      "path": "/place",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "recording_get",
+      "description": "Look up one recording by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the recording.",
+      "method": "GET",
+      "path": "/recording/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the recording",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. artist-credits+isrcs+releases or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "recording_list",
+      "description": "Browse recordings directly linked to another entity (pass one linked-entity MBID flag). Optional: artist, release, work (plus 3 more). Returns array of recording.",
+      "method": "GET",
+      "path": "/recording",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "artist",
+          "type": "string",
+          "location": "query",
+          "description": "Browse recordings linked to this artist MBID"
+        },
+        {
+          "name": "release",
+          "type": "string",
+          "location": "query",
+          "description": "Browse recordings linked to this release MBID"
+        },
+        {
+          "name": "work",
+          "type": "string",
+          "location": "query",
+          "description": "Browse recordings linked to this work MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "recording_search",
+      "description": "Search recordings with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of recording.",
+      "method": "GET",
+      "path": "/recording",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "release_get",
+      "description": "Look up one release by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the release.",
+      "method": "GET",
+      "path": "/release/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the release",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. recordings+artist-credits+labels+media or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "release_list",
+      "description": "Browse releases directly linked to another entity (pass one linked-entity MBID flag). Optional: area, artist, label (plus 9 more). Returns array of release.",
+      "method": "GET",
+      "path": "/release",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "area",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this area MBID"
+        },
+        {
+          "name": "artist",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this artist MBID"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this label MBID"
+        },
+        {
+          "name": "track",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this track MBID"
+        },
+        {
+          "name": "track_artist",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this track artist MBID"
+        },
+        {
+          "name": "recording",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this recording MBID"
+        },
+        {
+          "name": "release-group",
+          "type": "string",
+          "location": "query",
+          "description": "Browse releases linked to this release group MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Release group type filter, pipe-separated (album|ep|single|compilation|live|...)"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "location": "query",
+          "description": "Release status filter, pipe-separated (official|promotion|bootleg|pseudo-release|withdrawn|cancelled)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "release_search",
+      "description": "Search releases with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of release.",
+      "method": "GET",
+      "path": "/release",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "release-group_get",
+      "description": "Look up one release group by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the release_group.",
+      "method": "GET",
+      "path": "/release-group/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the release group",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. releases+artist-credits or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "release-group_list",
+      "description": "Browse release groups directly linked to another entity (pass one linked-entity MBID flag). Optional: artist, release, inc (plus 4 more). Returns array of release_group.",
+      "method": "GET",
+      "path": "/release-group",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "artist",
+          "type": "string",
+          "location": "query",
+          "description": "Browse release groups linked to this artist MBID"
+        },
+        {
+          "name": "release",
+          "type": "string",
+          "location": "query",
+          "description": "Browse release groups linked to this release MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Release group type filter, pipe-separated (album|ep|single|compilation|live|...)"
+        },
+        {
+          "name": "release-group-status",
+          "type": "string",
+          "location": "query",
+          "description": "Pass website-default to match the musicbrainz.org overview (hides bootleg/promo-only groups)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "release-group_search",
+      "description": "Search release groups with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of release_group.",
+      "method": "GET",
+      "path": "/release-group",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "series_get",
+      "description": "Look up one series by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the series.",
+      "method": "GET",
+      "path": "/series/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the series",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "series_search",
+      "description": "Search series with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of series.",
+      "method": "GET",
+      "path": "/series",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    },
+    {
+      "name": "url_get",
+      "description": "Look up a URL entity by MBID. Required: mbid. Optional: inc. Returns the url.",
+      "method": "GET",
+      "path": "/url/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "URL entity MBID",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Relationship includes, e.g. artist-rels+release-rels"
+        }
+      ]
+    },
+    {
+      "name": "url_lookup",
+      "description": "Find the MusicBrainz URL entity for a literal web address and see which artists/releases link to it. Required: resource. Optional: inc. Returns the url.",
+      "method": "GET",
+      "path": "/url",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "resource",
+          "type": "string",
+          "location": "path",
+          "description": "The literal web address, e.g. https://www.radiohead.com/",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Relationship includes, e.g. artist-rels+release-rels+label-rels"
+        }
+      ]
+    },
+    {
+      "name": "work_get",
+      "description": "Look up one work by MBID, with optional inc= subqueries and relationships. Required: mbid. Optional: inc. Returns the work.",
+      "method": "GET",
+      "path": "/work/{mbid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mbid",
+          "type": "string",
+          "location": "path",
+          "description": "MusicBrainz ID (UUID) of the work",
+          "required": true
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes, e.g. aliases+artist-rels or artist-rels+url-rels"
+        }
+      ]
+    },
+    {
+      "name": "work_list",
+      "description": "Browse works directly linked to another entity (pass one linked-entity MBID flag). Optional: artist, inc, limit (default: 25) (plus 1 more). Returns array of work.",
+      "method": "GET",
+      "path": "/work",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "artist",
+          "type": "string",
+          "location": "query",
+          "description": "Browse works linked to this artist MBID"
+        },
+        {
+          "name": "inc",
+          "type": "string",
+          "location": "query",
+          "description": "Plus-separated includes for each result"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        }
+      ]
+    },
+    {
+      "name": "work_search",
+      "description": "Search works with Lucene query syntax. Required: query. Optional: limit (default: 25), offset (default: 0), dismax. Returns array of work.",
+      "method": "GET",
+      "path": "/work",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Lucene search query, e.g. radiohead or artist:'radiohead' AND country:GB",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results per page (1-100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset for paging"
+        },
+        {
+          "name": "dismax",
+          "type": "bool",
+          "location": "query",
+          "description": "Use simplified dismax query parsing instead of full Lucene syntax"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Discography",
+      "command": "discography",
+      "description": "Get an artist's albums, EPs and singles the way the website shows them, sorted by first release date."
+    },
+    {
+      "name": "Tracklist",
+      "command": "tracklist",
+      "description": "Get the full disc/track listing of an album edition with lengths and ISRCs."
+    },
+    {
+      "name": "Credits",
+      "command": "credits",
+      "description": "See who performed on, produced, engineered or wrote a recording or release."
+    },
+    {
+      "name": "Fuzzy recording match",
+      "command": "match",
+      "description": "Find the right recording MBID from just an artist and title, optionally a duration."
+    },
+    {
+      "name": "Universal resolve",
+      "command": "resolve",
+      "description": "Turn any ISRC, ISWC, disc ID, MBID or external URL into MusicBrainz entities."
+    },
+    {
+      "name": "Band members",
+      "command": "members",
+      "description": "List a band's members over time with instruments and active dates."
+    },
+    {
+      "name": "Versions of a song",
+      "command": "versions",
+      "description": "Find covers, live takes and other recordings of the same song."
+    },
+    {
+      "name": "External ID crosswalk",
+      "command": "xref",
+      "description": "Get Wikidata, Discogs, Spotify, AllMusic, Bandcamp and official-site IDs for an entity."
+    }
+  ]
+}
