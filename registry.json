@@ -3693,6 +3693,53 @@
       "printer_name": "Allen Lew"
     },
     {
+      "name": "binance",
+      "category": "payments",
+      "api": "Binance",
+      "description": "Keyless Binance Spot market data for agents: prices, movers, order-book liquidity, symbol rules, and cached candles.",
+      "homepage": "https://www.binance.com",
+      "search_terms": [
+        "binance",
+        "binance-pp-cli",
+        "Keyless Binance Spot market data for agents: prices, movers, order-book liquidity, symbol rules, and cached candles.",
+        "Market movers",
+        "movers",
+        "Top gainers, losers, or highest-volume pairs for a quote asset, skipping thin and halted markets.",
+        "Book summary",
+        "book",
+        "Spread, mid, liquidity within each percent band of mid, imbalance, and slippage for a given order size.",
+        "Symbol rules and order check",
+        "rules",
+        "Tick size, step size, min/max quantity, and min notional per symbol; rounds and validates a candidate price and quantity.",
+        "Local-first candles",
+        "candles",
+        "Candle history served from a local cache, fetching only missing bars, with a gap report.",
+        "Symbol pulse",
+        "pulse",
+        "One compact row per symbol with last price, 24h change, volume, range position, spread, and 1% liquidity."
+      ],
+      "path": "library/payments/binance",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "binance-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 14,
+        "public_tool_count": 14,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "bing-webmaster",
       "category": "developer-tools",
       "api": "Bing Webmaster Tools",
