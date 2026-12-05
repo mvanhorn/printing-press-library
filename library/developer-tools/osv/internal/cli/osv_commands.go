@@ -87,6 +87,29 @@ type fixRow struct {
 	MaxSeverity  string   `json:"max_severity,omitempty"`
 	FullyFixable bool     `json:"fully_fixable"`
 	Note         string   `json:"note,omitempty"`
+	SearchStatus string   `json:"search_status,omitempty"`
+	LastChecked  string   `json:"last_checked_version,omitempty"`
+	StillBlocked []string `json:"still_affected_by,omitempty"`
+}
+
+// applySafeSearch records a safe-version search on a fixes row. Only a safe
+// result sets minimum_safe_version; an incomplete search is reported as
+// such and never as "no fix available".
+func applySafeSearch(row *fixRow, s safeSearch) {
+	row.SearchStatus = s.Status
+	switch s.Status {
+	case safeFound:
+		row.MinimumSafe = s.Version
+		row.FullyFixable = true
+	case safeNoFix:
+		row.UnfixedBy = append(row.UnfixedBy, s.Blocking...)
+		row.LastChecked = s.Candidate
+		row.Note = "no released version clears every advisory; " + s.Candidate + " is affected by advisories with no later fix"
+	case safeSearchIncomplete:
+		row.LastChecked = s.Candidate
+		row.StillBlocked = s.Blocking
+		row.Note = fmt.Sprintf("search stopped after %d upgrade steps; %s is still affected and a later version may be safe", s.Rounds, s.Candidate)
+	}
 }
 
 func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
@@ -94,7 +117,7 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 		Use:   "fixes <lockfile|pkg:...>...",
 		Short: "Get the minimum safe upgrade version for every vulnerable dependency in your lockfiles.",
 		Long: "Use this to get the minimum safe upgrade target for every vulnerable dependency in one or more lockfiles. Do NOT use it to compare two specific versions of one package; use 'bump-check'. For raw vuln listings use 'scan'.\n\n" +
-			"The minimum safe version starts at the highest per-advisory fixed version above the current version, then is re-checked against OSV: while that version is still affected, it moves to the next fix those advisories name, until a version with no known advisories is found. Advisories with no reachable fix are listed under no_fix_available and no target is reported.\n\n" + lockfileInputHelp,
+			"The minimum safe version starts at the highest per-advisory fixed version above the current version, then is re-checked against OSV: while that version is still affected, it moves to the next fix those advisories name, until a version with no known advisories is found. Advisories with no reachable fix are listed under no_fix_available and no target is reported. If the search reaches its step limit while still moving up, search_status is search_incomplete with the last version checked and the advisories still affecting it.\n\n" + lockfileInputHelp,
 		Example: strings.Trim(`
   osv-pp-cli fixes package-lock.json --agent
   osv-pp-cli fixes pkg:npm/lodash@4.17.15`, "\n"),
@@ -145,21 +168,16 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 				}
 				switch {
 				case len(row.UnfixedBy) > 0:
+					row.SearchStatus = safeNoFix
 					row.Note = "no released version fixes every advisory for the current version"
 				case candidate == "":
 					row.Note = "advisory details unavailable; no upgrade target computed"
 				default:
-					safe, blockers, verr := resolveSafeVersion(ctx, c, dep{Ecosystem: f.Ecosystem, Name: f.Name}, candidate)
+					search, verr := resolveSafeVersion(ctx, c, dep{Ecosystem: f.Ecosystem, Name: f.Name}, candidate)
 					if verr != nil {
 						return classifyAPIError(cmd.OutOrStdout(), verr, flags)
 					}
-					if safe != "" {
-						row.MinimumSafe = safe
-						row.FullyFixable = true
-					} else {
-						row.UnfixedBy = append(row.UnfixedBy, blockers...)
-						row.Note = "no version reachable through fix events clears every advisory; checked up to " + candidate
-					}
+					applySafeSearch(&row, search)
 				}
 				rows = append(rows, row)
 			}
@@ -608,48 +626,68 @@ func exposureMatches(ids []string, match map[string]string, records map[string]*
 }
 
 // maxSafeVersionRounds bounds how many fix-version hops resolveSafeVersion
-// follows before giving up.
-const maxSafeVersionRounds = 10
+// follows. Each round moves the candidate strictly upward, so the search
+// converges; the cap only guards against pathological advisory chains.
+var maxSafeVersionRounds = 25
+
+// Safe-version search outcomes.
+const (
+	safeFound            = "safe"
+	safeNoFix            = "no_fix_available"
+	safeSearchIncomplete = "search_incomplete"
+)
+
+// safeSearch is the result of resolveSafeVersion. Version is set only when
+// Status is safe. Candidate is the last version checked and Blocking the
+// advisories still affecting it (no_fix_available or search_incomplete).
+type safeSearch struct {
+	Status    string
+	Version   string
+	Candidate string
+	Blocking  []string
+	Rounds    int
+}
 
 // resolveSafeVersion checks candidate against OSV and, while it is still
-// affected, moves to the highest fix those advisories name above it. It
-// returns the first version with no advisories, or "" plus the advisories
-// that block every reachable fix.
-func resolveSafeVersion(ctx context.Context, c osvClient, d dep, candidate string) (string, []string, error) {
-	for round := 0; round < maxSafeVersionRounds; round++ {
+// affected, moves to the highest fix any blocking advisory names above the
+// current candidate. The candidate only moves up. It stops with safe when a
+// version has no advisories, no_fix_available when a blocking advisory has
+// no fix above the candidate, and search_incomplete when the round cap is
+// reached while the search is still progressing.
+func resolveSafeVersion(ctx context.Context, c osvClient, d dep, candidate string) (safeSearch, error) {
+	var blocking []string
+	for round := 1; round <= maxSafeVersionRounds; round++ {
 		d.Version = candidate
 		ids, err := batchLookup(ctx, c, []dep{d})
 		if err != nil {
-			return "", nil, err
+			return safeSearch{}, err
 		}
 		if len(ids[0]) == 0 {
-			return candidate, nil, nil
+			return safeSearch{Status: safeFound, Version: candidate, Candidate: candidate, Rounds: round}, nil
 		}
+		blocking = ids[0]
 		records, failures := hydrate(ctx, c, ids[0])
 		if len(failures) > 0 {
-			return "", nil, fmt.Errorf("checking %s@%s: could not fetch %s: %s", d.Name, candidate, failures[0].ID, failures[0].Error)
+			return safeSearch{}, fmt.Errorf("checking %s@%s: could not fetch %s: %s", d.Name, candidate, failures[0].ID, failures[0].Error)
 		}
 		next := ""
-		var blockers []string
+		var unfixable []string
 		for _, id := range ids[0] {
 			fix := fixedVersionFor(records[id], d)
-			if fix == "" {
-				blockers = append(blockers, id)
+			if fix == "" || compareEcoVersions(d.Ecosystem, fix, candidate) <= 0 {
+				unfixable = append(unfixable, id)
 				continue
 			}
 			if next == "" || compareEcoVersions(d.Ecosystem, fix, next) > 0 {
 				next = fix
 			}
 		}
-		if len(blockers) > 0 {
-			return "", blockers, nil
-		}
-		if compareEcoVersions(d.Ecosystem, next, candidate) <= 0 {
-			return "", ids[0], nil
+		if len(unfixable) > 0 {
+			return safeSearch{Status: safeNoFix, Candidate: candidate, Blocking: unfixable, Rounds: round}, nil
 		}
 		candidate = next
 	}
-	return "", nil, nil
+	return safeSearch{Status: safeSearchIncomplete, Candidate: candidate, Blocking: blocking, Rounds: maxSafeVersionRounds}, nil
 }
 
 func isNotFound(err error) bool {

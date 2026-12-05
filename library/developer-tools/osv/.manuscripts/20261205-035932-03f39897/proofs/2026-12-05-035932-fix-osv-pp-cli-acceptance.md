@@ -19,3 +19,9 @@ Acceptance Report: osv
 - gate: status is incomplete (exit 5) when advisories could not be fetched.
 - PyPI: full PEP 440 ordering (epoch, release, pre, post, dev).
 - Regression tests: osv_review_test.go. Full live dogfood after the fixes: 110 pass, 0 fail.
+
+## Review fixes (PR review round 2)
+
+- fixes: the safe-version search returns an explicit status (safe, no_fix_available, search_incomplete). Reaching the step limit is reported as search_incomplete with the last version checked and the advisories still affecting it, never as no fix available.
+- Each step moves to the highest fix any blocking advisory names above the current candidate, so the candidate only moves up.
+- Regression tests: TestResolveSafeVersionThreeRounds, TestResolveSafeVersionRoundCap. Full live dogfood after the fixes: 110 pass, 0 fail.

@@ -75,26 +75,75 @@ func rangeRecord(id, pkg string, aliases []string, events ...string) string {
 // Greptile #1: the first fix target can itself be vulnerable to an advisory
 // that does not affect the current version.
 func TestResolveSafeVersionFollowsNewAdvisories(t *testing.T) {
+	ctx := context.Background()
+	pkg := dep{Ecosystem: "npm", Name: "pkg"}
 	f := &fakeOSV{
 		affected: map[string][]string{"pkg@2.0.0": {"B"}},
 		records: map[string]string{
 			"B": rangeRecord("B", "pkg", nil, "introduced=2.0.0", "fixed=2.1.0"),
 		},
 	}
-	got, blockers, err := resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "2.0.0")
-	if err != nil || got != "2.1.0" || len(blockers) != 0 {
-		t.Fatalf("resolveSafeVersion = %q %v %v, want 2.1.0", got, blockers, err)
+	got, err := resolveSafeVersion(ctx, f, pkg, "2.0.0")
+	if err != nil || got.Status != safeFound || got.Version != "2.1.0" {
+		t.Fatalf("resolveSafeVersion = %+v %v, want safe 2.1.0", got, err)
 	}
 
 	f.records["B"] = rangeRecord("B", "pkg", nil, "introduced=2.0.0")
-	got, blockers, err = resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "2.0.0")
-	if err != nil || got != "" || len(blockers) != 1 || blockers[0] != "B" {
-		t.Fatalf("unfixable target = %q %v %v, want no version and blocker B", got, blockers, err)
+	got, err = resolveSafeVersion(ctx, f, pkg, "2.0.0")
+	if err != nil || got.Status != safeNoFix || got.Version != "" || len(got.Blocking) != 1 || got.Blocking[0] != "B" {
+		t.Fatalf("unfixable target = %+v %v, want no_fix_available blocked by B", got, err)
 	}
 
 	clean := &fakeOSV{affected: map[string][]string{}, records: map[string]string{}}
-	if got, _, _ := resolveSafeVersion(context.Background(), clean, dep{Ecosystem: "npm", Name: "pkg"}, "2.0.0"); got != "2.0.0" {
-		t.Fatalf("clean candidate = %q, want 2.0.0", got)
+	if got, _ := resolveSafeVersion(ctx, clean, pkg, "2.0.0"); got.Status != safeFound || got.Version != "2.0.0" {
+		t.Fatalf("clean candidate = %+v, want safe 2.0.0", got)
+	}
+}
+
+// Three different advisories each block the previous fix target; the search
+// moves strictly upward and lands on the first clean version.
+func TestResolveSafeVersionThreeRounds(t *testing.T) {
+	f := &fakeOSV{
+		affected: map[string][]string{
+			"pkg@2.0.0": {"B", "B2"},
+			"pkg@2.1.0": {"C"},
+			"pkg@3.0.0": {"D"},
+		},
+		records: map[string]string{
+			"B":  rangeRecord("B", "pkg", nil, "introduced=2.0.0", "fixed=2.0.5"),
+			"B2": rangeRecord("B2", "pkg", nil, "introduced=1.0.0", "fixed=2.1.0"),
+			"C":  rangeRecord("C", "pkg", nil, "introduced=2.1.0", "fixed=3.0.0"),
+			"D":  rangeRecord("D", "pkg", nil, "introduced=3.0.0", "fixed=3.2.0"),
+		},
+	}
+	got, err := resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "2.0.0")
+	if err != nil || got.Status != safeFound || got.Version != "3.2.0" || got.Rounds != 4 {
+		t.Fatalf("resolveSafeVersion = %+v %v, want safe 3.2.0 after 4 checks (max of B and B2 first)", got, err)
+	}
+}
+
+// Hitting the round cap while still progressing is search_incomplete, never
+// no_fix_available, and carries the last candidate and its blockers.
+func TestResolveSafeVersionRoundCap(t *testing.T) {
+	old := maxSafeVersionRounds
+	maxSafeVersionRounds = 2
+	defer func() { maxSafeVersionRounds = old }()
+	f := &fakeOSV{
+		affected: map[string][]string{"pkg@1.0.0": {"A"}, "pkg@2.0.0": {"B"}, "pkg@3.0.0": {"C"}},
+		records: map[string]string{
+			"A": rangeRecord("A", "pkg", nil, "introduced=1.0.0", "fixed=2.0.0"),
+			"B": rangeRecord("B", "pkg", nil, "introduced=2.0.0", "fixed=3.0.0"),
+			"C": rangeRecord("C", "pkg", nil, "introduced=3.0.0", "fixed=4.0.0"),
+		},
+	}
+	got, err := resolveSafeVersion(context.Background(), f, dep{Ecosystem: "npm", Name: "pkg"}, "1.0.0")
+	if err != nil || got.Status != safeSearchIncomplete || got.Version != "" || got.Candidate != "3.0.0" || len(got.Blocking) != 1 || got.Blocking[0] != "B" {
+		t.Fatalf("capped search = %+v %v, want search_incomplete at 3.0.0 after B", got, err)
+	}
+	var row fixRow
+	applySafeSearch(&row, got)
+	if row.MinimumSafe != "" || len(row.UnfixedBy) != 0 || row.SearchStatus != safeSearchIncomplete || row.LastChecked != "3.0.0" || row.FullyFixable {
+		t.Fatalf("fixes row for capped search = %+v; must not claim no fix or a safe version", row)
 	}
 }
 
