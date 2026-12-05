@@ -5,6 +5,7 @@ package cli
 
 import (
 	"fmt"
+	"io"
 	"math"
 	"strings"
 	"time"
@@ -145,7 +146,7 @@ func newNovelVetCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d packages could not be vetted (see error field)\n", failed, len(rows))
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+				return renderVetJSON(cmd.OutOrStdout(), rows, flags)
 			}
 			table := make([]map[string]any, 0, len(rows))
 			for _, r := range rows {
@@ -177,4 +178,12 @@ func newNovelVetCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	return cmd
+}
+
+// vetKeepFields survive --agent/--compact row compaction: a failed row must
+// keep its error and the input it belongs to even when most rows succeeded.
+var vetKeepFields = []string{"error", "system", "package", "version"}
+
+func renderVetJSON(w io.Writer, rows []vetRow, flags *rootFlags) error {
+	return printJSONFilteredKeep(w, rows, flags, vetKeepFields...)
 }

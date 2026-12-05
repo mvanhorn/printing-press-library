@@ -12,20 +12,77 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// copyleftPrefixes are SPDX identifier prefixes for copyleft license families.
-var copyleftPrefixes = []string{"AGPL", "GPL", "LGPL", "MPL", "EUPL", "SSPL", "OSL", "CDDL", "EPL", "CPAL"}
+// License families, from least to most restrictive for reporting. A license
+// is only "permissive" when it is on the explicit allowlist below; anything
+// unrecognized is "unknown" and never counted as permissive.
+const (
+	famPermissive      = "permissive"
+	famUnknown         = "unknown"
+	famWeakCopyleft    = "weak-copyleft"
+	famCopyleft        = "copyleft"
+	famSourceAvailable = "source-available"
+)
 
-func licenseFamily(spdx string) string {
-	s := strings.ToUpper(strings.TrimSpace(spdx))
-	if s == "" || s == "NON-STANDARD" || s == "UNKNOWN" || s == "NOASSERTION" {
-		return "unknown"
-	}
-	for _, p := range copyleftPrefixes {
-		if strings.HasPrefix(s, p) || strings.Contains(s, " "+p) || strings.Contains(s, "("+p) {
-			return "copyleft"
+var familyRank = map[string]int{famPermissive: 0, famUnknown: 1, famWeakCopyleft: 2, famCopyleft: 3, famSourceAvailable: 4}
+
+var permissiveIDs = map[string]bool{
+	"MIT": true, "MIT-0": true, "X11": true, "0BSD": true, "APACHE-2.0": true, "APACHE-1.1": true,
+	"ISC": true, "ZLIB": true, "UNLICENSE": true, "CC0-1.0": true, "WTFPL": true, "BSL-1.0": true,
+	"PSF-2.0": true, "PYTHON-2.0": true, "PYTHON-2.0.1": true, "NCSA": true, "UPL-1.0": true,
+	"POSTGRESQL": true, "BLUEOAK-1.0.0": true, "UNICODE-DFS-2016": true, "UNICODE-3.0": true,
+	"CC-BY-3.0": true, "CC-BY-4.0": true, "MS-PL": true, "HPND": true, "CURL": true,
+	"ARTISTIC-2.0": true, "AFL-2.1": true, "AFL-3.0": true, "ZPL-2.1": true, "OFL-1.1": true,
+}
+
+// Prefix tables are checked after the exact allowlist.
+var (
+	permissivePrefixes      = []string{"BSD-"}
+	weakCopyleftPrefixes    = []string{"LGPL", "MPL", "EPL", "CDDL", "MS-RL", "CPL", "CECILL-C"}
+	copyleftPrefixes        = []string{"AGPL", "GPL", "OSL", "EUPL", "CECILL", "SLEEPYCAT", "RPL", "CPAL"}
+	sourceAvailablePrefixes = []string{"BUSL", "SSPL", "ELASTIC", "COMMONS-CLAUSE", "POLYFORM", "CONFLUENT"}
+)
+
+func hasAnyPrefix(s string, prefixes []string) bool {
+	for _, p := range prefixes {
+		if strings.HasPrefix(s, p) {
+			return true
 		}
 	}
-	return "permissive"
+	return false
+}
+
+// licenseIDFamily classifies one SPDX id.
+func licenseIDFamily(id string) string {
+	s := strings.ToUpper(strings.TrimSuffix(strings.TrimSpace(id), "+"))
+	switch {
+	case s == "" || s == "NON-STANDARD" || s == "UNKNOWN" || s == "NOASSERTION":
+		return famUnknown
+	case hasAnyPrefix(s, sourceAvailablePrefixes) || (strings.HasPrefix(s, "CC-") && strings.Contains(s, "-NC")):
+		return famSourceAvailable
+	case hasAnyPrefix(s, weakCopyleftPrefixes):
+		return famWeakCopyleft
+	case hasAnyPrefix(s, copyleftPrefixes):
+		return famCopyleft
+	case permissiveIDs[s] || hasAnyPrefix(s, permissivePrefixes):
+		return famPermissive
+	}
+	return famUnknown
+}
+
+// licenseFamily classifies an SPDX expression by its most restrictive id, so
+// "MIT OR GPL-2.0" reports copyleft and "MIT AND LicenseRef-x" reports unknown.
+func licenseFamily(spdx string) string {
+	ids := spdxIDs(spdx)
+	if len(ids) == 0 {
+		return famUnknown
+	}
+	fam := famPermissive
+	for _, id := range ids {
+		if f := licenseIDFamily(id); familyRank[f] > familyRank[fam] {
+			fam = f
+		}
+	}
+	return fam
 }
 
 type licenseGroup struct {
@@ -36,16 +93,18 @@ type licenseGroup struct {
 }
 
 type licenseReport struct {
-	System        string         `json:"system"`
-	Package       string         `json:"package"`
-	Version       string         `json:"version"`
-	NodesTotal    int            `json:"nodes_total"`
-	NodesChecked  int            `json:"nodes_checked"`
-	Groups        []licenseGroup `json:"groups"`
-	CopyleftCount int            `json:"copyleft_count"`
-	UnknownCount  int            `json:"unknown_count"`
-	Denied        []string       `json:"denied"`
-	FetchFailures []fetchFailure `json:"fetch_failures"`
+	System               string         `json:"system"`
+	Package              string         `json:"package"`
+	Version              string         `json:"version"`
+	NodesTotal           int            `json:"nodes_total"`
+	NodesChecked         int            `json:"nodes_checked"`
+	Groups               []licenseGroup `json:"groups"`
+	CopyleftCount        int            `json:"copyleft_count"`
+	WeakCopyleftCount    int            `json:"weak_copyleft_count"`
+	SourceAvailableCount int            `json:"source_available_count"`
+	UnknownCount         int            `json:"unknown_count"`
+	Denied               []string       `json:"denied"`
+	FetchFailures        []fetchFailure `json:"fetch_failures"`
 }
 
 func newNovelLicensesCmd(flags *rootFlags) *cobra.Command {
@@ -136,9 +195,13 @@ func newNovelLicensesCmd(flags *rootFlags) *cobra.Command {
 			for _, grp := range groups {
 				sort.Strings(grp.Packages)
 				switch grp.Family {
-				case "copyleft":
+				case famCopyleft:
 					report.CopyleftCount += grp.Count
-				case "unknown":
+				case famWeakCopyleft:
+					report.WeakCopyleftCount += grp.Count
+				case famSourceAvailable:
+					report.SourceAvailableCount += grp.Count
+				case famUnknown:
 					report.UnknownCount += grp.Count
 				}
 				report.Groups = append(report.Groups, *grp)
@@ -155,7 +218,7 @@ func newNovelLicensesCmd(flags *rootFlags) *cobra.Command {
 				}
 			} else {
 				w := cmd.OutOrStdout()
-				fmt.Fprintf(w, "%s %s@%s: %d dependencies, %d copyleft, %d unknown\n", system, sanitizeText(args[1]), sanitizeText(version), report.NodesChecked, report.CopyleftCount, report.UnknownCount)
+				fmt.Fprintf(w, "%s %s@%s: %d dependencies, %d copyleft, %d weak copyleft, %d source-available, %d unknown\n", system, sanitizeText(args[1]), sanitizeText(version), report.NodesChecked, report.CopyleftCount, report.WeakCopyleftCount, report.SourceAvailableCount, report.UnknownCount)
 				rows := make([]map[string]any, 0, len(report.Groups))
 				for _, grp := range report.Groups {
 					sample := grp.Packages

@@ -33,3 +33,21 @@ func TestNovelIdentifyHelpWires(t *testing.T) {
 		}
 	}
 }
+
+// Regression: a failed identify lookup must keep its error under --agent so it
+// cannot read as a completed lookup with no matches.
+func TestIdentifyAgentOutputKeepsFailedRowError(t *testing.T) {
+	results := make([]identifyResult, 0, 6)
+	for i := 0; i < 5; i++ {
+		results = append(results, identifyResult{Target: "sha1:aa", HashType: "SHA1", Digest: "W4o6d2Xf4AEmHd6RVYnngvjJTR4=",
+			Matches: []identifyMatch{{System: "npm", Name: "left-pad", Version: "1.3.0", Licenses: []string{"WTFPL"}, Advisories: []string{}}}})
+	}
+	results = append(results, identifyResult{Target: "sha1:bb", HashType: "SHA1", Error: "fetching hash SHA1: HTTP 500"})
+	var out bytes.Buffer
+	if err := renderIdentifyJSON(&out, results, &rootFlags{asJSON: true, agent: true, compact: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got := out.String(); !strings.Contains(got, "HTTP 500") || !strings.Contains(got, "sha1:bb") {
+		t.Fatalf("agent output dropped the failed lookup:\n%s", got)
+	}
+}

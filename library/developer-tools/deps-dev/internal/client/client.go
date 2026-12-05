@@ -1729,7 +1729,9 @@ func (c *Client) readCacheWithHeaders(path string, params map[string]string, hea
 		return nil, false
 	}
 	data, err := os.ReadFile(filepath.Clean(cacheFile)) // #nosec G304 -- app-derived cache path from sha256 cache key.
-	if err != nil {
+	// An empty or malformed body (a torn write from an older binary, or disk
+	// corruption) is a miss, not a hit the caller then fails to decode.
+	if err != nil || len(data) == 0 || !json.Valid(data) {
 		return nil, false
 	}
 	// A leftover 0644 file can still be inside the TTL after upgrade; tighten before returning.
@@ -1746,9 +1748,12 @@ func (c *Client) writeCacheWithHeaders(path string, params map[string]string, he
 	_ = os.MkdirAll(resourceDir, 0o700)
 	cacheFile := filepath.Join(resourceDir, c.cacheKeyFor(http.MethodGet, path, params, headers, nil)+".json")
 	ensureCachePerms(resourceDir, cacheFile)
-	// Drop the leftover inode so an already-open 0644 FD keeps the old body.
-	_ = os.Remove(cacheFile)
-	_ = os.WriteFile(cacheFile, []byte(data), 0o600)
+	// Write to a private temp file in the same directory, then rename it into
+	// place: concurrent readers see the old body or the complete new one,
+	// never a partially written file.
+	if !writeCacheFileAtomic(resourceDir, cacheFile, data) {
+		return
+	}
 	ensureCachePerms(resourceDir, cacheFile)
 	if c.platformSession != nil {
 		c.writePlatformCacheMetadata(cacheFile)
@@ -4566,4 +4571,36 @@ func isPermanentDNSError(err error) bool {
 	// The generic "server misbehaving" text is also used for transient
 	// SERVFAIL responses, so only explicit refusal text is terminal here.
 	return strings.Contains(reason, "refused")
+}
+
+// writeCacheFileAtomic writes data to a 0600 temp file beside dest and renames
+// it over dest. It reports false (leaving dest untouched) on any failure.
+func writeCacheFileAtomic(dir, dest string, data []byte) bool {
+	tmp, err := os.CreateTemp(dir, ".cache-*.tmp")
+	if err != nil {
+		return false
+	}
+	tmpName := tmp.Name()
+	ok := false
+	defer func() {
+		if !ok {
+			_ = os.Remove(tmpName)
+		}
+	}()
+	if err := tmp.Chmod(0o600); err != nil {
+		_ = tmp.Close()
+		return false
+	}
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return false
+	}
+	if err := tmp.Close(); err != nil {
+		return false
+	}
+	if err := os.Rename(tmpName, dest); err != nil {
+		return false
+	}
+	ok = true
+	return true
 }

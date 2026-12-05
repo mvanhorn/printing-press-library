@@ -170,7 +170,7 @@ func newNovelIdentifyCmd(flags *rootFlags) *cobra.Command {
 				return lastErr
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-				return printJSONFiltered(cmd.OutOrStdout(), results, flags)
+				return renderIdentifyJSON(cmd.OutOrStdout(), results, flags)
 			}
 			w := cmd.OutOrStdout()
 			for _, r := range results {
@@ -194,4 +194,12 @@ func newNovelIdentifyCmd(flags *rootFlags) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&hashKind, "hash", "sha256", "Hash function for files: sha256, sha1, sha512 or md5")
 	return cmd
+}
+
+// identifyKeepFields survive --agent/--compact row compaction so a failed
+// lookup never looks like a completed lookup with no matches.
+var identifyKeepFields = []string{"error", "target", "matches"}
+
+func renderIdentifyJSON(w io.Writer, results []identifyResult, flags *rootFlags) error {
+	return printJSONFilteredKeep(w, results, flags, identifyKeepFields...)
 }

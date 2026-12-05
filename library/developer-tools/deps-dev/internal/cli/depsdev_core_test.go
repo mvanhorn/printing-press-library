@@ -91,16 +91,75 @@ func TestLicenseFamily(t *testing.T) {
 	cases := map[string]string{
 		"MIT":                       "permissive",
 		"Apache-2.0":                "permissive",
+		"BSD-3-Clause":              "permissive",
+		"0BSD":                      "permissive",
 		"GPL-3.0-only":              "copyleft",
 		"AGPL-3.0":                  "copyleft",
 		"MIT OR GPL-2.0":            "copyleft",
 		"":                          "unknown",
 		"non-standard":              "unknown",
-		"BSD-3-Clause AND LGPL-2.1": "copyleft",
+		"BSD-3-Clause AND LGPL-2.1": "weak-copyleft",
+		"MPL-2.0":                   "weak-copyleft",
+		"MS-RL":                     "weak-copyleft",
+		// Regressions: these used to fall through to "permissive".
+		"BUSL-1.1":                       "source-available",
+		"SSPL-1.0":                       "source-available",
+		"Elastic-2.0":                    "source-available",
+		"CC-BY-NC-4.0":                   "source-available",
+		"CC-BY-NC-SA-4.0":                "source-available",
+		"Commons-Clause":                 "source-available",
+		"LicenseRef-Proprietary":         "unknown",
+		"SomeNewLicense-1.0":             "unknown",
+		"MIT AND LicenseRef-x":           "unknown",
+		"Apache-2.0 WITH LLVM-exception": "permissive",
 	}
 	for in, want := range cases {
 		if got := licenseFamily(in); got != want {
 			t.Errorf("licenseFamily(%q)=%q want %q", in, got, want)
+		}
+	}
+}
+
+func TestCompareVersionsFor(t *testing.T) {
+	cases := []struct {
+		system, a, b string
+		want         int
+	}{
+		// PEP 440: post-releases outrank the release, dev releases sort first.
+		{"pypi", "1.0.post1", "1.0", 1},
+		{"pypi", "1.0", "1.0.post1", -1},
+		{"pypi", "1.0.dev1", "1.0a1", -1},
+		{"pypi", "1.0a1", "1.0b2", -1},
+		{"pypi", "1.0rc1", "1.0", -1},
+		{"pypi", "2.31.0", "2.4.0", 1},
+		{"pypi", "1.0.post1", "1.0.1", -1},
+		// Maven: sp/ga/final/release are releases or later; alpha..snapshot precede.
+		{"maven", "1.0-sp1", "1.0", 1},
+		{"maven", "1.0-ga", "1.0", 0},
+		{"maven", "1.0.Final", "1.0", 0},
+		{"maven", "1.0-RELEASE", "1.0", 0},
+		{"maven", "1.0-alpha1", "1.0-beta1", -1},
+		{"maven", "1.0-rc1", "1.0", -1},
+		{"maven", "1.0-SNAPSHOT", "1.0", -1},
+		{"maven", "2.17.1", "2.12.4", 1},
+		{"maven", "1.0.1", "1.0-sp1", 1},
+		// SemVer for npm, Cargo and Go.
+		{"npm", "2.0.0", "2.0.0-rc.1", 1},
+		{"npm", "1.0.0-alpha.1", "1.0.0-alpha.beta", -1},
+		{"npm", "1.0.0-beta.11", "1.0.0-beta.2", 1},
+		{"cargo", "1.0.200", "1.0.150", 1},
+		{"go", "v1.10.0", "v1.9.9", 1},
+		{"go", "v2.0.0+incompatible", "v2.0.0", 0},
+	}
+	for _, c := range cases {
+		if got := compareVersionsFor(c.system, c.a, c.b); got != c.want {
+			t.Errorf("compareVersionsFor(%s,%q,%q)=%d want %d", c.system, c.a, c.b, got, c.want)
+		}
+	}
+	// Post-releases and service packs are stable upgrades, not pre-releases.
+	for _, v := range [][2]string{{"pypi", "1.0.post1"}, {"maven", "1.0-sp1"}} {
+		if isPrerelease(v[0], v[1]) {
+			t.Errorf("isPrerelease(%s,%q) = true; it is a stable release", v[0], v[1])
 		}
 	}
 }

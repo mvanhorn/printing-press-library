@@ -33,3 +33,27 @@ func TestNovelVetHelpWires(t *testing.T) {
 		}
 	}
 }
+
+// Regression: with --agent, row compaction keeps fields present on most rows
+// and used to drop a lone failed row's error, making the failure invisible.
+func TestVetAgentOutputKeepsFailedRowError(t *testing.T) {
+	score := 7.5
+	rows := make([]vetRow, 0, 6)
+	for _, name := range []string{"express", "lodash", "react", "left-pad", "chalk"} {
+		rows = append(rows, vetRow{System: "npm", Package: name, Version: "1.0.0", IsDefault: true, PublishedAt: "2025-01-01T00:00:00Z",
+			DaysSinceRelease: 10, VersionCount: 40, ReleasesLastYear: 3, Licenses: []string{"MIT"}, Advisories: []string{},
+			HasProvenance: true, Project: "github.com/x/" + name, Stars: 100, ScorecardOverall: &score})
+	}
+	rows = append(rows, vetRow{System: "npm", Package: "no-such-pkg-zz", Licenses: []string{}, Advisories: []string{},
+		Error: "package npm/no-such-pkg-zz not found on deps.dev"})
+	var out bytes.Buffer
+	if err := renderVetJSON(&out, rows, &rootFlags{asJSON: true, agent: true, compact: true}); err != nil {
+		t.Fatal(err)
+	}
+	got := out.String()
+	for _, want := range []string{"not found on deps.dev", "no-such-pkg-zz"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("agent output dropped %q from the failed row:\n%s", want, got)
+		}
+	}
+}

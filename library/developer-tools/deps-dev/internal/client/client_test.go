@@ -293,3 +293,39 @@ func TestStreamingHTTPClientDropsWholeCallTimeout(t *testing.T) {
 		t.Fatalf("StreamingHTTPClient mutated the JSON client's Timeout to %s", base.Timeout)
 	}
 }
+
+// Regression: cache writes go through a temp file and rename, and an empty or
+// malformed cache file is a miss instead of a hit the caller fails to decode.
+func TestCacheWriteIsAtomicAndBadBodiesMiss(t *testing.T) {
+	c := &Client{BaseURL: "https://api.example.test", cacheDir: t.TempDir()}
+	c.writeCache("/v3/systems/npm/packages/left-pad", nil, json.RawMessage(`{"ok":true}`))
+	got, ok := c.readCache("/v3/systems/npm/packages/left-pad", nil)
+	if !ok || string(got) != `{"ok":true}` {
+		t.Fatalf("readCache after write = %q, %v", got, ok)
+	}
+	dir := c.cacheResourceDir("/v3/systems/npm/packages/left-pad")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cacheFile string
+	for _, e := range entries {
+		if strings.HasSuffix(e.Name(), ".tmp") {
+			t.Fatalf("temp file left behind: %s", e.Name())
+		}
+		if strings.HasSuffix(e.Name(), ".json") && !strings.Contains(e.Name(), ".meta") && !strings.Contains(e.Name(), ".platform") {
+			cacheFile = dir + string(os.PathSeparator) + e.Name()
+		}
+	}
+	if cacheFile == "" {
+		t.Fatal("no cache file written")
+	}
+	for _, body := range []string{"", `{"ok":tr`} {
+		if err := os.WriteFile(cacheFile, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok := c.readCache("/v3/systems/npm/packages/left-pad", nil); ok {
+			t.Fatalf("readCache served a torn body %q as a hit: %q", body, got)
+		}
+	}
+}

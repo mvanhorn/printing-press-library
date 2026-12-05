@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -17,51 +16,9 @@ var prereleaseRe = regexp.MustCompile(`(?i)(alpha|beta|rc|pre|preview|snapshot|d
 
 var pep440PreRe = regexp.MustCompile(`\d(a|b|c)\d`)
 
-var versionPartRe = regexp.MustCompile(`\d+|[A-Za-z]+`)
-
-// compareVersions orders version strings by their numeric and alphabetic
-// components ("2.12.2" < "2.15.0" < "2.25.4"). It is a cross-ecosystem
-// approximation, not a full semver/PEP 440/Maven implementation.
-func compareVersions(a, b string) int {
-	pa := versionPartRe.FindAllString(strings.TrimPrefix(a, "v"), -1)
-	pb := versionPartRe.FindAllString(strings.TrimPrefix(b, "v"), -1)
-	for i := 0; i < len(pa) || i < len(pb); i++ {
-		if i >= len(pa) {
-			// "2.0.0" vs "2.0.0-rc.1": a release outranks its pre-releases.
-			if _, err := strconv.Atoi(pb[i]); err != nil {
-				return 1
-			}
-			return -1
-		}
-		if i >= len(pb) {
-			if _, err := strconv.Atoi(pa[i]); err != nil {
-				return -1
-			}
-			return 1
-		}
-		x, y := pa[i], pb[i]
-		xn, xerr := strconv.Atoi(x)
-		yn, yerr := strconv.Atoi(y)
-		switch {
-		case xerr == nil && yerr == nil:
-			if xn != yn {
-				if xn < yn {
-					return -1
-				}
-				return 1
-			}
-		case xerr == nil:
-			return 1
-		case yerr == nil:
-			return -1
-		default:
-			if c := strings.Compare(strings.ToLower(x), strings.ToLower(y)); c != 0 {
-				return c
-			}
-		}
-	}
-	return 0
-}
+// compareVersions orders versions with SemVer rules; upgrade uses the
+// system-aware compareVersionsFor in version_order.go.
+func compareVersions(a, b string) int { return compareVersionsFor("npm", a, b) }
 
 // isPrerelease is a cross-ecosystem heuristic: semver pre-release suffixes
 // ("-beta.1"), PEP 440 markers ("1.0a1", "1.0.dev0") and Maven qualifiers.
@@ -160,7 +117,7 @@ func newNovelUpgradeCmd(flags *rootFlags) *cobra.Command {
 			}
 			versions := append([]depsPackageVersion{}, pkg.Versions...)
 			sort.SliceStable(versions, func(i, j int) bool {
-				return compareVersions(versions[i].VersionKey.Version, versions[j].VersionKey.Version) < 0
+				return compareVersionsFor(system, versions[i].VersionKey.Version, versions[j].VersionKey.Version) < 0
 			})
 			found := false
 			for _, v := range versions {
@@ -175,7 +132,7 @@ func newNovelUpgradeCmd(flags *rootFlags) *cobra.Command {
 				CurrentAdvisories: make([]string, 0), Probed: make([]upgradeCandidate, 0), FetchFailures: make([]fetchFailure, 0)}
 			candidates := make([]depsPackageVersion, 0)
 			for _, v := range versions {
-				if compareVersions(v.VersionKey.Version, current) <= 0 || v.IsDeprecated {
+				if compareVersionsFor(system, v.VersionKey.Version, current) <= 0 || v.IsDeprecated {
 					continue
 				}
 				if !includePre && isPrerelease(system, v.VersionKey.Version) {
