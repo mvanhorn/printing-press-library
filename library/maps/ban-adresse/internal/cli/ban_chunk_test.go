@@ -93,3 +93,12 @@ func TestReadCSVTableLinesWithQuotedNewline(t *testing.T) {
 		t.Fatalf("lines = %v, want [2 4]", tbl.Lines)
 	}
 }
+
+func TestDetectDelimiterIgnoresQuotedSeparators(t *testing.T) {
+	if got := detectDelimiter([]byte("\"adresse;voie;complement\",cp\n")); got != ',' {
+		t.Fatalf("delimiter = %q, want ','", got)
+	}
+	if got := detectDelimiter([]byte("adresse;cp;ville\n")); got != ';' {
+		t.Fatalf("delimiter = %q, want ';'", got)
+	}
+}

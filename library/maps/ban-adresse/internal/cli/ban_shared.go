@@ -171,10 +171,21 @@ func detectDelimiter(header []byte) rune {
 	if i := bytes.IndexByte(header, '\n'); i >= 0 {
 		header = header[:i]
 	}
+	// Count separators outside double-quoted cells only.
+	counts := map[rune]int{}
+	inQuotes := false
+	for _, r := range string(header) {
+		switch {
+		case r == '"':
+			inQuotes = !inQuotes
+		case !inQuotes:
+			counts[r]++
+		}
+	}
 	best, bestN := ',', 0
 	for _, d := range []rune{',', ';', '\t', '|'} {
-		if n := bytes.Count(header, []byte(string(d))); n > bestN {
-			best, bestN = d, n
+		if counts[d] > bestN {
+			best, bestN = d, counts[d]
 		}
 	}
 	return best

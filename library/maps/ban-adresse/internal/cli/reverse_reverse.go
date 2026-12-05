@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -44,10 +45,18 @@ func newReverseReverseCmd(flags *rootFlags) *cobra.Command {
 			ctx := listPageContext(cmd.Context(), "")
 			if cmd.Flags().Changed("index") {
 				allowedIndex := []string{"address", "poi", "parcel"}
-				validIndex := false
-				for _, v := range allowedIndex {
-					if flagIndex == v {
-						validIndex = true
+				// --index accepts a comma-separated list; validate each entry.
+				validIndex := true
+				for _, part := range strings.Split(flagIndex, ",") {
+					ok := false
+					for _, v := range allowedIndex {
+						if strings.TrimSpace(part) == v {
+							ok = true
+							break
+						}
+					}
+					if !ok {
+						validIndex = false
 						break
 					}
 				}

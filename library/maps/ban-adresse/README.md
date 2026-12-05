@@ -102,7 +102,10 @@ If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), i
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/maps/ban-adresse/cmd/ban-adresse-pp-mcp@latest
+go install github.com/mvanhorn/printing-press-library/library/maps/ban-adresse/cmd/ban-adresse-pp-cli@latest
 ```
+
+The novel MCP tools (validate, crosscheck) run the companion `ban-adresse-pp-cli` binary, so keep it on `PATH` or next to `ban-adresse-pp-mcp`.
 
 Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
 

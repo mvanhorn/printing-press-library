@@ -66,7 +66,9 @@ or --agent.`, "\n"),
   ban-adresse-pp-cli batch geocode examples/sample-addresses.csv --columns adresse,ville --postcode-column cp --json
   ban-adresse-pp-cli batch geocode addresses.csv --columns adresse,cp,ville --chunk-size 5000 --output results.csv`, "\n"),
 		Annotations: map[string]string{
-			"mcp:read-only":  "true",
+			"mcp:read-only": "true",
+			// Reads a local CSV path; MCP runs in an empty sandbox dir, so hide it there.
+			"mcp:hidden":     "true",
 			"pp:data-source": "live",
 			"pp:happy-args":  "file=examples/sample-addresses.csv;--columns=adresse,ville;--postcode-column=cp",
 		},

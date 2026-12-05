@@ -111,7 +111,9 @@ Use this command to sort a CSV that is already geocoded. Do NOT use this command
   ban-adresse-pp-cli triage examples/sample-geocoded.csv --postcode-column cp --address-column adresse
   ban-adresse-pp-cli triage results.csv --min-score 0.7 --out-dir review --summary`, "\n"),
 		Annotations: map[string]string{
-			"mcp:read-only":  "true",
+			"mcp:read-only": "true",
+			// Reads a local CSV path; MCP runs in an empty sandbox dir, so hide it there.
+			"mcp:hidden":     "true",
 			"pp:data-source": "computed",
 			"pp:happy-args":  "file=examples/sample-geocoded.csv;--postcode-column=cp;--address-column=adresse",
 		},

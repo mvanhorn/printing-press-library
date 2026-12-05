@@ -93,7 +93,9 @@ Use this command to find rows that are the same place. Do NOT use this command t
   ban-adresse-pp-cli dedupe examples/sample-addresses.csv --columns adresse,ville --postcode-column cp
   ban-adresse-pp-cli dedupe customers.csv --columns adresse,cp,ville --min-score 0.8 --agent`, "\n"),
 		Annotations: map[string]string{
-			"mcp:read-only":  "true",
+			"mcp:read-only": "true",
+			// Reads a local CSV path; MCP runs in an empty sandbox dir, so hide it there.
+			"mcp:hidden":     "true",
 			"pp:data-source": "live",
 			"pp:happy-args":  "file=examples/sample-addresses.csv;--columns=adresse,ville;--postcode-column=cp",
 		},
