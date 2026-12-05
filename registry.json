@@ -18210,6 +18210,56 @@
       }
     },
     {
+      "name": "kraken",
+      "category": "payments",
+      "api": "Kraken",
+      "description": "Keyless Kraken market data with order-book math, tape summaries, and local candle history.",
+      "homepage": "https://www.kraken.com",
+      "search_terms": [
+        "kraken",
+        "kraken-pp-cli",
+        "Keyless Kraken market data with order-book math, tape summaries, and local candle history.",
+        "Order-book depth bands",
+        "book depth",
+        "See spread, mid, and how much liquidity sits within 0.1%, 0.5%, and 1% of mid on each side, plus bid/ask imbalance.",
+        "Market-impact estimate",
+        "book impact",
+        "Estimate average fill price and slippage for a buy or sell of a given size without placing any order.",
+        "Trade-tape flow summary",
+        "tape",
+        "Summarize recent trades over a window: buy vs sell volume, market vs limit, VWAP, and the largest prints.",
+        "Top movers and watchlist rows",
+        "movers",
+        "Rank pairs by 24h change, quote volume, or spread, filtered to a quote currency or your watchlist.",
+        "Exchange go/no-go gate",
+        "health",
+        "One verdict and exit code covering exchange status, scheduled maintenance, and whether your pairs are trading normally.",
+        "Candles from the local store",
+        "candles",
+        "Resample locally stored candle history (filled by candles pull) to any interval such as 2h, 4h, or 12h, past Kraken's 720-bar limit."
+      ],
+      "path": "library/payments/kraken",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "kraken-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 13,
+        "public_tool_count": 13,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "kuma",
       "category": "monitoring",
       "api": "Uptime Kuma Operator",
