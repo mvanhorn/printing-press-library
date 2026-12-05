@@ -3433,6 +3433,12 @@
         "Check whether a stored coordinate really sits at its address, with the distance in meters."
       ],
       "path": "library/maps/ban-adresse",
+      "release": {
+        "cli_name": "ban-adresse-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:49:08Z",
+        "source_commit": "7a01d7cb382411416ab9c216645bf535b9b65841"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
