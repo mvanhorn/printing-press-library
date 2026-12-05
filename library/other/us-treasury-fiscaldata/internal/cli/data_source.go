@@ -294,8 +294,14 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 	if flags != nil && flags.dryRun {
 		fetchAll = false
 	}
+	// --all asks for every saved row, so the local read must not apply the
+	// default page size (or any page position) the live request carries.
+	localParams := params
+	if fetchAll {
+		localParams = stripLocalPagingParams(params, cursorParam, limitParam)
+	}
 	if strategy == "local" {
-		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, params, "strategy_local")
+		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, localParams, "strategy_local")
 		return data, attachFreshness(prov, flags), err
 	}
 	if strategy == "live" {
@@ -320,7 +326,7 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 	}
 	switch flags.dataSource {
 	case "local":
-		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, params, "user_requested")
+		data, prov, err := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, localParams, "user_requested")
 		return data, attachFreshness(prov, flags), err
 
 	case "live":
@@ -365,7 +371,7 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 		if !isNetworkError(err) {
 			return nil, DataProvenance{}, err
 		}
-		fallbackData, fallbackProv, fallbackErr := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, params, networkFallbackReason)
+		fallbackData, fallbackProv, fallbackErr := resolveLocal(ctx, flags, hintWriter, resourceType, true, path, localParams, networkFallbackReason)
 		if fallbackErr != nil {
 			return nil, DataProvenance{}, localFallbackError(err, fallbackErr)
 		}
@@ -1022,7 +1028,7 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 	prov := localProvenance(db, storedType, reason)
 
 	if localReadPathIsCollection(requestedType, path, isList) {
-		items, projection, rowSelecting, typedHint, sawValid, err := loadLocalList(db, storedType, requestedType, path, params)
+		items, projection, rowSelecting, typedHint, sawValid, truncated, err := loadLocalList(db, storedType, requestedType, path, params)
 		if err != nil {
 			return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 		}
@@ -1045,6 +1051,14 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 				warnWriter = os.Stderr
 			}
 			fmt.Fprintf(warnWriter, "warning: local data ignored projection parameter(s) %s\n", strings.Join(projection, ", "))
+		}
+		if truncated {
+			prov.Truncated = true
+			warnWriter := hintWriter
+			if warnWriter == nil {
+				warnWriter = os.Stderr
+			}
+			fmt.Fprintf(warnWriter, "warning: local data truncated to %d row(s); more saved rows match. Pass --all or raise --page-size for the rest.\n", len(items))
 		}
 		if len(items) == 0 {
 			return json.RawMessage("[]"), prov, nil
@@ -1511,12 +1525,12 @@ func localRecordIsEmpty(raw json.RawMessage) bool {
 	return trimmed == "" || trimmed == "null" || trimmed == "[]" || trimmed == "{}"
 }
 
-func loadLocalList(db *store.Store, storedType, requestedType, path string, params map[string]string) ([]json.RawMessage, []string, []string, string, bool, error) {
+func loadLocalList(db *store.Store, storedType, requestedType, path string, params map[string]string) ([]json.RawMessage, []string, []string, string, bool, bool, error) {
 	q := parseLocalListQuery(params)
 	parents := localReadPathParents(requestedType, path)
 	complete, _, err := db.TypedPartitionComplete(storedType)
 	if err != nil {
-		return nil, nil, nil, "", false, err
+		return nil, nil, nil, "", false, false, err
 	}
 	_, hasTyped := store.TypedListTable(storedType)
 	typedHintFor := func(sawValid bool) string {
@@ -1528,23 +1542,23 @@ func loadLocalList(db *store.Store, storedType, requestedType, path string, para
 	if len(q.rowSelecting) > 0 {
 		n, err := db.Count(storedType)
 		if err != nil {
-			return nil, nil, nil, "", false, err
+			return nil, nil, nil, "", false, false, err
 		}
 		sawValid := n > 0
-		return nil, q.projection, q.rowSelecting, typedHintFor(sawValid), sawValid, nil
+		return nil, q.projection, q.rowSelecting, typedHintFor(sawValid), sawValid, false, nil
 	}
 
-	items, sawValid, unmatched, err := scanLocalList(db, storedType, parents, q, complete)
+	items, sawValid, truncated, unmatched, err := scanLocalList(db, storedType, parents, q, complete)
 	if err != nil {
-		return nil, nil, nil, "", false, err
+		return nil, nil, nil, "", false, false, err
 	}
 	if len(unmatched) > 0 {
-		return nil, q.projection, unmatched, typedHintFor(sawValid), sawValid, nil
+		return nil, q.projection, unmatched, typedHintFor(sawValid), sawValid, false, nil
 	}
-	return items, q.projection, nil, typedHintFor(sawValid), sawValid, nil
+	return items, q.projection, nil, typedHintFor(sawValid), sawValid, truncated, nil
 }
 
-func scanLocalList(db *store.Store, resourceType string, parents []localPathParent, q localListQuery, preferTyped bool) ([]json.RawMessage, bool, []string, error) {
+func scanLocalList(db *store.Store, resourceType string, parents []localPathParent, q localListQuery, preferTyped bool) ([]json.RawMessage, bool, bool, []string, error) {
 	immediate, hasParent := localReadImmediateParent(parents)
 	present := map[string]bool{}
 	for key := range q.equality {
@@ -1553,6 +1567,7 @@ func scanLocalList(db *store.Store, resourceType string, parents []localPathPare
 	var items []json.RawMessage
 	skipped := 0
 	sawValid := false
+	truncated := false
 
 	visit := func(id string, raw json.RawMessage) bool {
 		if localRecordIsEmpty(raw) {
@@ -1599,27 +1614,26 @@ func scanLocalList(db *store.Store, resourceType string, parents []localPathPare
 				break
 			}
 		}
-		if q.limit == 0 {
+		if q.limit >= 0 && len(items) >= q.limit {
+			// A matching row past the limit proves the page is partial.
+			truncated = true
 			return unknown
 		}
 		items = append(items, raw)
-		if q.limit > 0 && len(items) >= q.limit && !unknown {
-			return false
-		}
 		return true
 	}
 
 	if preferTyped {
 		if ok, err := db.TypedListScan(resourceType, visit); err != nil {
-			return nil, false, nil, err
+			return nil, false, false, nil, err
 		} else if ok {
-			return items, sawValid, unmatchedEqualityKeys(present), nil
+			return items, sawValid, truncated, unmatchedEqualityKeys(present), nil
 		}
 	}
 	if err := db.ListScan(resourceType, visit); err != nil {
-		return nil, false, nil, err
+		return nil, false, false, nil, err
 	}
-	return items, sawValid, unmatchedEqualityKeys(present), nil
+	return items, sawValid, truncated, unmatchedEqualityKeys(present), nil
 }
 
 func unmatchedEqualityKeys(present map[string]bool) []string {
@@ -1771,4 +1785,22 @@ func syncPartitionForPath(resourceType, path string) string {
 		return name
 	}
 	return resourceType
+}
+
+// stripLocalPagingParams drops page size, page position, offset and cursor
+// parameters so a local --all read returns every saved row.
+func stripLocalPagingParams(params map[string]string, cursorParam, limitParam string) map[string]string {
+	out := make(map[string]string, len(params))
+	for k, v := range params {
+		canon := localParamCanon(k)
+		stripped := strings.ReplaceAll(canon, "_", "")
+		if k == cursorParam || k == limitParam ||
+			localListLimitParams[canon] || localListLimitParams[stripped] ||
+			localListPageParams[canon] || localListPageParams[stripped] ||
+			localListOffsetParams[canon] || localListOffsetParams[stripped] {
+			continue
+		}
+		out[k] = v
+	}
+	return out
 }

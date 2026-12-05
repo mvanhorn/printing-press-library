@@ -11,7 +11,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "997cc0e0788844964b1d0e3343ac70d5564b610a4f2e17a8a44fd93e8a5e8df1",
+  "source_fingerprint": "c2e378b5691adf3651c230bcff9c54cb3b2b14f2bdc237eee3e21cccc4607687",
   "source_files": {
     "cmd/us-treasury-fiscaldata-pp-cli/main.go": "e1369a8008f04120254658cbcdf75ebd9e13c353b7064ca06855f50d34d7483f",
     "cmd/us-treasury-fiscaldata-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -42,7 +42,7 @@
     "internal/cli/daily-treasury-statement_operating-cash-balance.go": "4433c797c99a940025021ac28f19a7908cd36303244f2291a98bcebe4c6e54c5",
     "internal/cli/daily-treasury-statement_public-debt-transactions.go": "66aff3c739e9db015ab16e14a2d2ef094199721d7389b191afb826d6b3e8587a",
     "internal/cli/daily-treasury-statement_short-term-cash-investments.go": "27fb77459b0c0103bfd197c094551927fa865eed95fc2042ff2a7512d2021a8b",
-    "internal/cli/data_source.go": "36803ca9d7c785f4af206e19dde3b79428bef60967b743481dd2a1cdd7a83a7d",
+    "internal/cli/data_source.go": "33ac2395a11d071811c05d23430b691326a9fee179a55bdd4bb6cd31ad2bb40d",
     "internal/cli/debt.go": "a0cebbcb5bcae961a9444512935a3d5b34ff61bd957fb220ae39e6dbc0e95e8c",
     "internal/cli/debt_change.go": "5dda1e2c1494d0e5799c137da75aa91bba94669f91cf5d1f22519d2ef7737e74",
     "internal/cli/debt_change_test.go": "0d9ca1b8dbde44e46a981e781a8404e11bcf7e74ebf074ad86cfd4c4835b57ac",
@@ -90,7 +90,7 @@
     "internal/cli/fx.go": "7586c5ef67adfb55e4b1b9ad419bb005c6bc60b45cf3acb790c1e850c7c2dccb",
     "internal/cli/fx_rate.go": "662b3deed58279870000d8d9efee496ed139fa7d35f9d9543e9206c925d71f29",
     "internal/cli/fx_rate_test.go": "50a74f041e3a963f9515067a29df33ce4d6ab0b8e5988f8553d59ee61a7a23a1",
-    "internal/cli/helpers.go": "01e149ba19f271b2bf9440f585c5c8ba56feee0e7ef401522e87853a6da40791",
+    "internal/cli/helpers.go": "9c3aad4f725628dd324b73da326403aa6dcaf88c9351a34b35ff2f0f6e5f65e5",
     "internal/cli/learn_init.go": "891bcfb8d8ebc8fd2b34a601063e83445e3ea755da77545b270be14f7a7164d1",
     "internal/cli/learn_init_test.go": "cb755df6b1f39f653ed04b704e828ca1cd8a6bd7e32b934cc9e362654e91eedf",
     "internal/cli/learnings_candidates.go": "5f9fb5ba38cf7641477de93e2cbb4e9f0c314ae959ef1e1440643c3f5af14971",
@@ -98,7 +98,7 @@
     "internal/cli/learnings_stats.go": "588450f2a4a681bdbf4eb85cdec70f9cc2eb9b1a2d8a76fbd67ce6ed390e9cf6",
     "internal/cli/learnings_stats_test.go": "22850c0527a3b0388715ae149eae6da3dc6479502364173adf77c1caf065a1fd",
     "internal/cli/local_data.go": "d6ee1d9f47af93ccde0d0a6accf493f2722154db9ff450501278633450ab651e",
-    "internal/cli/local_paging_params_test.go": "194e9413f910afa9c878699603c9fd86090cbf49cc010ff6fe863d84461e5d8b",
+    "internal/cli/local_paging_params_test.go": "c06d4bb30069338d406b78e306386eac717fbd921f87b248e65bab3b7de1a83a",
     "internal/cli/monthly-statement-public-debt.go": "0a3557ce106601d021026225af750fe48bde5132e4246f5b4ad23ab43c59e66b",
     "internal/cli/monthly-statement-public-debt_mspd-table-1.go": "45f9e84560dc2db122ced145001a8f36249a764f3dcf8dbe9a8753ee4519bf13",
     "internal/cli/monthly-statement-public-debt_mspd-table-2.go": "8a15ecd8f0595e91a4f968e24a8719b6bac3d34d839252fa2614c6c13de863c3",
