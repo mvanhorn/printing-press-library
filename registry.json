@@ -36655,6 +36655,59 @@
       }
     },
     {
+      "name": "xkcd",
+      "category": "media-and-entertainment",
+      "api": "xkcd",
+      "description": "Every xkcd comic in a local searchable archive, with ranked topic lookup, citations and a polite sync.",
+      "homepage": "https://xkcd.com",
+      "search_terms": [
+        "xkcd",
+        "xkcd-pp-cli",
+        "Every xkcd comic in a local searchable archive, with ranked topic lookup, citations and a polite sync.",
+        "Relevant xkcd",
+        "relevant",
+        "Find the best comic to cite for a topic, ranked by title, alt text and transcript matches with a snippet.",
+        "Citation formatter",
+        "cite",
+        "Ready-to-paste citations for one or more comics in Markdown, Slack, plain text, HTML or BibTeX.",
+        "Fresh-comic check",
+        "fresh",
+        "Show only comics you have not seen yet, filling gaps when several came out; --exit-code returns 2 when nothing is new.",
+        "On this day",
+        "on-this-day",
+        "List comics published on a calendar day across every year.",
+        "Date browse",
+        "published",
+        "List comics from a year, month, or date range, sorted by date.",
+        "Reference checker",
+        "refs",
+        "Find xkcd references in text and check each number exists and, with --claim, that the nearby title matches.",
+        "Image mirror",
+        "mirror",
+        "Keep a resumable, polite local mirror of comic images plus a manifest.json."
+      ],
+      "path": "library/media-and-entertainment/xkcd",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "xkcd-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 2,
+        "public_tool_count": 2,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "yahoo-fantasy",
       "category": "media-and-entertainment",
       "api": "Yahoo Fantasy Sports",
