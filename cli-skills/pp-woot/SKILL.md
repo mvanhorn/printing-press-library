@@ -1,7 +1,7 @@
 ---
 name: pp-woot
 description: "Printing Press CLI for Woot. Search live deals, sync them locally, and query the read-only browser GraphQL API."
-author: "Matthew Vassallo"
+author: "TheFabulousMoolah"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
 allowed-tools: "Read Bash"
