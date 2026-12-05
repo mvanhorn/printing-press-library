@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "coinbase-exchange",
+  "cli_name": "coinbase-exchange-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T13:06:19Z",
+  "source_commit": "9958ad14e2f9ba6c64275eb35b6ad9f1e26c1327",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-034640-7be148d5",
+  "changes": [
+    {
+      "title": "feat(coinbase-exchange): add coinbase-exchange",
+      "pr": 2574,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2574",
+      "commit": "9958ad14e2f9ba6c64275eb35b6ad9f1e26c1327"
+    }
+  ]
+}
