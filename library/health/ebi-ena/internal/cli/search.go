@@ -6,11 +6,10 @@ package cli
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 
-	"github.com/mvanhorn/printing-press-library/library/health/ebi-ena/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/health/ebi-ena/internal/store"
 	"github.com/spf13/cobra"
 )
@@ -93,9 +92,12 @@ func newSearchCmd(flags *rootFlags) *cobra.Command {
 		Long: `Search data using FTS5 full-text search on locally synced data,
 or hit the API's search endpoint when available.
 
-In auto mode (default): calls ENA /search with --result (default read_run;
---type is used when --result is not given) and falls back to local data when
-ENA is unreachable or answers 429/5xx.
+In auto mode (default): a query written in ENA query language (field
+conditions such as study_accession="PRJNA335681" or functions such as
+tax_tree(9606)) goes to ENA /search with --result (default read_run; --type is
+used when --result is not given). ENA errors are returned as errors: local
+full-text search cannot evaluate ENA conditions, so it is never used as a
+stand-in. Plain words, which ENA cannot search, go to local full-text search.
 In live mode: uses the API search endpoint only.
 In local mode: searches locally synced data only.`,
 		Example: `  # Live ENA search: the argument is an ENA query, --result picks the record type
@@ -120,11 +122,14 @@ In local mode: searches locally synced data only.`,
 			}
 			// Local search opens the store. Live and auto preview the request
 			// through the client, which does not dial and does not open the store.
-			if dryRunOK(flags) && flags.dataSource == "local" {
+			// PATCH(ena-search-result): ENA /search only evaluates ENA query
+			// language, and local FTS only matches words. Route each query to
+			// the one source that can answer it; never substitute the other.
+			goLive := flags.dataSource == "live" || (flags.dataSource != "local" && isENAQuery(query))
+			if dryRunOK(flags) && !goLive {
 				return writeDryRun(cmd.OutOrStdout(), flags, "search")
 			}
-			// This API has a search endpoint: GET /search
-			if flags.dataSource != "local" {
+			if goLive {
 				c, err := flags.newClient()
 				if err != nil {
 					return err
@@ -151,12 +156,9 @@ In local mode: searches locally synced data only.`,
 					prov := DataProvenance{Source: "live"}
 					return outputSearchResults(cmd, flags, results, limit, prov)
 				}
-				// Check if it's a network error for auto-mode fallback
-				if flags.dataSource == "live" || !enaSearchShouldFallback(getErr) {
-					return classifyAPIError(cmd.OutOrStdout(), getErr, flags)
-				}
-				// auto mode + network error: fall through to local FTS
-				fmt.Fprintf(cmd.ErrOrStderr(), "ENA search failed (%v), falling back to local search.\n", getErr)
+				// No local fallback: FTS would treat the ENA conditions as
+				// literal words and return a different answer.
+				return classifyAPIError(cmd.OutOrStdout(), getErr, flags)
 			}
 
 			if dbPath == "" {
@@ -204,7 +206,8 @@ In local mode: searches locally synced data only.`,
 
 			reason := "user_requested"
 			if flags.dataSource == "auto" {
-				reason = "api_unreachable"
+				// Auto reaches the store only for plain-word queries.
+				reason = "free_text_query"
 			}
 			prov := localProvenance(db, "search", reason)
 
@@ -283,16 +286,11 @@ func outputSearchResults(cmd *cobra.Command, flags *rootFlags, results []json.Ra
 	return nil
 }
 
-// enaSearchShouldFallback reports whether auto mode should fall back to the
-// local store: network failures, rate limits and ENA server errors. A 4xx
-// (bad query or result type) is the caller's to fix, so it is not hidden.
-func enaSearchShouldFallback(err error) bool {
-	if isNetworkError(err) {
-		return true
-	}
-	var apiErr *client.APIError
-	if errors.As(err, &apiErr) {
-		return apiErr.StatusCode == 429 || apiErr.StatusCode >= 500
-	}
-	return false
+// enaQuerySyntaxRe matches the operators and parentheses that mark a query
+// as ENA query language rather than plain words.
+var enaQuerySyntaxRe = regexp.MustCompile(`[=<>()]`)
+
+// isENAQuery reports whether q is written in ENA query language.
+func isENAQuery(q string) bool {
+	return enaQuerySyntaxRe.MatchString(q)
 }

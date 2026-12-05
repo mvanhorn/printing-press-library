@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "fe3da62de3819115899e0a40ab721ac3fe44aabffae751485cb28abb8d5c93b8",
+  "source_fingerprint": "0c8aa23f0e2e210bbdf9a1889a630b1db8f29612b92ce315d8a390f71224684c",
   "source_files": {
     "cmd/ebi-ena-pp-cli/main.go": "a1b72482b4020449938f78f399071d0c65b645a62beb01c57dd748df4e92553c",
     "cmd/ebi-ena-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -31,7 +31,7 @@
     "internal/cli/deliver_spacefast.go": "ddd6670eb4b4c320ab9abf50a552896e93189d99211611495fad6ffaee517150",
     "internal/cli/deliver_spacefast_test.go": "35f4d384f49c0abc0d6616e10ee32a4476dab891d2845a4c8a8570c672d37feb",
     "internal/cli/doctor.go": "22968461cb913084dba5611ec2529d374a48e7c8959bc13c37c8728debb17317",
-    "internal/cli/ena_behavior_test.go": "b816ad2ef128c72aa976f7e9c3303aa6321fcd6d867ef952fda0bc65121a3c2b",
+    "internal/cli/ena_behavior_test.go": "da98948a3a615c5f298767dceebf8a434c0a4e16a55cf02b7bfbc5b053029d2b",
     "internal/cli/ena_novel.go": "8c0e882aa5bba295970eeee91730a15595e99c99acb90d6ea1515ecee1f61f3f",
     "internal/cli/ena_novel_test.go": "cd422fa4a04ca7701c2464b26886c28fd9e2d7eb72e3fe87de56061d0e7712ad",
     "internal/cli/export.go": "2cc4edff1159aa3ec1edce2c6f8d726ee3496aaebc1567b99530132380d50f0d",
@@ -79,7 +79,7 @@
     "internal/cli/root_test.go": "6a918302986a65c1f5fc36dbd3353f4a9d5d35c4b9746c074969cae325cb2100",
     "internal/cli/runs_for.go": "a1f59ade9ad5e924db4b94e2164bd4e42d5f15fcbb00a459c8ac383c7c185fcc",
     "internal/cli/runs_for_test.go": "fb8088ba28ccec7d07c956679ca2acf0a1ddd02baaaea3936015cb48ac078e45",
-    "internal/cli/search.go": "856397b6deaebcfbc66ed125804320350047e7c5686403fea3289e4ff8ef8735",
+    "internal/cli/search.go": "ccbf41af4c8cca3b3fd7d37c01a53e36daf7fb9e5376885100bcfdaa882b0add",
     "internal/cli/sync.go": "b271ce59b5ae482642fb7475574880429c569265ac7515ee14cc7c3a68201999",
     "internal/cli/sync_hint.go": "c3fae95077004e9714f62c26b647e34b21793e63ae6d807610610d285d4c1ac5",
     "internal/cli/sync_hint_test.go": "d7ea940e67fdadfed46ff6843070ffe322def65b2cc51cd388febebc04c242ca",

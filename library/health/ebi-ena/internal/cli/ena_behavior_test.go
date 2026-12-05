@@ -96,20 +96,34 @@ func TestSearchLiveSendsResultType(t *testing.T) {
 	}
 }
 
-func TestSearchAutoFallsBackOnServerError(t *testing.T) {
+func TestSearchAutoDoesNotSubstituteLocalOnServerError(t *testing.T) {
 	newFakeENA(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(503)
 		_, _ = w.Write([]byte(`{"message":"unavailable"}`))
 	})
-	out, errOut, err := runENA(t, "search", `study_accession="PRJNA1"`, "--json")
-	if err != nil {
-		t.Fatalf("auto search should fall back to local on 503, got %v (stderr %s)", err, errOut)
+	out, _, err := runENA(t, "search", `study_accession="PRJNA1"`, "--json")
+	if err == nil {
+		t.Fatalf("a 503 for an ENA query must be an error, not a local FTS answer; got %s", out)
 	}
-	if !strings.Contains(errOut, "falling back to local search") {
-		t.Fatalf("expected fallback notice, stderr = %s", errOut)
+	if strings.Contains(out, `"source": "local"`) {
+		t.Fatalf("ENA failure was answered from local FTS: %s", out)
 	}
-	if strings.Contains(out, `"source": "live"`) {
-		t.Fatalf("fallback output claims live source: %s", out)
+}
+
+func TestSearchAutoPlainWordsStayLocal(t *testing.T) {
+	f := newFakeENA(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`[]`))
+	})
+	if _, _, err := runENA(t, "search", "faecal microbiota", "--json"); err != nil {
+		t.Fatalf("plain-word auto search should run locally: %v", err)
+	}
+	if r := f.find("/search"); r != nil {
+		t.Fatalf("plain-word auto search called ENA: %s", r.URL)
+	}
+	for q, want := range map[string]bool{`study_accession="PRJNA1"`: true, "tax_tree(9606)": true, "read_count>=10": true, "faecal microbiota": false} {
+		if got := isENAQuery(q); got != want {
+			t.Errorf("isENAQuery(%q) = %v, want %v", q, got, want)
+		}
 	}
 }
 
