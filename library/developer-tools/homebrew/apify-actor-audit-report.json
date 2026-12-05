@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/homebrew-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-001515-bf5936dc",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

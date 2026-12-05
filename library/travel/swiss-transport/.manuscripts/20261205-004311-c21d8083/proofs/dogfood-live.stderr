@@ -1,1 +1,0 @@
-warning: GET "/v1/trip": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier

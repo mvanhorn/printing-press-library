@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/quickgo-pp-cli
-/quickgo-pp-cli.exe
-/quickgo-pp-mcp
-/quickgo-pp-mcp.exe
-/bin/
-/build/
-/dist/

@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/monarch-initiative-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-035516-4d1f8680",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

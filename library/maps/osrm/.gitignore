@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/osrm-pp-cli
-/osrm-pp-cli.exe
-/osrm-pp-mcp
-/osrm-pp-mcp.exe
-/bin/
-/build/
-/dist/

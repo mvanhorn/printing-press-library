@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/digitraffic-fi-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-020041-95526515",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

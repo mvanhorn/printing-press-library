@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T12:47:28.155754Z",
-  "cli_dir": "\u003ccli-dir\u003e/nhl-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 5,
-    "captured": "2026-12-05T12:39:40.527322Z"
-  }
-}

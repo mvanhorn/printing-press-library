@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/us-treasury-fiscaldata-pp-cli
-/us-treasury-fiscaldata-pp-cli.exe
-/us-treasury-fiscaldata-pp-mcp
-/us-treasury-fiscaldata-pp-mcp.exe
-/bin/
-/build/
-/dist/

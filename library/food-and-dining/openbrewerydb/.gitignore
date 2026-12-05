@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/openbrewerydb-pp-cli
-/openbrewerydb-pp-cli.exe
-/openbrewerydb-pp-mcp
-/openbrewerydb-pp-mcp.exe
-/bin/
-/build/
-/dist/

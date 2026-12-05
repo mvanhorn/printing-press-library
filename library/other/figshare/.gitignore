@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/figshare-pp-cli
-/figshare-pp-cli.exe
-/figshare-pp-mcp
-/figshare-pp-mcp.exe
-/bin/
-/build/
-/dist/

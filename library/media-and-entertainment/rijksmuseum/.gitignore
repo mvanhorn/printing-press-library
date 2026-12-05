@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/rijksmuseum-pp-cli
-/rijksmuseum-pp-cli.exe
-/rijksmuseum-pp-mcp
-/rijksmuseum-pp-mcp.exe
-/bin/
-/build/
-/dist/

@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/osv-pp-cli
-/osv-pp-cli.exe
-/osv-pp-mcp
-/osv-pp-mcp.exe
-/bin/
-/build/
-/dist/

@@ -1,6 +1,0 @@
-https://lemmy.world/api/v3/site
-https://lemmy.world/api/v3/post/list?limit=1&sort=Hot
-https://lemmy.world/api/v3/community?name=technology
-https://lemmy.world/api/v3/search?q=https://github.com/LemmyNet/lemmy&type_=Url
-https://lemmy.ml/api/v3/site
-https://github.com/LemmyNet/lemmy

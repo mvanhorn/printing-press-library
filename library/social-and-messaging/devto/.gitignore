@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/devto-pp-cli
-/devto-pp-cli.exe
-/devto-pp-mcp
-/devto-pp-mcp.exe
-/bin/
-/build/
-/dist/

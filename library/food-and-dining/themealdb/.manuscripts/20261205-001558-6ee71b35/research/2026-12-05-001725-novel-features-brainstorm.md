@@ -1,1 +1,0 @@
-Subagent output saved verbatim from agent a418b76041f71bf09 (see transcript); survivors: pantry, recipe, shopping-list, pick, cuisine, similar, quality. Killed: pairs, fixtures, media, swap, nutrition, scale, changed, plan, tags.
