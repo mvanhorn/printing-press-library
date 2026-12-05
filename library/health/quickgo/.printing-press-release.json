@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "quickgo",
+  "cli_name": "quickgo-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:49:45Z",
+  "source_commit": "23dd019113b26c92007112c11b69735fec2e0331",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-021704-83581d00",
+  "changes": [
+    {
+      "title": "feat(quickgo): add quickgo",
+      "pr": 2570,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2570",
+      "commit": "23dd019113b26c92007112c11b69735fec2e0331"
+    }
+  ]
+}
