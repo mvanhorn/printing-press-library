@@ -18183,6 +18183,12 @@
         "Rank stories by score and comment gain per hour since your last observation; the first run records the baseline."
       ],
       "path": "library/developer-tools/lobsters",
+      "release": {
+        "cli_name": "lobsters-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:47:57Z",
+        "source_commit": "8a19576af66344ce64373fd74702144b878bdaee"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
