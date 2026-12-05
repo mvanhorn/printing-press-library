@@ -62,15 +62,32 @@ func newMembersPromotedCmd(flags *rootFlags) *cobra.Command {
 			if flagProperties != "" {
 				path = appendArrayQueryParam(path, "properties", flagProperties, "form", true)
 			}
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "members", path, retainCLIQueryParams(cmd, map[string]string{
+			membersParams := retainCLIQueryParams(cmd, map[string]string{
 				"cube":    formatCLIParamValue(flagCube),
 				"level":   formatCLIParamValue(flagLevel),
 				"limit":   formatCLIParamValue(flagLimit),
 				"parents": formatCLIParamValue(flagParents),
 				"search":  formatCLIParamValue(flagSearch),
-			}, map[string][]string{"cube": {"cube"}, "level": {"level"}, "limit": {"limit"}, "parents": {"parents"}, "search": {"search"}}, "", "offset"), nil, flagAll, "", "offset", "limit", 0, "", "", "", cmd.ErrOrStderr())
-			if err != nil {
-				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}, map[string][]string{"cube": {"cube"}, "level": {"level"}, "limit": {"limit"}, "parents": {"parents"}, "search": {"search"}}, "", "offset")
+			// PATCH(datausa-tesseract-all-pages): members pages through the
+			// packed limit ("size,offset") with no page block, so --all walks
+			// until a short page instead of using the generic paginator.
+			var data json.RawMessage
+			var prov DataProvenance
+			if flagAll && !flags.dryRun && flags.dataSource != "local" {
+				if _, _, limErr := parseTesseractLimit(flagLimit); limErr != nil {
+					return usageErr(limErr)
+				}
+				data, err = walkTesseractPages(ctx, c, path, membersParams, "members")
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
+				prov = DataProvenance{Source: "live", ResourceType: "members"}
+			} else {
+				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "members", path, membersParams, nil, flagAll, "", "offset", "limit", 0, "", "", "", cmd.ErrOrStderr())
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
 			}
 			outputData := collectionItemsForOutput(data, path)
 			// Print provenance to stderr for human-facing output only.

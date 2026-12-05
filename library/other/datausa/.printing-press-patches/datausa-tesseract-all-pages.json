@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "datausa-tesseract-all-pages",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023211-e98347b5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "data --all and members --all walk Tesseract pages by rewriting the packed limit=size,offset parameter, stopping on page.total or a short page.",
+  "reason": "The generic offset paginator had no cursor parameter and Tesseract packs the offset into limit, so --all returned only the first page.",
+  "files": ["internal/cli/promoted_data.go", "internal/cli/promoted_members.go", "internal/cli/datausa_lib.go"],
+  "markers": ["PATCH(datausa-tesseract-all-pages)", "walkTesseractPages"],
+  "validated_outcome": "TestWalkTesseractPages*; live data --all --limit 10 on State population returns 52 of 52 rows with has_more=false; members --all --limit 10 returns 52 states."
+}

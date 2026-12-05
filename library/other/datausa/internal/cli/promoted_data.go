@@ -93,15 +93,36 @@ func newDataPromotedCmd(flags *rootFlags) *cobra.Command {
 				"exclude":    formatCLIParamValue(flagExclude),
 				"include":    formatCLIParamValue(flagInclude),
 			}, map[string][]string{"cube": {"cube"}, "drilldowns": {"drilldowns"}, "measures": {"measures"}, "alias": {"alias"}, "limit": {"limit"}, "parents": {"parents"}, "properties": {"properties"}, "ranking": {"ranking"}, "sort": {"sort"}, "sparse": {"sparse"}, "time": {"time"}, "top": {"top"}, "growth": {"growth"}, "exclude": {"exclude"}, "include": {"include"}}, "", "offset")
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "data", path, dataParams, nil, flagAll, "", "offset", "limit", 0, "", "", "data", cmd.ErrOrStderr())
-			if err != nil {
-				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			// PATCH(datausa-tesseract-all-pages): Tesseract packs the offset
+			// into limit ("size,offset") and reports page{limit,offset,total},
+			// so --all walks pages itself instead of the generic paginator.
+			var data json.RawMessage
+			var prov DataProvenance
+			pageRaw := json.RawMessage(nil)
+			if flagAll && !flags.dryRun && flags.dataSource != "local" {
+				if _, _, limErr := parseTesseractLimit(flagLimit); limErr != nil {
+					return usageErr(limErr)
+				}
+				walked, walkErr := walkTesseractPages(ctx, c, path, dataParams, "data")
+				if walkErr != nil {
+					return classifyAPIError(cmd.OutOrStdout(), walkErr, flags)
+				}
+				var body struct {
+					Data json.RawMessage `json:"data"`
+				}
+				_ = json.Unmarshal(walked, &body)
+				data, pageRaw = body.Data, walked
+				prov = DataProvenance{Source: "live", ResourceType: "data"}
+			} else {
+				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "data", path, dataParams, nil, flagAll, "", "offset", "limit", 0, "", "", "data", cmd.ErrOrStderr())
+				if err != nil {
+					return classifyAPIError(cmd.OutOrStdout(), err, flags)
+				}
 			}
 			outputData := collectionItemsForOutput(data, path)
 			// The paginated read strips Tesseract's page block; re-read the
 			// (response-cached) raw body so --limit truncation is reported.
-			pageRaw := json.RawMessage(nil)
-			if !flags.dryRun && !flagAll && prov.Source == "live" {
+			if pageRaw == nil && !flags.dryRun && !flagAll && prov.Source == "live" {
 				if raw, rawErr := c.Get(ctx, path, dataParams); rawErr == nil {
 					pageRaw = raw
 				}

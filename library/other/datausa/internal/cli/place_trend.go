@@ -14,22 +14,111 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// trendPoint is one year of a trend. Change fields compare against the
+// previous year that has a value; SpanYears says how many years that covers.
+// The yoy_* fields are set only when the span is exactly one year, and
+// annualized_pct spreads a multi-year change evenly (compound) over the span.
+// A year the API returned with no value is kept with missing=true.
 type trendPoint struct {
-	Year      int      `json:"year"`
-	Value     float64  `json:"value"`
-	YoYChange *float64 `json:"yoy_change"`
-	YoYPct    *float64 `json:"yoy_pct"`
+	Year          int      `json:"year"`
+	Value         *float64 `json:"value"`
+	Missing       bool     `json:"missing,omitempty"`
+	SpanYears     int      `json:"span_years,omitempty"`
+	Change        *float64 `json:"change"`
+	ChangePct     *float64 `json:"change_pct"`
+	AnnualizedPct *float64 `json:"annualized_pct"`
+	YoYChange     *float64 `json:"yoy_change"`
+	YoYPct        *float64 `json:"yoy_pct"`
 }
 
 type placeTrendView struct {
-	Place     placeRef     `json:"place"`
-	Measure   string       `json:"measure"`
-	Cube      string       `json:"cube"`
-	Points    []trendPoint `json:"points"`
-	FirstYear int          `json:"first_year"`
-	LastYear  int          `json:"last_year"`
-	TotalPct  *float64     `json:"total_change_pct"`
-	CAGRPct   *float64     `json:"cagr_pct"`
+	Place        placeRef     `json:"place"`
+	Measure      string       `json:"measure"`
+	Cube         string       `json:"cube"`
+	Points       []trendPoint `json:"points"`
+	FirstYear    int          `json:"first_year"`
+	LastYear     int          `json:"last_year"`
+	MissingYears []int        `json:"missing_years"`
+	TotalPct     *float64     `json:"total_change_pct"`
+	CAGRPct      *float64     `json:"cagr_pct"`
+}
+
+// buildTrend sorts points by year and fills change fields against the
+// previous year that has a value, so a gap is reported as a multi-year
+// change, never as year-over-year. MissingYears lists every year between the
+// first and last valued year that has no value, whether the API returned a
+// null row or skipped the year.
+func buildTrend(points []trendPoint) (out []trendPoint, firstYear, lastYear int, missing []int, totalPct, cagrPct *float64) {
+	out = append([]trendPoint(nil), points...)
+	sort.SliceStable(out, func(a, b int) bool { return out[a].Year < out[b].Year })
+	missing = []int{}
+	var first, prev *trendPoint
+	for i := range out {
+		p := &out[i]
+		if p.Value == nil {
+			p.Missing = true
+			continue
+		}
+		if first == nil {
+			first = p
+		}
+		if prev != nil {
+			span := p.Year - prev.Year
+			pv, cv := *prev.Value, *p.Value
+			d := round(cv-pv, 4)
+			p.SpanYears, p.Change = span, &d
+			if pv != 0 {
+				pct := round((cv-pv)/pv*100, 2)
+				p.ChangePct = &pct
+			}
+			if span > 0 && pv > 0 && cv > 0 {
+				a := round((math.Pow(cv/pv, 1/float64(span))-1)*100, 2)
+				p.AnnualizedPct = &a
+			}
+			if span == 1 {
+				p.YoYChange, p.YoYPct = p.Change, p.ChangePct
+			}
+		}
+		prev = p
+	}
+	if first == nil {
+		return out, 0, 0, missing, nil, nil
+	}
+	firstYear, lastYear = first.Year, prev.Year
+	have := map[int]bool{}
+	for _, p := range out {
+		if p.Value != nil {
+			have[p.Year] = true
+		}
+	}
+	for y := firstYear + 1; y < lastYear; y++ {
+		if !have[y] {
+			missing = append(missing, y)
+		}
+	}
+	fv, lv := *first.Value, *prev.Value
+	if lastYear > firstYear && fv > 0 && lv > 0 {
+		t := round((lv-fv)/fv*100, 2)
+		cg := round((math.Pow(lv/fv, 1/float64(lastYear-firstYear))-1)*100, 2)
+		totalPct, cagrPct = &t, &cg
+	}
+	return out, firstYear, lastYear, missing, totalPct, cagrPct
+}
+
+// trendChangeLabel renders a point's change for the human table.
+func trendChangeLabel(p trendPoint) string {
+	switch {
+	case p.Missing:
+		return "no data"
+	case p.ChangePct == nil:
+		return ""
+	case p.SpanYears == 1:
+		return fmt.Sprintf("%+.2f%% YoY", *p.ChangePct)
+	case p.AnnualizedPct != nil:
+		return fmt.Sprintf("%+.2f%% over %dy (%+.2f%%/yr)", *p.ChangePct, p.SpanYears, *p.AnnualizedPct)
+	default:
+		return fmt.Sprintf("%+.2f%% over %dy", *p.ChangePct, p.SpanYears)
+	}
 }
 
 func newNovelPlaceTrendCmd(flags *rootFlags) *cobra.Command {
@@ -95,47 +184,38 @@ Use this command to see one place's measure over time. Do NOT use it to compare 
 			if err != nil {
 				return err
 			}
-			view := placeTrendView{Place: ref, Measure: m.Key, Cube: m.Cube, Points: []trendPoint{}}
+			view := placeTrendView{Place: ref, Measure: m.Key, Cube: m.Cube}
+			raw := []trendPoint{}
 			for _, row := range resp.Data {
-				v, ok := numberOf(row[m.Measure])
-				if !ok {
-					continue
+				p := trendPoint{Year: intOf(row["Year"])}
+				if v, ok := numberOf(row[m.Measure]); ok {
+					p.Value = &v
 				}
-				view.Points = append(view.Points, trendPoint{Year: intOf(row["Year"]), Value: v})
+				raw = append(raw, p)
 			}
-			sort.Slice(view.Points, func(a, b int) bool { return view.Points[a].Year < view.Points[b].Year })
-			for i := 1; i < len(view.Points); i++ {
-				prev, cur := view.Points[i-1].Value, view.Points[i].Value
-				d := round(cur-prev, 4)
-				view.Points[i].YoYChange = &d
-				if prev != 0 {
-					p := round((cur-prev)/prev*100, 2)
-					view.Points[i].YoYPct = &p
-				}
-			}
-			if n := len(view.Points); n > 0 {
-				first, last := view.Points[0], view.Points[n-1]
-				view.FirstYear, view.LastYear = first.Year, last.Year
-				if n > 1 && first.Value > 0 && last.Value > 0 && last.Year > first.Year {
-					t := round((last.Value-first.Value)/first.Value*100, 2)
-					cg := round((math.Pow(last.Value/first.Value, 1/float64(last.Year-first.Year))-1)*100, 2)
-					view.TotalPct, view.CAGRPct = &t, &cg
-				}
-			} else {
+			view.Points, view.FirstYear, view.LastYear, view.MissingYears, view.TotalPct, view.CAGRPct = buildTrend(raw)
+			if view.FirstYear == 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "no %s values for %s (%s) in %s\n", m.Key, ref.Name, ref.ID, m.Cube)
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				rows := [][]string{}
 				for _, p := range view.Points {
-					yoy := ""
-					if p.YoYPct != nil {
-						yoy = fmt.Sprintf("%+.2f%%", *p.YoYPct)
+					val := "n/a"
+					if p.Value != nil {
+						val = formatNumber(*p.Value)
 					}
-					rows = append(rows, []string{strconv.Itoa(p.Year), formatNumber(p.Value), yoy})
+					rows = append(rows, []string{strconv.Itoa(p.Year), val, trendChangeLabel(p)})
 				}
 				fmt.Fprintf(cmd.OutOrStdout(), "%s [%s] %s\n", ref.Name, ref.ID, m.Label)
-				if err := flags.printTable(cmd, []string{"YEAR", "VALUE", "YOY"}, rows); err != nil {
+				if err := flags.printTable(cmd, []string{"YEAR", "VALUE", "CHANGE"}, rows); err != nil {
 					return err
+				}
+				if len(view.MissingYears) > 0 {
+					ys := make([]string, len(view.MissingYears))
+					for i, y := range view.MissingYears {
+						ys[i] = strconv.Itoa(y)
+					}
+					fmt.Fprintf(cmd.OutOrStdout(), "No data for %s; changes across a gap cover the whole span.\n", strings.Join(ys, ", "))
 				}
 				if view.CAGRPct != nil {
 					fmt.Fprintf(cmd.OutOrStdout(), "CAGR %d-%d: %.2f%%\n", view.FirstYear, view.LastYear, *view.CAGRPct)

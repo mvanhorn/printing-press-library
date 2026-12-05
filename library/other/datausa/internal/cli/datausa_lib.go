@@ -408,3 +408,112 @@ func tesseractPageMetaMap(page tesseractPage, n int, meta map[string]any) {
 		meta["next_limit"] = fmt.Sprintf("%d,%d", max(page.Limit, n), page.Offset+n)
 	}
 }
+
+// tesseractDefaultPageSize is the page size --all uses when --limit gives none.
+const tesseractDefaultPageSize = 1000
+
+// tesseractMaxPages caps --all so a server that never shortens a page cannot
+// loop forever.
+const tesseractMaxPages = 5000
+
+// parseTesseractLimit splits Tesseract's packed "limit[,offset]" value.
+func parseTesseractLimit(v string) (size, offset int, err error) {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return 0, 0, nil
+	}
+	parts := strings.SplitN(v, ",", 2)
+	size, err = strconv.Atoi(strings.TrimSpace(parts[0]))
+	if err != nil || size < 0 {
+		return 0, 0, fmt.Errorf("invalid --limit %q: want N or N,OFFSET", v)
+	}
+	if len(parts) == 2 {
+		offset, err = strconv.Atoi(strings.TrimSpace(parts[1]))
+		if err != nil || offset < 0 {
+			return 0, 0, fmt.Errorf("invalid --limit %q: want N or N,OFFSET", v)
+		}
+	}
+	return size, offset, nil
+}
+
+// tesseractGetter is the slice of the API client the page walker needs.
+type tesseractGetter interface {
+	Get(ctx context.Context, path string, params map[string]string) (json.RawMessage, error)
+}
+
+// walkTesseractPages fetches every page of a Tesseract response by rewriting
+// the packed "limit=size,offset" parameter. itemsKey names the array to
+// collect ("data" for data.jsonrecords, "members" for members). Paging stops
+// when the response page block says the total is reached, or, when there is
+// no page block, when a page comes back shorter than the page size. The last
+// response is returned with itemsKey replaced by every collected item and,
+// when the server reported a total, a page block covering the full walk.
+func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, params map[string]string, itemsKey string) (json.RawMessage, error) {
+	size, start, err := parseTesseractLimit(params["limit"])
+	if err != nil {
+		return nil, err
+	}
+	if size == 0 {
+		size = tesseractDefaultPageSize
+	}
+	p := make(map[string]string, len(params))
+	for k, v := range params {
+		p[k] = v
+	}
+	var (
+		all   []json.RawMessage
+		last  map[string]json.RawMessage
+		total = -1
+	)
+	offset := start
+	for i := 0; i < tesseractMaxPages; i++ {
+		p["limit"] = fmt.Sprintf("%d,%d", size, offset)
+		raw, err := c.Get(ctx, path, p)
+		if err != nil {
+			return nil, err
+		}
+		var obj map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &obj); err != nil {
+			return nil, fmt.Errorf("parsing %s page at offset %d: %w", path, offset, err)
+		}
+		last = obj
+		var items []json.RawMessage
+		if v, ok := obj[itemsKey]; ok {
+			if err := json.Unmarshal(v, &items); err != nil {
+				return nil, fmt.Errorf("parsing %s.%s at offset %d: %w", path, itemsKey, offset, err)
+			}
+		}
+		all = append(all, items...)
+		offset += len(items)
+		var page tesseractPage
+		if v, ok := obj["page"]; ok && json.Unmarshal(v, &page) == nil {
+			total = page.Total
+		}
+		if len(items) == 0 {
+			break
+		}
+		if total >= 0 {
+			if offset >= total {
+				break
+			}
+		} else if len(items) < size {
+			break
+		}
+	}
+	if last == nil {
+		last = map[string]json.RawMessage{}
+	}
+	if all == nil {
+		all = []json.RawMessage{}
+	}
+	itemsRaw, err := json.Marshal(all)
+	if err != nil {
+		return nil, err
+	}
+	last[itemsKey] = itemsRaw
+	if total >= 0 {
+		pageRaw, _ := json.Marshal(tesseractPage{Limit: len(all), Offset: start, Total: total})
+		last["page"] = pageRaw
+	}
+	return json.Marshal(last)
+}
