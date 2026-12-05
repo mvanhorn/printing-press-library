@@ -4,10 +4,12 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"sort"
 	"strings"
 
+	"github.com/mvanhorn/printing-press-library/library/health/who-gho/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/health/who-gho/internal/cliutil"
 	"github.com/spf13/cobra"
 )
@@ -172,34 +174,18 @@ unfamiliar indicator so filters do not silently return nothing.`, "\n"),
 				}
 				iso = resolved[0]
 			}
-			// Page through the table in API-maximum chunks so large
-			// indicators stay within the request timeout.
-			rows := []ghoFact{}
-			truncated := false
-			for skip := 0; skip < maxRows; skip += ghoMaxTop {
-				page, err := fetchFactsPage(ctx, c, code, "", ghoMaxTop, skip)
-				if err != nil {
-					return classifyAPIError(cmd.OutOrStdout(), err, flags)
-				}
-				rows = append(rows, page...)
-				if len(page) < ghoMaxTop {
-					break
-				}
-				if skip+ghoMaxTop >= maxRows {
-					// Confirm more rows exist past the cap before saying so.
-					if more, err := fetchFactsPage(ctx, c, code, "", 1, skip+ghoMaxTop); err == nil && len(more) > 0 {
-						truncated = true
-					}
-				}
-			}
-			if len(rows) > maxRows {
-				rows, truncated = rows[:maxRows], true
+			rows, truncated, unconfirmed, err := scanIndicatorRows(ctx, c, code, maxRows)
+			if err != nil {
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			res := summarizeIndicator(rows, iso)
 			res.Indicator = code
 			res.Truncated = truncated
 			if truncated {
 				res.Note = fmt.Sprintf("summary covers the first %d rows; raise --max-rows to scan more (the full table may be larger)", maxRows)
+				if unconfirmed != nil {
+					res.Note = fmt.Sprintf("summary covers the first %d rows; could not confirm whether more rows exist (%v), so treat coverage as partial", maxRows, unconfirmed)
+				}
 			}
 			if iso != "" {
 				// Read the country's rows directly so its coverage is complete
@@ -235,4 +221,39 @@ unfamiliar indicator so filters do not silently return nothing.`, "\n"),
 	cmd.Flags().StringVar(&country, "country", "", "Also list the years available for this country (ISO3 code or WHO name)")
 	cmd.Flags().IntVar(&maxRows, "max-rows", 5000, "Maximum fact rows to scan, read in pages of 1000")
 	return cmd
+}
+
+// scanIndicatorRows pages through an indicator's table in API-maximum chunks
+// (so large indicators stay within the request timeout), up to maxRows.
+// truncated is true when rows past the cap exist, or when the request that
+// checks for them fails: an unconfirmed check is reported as partial coverage,
+// never as complete. unconfirmed carries that failed check's error.
+func scanIndicatorRows(ctx context.Context, c *client.Client, code string, maxRows int) (rows []ghoFact, truncated bool, unconfirmed error, err error) {
+	rows = []ghoFact{}
+	for skip := 0; skip < maxRows; skip += ghoMaxTop {
+		page, err := fetchFactsPage(ctx, c, code, "", ghoMaxTop, skip)
+		if err != nil {
+			return nil, false, nil, err
+		}
+		rows = append(rows, page...)
+		if len(page) < ghoMaxTop {
+			break
+		}
+		if skip+ghoMaxTop >= maxRows {
+			more, perr := fetchFactsPage(ctx, c, code, "", 1, skip+ghoMaxTop)
+			switch {
+			case perr != nil:
+				if ctx.Err() != nil {
+					return nil, false, nil, ctx.Err()
+				}
+				truncated, unconfirmed = true, perr
+			case len(more) > 0:
+				truncated = true
+			}
+		}
+	}
+	if len(rows) > maxRows {
+		rows, truncated = rows[:maxRows], true
+	}
+	return rows, truncated, unconfirmed, nil
 }

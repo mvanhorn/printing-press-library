@@ -4,6 +4,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 	"strconv"
@@ -94,6 +95,13 @@ for reduced answers, and 'data' for raw OData query options.`, "\n"),
 				return err
 			}
 			ctx := cmd.Context()
+			if err := probeSexFilter(ctx, c, code, sexCode); err != nil {
+				var ue *cliError
+				if errors.As(err, &ue) {
+					return err
+				}
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}
 			clauses := []string{}
 			if country != "" {
 				codes, err := resolveCountries(ctx, c, splitList(country))

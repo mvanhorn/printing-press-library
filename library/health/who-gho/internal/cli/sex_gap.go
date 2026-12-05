@@ -21,6 +21,10 @@ type sexGapEntry struct {
 	Female  float64  `json:"female"`
 	Gap     float64  `json:"male_minus_female"`
 	Ratio   *float64 `json:"male_to_female_ratio"`
+
+	// sortGap is the unrounded gap used for ordering, so display rounding
+	// never reorders near-equal countries.
+	sortGap float64
 }
 
 type sexGapResult struct {
@@ -77,7 +81,7 @@ func computeSexGaps(rows []ghoFact) ([]sexGapEntry, []string) {
 			without = append(without, country)
 			continue
 		}
-		e := sexGapEntry{Country: country, Region: best.region, Year: bestYear, Male: *best.male, Female: *best.female, Gap: round2(*best.male - *best.female)}
+		e := sexGapEntry{Country: country, Region: best.region, Year: bestYear, Male: *best.male, Female: *best.female, Gap: round2(*best.male - *best.female), sortGap: *best.male - *best.female}
 		if *best.female != 0 {
 			r := round2(*best.male / *best.female)
 			e.Ratio = &r
@@ -85,8 +89,8 @@ func computeSexGaps(rows []ghoFact) ([]sexGapEntry, []string) {
 		out = append(out, e)
 	}
 	sort.Slice(out, func(i, j int) bool {
-		if math.Abs(out[i].Gap) != math.Abs(out[j].Gap) {
-			return math.Abs(out[i].Gap) > math.Abs(out[j].Gap)
+		if math.Abs(out[i].sortGap) != math.Abs(out[j].sortGap) {
+			return math.Abs(out[i].sortGap) > math.Abs(out[j].sortGap)
 		}
 		return out[i].Country < out[j].Country
 	})

@@ -331,6 +331,29 @@ func checkSexFilter(rows []ghoFact, sex, code string) error {
 	return usageErr(fmt.Errorf("indicator %s is not disaggregated by sex; drop --sex (see: who-gho-pp-cli describe %s)", code, code))
 }
 
+// probeSexFilter checks, before a --sex filter is pushed into the API query,
+// that the indicator has sex-disaggregated rows at all. Without this check a
+// server-side Dim1 filter on an unsplit indicator returns zero rows, which
+// looks the same as "no data". It returns checkSexFilter's usage error when
+// the indicator has rows but none are split by sex.
+func probeSexFilter(ctx context.Context, c *client.Client, code, sex string) error {
+	if sex == "" {
+		return nil
+	}
+	split, err := fetchFacts(ctx, c, code, "Dim1Type eq 'SEX'", 1)
+	if err != nil {
+		return err
+	}
+	if len(split) > 0 {
+		return nil
+	}
+	sample, err := fetchFacts(ctx, c, code, "", 1)
+	if err != nil {
+		return err
+	}
+	return checkSexFilter(sample, sex, code)
+}
+
 // seriesSelection describes which disaggregation series a command analyzed.
 type seriesSelection struct {
 	Series      string   `json:"series"`

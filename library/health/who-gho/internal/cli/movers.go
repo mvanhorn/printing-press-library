@@ -24,6 +24,11 @@ type moverEntry struct {
 	Change    float64  `json:"change"`
 	PctChange *float64 `json:"pct_change"`
 	Fallback  bool     `json:"year_fallback"`
+
+	// sortChange and sortPct hold the unrounded values used for ordering,
+	// so display rounding never reorders near-equal movers.
+	sortChange float64
+	sortPct    *float64
 }
 
 type moversResult struct {
@@ -54,23 +59,26 @@ func computeMovers(rows []ghoFact, from, to, window int, byPct bool) []moverEntr
 		e := moverEntry{
 			Country: country, Region: a.ParentLocationCode,
 			FromYear: a.TimeDim, FromValue: *a.NumericValue, ToYear: b.TimeDim, ToValue: *b.NumericValue,
-			Change:   round2(*b.NumericValue - *a.NumericValue),
-			Fallback: a.TimeDim != from || b.TimeDim != to,
+			Change:     round2(*b.NumericValue - *a.NumericValue),
+			Fallback:   a.TimeDim != from || b.TimeDim != to,
+			sortChange: *b.NumericValue - *a.NumericValue,
 		}
 		if *a.NumericValue != 0 {
-			p := round2((*b.NumericValue - *a.NumericValue) / *a.NumericValue * 100)
+			raw := (*b.NumericValue - *a.NumericValue) / *a.NumericValue * 100
+			p := round2(raw)
 			e.PctChange = &p
+			e.sortPct = &raw
 		}
 		out = append(out, e)
 	}
 	key := func(e moverEntry) float64 {
 		if byPct {
-			if e.PctChange == nil {
+			if e.sortPct == nil {
 				return -1
 			}
-			return math.Abs(*e.PctChange)
+			return math.Abs(*e.sortPct)
 		}
-		return math.Abs(e.Change)
+		return math.Abs(e.sortChange)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if key(out[i]) != key(out[j]) {
