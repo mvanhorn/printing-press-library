@@ -13,7 +13,8 @@
     "internal/cli/dossier.go",
     "internal/cli/explain_match.go",
     "internal/cli/gene_panel.go",
-    "internal/cli/crosswalk.go"
+    "internal/cli/crosswalk.go",
+    "internal/cli/monarch_kg_cap_test.go"
   ],
   "validated_outcome": "Live dogfood 166/166 PASS; go test ./internal/cli passes the helper table tests."
 }

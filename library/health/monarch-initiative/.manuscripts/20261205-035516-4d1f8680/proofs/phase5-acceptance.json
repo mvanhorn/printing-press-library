@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "0fd9e063e1cf259a5ee2718089a401b91b9875f6b0e4da89168318a6dd4b6056",
+  "source_fingerprint": "c44e89fed8fa76991e6830b26cbd5ec6f7e1a4a10ad1a520b0ddb49afb42a0d8",
   "source_files": {
     "cmd/monarch-initiative-pp-cli/main.go": "65689f7007ca4b206250bd943162882813799950c2896c141d8cb86c1a211fa8",
     "cmd/monarch-initiative-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -60,6 +60,7 @@
     "internal/cli/learnings_stats_test.go": "e5669e000136996208a8318537ee0e766c67d65833a4359a44e373940d4451f1",
     "internal/cli/local_data.go": "f3be716e80cb60671d40ff68618840e06d534844f046b2a0b3d5bf842829acf6",
     "internal/cli/monarch_kg.go": "5cf4fbbb7422c3cd94a220a795bf1614b27225a73085310b1f8d02b0bfd27731",
+    "internal/cli/monarch_kg_cap_test.go": "1b973726197f0b3101b9ebdd7f2369d3720df1d3948fcdab95131e5d9fe26143",
     "internal/cli/monarch_kg_test.go": "08bc8a0cd7708d53cda227cdb1e4637eeabb4a920174cfb581285cdba87f265d",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "5f9009e900cef0466d11dacd6f166dfa06073ece0f8d689c8907e1933a3d7861",
