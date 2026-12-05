@@ -1,0 +1,632 @@
+{
+  "api_name": "geo-api-gouv",
+  "base_url": "https://geo.api.gouv.fr",
+  "description": "Every API Géo lookup for French communes, EPCI, départements and régions, plus exact name resolution, postal code checks and offline territory rankings.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "communes_get",
+      "description": "Récupérer les informations concernant une commune. Required: code. Optional: fields, format (default: json), geometry (default: centre). Returns the Commune.",
+      "method": "GET",
+      "path": "/communes/{code}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code INSEE de la commune",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        }
+      ]
+    },
+    {
+      "name": "communes_list",
+      "description": "Recherche des communes. Optional: codePostal, lat, lon (plus 15 more). Returns array of Commune.",
+      "method": "GET",
+      "path": "/communes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "codePostal",
+          "type": "string",
+          "location": "query",
+          "description": "Code postal associé"
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude (en degrés)"
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude (en degrés)"
+        },
+        {
+          "name": "nom",
+          "type": "string",
+          "location": "query",
+          "description": "Nom de la commune"
+        },
+        {
+          "name": "boost",
+          "type": "string",
+          "location": "query",
+          "description": "Mode de boost de la recherche par nom"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la commune"
+        },
+        {
+          "name": "siren",
+          "type": "string",
+          "location": "query",
+          "description": "Code SIREN de la commune"
+        },
+        {
+          "name": "codeEpci",
+          "type": "string",
+          "location": "query",
+          "description": "Code de l'EPCI associé"
+        },
+        {
+          "name": "codeDepartement",
+          "type": "string",
+          "location": "query",
+          "description": "Code du département associé"
+        },
+        {
+          "name": "codeRegion",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la région associée"
+        },
+        {
+          "name": "codeParent",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la commune si on a un arrondissement"
+        },
+        {
+          "name": "ancienCode",
+          "type": "string",
+          "location": "query",
+          "description": "Code INSEE ancien de la commune"
+        },
+        {
+          "name": "zone",
+          "type": "array",
+          "location": "query",
+          "description": "Zone permettant de filtrer à la métropole, aux DROM et aux COM."
+        },
+        {
+          "name": "type",
+          "type": "array",
+          "location": "query",
+          "description": "Type permettant de filtrer si on retourne les communes, les arrondissements ou les 2. Par défaut à commune-actuelle."
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Nombre maximum d'éléments à retourner"
+        }
+      ]
+    },
+    {
+      "name": "communes-associees-deleguees_get",
+      "description": "Récupérer les informations concernant une commune associée ou déléguée. Required: code. Optional: fields, format (default: json), geometry (default: centre). Returns the Commune.",
+      "method": "GET",
+      "path": "/communes_associees_deleguees/{code}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code INSEE de la commune associée ou déléguée",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        }
+      ]
+    },
+    {
+      "name": "communes-associees-deleguees_list",
+      "description": "Recherche des communes associées et/ou déléguées. Optional: lat, lon, nom (plus 9 more). Returns array of Commune.",
+      "method": "GET",
+      "path": "/communes_associees_deleguees",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude (en degrés)"
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude (en degrés)"
+        },
+        {
+          "name": "nom",
+          "type": "string",
+          "location": "query",
+          "description": "Nom de la commune"
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la commune"
+        },
+        {
+          "name": "codeEpci",
+          "type": "string",
+          "location": "query",
+          "description": "Code de l'EPCI associé"
+        },
+        {
+          "name": "codeDepartement",
+          "type": "string",
+          "location": "query",
+          "description": "Code du département associé"
+        },
+        {
+          "name": "codeRegion",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la région associée"
+        },
+        {
+          "name": "type",
+          "type": "array",
+          "location": "query",
+          "description": "Type permettant de filtrer si on retourne les communes, les arrondissements ou les 2. Par défaut à commune-actuelle."
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Nombre maximum d'éléments à retourner"
+        }
+      ]
+    },
+    {
+      "name": "departements_get",
+      "description": "Récupérer les informations concernant un département. Required: code. Optional: fields (default: [nom code codeRegion]). Returns the Departement.",
+      "method": "GET",
+      "path": "/departements/{code}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code du département",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        }
+      ]
+    },
+    {
+      "name": "departements_list",
+      "description": "Recherche des départements. Optional: code, codeRegion, nom (plus 3 more). Returns array of Departement.",
+      "method": "GET",
+      "path": "/departements",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "query",
+          "description": "Code du département"
+        },
+        {
+          "name": "codeRegion",
+          "type": "string",
+          "location": "query",
+          "description": "Code région associé"
+        },
+        {
+          "name": "nom",
+          "type": "string",
+          "location": "query",
+          "description": "Nom du département"
+        },
+        {
+          "name": "zone",
+          "type": "array",
+          "location": "query",
+          "description": "Zone permettant de filtrer à la métropole, aux DROM et aux COM."
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Nombre maximum d'éléments à retourner"
+        }
+      ]
+    },
+    {
+      "name": "departements_communes_get",
+      "description": "Renvoi les communes d'un département. Required: code. Optional: fields, format (default: json), geometry (default: centre). Returns array of Commune.",
+      "method": "GET",
+      "path": "/departements/{code}/communes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code du département",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        }
+      ]
+    },
+    {
+      "name": "epcis_get",
+      "description": "Récupérer les informations concernant un EPCI. Required: code. Optional: fields, format (default: json), geometry (default: centre). Returns the Epci.",
+      "method": "GET",
+      "path": "/epcis/{code}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code INSEE de l'EPCI",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        }
+      ]
+    },
+    {
+      "name": "epcis_list",
+      "description": "Recherche des EPCI. Optional: nom, boost, codeEpci (plus 7 more). Returns array of Epci.",
+      "method": "GET",
+      "path": "/epcis",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "nom",
+          "type": "string",
+          "location": "query",
+          "description": "Nom de l'EPCI"
+        },
+        {
+          "name": "boost",
+          "type": "string",
+          "location": "query",
+          "description": "Mode de boost de la recherche par nom"
+        },
+        {
+          "name": "codeEpci",
+          "type": "string",
+          "location": "query",
+          "description": "Code de l'EPCI associé"
+        },
+        {
+          "name": "codeDepartement",
+          "type": "string",
+          "location": "query",
+          "description": "Code du département associé"
+        },
+        {
+          "name": "codeRegion",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la région associée"
+        },
+        {
+          "name": "zone",
+          "type": "array",
+          "location": "query",
+          "description": "Zone permettant de filtrer à la métropole, aux DROM et aux COM."
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Nombre maximum d'éléments à retourner"
+        }
+      ]
+    },
+    {
+      "name": "epcis_communes_get",
+      "description": "Renvoi les communes d'un EPCI. Required: code. Optional: fields, format (default: json), geometry (default: centre). Returns array of Commune.",
+      "method": "GET",
+      "path": "/epcis/{code}/communes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code de l'EPCI",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format de réponse attendu"
+        },
+        {
+          "name": "geometry",
+          "type": "string",
+          "location": "query",
+          "description": "Géométrie à utiliser pour la sortie géographique"
+        }
+      ]
+    },
+    {
+      "name": "regions_get",
+      "description": "Récupérer les informations concernant une région. Required: code. Optional: fields (default: [nom code]). Returns the Region.",
+      "method": "GET",
+      "path": "/regions/{code}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code de la région",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        }
+      ]
+    },
+    {
+      "name": "regions_list",
+      "description": "Recherche des régions. Optional: code, nom, zone (plus 2 more). Returns array of Region.",
+      "method": "GET",
+      "path": "/regions",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "query",
+          "description": "Code de la région"
+        },
+        {
+          "name": "nom",
+          "type": "string",
+          "location": "query",
+          "description": "Nom de la région"
+        },
+        {
+          "name": "zone",
+          "type": "array",
+          "location": "query",
+          "description": "Zone permettant de filtrer à la métropole, aux DROM et aux COM."
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Nombre maximum d'éléments à retourner"
+        }
+      ]
+    },
+    {
+      "name": "regions_departements_get",
+      "description": "Renvoi les départements d'une région. Required: code. Optional: fields (default: [nom code codeRegion]). Returns array of Departement.",
+      "method": "GET",
+      "path": "/regions/{code}/departements",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "code",
+          "type": "string",
+          "location": "path",
+          "description": "Code de la région",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "array",
+          "location": "query",
+          "description": "Liste des champs souhaités dans la réponse"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Exact-first name resolution",
+      "command": "resolve",
+      "description": "Turn a free-text French commune name into its INSEE code, postal codes and EPCI/département/région, with an explicit flag when the name is ambiguous."
+    },
+    {
+      "name": "Territory ranking",
+      "command": "rank",
+      "description": "List the communes of a département, région or EPCI ordered by population, density or surface."
+    },
+    {
+      "name": "Postal code validation",
+      "command": "postcode-check",
+      "description": "Check whether a postal code and city name belong together, with candidate communes when they do not."
+    },
+    {
+      "name": "INSEE code audit",
+      "command": "audit-codes",
+      "description": "Classify a list of INSEE codes as current, merged into a commune nouvelle, or unknown; with --dept, also list current communes missing from the list."
+    },
+    {
+      "name": "Nearby communes",
+      "command": "near",
+      "description": "Find communes within a radius of a point, or the nearest ones, filtered by population."
+    },
+    {
+      "name": "Territory rollup",
+      "command": "rollup",
+      "description": "Totals for a département, région or EPCI: commune count, population, surface, density, median commune size, largest and smallest commune."
+    }
+  ]
+}
