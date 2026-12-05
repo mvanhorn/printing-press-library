@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "ticker-window-commands-need-symbol-happy-path",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-015751-dd518399",
+  "base_printing_press_version": "4.36.2",
+  "summary": "ticker rolling and ticker trading-day must show and test a --symbol (or --symbols) example, because Binance rejects these endpoints without one.",
+  "reason": "The spec marks symbol optional (symbol or symbols is required), so the generated examples and happy path called the endpoint bare and got HTTP 400; the pp:happy-args annotation and examples carry a real symbol.",
+  "files": ["internal/cli/ticker_rolling.go", "internal/cli/ticker_trading-day.go"],
+  "validated_outcome": "Full live dogfood 148/148 pass with the happy-path args."
+}
