@@ -70,13 +70,14 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("fare_fare",
-			mcplib.WithDescription("Send one connection as `/connections` returned it. The answer is the price of a point-to-point ticket for one adult, full and with a half-fare card, in both classes, from the national fare service (NOVA). Prices are kept for days; when the shared quota is spent for the minute or the day, the answer is 503."),
+			mcplib.WithDescription("Send one connection as `/connections` returned it. The answer is the price of a point-to-point ticket for one adult, full and with a half-fare card, in both classes, from the national fare service (NOVA). Prices are kept for days; when the shared quota is spent for the minute or the day, the answer is 503. Required: connection."),
+			mcplib.WithObject("connection", mcplib.Required(), mcplib.Description("One connection object exactly as connections_search returned it (must carry `sections`). A whole connections_search response is also accepted; its first connection is priced.")),
 			mcplib.WithSchemaAdditionalProperties(false),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("POST", "/v1/fare", true, false, nil, mcpPageConfig{}, []mcpParamBinding{}, []string{}),
+		makeAPIHandler("POST", "/v1/fare", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "connection", WireName: "", Location: "body_object"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("formation_get",
@@ -393,6 +394,9 @@ func makeAPIHandler(method, pathTemplate string, readOnly bool, binaryResponse b
 			knownArgs[binding.PublicName] = true
 			v, ok := args[binding.PublicName]
 			if !ok {
+				if binding.Location == "body_object" {
+					return mcpToolError(binding.PublicName + " is required: pass one connection object from connections_search"), nil
+				}
 				continue
 			}
 			switch binding.Location {
@@ -407,6 +411,16 @@ func makeAPIHandler(method, pathTemplate string, readOnly bool, binaryResponse b
 				headers[binding.WireName] = formatMCPParamValue(v)
 			case "body":
 				bodyArgs[binding.WireName] = v
+			case "body_object":
+				// The argument is the whole request body (for example one
+				// connection for POST /v1/fare), not a single field of it.
+				obj, err := mcpBodyObject(binding.PublicName, v)
+				if err != nil {
+					return mcpToolError(err.Error()), nil
+				}
+				for k, fv := range obj {
+					bodyArgs[k] = fv
+				}
 			default:
 				if binding.QueryArray {
 					path = appendMCPArrayQueryParam(path, binding.WireName, v, binding.QueryStyle, binding.QueryExplode)
@@ -842,7 +856,7 @@ func replayCarriedPageLimit(bindings []mcpParamBinding, params map[string]string
 			continue
 		}
 		switch binding.Location {
-		case "path", "header", "template", "raw", "body_json":
+		case "path", "header", "template", "raw", "body_json", "body_object":
 			return
 		case "body":
 			if _, ok := bodyArgs[binding.WireName]; !ok {

@@ -113,11 +113,19 @@
     },
     {
       "name": "fare_fare",
-      "description": "Send one connection as `/connections` returned it. The answer is the price of a point-to-point ticket for one adult, full and with a half-fare card, in both classes, from the national fare service (NOVA). Prices are kept for days; when the shared quota is spent for the minute or the day, the answer is 503.",
+      "description": "Send one connection as `/connections` returned it. The answer is the price of a point-to-point ticket for one adult, full and with a half-fare card, in both classes, from the national fare service (NOVA). Prices are kept for days; when the shared quota is spent for the minute or the day, the answer is 503. Required: connection.",
       "method": "POST",
       "path": "/v1/fare",
       "no_auth": true,
-      "params": []
+      "params": [
+        {
+          "name": "connection",
+          "type": "object",
+          "location": "body",
+          "required": true,
+          "description": "One connection object exactly as connections_search returned it (must carry `sections`). A whole connections_search response is also accepted; its first connection is priced."
+        }
+      ]
     },
     {
       "name": "formation_get",

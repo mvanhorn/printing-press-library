@@ -97,12 +97,14 @@ Requires Claude Desktop 1.0.0 or later. Pre-built bundles ship for macOS Apple S
 <details>
 <summary>Manual JSON config (advanced)</summary>
 
-If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install the MCP binary and configure it manually.
-
+If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install both binaries and configure the server manually. The MCP server runs the transit commands (`next`, `last`, `delays`, `follow`, `transfers`, `coach`, `price`) through the companion `swiss-transport-pp-cli` binary, so install it too:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/travel/swiss-transport/cmd/swiss-transport-pp-mcp@latest
+go install github.com/mvanhorn/printing-press-library/library/travel/swiss-transport/cmd/swiss-transport-pp-cli@latest
 ```
+
+The server finds the companion next to its own executable first (both land in `$(go env GOPATH)/bin` above), then at `SWISS_TRANSPORT_CLI_PATH`, then on `PATH`. Claude Desktop does not inherit your shell `PATH`, so if the binaries live elsewhere, point the server at the CLI explicitly with `"env": {"SWISS_TRANSPORT_CLI_PATH": "/absolute/path/to/swiss-transport-pp-cli"}` in the config below.
 
 Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
 

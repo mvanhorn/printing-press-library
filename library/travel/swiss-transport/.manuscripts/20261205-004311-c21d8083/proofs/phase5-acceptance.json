@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "17af7cf7b1315ed9d119fc25617cd81f805019b3e7feddc6c3a30fb5934e47ae",
+  "source_fingerprint": "02bb271417ba13e2a52618e57e06a026c32a5f1e64729a77ec877134e1f643b6",
   "source_files": {
     "cmd/swiss-transport-pp-cli/main.go": "ffed7bfec2b759a44469e74d609c21509f157eef44dd9be8abe830c353a62a51",
     "cmd/swiss-transport-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -65,7 +65,7 @@
     "internal/cli/price_test.go": "07be11684f80fa24a86c45a123b347c93ce28cd3d77ce197aabe1cc17acfd3cc",
     "internal/cli/profile.go": "f6fe84cb3240944486fb97d31e21948e5c117e7c83b63df04eb75cfc5726c67a",
     "internal/cli/promoted_connections.go": "22a79ede140341a97f343ae1328d260ecb8b888a173cad9df380eae33ca34a50",
-    "internal/cli/promoted_fare.go": "5ccbe4e0f15fb1c4f901a650edef384bf032e8d48ac750881c80ecfe9b440a5f",
+    "internal/cli/promoted_fare.go": "615181347d7a0020146f2ddc72cb3a7d81c41c694d8c3cc570f649225216850f",
     "internal/cli/promoted_formation.go": "fdc12a92a5c14625b35b089a0f061c6b1c28a4c065e0607eac536103e89fd379",
     "internal/cli/promoted_health.go": "a2575ab2449190095bf31e5cd8dae954d4a8dce4a71fae93bdeeacbf27d8e2de",
     "internal/cli/promoted_locations.go": "07d064b44fe663a44318a4f2295dd4ef831543fe9e3328898e1909c2cff18392",
@@ -170,6 +170,7 @@
     "internal/learn/teach_log.go": "130a62a16debddb456073d6b1ff05543b760bf1f2b67188dffe0a63700daef67",
     "internal/learn/teach_log_test.go": "96cb13c3ee6ad3daee168c993e63ece61ac55b4594a31c15e0daafb798a22141",
     "internal/learn/teach_test.go": "45074f4ef9e29302cbeb089f7b830bb7eec97cf162d7a107259e4f92ea6d8522",
+    "internal/mcp/body_object.go": "6d79589950beaf5668d0ba79801192e49c518d7dc6d274a6f883f30347b6d386",
     "internal/mcp/bound/bound.go": "8ba1df4469e58bc32886a453e0f93f0662d84cfc4250e8e03b058fd7ddbb017d",
     "internal/mcp/bound/bound_test.go": "8cb8974032989b7c62d61173bc5ffc4fea319300aa6599363e6f69b11aacc04d",
     "internal/mcp/cobratree/classify.go": "e96a6276059878ce99ba75e5fa0bc0e184510a76f9814a91015309f87c4a6158",
@@ -179,10 +180,11 @@
     "internal/mcp/cobratree/shellout_test.go": "43bef680f6a0fb8c60efeec05151f959f3f244f509f3e4f6a0586914a44f69eb",
     "internal/mcp/cobratree/typemap.go": "9bd6c59d27e8fdf7832e7d51b2b8e59cdedd289b2419a11085c274268dae976f",
     "internal/mcp/cobratree/walker.go": "aa4b3eee55330460ed5aa6ae95defe1d144592cc263a80a935a17c0c03b08593",
+    "internal/mcp/fare_tool_test.go": "172ee8b0e3a31c6c4c2bdc5909a833f2b3c74cc4fd9aac549c93da74b0448ba6",
     "internal/mcp/mirror_property_names_test.go": "b433650f8322e3be9e8e86977020710e0b7fcebfe4b3d82413857e8b78388f01",
     "internal/mcp/platform_gate.go": "602c9ab0eb1a440d3f9d290870e37a950a894c01c9975e7be87a3ddb9730e0bd",
     "internal/mcp/platform_gate_test.go": "f0411242fe417050802fd38ec62ac0e53d567a40c87d6a56aceaf04ddb3e8f97",
-    "internal/mcp/tools.go": "5aa1ad318139a81e754c29a91e8723b864808e6b401b11b143a721af0873f3f6",
+    "internal/mcp/tools.go": "3b8f00d797f05a7c12e7edc59b1bdf897ca2ebe6672f7f39406304f52b6fa0ea",
     "internal/mcp/tools_test.go": "2914664756bb799b0681237526c806f89275406a701e2b3ab0ae9103e005028b",
     "internal/platform/conformance_test.go": "6baaf8da3f2e233fecd593e1886fcc647d5c89c16617e9b9aa479203d35513ad",
     "internal/platform/doctor.go": "38b077d7f90aebcef3a5e8d03f1dabec0eddf1b8b711b7ca656d5567a5609ee2",

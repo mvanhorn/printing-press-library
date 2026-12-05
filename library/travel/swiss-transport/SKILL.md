@@ -565,9 +565,10 @@ Parse `$ARGUMENTS`:
 
 ## MCP Server Installation
 
-1. Install the MCP server:
+1. Install the MCP server and its companion CLI (the transit tools run through `swiss-transport-pp-cli`; the server looks next to itself, then at `SWISS_TRANSPORT_CLI_PATH`, then on `PATH`):
    ```bash
    go install github.com/mvanhorn/printing-press-library/library/travel/swiss-transport/cmd/swiss-transport-pp-mcp@latest
+   go install github.com/mvanhorn/printing-press-library/library/travel/swiss-transport/cmd/swiss-transport-pp-cli@latest
    ```
 2. Register with Claude Code:
    ```bash

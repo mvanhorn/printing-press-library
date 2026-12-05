@@ -16,6 +16,13 @@ import (
 
 // fareBody extracts one connection object from stdin input. It accepts a bare
 // connection, a full /connections response, or the CLI's own JSON envelope.
+// FareConnectionBody is fareBody for callers outside the CLI (the MCP
+// fare_fare tool): it reduces a connection, a list of connections or a whole
+// connections response to the one connection object POST /v1/fare expects.
+func FareConnectionBody(raw []byte) (map[string]any, error) {
+	return fareBody(raw)
+}
+
 func fareBody(raw []byte) (map[string]any, error) {
 	var v any
 	if err := json.Unmarshal(raw, &v); err != nil {
