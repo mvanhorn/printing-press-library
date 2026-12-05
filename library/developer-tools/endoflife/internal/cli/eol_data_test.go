@@ -241,3 +241,27 @@ func TestStackCheckCompactKeepsLatestMismatch(t *testing.T) {
 		t.Fatalf("expected behind_latest on every row:\n%s", out)
 	}
 }
+
+func TestEnvelopeSelectSurvivesCompactInCSV(t *testing.T) {
+	env := json.RawMessage(`{"schema_version":"1.2.0","total":2,"result":[{"name":"framework","uri":"https://endoflife.date/api/v1/tags/framework","extra":"x"},{"name":"os","uri":"https://endoflife.date/api/v1/tags/os","extra":"y"}]}`)
+	for _, flags := range []*rootFlags{
+		{csv: true, compact: true, selectFields: "result.name,result.uri"},
+		{plain: true, compact: true, agent: true, selectFields: "result.name,result.uri"},
+	} {
+		data, f := envelopeFormatData(env, flags)
+		var buf bytes.Buffer
+		if err := printOutputWithFlagsMeta(&buf, data, f, map[string]any{"source": "live"}, map[string]bool{"generated_at": true}); err != nil {
+			t.Fatal(err)
+		}
+		out := buf.String()
+		if !strings.Contains(out, "https://endoflife.date/api/v1/tags/os") || !strings.Contains(out, "framework") {
+			t.Fatalf("requested columns dropped (csv=%v plain=%v):\n%s", flags.csv, flags.plain, out)
+		}
+		if strings.Contains(out, "extra") || strings.Contains(out, "\"x\"") {
+			t.Fatalf("unrequested column leaked:\n%s", out)
+		}
+		if !flags.compact {
+			t.Fatal("caller flags were mutated")
+		}
+	}
+}

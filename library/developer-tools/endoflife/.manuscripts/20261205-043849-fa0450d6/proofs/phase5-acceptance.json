@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "cf61d0c6f2af2d7fd491f748125fae47956f70d2b02d9a46ca11b344e43b4664",
+  "source_fingerprint": "9f5576fcc548903a232216a297f55947fcb8efe244081f7235af71e0f957dc89",
   "source_files": {
     "cmd/endoflife-pp-cli/main.go": "6f36d1c2acac5158fab77c70f18ce4c31c0c302aa48ca8a9f096eb0a1918d571",
     "cmd/endoflife-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -34,8 +34,8 @@
     "internal/cli/deliver_spacefast_test.go": "2c1d1f7c8a5f38fa89c3b3ad67f622295ab0598a834311eaad808849ea8385bd",
     "internal/cli/doctor.go": "f419edce93baf87692ed2697249ff512dca251a3150f2077263538a3f41fd68b",
     "internal/cli/eol_data.go": "d880ec069bd791e473b48c5e6511fb1a6bf74c319fce9509ce84d5f28e818e79",
-    "internal/cli/eol_data_test.go": "dbf76de2f766644c97f7eff97b2632828c1fbd3ed96853a9b5b72ca65984839c",
-    "internal/cli/eol_output.go": "c04a79f70d6843948b549677a2f25975ebd4302b4fb9f4b0dd91e1114fae49e3",
+    "internal/cli/eol_data_test.go": "4d67ad11d3c0f6a9dae5fffb00653ac5df6daa9c39ae722187efe8a96dd23014",
+    "internal/cli/eol_output.go": "24ea29157672724b30c715d6b7d6465accc62c07fe11298cfe196c1d48d24351",
     "internal/cli/feedback.go": "2914c5340fe1766403f3077eb15d2940d2a77ae8667e3a93479f9c13f939dbdc",
     "internal/cli/fresh.go": "2c87dd4fef1c587ef02a91875e04f159eb76cb63ae3771016e74f791d12f4ebe",
     "internal/cli/helpers.go": "c6282cc563c3e3db0d8ce22fc2b74819d2e61d456077463f115cfda78fcb4540",

@@ -20,3 +20,8 @@ Full live matrix re-run on the final source: PASS, 136/136, 0 failed, coverage n
 
 Fixes: CSV/plain --select now applies envelope-rooted paths (result.name, total) to the original response before unwrapping, and row paths (name) to the unwrapped rows, matching --json; stack check compact/agent output keeps latest_mismatch.
 Full live matrix re-run on the final source: PASS, 136/136, 0 failed, coverage not hollow. Marker re-minted and synced to the embedded and archived proofs.
+
+## Re-run after Greptile round 3 (PR #2586)
+
+Fix: after an envelope-rooted --select runs, --compact no longer strips the requested columns (tags tags --csv --compact --select result.name,result.uri keeps uri).
+Full live matrix re-run on the final source: PASS, 136/136, 0 failed, coverage not hollow. Marker re-minted and synced to the embedded and archived proofs.

@@ -65,6 +65,9 @@ func envelopeFormatData(data json.RawMessage, flags *rootFlags) (json.RawMessage
 	}
 	cp := *flags
 	cp.selectFields = ""
+	// The explicit selection already ran; --compact must not drop the
+	// columns the user asked for.
+	cp.compact = false
 	return unwrapFilteredResult(filtered), &cp
 }
 
