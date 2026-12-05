@@ -14,3 +14,7 @@ Acceptance Report: chembl
     - Generator copies the spec example verbatim into set-endpoint fixtures even when the example ID belongs to another resource
     - categories.go lacks education (and accounting, job-boards), so generate --category education is rejected
   Gate: PASS
+
+## Greptile round 1 rerun (after review fixes)
+  Fixes: store ID mappings for all 28 synced resources, MCP batch set endpoints as reads, druglike unknown verdicts for null properties, molecule profile top_targets_scan partial metadata.
+  Full live dogfood rerun: PASS 332/332. Acceptance marker re-minted and synced to embedded and archived copies.
