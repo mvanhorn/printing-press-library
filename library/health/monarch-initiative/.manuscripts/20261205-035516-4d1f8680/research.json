@@ -1,0 +1,201 @@
+{
+  "api_name": "monarch-initiative",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "monarch-py (monarch-app)",
+      "url": "https://github.com/monarch-initiative/monarch-app",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 9,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "monarch-mcp",
+      "url": "https://github.com/rguyton/monarch-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T11:59:09Z",
+  "novel_features": [
+    {
+      "name": "Phenotype differential with genes",
+      "command": "differential",
+      "description": "Rank candidate diseases for a list of HPO phenotypes and see each candidate's causal genes in the same table.",
+      "rationale": "Joins semsim search results with per-disease causal-gene associations, which no single Monarch endpoint returns.",
+      "example": "monarch-initiative-pp-cli differential HP:0001166,HP:0001519,HP:0000545 --top 5 --agent",
+      "why_it_matters": "Reach for this when an agent has a patient phenotype list and needs ranked diagnoses with genes to test.",
+      "group": "Phenotype-driven diagnosis"
+    },
+    {
+      "name": "Entity dossier",
+      "command": "dossier",
+      "description": "One-shot summary of a disease or gene: identity, synonyms, top causal genes, top phenotypes, and body-system breakdown.",
+      "rationale": "Combines entity, two association tables, and histopheno into one compact payload.",
+      "example": "monarch-initiative-pp-cli dossier MONDO:0007947 --agent",
+      "why_it_matters": "Use it instead of four or five separate calls when an agent needs to explain what a disease or gene is.",
+      "group": "Compact answers for agents"
+    },
+    {
+      "name": "Match explanation",
+      "command": "explain-match",
+      "description": "See which patient phenotypes match a disease, which do not, and which hallmark disease features the patient lacks.",
+      "rationale": "Joins semsim best-match output with the disease's phenotype annotations to produce a missing-feature checklist.",
+      "example": "monarch-initiative-pp-cli explain-match MONDO:0007947 --patient HP:0001166,HP:0001519 --agent",
+      "why_it_matters": "Use it to justify or rule out one specific candidate diagnosis.",
+      "group": "Phenotype-driven diagnosis"
+    },
+    {
+      "name": "Multi-disease gene panel",
+      "command": "gene-panel",
+      "description": "Union of causal genes across several diseases, deduped, with the diseases each gene supports.",
+      "rationale": "Runs one association query per disease and joins them locally.",
+      "example": "monarch-initiative-pp-cli gene-panel MONDO:0007947 MONDO:0007525 --agent",
+      "why_it_matters": "Use it to design or refresh a gene panel for a group of related diseases.",
+      "group": "Curation batch work"
+    },
+    {
+      "name": "Batch ID crosswalk",
+      "command": "crosswalk",
+      "description": "Map a list of MONDO, OMIM, or Orphanet IDs to their equivalents, flagging unmapped and one-to-many IDs.",
+      "rationale": "Batches per-ID mapping lookups into one table with mapping-quality flags.",
+      "example": "monarch-initiative-pp-cli crosswalk MONDO:0007947 MONDO:0005015 --to OMIM",
+      "why_it_matters": "Use it when a spreadsheet column of disease IDs needs to be converted between vocabularies.",
+      "group": "Curation batch work"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Phenotype differential with genes",
+      "command": "differential",
+      "description": "Rank candidate diseases for a list of HPO phenotypes and see each candidate's causal genes in the same table.",
+      "rationale": "Joins semsim search results with per-disease causal-gene associations, which no single Monarch endpoint returns.",
+      "example": "monarch-initiative-pp-cli differential HP:0001166,HP:0001519,HP:0000545 --top 5 --agent",
+      "why_it_matters": "Reach for this when an agent has a patient phenotype list and needs ranked diagnoses with genes to test.",
+      "group": "Phenotype-driven diagnosis"
+    },
+    {
+      "name": "Entity dossier",
+      "command": "dossier",
+      "description": "One-shot summary of a disease or gene: identity, synonyms, top causal genes, top phenotypes, and body-system breakdown.",
+      "rationale": "Combines entity, two association tables, and histopheno into one compact payload.",
+      "example": "monarch-initiative-pp-cli dossier MONDO:0007947 --agent",
+      "why_it_matters": "Use it instead of four or five separate calls when an agent needs to explain what a disease or gene is.",
+      "group": "Compact answers for agents"
+    },
+    {
+      "name": "Match explanation",
+      "command": "explain-match",
+      "description": "See which patient phenotypes match a disease, which do not, and which hallmark disease features the patient lacks.",
+      "rationale": "Joins semsim best-match output with the disease's phenotype annotations to produce a missing-feature checklist.",
+      "example": "monarch-initiative-pp-cli explain-match MONDO:0007947 --patient HP:0001166,HP:0001519 --agent",
+      "why_it_matters": "Use it to justify or rule out one specific candidate diagnosis.",
+      "group": "Phenotype-driven diagnosis"
+    },
+    {
+      "name": "Multi-disease gene panel",
+      "command": "gene-panel",
+      "description": "Union of causal genes across several diseases, deduped, with the diseases each gene supports.",
+      "rationale": "Runs one association query per disease and joins them locally.",
+      "example": "monarch-initiative-pp-cli gene-panel MONDO:0007947 MONDO:0007525 --agent",
+      "why_it_matters": "Use it to design or refresh a gene panel for a group of related diseases.",
+      "group": "Curation batch work"
+    },
+    {
+      "name": "Batch ID crosswalk",
+      "command": "crosswalk",
+      "description": "Map a list of MONDO, OMIM, or Orphanet IDs to their equivalents, flagging unmapped and one-to-many IDs.",
+      "rationale": "Batches per-ID mapping lookups into one table with mapping-quality flags.",
+      "example": "monarch-initiative-pp-cli crosswalk MONDO:0007947 MONDO:0005015 --to OMIM",
+      "why_it_matters": "Use it when a spreadsheet column of disease IDs needs to be converted between vocabularies.",
+      "group": "Curation batch work"
+    }
+  ],
+  "narrative": {
+    "display_name": "Monarch Initiative",
+    "headline": "The Monarch knowledge graph from your terminal: diseases, genes, phenotypes, and phenotype-driven differentials in one call.",
+    "value_prop": "Every read endpoint of the Monarch Initiative v3 API as a typed command and MCP tool, plus compound commands the Python client does not combine. differential ranks diseases for a phenotype list with causal genes attached, dossier summarizes any disease or gene in one payload, and explain-match shows what a patient is missing for a candidate diagnosis.",
+    "auth_narrative": "No authentication. The Monarch Initiative API is public and keyless.",
+    "quickstart": [
+      {
+        "command": "monarch-initiative-pp-cli doctor --dry-run",
+        "comment": "Preview the health check without touching the network; run doctor without --dry-run for the real report."
+      },
+      {
+        "command": "monarch-initiative-pp-cli terms autocomplete --q marfan",
+        "comment": "Resolve a disease name to a CURIE."
+      },
+      {
+        "command": "monarch-initiative-pp-cli dossier MONDO:0007947",
+        "comment": "One-shot summary of Marfan syndrome."
+      },
+      {
+        "command": "monarch-initiative-pp-cli differential HP:0001166,HP:0001519,HP:0000545 --top 5",
+        "comment": "Rank candidate diseases for a phenotype list."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Entity not found for a CURIE",
+        "fix": "Resolve the term first with monarch-initiative-pp-cli terms autocomplete --q \u003cname\u003e and use the returned id"
+      },
+      {
+        "symptom": "differential ranks unexpected diseases first",
+        "fix": "Add more specific HPO terms (HP:...) for the patient, or raise --top to see more candidates"
+      },
+      {
+        "symptom": "explain-match lists too many or too few missing features",
+        "fix": "Tune --min-score: raise it to treat only close matches as covered, lower it to accept broader matches"
+      }
+    ],
+    "when_to_use": "Use this CLI for rare-disease and genetics questions answered by the Monarch knowledge graph: what a disease or gene is, which genes cause a disease, which phenotypes it has, which diseases fit a phenotype profile, and how IDs map between MONDO, OMIM, and Orphanet.",
+    "anti_triggers": [
+      "Clinical decisions without a qualified clinician reviewing the output",
+      "Variant-level pathogenicity (use ClinVar or VEP)",
+      "Drug or dosing questions"
+    ],
+    "recipes": [
+      {
+        "title": "Differential diagnosis from phenotypes",
+        "command": "monarch-initiative-pp-cli differential HP:0001166,HP:0001519,HP:0000545 --top 5 --agent",
+        "explanation": "Ranks diseases by phenotype similarity and attaches causal genes."
+      },
+      {
+        "title": "Why does this disease fit?",
+        "command": "monarch-initiative-pp-cli explain-match MONDO:0007947 --patient HP:0001166,HP:0001519 --agent",
+        "explanation": "Lists matched, unmatched, and missing features."
+      },
+      {
+        "title": "Narrow a large association table",
+        "command": "monarch-initiative-pp-cli entity association-table MONDO:0007947 biolink:DiseaseToPhenotypicFeatureAssociation --limit 20 --agent --select items.object,items.object_label,items.frequency_qualifier",
+        "explanation": "Keeps only phenotype IDs, labels, and HPO frequency-qualifier CURIEs from a verbose envelope."
+      },
+      {
+        "title": "Gene panel for related diseases",
+        "command": "monarch-initiative-pp-cli gene-panel MONDO:0007947 MONDO:0007525 --csv",
+        "explanation": "Deduped causal genes across diseases."
+      }
+    ],
+    "trigger_phrases": [
+      "what genes cause this disease",
+      "differential diagnosis from HPO terms",
+      "look up MONDO disease",
+      "map OMIM to MONDO",
+      "use monarch-initiative",
+      "run monarch-initiative"
+    ]
+  },
+  "homepage": "https://monarchinitiative.org"
+}
