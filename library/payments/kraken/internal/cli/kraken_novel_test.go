@@ -217,3 +217,33 @@ func TestMergeCandleSourcesExtendsSnapshotWithRecentFineBars(t *testing.T) {
 		t.Fatalf("expected daily snapshot extended by 65 minute bars, got %+v", got)
 	}
 }
+
+func TestMergeCandleSourcesStraddlingBarProRata(t *testing.T) {
+	// Daily snapshot fetched at 19:00:30; the 19:00 minute bar straddles it
+	// and contributes half of its volume. The bucket is flagged approximate.
+	day := int64(1796428800)
+	snap := day + 19*3600 + 30
+	raw := map[int][]candle{1440: {{Time: day, Open: 50, High: 60, Low: 40, Close: 55, Volume: 1000, VWAP: 50, FetchedAt: snap}}}
+	raw[1] = []candle{
+		{Time: day + 19*3600, Open: 55, High: 56, Low: 54, Close: 55, Volume: 10, VWAP: 55, Count: 4, Final: true, FetchedAt: snap + 600},
+		{Time: day + 19*3600 + 60, Open: 55, High: 58, Low: 54, Close: 57, Volume: 2, VWAP: 56, Count: 1, Final: true, FetchedAt: snap + 600},
+	}
+	out := mergeCandleSources([]int{1440, 1}, raw, 1440, snap+700)
+	got := out[0]
+	if got.Volume != 1007 || got.Close != 57 || !got.VolumeApproximate || got.CoverageGap || got.Complete || got.Count != 3 {
+		t.Fatalf("expected pro-rata straddle (volume 1007) flagged approximate, got %+v", got)
+	}
+}
+
+func TestMergeCandleSourcesNoSourceCoversStartIsGap(t *testing.T) {
+	// Only recent minute bars exist for the day: not a full daily candle.
+	day := int64(1796428800)
+	var bars []candle
+	for ts := day + 8*3600; ts < day+86400; ts += 60 {
+		bars = append(bars, candle{Time: ts, Open: 1, High: 1, Low: 1, Close: 1, Volume: 1, VWAP: 1, Final: true, FetchedAt: day + 86400 + 60})
+	}
+	out := mergeCandleSources([]int{1}, map[int][]candle{1: bars}, 1440, day+2*86400)
+	if len(out) != 1 || !out[0].CoverageGap || out[0].Complete {
+		t.Fatalf("expected coverage_gap and incomplete, got %+v", out[0])
+	}
+}

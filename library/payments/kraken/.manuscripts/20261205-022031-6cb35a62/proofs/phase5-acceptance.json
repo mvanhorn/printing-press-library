@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "78be0e98e37444cf43308ee968c3bc16631e4812e4957689cd7c7324a8c7d8ab",
+  "source_fingerprint": "219138c11d92be8b05cd0bd29a02536d3804974e97b82b9882ed5ca0e816109a",
   "source_files": {
     "cmd/kraken-pp-cli/main.go": "3238dc5e36477cd75b6f9eead938fe3098ec76dce970f3a8ec02cbc45fe6ac93",
     "cmd/kraken-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -27,7 +27,7 @@
     "internal/cli/book_depth_test.go": "dd3a14f1d571bd6e4defc9b36bac7b8a7b676175118c970d829996ed524d2041",
     "internal/cli/book_impact.go": "5502fa91bddb00a84a98e0d3b67e4fd98a9aed72272f2bb6fd6f4a3ea98b06e2",
     "internal/cli/book_impact_test.go": "a7276b32fb94834579561ef1d99899a9dc0fdc68f2cd9b99ee956202dd3a092d",
-    "internal/cli/candles.go": "7e00630b8f66cf24cb2a49391d88bcccd4b6fd209729ef1fccedea48d2e05a6b",
+    "internal/cli/candles.go": "562bf6eb0ffdf5cba26fb511fa97c2adcaa6e19c0b9c2712df61785a000d6061",
     "internal/cli/candles_test.go": "2a1ae3682f563a5236e96ea865be3f4486a841b3174846687815457e90b2f0cd",
     "internal/cli/channel_workflow.go": "7c886f2d41f67410f9709e4956d5fadd82976cf1b2f6cc272a34a1cc9467e32c",
     "internal/cli/data_source.go": "bdc83490e3c8ddceda2cefe78ca88237dcf3b1e092d77d6424b4a461dfcb47cb",
@@ -41,7 +41,7 @@
     "internal/cli/health_test.go": "47b92f4f46a1efda3d1dd529d52c7a8e07fffa23714d5b71f51c163ae21ad7ae",
     "internal/cli/helpers.go": "5bb6355ac491cfcb7d1eaa65c330d2ab27fcc973590d99958add254279daa49e",
     "internal/cli/kraken_market.go": "2faa74b934a09e9932788a433500075beae80fb7a17729b10ab71a0aa35d74ce",
-    "internal/cli/kraken_novel_test.go": "49f8447300a3a39be0385427c0e1a22891ae674423df180c3e64ca6eb5fc265b",
+    "internal/cli/kraken_novel_test.go": "edd383778e2d564afbe984a2907103cf0774137696261acfce81f7b6c65ca946",
     "internal/cli/learn_init.go": "0afc68e077e7d3ce057b09f1e2aa4854f6472dc51ebbd591fc5c705cf33439b2",
     "internal/cli/learn_init_test.go": "4de30765ac1df6ab61b8b10c2917242475e3bdc8847c269500cdadf7a76db84c",
     "internal/cli/learnings_candidates.go": "6446b3c9fc36f4777d688630774a96375dad3fd9428f547800c2e58a20fbfb54",

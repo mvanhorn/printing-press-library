@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"sort"
 	"strconv"
@@ -39,6 +40,12 @@ type candle struct {
 	Final bool `json:"-"`
 	// FetchedAt is the newest fetch time of the stored bars behind this candle.
 	FetchedAt int64 `json:"-"`
+	// CoverageGap is set when no stored source has bars from the start of
+	// the bucket, so open, low, high and volume miss the earliest trades.
+	CoverageGap bool `json:"coverage_gap,omitempty"`
+	// VolumeApproximate is set when a snapshot was extended and the finer bar
+	// straddling its fetch time was counted pro-rata by time.
+	VolumeApproximate bool `json:"volume_approximate,omitempty"`
 }
 
 // canonPair gives one storage key for BTC/USD, btc-usd, XBTUSD.
@@ -291,9 +298,22 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			if flagLimit > 0 && len(out) > flagLimit {
 				out = out[len(out)-flagLimit:]
 			}
+			gaps, approx := 0, 0
 			for i := range out {
 				out[i].TimeUTC = time.Unix(out[i].Time, 0).UTC().Format(time.RFC3339)
 				out[i].Volume = round(out[i].Volume, 8)
+				if out[i].CoverageGap {
+					gaps++
+				}
+				if out[i].VolumeApproximate {
+					approx++
+				}
+			}
+			if gaps > 0 {
+				fmt.Fprintf(os.Stderr, "note: %d bar(s) marked coverage_gap: no stored source covers the start of the period, so open, high, low and volume are partial. Pull a coarser interval to fill them: kraken-pp-cli candles pull %s --interval %d\n", gaps, args[0], bestPullInterval(dst))
+			}
+			if approx > 0 {
+				fmt.Fprintf(os.Stderr, "note: %d bar(s) marked volume_approximate: a saved snapshot was extended with finer bars and the bar straddling the snapshot time was counted pro-rata.\n", approx)
 			}
 			if out == nil {
 				out = []candle{}
@@ -371,9 +391,10 @@ func loadCandles(ctx context.Context, db *store.Store, pair string, src int, sin
 //     high is the max, low the min, close the latest bar's close, volume the
 //     snapshot volume plus those bars, and fetched_at the max.
 //
-// Known gap: the finer bar that straddles the snapshot's fetch time starts
-// before it and is not added, so trades in that bar after the snapshot are
-// missed and the bucket volume can be slightly under-counted.
+// The finer bar that straddles the snapshot's fetch time is added pro-rata by
+// time (its share after the fetch), so volume is an estimate and the bucket
+// carries volume_approximate. A bucket no source covers from its start
+// carries coverage_gap and is never complete.
 func mergeCandleSources(sources []int, raw map[int][]candle, dstMin int, now int64) []candle {
 	step := int64(dstMin) * 60
 	type bucketBars struct {
@@ -443,10 +464,18 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 				base, baseSrc, first = agg, src, bars[0].Time
 			}
 		}
+		// Nothing covers the bucket start: never present it as a full candle.
+		base.CoverageGap = true
+		base.Complete = false
 	}
-	// Extend an older coarser snapshot with the freshest finer source.
+	// Extend an older coarser snapshot with the freshest finer source. The
+	// finer bar that straddles the snapshot's fetch time is added pro-rata by
+	// the share of it after the fetch, and the bucket is marked approximate.
+	snapAt := base.FetchedAt
 	var ext []candle
 	var extLast int64
+	var straddle *candle
+	var straddleShare float64
 	for _, src := range sources {
 		if src >= baseSrc {
 			continue
@@ -456,19 +485,47 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 			continue
 		}
 		var after []candle
-		for _, b := range bars {
-			if b.Time >= base.FetchedAt {
+		var st *candle
+		var share float64
+		span := int64(src) * 60
+		for i, b := range bars {
+			if b.Time >= snapAt {
 				after = append(after, b)
+			} else if b.Time+span > snapAt {
+				st, share = &bars[i], float64(b.Time+span-snapAt)/float64(span)
 			}
 		}
-		if n := len(after); n > 0 && (ext == nil || after[n-1].Time > extLast) {
-			ext, extLast = after, after[n-1].Time
+		last := int64(-1)
+		if n := len(after); n > 0 {
+			last = after[n-1].Time
+		} else if st != nil {
+			last = st.Time
+		}
+		if last >= 0 && (extLast == 0 || last > extLast) {
+			ext, extLast, straddle, straddleShare = after, last, st, share
 		}
 	}
-	if len(ext) == 0 {
+	if len(ext) == 0 && straddle == nil {
 		return base
 	}
 	notional := base.VWAP * base.Volume
+	if straddle != nil {
+		b := *straddle
+		if b.High > base.High {
+			base.High = b.High
+		}
+		if b.Low < base.Low {
+			base.Low = b.Low
+		}
+		base.Close = b.Close
+		base.Volume += b.Volume * straddleShare
+		base.Count += int64(math.Round(float64(b.Count) * straddleShare))
+		notional += b.VWAP * b.Volume * straddleShare
+		if b.FetchedAt > base.FetchedAt {
+			base.FetchedAt = b.FetchedAt
+		}
+		base.VolumeApproximate = true
+	}
 	for _, b := range ext {
 		if b.High > base.High {
 			base.High = b.High
