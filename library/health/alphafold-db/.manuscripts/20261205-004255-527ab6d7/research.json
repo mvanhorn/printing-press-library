@@ -1,0 +1,241 @@
+{
+  "api_name": "alphafold-db",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "Biopython (Bio.PDB.alphafold_db)",
+      "url": "https://github.com/biopython/biopython",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "AlphaFold-MCP-Server",
+      "url": "https://github.com/Augmented-Nature/AlphaFold-MCP-Server",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "alphafold-sovereign-mcp",
+      "url": "https://github.com/smaniches/alphafold-sovereign-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "science-skills (alphafold-database-fetch-and-analyze)",
+      "url": "https://github.com/google-deepmind/science-skills",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:58:00Z",
+  "novel_features": [
+    {
+      "name": "Low-confidence regions",
+      "command": "regions",
+      "description": "Turn per-residue pLDDT into contiguous low- and high-confidence segments, with ready PyMOL or ChimeraX selections.",
+      "rationale": "Computes run-length segments from the per-residue confidence file, which no API endpoint summarizes.",
+      "example": "alphafold-db-pp-cli regions P00519 --below 70 --agent",
+      "why_it_matters": "Use it before trusting or trimming a region of a predicted structure instead of parsing hundreds of per-residue scores.",
+      "group": "Confidence you can act on"
+    },
+    {
+      "name": "AlphaMissense variant lookup",
+      "command": "missense",
+      "description": "Get the AlphaMissense pathogenicity score and class for a substitution, or all substitutions at a position, next to that residue's pLDDT. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession).",
+      "rationale": "Joins the model's AlphaMissense substitutions file with its per-residue confidence file in one call.",
+      "example": "alphafold-db-pp-cli missense P00519 T315I --agent",
+      "why_it_matters": "Use it to answer whether a missense variant is predicted pathogenic and whether that residue is well modelled.",
+      "group": "Variant effect"
+    },
+    {
+      "name": "Model version check",
+      "command": "version-check",
+      "description": "See which accessions in a set have a newer model version than the one you pinned, and get the version-correct file names.",
+      "rationale": "Compares latestVersion and allVersions across many prediction records against a pinned version.",
+      "example": "alphafold-db-pp-cli version-check P00520 Q5VSL9 --pin 4 --agent",
+      "why_it_matters": "Use it before rerunning a pipeline so stale v4 files and missing models are caught up front.",
+      "group": "Pipelines"
+    },
+    {
+      "name": "Inter-region PAE",
+      "command": "pae",
+      "description": "Get mean, median and max predicted aligned error between two residue ranges to judge whether two domains are placed reliably.",
+      "rationale": "Reduces the full PAE matrix file to block statistics no endpoint returns.",
+      "example": "alphafold-db-pp-cli pae P00520 --between 1-60 --between 240-500 --agent",
+      "why_it_matters": "Use it when the question is whether the relative position of two domains can be trusted.",
+      "group": "Confidence you can act on"
+    },
+    {
+      "name": "Confident pathogenic hotspots",
+      "command": "hotspots",
+      "description": "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession).",
+      "rationale": "Joins per-substitution AlphaMissense scores with per-residue pLDDT and ranks positions locally.",
+      "example": "alphafold-db-pp-cli hotspots P00519 --min-plddt 70 --top 10 --agent",
+      "why_it_matters": "Use it to find the structurally confident, likely-pathogenic positions of a whole protein.",
+      "group": "Variant effect"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Low-confidence regions",
+      "command": "regions",
+      "description": "Turn per-residue pLDDT into contiguous low- and high-confidence segments, with ready PyMOL or ChimeraX selections.",
+      "rationale": "Computes run-length segments from the per-residue confidence file, which no API endpoint summarizes.",
+      "example": "alphafold-db-pp-cli regions P00519 --below 70 --agent",
+      "why_it_matters": "Use it before trusting or trimming a region of a predicted structure instead of parsing hundreds of per-residue scores.",
+      "group": "Confidence you can act on"
+    },
+    {
+      "name": "AlphaMissense variant lookup",
+      "command": "missense",
+      "description": "Get the AlphaMissense pathogenicity score and class for a substitution, or all substitutions at a position, next to that residue's pLDDT. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession).",
+      "rationale": "Joins the model's AlphaMissense substitutions file with its per-residue confidence file in one call.",
+      "example": "alphafold-db-pp-cli missense P00519 T315I --agent",
+      "why_it_matters": "Use it to answer whether a missense variant is predicted pathogenic and whether that residue is well modelled.",
+      "group": "Variant effect"
+    },
+    {
+      "name": "Model version check",
+      "command": "version-check",
+      "description": "See which accessions in a set have a newer model version than the one you pinned, and get the version-correct file names.",
+      "rationale": "Compares latestVersion and allVersions across many prediction records against a pinned version.",
+      "example": "alphafold-db-pp-cli version-check P00520 Q5VSL9 --pin 4 --agent",
+      "why_it_matters": "Use it before rerunning a pipeline so stale v4 files and missing models are caught up front.",
+      "group": "Pipelines"
+    },
+    {
+      "name": "Inter-region PAE",
+      "command": "pae",
+      "description": "Get mean, median and max predicted aligned error between two residue ranges to judge whether two domains are placed reliably.",
+      "rationale": "Reduces the full PAE matrix file to block statistics no endpoint returns.",
+      "example": "alphafold-db-pp-cli pae P00520 --between 1-60 --between 240-500 --agent",
+      "why_it_matters": "Use it when the question is whether the relative position of two domains can be trusted.",
+      "group": "Confidence you can act on"
+    },
+    {
+      "name": "Confident pathogenic hotspots",
+      "command": "hotspots",
+      "description": "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession).",
+      "rationale": "Joins per-substitution AlphaMissense scores with per-residue pLDDT and ranks positions locally.",
+      "example": "alphafold-db-pp-cli hotspots P00519 --min-plddt 70 --top 10 --agent",
+      "why_it_matters": "Use it to find the structurally confident, likely-pathogenic positions of a whole protein.",
+      "group": "Variant effect"
+    }
+  ],
+  "narrative": {
+    "display_name": "AlphaFold DB",
+    "headline": "AlphaFold structure predictions, confidence and versioned file URLs by UniProt accession, plus per-residue confidence regions, PAE block stats and AlphaMissense lookups computed from the published per-residue files.",
+    "value_prop": "Look up every AlphaFold model for an accession (canonical and isoforms), get compact confidence and versioned file URLs, and batch a gene list. regions, pae, missense and hotspots turn the raw per-residue files into answers, and version-check catches model version bumps before a pipeline rerun.",
+    "quickstart": [
+      {
+        "command": "alphafold-db-pp-cli doctor --dry-run",
+        "comment": "Confirm the CLI is installed; the API is keyless."
+      },
+      {
+        "command": "alphafold-db-pp-cli prediction Q5VSL9 --agent --select modelEntityId,latestVersion,globalMetricValue,cifUrl",
+        "comment": "All models for an accession with mean pLDDT and the mmCIF URL."
+      },
+      {
+        "command": "alphafold-db-pp-cli confidence P00520 --agent",
+        "comment": "Mean pLDDT and confidence band fractions per model."
+      },
+      {
+        "command": "alphafold-db-pp-cli regions P00520 --below 70 --agent",
+        "comment": "Where along the chain the model is unreliable."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 403 Forbidden from alphafold.ebi.ac.uk",
+        "fix": "The host rejects some User-Agents; the CLI sends its own. If you call the API directly, pass a descriptive User-Agent such as alphafold-db-pp-cli/0.1."
+      },
+      {
+        "symptom": "exit code 3 / not found for an accession",
+        "fix": "Not every UniProt accession has a model; run alphafold-db-pp-cli batch \u003caccessions\u003e to see which are missing."
+      },
+      {
+        "symptom": "More records than expected for one accession",
+        "fix": "Isoform models (AF-\u003cacc\u003e-2-F1 ...) are returned too; filter with --select or use the canonical F1 model."
+      },
+      {
+        "symptom": "missense or hotspots says the model has no AlphaMissense annotations",
+        "fix": "AlphaMissense covers human proteins; use the human accession (for example P00519 for ABL1, not mouse P00520)."
+      },
+      {
+        "symptom": "complex returns not found",
+        "fix": "Complex models exist only for some proteins (for example P69905); use prediction for single-chain models."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs AlphaFold predicted structures, confidence metadata, or file URLs for UniProt accessions. Beyond the endpoint commands (prediction, uniprot, complex, sequence, annotations) it has files (versioned URLs), confidence (mean pLDDT and bands per model), batch (many accessions with missing models reported), download (save mmCIF/PDB/PAE files), regions, pae, missense, hotspots and version-check.",
+    "anti_triggers": [
+      "Running new AlphaFold predictions for a novel sequence (use AlphaFold Server or a local AlphaFold install)",
+      "Experimental structures from the PDB (use RCSB PDB tools)",
+      "Visualizing structures (open the mmCIF in PyMOL, ChimeraX or Mol*)"
+    ],
+    "recipes": [
+      {
+        "title": "Compact model summary",
+        "command": "alphafold-db-pp-cli prediction P00519 --agent --select modelEntityId,latestVersion,globalMetricValue,fractionPlddtVeryHigh,cifUrl",
+        "explanation": "Drops the long sequence fields and keeps the confidence and URL fields an agent needs."
+      },
+      {
+        "title": "Trim selection for PyMOL",
+        "command": "alphafold-db-pp-cli regions P00519 --below 70 --format pymol",
+        "explanation": "Prints a PyMOL selection keeping confidently modelled residues in a terminal; in JSON output the string is in .selection."
+      },
+      {
+        "title": "Is this variant pathogenic?",
+        "command": "alphafold-db-pp-cli missense P00519 T315I --agent",
+        "explanation": "AlphaMissense score and class for the ABL1 gatekeeper mutation, with the residue pLDDT."
+      },
+      {
+        "title": "Catch version bumps",
+        "command": "alphafold-db-pp-cli version-check P00520 Q5VSL9 --pin 4 --agent",
+        "explanation": "Flags accessions whose latest model is newer than the pinned version."
+      },
+      {
+        "title": "Batch a gene list",
+        "command": "alphafold-db-pp-cli batch P00519 Q5VSL9 P04637 --agent --select results.accession,results.model_id,results.mean_plddt,missing",
+        "explanation": "One summary row per accession with missing models listed separately."
+      },
+      {
+        "title": "Download the mmCIF and PAE",
+        "command": "alphafold-db-pp-cli download P00519 --kind cif,pae --out ./models",
+        "explanation": "Saves the files under their published, versioned names."
+      }
+    ],
+    "trigger_phrases": [
+      "get the AlphaFold structure for P00519",
+      "AlphaFold pLDDT for this protein",
+      "download the AlphaFold model",
+      "AlphaMissense score for this human protein variant",
+      "which AlphaFold models changed version",
+      "use alphafold-db",
+      "run alphafold-db-pp-cli"
+    ]
+  },
+  "homepage": "https://alphafold.ebi.ac.uk"
+}
