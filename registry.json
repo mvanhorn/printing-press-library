@@ -36703,6 +36703,60 @@
       }
     },
     {
+      "name": "who-gho",
+      "category": "health",
+      "api": "WHO Global Health Observatory",
+      "description": "WHO health statistics from the terminal: rank countries, compare them over time, and benchmark against regional and global figures in one command.",
+      "homepage": "https://www.who.int/data/gho",
+      "search_terms": [
+        "who-gho",
+        "WHO Global Health Observatory",
+        "who-gho-pp-cli",
+        "WHO health statistics from the terminal: rank countries, compare them over time, and benchmark against regional and global figures in one command.",
+        "Latest-value country ranking",
+        "rank",
+        "Rank every country by its most recent value on an indicator, optionally within one WHO region.",
+        "Multi-country side-by-side",
+        "compare",
+        "Put several countries side by side on one indicator across a year range, with the change over the window.",
+        "Country health profile",
+        "country",
+        "See one country's latest value, year and uncertainty interval across several indicators at once.",
+        "Region, income-group and global benchmark",
+        "benchmark",
+        "Compare a country's latest value with its WHO region, the global figure and every World Bank income group for the same year.",
+        "Indicator shape and coverage",
+        "describe",
+        "See which countries, years, sex/age dimensions and uncertainty bounds an indicator actually has before you filter it.",
+        "Male/female gap",
+        "sex-gap",
+        "Rank countries by the gap between male and female values on an indicator at their latest shared year.",
+        "Biggest movers between years",
+        "movers",
+        "Find the countries that changed the most on an indicator between two years."
+      ],
+      "path": "library/health/who-gho",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "who-gho-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 4,
+        "public_tool_count": 4,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "whoop",
       "category": "devices",
       "api": "WHOOP",
