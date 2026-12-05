@@ -502,6 +502,104 @@ func searchIDs(ctx context.Context, c *client.Client, params map[string]string, 
 	return ids, total, pages, nil
 }
 
+// searchCursor reads collection search one page at a time so callers can stop
+// as soon as they have enough results.
+type searchCursor struct {
+	c      *client.Client
+	params map[string]string
+	pages  int
+	total  int
+	done   bool
+}
+
+func newSearchCursor(c *client.Client, params map[string]string) *searchCursor {
+	p := map[string]string{}
+	for k, v := range params {
+		if v != "" {
+			p[k] = v
+		}
+	}
+	return &searchCursor{c: c, params: p}
+}
+
+// next returns the IDs on the next page; done reports that no page follows.
+func (sc *searchCursor) next(ctx context.Context) (ids []string, done bool, err error) {
+	if sc.done {
+		return nil, true, nil
+	}
+	raw, err := sc.c.Get(ctx, searchPath, sc.params)
+	if err != nil {
+		return nil, false, err
+	}
+	sc.pages++
+	var page searchPage
+	if err := json.Unmarshal(raw, &page); err != nil {
+		return nil, false, fmt.Errorf("parsing search page: %w", err)
+	}
+	sc.total = page.PartOf.TotalItems
+	for _, it := range page.OrderedItems {
+		ids = append(ids, pidNumber(it.ID))
+	}
+	tok := ""
+	if page.Next != nil {
+		tok = pageTokenFrom(page.Next.ID)
+	}
+	if len(page.OrderedItems) == 0 || tok == "" || tok == sc.params["pageToken"] {
+		sc.done = true
+	} else {
+		sc.params["pageToken"] = tok
+	}
+	return ids, sc.done, nil
+}
+
+// publicDomainScan is the result of scanForPublicDomain.
+type publicDomainScan struct {
+	Rows     []ObjectSummary
+	Failures []FetchFailure
+	Scanned  int
+	Capped   bool // maxScan stopped the scan while more matches remained
+}
+
+// scanForPublicDomain pulls candidate IDs page by page and resolves them in
+// batches, stopping as soon as limit public-domain rows are found, the search
+// ends, or maxScan candidates were resolved.
+func scanForPublicDomain(ctx context.Context, nextPage func(context.Context) ([]string, bool, error), hydrate func([]string) ([]ObjectSummary, []FetchFailure), limit, maxScan, batch int) (publicDomainScan, error) {
+	var res publicDomainScan
+	if batch < 1 {
+		batch = 1
+	}
+	for len(res.Rows) < limit {
+		ids, done, err := nextPage(ctx)
+		if err != nil {
+			return res, err
+		}
+		for start := 0; start < len(ids) && len(res.Rows) < limit; {
+			if res.Scanned >= maxScan {
+				res.Capped = true
+				return res, nil
+			}
+			end := min(start+batch, len(ids), start+maxScan-res.Scanned)
+			got, fails := hydrate(ids[start:end])
+			res.Failures = append(res.Failures, fails...)
+			for _, r := range got {
+				if isPublicDomain(r.Rights) && len(res.Rows) < limit {
+					res.Rows = append(res.Rows, r)
+				}
+			}
+			res.Scanned += end - start
+			start = end
+			if res.Scanned >= maxScan && len(res.Rows) < limit && (start < len(ids) || !done) {
+				res.Capped = true
+				return res, nil
+			}
+		}
+		if done {
+			break
+		}
+	}
+	return res, nil
+}
+
 // searchTotal returns partOf.totalItems for a search without paging.
 func searchTotal(ctx context.Context, c *client.Client, params map[string]string) (int, error) {
 	_, total, _, err := searchIDs(ctx, c, params, 1, 1)

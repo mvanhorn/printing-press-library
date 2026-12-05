@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "0848bbeaef9d4c7e1d4774f1d643a46cf0fc78833535ab1f188f24f8be70138d",
+  "source_fingerprint": "1c77273317295d85920a0129127712868a850383bbc55d6ee50c0f9f1ffc91e9",
   "source_files": {
     "cmd/rijksmuseum-pp-cli/main.go": "37ba4f17b0f0705c1818551c65e9da77eae29744c9be957086dbe6de2ec01e5d",
     "cmd/rijksmuseum-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -24,7 +24,7 @@
     "internal/cli/channel_workflow.go": "a6e2139054063f2d674335c41a0c4dbd9c8e815f469ed194ef1fb72e34f681a0",
     "internal/cli/collection_histogram.go": "bb9eb52345775638c4829995b5d918eae6a081aefc1d5983de17531662aaaa51",
     "internal/cli/collection_histogram_test.go": "c7f0199478d8e394a6e2c70f4dcf50ccbae8e2a021a05df7d7c38c4b0cbcde5d",
-    "internal/cli/collection_rows.go": "c8a4e1530769d9204d0b7265687dd143bc847f98924b873950394f40751682e3",
+    "internal/cli/collection_rows.go": "d7744c2d99d6ef57b9255f21c0333377557f15e719448ea7a7d79b62f114f1d4",
     "internal/cli/collection_rows_test.go": "4d83ee0864e8f0101568131eccead69516faf3fafc5ccc5078c8e53d0667c241",
     "internal/cli/collection_wallpapers.go": "8334c29826c7500dfba7160c5b311846ddf51341ab657fd38b94f797ea127779",
     "internal/cli/collection_wallpapers_test.go": "a7175c2d20b574931462b3593dfe35178613075044d9dc063f0090136bf3bcbb",
@@ -63,8 +63,8 @@
     "internal/cli/profile.go": "5d4129c8188b3d6db56ef9b7084bcf61f0f2d2225c7a2c5ce7f691b7804ddcf3",
     "internal/cli/promoted_collection.go": "518499607332f2a535553456e0b9da2051663688453cd0074fe05c900bfc2479",
     "internal/cli/promoted_entity.go": "eeab56edbd7e2c2ed6fd37b93997fedd3a7b5dcd58e99168ec7a62f50a512abb",
-    "internal/cli/rijks_linkedart.go": "a058334a887f134b810241ff638e0ca07b5f4a43a247a6326384faf914de8cf1",
-    "internal/cli/rijks_linkedart_test.go": "a43adb87ad5aaeae447593ad03aaa22ca4e1c96230292fd3af806d8e99191388",
+    "internal/cli/rijks_linkedart.go": "8bc9b30a7fdd7d051b85d0149cddfbe370587216282495e7e2658d75beb5b319",
+    "internal/cli/rijks_linkedart_test.go": "9f4751f3530270eba811806eb2033dd8139878f917af4fb31e86ccad20f70787",
     "internal/cli/root.go": "68f98f14425c4b7d903dceb4e380c3a043de22b0425e560c597e9d125b837644",
     "internal/cli/root_test.go": "1d7380ae4651a22b80b752783337fb8d09bb5133059c94907864c2158342f306",
     "internal/cli/teach.go": "b8685b88c600b424b2c1dad5f3a97d451d4e401d203a636ef61d87099e548124",

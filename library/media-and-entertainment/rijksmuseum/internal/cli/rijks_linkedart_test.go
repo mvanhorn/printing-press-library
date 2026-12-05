@@ -3,6 +3,8 @@
 package cli
 
 import (
+	"context"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -197,5 +199,92 @@ func TestBibtexEscape(t *testing.T) {
 	}
 	if strings.Contains(got, "note = {. ") {
 		t.Errorf("empty medium produced a leading period: %s", got)
+	}
+}
+
+// fakePages serves fixed pages of IDs and records how many were requested.
+type fakePages struct {
+	pages  [][]string
+	served int
+}
+
+func (f *fakePages) next(context.Context) ([]string, bool, error) {
+	if f.served >= len(f.pages) {
+		return nil, true, nil
+	}
+	p := f.pages[f.served]
+	f.served++
+	return p, f.served == len(f.pages), nil
+}
+
+func hydrateRights(pd map[string]bool, resolved *int) func([]string) ([]ObjectSummary, []FetchFailure) {
+	return func(ids []string) ([]ObjectSummary, []FetchFailure) {
+		out := make([]ObjectSummary, 0, len(ids))
+		for _, id := range ids {
+			*resolved++
+			r := ObjectSummary{ID: id, Rights: "https://rijksmuseum.nl/copyright"}
+			if pd[id] {
+				r.Rights = "https://creativecommons.org/publicdomain/zero/1.0/"
+			}
+			out = append(out, r)
+		}
+		return out, nil
+	}
+}
+
+func idsRange(prefix string, n int) []string {
+	out := make([]string, n)
+	for i := range out {
+		out[i] = fmt.Sprintf("%s%d", prefix, i)
+	}
+	return out
+}
+
+func TestScanForPublicDomainStopsEarly(t *testing.T) {
+	pages := &fakePages{pages: [][]string{idsRange("a", 100), idsRange("b", 100), idsRange("c", 100)}}
+	resolved := 0
+	res, err := scanForPublicDomain(context.Background(), pages.next, hydrateRights(map[string]bool{"a0": true}, &resolved), 1, 500, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Rows) != 1 || pages.served != 1 || resolved != 2 || res.Capped {
+		t.Fatalf("rows=%d pagesServed=%d resolved=%d capped=%v; want 1,1,2,false", len(res.Rows), pages.served, resolved, res.Capped)
+	}
+}
+
+func TestScanForPublicDomainFindsLaterPages(t *testing.T) {
+	pages := &fakePages{pages: [][]string{idsRange("a", 100), idsRange("b", 100)}}
+	resolved := 0
+	res, err := scanForPublicDomain(context.Background(), pages.next, hydrateRights(map[string]bool{"b50": true}, &resolved), 1, 500, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Rows) != 1 || res.Rows[0].ID != "b50" || res.Capped {
+		t.Fatalf("got %+v", res)
+	}
+}
+
+func TestScanForPublicDomainHonorsExplicitMaxScan(t *testing.T) {
+	pages := &fakePages{pages: [][]string{idsRange("a", 100)}}
+	resolved := 0
+	// --limit 5 with --max-scan 3: the cap must not be raised to the limit.
+	res, err := scanForPublicDomain(context.Background(), pages.next, hydrateRights(map[string]bool{"a50": true}, &resolved), 5, 3, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resolved != 3 || res.Scanned != 3 || !res.Capped || len(res.Rows) != 0 {
+		t.Fatalf("resolved=%d scanned=%d capped=%v rows=%d; want 3,3,true,0", resolved, res.Scanned, res.Capped, len(res.Rows))
+	}
+}
+
+func TestScanForPublicDomainNotCappedWhenSearchEnds(t *testing.T) {
+	pages := &fakePages{pages: [][]string{idsRange("a", 3)}}
+	resolved := 0
+	res, err := scanForPublicDomain(context.Background(), pages.next, hydrateRights(nil, &resolved), 2, 3, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Capped || res.Scanned != 3 {
+		t.Fatalf("capped=%v scanned=%d; want false,3", res.Capped, res.Scanned)
 	}
 }

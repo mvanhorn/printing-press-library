@@ -47,6 +47,9 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 			if limit < 1 {
 				return usageErr(fmt.Errorf("--limit must be >= 1"))
 			}
+			if maxScan < 1 {
+				return usageErr(fmt.Errorf("--max-scan must be >= 1"))
+			}
 			if cliutil.IsDogfoodEnv() && limit > 5 {
 				limit = 5
 			}
@@ -84,39 +87,27 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 				// Rights are only known after resolving each record, so scan
 				// candidates in batches until enough public-domain rows are found,
 				// the search ends, or --max-scan is reached.
-				if maxScan < limit {
-					maxScan = limit
-				}
 				if cliutil.IsDogfoodEnv() && maxScan > 50 {
 					maxScan = 50
 				}
-				ids, total, pages, err = searchIDs(ctx, c, params, maxScan, (maxScan+searchPageSize-1)/searchPageSize)
+				cur := newSearchCursor(c, params)
+				scan, err := scanForPublicDomain(ctx, cur.next, func(ids []string) ([]ObjectSummary, []FetchFailure) {
+					return hydrateObjects(ctx, c, ids, concurrency)
+				}, limit, maxScan, max(limit*2, concurrency))
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
-				batch := max(limit*2, concurrency)
-				scanned := 0
-				for scanned < len(ids) && len(rows) < limit {
-					end := min(scanned+batch, len(ids))
-					got, fails := hydrateObjects(ctx, c, ids[scanned:end], concurrency)
-					failures = append(failures, fails...)
-					for _, r := range got {
-						if isPublicDomain(r.Rights) {
-							rows = append(rows, r)
-						}
-					}
-					scanned = end
-				}
-				scannedObjects = scanned
-				if len(rows) < limit && scanned >= maxScan && total > scanned {
-					capNote = fmt.Sprintf("stopped after scanning %d of %d matches (--max-scan); raise --max-scan to look further", scanned, total)
+				rows, failures, total, pages = scan.Rows, scan.Failures, cur.total, cur.pages
+				scannedObjects = scan.Scanned
+				if scan.Capped {
+					capNote = fmt.Sprintf("stopped after resolving %d of %d matches because of --max-scan %d; found %d of %d requested rows; raise --max-scan to look further", scan.Scanned, total, maxScan, len(rows), limit)
 				}
 			}
 			if len(rows) > limit {
 				rows = rows[:limit]
 			}
 			if len(failures) > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d resolves failed; returning %d rows\n", len(failures), len(ids), len(rows))
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d resolves failed; returning %d rows\n", len(failures), max(len(ids), scannedObjects), len(rows))
 			}
 			view := rowsView{Query: params, TotalMatches: total, Returned: len(rows), PagesScanned: pages, ScannedObjects: scannedObjects, Items: rows, FetchFailures: failures}
 			if capNote != "" {
@@ -155,6 +146,6 @@ func newNovelCollectionRowsCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&limit, "limit", 25, "Maximum rows to return (each row costs one resolve call)")
 	cmd.Flags().IntVar(&concurrency, "concurrency", 6, "Parallel resolve calls")
 	cmd.Flags().BoolVar(&publicDomain, "public-domain", false, "Keep only objects whose image is public domain (scans matches until --limit rows qualify)")
-	cmd.Flags().IntVar(&maxScan, "max-scan", 500, "With --public-domain, the most matches to resolve while looking for qualifying rows")
+	cmd.Flags().IntVar(&maxScan, "max-scan", 500, "With --public-domain, the most matches to resolve while looking for qualifying rows; the scan stops early once --limit rows qualify")
 	return cmd
 }
