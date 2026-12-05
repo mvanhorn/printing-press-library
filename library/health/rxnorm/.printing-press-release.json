@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "rxnorm",
+  "cli_name": "rxnorm-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T09:59:21Z",
+  "source_commit": "412872d3243ac0ff0dd4d4c0b782505fb4268bdb",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-004302-d0b9cd96",
+  "changes": [
+    {
+      "title": "feat(rxnorm): add rxnorm",
+      "pr": 2536,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2536",
+      "commit": "412872d3243ac0ff0dd4d4c0b782505fb4268bdb"
+    }
+  ]
+}
