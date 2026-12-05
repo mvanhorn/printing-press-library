@@ -163,3 +163,14 @@ func TestGreptileCandleFixes(t *testing.T) {
 		t.Fatalf("tie should keep larger interval, got %d", got)
 	}
 }
+
+func TestMergeCandleBucketsKeepsNewerCoarseBars(t *testing.T) {
+	per := map[int][]candle{
+		240: {{Time: 28800, Complete: true, Close: 9}},
+		60:  {{Time: 0, Complete: true, Close: 1}, {Time: 14400, Complete: true, Close: 2}, {Time: 28800, Complete: false, Close: 3}},
+	}
+	out := mergeCandleBuckets([]int{240, 60}, per)
+	if len(out) != 3 || out[0].Time != 0 || out[2].Close != 9 {
+		t.Fatalf("merge = %+v", out)
+	}
+}

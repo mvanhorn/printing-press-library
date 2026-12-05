@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -249,42 +250,39 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			if err := srcRows.Close(); err != nil {
 				return err
 			}
-			src := pickCandleSource(stored, earliest, dst)
-			if src == 0 {
+			// Use every stored interval that divides the target and merge the
+			// resampled buckets, so neither a longer fine history nor a newer
+			// coarse pull is hidden.
+			var sources []int
+			for _, m := range stored {
+				if m <= dst && dst%m == 0 {
+					sources = append(sources, m)
+				}
+			}
+			if len(sources) == 0 {
 				return noData()
 			}
-			rows, err := db.DB().QueryContext(cmd.Context(), `SELECT ts, open, high, low, close, vwap, volume, count, fetched_at FROM kraken_candles
-				WHERE pair = ? AND interval_min = ? AND ts >= ? ORDER BY ts`, pair, src, since)
-			if err != nil {
-				return err
-			}
-			var bars []candle
-			for rows.Next() {
-				var b candle
-				var vwap, vol sql.NullFloat64
-				var fetchedAt int64
-				if err := rows.Scan(&b.Time, &b.Open, &b.High, &b.Low, &b.Close, &vwap, &vol, &b.Count, &fetchedAt); err != nil {
-					_ = rows.Close()
+			perSource := map[int][]candle{}
+			var newestEnd int64
+			for _, src := range sources {
+				bars, err := loadCandles(cmd.Context(), db, pair, src, since)
+				if err != nil {
 					return err
 				}
-				b.VWAP, b.Volume = vwap.Float64, vol.Float64
-				b.Final = fetchedAt >= b.Time+int64(src)*60
-				bars = append(bars, b)
+				if n := len(bars); n > 0 {
+					if end := bars[n-1].Time + int64(src)*60; end > newestEnd {
+						newestEnd = end
+					}
+				}
+				perSource[src] = resample(bars, src, dst)
 			}
-			if err := rows.Err(); err != nil {
-				_ = rows.Close()
-				return err
-			}
-			if err := rows.Close(); err != nil {
-				return err
-			}
-			if n := len(bars); n > 0 && flags.maxAge > 0 {
-				newest := time.Unix(bars[n-1].Time, 0).Add(time.Duration(src) * time.Minute)
-				if age := time.Since(newest); age > flags.maxAge {
-					fmt.Fprintf(os.Stderr, "hint: newest local %dm candle for %s ended %s ago; refresh with: kraken-pp-cli candles pull %s --interval %d\n", src, pair, age.Round(time.Minute), args[0], src)
+			if newestEnd > 0 && flags.maxAge > 0 {
+				if age := time.Since(time.Unix(newestEnd, 0)); age > flags.maxAge {
+					fmt.Fprintf(os.Stderr, "hint: newest local candle for %s ended %s ago; refresh with: kraken-pp-cli candles pull %s --interval %d\n", pair, age.Round(time.Minute), args[0], bestPullInterval(dst))
 				}
 			}
-			out := resample(bars, src, dst)
+			src := pickCandleSource(stored, earliest, dst)
+			out := mergeCandleBuckets(sources, perSource)
 			if flagLimit > 0 && len(out) > flagLimit {
 				out = out[len(out)-flagLimit:]
 			}
@@ -299,7 +297,7 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), raw, flags, map[string]any{"source": "local", "source_interval_min": src})
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), raw, flags, map[string]any{"source": "local", "source_interval_min": src, "source_intervals_min": sources})
 		},
 	}
 	cmd.Flags().StringVar(&flagInterval, "interval", "1h", "Output bar size: minutes (60) or duration (2h, 4h, 12h, 1d, 1w)")
@@ -324,6 +322,55 @@ func pickCandleSource(stored []int, earliest map[int]int64, dst int) int {
 		}
 	}
 	return src
+}
+
+// loadCandles reads stored bars for one interval, marking each final when it
+// was fetched after its period ended.
+func loadCandles(ctx context.Context, db *store.Store, pair string, src int, since int64) ([]candle, error) {
+	rows, err := db.DB().QueryContext(ctx, `SELECT ts, open, high, low, close, vwap, volume, count, fetched_at FROM kraken_candles
+		WHERE pair = ? AND interval_min = ? AND ts >= ? ORDER BY ts`, pair, src, since)
+	if err != nil {
+		return nil, err
+	}
+	var bars []candle
+	for rows.Next() {
+		var b candle
+		var vwap, vol sql.NullFloat64
+		var fetchedAt int64
+		if err := rows.Scan(&b.Time, &b.Open, &b.High, &b.Low, &b.Close, &vwap, &vol, &b.Count, &fetchedAt); err != nil {
+			_ = rows.Close()
+			return nil, err
+		}
+		b.VWAP, b.Volume = vwap.Float64, vol.Float64
+		b.Final = fetchedAt >= b.Time+int64(src)*60
+		bars = append(bars, b)
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return nil, err
+	}
+	return bars, rows.Close()
+}
+
+// mergeCandleBuckets combines resampled buckets from several source intervals
+// (sources in descending interval order). Per bucket a complete bar wins;
+// otherwise the coarser source wins, since its bar covers more of the period.
+func mergeCandleBuckets(sources []int, perSource map[int][]candle) []candle {
+	byTime := map[int64]candle{}
+	for _, src := range sources {
+		for _, b := range perSource[src] {
+			cur, ok := byTime[b.Time]
+			if !ok || (!cur.Complete && b.Complete) {
+				byTime[b.Time] = b
+			}
+		}
+	}
+	out := make([]candle, 0, len(byTime))
+	for _, b := range byTime {
+		out = append(out, b)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Time < out[j].Time })
+	return out
 }
 
 func bestPullInterval(dst int) int {
