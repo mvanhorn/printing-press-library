@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Clinical Table Search Service</title>
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0], j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-59GQ6JK');</script>
+<!-- End Google Tag Manager -->
+
+    <link rel="stylesheet" href="/site.min.css">
+    <link href='//fonts.googleapis.com/css?family=Droid+Sans:400,700'
+     rel='stylesheet' type='text/css'/>
+    <link href='https://clinicaltables.nlm.nih.gov/autocomplete-lhc-versions/19.2.4/autocomplete-lhc.min.css' rel="stylesheet">
+  </head>
+  <body>
+
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-59GQ6JK" height="0" width="0" style="display:none;visibility:hidden" title="googletagmanager"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div id="sharedHeader"></div>
+
+    <div id="header">
+
+      <a href="https://lhcforms.nlm.nih.gov" title="LHC FHIR Tools" id="site-logo">
+        <img src="/projectLogo.svg" alt="LHC FHIR Tools" />
+      </a>
+      <div id="siteNameBox">
+        <a href="/"><span id=siteName>Clinical Table Search Service</span><br>
+          <span id=tagline>A web API service for use with autocomplete-lhc &amp; LHC-Forms</span></a>
+      </div>
+    </div>
+    <!-- end page header -->
+
+
+    <div id="content">
+
+      <h1>API for COSMIC Mutation Data</h1>
+
+      <p>This API provides information from the <a href="https://cancer.sanger.ac.uk/cosmic"
+        >COSMIC mutation</a> data set provided
+        by the Sanger Institute, which includes both GRCh37 and GRCh38.</p>
+
+      <p>Due to the source data's terms of use, this API does not support pagination.</p>
+      <p><b><a id="dataSource"></a>Source files (requires a login account to access)</b>
+are available from the <a href="https://cancer.sanger.ac.uk/cosmic/download">COSMIC download page.</a> <span id=versionNote style="display: none">Release version: <span
+                id=versionNum></span></span>
+      </p>
+            <b>This service is provided "as is"</b> and free of charge. Please see the
+      <a href="/faq.html">Frequently Asked Questions</a> page for more
+      details on terms of service, etc.
+
+      <h2>API Demo</h2>
+      <p>The following demo shows how this API might be used with an
+        <a href='http://lhncbc.github.io/autocomplete-lhc/'>autocompleter</a> we've
+        developed.
+
+      (Example:  Try typing SP.)</p>
+
+            <script
+       src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+      <script src="https://clinicaltables.nlm.nih.gov/autocomplete-lhc-versions/19.2.4/autocomplete-lhc.min.js"></script>
+
+                    <div class="acim_container">
+                  <div class="acim_input">
+                      <input type="text" id="cosmic" placeholder="Gene Name (e.g., rgs...)">
+
+
+                      <script>
+                        new Def.Autocompleter.Search('cosmic',
+  '/api/cosmic/v4/search',
+  { tableFormat: true,
+    valueCols: [0],
+    colHeaders: ['Mutation&nbsp;ID', 'Gene&nbsp;Name', 'Mutation&nbsp;CDS', 'Mutation&nbsp;AA']
+  });
+
+                      </script>
+                  </div>
+                  <div class="acim_links_container">
+                                  <form style="display: inline" method="post"
+                action="https://jsfiddle.net/api/post/library/pure/" target=_blank>
+              <button type="submit" class="link">Source&nbsp;code</button>
+              <textarea name="html" style="display: none"
+                ><link href='https://clinicaltables.nlm.nih.gov/autocomplete-lhc-versions/19.2.4/autocomplete-lhc.min.css' rel="stylesheet">
+<script src='https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js'></script>
+<script src='https://clinicaltables.nlm.nih.gov/autocomplete-lhc-versions/19.2.4/autocomplete-lhc.min.js'></script>
+
+<input type="text" id="cosmic" placeholder="Gene Name (e.g., rgs...)">
+
+              </textarea>
+              <textarea name="js" style="display: none"
+                >new Def.Autocompleter.Search('cosmic',
+  '/api/cosmic/v4/search',
+  { tableFormat: true,
+    valueCols: [0],
+    colHeaders: ['Mutation&nbsp;ID', 'Gene&nbsp;Name', 'Mutation&nbsp;CDS', 'Mutation&nbsp;AA']
+  });
+              </textarea>
+              <input name=wrap type="hidden" value='b'>
+            </form>
+
+
+                      <div class="acim_customize"><a href="/demo.html?db=cosmic">Customize</a></div>
+                  </div>
+                  <div style="float:none"></div>
+              </div>
+
+
+      <p>For further experimentation with the autocompleter and this API,
+       try the <a href="/demo.html?db=cosmic">autocompleter demo page</a>.</p>
+
+      <h2>API Documentation</h2>
+      <p><b>API Base URL:</b> https://clinicaltables.nlm.nih.gov/api/cosmic/v4/search
+        (+ <a href="#params">query string parameters</a>)</p>
+
+            <p>
+        This data set may also be accessed through the <a href="/valueSetExpand.html">FHIR ValueSet $expand operation</a>.
+      </p>
+      <p>In addition to the base URL, you will need to specify other parameters.
+        See the <a href="#params">query string parameters</a> section below for details.
+
+
+
+            <h3><a name="params"></a>Query String Parameters and Default Values</h3>
+      <p>At a minimum, when using the above base URL, you will need to specify
+        the "terms" parameter containing a word or partial word to match.</p>
+      <table>
+          <thead><tr><th>Parameter Name</th><th>Default Value</th><th>Description</th></tr></thead>
+        <tbody>
+                    <tr><td>terms</td><td></td><td>(Required.)  The search string (e.g.,
+            just a part of a word) for which to find matches in the list.  More than one
+            partial word can be present in "terms", in which case there is an implicit AND
+            between them.</td></tr>
+
+
+          <tr><td>maxList</td><td></td><td>
+            Optional, with a default of 7. Specifies the number of results requested, up to the upper
+            limit of 500. If present but the value is empty, 500 will be used.
+          </td></tr>
+          <tr><td>q</td><td></td><td>An optional, additional query string
+            used to further constrain the results returned by the "terms" field.
+            Unlike the terms field, "q" is not automatically wildcarded, but
+            can include wildcards and can specify field names.  See the Elasticsearch
+            <a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-query-string-query.html#query-string-syntax">query
+            string</a> page for documentation of supported syntax.</td></tr>
+
+      A comma-separated list of additional fields to be
+returned for each retrieved list item.  (See the <a
+href="#output">Output format</a> section for how the data for fields
+is returned.)  If you wish the keys in the returned data hash to be something
+other than the field names, you can specify an alias for the field name by
+separating it from its field name with a colon, e.g.,
+"ef=field_name1:alias1,field2,field_name3:alias3,etc.  Note that not
+every field specified in the ef parameter needs to have an alias.<BR/>
+The parameter "df" (see above) may also be used to specify
+the data fields to retrieve. The main difference is that the value of "df" is always
+a string (for display), while the value for "ef" could be a json object when the field
+value has a complex structure.
+
+          <tr><td>grchv</td><td>37</td><td>Genome Reference Consortium Human build version, either 37 or 38.</td></tr>
+          <tr><td>df</td><td>MutationID, GeneName, MutationCDS, MutationAA</td><td>A comma-separated list of display
+fields (from the <a href="#fields">fields</a> section below) which are
+intended for the user to see when looking at the results. <BR/>
+The parameter "ef" (see below) may also be used to specify
+the data fields to retrieve. The main difference is that the value of "df" is always
+a string (for display), while the value for "ef" could be a json object when the field
+value has a complex structure.
+
+            </td></tr>
+          <tr><td>sf</td><td>All fields</td><td>A
+           comma-separated list of fields to be searched.</td></tr>
+          <tr><td>cf</td><td>MutationID</td><td>A field to regard as the "code" for the returned item
+                  data.</td></tr>
+          <tr><td>ef</td><td></td><td>A comma-separated list of additional fields to be
+returned for each retrieved list item.  (See the <a
+href="#output">Output format</a> section for how the data for fields
+is returned.)  If you wish the keys in the returned data hash to be something
+other than the field names, you can specify an alias for the field name by
+separating it from its field name with a colon, e.g.,
+"ef=field_name1:alias1,field2,field_name3:alias3,etc.  Note that not
+every field specified in the ef parameter needs to have an alias.<BR/>
+The parameter "df" (see above) may also be used to specify
+the data fields to retrieve. The main difference is that the value of "df" is always
+a string (for display), while the value for "ef" could be a json object when the field
+value has a complex structure.
+
+            </td></tr>
+        </tbody>
+      </table>
+
+      <h3><a name="fields"></a>COSMIC Field Descriptions</h3>
+      <table>
+        <thead>
+            <tr><th>Field</th><th>Field Description (Description text taken from
+                the <a
+                  href="http://grch37-cancer.sanger.ac.uk/cosmic/download">COSMIC</a>
+            website.)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AccessionNumber</td><td>The transcript identifier of the gene.</td></tr>
+<tr><td>GeneCDS_Length</td><td>Length of the gene (base pair) counts. This field has empty value for all records. It is no longer available in the COSMIC data download and the field is preserved for backward compatibility</td></tr>
+<tr><td>GeneName</td><td> The gene name for which the data has been curated in COSMIC. In most cases this is the accepted HGNC identifier.</td></tr>
+<tr><td>HGNC_ID</td><td>If gene is in HGNC, this id helps linking it to HGNC.</td></tr>
+<tr><td>MutationAA</td><td>The change that has occurred in the peptide sequence.</td></tr>
+<tr><td>MutationCDS</td><td>The change that has occurred in the nucleotide sequence.</td></tr>
+<tr><td>MutationDescription</td><td>Type of mutation (substitution, deletion, insertion, complex, fusion, unknown etc.)</td></tr>
+<tr><td>MutationGenomePosition</td><td>The genomic cooridnates of the mutation.</td></tr>
+<tr><td>MutationStrand</td><td>Positive or negative.</td></tr>
+<tr><td>MutationID</td><td>Unique mutation identifier, also called alternative mutation identifier in COSMIC.</td></tr>
+<tr><td>LegacyMutationID</td><td>Legacy mutation identifier. It was called MutationID in v89 and earlier.</td></tr>
+<tr><td>GenomicMutationID</td><td>Genomic mutation identifier,</td></tr>
+<tr><td>Name</td><td>A field constructed by concatenating AccessionNumber, GeneName, MutationCDS and MutationID.</td></tr>
+<tr><td>PrimaryHistology</td><td>The histological classification of the sample.</td></tr>
+<tr><td>PrimarySite</td><td>The primary tissue/cancer from which the sample originated</td></tr>
+<tr><td>PubmedPMID</td><td>The PUBMED ID for the paper that the sample was noted in, linking to pubmed to provide more details of the publication.</td></tr>
+<tr><td>Site</td><td>PrimarySite and PrimaryHistology.</td></tr>
+<tr><td>GRChVer</td><td>The Genome Reference Consortium Human build version, can be either 37 or 38.</td></tr>
+<tr><td>COSMIC_GENE_ID</td><td>The unique COSMIC gene identifier (COSG).</td></tr>
+<tr><td>COSMIC_PHENOTYPE_ID</td><td>The unique COSMIC identifier (COSO) for the classification.</td></tr>
+
+        </tbody>
+      </table>
+            <h3><a name="output"></a>Output format</h3>
+      <p>Output for an API query is an array of the following elements:</p>
+      <ol>
+        <li>The total number of results on the server, which can be more than the
+          number of results returned. This reported total number of results may also be
+          significantly less than the actual number of results and is limited to
+          10,000, which may significantly improve the service response time.</li>
+        <li>An array of codes for the returned items.  (This is the field
+  specified with the cf query parameter above.)</li>
+        <li>A hash of the "extra" data requested via the "ef" query parameter
+  above.  The keys on the hash are the fields (or their requested aliases) named
+  in the "ef" parameter, and the value for a field is an array of that field's
+  values in the same order as the returned codes.</li>
+        <li>An array, with one element for each returned code, where each element
+  is an array of the display strings specified with the "df" query parameter.</li>
+        <li>An array, with one element for each returned code, where each element is the "code system" for
+  the returned code. Note that only code-system aware APIs will return this array.</li>
+      </ol>
+
+
+            <h3>Sample API Queries</h3>
+      <table>
+        <thead>
+          <tr><th>Query</th><th>Result</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td>https://clinicaltables.nlm.nih.gov/api/cosmic/v4/search?terms=aff2</td>
+            <td>
+[24995,["35664913","35685107","35691722","35673444","35670952","35656831","35680716"],null,[["35664913","AFF2","c.*7015del","p.?"],["35685107","AFF2","c.*4165dup","p.?"],["35691722","AFF2","c.*7432dup","p.?"],["35673444","AFF2","c.*8067del","p.?"],["35670952","AFF2","c.*143dup","p.?"],["35656831","AFF2","c.*8057dup","p.?"],["35680716","AFF2","c.*8979C>A","p.?"]]]
+            </td>
+            <td>Finds gene names containing "AFF2" from the COSMIC data set.
+              Seven of 24995 Mutation IDs are returned as code fields, no extra
+              data was requested
+              ("ef" was not specified in the URL),
+              and finally the four (default) display
+              fields for each record are returned.</td>
+          </tr>
+        </tbody>
+      </table>
+<script src='/showVersion.js'></script>
+<script>showVersion('cosmic', 'v4');</script>
+    </div>
+
+    <!-- page footer -->
+    <div id="sharedFooter"></div>
+    <!-- end page footer -->
+
+    <!-- extra space to allow a named anchor to move that portion to the top of
+    the window. -->
+    <div id="blankspace"></div>
+    <script src="/javascript/sourceLinkInit.min.js"></script>
+    <script src="/shared/loadShared.min.js"></script>
+  </body>
+</html>
+

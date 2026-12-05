@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "drop-unused-generated-endpoint-helpers",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-015454-8423bd55",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Positional-endpoint helper functions the generator emitted but no command calls are removed from helpers.go.",
+  "reason": "This spec has no positional endpoint args, so the helpers were dead code that failed dogfood's dead-function check; a regen may re-emit them and they can be dropped again.",
+  "files": [
+    "internal/cli/helpers.go"
+  ]
+}
