@@ -21396,6 +21396,62 @@
       }
     },
     {
+      "name": "nlm-clinical-tables",
+      "category": "health",
+      "api": "NLM Clinical Tables",
+      "description": "Free text to ICD-10, LOINC, RxTerms, HPO and more, with named fields instead of positional arrays.",
+      "homepage": "https://clinicaltables.nlm.nih.gov/",
+      "search_terms": [
+        "nlm-clinical-tables",
+        "NLM Clinical Tables",
+        "nlm-clinical-tables-pp-cli",
+        "Free text to ICD-10, LOINC, RxTerms, HPO and more, with named fields instead of positional arrays.",
+        "Cross-table find",
+        "find",
+        "Search one phrase across ICD-10-CM, ICD-11, conditions, HPO, LOINC, and RxTerms at once, with hits grouped by table.",
+        "Batch resolve",
+        "resolve",
+        "Name and validate one or many codes from args, stdin, or a CSV column, flagging unknown codes.",
+        "Code-system identify",
+        "identify",
+        "Tell which code system a bare code belongs to and what it means.",
+        "LOINC question expand",
+        "loinc expand",
+        "Go from a question phrase or LOINC number to the code plus its answer list in one step.",
+        "RxTerms expand",
+        "Get one row per strength and form with its RXCUI for a drug name.",
+        "Table registry",
+        "tables",
+        "List every table with its API version, code field, default display and search fields, and extra fields.",
+        "Value-set builder",
+        "codeset",
+        "Pull a complete, deduplicated list of codes under a prefix or matching terms, with a warning when results are truncated.",
+        "ICD-9 to ICD-10 crosswalk",
+        "crosswalk",
+        "Map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes."
+      ],
+      "path": "library/health/nlm-clinical-tables",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "nlm-clinical-tables-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 28,
+        "public_tool_count": 28,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "normattiva",
       "category": "productivity",
       "api": "Normattiva",
