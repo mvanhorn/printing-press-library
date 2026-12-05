@@ -18739,6 +18739,12 @@
         "Check only the lines a git diff touched, so PR checks stay fast and on-topic."
       ],
       "path": "library/productivity/languagetool",
+      "release": {
+        "cli_name": "languagetool-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:27:20Z",
+        "source_commit": "273daa6d1c25c8c41ae773494ff108f358a92293"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
@@ -20926,6 +20932,54 @@
       }
     },
     {
+      "name": "monarch-initiative",
+      "category": "health",
+      "api": "Monarch Initiative",
+      "description": "The Monarch knowledge graph from your terminal: diseases, genes, phenotypes, and phenotype-driven differentials in one call.",
+      "homepage": "https://monarchinitiative.org",
+      "search_terms": [
+        "monarch-initiative",
+        "Monarch Initiative",
+        "monarch-initiative-pp-cli",
+        "The Monarch knowledge graph from your terminal: diseases, genes, phenotypes, and phenotype-driven differentials in one call.",
+        "Phenotype differential with genes",
+        "differential",
+        "Rank candidate diseases for a list of HPO phenotypes and see each candidate's causal genes in the same table.",
+        "Entity dossier",
+        "dossier",
+        "One-shot summary of a disease or gene: identity, synonyms, top causal genes, top phenotypes, and body-system breakdown.",
+        "Match explanation",
+        "explain-match",
+        "See which patient phenotypes match a disease, which do not, and which hallmark disease features the patient lacks.",
+        "Multi-disease gene panel",
+        "gene-panel",
+        "Union of causal genes across several diseases, deduped, with the diseases each gene supports.",
+        "Batch ID crosswalk",
+        "crosswalk",
+        "Map a list of MONDO, OMIM, or Orphanet IDs to their equivalents, flagging unmapped and one-to-many IDs."
+      ],
+      "path": "library/health/monarch-initiative",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "monarch-initiative-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 20,
+        "public_tool_count": 20,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "monarch-money",
       "category": "payments",
       "api": "Monarch Money",
@@ -22230,6 +22284,12 @@
         "Games per team over the next 7 days, games on light nights, and back-to-backs, sorted for fantasy streaming."
       ],
       "path": "library/media-and-entertainment/nhl",
+      "release": {
+        "cli_name": "nhl-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:28:19Z",
+        "source_commit": "6217d58cea1bf9615150b1ab2dbcbf66e501ddcc"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
