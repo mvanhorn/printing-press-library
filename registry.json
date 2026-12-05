@@ -32833,6 +32833,59 @@
       }
     },
     {
+      "name": "tfl",
+      "category": "travel",
+      "api": "TfL",
+      "description": "London tube, bus, bike and road status for agents, with station names instead of naptan ids and a local status history.",
+      "homepage": "https://tfl.gov.uk",
+      "search_terms": [
+        "tfl",
+        "tfl-pp-cli",
+        "London tube, bus, bike and road status for agents, with station names instead of naptan ids and a local status history.",
+        "Optional. Keyless requests work at a lower rate limit.",
+        "Next departures by name",
+        "next",
+        "Get the next trains or buses at a stop by typing its name, not its naptan id.",
+        "Cross-mode disruption sweep",
+        "disrupted",
+        "See everything that is not Good Service across tube, DLR, Overground, Elizabeth line and roads, worst first.",
+        "Bike or dock finder",
+        "bikes near",
+        "Find the nearest Santander Cycles dock with bikes, e-bikes or free spaces.",
+        "Journey with live status overlay",
+        "commute",
+        "Plan a journey and see which legs run on a line that is currently disrupted.",
+        "Status change detector",
+        "changed",
+        "Show only lines whose status changed since the last check.",
+        "Line reliability report",
+        "reliability",
+        "See which lines were disrupted most over the past days from stored snapshots."
+      ],
+      "path": "library/travel/tfl",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "tfl-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 84,
+        "public_tool_count": 0,
+        "auth_type": "api_key",
+        "env_vars": [
+          "TFL_APP_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "thelancet",
       "category": "developer-tools",
       "api": "The Lancet",
