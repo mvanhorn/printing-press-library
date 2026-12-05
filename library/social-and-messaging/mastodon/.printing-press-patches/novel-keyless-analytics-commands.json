@@ -15,6 +15,9 @@
     "internal/cli/digest.go",
     "internal/cli/tags_cooccur.go",
     "internal/cli/spread.go",
-    "internal/cli/mastodon_novel_test.go"
+    "internal/cli/mastodon_novel_test.go",
+    "internal/cli/mastodon_safety.go",
+    "internal/cli/mastodon_safety_test.go",
+    "internal/client/public_dial_test.go"
   ]
 }

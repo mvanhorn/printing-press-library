@@ -45,7 +45,7 @@ func trendItems(kind string, raw []map[string]any) []trendItem {
 			}
 		case "links":
 			u, _ := m["url"].(string)
-			it.key = strings.TrimRight(strings.ToLower(u), "/")
+			it.key = linkTrendKey(u)
 			it.title, _ = m["title"].(string)
 		default:
 			// statuses: the URI is global across instances; the local id is not.
@@ -157,7 +157,7 @@ func newNovelTrendsCompareCmd(flags *rootFlags) *cobra.Command {
 			}
 			rows := mergeTrends(perHost, hosts)
 			for _, f := range failures {
-				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s: %s\n", f["instance"], f["error"])
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s: %s\n", termSafe(fmt.Sprint(f["instance"])), termSafe(fmt.Sprint(f["error"])))
 			}
 			return emitJSON(flags, cmd.OutOrStdout(), rows)
 		},

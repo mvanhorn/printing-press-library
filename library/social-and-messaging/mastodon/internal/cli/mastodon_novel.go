@@ -50,6 +50,11 @@ func instanceClient(flags *rootFlags, host string) (*client.Client, string, erro
 		c.SetTimeoutExplicit(true)
 	}
 	c.NoCache = flags.noCache
+	// The host came from user or remote input: resolve it and refuse private
+	// addresses at dial time, which also covers DNS rebinding and redirects.
+	if err := c.RequirePublicDial(); err != nil {
+		return nil, "", configErr(err)
+	}
 	return c, hostOf(base), nil
 }
 

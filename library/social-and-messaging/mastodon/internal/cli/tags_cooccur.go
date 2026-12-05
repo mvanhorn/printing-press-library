@@ -110,6 +110,10 @@ func newNovelTagsCooccurCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if db == nil {
+				fmt.Fprintf(cmd.ErrOrStderr(), "hint: no local data for %s yet; run 'mastodon-pp-cli sync --resources trends,timelines' first\n", storeInstanceLabel())
+				return emitJSON(flags, cmd.OutOrStdout(), cooccur(args[0], nil, flagLimit))
+			}
 			defer db.Close()
 			if !hintIfUnsynced(cmd, db, "") {
 				hintIfStale(cmd, db, "", flags.maxAge)

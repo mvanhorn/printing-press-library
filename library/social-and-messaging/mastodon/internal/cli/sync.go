@@ -422,7 +422,7 @@ Resource scoping:
 	cmd.Flags().StringVar(&since, "since", "", "Incremental sync duration (e.g. 7d, 24h, 1w, 30m)")
 	cmd.Flags().IntVar(&concurrency, "concurrency", 4, "Number of parallel sync workers")
 	cmd.Flags().StringVar(&dbPath, "db", "", "SQLite database file path (default: resolved data directory data.db)")
-	cmd.Flags().IntVar(&maxPages, "max-pages", 0, "Maximum pages to fetch per resource (0 = unlimited; cap-hit emits a sync_warning event)")
+	cmd.Flags().IntVar(&maxPages, "max-pages", 0, "Maximum pages to fetch per resource (0 = unlimited, except timelines which stop at 25 pages; cap-hit emits a sync_warning event)")
 	cmd.Flags().BoolVar(&latestOnly, "latest-only", false, "Refresh head of each resource only; clears resume cursor and caps pages at 1. Mutually exclusive with --since (--since wins).")
 	cmd.Flags().BoolVar(&strict, "strict", false, "Exit non-zero on any per-resource failure (default: only critical failures or all-resource failure exit non-zero).")
 	cmd.Flags().StringArrayVar(&paramFlags, "param", nil, "Extra query param to inject into flat-list sync requests (repeatable, key=value). Skipped on path-scoped dependent requests so a top-level scope like workspace=<id> does not double up on /parents/<id>/children calls. Use --global-param to inject everywhere. Avoid pagination keys (limit/since/cursor) — overriding them corrupts resume state.")
@@ -441,6 +441,7 @@ func syncResource(ctx context.Context, c interface {
 	RateLimit() float64
 }, db *store.Store, resource, sinceTS string, full bool, maxPages int, latestOnly bool, prune bool, userParams *syncUserParams, syncEvents io.Writer) syncResult {
 	started := time.Now()
+	maxPages = effectiveSyncMaxPages(resource, maxPages)
 	if syncEvents == nil {
 		syncEvents = io.Discard
 	}
@@ -684,6 +685,12 @@ func syncResource(ctx context.Context, c interface {
 			currentOffset, _ := strconv.Atoi(cursor)
 			nextCursor = strconv.Itoa(currentOffset + pageSize.limit)
 			hasMore = true
+		}
+		if pageSize.cursorType == "max_id" && nextCursor == "" && len(items) >= pageSize.limit {
+			if id := lastStatusID(items); id != "" && id != cursor {
+				nextCursor = id
+				hasMore = true
+			}
 		}
 		if hasMore && previousPageItemsSet && syncPageItemsEqual(previousPageItems, items) && syncPaginationPageIsStuck(pageSize.cursorType, cursor, nextCursor) {
 			outcome.reason = "stuck_page"
@@ -1314,13 +1321,15 @@ func determinePaginationDefaults(resource string) paginationDefaults {
 			limit:          100,
 		}
 	case "timelines":
+		// Mastodon timelines page backwards with max_id=<last status id> and
+		// cap limit at 40; the response body carries no cursor.
 		return paginationDefaults{
-			cursorParam:    "",
-			cursorType:     "",
+			cursorParam:    "max_id",
+			cursorType:     "max_id",
 			initialCursor:  "",
 			nextCursorPath: "",
 			limitParam:     "limit",
-			limit:          100,
+			limit:          40,
 		}
 	case "trends":
 		return paginationDefaults{

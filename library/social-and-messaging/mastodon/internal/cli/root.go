@@ -353,6 +353,7 @@ See README.md or the bundled SKILL.md for recipes.`,
 	}
 
 	rootCmd.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
+		storeConfigPath = flags.configPath
 		// Flag parse succeeded. A preview is the parsed flag from here on,
 		// including a profile applied below. Argv is the wrong signal: the
 		// token "--dry-run" may be a flag value on a real write.

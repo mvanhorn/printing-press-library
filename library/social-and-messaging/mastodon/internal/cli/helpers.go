@@ -2996,6 +2996,9 @@ func printOutputWithFlagsMeta(w io.Writer, data json.RawMessage, flags *rootFlag
 }
 
 func printOutputWithFlagsMetaAndKeep(w io.Writer, data json.RawMessage, flags *rootFlags, agentMeta map[string]any, keep []string, documentedFields ...map[string]bool) error {
+	// Remote instances control every string here; drop terminal control
+	// characters before any table, plain, CSV or JSON rendering.
+	data = termSafeJSON(data)
 	if err := validatePlatformAnalytics(flags); err != nil {
 		return err
 	}
@@ -4568,6 +4571,11 @@ func defaultDBPath(name string) string {
 }
 
 func defaultDBPathInDir(dir string) string {
+	// Mastodon ids are only unique within one instance, so each configured
+	// instance gets its own store; the default instance keeps data.db.
+	if name := storeFileForInstance(storeInstanceHost()); name != "" {
+		return filepath.Join(dir, name)
+	}
 	unscoped := filepath.Join(dir, "data.db")
 	return unscoped
 }

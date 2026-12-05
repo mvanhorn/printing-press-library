@@ -240,7 +240,7 @@ This CLI separates local files into four path kinds:
 | Kind | Contents |
 |------|----------|
 | `config` | User-editable settings such as `config.toml` and saved profiles |
-| `data` | Durable local data such as `data.db` |
+| `data` | Durable local data such as `data.db` (mastodon.social) or `data-<host>.db` (other instances) |
 | `state` | Runtime state such as persisted queries, jobs, and `teach.log` |
 | `cache` | Regenerable HTTP/cache files |
 
@@ -293,7 +293,7 @@ Existing installs keep working because the platform-default rung matches the leg
 
 ### Local data
 
-Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db`, or `data-<hash>.db` per credential) in the data directory. GET responses are cached for five minutes under `http/` in the cache directory. The learn journal lives under `learn/` in the state directory. `mastodon-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
+Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db` for mastodon.social, `data-<host>.db` for any other instance, since Mastodon ids are only unique within one server) in the data directory. GET responses are cached for five minutes under `http/` in the cache directory. The learn journal lives under `learn/` in the state directory. `mastodon-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
 
 None of it is encrypted. New files are created owner-only; beyond that the data relies on OS account permissions and full-disk encryption (FileVault, BitLocker, LUKS).
 

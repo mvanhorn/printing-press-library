@@ -124,9 +124,9 @@ func newNovelThreadCmd(flags *rootFlags) *cobra.Command {
 					if n.Focus {
 						marker = " <-"
 					}
-					fmt.Fprintf(w, "%s@%s  %s  (r%d b%d f%d)%s\n", indent, n.Acct, n.CreatedAt, n.Replies, n.Reblogs, n.Favourites, marker)
+					fmt.Fprintf(w, "%s@%s  %s  (r%d b%d f%d)%s\n", indent, termSafe(n.Acct), termSafe(n.CreatedAt), n.Replies, n.Reblogs, n.Favourites, marker)
 					if n.SpoilerText != "" {
-						fmt.Fprintf(w, "%s  CW: %s\n", indent, n.SpoilerText)
+						fmt.Fprintf(w, "%s  CW: %s\n", indent, termSafe(n.SpoilerText))
 					}
 					for _, line := range strings.Split(n.Text, "\n") {
 						fmt.Fprintf(w, "%s  %s\n", indent, line)
