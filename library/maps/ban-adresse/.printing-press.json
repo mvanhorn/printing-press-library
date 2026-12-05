@@ -18,7 +18,7 @@
   "spec_checksum": "sha256:38d8e9f9531d8b666501418e9642a9fb72d04419c98b677613c1e992de579fed",
   "run_id": "20261205-021435-18a73db1",
   "category": "maps",
-  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.",
+  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts.",
   "homepage": "https://adresse.data.gouv.fr",
   "mcp_binary": "ban-adresse-pp-mcp",
   "mcp_tool_count": 5,

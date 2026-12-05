@@ -302,7 +302,7 @@ func newRootCmd(flags *rootFlags) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:   "ban-adresse-pp-cli",
 		Short: `Base Adresse Nationale CLI — Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match…`,
-		Long: `Base Adresse Nationale CLI — Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.
+		Long: `Base Adresse Nationale CLI — Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts.
 
 Highlights (not in the official API docs):
   • validate   Get an ok, ambiguous, low_score, imprecise or not_found verdict for one French address instead of a raw score.

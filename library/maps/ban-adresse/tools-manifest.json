@@ -1,7 +1,7 @@
 {
   "api_name": "ban-adresse",
   "base_url": "https://data.geopf.fr/geocodage",
-  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.",
+  "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts.",
   "mcp_ready": "full",
   "http_transport": "standard",
   "auth": {

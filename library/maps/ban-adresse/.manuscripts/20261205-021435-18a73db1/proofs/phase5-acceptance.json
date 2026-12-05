@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "e82e309a6d9cca9b25ce24a3160d95800d2ca837ba543f0ee2633d44d0ee7525",
+  "source_fingerprint": "d18b6b0bd8fbacb15898140afe14439a31ae6e50cd9bedfcdb3930399f0da210",
   "source_files": {
     "cmd/ban-adresse-pp-cli/main.go": "fb2fc236d7019bc583f70453764630b80bb4038212be3c4b3b93994cd60d2bfa",
     "cmd/ban-adresse-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -20,7 +20,7 @@
     "go.mod": "3837720dd34ff033b97e0d9383f4e69688d4e9e01cf06d444e3762e6627eb2bd",
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
-    "internal/cli/agent_context.go": "cedb56a4b15abfdff6b5ad431b4a070fb4aa882ece7a928443815296c18881c8",
+    "internal/cli/agent_context.go": "036ca8e08447149d4143e7d68aae0a1fb955128156f5e1ebe0d0d2babffc613f",
     "internal/cli/analytics.go": "9fdaf03a0de770eb9a8d7cdb430ca40011e7086174d63d8503b3e182627c15b7",
     "internal/cli/api_discovery.go": "2cee8125df9cfe5e1ec40ffe1f81d243bcffa7adb653a7a9febbf4619edbbef7",
     "internal/cli/ban_chunk_test.go": "b715801e0721f8daf4ac7dd5b9408aeffc6576edffc7a81bc032c6e01bdbb0d2",
@@ -67,7 +67,7 @@
     "internal/cli/reverse.go": "713df94e59cc4725dc99095389ef09c3efd4350bad1b1c68705f30befd12bd59",
     "internal/cli/reverse_csv.go": "41d28db87ad37661bfd9f6a5195d079b8f8346e0ee978b94ff7800327a775f38",
     "internal/cli/reverse_reverse.go": "6a2dfe0cac4242054e8060929d95c64fbf00da1a327ea501de2e19426b865da5",
-    "internal/cli/root.go": "17bfc777fc2ab10dd214763b9b9235d32234ea695e08448c49e1556b56120ba8",
+    "internal/cli/root.go": "8f31d1a544595e5225b61f1bd7a7237a72891732f5bda1dcea53721f2daf8b40",
     "internal/cli/root_test.go": "eaf39fde193f2f9f6f688c958cb221ad43fa2d354db96e27b173542c1cfd6789",
     "internal/cli/search.go": "3cf73f09e6dfdd67dad03d71fbd7f5489f38482e676e4b89ea821fe80940a95c",
     "internal/cli/sync.go": "3a55595c8be8a2b6a0ff48f4afffe4b5a64c1d8579b27ef031b092566ac3e02b",
@@ -177,7 +177,7 @@
     "internal/mcp/mirror_property_names_test.go": "b433650f8322e3be9e8e86977020710e0b7fcebfe4b3d82413857e8b78388f01",
     "internal/mcp/platform_gate.go": "ae09246d491ffe2d792f8bfcf67fbdc27b628680d31921c3b0b3895026b880b1",
     "internal/mcp/platform_gate_test.go": "f0d5c182cf17b234f3aa46f0d27b1606dd696e15b2a17cd76892c4435ca4675e",
-    "internal/mcp/tools.go": "9dd794c9e0dfba2f670767197a9d2368e08f5d7c572f067766a03637a9551cb0",
+    "internal/mcp/tools.go": "1972535fd930c00837fde6633f55a2f3f47fbc9a4a5d6df57f4a58d8c4828dca",
     "internal/mcp/tools_test.go": "4f996a23143c0c9850bb88cd97eae538e519c4c27290275fae8c1b5dd9c85176",
     "internal/platform/conformance_test.go": "6baaf8da3f2e233fecd593e1886fcc647d5c89c16617e9b9aa479203d35513ad",
     "internal/platform/doctor.go": "38b077d7f90aebcef3a5e8d03f1dabec0eddf1b8b711b7ca656d5567a5609ee2",

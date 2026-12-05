@@ -49,7 +49,7 @@ brews:
       owner: mvanhorn
       name: homebrew-tap
     homepage: "https://github.com/mvanhorn/printing-press-library"
-    description: "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives."
+    description: "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts."
     install: |
       bin.install "ban-adresse-pp-cli"
       bin.install "ban-adresse-pp-mcp"

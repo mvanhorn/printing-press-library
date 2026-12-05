@@ -1678,7 +1678,7 @@ func handleContextResult(s *server.MCPServer, _ context.Context, _ mcplib.CallTo
 	}
 	ctx := map[string]any{
 		"api":         "ban-adresse",
-		"description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, with match verdicts no other BAN tool gives.",
+		"description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts.",
 		"archetype":   "generic",
 		"tool_count":  len(s.ListTools()),
 		"paths":       paths,
