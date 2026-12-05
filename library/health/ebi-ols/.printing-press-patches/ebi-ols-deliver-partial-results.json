@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "ebi-ols-deliver-partial-results",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023652-3457e2d3",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Execute delivers --deliver output for partial-result errors too: resolve, map and is-a print every row and then exit non-zero, and the delivered copy now carries those rows.",
+  "reason": "The generated Execute only ships --deliver output when the command returns nil, so partial results were printed but never delivered.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/cli/ols_terms.go",
+    "internal/cli/resolve.go",
+    "internal/cli/map.go",
+    "internal/cli/is_a.go",
+    "internal/cli/partial_deliver_test.go"
+  ]
+}

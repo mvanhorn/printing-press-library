@@ -217,8 +217,10 @@ func Execute() (retErr error) {
 			}
 		}
 	}
-	if err == nil && flags.deliverBuf != nil {
-		if derr := deliverCapturedOutput(&flags); derr != nil {
+	// Partial results (resolve/map with a failed lookup) were fully printed,
+	// so deliver them too; the command still exits non-zero.
+	if flags.deliverBuf != nil && (err == nil || isPartialResult(err)) {
+		if derr := deliverCapturedOutput(&flags); derr != nil && err == nil {
 			return derr
 		}
 	}

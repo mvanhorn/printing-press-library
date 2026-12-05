@@ -150,7 +150,7 @@ Use this command to translate terms into a named target ontology. Do NOT use it 
 				return err
 			}
 			if hadErr {
-				return apiErr(fmt.Errorf("some lookups failed; results are partial, see the error fields"))
+				return partialResultErr(fmt.Errorf("some lookups failed; results are partial, see the error fields"))
 			}
 			return nil
 		},

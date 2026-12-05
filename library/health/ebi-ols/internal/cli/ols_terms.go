@@ -413,6 +413,24 @@ func readTermInputs(args []string, file string, stdin io.Reader) ([]string, erro
 	return inputs, sc.Err()
 }
 
+// partialResultError marks a non-zero exit from a command that already
+// printed every row (a failed lookup, or an is-a check that did not match).
+// The wrapped error keeps its exit code, and Execute still ships --deliver
+// output for it, since the rows were written.
+type partialResultError struct{ err error }
+
+func (e *partialResultError) Error() string { return e.err.Error() }
+func (e *partialResultError) Unwrap() error { return e.err }
+
+func partialResultErr(err error) error { return printedResultErr(apiErr(err)) }
+
+func printedResultErr(err error) error { return &partialResultError{err: err} }
+
+func isPartialResult(err error) bool {
+	var p *partialResultError
+	return As(err, &p)
+}
+
 // resultKeepFields are the row keys --agent/--compact must keep on the novel
 // commands' list outputs; the generic compactor would otherwise drop them.
 var resultKeepFields = []string{

@@ -101,7 +101,7 @@ Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT
 				return err
 			}
 			if hadErr {
-				return apiErr(fmt.Errorf("some lookups failed; results are partial, see the error and definition_error fields"))
+				return partialResultErr(fmt.Errorf("some lookups failed; results are partial, see the error and definition_error fields"))
 			}
 			return nil
 		},

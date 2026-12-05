@@ -105,10 +105,10 @@ Use this command to test whether terms fall under a category. Do NOT use it to d
 				return err
 			}
 			if hadErr {
-				return apiErr(fmt.Errorf("could not check every term against %s; see the error fields", anc.OboID))
+				return partialResultErr(fmt.Errorf("could not check every term against %s; see the error fields", anc.OboID))
 			}
 			if !rep.AllMatch {
-				return &cliError{code: 1, err: fmt.Errorf("not every term falls under %s", anc.OboID)}
+				return printedResultErr(&cliError{code: 1, err: fmt.Errorf("not every term falls under %s", anc.OboID)})
 			}
 			return nil
 		},
