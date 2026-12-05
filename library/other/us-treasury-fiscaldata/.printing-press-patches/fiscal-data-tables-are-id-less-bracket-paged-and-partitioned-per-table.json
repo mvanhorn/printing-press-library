@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "fiscal-data-tables-are-id-less-bracket-paged-and-partitioned-per-table",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011314-d82c883a",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Every Fiscal Data table, child tables included, is stored under its own sync partition with a parameter-fingerprint identity, and local reads treat page[size]/page[number] as paging rather than row filters.",
+  "reason": "Treasury rows carry no id and the API pages with JSON:API bracket names; without this, child-table sync stored zero rows, every local or fallback table read failed on the default page[size], and child-table commands read and wrote their parent's partition.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/store/store.go"
+  ]
+}

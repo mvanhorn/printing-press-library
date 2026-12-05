@@ -19,6 +19,7 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/internal/cliutil/testenv"
 	"github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/internal/mcp/bound"
+	"github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/internal/mcp/cobratree"
 	"github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/internal/store"
 )
 
@@ -1093,4 +1094,32 @@ func mcpTextContent(t *testing.T, result *mcplib.CallToolResult) string {
 		t.Fatalf("result content type = %T, want mcp.TextContent", result.Content[0])
 	}
 	return content.Text
+}
+
+func TestMCPReadOnlyKeepsLocalWriteTools(t *testing.T) {
+	t.Setenv(cliutil.MCPReadOnlyEnvVar, "1")
+	s := server.NewMCPServer("us-treasury-fiscaldata", "test")
+	RegisterTools(s)
+	localWrite := 0
+	for name, entry := range s.ListTools() {
+		if cobratree.IsLocalWriteTool(entry.Tool) {
+			localWrite++
+			continue
+		}
+		if hint := entry.Tool.Annotations.ReadOnlyHint; hint == nil || !*hint {
+			t.Errorf("tool %s survived the read-only switch without readOnlyHint or the local-write marker", name)
+		}
+	}
+	if localWrite == 0 {
+		t.Fatal("read-only switch dropped every mcp:local-write tool; README promises they stay available")
+	}
+	var teach bool
+	for name := range s.ListTools() {
+		if strings.HasPrefix(name, "teach") {
+			teach = true
+		}
+	}
+	if !teach {
+		t.Fatal("teach tools missing under the read-only switch")
+	}
 }

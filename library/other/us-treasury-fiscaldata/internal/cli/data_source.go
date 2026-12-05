@@ -201,6 +201,7 @@ func resolveReadWithStrategyAndResponsePath(ctx context.Context, c *client.Clien
 }
 
 func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, responsePath string, guardLiveJSON bool, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
+	resourceType = syncPartitionForPath(resourceType, path)
 	if err := validateDataSourceStrategy(flags, strategy); err != nil {
 		return nil, DataProvenance{}, err
 	}
@@ -286,6 +287,7 @@ func resolvePaginatedReadWithStrategy(ctx context.Context, c *client.Client, fla
 }
 
 func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, path string, params map[string]string, headers map[string]string, fetchAll bool, cursorParam, paginationType, limitParam string, defaultPageSize int, nextCursorPath, hasMoreField, responsePath string, guardLiveJSON bool, liveAllReject liveAllRejectReason, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
+	resourceType = syncPartitionForPath(resourceType, path)
 	if err := validateDataSourceStrategy(flags, strategy); err != nil {
 		return nil, DataProvenance{}, err
 	}
@@ -1371,14 +1373,18 @@ func localStoredParentFieldKeys(parent localPathParent) []string {
 var localListLimitParams = map[string]bool{
 	"limit": true, "per_page": true, "perpage": true, "page_size": true, "pagesize": true,
 	"take": true, "first": true, "count": true, "max_results": true, "maxresults": true,
+	// JSON:API-style bracketed paging (Fiscal Data sends page[size] on every
+	// table read) must page the local rows, not filter on a missing field.
+	"page[size]": true, "page[limit]": true,
 }
 
 var localListOffsetParams = map[string]bool{
-	"offset": true, "skip": true,
+	"offset": true, "skip": true, "page[offset]": true,
 }
 
 var localListPageParams = map[string]bool{
 	"page": true, "page_number": true, "pagenumber": true,
+	"page[number]": true,
 }
 
 var localListCursorParams = map[string]bool{
@@ -1740,3 +1746,29 @@ func localFieldEquals(got any, want string) bool {
 var _ = time.Now
 var _ = applyLocalParentScope
 var _ = applyLocalListFilters
+
+var syncPartitionsByPath map[string]string
+
+// syncPartitionForPath returns the sync partition that owns path. Child-table
+// commands are generated with their parent dataset as resourceType, but sync
+// stores each table under its own name; reading or writing the parent
+// partition would mix rows from different Treasury tables.
+func syncPartitionForPath(resourceType, path string) string {
+	if syncPartitionsByPath == nil {
+		byPath := map[string]string{}
+		for _, name := range knownSyncResourceNames() {
+			p, err := syncResourcePath(name)
+			if err != nil || p == "" {
+				continue
+			}
+			if _, dup := byPath[p]; !dup {
+				byPath[p] = name
+			}
+		}
+		syncPartitionsByPath = byPath
+	}
+	if name, ok := syncPartitionsByPath[path]; ok {
+		return name
+	}
+	return resourceType
+}

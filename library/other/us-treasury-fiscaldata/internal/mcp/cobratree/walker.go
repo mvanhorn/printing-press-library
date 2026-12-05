@@ -81,8 +81,27 @@ func RegisterAll(s *server.MCPServer, root *cobra.Command, cliPath func() (strin
 		tool.Meta.AdditionalFields["pp:tenant-gate"] = "child-cli"
 		// Preserve the canonical Cobra identity when normalized names collide.
 		tool.Meta.AdditionalFields[mirrorCLICommandMetaKey] = strings.Join(path, " ")
+		if !readOnly && isMCPLocalWrite(cmd) {
+			// The read-only switch keeps local-write tools (they only touch
+			// this CLI's own learn store); the marker lets the final
+			// read-only sweep tell them apart from unmarked writers.
+			tool.Meta.AdditionalFields[LocalWriteMetaKey] = true
+		}
 		s.AddTool(tool, guardMirroredMCPCall(cmd, shellOutToCLI(cliPath, path, blockedCLIArgs, allowedStructuredArgs, positionals, readOnly, positionalWriteSinkIndexes(cmd), cmd)))
 	})
+}
+
+// LocalWriteMetaKey marks a mirrored tool whose command is annotated
+// mcp:local-write. The MCP read-only switch keeps these tools.
+const LocalWriteMetaKey = "pp:local-write"
+
+// IsLocalWriteTool reports whether tool carries the LocalWriteMetaKey marker.
+func IsLocalWriteTool(tool mcplib.Tool) bool {
+	if tool.Meta == nil || tool.Meta.AdditionalFields == nil {
+		return false
+	}
+	v, ok := tool.Meta.AdditionalFields[LocalWriteMetaKey].(bool)
+	return ok && v
 }
 
 func shareCLIPath(cliPath func() (string, error)) func() (string, error) {
