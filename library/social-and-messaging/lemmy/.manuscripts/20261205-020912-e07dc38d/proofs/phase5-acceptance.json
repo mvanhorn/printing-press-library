@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "3cbd5bac8d3397b499a959d77e2a6acca4178428eafb82aebde270cc4f4ace9a",
+  "source_fingerprint": "1f9de81ca34c3f5c4d68b7e188265ab262e6bdb462975b0aecd61ca1265035a5",
   "source_files": {
     "cmd/lemmy-pp-cli/main.go": "bfa65e674797477d2fa0d355d373a5215d37b3dde0c5c48a66b54c0ee67be08a",
     "cmd/lemmy-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -58,6 +58,7 @@
     "internal/cli/lemmy_helpers.go": "5cd947cbb712a920022d38584979aaabff8af575f775fe9612e180ac4ea14e83",
     "internal/cli/lemmy_helpers_test.go": "0d82de2ccffb340d399cdd6c059679a2d7fc64a3e4851b6dd3077359b3788c77",
     "internal/cli/lemmy_modlog_sync.go": "34b9a459a18e6cfd85763da3270f141d11ad6dbacd21e3af948b4ed2ffa9d4ad",
+    "internal/cli/lemmy_modlog_sync_test.go": "e5e103652145152d47b511b1744c46f53c3b7e2ea485652f8119a13b2e71aae9",
     "internal/cli/local_data.go": "887f2469d7601318057131617399ab024d5218e287130bc2c0f9bef2085e7afa",
     "internal/cli/modlog_digest.go": "89ef8a73eb946350418859c2f3f19ccb86493b8d2ff6eaacd01cc057348d7ff7",
     "internal/cli/modlog_digest_test.go": "802ef08b21f455aad374aa650cfc9861b9751b5cf0f7db17cbca124211058dc8",
@@ -85,7 +86,7 @@
     "internal/cli/site.go": "e4825e43ec31662271f92a0f32cc9ee1b64b661c6ff1038c8683778ebdfe97d2",
     "internal/cli/site_get.go": "9decc74dd354bb360aeab87d3286adbd09b872f5084293c165c2807ccb2ecac0",
     "internal/cli/site_search.go": "6f780e59aabda6abe3839e36f9ae1ef9ae5574bd02884bcf77e82a501a97f481",
-    "internal/cli/sync.go": "1a7a8c0087a4d3ec359c20c8bba290868c287c810588623e25854f51370bf914",
+    "internal/cli/sync.go": "8cc08a4816aaaf561b20ee9240d45e9712b1fa3243e8c583c9b88642a9f87959",
     "internal/cli/sync_hint.go": "f2ec8441d41b4a3715fcea81d6e2f118fae7a4b60fae50034784ad44337087d7",
     "internal/cli/sync_hint_test.go": "0e4c4f8a8063df5cb5bf655ad02022577ae16d8d6468268d6aafe777f282ebfe",
     "internal/cli/sync_numeric_id_test.go": "7cfbeb725bb160b6dd9d6b3b78d72754bea95a3495b5e8864ed78cc679a16642",

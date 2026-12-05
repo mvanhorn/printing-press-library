@@ -721,6 +721,12 @@ func syncResource(ctx context.Context, c interface {
 			break
 		}
 
+		if len(items) == 0 && resource == "modlog" && isJSONResponse(data) {
+			// Every modlog action list is empty: the walk is complete. Without
+			// this the empty envelope would be stored as a single object.
+			outcome.complete = true
+			break
+		}
 		if len(items) == 0 && !cursorPageHasContinuation(pageSize.cursorType, hasMore, nextCursor) {
 			if isEmptyPageResponseForCursor(data, pageSize.nextCursorPath, responsePathForResource(resource, path)...) {
 				// Natural end: the API legitimately returned an empty page.
