@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T10:53:35.583641Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "languagetool",
+  "display_name": "LanguageTool",
+  "cli_name": "languagetool-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:2922f1b70c0173e019e9e4b1a2f172c80ce69af7adcd12633feb37e2ff207aac",
+  "run_id": "20261205-014547-1ffa6ec7",
+  "category": "productivity",
+  "description": "Lint prose like code: grammar, style and spelling checks for text, files and git diffs, keyless on the free tier or any self-hosted LanguageTool server.",
+  "homepage": "https://languagetool.org",
+  "mcp_binary": "languagetool-pp-mcp",
+  "mcp_tool_count": 2,
+  "mcp_public_tool_count": 2,
+  "mcp_ready": "full",
+  "api_version": "1.1.2",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Free local word list",
+      "command": "words add",
+      "description": "Keep a project word list so product names and jargon stop showing up as spelling errors, without a premium account."
+    },
+    {
+      "name": "Recurring-rule stats",
+      "command": "stats",
+      "description": "See which rules, categories, issue types or files produce the most matches across every stored check run."
+    },
+    {
+      "name": "Baseline gating",
+      "command": "baseline diff",
+      "description": "Compare current matches to a saved baseline snapshot and fail CI only on matches that are new."
+    },
+    {
+      "name": "CI report export",
+      "command": "report",
+      "description": "Render the last check run as GitHub annotations, SARIF, JUnit or checkstyle."
+    },
+    {
+      "name": "Free-tier budget planner",
+      "command": "budget",
+      "description": "Know how many requests and minutes a batch of files will take under the free-tier limits before sending anything."
+    },
+    {
+      "name": "Changed-lines check",
+      "command": "changed",
+      "description": "Check only the lines a git diff touched, so PR checks stay fast and on-topic."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Free local word list",
+      "command": "words add",
+      "description": "Keep a project word list so product names and jargon stop showing up as spelling errors, without a premium account."
+    },
+    {
+      "name": "Recurring-rule stats",
+      "command": "stats",
+      "description": "See which rules, categories, issue types or files produce the most matches across every stored check run."
+    },
+    {
+      "name": "Baseline gating",
+      "command": "baseline diff",
+      "description": "Compare current matches to a saved baseline snapshot and fail CI only on matches that are new."
+    },
+    {
+      "name": "CI report export",
+      "command": "report",
+      "description": "Render the last check run as GitHub annotations, SARIF, JUnit or checkstyle."
+    },
+    {
+      "name": "Free-tier budget planner",
+      "command": "budget",
+      "description": "Know how many requests and minutes a batch of files will take under the free-tier limits before sending anything."
+    },
+    {
+      "name": "Changed-lines check",
+      "command": "changed",
+      "description": "Check only the lines a git diff touched, so PR checks stay fast and on-topic."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 40,
+    "total": 40,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 90,
+      "grade": "A",
+      "total": 90
+    }
+  }
+}
