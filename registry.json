@@ -11079,6 +11079,59 @@
       }
     },
     {
+      "name": "figshare",
+      "category": "other",
+      "api": "Figshare",
+      "description": "Search Figshare's public research outputs, resolve DOIs, and audit files, versions and licenses without an account.",
+      "homepage": "https://figshare.com",
+      "search_terms": [
+        "figshare",
+        "figshare-pp-cli",
+        "Search Figshare's public research outputs, resolve DOIs, and audit files, versions and licenses without an account.",
+        "Container file manifest",
+        "manifest",
+        "Every file in an article, collection or project with size, md5 and totals in one table.",
+        "DOI resolver",
+        "doi",
+        "Turn a DOI into the Figshare record, its license and its files in one call.",
+        "Version diff",
+        "diff-versions",
+        "See which files and metadata changed between two versions of an article.",
+        "Local checksum verify",
+        "verify",
+        "Check a local folder against the deposit's md5 checksums.",
+        "Name-resolved finder",
+        "find",
+        "Search by category and item-type names instead of numeric IDs.",
+        "License and access audit",
+        "reuse-check",
+        "Audit licenses, embargoes and confidentiality across a collection or project; exits 6 on violations when --fail is set.",
+        "Citation export",
+        "cite",
+        "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs."
+      ],
+      "path": "library/other/figshare",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "figshare-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 23,
+        "public_tool_count": 23,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "finra",
       "category": "other",
       "api": "FINRA",
