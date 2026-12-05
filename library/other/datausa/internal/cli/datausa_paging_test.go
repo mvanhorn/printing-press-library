@@ -7,7 +7,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net"
 	"strings"
 	"testing"
 )
@@ -235,9 +237,9 @@ func TestReadTesseractAllWritesThroughAndWarns(t *testing.T) {
 	t.Cleanup(func() { tesseractCacheWrite = old })
 
 	f := &fakeTesseract{total: 5, itemsKey: "data", pageBlock: true}
-	data, pageRaw, prov, ok, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil)
-	if err != nil || !ok || prov.Source != "live" {
-		t.Fatalf("ok=%v err=%v prov=%+v", ok, err, prov)
+	data, pageRaw, prov, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil)
+	if err != nil || prov.Source != "live" {
+		t.Fatalf("err=%v prov=%+v", err, prov)
 	}
 	var rows []map[string]int
 	if json.Unmarshal(data, &rows) != nil || len(rows) != 5 || pageRaw == nil {
@@ -249,22 +251,63 @@ func TestReadTesseractAllWritesThroughAndWarns(t *testing.T) {
 
 	writes = nil
 	m := &fakeTesseract{total: 4, itemsKey: "members"}
-	mdata, _, _, _, err := readTesseractAll(context.Background(), m, &rootFlags{dataSource: "auto"}, "members", "/m", map[string]string{"limit": "3"}, "members", "", nil)
+	mdata, _, _, err := readTesseractAll(context.Background(), m, &rootFlags{dataSource: "auto"}, "members", "/m", map[string]string{"limit": "3"}, "members", "", nil)
 	if err != nil || len(writes) != 1 || writes[0].resource != "members" || !strings.Contains(string(mdata), `"members":[`) {
 		t.Fatalf("members write-through = %+v err=%v", writes, err)
 	}
 
 	writes = nil
-	if _, _, _, _, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "live"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil); err != nil || len(writes) != 0 {
+	if _, _, _, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "live"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil); err != nil || len(writes) != 0 {
 		t.Fatalf("--data-source live must not write through: %+v err=%v", writes, err)
 	}
 
 	withMaxPages(t, 1)
 	var warn bytes.Buffer
-	if _, _, _, _, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", &warn); err != nil {
+	if _, _, _, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", &warn); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(warn.String(), "incomplete (has_more=true)") {
 		t.Fatalf("no truncation warning: %q", warn.String())
+	}
+}
+
+// failingTesseract serves page 1, then fails every later page with a network
+// error, the case where auto mode used to fall back to a single-page read.
+type failingTesseract struct {
+	fakeTesseract
+}
+
+func (f *failingTesseract) Get(ctx context.Context, path string, params map[string]string) (json.RawMessage, error) {
+	if len(f.calls) >= 1 {
+		f.calls = append(f.calls, params["limit"])
+		return nil, &net.OpError{Op: "dial", Net: "tcp", Err: errors.New("connection refused")}
+	}
+	return f.fakeTesseract.Get(ctx, path, params)
+}
+
+func TestReadTesseractAllPageTwoFailureIsAnError(t *testing.T) {
+	var writes int
+	old := tesseractCacheWrite
+	tesseractCacheWrite = func(context.Context, string, json.RawMessage) { writes++ }
+	t.Cleanup(func() { tesseractCacheWrite = old })
+
+	for _, tc := range []struct{ key, resp string }{{"data", "data"}, {"members", ""}} {
+		f := &failingTesseract{fakeTesseract{total: 25, itemsKey: tc.key, pageBlock: tc.key == "data"}}
+		data, pageRaw, prov, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, tc.key, "/p", map[string]string{"limit": "10"}, tc.key, tc.resp, nil)
+		if err == nil {
+			t.Fatalf("%s: page 2 failure reported success with %s", tc.key, data)
+		}
+		if data != nil || pageRaw != nil || prov.Source != "" {
+			t.Fatalf("%s: returned a partial result: data=%s prov=%+v", tc.key, data, prov)
+		}
+		if !strings.Contains(err.Error(), "stopped before reading every page") {
+			t.Fatalf("%s: error does not say the read was incomplete: %v", tc.key, err)
+		}
+		if fmt.Sprint(f.calls) != "[10,0 10,10]" {
+			t.Fatalf("%s: unexpected requests %v", tc.key, f.calls)
+		}
+	}
+	if writes != 0 {
+		t.Fatalf("partial walk was written to the store %d times", writes)
 	}
 }

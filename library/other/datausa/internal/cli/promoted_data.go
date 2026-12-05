@@ -103,14 +103,13 @@ func newDataPromotedCmd(flags *rootFlags) *cobra.Command {
 				if _, _, limErr := parseTesseractLimit(flagLimit); limErr != nil {
 					return usageErr(limErr)
 				}
-				// A network error in auto mode leaves data nil so the
-				// generic read below can serve synced rows.
-				data, pageRaw, prov, _, err = readTesseractAll(ctx, c, flags, "data", path, dataParams, "data", "data", cmd.ErrOrStderr())
+				// Never fall back to the generic reader here: it cannot page
+				// Tesseract and would return page 1 as a full result.
+				data, pageRaw, prov, err = readTesseractAll(ctx, c, flags, "data", path, dataParams, "data", "data", cmd.ErrOrStderr())
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
-			}
-			if data == nil {
+			} else {
 				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "data", path, dataParams, nil, flagAll, "", "offset", "limit", 0, "", "", "data", cmd.ErrOrStderr())
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)

@@ -545,15 +545,13 @@ var tesseractCacheWrite = writeThroughCache
 // generic paginated read), and on truncation warns on stderr. responsePath
 // selects what the caller treats as its data ("data" for data.jsonrecords,
 // "" for the whole members object). pageRaw is the full walked body for page
-// metadata. ok is false when the caller should fall back to the generic read:
-// a network error in auto mode, where the generic read can serve local rows.
-func readTesseractAll(ctx context.Context, c tesseractGetter, flags *rootFlags, resourceType, path string, params map[string]string, itemsKey, responsePath string, warn io.Writer) (data, pageRaw json.RawMessage, prov DataProvenance, ok bool, err error) {
+// metadata. A failure on any page, including a network error in auto mode,
+// is returned as an error: the generic reader cannot page Tesseract, so
+// falling back to it would report page 1 as a complete result.
+func readTesseractAll(ctx context.Context, c tesseractGetter, flags *rootFlags, resourceType, path string, params map[string]string, itemsKey, responsePath string, warn io.Writer) (data, pageRaw json.RawMessage, prov DataProvenance, err error) {
 	walked, truncated, err := walkTesseractPages(ctx, c, path, params, itemsKey)
 	if err != nil {
-		if flags.dataSource != "live" && isNetworkError(err) {
-			return nil, nil, DataProvenance{}, false, nil
-		}
-		return nil, nil, DataProvenance{}, true, err
+		return nil, nil, DataProvenance{}, fmt.Errorf("--all stopped before reading every page, so no partial result is returned: %w (retry, or use --data-source local for synced rows)", err)
 	}
 	data = walked
 	if responsePath != "" {
@@ -568,5 +566,5 @@ func readTesseractAll(ctx context.Context, c tesseractGetter, flags *rootFlags, 
 	if truncated && warn != nil {
 		fmt.Fprintf(warn, "warning: --all stopped after %d pages with rows left; the result is incomplete (has_more=true). Narrow the query or page on with --limit.\n", tesseractMaxPages)
 	}
-	return data, walked, attachFreshness(DataProvenance{Source: "live", ResourceType: resourceType}, flags), true, nil
+	return data, walked, attachFreshness(DataProvenance{Source: "live", ResourceType: resourceType}, flags), nil
 }

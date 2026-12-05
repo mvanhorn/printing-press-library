@@ -78,12 +78,11 @@ func newMembersPromotedCmd(flags *rootFlags) *cobra.Command {
 				if _, _, limErr := parseTesseractLimit(flagLimit); limErr != nil {
 					return usageErr(limErr)
 				}
-				data, _, prov, _, err = readTesseractAll(ctx, c, flags, "members", path, membersParams, "members", "", cmd.ErrOrStderr())
+				data, _, prov, err = readTesseractAll(ctx, c, flags, "members", path, membersParams, "members", "", cmd.ErrOrStderr())
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
-			}
-			if data == nil {
+			} else {
 				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "members", path, membersParams, nil, flagAll, "", "offset", "limit", 0, "", "", "", cmd.ErrOrStderr())
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
