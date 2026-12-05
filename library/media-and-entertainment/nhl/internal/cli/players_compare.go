@@ -7,7 +7,9 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
+	"strconv"
 
 	"github.com/spf13/cobra"
 )
@@ -41,12 +43,12 @@ func sortedKeys(m map[string]float64) []string {
 
 func newNovelPlayersCompareCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "compare <player> <player>",
+		Use:   "compare <player-a> <player-b>",
 		Short: "Compare two players' current-season and career totals side by side; accepts names or player IDs.",
 		Long: "Resolve two players by name (NHL player search) or numeric ID and show their current regular-season and career totals side by side.\n\n" +
 			"Use this command to compare two players' season and career totals side by side. Do NOT use it for one player's recent-game trend; use 'players form' instead.",
 		Example:     "  nhl-pp-cli players compare mcdavid matthews --agent\n  nhl-pp-cli players compare 8478402 8479318",
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "a=8478402;b=8479318"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:happy-args": "player-a=8478402;player-b=8479318"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
@@ -99,10 +101,10 @@ func newNovelPlayersCompareCmd(flags *rootFlags) *cobra.Command {
 			a, b := players[0], players[1]
 			fmt.Fprintf(w, "%-22s %14s %14s\n", "", a.Name, b.Name)
 			for _, k := range unionKeys(a.SeasonSt, b.SeasonSt) {
-				fmt.Fprintf(w, "season %-15s %14s %14s\n", k, statCell(a.SeasonSt, k, 3), statCell(b.SeasonSt, k, 3))
+				fmt.Fprintf(w, "season %-15s %14s %14s\n", k, statCell(a.SeasonSt, k), statCell(b.SeasonSt, k))
 			}
 			for _, k := range unionKeys(a.Career, b.Career) {
-				fmt.Fprintf(w, "career %-15s %14s %14s\n", k, statCell(a.Career, k, 4), statCell(b.Career, k, 4))
+				fmt.Fprintf(w, "career %-15s %14s %14s\n", k, statCell(a.Career, k), statCell(b.Career, k))
 			}
 			return nil
 		},
@@ -124,10 +126,14 @@ func unionKeys(a, b map[string]float64) []string {
 }
 
 // statCell formats one stat, or "-" when the player has no value for it.
-func statCell(m map[string]float64, k string, prec int) string {
+// Counts print as exact integers; rates (save %, points per game) keep three decimals.
+func statCell(m map[string]float64, k string) string {
 	v, ok := m[k]
 	if !ok {
 		return "-"
 	}
-	return fmt.Sprintf("%.*g", prec, v)
+	if v == math.Trunc(v) && math.Abs(v) < 1e15 {
+		return strconv.FormatInt(int64(v), 10)
+	}
+	return strconv.FormatFloat(v, 'f', 3, 64)
 }

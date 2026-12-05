@@ -706,24 +706,10 @@
           "name": "sort",
           "type": "string",
           "location": "query",
-          "description": "Sort field, e.g. points, goals, wins (pair with --dir DESC)"
+          "description": "Sort field such as points (pair with dir), or a JSON array like [{\"property\":\"points\",\"direction\":\"DESC\"}] for tie-breakers"
         },
         {
           "name": "dir",
-          "type": "string",
-          "location": "query",
-          "description": "Sort direction: ASC or DESC"
-        },
-        {
-          "name": "dir-2",
-          "wire_name": "dir",
-          "type": "string",
-          "location": "query",
-          "description": "Sort direction: ASC or DESC"
-        },
-        {
-          "name": "dir-3",
-          "wire_name": "dir",
           "type": "string",
           "location": "query",
           "description": "Sort direction: ASC or DESC"
@@ -771,24 +757,10 @@
           "name": "sort",
           "type": "string",
           "location": "query",
-          "description": "Sort field, e.g. points, goals, wins (pair with --dir DESC)"
+          "description": "Sort field such as points (pair with dir), or a JSON array like [{\"property\":\"points\",\"direction\":\"DESC\"}] for tie-breakers"
         },
         {
           "name": "dir",
-          "type": "string",
-          "location": "query",
-          "description": "Sort direction: ASC or DESC"
-        },
-        {
-          "name": "dir-2",
-          "wire_name": "dir",
-          "type": "string",
-          "location": "query",
-          "description": "Sort direction: ASC or DESC"
-        },
-        {
-          "name": "dir-3",
-          "wire_name": "dir",
           "type": "string",
           "location": "query",
           "description": "Sort direction: ASC or DESC"
@@ -827,24 +799,10 @@
           "name": "sort",
           "type": "string",
           "location": "query",
-          "description": "Sort field, e.g. points, goals, wins (pair with --dir DESC)"
+          "description": "Sort field such as points (pair with dir), or a JSON array like [{\"property\":\"points\",\"direction\":\"DESC\"}] for tie-breakers"
         },
         {
           "name": "dir",
-          "type": "string",
-          "location": "query",
-          "description": "Sort direction: ASC or DESC"
-        },
-        {
-          "name": "dir-2",
-          "wire_name": "dir",
-          "type": "string",
-          "location": "query",
-          "description": "Sort direction: ASC or DESC"
-        },
-        {
-          "name": "dir-3",
-          "wire_name": "dir",
           "type": "string",
           "location": "query",
           "description": "Sort direction: ASC or DESC"

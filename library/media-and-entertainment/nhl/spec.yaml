@@ -562,19 +562,7 @@ resources:
           required: true
         - name: sort
           type: string
-          description: Sort field, e.g. points, goals, wins (pair with --dir DESC)
-        - name: dir
-          type: string
-          description: 'Sort direction: ASC or DESC'
-          enum:
-          - ASC
-          - DESC
-        - name: dir
-          type: string
-          description: 'Sort direction: ASC or DESC'
-          enum:
-          - ASC
-          - DESC
+          description: Sort field such as points (pair with dir), or the API JSON sort array [{"property":"points","direction":"DESC"}]; the CLI exposes this as a repeatable --sort field[:ASC|DESC]
         - name: dir
           type: string
           description: 'Sort direction: ASC or DESC'

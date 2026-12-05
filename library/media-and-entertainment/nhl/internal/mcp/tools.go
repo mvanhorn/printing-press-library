@@ -483,12 +483,10 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("stats_goalie-summary",
-			mcplib.WithDescription("Goalie summary stats table with Cayenne filtering and sorting. Required: cayenne-exp. Optional: sort, dir, dir-2 (plus 3 more). Returns array."),
+			mcplib.WithDescription("Goalie summary stats table with Cayenne filtering and sorting. Required: cayenne-exp. Optional: sort, dir, limit (plus 1 more). Returns array."),
 			mcplib.WithString("cayenne-exp", mcplib.Required(), mcplib.Description("Cayenne filter expression, e.g. seasonId=20252026 and gameTypeId=2")),
-			mcplib.WithString("sort", mcplib.Description("Sort field, e.g. points, goals, wins (pair with --dir DESC)")),
+			mcplib.WithString("sort", mcplib.Description("Sort field such as points (pair with dir), or a JSON array like [{\"property\":\"points\",\"direction\":\"DESC\"}] for tie-breakers")),
 			mcplib.WithString("dir", mcplib.Description("Sort direction: ASC or DESC")),
-			mcplib.WithString("dir-2", mcplib.Description("Sort direction: ASC or DESC")),
-			mcplib.WithString("dir-3", mcplib.Description("Sort direction: ASC or DESC")),
 			mcplib.WithNumber("limit", mcplib.Description("Max rows (-1 for all)")),
 			mcplib.WithNumber("start", mcplib.Description("Row offset")),
 			mcplib.WithSchemaAdditionalProperties(false),
@@ -496,7 +494,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "https://api.nhle.com/stats/rest/en/goalie/summary", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "cayenne-exp", WireName: "cayenneExp", Location: "query"}, {PublicName: "sort", WireName: "sort", Location: "query"}, {PublicName: "dir", WireName: "dir", Location: "query"}, {PublicName: "dir-2", WireName: "dir", Location: "query"}, {PublicName: "dir-3", WireName: "dir", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "start", WireName: "start", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "https://api.nhle.com/stats/rest/en/goalie/summary", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "cayenne-exp", WireName: "cayenneExp", Location: "query"}, {PublicName: "sort", WireName: "sort", Location: "query"}, {PublicName: "dir", WireName: "dir", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "start", WireName: "start", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("stats_seasons",
@@ -510,12 +508,10 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("stats_skater-summary",
-			mcplib.WithDescription("Skater summary stats table with Cayenne filtering and sorting. Required: cayenne-exp. Optional: sort, dir, dir-2 (plus 3 more). Returns array."),
+			mcplib.WithDescription("Skater summary stats table with Cayenne filtering and sorting. Required: cayenne-exp. Optional: sort, dir, limit (plus 1 more). Returns array."),
 			mcplib.WithString("cayenne-exp", mcplib.Required(), mcplib.Description("Cayenne filter expression, e.g. seasonId=20252026 and gameTypeId=2")),
-			mcplib.WithString("sort", mcplib.Description("Sort field, e.g. points, goals, wins (pair with --dir DESC)")),
+			mcplib.WithString("sort", mcplib.Description("Sort field such as points (pair with dir), or a JSON array like [{\"property\":\"points\",\"direction\":\"DESC\"}] for tie-breakers")),
 			mcplib.WithString("dir", mcplib.Description("Sort direction: ASC or DESC")),
-			mcplib.WithString("dir-2", mcplib.Description("Sort direction: ASC or DESC")),
-			mcplib.WithString("dir-3", mcplib.Description("Sort direction: ASC or DESC")),
 			mcplib.WithNumber("limit", mcplib.Description("Max rows (-1 for all)")),
 			mcplib.WithNumber("start", mcplib.Description("Row offset")),
 			mcplib.WithSchemaAdditionalProperties(false),
@@ -523,16 +519,14 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "https://api.nhle.com/stats/rest/en/skater/summary", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "cayenne-exp", WireName: "cayenneExp", Location: "query"}, {PublicName: "sort", WireName: "sort", Location: "query"}, {PublicName: "dir", WireName: "dir", Location: "query"}, {PublicName: "dir-2", WireName: "dir", Location: "query"}, {PublicName: "dir-3", WireName: "dir", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "start", WireName: "start", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "https://api.nhle.com/stats/rest/en/skater/summary", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "cayenne-exp", WireName: "cayenneExp", Location: "query"}, {PublicName: "sort", WireName: "sort", Location: "query"}, {PublicName: "dir", WireName: "dir", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "start", WireName: "start", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("stats_team-summary",
-			mcplib.WithDescription("Team summary stats table with Cayenne filtering and sorting. Required: cayenne-exp. Optional: sort, dir, dir-2 (plus 3 more). Returns array."),
+			mcplib.WithDescription("Team summary stats table with Cayenne filtering and sorting. Required: cayenne-exp. Optional: sort, dir, limit (plus 1 more). Returns array."),
 			mcplib.WithString("cayenne-exp", mcplib.Required(), mcplib.Description("Cayenne filter expression, e.g. seasonId=20252026 and gameTypeId=2")),
-			mcplib.WithString("sort", mcplib.Description("Sort field, e.g. points, goals, wins (pair with --dir DESC)")),
+			mcplib.WithString("sort", mcplib.Description("Sort field such as points (pair with dir), or a JSON array like [{\"property\":\"points\",\"direction\":\"DESC\"}] for tie-breakers")),
 			mcplib.WithString("dir", mcplib.Description("Sort direction: ASC or DESC")),
-			mcplib.WithString("dir-2", mcplib.Description("Sort direction: ASC or DESC")),
-			mcplib.WithString("dir-3", mcplib.Description("Sort direction: ASC or DESC")),
 			mcplib.WithNumber("limit", mcplib.Description("Max rows (-1 for all)")),
 			mcplib.WithNumber("start", mcplib.Description("Row offset")),
 			mcplib.WithSchemaAdditionalProperties(false),
@@ -540,7 +534,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "https://api.nhle.com/stats/rest/en/team/summary", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "cayenne-exp", WireName: "cayenneExp", Location: "query"}, {PublicName: "sort", WireName: "sort", Location: "query"}, {PublicName: "dir", WireName: "dir", Location: "query"}, {PublicName: "dir-2", WireName: "dir", Location: "query"}, {PublicName: "dir-3", WireName: "dir", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "start", WireName: "start", Location: "query"}}, []string{}),
+		makeAPIHandler("GET", "https://api.nhle.com/stats/rest/en/team/summary", true, false, nil, mcpPageConfig{}, []mcpParamBinding{{PublicName: "cayenne-exp", WireName: "cayenneExp", Location: "query"}, {PublicName: "sort", WireName: "sort", Location: "query"}, {PublicName: "dir", WireName: "dir", Location: "query"}, {PublicName: "limit", WireName: "limit", Location: "query"}, {PublicName: "start", WireName: "start", Location: "query"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("stats_teams",

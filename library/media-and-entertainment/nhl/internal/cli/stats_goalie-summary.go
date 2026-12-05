@@ -14,10 +14,7 @@ import (
 
 func newStatsGoalieSummaryCmd(flags *rootFlags) *cobra.Command {
 	var flagCayenneExp string
-	var flagSort string
-	var flagDir string
-	var flagDir2 string
-	var flagDir3 string
+	var flagSort []string
 	var flagLimit int
 	var flagStart int
 
@@ -49,45 +46,6 @@ func newStatsGoalieSummaryCmd(flags *rootFlags) *cobra.Command {
 			if !cmd.Flags().Changed("cayenne-exp") && flagCayenneExp == "" && !requiredInputWaived() {
 				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "cayenne-exp"))
 			}
-			if cmd.Flags().Changed("dir") {
-				allowedDir := []string{"ASC", "DESC"}
-				validDir := false
-				for _, v := range allowedDir {
-					if flagDir == v {
-						validDir = true
-						break
-					}
-				}
-				if !validDir {
-					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagDir, "dir", allowedDir))
-				}
-			}
-			if cmd.Flags().Changed("dir-2") {
-				allowedDir2 := []string{"ASC", "DESC"}
-				validDir2 := false
-				for _, v := range allowedDir2 {
-					if flagDir2 == v {
-						validDir2 = true
-						break
-					}
-				}
-				if !validDir2 {
-					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagDir2, "dir-2", allowedDir2))
-				}
-			}
-			if cmd.Flags().Changed("dir-3") {
-				allowedDir3 := []string{"ASC", "DESC"}
-				validDir3 := false
-				for _, v := range allowedDir3 {
-					if flagDir3 == v {
-						validDir3 = true
-						break
-					}
-				}
-				if !validDir3 {
-					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagDir3, "dir-3", allowedDir3))
-				}
-			}
 			path := "https://api.nhle.com/stats/rest/en/goalie/summary"
 			c, err := flags.newClient()
 			if err != nil {
@@ -97,17 +55,13 @@ func newStatsGoalieSummaryCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("cayenne-exp") || flagCayenneExp != "" {
 				params["cayenneExp"] = formatCLIParamValue(flagCayenneExp)
 			}
-			if cmd.Flags().Changed("sort") || flagSort != "" {
-				params["sort"] = formatCLIParamValue(flagSort)
-			}
-			if cmd.Flags().Changed("dir") || flagDir != "" {
-				params["dir"] = formatCLIParamValue(flagDir)
-			}
-			if cmd.Flags().Changed("dir-2") || flagDir2 != "" {
-				params["dir"] = formatCLIParamValue(flagDir2)
-			}
-			if cmd.Flags().Changed("dir-3") || flagDir3 != "" {
-				params["dir"] = formatCLIParamValue(flagDir3)
+			// PATCH(nhl-stats-sort-spec): one repeatable sort spec -> the API's JSON sort array.
+			if len(flagSort) > 0 {
+				sortParam, err := buildStatsSortParam(flagSort)
+				if err != nil {
+					return dryRunValidationErr(cmd, flags, err)
+				}
+				params["sort"] = sortParam
 			}
 			if cmd.Flags().Changed("limit") || flagLimit != 0 {
 				params["limit"] = formatCLIParamValue(flagLimit)
@@ -180,10 +134,7 @@ func newStatsGoalieSummaryCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&flagCayenneExp, "cayenne-exp", "", "Cayenne filter expression, e.g. seasonId=20252026 and gameTypeId=2")
-	cmd.Flags().StringVar(&flagSort, "sort", "", "Sort field, e.g. points, goals, wins (pair with --dir DESC)")
-	cmd.Flags().StringVar(&flagDir, "dir", "", "Sort direction: ASC or DESC (one of: ASC, DESC)")
-	cmd.Flags().StringVar(&flagDir2, "dir-2", "", "Sort direction: ASC or DESC (one of: ASC, DESC)")
-	cmd.Flags().StringVar(&flagDir3, "dir-3", "", "Sort direction: ASC or DESC (one of: ASC, DESC)")
+	cmd.Flags().StringSliceVar(&flagSort, "sort", nil, "Sort key as field[:ASC|DESC] (default DESC); repeat or comma-separate for tie-breakers, e.g. --sort points:DESC --sort goals:ASC")
 	cmd.Flags().IntVar(&flagLimit, "limit", 0, "Max rows (-1 for all)")
 	cmd.Flags().IntVar(&flagStart, "start", 0, "Row offset")
 

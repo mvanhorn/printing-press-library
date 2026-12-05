@@ -903,6 +903,11 @@ type localPathParent struct {
 }
 
 func localReadPathParents(resourceType, path string) []localPathParent {
+	// PATCH(nhl-stats-local-reads): flat stats REST collections have no parent;
+	// /stats/rest/en/team would otherwise infer a bogus stats/en parent filter.
+	if nhlFlatLocalResources[resourceType] {
+		return nil
+	}
 	parts := localPathSegments(path)
 	if len(parts) == 0 {
 		return nil

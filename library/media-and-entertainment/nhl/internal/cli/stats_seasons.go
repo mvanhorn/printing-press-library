@@ -27,7 +27,8 @@ func newStatsSeasonsCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "stats", false, path, params, nil, "data", cmd.ErrOrStderr())
+			// PATCH(nhl-stats-local-reads): read the collection sync stores under this resource name.
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "stats-season", true, path, params, nil, "data", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

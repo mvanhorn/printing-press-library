@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "d2b6619e4bbc90f0fdba74cb317a14569f179d21dcafa6f746223c7d6a000e4d",
+  "source_fingerprint": "343dd2b404e4a6b0844e75a6d8c6cfd614e9f679f1cd7444f0ec697663ddf628",
   "source_files": {
     "cmd/nhl-pp-cli/main.go": "7f1faf22642271d01f52eebbd6f5513f2687b56fc115ee6932dbed18aa08b0b5",
     "cmd/nhl-pp-mcp/main.go": "c332d0c665fe3d93fb4da2b19feb32b01e8daf0f3101cddd94d721abed9f07fc",
@@ -31,7 +31,7 @@
     "internal/cli/club-stats_get.go": "2530f13c03ed4ad13d6c5f136fd0772bd899e111e548e9d9bc0047041292f911",
     "internal/cli/club-stats_now.go": "a93ba5c64cc170cb670a5c3ac7517c8221e461005b96f19c5d178b27d219e4e3",
     "internal/cli/club-stats_seasons.go": "0068ca11ddeec9baa6ae68132fc741e0fe3781726d7903ed320ec4fd1bfcd9bb",
-    "internal/cli/data_source.go": "f36112f54f9f4d73d83875c11c9226cc37e0a4168c29bf9da77071b9e3ba83c4",
+    "internal/cli/data_source.go": "66d00dc07cc93c374b6fbb0769606798636ce0072a75531dae866321cf41fdae",
     "internal/cli/deliver.go": "cf5da425dcdf32a336929852129d8784268a275c33acc316afe9182d3935bb21",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "5ea7ee0892520ecc9b93da832bd38ff52071d6472749ce46e85453166f1986cb",
@@ -66,6 +66,7 @@
     "internal/cli/local_data.go": "caf245dcf7c079ded09921caa2d662b2da592b9e1af0d68f4159da6a4eb111af",
     "internal/cli/nhl_logic.go": "6b0ea8569ffd705a4d8191580b97f8018d1b95cf29979643ebbbc3cd7a9eaf31",
     "internal/cli/nhl_logic_test.go": "8f146abef8dd810a4fb6618e9db74ed41abef7bf0c8a9fd011c7b521647db9b9",
+    "internal/cli/nhl_pr_review_test.go": "e7b47c610ae4d14adaa6ecc0fc6925a8b2a6a41e7439a0e0be2dca6b72841b54",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "be408979dffa2f3191ebc877e74e7ac1ae7ee8cbfb144cc4932ca0c0f04fbfc6",
     "internal/cli/platform_client.go": "0bb3d00e7dce6f97cd04fe602346770c6f57ba79685e01dfce8fa3eb5ee31a58",
@@ -75,7 +76,7 @@
     "internal/cli/playbook_init_test.go": "bcc5a3197496a86337ee63bb8704594b11e070a879ed9dc871938ca361e7dbd1",
     "internal/cli/playbooks/embed.go": "0aad6398ac5f564e22f660bf3c83b90220cdca2430cc59447382271d292fd145",
     "internal/cli/players.go": "087a2471906aca96977d23e0d0639aee30c2204a99d4915a7d497343c107b4cb",
-    "internal/cli/players_compare.go": "38bb48653a0ce07b0a5d6986ff15874d84219874ebc7f247005e27e692d7e769",
+    "internal/cli/players_compare.go": "649bc9811d947a7c41175e6425fa0cb99a6bd074aa74abbd28a23dab9699b0ad",
     "internal/cli/players_compare_test.go": "3d6cb19d8dceedd4152d8feb4858878ff7a4ccec0bdaea003eca17080e02fcf7",
     "internal/cli/players_form.go": "4034023f471c84011468152e7cda47e827ffe036fd4a3710558ade052ef368f1",
     "internal/cli/players_form_test.go": "69260df4ed940e0dffd8d5b0bf6c8e9e5afca5f773d6e8b43ab853534b6e829e",
@@ -115,13 +116,14 @@
     "internal/cli/standings_race_test.go": "307ea5033ebcf6637f72d218124d6ec720805dbb6a0c87afe2c222afe21d4b4f",
     "internal/cli/standings_seasons.go": "f2188811a04b4d3ac082d5b788c7b8c69d296bdba4d384008c06f0c8dff198ad",
     "internal/cli/stats.go": "4097735e2832d283c303f98366fcab39a40a9fd8f9b25c64dde94e6c429d8ca6",
-    "internal/cli/stats_franchises.go": "b98581ed8201ac5ecfcfae2ccb6b042fe2c77ed7a5dfe5f7a44a91d29fbadb9b",
-    "internal/cli/stats_glossary.go": "b7b79780cc7ee552c905fbf2aaa03706a93396bf1544145a4277ea2471ae5634",
-    "internal/cli/stats_goalie-summary.go": "4174e198e62a6cce8e9f9ce22f839dc5b3f2f0c135510baa1607097e964052e9",
-    "internal/cli/stats_seasons.go": "721766c0af5ada7858258fdac598dfa4cb1062075270b6b2f6b78ee0402fc589",
-    "internal/cli/stats_skater-summary.go": "508bf94e55db61756a58bf64c091875eb275d1638aedce011046bf6881866a70",
-    "internal/cli/stats_team-summary.go": "a4bd806ef05684b26fef6c79e900edcb15c5583a1ea98a8d1addf65cc2cdd833",
-    "internal/cli/stats_teams.go": "c3e8641018cb4726a58bbbd8cc826f049997949676d088f3bc0148efe0011162",
+    "internal/cli/stats_franchises.go": "997eb4e486d87467ae558b81163e20d89c22a3d156e907bc3b17af1eadee397b",
+    "internal/cli/stats_glossary.go": "ad4ba178d57c3611a566e8d37223479ee9a192666bf80118ac87e221bdf8f2a6",
+    "internal/cli/stats_goalie-summary.go": "179375676a3cdcb4c60b79e744d46c8cd0e41872811c0792db8d6fc43aac3527",
+    "internal/cli/stats_seasons.go": "8f8d44c2a2a0a9ffcc24a09085cb0866390d948414769d1498b8be39137b8fa1",
+    "internal/cli/stats_skater-summary.go": "e0ddddedc92317cbd77c7041cebe6d3b7ef781aa1329c056d5624753986a0b78",
+    "internal/cli/stats_sort.go": "4ae973d4c81c9d9596adec18623b6dff472319b499b63a10b0842219c71532b4",
+    "internal/cli/stats_team-summary.go": "368fb431d7e840dbc19ee51e3e2eba48d6d37d08724538436364f3a43878a167",
+    "internal/cli/stats_teams.go": "8b2e63c9a4363f21f57f23f8c6e99983f0518e5136c3c630c9f6497e72a0aa16",
     "internal/cli/sync.go": "3f37c10c37cdc8b04c86d863c783fd1870be495ba5c5f7733346ba228e2d3280",
     "internal/cli/sync_hint.go": "4428254eb1b5b08311b12c60dc08aaf4c6f4db27b5bd1f70a63bce701fffffe0",
     "internal/cli/sync_hint_test.go": "a90cea65fccf8ed8d9bacdff64021982b4f5155a8109169b52b6dbbad14f489a",
@@ -230,7 +232,7 @@
     "internal/mcp/mirror_property_names_test.go": "b433650f8322e3be9e8e86977020710e0b7fcebfe4b3d82413857e8b78388f01",
     "internal/mcp/platform_gate.go": "d4d75b93f2bbc48b716c82649b839cf5bcafb80fb5d8da4f16233cdf4c5f87d1",
     "internal/mcp/platform_gate_test.go": "4ab85576249aa602172013e1d062b457e42c8831d863916829230fde146f6be3",
-    "internal/mcp/tools.go": "3e78efde6706e4d3d22cee9109ed690889cee6b8f0526bed809fa4cf11301b90",
+    "internal/mcp/tools.go": "40c8b55ffdc8aa9c9df9fa9b1c76000a9b227b55213b9eb3215fbe9f73f430f9",
     "internal/mcp/tools_test.go": "2314ce0aec725bc097faea9c3d98ca3aa40f28a1c088883c5125da5a90313f2f",
     "internal/platform/conformance_test.go": "6baaf8da3f2e233fecd593e1886fcc647d5c89c16617e9b9aa479203d35513ad",
     "internal/platform/doctor.go": "38b077d7f90aebcef3a5e8d03f1dabec0eddf1b8b711b7ca656d5567a5609ee2",
@@ -255,6 +257,6 @@
     "internal/store/store.go": "92b18e7f421912444416bfbfc9b3ba477a407443c3ee5086c4b480d6c24447e0",
     "internal/store/upsert_batch_test.go": "775ccf94d3c570ff02e3819358636df8c7596350f66cc0219d5ca72d6f9d9962",
     "internal/types/types.go": "b76e37fd86ca6d6e565ab6cb83767d34b2c07b0f6d9af479a2a70335fc761e47",
-    "spec.yaml": "127862e998e18a36d141c13dabe7a626a1fe071083fe12991b1c29ac405f4587"
+    "spec.yaml": "acbef236e0ae46f69e104cc9b68d1897a59dac8690088e1f4f0a1f5d3c158680"
   }
 }
