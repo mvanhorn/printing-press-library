@@ -32205,6 +32205,59 @@
       }
     },
     {
+      "name": "themealdb",
+      "category": "food-and-dining",
+      "api": "TheMealDB",
+      "description": "Search TheMealDB, then cook from what you have: pantry matching, shopping lists and clean recipe cards from a local mirror of the whole database.",
+      "homepage": "https://www.themealdb.com/",
+      "search_terms": [
+        "themealdb",
+        "themealdb-pp-cli",
+        "Search TheMealDB, then cook from what you have: pantry matching, shopping lists and clean recipe cards from a local mirror of the whole database.",
+        "Pantry match",
+        "pantry",
+        "Rank every meal by how many of your on-hand ingredients it uses and list what is still missing.",
+        "Recipe card",
+        "recipe",
+        "One recipe with ingredients paired to their measures, numbered steps, and source, video and page links.",
+        "Shopping list",
+        "shopping-list",
+        "Combine ingredients for several meals into one list, summing matching units and skipping what you already have.",
+        "Constrained pick",
+        "pick",
+        "Random meal ideas filtered by category, cuisine and ingredient, several at a time.",
+        "Cuisine profile",
+        "cuisine",
+        "See a cuisine's meal count, category mix and signature ingredients at a glance.",
+        "Similar meals",
+        "similar",
+        "Find meals that share the most ingredients with one you liked.",
+        "Data quality report",
+        "quality",
+        "Spot missing cuisines, empty measures, slot gaps and missing media before building on the data."
+      ],
+      "path": "library/food-and-dining/themealdb",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "themealdb-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 7,
+        "public_tool_count": 7,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "thesportsdb",
       "category": "media-and-entertainment",
       "api": "TheSportsDB",
