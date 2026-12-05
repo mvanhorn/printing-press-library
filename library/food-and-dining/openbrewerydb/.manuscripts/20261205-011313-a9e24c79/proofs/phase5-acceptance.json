@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "8ebfa6b42e1a25346494b3426376f7a13efe481f768354f14f7beff297965ff2",
+  "source_fingerprint": "ecbac96d5ae4c0f35013f5bc3750adbfa193d2a6407ef472ff410a2cb45dd67b",
   "source_files": {
     "cmd/openbrewerydb-pp-cli/main.go": "c7bf2b6733c76dce12b32ae04ff01bde6b0105d6ee74e278b2b2dbd60bf8027d",
     "cmd/openbrewerydb-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -31,8 +31,9 @@
     "internal/cli/breweries_meta.go": "12baa3f3d572b94ed7a63ce73bef7f7ad3e30b314c8e38bb2a6124cf0de6acdd",
     "internal/cli/breweries_random.go": "d075e468f2a697182397380a19748a248ebd087d093139f52b7e89bcde9a21f4",
     "internal/cli/breweries_search.go": "961ea3787849cf97099bd5e30ba659d696363c39cf621616218cb749ee5bab50",
-    "internal/cli/brewery_common.go": "65e90dc69277af4f9ee38ef08a568bfc6cbb60dc7360fe99f455f41581bd1998",
+    "internal/cli/brewery_common.go": "bb90c2e6769b212e143784560da94e790d95b4d4aed282eb8d9aa967717db87f",
     "internal/cli/brewery_logic_test.go": "3e1c133ac0ebc13b5759e1a3cc93cf610cba06b51e6668e411dd91ea1b805c5f",
+    "internal/cli/brewery_mirror_sync_test.go": "f3c2e3f8bd1f80e1bac8c1609a74b265baefb699ff069cef525bb394847ef841",
     "internal/cli/brewery_review_fixes_test.go": "14bcf39f141124314e4c9421c0f81e2cce20844861fc6a044b3e7882fdc6fcbc",
     "internal/cli/changes.go": "26342649f15f124772487825f2b0834227088b40d84231abd9ac867b84f8a78c",
     "internal/cli/changes_test.go": "f6b2e7ed8f6e01342822cc01d163313e97ddd1319fe11b955a7ecb65cae236d4",
@@ -77,7 +78,7 @@
     "internal/cli/root.go": "e227293267fedbbab87371ddc3e4f0148f686250fce068d60277316dfd025609",
     "internal/cli/root_test.go": "52b889acbf5bf60bfe2935630edd0b9b30ef79778738f0b55bc1242b511b6d7d",
     "internal/cli/search.go": "13698b3eddc8f554a5cde51c24a1c95ee819a9631b3dabfd4bc3e1da022e92d0",
-    "internal/cli/sync.go": "be85bd3600da58bb750d4705e7db90192cf22db7663cedc467669ec9e5f1c236",
+    "internal/cli/sync.go": "9030e3b88f5f94a82da78e8df961a3e5da437e16c913b962a923f5af7400bde7",
     "internal/cli/sync_hint.go": "29c1c68005ed022a2ff626b8902c0ab172e1ca48fb5dbf0075a4c682d5a0929e",
     "internal/cli/sync_hint_test.go": "dd95125e7abf9995e49797f0196a6fb94eba3bafb37ed5d0cb119285feeb5b13",
     "internal/cli/sync_numeric_id_test.go": "3c6ce58c60622a800aafefaca368c78464bb431e2510cd59b18ccb9c60dafef8",

@@ -536,6 +536,10 @@ func syncResource(ctx context.Context, c interface {
 	}
 
 	cursor := existingCursor
+	// A resumed walk may have started under different filters (a capped
+	// filtered run shares this checkpoint), so only a walk from the first
+	// page can prove full coverage for the brewery mirror marker.
+	walkFromFirstPage := existingCursor == ""
 	pageSize := determinePaginationDefaults(resource)
 	sortParam := syncResourceSortParam(resource)
 	sortValue := syncResourceSortValue(resource)
@@ -1084,7 +1088,7 @@ func syncResource(ctx context.Context, c interface {
 	if stateErr != nil {
 		return syncResult{Resource: resource, Count: cachedCount, Err: fmt.Errorf("saving sync state for %s: %w", resource, stateErr), Duration: time.Since(started)}
 	}
-	if breweryMirrorRunQualifies(resource, outcome.complete, userParams, effectiveSince) {
+	if breweryMirrorRunQualifies(resource, outcome.complete && walkFromFirstPage, userParams, effectiveSince) {
 		if err := recordBreweryMirror(db, cachedCount); err != nil {
 			return syncResult{Resource: resource, Count: cachedCount, Err: fmt.Errorf("recording brewery mirror coverage: %w", err), Duration: time.Since(started)}
 		}

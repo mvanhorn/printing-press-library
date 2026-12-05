@@ -218,8 +218,9 @@ func mirrorComplete(ctx context.Context, db *store.Store) bool {
 }
 
 // breweryMirrorRunQualifies reports whether a finished sync run covered the
-// whole dataset: every page walked, no --param/--global-param filters, and no
-// incremental lower bound.
+// whole dataset: every page walked starting from the first page (the caller
+// folds "no resume cursor" into complete), no --param/--global-param filters,
+// and no incremental lower bound.
 func breweryMirrorRunQualifies(resource string, complete bool, userParams *syncUserParams, effectiveSince string) bool {
 	if resource != breweryResource || !complete || effectiveSince != "" {
 		return false

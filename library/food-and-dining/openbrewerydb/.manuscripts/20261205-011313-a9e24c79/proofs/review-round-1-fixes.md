@@ -13,3 +13,7 @@ Validation after fixes: go vet clean, go test 1398 passed, full live dogfood 122
 ## Review round 2
 
 Greptile round 2 (4/5, no inline threads) asked for a coverage-aware mirror check. A filtered `sync --param by_state=delaware` also finished with `sync_state.last_attempt_complete = 1` (live: 28 rows, flagged complete). Mirror completeness now comes from a separate `brewery_mirror` marker, written only after a complete breweries walk with no `--param`/`--global-param` filters and no incremental window. Live check: after the filtered sync, `near --data-source local` reports `partial_mirror: true`. After `sync --resources breweries --full`, `gaps` reports `partial_mirror: false`. Tests: TestMirrorCompleteRequiresCoverageMarker, TestBreweryMirrorRunQualifies.
+
+## Review round 3
+
+Greptile found that a plain sync resuming from a capped filtered run's cursor never fetches page 1 but still ends complete. The marker now requires the walk to start from the first page, with no resume cursor. Live repro: `sync --param by_state=oregon --max-pages 1` followed by a plain `sync` stored 12659 rows and stays `partial_mirror: true`. A following `sync --full` stored 12753 rows and recorded the mirror. Test: TestResumedSyncDoesNotRecordMirror drives the real sync command against a local fake API, and it fails without the fix.
