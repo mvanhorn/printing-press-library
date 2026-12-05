@@ -83,6 +83,9 @@ Use this command to check one address. Do NOT use this command for a CSV file; u
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if err := requireFiniteFlags(map[string]float64{"min-score": minScore, "min-gap": minGap}); err != nil {
+				return err
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "validate")
 			}

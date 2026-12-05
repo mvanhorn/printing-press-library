@@ -13,6 +13,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -355,9 +356,17 @@ func geocodeCSVChunked(ctx context.Context, c *client.Client, in csvTable, opts 
 		if err != nil {
 			return csvTable{}, chunks, fmt.Errorf("chunk %d: %w", chunks, err)
 		}
+		// Rows are merged positionally and later mapped back to source lines,
+		// so every chunk must echo the same header and exactly one output row
+		// per input row. Anything else would misplace values or line numbers.
+		if want := end - start; len(part.Rows) != want {
+			return csvTable{}, chunks, fmt.Errorf("chunk %d (rows %d-%d): geocoder returned %d rows, want %d", chunks, start+1, end, len(part.Rows), want)
+		}
 		if merged.Header == nil {
 			merged.Header = part.Header
 			merged.Comma = part.Comma
+		} else if !slices.Equal(merged.Header, part.Header) {
+			return csvTable{}, chunks, fmt.Errorf("chunk %d (rows %d-%d): geocoder returned a different column header than chunk 1", chunks, start+1, end)
 		}
 		merged.Rows = append(merged.Rows, part.Rows...)
 		if len(in.Rows) == 0 {
@@ -370,8 +379,26 @@ func geocodeCSVChunked(ctx context.Context, c *client.Client, in csvTable, opts 
 
 func parseFloatOr(s string, def float64) float64 {
 	f, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
-	if err != nil {
+	// NaN and Inf parse cleanly but compare false against every threshold,
+	// so an unreadable score would pass as trusted. Treat them as missing.
+	if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
 		return def
 	}
 	return f
+}
+
+// requireFiniteFlags rejects NaN/Inf float flags. NaN compares false against
+// every threshold, so "--min-score NaN" would silently accept every match.
+func requireFiniteFlags(vals map[string]float64) error {
+	names := make([]string, 0, len(vals))
+	for n := range vals {
+		names = append(names, n)
+	}
+	slices.Sort(names)
+	for _, n := range names {
+		if v := vals[n]; math.IsNaN(v) || math.IsInf(v, 0) {
+			return usageErr(fmt.Errorf("--%s must be a finite number", n))
+		}
+	}
+	return nil
 }

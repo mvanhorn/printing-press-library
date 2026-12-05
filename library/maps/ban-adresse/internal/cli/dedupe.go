@@ -35,7 +35,10 @@ type dedupeReport struct {
 }
 
 // groupDuplicates groups enriched rows by BAN identifier, keeping groups of 2+.
-func groupDuplicates(enriched csvTable, inputHeader []string, minScore float64) ([]dedupeGroup, int) {
+// enriched.Rows must align 1:1 with original.Rows (geocodeCSVChunked enforces
+// this). Each member's input fields come from the original row: the geocoder
+// overwrites input columns such as latitude/longitude in its response.
+func groupDuplicates(enriched, original csvTable, minScore float64) ([]dedupeGroup, int) {
 	byKey := map[string]*dedupeGroup{}
 	order := make([]string, 0)
 	above := 0
@@ -56,9 +59,12 @@ func groupDuplicates(enriched csvTable, inputHeader []string, minScore float64) 
 			order = append(order, key)
 		}
 		input := map[string]string{}
-		for j, h := range inputHeader {
-			if j < len(row) {
-				input[h] = row[j]
+		if i < len(original.Rows) {
+			src := original.Rows[i]
+			for j, h := range original.Header {
+				if j < len(src) {
+					input[h] = src[j]
+				}
 			}
 		}
 		g.Members = append(g.Members, dedupeMember{Line: enriched.lineOf(i), Score: score, Fields: input})
@@ -103,6 +109,9 @@ Use this command to find rows that are the same place. Do NOT use this command t
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if err := requireFiniteFlags(map[string]float64{"min-score": minScore}); err != nil {
+				return err
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "dedupe")
 			}
@@ -130,7 +139,7 @@ Use this command to find rows that are the same place. Do NOT use this command t
 			if enriched.index("result_status") < 0 {
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: the geocoder response had no result_* columns; no rows could be grouped")
 			}
-			groups, above := groupDuplicates(enriched, in.Header, minScore)
+			groups, above := groupDuplicates(enriched, in, minScore)
 			rep := dedupeReport{File: args[0], Rows: len(in.Rows), Geocoded: above, Groups: groups, ChunksSent: chunks, MinScore: minScore}
 			for _, g := range groups {
 				rep.Duplicates += g.Count - 1

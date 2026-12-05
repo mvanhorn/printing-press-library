@@ -34,7 +34,7 @@ func newReverseCsvCmd(flags *rootFlags) *cobra.Command {
 		Use:         "csv",
 		Short:       "Batch reverse-geocode a CSV file of lat/lon rows (max 50 MB) to the nearest addresses.",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "reverse.csv", "pp:method": "POST", "pp:path": "/reverse/csv", "pp:requires-input": "true"},
+		Annotations: map[string]string{"pp:endpoint": "reverse.csv", "pp:method": "POST", "pp:path": "/reverse/csv", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Bare invocation of a command with required input prints help
 			// instead of pflag's terse "required flag not set" error. Optional-

@@ -48,6 +48,9 @@ every status; add --strict to exit 1 on mismatch or not_found.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if err := requireFiniteFlags(map[string]float64{"lat": lat, "lon": lon, "max-m": maxM}); err != nil {
+				return err
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "crosscheck")
 			}

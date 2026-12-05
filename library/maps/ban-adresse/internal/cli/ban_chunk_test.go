@@ -102,3 +102,64 @@ func TestDetectDelimiterIgnoresQuotedSeparators(t *testing.T) {
 		t.Fatalf("delimiter = %q, want ';'", got)
 	}
 }
+
+func chunkTestServer(t *testing.T, mutate func(call int, in *csvTable)) (*client.Client, func()) {
+	t.Helper()
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			t.Errorf("parse multipart: %v", err)
+			return
+		}
+		f, _, err := r.FormFile("data")
+		if err != nil {
+			t.Errorf("data part: %v", err)
+			return
+		}
+		in, err := readCSVTable(f)
+		if err != nil {
+			t.Errorf("chunk csv: %v", err)
+			return
+		}
+		in.Header = append(in.Header, "result_label", "result_score")
+		for i := range in.Rows {
+			in.Rows[i] = append(in.Rows[i], strings.ToUpper(in.Rows[i][0]), "0.9")
+		}
+		mutate(calls, &in)
+		var out bytes.Buffer
+		_ = writeCSVTable(&out, in)
+		w.Header().Set("Content-Type", "text/csv")
+		_, _ = w.Write(out.Bytes())
+	}))
+	return client.New(&config.Config{BaseURL: srv.URL}, 5*time.Second, 0), srv.Close
+}
+
+func TestGeocodeCSVChunkedRejectsShortChunk(t *testing.T) {
+	c, done := chunkTestServer(t, func(call int, in *csvTable) {
+		if call == 2 {
+			in.Rows = in.Rows[:1]
+		}
+	})
+	defer done()
+	in, _ := readCSVTable(strings.NewReader("adresse\na\nb\nc\nd\n"))
+	_, _, err := geocodeCSVChunked(context.Background(), c, in, csvGeocodeOptions{ChunkSize: 2})
+	if err == nil || !strings.Contains(err.Error(), "returned 1 rows, want 2") {
+		t.Fatalf("err = %v, want short-chunk error", err)
+	}
+}
+
+func TestGeocodeCSVChunkedRejectsReorderedHeader(t *testing.T) {
+	c, done := chunkTestServer(t, func(call int, in *csvTable) {
+		if call == 2 {
+			n := len(in.Header)
+			in.Header[n-1], in.Header[n-2] = in.Header[n-2], in.Header[n-1]
+		}
+	})
+	defer done()
+	in, _ := readCSVTable(strings.NewReader("adresse\na\nb\nc\nd\n"))
+	_, _, err := geocodeCSVChunked(context.Background(), c, in, csvGeocodeOptions{ChunkSize: 2})
+	if err == nil || !strings.Contains(err.Error(), "different column header") {
+		t.Fatalf("err = %v, want header-mismatch error", err)
+	}
+}

@@ -121,6 +121,9 @@ Use this command to sort a CSV that is already geocoded. Do NOT use this command
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if err := requireFiniteFlags(map[string]float64{"min-score": minScore, "min-gap": minGap}); err != nil {
+				return err
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "triage")
 			}

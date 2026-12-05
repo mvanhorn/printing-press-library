@@ -3,9 +3,12 @@
 package cli
 
 import (
+	"bytes"
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/mvanhorn/printing-press-library/library/maps/ban-adresse/internal/cliutil/testenv"
 )
 
 func feat(label, typ string, score float64) banFeature {
@@ -96,7 +99,11 @@ func TestGroupDuplicates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	groups, above := groupDuplicates(tbl, []string{"adresse", "cp"}, 0.5)
+	orig := csvTable{Header: tbl.Header[:2]}
+	for _, r := range tbl.Rows {
+		orig.Rows = append(orig.Rows, r[:2])
+	}
+	groups, above := groupDuplicates(tbl, orig, 0.5)
 	if len(groups) != 1 || groups[0].BanID != "id-1" || groups[0].Count != 2 {
 		t.Fatalf("groups = %+v", groups)
 	}
@@ -106,7 +113,72 @@ func TestGroupDuplicates(t *testing.T) {
 	if groups[0].Members[1].Fields["adresse"] != "8 bd du port" {
 		t.Fatalf("member input not carried: %+v", groups[0].Members[1])
 	}
-	if g, _ := groupDuplicates(tbl, []string{"adresse"}, 0.9); len(g) != 0 {
+	if g, _ := groupDuplicates(tbl, orig, 0.9); len(g) != 0 {
 		t.Fatalf("score floor not applied: %+v", g)
+	}
+}
+
+// The geocoder overwrites input latitude/longitude columns in its response;
+// the dedupe report must still show the user's original values.
+func TestGroupDuplicatesUsesOriginalInput(t *testing.T) {
+	orig, err := readCSVTable(strings.NewReader("adresse,latitude,longitude\na,1.5,2.5\nb,3.5,4.5\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	enriched, err := readCSVTable(strings.NewReader("adresse,latitude,longitude,result_score,result_status,result_banId,result_label\na,47.1,-2.1,0.9,ok,id-1,L\nb,47.1,-2.1,0.9,ok,id-1,L\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	groups, _ := groupDuplicates(enriched, orig, 0.5)
+	if len(groups) != 1 || len(groups[0].Members) != 2 {
+		t.Fatalf("groups = %+v", groups)
+	}
+	m := groups[0].Members[1].Fields
+	if m["latitude"] != "3.5" || m["longitude"] != "4.5" || m["adresse"] != "b" {
+		t.Fatalf("input fields = %v, want original row values", m)
+	}
+	if _, ok := m["result_score"]; ok {
+		t.Fatalf("input fields leaked result columns: %v", m)
+	}
+}
+
+func TestNonFiniteScoreIsNotTrusted(t *testing.T) {
+	for _, v := range []string{"NaN", "nan", "Inf", "-Inf", "+Infinity"} {
+		if got := parseFloatOr(v, -1); got != -1 {
+			t.Errorf("parseFloatOr(%q) = %v, want default", v, got)
+		}
+	}
+	tbl, err := readCSVTable(strings.NewReader("adresse,cp,result_score,result_score_next,result_label,result_type,result_postcode,result_status\n8 bd du port,44380,NaN,,8 Boulevard du Port,housenumber,44380,ok\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := triageRules{MinScore: 0.7, MinGap: 0.1, PostcodeColumn: "cp", AddressColumn: "adresse"}
+	if got, reasons := classifyTriageRow(tbl, tbl.Rows[0], rules); got == "ok" {
+		t.Fatalf("NaN score bucketed ok (reasons %v)", reasons)
+	}
+	if g, above := groupDuplicates(tbl, tbl, 0.5); len(g) != 0 || above != 0 {
+		t.Fatalf("NaN score counted in dedupe: groups=%v above=%d", g, above)
+	}
+}
+
+func TestNonFiniteFlagsRejected(t *testing.T) {
+	cases := [][]string{
+		{"triage", "examples/sample-geocoded.csv", "--min-score", "NaN"},
+		{"validate", "8 bd du port", "--min-gap", "NaN"},
+		{"crosscheck", "8 bd du port", "--lat", "NaN", "--lon", "2"},
+		{"crosscheck", "8 bd du port", "--lat", "47", "--lon", "2", "--max-m", "Inf"},
+		{"dedupe", "examples/sample-addresses.csv", "--min-score", "NaN", "--dry-run"},
+	}
+	for _, args := range cases {
+		testenv.Isolate(t)
+		cmd := RootCmd()
+		cmd.SetArgs(args)
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&out)
+		err := cmd.Execute()
+		if err == nil || !strings.Contains(err.Error(), "must be a finite number") {
+			t.Errorf("%v: err = %v, want finite-number usage error", args, err)
+		}
 	}
 }
