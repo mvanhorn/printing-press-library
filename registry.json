@@ -4004,6 +4004,12 @@
         "Get the full member roster of a starter pack, enriched with follower and post counts."
       ],
       "path": "library/social-and-messaging/bluesky",
+      "release": {
+        "cli_name": "bluesky-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:17:38Z",
+        "source_commit": "fc02341fe6bf40cc2dcb5cbce6666fce3fd65494"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
