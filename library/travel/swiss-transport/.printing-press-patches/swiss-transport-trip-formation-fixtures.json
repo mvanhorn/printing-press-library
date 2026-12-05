@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "swiss-transport-trip-formation-fixtures",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004311-c21d8083",
+  "base_printing_press_version": "4.36.2",
+  "summary": "trip and formation get real examples and pp:happy-args fixtures.",
+  "reason": "Generated examples ran with no id, which the API rejects with HTTP 400; formation trip ids are per-day so it declares a placeholder fixture.",
+  "files": [
+    "internal/cli/promoted_trip.go",
+    "internal/cli/promoted_formation.go"
+  ],
+  "validated_outcome": "live dogfood 139/139 pass",
+  "markers": [
+    "--number=707",
+    "--id=example-value"
+  ]
+}
