@@ -1,0 +1,1 @@
+Novel-features subagent output: 7 survivors (resolve, card, ndc audit, remap, class-overlap, valueset, crosswalk); killed: strengths, generic-swap, ingredients, ladder, release-diff, normalize, cache-search (reasons: thin wrappers or duplicates of survivors/framework search).
