@@ -391,6 +391,8 @@ func loadCandles(ctx context.Context, db *store.Store, pair string, src int, sin
 //     high is the max, low the min, close the latest bar's close, volume the
 //     snapshot volume plus those bars, and fetched_at the max.
 //
+// Only finer bars fetched after the snapshot extend it, so close always comes
+// from the most recently fetched data.
 // The finer bar that straddles the snapshot's fetch time is added pro-rata by
 // time (its share after the fetch), so volume is an estimate and the bucket
 // carries volume_approximate. A bucket no source covers from its start
@@ -489,6 +491,11 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 		var share float64
 		span := int64(src) * 60
 		for i, b := range bars {
+			// Only data fetched after the snapshot can extend it; an earlier
+			// fetch would roll prices back.
+			if b.FetchedAt <= snapAt {
+				continue
+			}
 			if b.Time >= snapAt {
 				after = append(after, b)
 			} else if b.Time+span > snapAt {
@@ -517,7 +524,11 @@ func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool
 		if b.Low < base.Low {
 			base.Low = b.Low
 		}
-		base.Close = b.Close
+		// Its close is only used when it is the newest data overall (no later
+		// bars extend the snapshot); otherwise the last later bar sets close.
+		if len(ext) == 0 && b.FetchedAt > base.FetchedAt {
+			base.Close = b.Close
+		}
 		base.Volume += b.Volume * straddleShare
 		base.Count += int64(math.Round(float64(b.Count) * straddleShare))
 		notional += b.VWAP * b.Volume * straddleShare

@@ -247,3 +247,20 @@ func TestMergeCandleSourcesNoSourceCoversStartIsGap(t *testing.T) {
 		t.Fatalf("expected coverage_gap and incomplete, got %+v", out[0])
 	}
 }
+
+func TestMergeCandleSourcesIgnoresFinerBarsFetchedBeforeSnapshot(t *testing.T) {
+	// Greptile scenario: 1-minute pulled at 19:00:20, daily pulled at 19:00:30.
+	// The 19:00 minute bar spans the snapshot time but is older data, so the
+	// daily snapshot's close and volume must stand.
+	day := int64(1796428800)
+	minuteAt, dailyAt := day+19*3600+20, day+19*3600+30
+	raw := map[int][]candle{
+		1440: {{Time: day, Open: 50, High: 60, Low: 40, Close: 58, Volume: 1000, VWAP: 50, FetchedAt: dailyAt}},
+		1:    {{Time: day + 19*3600, Open: 55, High: 56, Low: 54, Close: 55, Volume: 10, VWAP: 55, Count: 4, FetchedAt: minuteAt}},
+	}
+	out := mergeCandleSources([]int{1440, 1}, raw, 1440, dailyAt+60)
+	got := out[0]
+	if got.Close != 58 || got.Volume != 1000 || got.VolumeApproximate || got.FetchedAt != dailyAt {
+		t.Fatalf("older minute data must not roll back the daily snapshot, got %+v", got)
+	}
+}
