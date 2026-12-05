@@ -164,6 +164,9 @@ large datasets as it has no memory pressure.`,
 				if config.paginationType == "" || len(items) == 0 || (limit > 0 && count >= limit) {
 					break
 				}
+				if config.paginationType == "page" && resourceLastPage(data) {
+					break
+				}
 				page++
 				var stop bool
 				cursor, stop, err = resourceNextCursor(config, cursor, nextCursor, hasMore)

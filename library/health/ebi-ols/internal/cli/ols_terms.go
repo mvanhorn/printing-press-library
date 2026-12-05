@@ -418,6 +418,7 @@ func readTermInputs(args []string, file string, stdin io.Reader) ([]string, erro
 var resultKeepFields = []string{
 	"input", "kind", "found", "obo_id", "label", "iri", "ontology", "definition",
 	"is_obsolete", "replaced_by", "source", "target", "method", "via", "error",
+	"definition_error",
 }
 
 // pickDefinition chooses the definition from an OLS v2 class document.
@@ -497,17 +498,15 @@ func rawStrings(raw json.RawMessage) []string {
 	return many
 }
 
-// termDefinition fetches the term's definition via the OLS v2 class endpoint,
-// falling back to the first v1 description when v2 has none.
-func termDefinition(ctx context.Context, c olsGetter, t olsTerm) string {
+// termDefinition fetches the term's definition via the OLS v2 class endpoint.
+// It never falls back to the v1 description: that array mixes rdfs:comment
+// text in before the definition, so a comment could be shown as a definition.
+// A failed v2 request is returned so callers can report it.
+func termDefinition(ctx context.Context, c olsGetter, t olsTerm) (string, error) {
 	path := replacePathParam(replacePathParam("/v2/ontologies/{onto}/classes/{iri}", "onto", t.OntologyName), "iri", t.IRI)
-	if raw, err := c.Get(ctx, path, nil); err == nil {
-		if d := pickDefinition(raw); d != "" {
-			return d
-		}
+	raw, err := c.Get(ctx, path, nil)
+	if err != nil {
+		return "", fmt.Errorf("definition lookup failed: %w", err)
 	}
-	if len(t.Description) > 0 {
-		return t.Description[0]
-	}
-	return ""
+	return pickDefinition(raw), nil
 }

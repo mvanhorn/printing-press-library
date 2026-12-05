@@ -26,20 +26,30 @@ type mapResult struct {
 func mapTerm(ctx context.Context, c olsGetter, src olsTerm, target string) (mapResult, error) {
 	s := summarize(src)
 	res := mapResult{Source: &s, Method: "none"}
-	verify := func(ref string) (*termSummary, bool) {
+	// verify returns the target-ontology term for ref. A lookup error is
+	// returned, not treated as a miss, so a failed request never lets a
+	// weaker method (or none) stand in for the stronger mapping.
+	verify := func(ref string) (*termSummary, error) {
 		t, ok, err := lookupTerm(ctx, c, ref, "")
-		if err != nil || !ok || !strings.EqualFold(t.OntologyName, target) {
-			return nil, false
+		if err != nil {
+			return nil, fmt.Errorf("checking %s: %w", ref, err)
+		}
+		if !ok || !strings.EqualFold(t.OntologyName, target) {
+			return nil, nil
 		}
 		ts := summarize(t)
-		return &ts, true
+		return &ts, nil
 	}
 	if strings.EqualFold(src.OntologyName, target) && !src.IsObsolete {
 		res.Target, res.Method = &s, "same_ontology"
 		return res, nil
 	}
 	if ref := replacementRef(src.TermReplacedBy); ref != "" {
-		if ts, ok := verify(ref); ok {
+		ts, err := verify(ref)
+		if err != nil {
+			return res, err
+		}
+		if ts != nil {
 			res.Target, res.Method, res.Via = ts, "replaced_by", ref
 			return res, nil
 		}
@@ -49,7 +59,11 @@ func mapTerm(ctx context.Context, c olsGetter, src olsTerm, target string) (mapR
 		if x.Prefix != prefix {
 			continue
 		}
-		if ts, ok := verify(x.CURIE); ok {
+		ts, err := verify(x.CURIE)
+		if err != nil {
+			return res, err
+		}
+		if ts != nil {
 			res.Target, res.Method, res.Via = ts, "xref", x.CURIE
 			return res, nil
 		}
@@ -80,7 +94,9 @@ func newNovelMapCmd(flags *rootFlags) *cobra.Command {
 		Long: `Find the equivalent of each input term in the --to ontology. The lookup tries, in
 order: the term itself, its OLS replacement, a cross-reference with the target
 prefix, then an exact label and exact synonym search in the target ontology.
-The method field says which step matched (or none).
+The method field says which step matched (or none). If a lookup request fails,
+the row's method is "error" with the message in error, and the command exits 5
+after printing every row.
 
 Use this command to translate terms into a named target ontology. Do NOT use it to canonicalize IDs within their own ontology; use 'resolve' instead. Do NOT use it to list all xrefs; use 'xrefs' instead.`,
 		Example: `  ebi-ols-pp-cli map HP:0001250 --to ncit --agent
@@ -107,9 +123,11 @@ Use this command to translate terms into a named target ontology. Do NOT use it 
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			results := make([]mapResult, 0, len(inputs))
+			hadErr := false
 			for _, in := range inputs {
 				src, ok, err := lookupTerm(ctx, c, in, "")
 				if err != nil {
+					hadErr = true
 					results = append(results, mapResult{Input: in, Method: "none", Error: err.Error()})
 					continue
 				}
@@ -120,11 +138,21 @@ Use this command to translate terms into a named target ontology. Do NOT use it 
 				r, err := mapTerm(ctx, c, src, to)
 				r.Input = in
 				if err != nil {
+					// Report the failure instead of a method:none row that
+					// looks like a confirmed absence.
+					hadErr = true
+					r.Target, r.Method, r.Via = nil, "error", ""
 					r.Error = err.Error()
 				}
 				results = append(results, r)
 			}
-			return printJSONFilteredKeep(cmd.OutOrStdout(), results, flags, resultKeepFields...)
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), results, flags, resultKeepFields...); err != nil {
+				return err
+			}
+			if hadErr {
+				return apiErr(fmt.Errorf("some lookups failed; results are partial, see the error fields"))
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&to, "to", "", "Target ontology ID, e.g. mondo, hp, ncit (required)")

@@ -22,6 +22,9 @@ type resolveResult struct {
 	IsObsolete bool         `json:"is_obsolete"`
 	ReplacedBy *termSummary `json:"replaced_by,omitempty"`
 	Error      string       `json:"error,omitempty"`
+	// DefinitionError is set when the definition lookup failed; the term
+	// itself resolved, so the row is still usable.
+	DefinitionError string `json:"definition_error,omitempty"`
 }
 
 func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
@@ -31,7 +34,10 @@ func newNovelResolveCmd(flags *rootFlags) *cobra.Command {
 		Short: "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement.",
 		Long: `Resolve each input (CURIE such as HP:0001250, full IRI, or an exact label such as
 "type 2 diabetes mellitus") to its term in the defining ontology. Obsolete terms
-report the replacement OLS records in term_replaced_by.
+report the replacement OLS records in term_replaced_by. Definitions come from
+the OLS v2 class record only; if that request fails, definition is empty and
+definition_error says why. Any failed lookup makes the command exit 5 after
+printing every row.
 
 Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT use it to translate a term into another ontology; use 'map' instead. Do NOT use it to list every cross-reference; use 'xrefs' instead.`,
 		Example: `  ebi-ols-pp-cli resolve HP:0001250 MONDO:0005148 --agent
@@ -57,18 +63,25 @@ Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			results := make([]resolveResult, 0, len(inputs))
+			hadErr := false
 			for _, in := range inputs {
 				r := resolveResult{Input: in, Kind: classifyTermInput(in)}
 				t, ok, err := lookupTerm(ctx, c, in, ontology)
 				if err != nil {
 					r.Error = err.Error()
+					hadErr = true
 					results = append(results, r)
 					continue
 				}
 				if ok {
 					r.Found = true
 					r.OboID, r.Label, r.IRI, r.Ontology, r.IsObsolete = t.OboID, t.Label, t.IRI, t.OntologyName, t.IsObsolete
-					r.Definition = termDefinition(ctx, c, t)
+					def, derr := termDefinition(ctx, c, t)
+					r.Definition = def
+					if derr != nil {
+						r.DefinitionError = derr.Error()
+						hadErr = true
+					}
 					if ref := replacementRef(t.TermReplacedBy); ref != "" {
 						if rt, rok, rerr := lookupTerm(ctx, c, ref, ""); rerr == nil && rok {
 							s := summarize(rt)
@@ -84,7 +97,13 @@ Use this command to canonicalize IDs or labels and detect obsolete terms. Do NOT
 				}
 				results = append(results, r)
 			}
-			return printJSONFilteredKeep(cmd.OutOrStdout(), results, flags, resultKeepFields...)
+			if err := printJSONFilteredKeep(cmd.OutOrStdout(), results, flags, resultKeepFields...); err != nil {
+				return err
+			}
+			if hadErr {
+				return apiErr(fmt.Errorf("some lookups failed; results are partial, see the error and definition_error fields"))
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&file, "file", "", "Read one term per line from this file ('-' for stdin)")

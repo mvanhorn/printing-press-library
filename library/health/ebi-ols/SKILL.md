@@ -538,7 +538,7 @@ Explicit flags always win over profile values; profile values win over defaults.
 | 1 | `is-a`: at least one term does not fall under `--under` (exit 5 if a lookup failed) |
 | 2 | Usage error (wrong arguments) |
 | 3 | Resource not found |
-| 5 | API error (upstream issue) |
+| 5 | API error (upstream issue). `resolve`, `map` and `is-a` also exit 5 after printing partial results when a lookup failed; check each row's `error` or `definition_error` |
 | 7 | Rate limited or blocked by a firewall or bot challenge (back off; do not retry immediately) |
 | 10 | Config error |
 

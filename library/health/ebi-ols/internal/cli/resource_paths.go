@@ -241,7 +241,8 @@ func resourcePageParams(config resourceReadConfig, cursor string, page int, rema
 		case "offset":
 			params[config.cursorParam] = strconv.Itoa(page * stride)
 		case "page":
-			params[config.cursorParam] = strconv.Itoa(page + 1)
+			// OLS pages are zero-based: the first request is page=0.
+			params[config.cursorParam] = strconv.Itoa(page)
 		default:
 			if cursor != "" {
 				params[config.cursorParam] = cursor
@@ -249,6 +250,21 @@ func resourcePageParams(config resourceReadConfig, cursor string, page int, rema
 		}
 	}
 	return params
+}
+
+// resourceLastPage reports whether a page-paginated OLS response is the last
+// page, using the HAL page block ({"page":{"number":N,"totalPages":M}}).
+func resourceLastPage(data json.RawMessage) bool {
+	var env struct {
+		Page *struct {
+			Number     int `json:"number"`
+			TotalPages int `json:"totalPages"`
+		} `json:"page"`
+	}
+	if json.Unmarshal(data, &env) != nil || env.Page == nil {
+		return false
+	}
+	return env.Page.Number+1 >= env.Page.TotalPages
 }
 
 func resourceNextCursor(config resourceReadConfig, current, next string, hasMore bool) (string, bool, error) {

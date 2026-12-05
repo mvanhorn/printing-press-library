@@ -432,7 +432,7 @@ This CLI is designed for AI agent consumption:
 - **Offline-friendly** - sync/search commands can use the local SQLite store when available
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
-Exit codes: `0` success, `1` an `is-a` check where at least one term is not under `--under`, `2` usage error, `3` not found, `5` API error, `7` rate limited or blocked, `10` config error.
+Exit codes: `0` success, `1` an `is-a` check where at least one term is not under `--under`, `2` usage error, `3` not found, `5` API error (also when `resolve`, `map` or `is-a` printed partial results because a lookup failed; see each row's `error` or `definition_error`), `7` rate limited or blocked, `10` config error.
 
 ## Health Check
 
