@@ -18710,6 +18710,56 @@
       }
     },
     {
+      "name": "languagetool",
+      "category": "productivity",
+      "api": "LanguageTool",
+      "description": "Lint prose like code: grammar, style and spelling checks for text, files and git diffs, keyless on the free tier or any self-hosted LanguageTool server.",
+      "homepage": "https://languagetool.org",
+      "search_terms": [
+        "languagetool",
+        "languagetool-pp-cli",
+        "Lint prose like code: grammar, style and spelling checks for text, files and git diffs, keyless on the free tier or any self-hosted LanguageTool server.",
+        "Free local word list",
+        "words add",
+        "Keep a project word list so product names and jargon stop showing up as spelling errors, without a premium account.",
+        "Recurring-rule stats",
+        "stats",
+        "See which rules, categories, issue types or files produce the most matches across every stored check run.",
+        "Baseline gating",
+        "baseline diff",
+        "Compare current matches to a saved baseline snapshot and fail CI only on matches that are new.",
+        "CI report export",
+        "report",
+        "Render the last check run as GitHub annotations, SARIF, JUnit or checkstyle.",
+        "Free-tier budget planner",
+        "budget",
+        "Know how many requests and minutes a batch of files will take under the free-tier limits before sending anything.",
+        "Changed-lines check",
+        "changed",
+        "Check only the lines a git diff touched, so PR checks stay fast and on-topic."
+      ],
+      "path": "library/productivity/languagetool",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "languagetool-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 2,
+        "public_tool_count": 2,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "lawhub",
       "category": "education",
       "api": "LawHub",
