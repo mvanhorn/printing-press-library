@@ -7,6 +7,7 @@ package cli
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -81,6 +82,13 @@ func newNovelValuesCmd(flags *rootFlags) *cobra.Command {
 					}
 				}
 			}
+			fieldNames := make([]string, 0, len(meta.Columns))
+			for _, col := range meta.Columns {
+				fieldNames = append(fieldNames, col.FieldName)
+			}
+			if err := checkRequestedColumns(id, want, fieldNames); err != nil {
+				return usageErr(err)
+			}
 			out := datasetProfile{ID: id, Name: meta.Name, Columns: []columnProfile{}}
 			if cnt, err := sodaRows(ctx, flags, id, map[string]string{"$select": "count(*) AS n"}); err != nil {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: row count unavailable: %v\n", err)
@@ -135,4 +143,56 @@ func newNovelValuesCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&flagTop, "top", 10, "Distinct values to show per text column")
 	cmd.Flags().IntVar(&flagMaxColumns, "max-columns", 5, "Max columns to profile when --column is not set (each costs one API call)")
 	return cmd
+}
+
+// checkRequestedColumns rejects any --column value that is not a field of the
+// dataset, naming each unknown column and up to three close matches, so a typo
+// never silently drops a requested column from the profile.
+func checkRequestedColumns(id string, want map[string]bool, fieldNames []string) error {
+	if len(want) == 0 {
+		return nil
+	}
+	known := map[string]bool{}
+	for _, f := range fieldNames {
+		known[strings.ToLower(f)] = true
+	}
+	var unknown []string
+	for w := range want {
+		if !known[w] {
+			unknown = append(unknown, w)
+		}
+	}
+	if len(unknown) == 0 {
+		return nil
+	}
+	sort.Strings(unknown)
+	var parts []string
+	for _, u := range unknown {
+		type cand struct {
+			name string
+			dist int
+		}
+		var cands []cand
+		for _, f := range fieldNames {
+			if strings.HasPrefix(f, ":") {
+				continue
+			}
+			lf := strings.ToLower(f)
+			d := levenshteinDistance(u, lf)
+			if d <= 3 || strings.Contains(lf, u) || strings.Contains(u, lf) {
+				cands = append(cands, cand{f, d})
+			}
+		}
+		sort.SliceStable(cands, func(i, j int) bool { return cands[i].dist < cands[j].dist })
+		msg := fmt.Sprintf("%q", u)
+		if len(cands) > 0 {
+			var names []string
+			for i := 0; i < len(cands) && i < 3; i++ {
+				names = append(names, cands[i].name)
+			}
+			msg += " (did you mean " + strings.Join(names, ", ") + "?)"
+		}
+		parts = append(parts, msg)
+	}
+	return fmt.Errorf("unknown column(s) in %s: %s; run 'cdc-data-pp-cli views %s' to list columns", id, strings.Join(parts, "; "), id)
 }

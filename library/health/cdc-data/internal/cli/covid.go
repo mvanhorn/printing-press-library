@@ -22,11 +22,13 @@ type covidWeek struct {
 type covidSummary struct {
 	State             string      `json:"state"`
 	DataAsOf          string      `json:"data_as_of"`
-	Last4CovidDeaths  float64     `json:"last_4_weeks_covid_deaths"`
-	Prior4CovidDeaths float64     `json:"prior_4_weeks_covid_deaths"`
+	Last4CovidDeaths  *float64    `json:"last_4_weeks_covid_deaths"`
+	Prior4CovidDeaths *float64    `json:"prior_4_weeks_covid_deaths"`
 	ChangePct         *float64    `json:"change_pct"`
 	Last4Suppressed   int         `json:"last_4_weeks_suppressed"`
 	Prior4Suppressed  int         `json:"prior_4_weeks_suppressed"`
+	SuppressedWeeks   int         `json:"suppressed_weeks"`
+	Note              string      `json:"note,omitempty"`
 	Weeks             []covidWeek `json:"weeks"`
 }
 
@@ -39,8 +41,8 @@ func newNovelCovidCmd(flags *rootFlags) *cobra.Command {
 		Short: "Weekly COVID-19 deaths and percent of expected deaths for a state, with the change over the prior four weeks.",
 		Long: "Use this command for weekly COVID-19 death counts and excess-death percentage by state, from CDC's provisional weekly\n" +
 			"counts (r8kw-7aab). Recent weeks are provisional and incomplete (check percent_of_expected_deaths), and counts of 1-9\n" +
-			"are suppressed (shown as null). change_pct compares the last 4 weeks with the 4 before and is null when either window\n" +
-			"has a suppressed week or fewer than 4 weeks. --csv emits the weekly rows only.\n" +
+			"are suppressed (shown as null). The 4-week totals and change_pct are null when a window has a suppressed week or fewer\n" +
+			"than 4 weeks; suppressed_weeks and note explain why. --csv emits the weekly rows only.\n" +
 			"Do NOT use this command for overdose deaths; use 'overdose' instead.",
 		Example:     "  cdc-data-pp-cli covid --state Washington --weeks 12",
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
@@ -69,37 +71,62 @@ func newNovelCovidCmd(flags *rootFlags) *cobra.Command {
 			if len(rows) == 0 {
 				return notFoundErr(fmt.Errorf("no weekly rows for state %q; use the full state name (e.g. Washington, New York City) or United States", flagState))
 			}
-			out := covidSummary{State: flagState, Weeks: []covidWeek{}}
-			for i, r := range rows {
-				if i == 0 {
-					out.State = cellString(r["state"])
-					out.DataAsOf = strings.TrimSuffix(cellString(r["data_as_of"]), "T00:00:00.000")
-				}
-				w := covidWeek{
-					WeekEnding: strings.TrimSuffix(cellString(r["week_ending_date"]), "T00:00:00.000"), MMWRWeek: cellString(r["mmwr_week"]),
-					CovidDeaths: optFloat(r["covid_19_deaths"]), TotalDeaths: optFloat(r["total_deaths"]), PercentOfExpectedDeaths: optFloat(r["percent_of_expected_deaths"]),
-				}
-				switch {
-				case i < 4 && w.CovidDeaths != nil:
-					out.Last4CovidDeaths += *w.CovidDeaths
-				case i < 4:
-					out.Last4Suppressed++
-				case i < 8 && w.CovidDeaths != nil:
-					out.Prior4CovidDeaths += *w.CovidDeaths
-				case i < 8:
-					out.Prior4Suppressed++
-				}
-				if i < flagWeeks {
-					out.Weeks = append(out.Weeks, w)
-				}
-			}
-			if len(rows) >= 8 && out.Last4Suppressed == 0 && out.Prior4Suppressed == 0 {
-				out.ChangePct = pctChange(out.Last4CovidDeaths, out.Prior4CovidDeaths)
-			}
+			out := summarizeCovid(flagState, rows, flagWeeks)
 			return emitNovel(cmd, flags, out)
 		},
 	}
 	cmd.Flags().StringVar(&flagState, "state", "United States", "State name as CDC writes it (e.g. Washington, New York City), or United States")
 	cmd.Flags().IntVar(&flagWeeks, "weeks", 12, "Number of most recent weeks to return")
 	return cmd
+}
+
+// summarizeCovid builds the 4-week window totals. A window total is null when
+// any week in it is suppressed (CDC hides counts of 1-9) or the window is
+// short, because a sum that treats suppressed weeks as zero understates deaths.
+func summarizeCovid(state string, rows []map[string]any, weeks int) covidSummary {
+	out := covidSummary{State: state, Weeks: []covidWeek{}}
+	var last4, prior4 float64
+	var last4n, prior4n int
+	for i, r := range rows {
+		if i == 0 {
+			out.State = cellString(r["state"])
+			out.DataAsOf = strings.TrimSuffix(cellString(r["data_as_of"]), "T00:00:00.000")
+		}
+		w := covidWeek{
+			WeekEnding: strings.TrimSuffix(cellString(r["week_ending_date"]), "T00:00:00.000"), MMWRWeek: cellString(r["mmwr_week"]),
+			CovidDeaths: optFloat(r["covid_19_deaths"]), TotalDeaths: optFloat(r["total_deaths"]), PercentOfExpectedDeaths: optFloat(r["percent_of_expected_deaths"]),
+		}
+		switch {
+		case i < 4 && w.CovidDeaths != nil:
+			last4 += *w.CovidDeaths
+			last4n++
+		case i < 4:
+			out.Last4Suppressed++
+		case i < 8 && w.CovidDeaths != nil:
+			prior4 += *w.CovidDeaths
+			prior4n++
+		case i < 8:
+			out.Prior4Suppressed++
+		}
+		if i < weeks {
+			out.Weeks = append(out.Weeks, w)
+		}
+	}
+	out.SuppressedWeeks = out.Last4Suppressed + out.Prior4Suppressed
+	if last4n == 4 {
+		out.Last4CovidDeaths = &last4
+	}
+	if prior4n == 4 {
+		out.Prior4CovidDeaths = &prior4
+	}
+	if out.Last4CovidDeaths != nil && out.Prior4CovidDeaths != nil {
+		out.ChangePct = pctChange(last4, prior4)
+	}
+	switch {
+	case out.SuppressedWeeks > 0:
+		out.Note = fmt.Sprintf("%d week(s) in the last 8 have suppressed counts (1-9 deaths); window totals with a suppressed week and change_pct are null", out.SuppressedWeeks)
+	case len(rows) < 8:
+		out.Note = "fewer than 8 weekly rows; window totals that are incomplete and change_pct are null"
+	}
+	return out
 }
