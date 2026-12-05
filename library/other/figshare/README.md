@@ -174,7 +174,7 @@ figshare-pp-cli manifest article 33458047
   ```bash
   figshare-pp-cli diff-versions 33458047 --agent
   ```
-- **`verify`** — Check a local folder against the deposit's md5 checksums.
+- **`verify`** — Check a local folder against the deposit's md5 checksums (CLI-only, not exposed over MCP). Files with no published checksum report unverified and fail `--fail-on-mismatch` unless `--allow-unverified` is set.
 
   _Use after downloading a dataset to prove the local copy matches the deposit._
 
@@ -395,7 +395,7 @@ List and read projects
 ### verify
 
 
-- **`figshare-pp-cli verify`** - Check a local folder against the deposit's md5 checksums.
+- **`figshare-pp-cli verify`** - Check a local folder against the deposit's md5 checksums (CLI-only, not exposed over MCP).
 
 
 

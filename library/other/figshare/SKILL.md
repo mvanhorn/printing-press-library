@@ -74,7 +74,7 @@ Do not use this CLI for:
   ```bash
   figshare-pp-cli diff-versions 33458047 --agent
   ```
-- **`verify`** — Check a local folder against the deposit's md5 checksums.
+- **`verify`** — Check a local folder against the deposit's md5 checksums (CLI-only, not exposed over MCP). Files with no published checksum report unverified and fail `--fail-on-mismatch` unless `--allow-unverified` is set.
 
   _Use after downloading a dataset to prove the local copy matches the deposit._
 
@@ -177,7 +177,7 @@ Do not use this CLI for:
 **verify**
 
 
-- `figshare-pp-cli verify` — Check a local folder against the deposit's md5 checksums.
+- `figshare-pp-cli verify` — Check a local folder against the deposit's md5 checksums (CLI-only, not exposed over MCP).
 
 
 
@@ -230,6 +230,7 @@ A BibTeX entry built from the article metadata (raw text in a terminal; piped or
 
 - Figshare's public API omits the license for many items, so `doi` shows an empty license and `reuse-check` reports "unknown"; unknown licenses fail any `--require` allowlist.
 - `manifest` and `reuse-check` stop after `--max-articles` (default 200) container items; check the `truncated` field and raise the flag for large collections.
+- `reuse-check --fail` exits 6 when the audit stopped at `--max-articles` (`complete: false`), not only on violations.
 - File contents are never downloaded; `manifest` lists download URLs only.
 - Search titles from Figshare contain highlight markup; `find` strips it, raw `articles search` does not.
 

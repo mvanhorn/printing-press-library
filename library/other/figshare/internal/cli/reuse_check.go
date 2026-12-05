@@ -32,6 +32,7 @@ type reuseView struct {
 	ArticlesChecked int              `json:"articles_checked"`
 	Violations      int              `json:"violations"`
 	Truncated       bool             `json:"truncated"`
+	Complete        bool             `json:"complete"`
 	Items           []reuseRow       `json:"items"`
 	FetchFailures   []fsFetchFailure `json:"fetch_failures,omitempty"`
 }
@@ -68,8 +69,9 @@ For every article in the target, reports the license, embargo and confidentialit
 flags. An item is flagged when it is embargoed or confidential, or when --require
 is set and its license is not in the allowlist. Items whose license Figshare's
 public API does not return are reported as "unknown" and fail an allowlist.
-Exit code is 0 unless --fail is set, in which case any flagged item, or any
-item that could not be checked, exits 6.`, "\n"),
+Exit code is 0 unless --fail is set, in which case any flagged item, any item
+that could not be checked, or an audit cut short by --max-articles (complete:
+false) exits 6.`, "\n"),
 		Example: strings.Trim(`
   figshare-pp-cli reuse-check article 33458047
   figshare-pp-cli reuse-check collection 8887841 --require "CC BY 4.0,CC0" --agent
@@ -145,6 +147,10 @@ item that could not be checked, exits 6.`, "\n"),
 					view.Violations++
 				}
 			}
+			view.Complete = !view.Truncated && len(view.FetchFailures) == 0
+			if view.Truncated {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: audit incomplete: stopped after %d articles; raise --max-articles to check the rest\n", maxArticles)
+			}
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d article lookups failed; checked the remaining %d\n",
 					len(view.FetchFailures), len(articles), view.ArticlesChecked)
@@ -162,6 +168,9 @@ item that could not be checked, exits 6.`, "\n"),
 				}
 				_ = tw.Flush()
 				fmt.Fprintf(cmd.OutOrStdout(), "\n%d of %d items flagged\n", view.Violations, view.ArticlesChecked)
+				if view.Truncated {
+					fmt.Fprintf(cmd.OutOrStdout(), "Audit incomplete: stopped after %d articles (raise --max-articles)\n", maxArticles)
+				}
 				if len(view.FetchFailures) > 0 {
 					fmt.Fprintf(cmd.OutOrStdout(), "%d items could not be checked (see fetch_failures in --json)\n", len(view.FetchFailures))
 				}
@@ -171,7 +180,7 @@ item that could not be checked, exits 6.`, "\n"),
 			if len(articles) > 0 && view.ArticlesChecked == 0 {
 				return apiErr(fmt.Errorf("all %d article lookups failed: %s", len(articles), view.FetchFailures[0].Error))
 			}
-			if fail && (view.Violations > 0 || len(view.FetchFailures) > 0) {
+			if fail && reuseGateFails(view) {
 				return &cliError{code: 6, err: errReuseViolations}
 			}
 			return nil
@@ -179,7 +188,7 @@ item that could not be checked, exits 6.`, "\n"),
 	}
 	cmd.Flags().StringVar(&require, "require", "", "Comma-separated allowed licenses (e.g. \"CC BY 4.0,CC0\" or cc-by,cc0)")
 	cmd.Flags().IntVar(&maxArticles, "max-articles", 200, "Maximum container articles to check")
-	cmd.Flags().BoolVar(&fail, "fail", false, "Exit 6 when any item is flagged or could not be checked")
+	cmd.Flags().BoolVar(&fail, "fail", false, "Exit 6 when any item is flagged, could not be checked, or the audit stopped at --max-articles")
 	return cmd
 }
 
@@ -208,4 +217,10 @@ func evaluateReuse(a fsArticle, allowed map[string]bool) reuseRow {
 	}
 	row.OK = len(row.Problems) == 0
 	return row
+}
+
+// reuseGateFails reports whether --fail must exit non-zero: any flagged item, any
+// item that could not be checked, or an audit cut short by --max-articles.
+func reuseGateFails(v reuseView) bool {
+	return v.Violations > 0 || len(v.FetchFailures) > 0 || !v.Complete
 }

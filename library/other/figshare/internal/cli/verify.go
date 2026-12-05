@@ -20,7 +20,7 @@ import (
 
 type verifyEntry struct {
 	Name         string `json:"name"`
-	Status       string `json:"status"` // match, mismatch, missing_local, size_mismatch, no_checksum, link_only
+	Status       string `json:"status"` // match, mismatch, missing_local, size_mismatch, unverified, link_only
 	ExpectedMD5  string `json:"expected_md5,omitempty"`
 	LocalMD5     string `json:"local_md5,omitempty"`
 	ExpectedSize int64  `json:"expected_size"`
@@ -35,6 +35,7 @@ type verifyView struct {
 	Matched    int           `json:"matched"`
 	Mismatched int           `json:"mismatched"`
 	Missing    int           `json:"missing_local"`
+	Unverified int           `json:"unverified"`
 	Files      []verifyEntry `json:"files"`
 	ExtraLocal []string      `json:"extra_local"`
 }
@@ -45,7 +46,7 @@ var errVerifyMismatch = errors.New("local files do not match the deposit")
 func newNovelVerifyCmd(flags *rootFlags) *cobra.Command {
 	var dir string
 	var version int
-	var failOnMismatch bool
+	var failOnMismatch, allowUnverified bool
 	cmd := &cobra.Command{
 		Use:   "verify [article-id-or-doi]",
 		Short: "Check a local folder against the deposit's md5 checksums.",
@@ -53,10 +54,15 @@ func newNovelVerifyCmd(flags *rootFlags) *cobra.Command {
 Fetch the public file list (name, size, md5) for an article and compare it with
 the files in --dir. Local files are hashed on this machine; nothing is downloaded.
 
-Each deposited file is reported as match, mismatch, size_mismatch, missing_local
-or no_checksum, and files in --dir that are not in the deposit are listed under
-extra_local. Exit code is 0 unless --fail-on-mismatch is set, in which case any
-non-match exits 6.`, "\n"),
+Each deposited file is reported as match, mismatch, size_mismatch, missing_local,
+unverified (Figshare published no checksum, so only the size could be compared)
+or link_only, and files in --dir that are not in the deposit are listed under
+extra_local. ok is true only when every file matched by checksum, unless
+--allow-unverified is set. Exit code is 0 unless --fail-on-mismatch is set, in
+which case any non-match (including unverified files) exits 6.
+
+This command reads the local filesystem, so it is CLI-only and not exposed as an
+MCP tool.`, "\n"),
 		Example: strings.Trim(`
   figshare-pp-cli verify 33458047 --dir ./data
   figshare-pp-cli verify 10.6084/m9.figshare.33458047.v1 --dir ./data --fail-on-mismatch --agent`, "\n"),
@@ -65,7 +71,7 @@ non-match exits 6.`, "\n"),
 			"pp:data-source":      "live",
 			"pp:happy-args":       "article=33458047;--dir=.",
 			"pp:typed-exit-codes": "0,6",
-			"mcp:read-flags":      "dir",
+			"mcp:hidden":          "true",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
@@ -112,7 +118,7 @@ non-match exits 6.`, "\n"),
 			if err != nil {
 				return err
 			}
-			view, err := verifyAgainstDir(dir, files)
+			view, err := verifyAgainstDir(dir, files, allowUnverified)
 			if err != nil {
 				return err
 			}
@@ -125,8 +131,8 @@ non-match exits 6.`, "\n"),
 					fmt.Fprintf(tw, "%s\t%s\t%s\n", e.Status, termSafe(e.Name), termSafe(e.ExpectedMD5))
 				}
 				_ = tw.Flush()
-				fmt.Fprintf(out, "\n%d matched, %d mismatched, %d missing locally, %d extra local files\n",
-					view.Matched, view.Mismatched, view.Missing, len(view.ExtraLocal))
+				fmt.Fprintf(out, "\n%d matched, %d mismatched, %d missing locally, %d unverified (no published checksum), %d extra local files\n",
+					view.Matched, view.Mismatched, view.Missing, view.Unverified, len(view.ExtraLocal))
 			} else if err := printJSONFiltered(cmd.OutOrStdout(), view, flags); err != nil {
 				return err
 			}
@@ -137,13 +143,14 @@ non-match exits 6.`, "\n"),
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "Local directory holding the downloaded files")
+	cmd.Flags().BoolVar(&allowUnverified, "allow-unverified", false, "Treat files without a published checksum but with a matching size as OK")
 	cmd.Flags().IntVar(&version, "version", 0, "Article version to verify against (default: DOI .vN suffix, else latest)")
 	cmd.Flags().BoolVar(&failOnMismatch, "fail-on-mismatch", false, "Exit 6 when any file does not match")
 	return cmd
 }
 
 // verifyAgainstDir compares deposit files with the top-level files of dir.
-func verifyAgainstDir(dir string, files []fsFile) (verifyView, error) {
+func verifyAgainstDir(dir string, files []fsFile, allowUnverified bool) (verifyView, error) {
 	view := verifyView{Dir: dir, Files: make([]verifyEntry, 0, len(files)), ExtraLocal: make([]string, 0)}
 	expected := map[string]bool{}
 	for _, f := range files {
@@ -169,7 +176,8 @@ func verifyAgainstDir(dir string, files []fsFile) (verifyView, error) {
 			switch {
 			case e.ExpectedMD5 == "":
 				if st.Size() == f.Size {
-					e.Status = "no_checksum"
+					e.Status = "unverified"
+					view.Unverified++
 				} else {
 					e.Status = "size_mismatch"
 					view.Mismatched++
@@ -194,7 +202,7 @@ func verifyAgainstDir(dir string, files []fsFile) (verifyView, error) {
 		}
 	}
 	sort.Strings(view.ExtraLocal)
-	view.OK = view.Mismatched == 0 && view.Missing == 0
+	view.OK = view.Mismatched == 0 && view.Missing == 0 && (view.Unverified == 0 || allowUnverified)
 	return view, nil
 }
 

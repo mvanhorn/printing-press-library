@@ -226,7 +226,7 @@ func TestVerifyAgainstDir(t *testing.T) {
 		{Name: "b.txt", ComputedMD5: "00000000000000000000000000000000", Size: 7},
 		{Name: "c.txt", ComputedMD5: "ffffffffffffffffffffffffffffffff", Size: 3},
 	}
-	v, err := verifyAgainstDir(dir, files)
+	v, err := verifyAgainstDir(dir, files, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,11 +236,11 @@ func TestVerifyAgainstDir(t *testing.T) {
 	if len(v.ExtraLocal) != 1 || v.ExtraLocal[0] != "extra.bin" {
 		t.Errorf("extra_local = %v", v.ExtraLocal)
 	}
-	link, _ := verifyAgainstDir(dir, []fsFile{files[0], {Name: "remote.zip", IsLinkOnly: true}})
+	link, _ := verifyAgainstDir(dir, []fsFile{files[0], {Name: "remote.zip", IsLinkOnly: true}}, false)
 	if !link.OK || link.Files[1].Status != "link_only" {
 		t.Errorf("link-only files must not count as missing: %+v", link)
 	}
-	all, _ := verifyAgainstDir(dir, files[:1])
+	all, _ := verifyAgainstDir(dir, files[:1], false)
 	if !all.OK {
 		t.Errorf("single matching file should be ok: %+v", all)
 	}
@@ -264,5 +264,79 @@ func TestStripDOIVersion(t *testing.T) {
 	}
 	if stripDOIVersion("10.1371/journal.pone.0000001.g009") == stripDOIVersion("10.1371/journal.pone.0000001") {
 		t.Error("figure DOI must not equal paper DOI")
+	}
+}
+
+// Greptile #2581: a size-only match without a published checksum must not pass.
+func TestVerifyUnverifiedIsNotOK(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("hello\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	files := []fsFile{{Name: "a.txt", Size: 6}}
+	v, err := verifyAgainstDir(dir, files, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.OK || v.Unverified != 1 || v.Files[0].Status != "unverified" {
+		t.Errorf("unverified file must make ok=false: %+v", v)
+	}
+	allowed, _ := verifyAgainstDir(dir, files, true)
+	if !allowed.OK || allowed.Unverified != 1 {
+		t.Errorf("--allow-unverified should accept size-only match: %+v", allowed)
+	}
+	wrongSize, _ := verifyAgainstDir(dir, []fsFile{{Name: "a.txt", Size: 7}}, true)
+	if wrongSize.OK || wrongSize.Files[0].Status != "size_mismatch" {
+		t.Errorf("size mismatch must still fail: %+v", wrongSize)
+	}
+}
+
+// Greptile #2581: verify reads the local filesystem and must stay CLI-only.
+func TestVerifyHiddenFromMCP(t *testing.T) {
+	cmd := newNovelVerifyCmd(&rootFlags{})
+	if cmd.Annotations["mcp:hidden"] != "true" {
+		t.Errorf("verify must be mcp:hidden, got %v", cmd.Annotations)
+	}
+	if _, ok := cmd.Annotations["mcp:read-flags"]; ok {
+		t.Error("verify must not expose filesystem flags to MCP")
+	}
+}
+
+// Greptile #2581: reuse-check --fail must not pass an audit cut short at --max-articles.
+func TestReuseGateFailsWhenIncomplete(t *testing.T) {
+	clean := reuseView{Complete: true}
+	if reuseGateFails(clean) {
+		t.Error("complete clean audit should pass")
+	}
+	if !reuseGateFails(reuseView{Complete: false, Truncated: true}) {
+		t.Error("truncated audit must fail under --fail")
+	}
+	if !reuseGateFails(reuseView{Complete: true, Violations: 1}) {
+		t.Error("violations must fail")
+	}
+	if !reuseGateFails(reuseView{Complete: false, FetchFailures: []fsFetchFailure{{ArticleID: 1}}}) {
+		t.Error("fetch failures must fail")
+	}
+}
+
+// Greptile #2581: file lists page until a short page and never silently truncate.
+func TestPageFigshareFiles(t *testing.T) {
+	full := make([]fsFile, fsFilePageSize)
+	calls := 0
+	got, err := pageFigshareFiles(1, func(page, size int) ([]fsFile, error) {
+		calls++
+		if page <= 60 {
+			return full, nil
+		}
+		return []fsFile{{Name: "last"}}, nil
+	})
+	if err != nil || len(got) != 60*fsFilePageSize+1 || calls != 61 {
+		t.Fatalf("paged %d files in %d calls, err %v; want all 6001 past the old 50-page cap", len(got), calls, err)
+	}
+	old := fsMaxFilePages
+	fsMaxFilePages = 3
+	defer func() { fsMaxFilePages = old }()
+	if _, err := pageFigshareFiles(1, func(int, int) ([]fsFile, error) { return full, nil }); err == nil {
+		t.Error("exceeding the page cap must be an error, not a truncated list")
 	}
 }

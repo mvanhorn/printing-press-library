@@ -251,12 +251,14 @@ func fetchFigshareArticle(ctx context.Context, c *client.Client, id int64, versi
 	return a, nil
 }
 
-// fetchFigshareFiles pages through the public file list of an article or version.
+// fsMaxFilePages bounds file-list paging (100 files per page). Hitting it is an
+// error, never a silently shortened list.
+var fsMaxFilePages = 10000
+
+// fetchFigshareFiles pages through the whole public file list of an article or version.
 func fetchFigshareFiles(ctx context.Context, c *client.Client, id int64, version int) ([]fsFile, error) {
 	path := fsArticlePath(id, version) + "/files"
-	files := make([]fsFile, 0)
-	const pageSize = 100
-	for page := 1; page <= 50; page++ {
+	return pageFigshareFiles(id, func(page, pageSize int) ([]fsFile, error) {
 		params := map[string]string{"page": strconv.Itoa(page), "page_size": strconv.Itoa(pageSize)}
 		data, err := c.Get(ctx, path, params)
 		if err != nil {
@@ -266,12 +268,30 @@ func fetchFigshareFiles(ctx context.Context, c *client.Client, id int64, version
 		if err := json.Unmarshal(data, &batch); err != nil {
 			return nil, fmt.Errorf("parsing files for article %d: %w", id, err)
 		}
+		return batch, nil
+	})
+}
+
+// fsFilePageSize is the page size requested from the files endpoints.
+const fsFilePageSize = 100
+
+// pageFigshareFiles collects pages until a short page arrives. It never returns
+// a silently shortened list: exceeding fsMaxFilePages is an error.
+func pageFigshareFiles(id int64, fetch func(page, pageSize int) ([]fsFile, error)) ([]fsFile, error) {
+	files := make([]fsFile, 0)
+	for page := 1; ; page++ {
+		if page > fsMaxFilePages {
+			return nil, apiErr(fmt.Errorf("article %d lists more than %d files; refusing to return a truncated file list", id, fsMaxFilePages*fsFilePageSize))
+		}
+		batch, err := fetch(page, fsFilePageSize)
+		if err != nil {
+			return nil, err
+		}
 		files = append(files, batch...)
-		if len(batch) < pageSize {
-			break
+		if len(batch) < fsFilePageSize {
+			return files, nil
 		}
 	}
-	return files, nil
 }
 
 // fsContainerArticle is a row from a collection or project article listing.
