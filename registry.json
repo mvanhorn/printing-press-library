@@ -1336,9 +1336,9 @@
       "path": "library/health/alphafold-db",
       "release": {
         "cli_name": "alphafold-db-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-05T10:11:04Z",
-        "source_commit": "64aa3c77d9139e4d754efd816e50dac08eea7da8"
+        "version": "2026.12.2",
+        "released_at": "2026-12-05T10:33:51Z",
+        "source_commit": "79d2f12675f4ec8e7da62ecbcf22f1e37179f884"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -32863,6 +32863,12 @@
         "See which lines were disrupted most over the past days from stored snapshots."
       ],
       "path": "library/travel/tfl",
+      "release": {
+        "cli_name": "tfl-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:34:42Z",
+        "source_commit": "f943db6e118958ab0d1e99f134bcbcd386a62a81"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
