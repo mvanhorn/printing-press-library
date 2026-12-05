@@ -47,7 +47,7 @@ func buildBestPool(pairs []dexPair, chainID, token, quote string, minLiquidity f
 	}
 	best := tokenViewRow(kept[0], token, now)
 	view.Best = &best
-	if strings.EqualFold(kept[0].BaseToken.Address, token) {
+	if addressesEqual(chainID, kept[0].BaseToken.Address, token) {
 		view.Symbol = kept[0].BaseToken.Symbol
 	} else {
 		view.Symbol = kept[0].QuoteToken.Symbol
@@ -105,12 +105,18 @@ Do NOT use it for risk flags; use 'vet' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "best-pool")
 			}
 			if len(args) < 2 || strings.TrimSpace(args[0]) == "" || strings.TrimSpace(args[1]) == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("best-pool needs <chainId> <tokenAddress>, e.g. best-pool solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"))
+			}
+			if minLiquidity < 0 || limit < 0 {
+				return usageErr(fmt.Errorf("--min-liquidity and --limit must be non-negative"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "best-pool")
 			}
 			chainID, token := strings.TrimSpace(args[0]), strings.TrimSpace(args[1])
 			c, err := flags.newClient()
@@ -132,17 +138,20 @@ Do NOT use it for risk flags; use 'vet' instead.`, "\n"),
 				view.Note = "DEX Screener returned no pools for this token; check the chain id and that the address is a token (not a pair) address"
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
+				w := cmd.OutOrStdout()
 				if view.Best != nil {
-					fmt.Fprintf(cmd.OutOrStdout(), "Best pool for %s on %s: %s %s/%s  liquidity $%.0f  price $%g  spread %.2f%%\n\n",
-						view.Symbol, chainID, view.Best.DexID, view.Best.BaseSymbol, view.Best.QuoteSymbol, view.Best.LiquidityUSD, view.Best.PriceUSD, view.PriceSpreadPct)
+					fmt.Fprintf(w, "Best pool for %s on %s: %s %s/%s  liquidity $%.0f  price $%g  spread %.2f%%\n\n",
+						terminalText(w, view.Symbol), terminalText(w, chainID), terminalText(w, view.Best.DexID),
+						terminalText(w, view.Best.BaseSymbol), terminalText(w, view.Best.QuoteSymbol),
+						view.Best.LiquidityUSD, view.Best.PriceUSD, view.PriceSpreadPct)
 				}
 				if len(view.Pools) == 0 {
-					fmt.Fprintln(cmd.OutOrStdout(), view.Note)
+					fmt.Fprintln(w, terminalText(w, view.Note))
 					return nil
 				}
-				return printAutoTable(cmd.OutOrStdout(), rowsToMaps(view.Pools))
+				return printAutoTable(w, rowsToMaps(view.Pools))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "tokenSide", "note", "buyRatioH24", "ageHours")
 		},
 	}
 	cmd.Flags().StringVar(&quote, "quote", "", "Only consider pools quoted in this token symbol (e.g. USDC, SOL, WETH)")

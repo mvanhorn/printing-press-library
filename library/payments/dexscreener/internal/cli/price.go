@@ -47,7 +47,7 @@ func buildPriceBoard(pairs []dexPair, chainID string, tokens []string, failed ma
 	for _, tok := range tokens {
 		best, ok := bestPairForToken(pairs, chainID, tok)
 		if !ok {
-			if failed[strings.ToLower(tok)] {
+			if failed[addressKey(chainID, tok)] {
 				view.LookupFailed = append(view.LookupFailed, tok)
 			} else {
 				view.NotFound = append(view.NotFound, tok)
@@ -98,7 +98,7 @@ For one token's full pool breakdown use 'best-pool'.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "price")
 			}
 			if len(args) < 1 || strings.TrimSpace(args[0]) == "" {
@@ -106,17 +106,20 @@ For one token's full pool breakdown use 'best-pool'.`, "\n"),
 				return usageErr(fmt.Errorf("price needs <chainId> and token addresses (positional or --file)"))
 			}
 			chainID := strings.TrimSpace(args[0])
-			tokens := splitAddresses(args[1:]...)
+			tokens := splitAddressesForChain(chainID, args[1:]...)
 			if file != "" {
-				fromFile, err := readAddressFile(file)
+				fromFile, err := readAddressFileForChain(chainID, file)
 				if err != nil {
 					return usageErr(fmt.Errorf("reading --file %s: %w", file, err))
 				}
-				tokens = splitAddresses(append(tokens, fromFile...)...)
+				tokens = splitAddressesForChain(chainID, append(tokens, fromFile...)...)
 			}
 			if len(tokens) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("no token addresses given; pass them comma-separated or with --file"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "price")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -153,27 +156,28 @@ For one token's full pool breakdown use 'best-pool'.`, "\n"),
 			if len(failures) > 0 && len(failures) >= requests {
 				return fmt.Errorf("all %d price lookups failed: %s", len(failures), failures[0].Error)
 			}
-			view := buildPriceBoard(pairs, chainID, tokens, failedTokenSet(failures), time.Now())
+			view := buildPriceBoard(pairs, chainID, tokens, failedTokenSet(chainID, failures), time.Now())
 			view.FetchFailures = failures
 			view.Lookup = lookup
 			if len(failures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed; prices cover %d of %d tokens\n", len(failures), len(view.Prices), len(tokens))
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
+				w := cmd.OutOrStdout()
 				if len(view.Prices) > 0 {
-					if err := printAutoTable(cmd.OutOrStdout(), rowsToMaps(view.Prices)); err != nil {
+					if err := printAutoTable(w, rowsToMaps(view.Prices)); err != nil {
 						return err
 					}
 				}
 				if len(view.NotFound) > 0 {
-					fmt.Fprintf(cmd.OutOrStdout(), "\nNo pairs found for: %s\n", strings.Join(view.NotFound, ", "))
+					fmt.Fprintf(w, "\nNo pairs found for: %s\n", terminalText(w, strings.Join(view.NotFound, ", ")))
 				}
 				if len(view.LookupFailed) > 0 {
-					fmt.Fprintf(cmd.OutOrStdout(), "\nLookup failed for: %s\n", strings.Join(view.LookupFailed, ", "))
+					fmt.Fprintf(w, "\nLookup failed for: %s\n", terminalText(w, strings.Join(view.LookupFailed, ", ")))
 				}
 				return nil
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "note", "buyRatioH24")
 		},
 	}
 	cmd.Flags().StringVar(&file, "file", "", "File with token addresses, one per line or comma-separated (# comments allowed)")

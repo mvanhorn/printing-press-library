@@ -79,7 +79,7 @@ func mergeFeedItems(order *[]string, byKey map[string]*freshCandidate, items []f
 		if chain != "" && !strings.EqualFold(it.ChainID, chain) {
 			continue
 		}
-		key := strings.ToLower(it.ChainID + "|" + it.TokenAddress)
+		key := strings.ToLower(it.ChainID) + "|" + addressKey(it.ChainID, it.TokenAddress)
 		cand, ok := byKey[key]
 		if !ok {
 			cand = &freshCandidate{ChainID: it.ChainID, TokenAddress: it.TokenAddress}
@@ -130,7 +130,7 @@ Do NOT use it when you have a search term; use 'screen' instead.`, "\n"),
 			"pp:data-source": "live",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "fresh")
 			}
 			wanted := splitAddresses(strings.ToLower(sources))
@@ -142,6 +142,12 @@ Do NOT use it when you have a search term; use 'screen' instead.`, "\n"),
 				if !known {
 					return usageErr(fmt.Errorf("--source %q is not one of boosts, profiles, takeovers, ads", w))
 				}
+			}
+			if minLiquidity < 0 || maxPairAge < 0 || limit < 0 || maxTokens < 0 {
+				return usageErr(fmt.Errorf("--min-liquidity, --max-pair-age, --limit and --max-tokens must be non-negative"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "fresh")
 			}
 			if cliutil.IsDogfoodEnv() && maxTokens > 30 {
 				maxTokens = 30
@@ -184,24 +190,28 @@ Do NOT use it when you have a search term; use 'screen' instead.`, "\n"),
 
 			// Group by chain so each /tokens/v1 batch stays on one chain.
 			byChain := map[string][]string{}
+			chainLabel := map[string]string{}
 			var chains []string
 			for _, key := range order {
 				cand := byKey[key]
-				if _, ok := byChain[cand.ChainID]; !ok {
-					chains = append(chains, cand.ChainID)
+				chKey := strings.ToLower(cand.ChainID)
+				if _, ok := byChain[chKey]; !ok {
+					chains = append(chains, chKey)
+					chainLabel[chKey] = cand.ChainID
 				}
-				byChain[cand.ChainID] = append(byChain[cand.ChainID], cand.TokenAddress)
+				byChain[chKey] = append(byChain[chKey], cand.TokenAddress)
 			}
 			var pairs []dexPair
 			// Failed lookups keyed by chain|address: the same EVM address can
 			// appear on several chains.
 			failed := map[string]bool{}
-			for _, ch := range chains {
-				got, failures := fetchPairsForTokens(ctx, c, ch, byChain[ch])
+			for _, chKey := range chains {
+				ch := chainLabel[chKey]
+				got, failures := fetchPairsForTokens(ctx, c, ch, byChain[chKey])
 				pairs = append(pairs, got...)
 				view.FetchFailures = append(view.FetchFailures, failures...)
-				for addr := range failedTokenSet(failures) {
-					failed[strings.ToLower(ch)+"|"+addr] = true
+				for addr := range failedTokenSet(ch, failures) {
+					failed[chKey+"|"+addr] = true
 				}
 			}
 			now := time.Now()
@@ -209,7 +219,7 @@ Do NOT use it when you have a search term; use 'screen' instead.`, "\n"),
 				cand := byKey[key]
 				best, ok := bestPairForToken(pairs, cand.ChainID, cand.TokenAddress)
 				if !ok {
-					if failed[strings.ToLower(cand.ChainID+"|"+cand.TokenAddress)] {
+					if failed[strings.ToLower(cand.ChainID)+"|"+addressKey(cand.ChainID, cand.TokenAddress)] {
 						view.LookupFailed++
 					} else {
 						view.NoMarketData++
@@ -250,7 +260,7 @@ Do NOT use it when you have a search term; use 'screen' instead.`, "\n"),
 				}
 				return printAutoTable(cmd.OutOrStdout(), rowsToMaps(view.Tokens))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "note", "buyRatioH24", "ageHours")
 		},
 	}
 	cmd.Flags().StringVar(&sources, "source", "", "Comma-separated feeds: boosts, profiles, takeovers, ads (default all)")

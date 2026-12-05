@@ -43,17 +43,19 @@ type vetView struct {
 	OrdersError       string      `json:"orders_error,omitempty"`
 }
 
-// isAdOrder reports whether a paid order is an ad placement of any kind
-// (tokenAd, trendingBarAd, ...) that was not cancelled or rejected.
-func isAdOrder(o vetOrder) bool {
-	if !strings.HasSuffix(strings.ToLower(o.Type), "ad") {
-		return false
-	}
+// isActiveOrder reports whether a paid order was not cancelled or rejected.
+func isActiveOrder(o vetOrder) bool {
 	switch strings.ToLower(o.Status) {
 	case "cancelled", "canceled", "rejected":
 		return false
 	}
 	return true
+}
+
+// isAdOrder reports whether a paid order is an ad placement of any kind
+// (tokenAd, trendingBarAd, ...) that was not cancelled or rejected.
+func isAdOrder(o vetOrder) bool {
+	return strings.HasSuffix(strings.ToLower(o.Type), "ad") && isActiveOrder(o)
 }
 
 // buildVet computes the due-diligence sheet. Flags are fixed threshold rules
@@ -71,10 +73,10 @@ func buildVet(pairs []dexPair, orders []vetOrder, chainID, token string, now tim
 		// Txns count trades of the base token; on a quote-side pool a buy of
 		// the base is a sell of the requested token.
 		h := p.Txns["h24"]
-		if strings.EqualFold(p.BaseToken.Address, token) {
+		if addressesEqual(chainID, p.BaseToken.Address, token) {
 			v.BuysH24 += h.Buys
 			v.SellsH24 += h.Sells
-		} else {
+		} else if addressesEqual(chainID, p.QuoteToken.Address, token) {
 			v.BuysH24 += h.Sells
 			v.SellsH24 += h.Buys
 		}
@@ -92,7 +94,7 @@ func buildVet(pairs []dexPair, orders []vetOrder, chainID, token string, now tim
 		best := tokenViewRow(sorted[0], token, now)
 		v.BestPair = &best
 		tok := sorted[0].BaseToken
-		if !strings.EqualFold(tok.Address, token) {
+		if !addressesEqual(chainID, tok.Address, token) {
 			tok = sorted[0].QuoteToken
 		}
 		v.Symbol, v.Name = tok.Symbol, tok.Name
@@ -119,7 +121,7 @@ func buildVet(pairs []dexPair, orders []vetOrder, chainID, token string, now tim
 	if v.OldestPairAgeHrs != nil && *v.OldestPairAgeHrs < 24 {
 		add("pair_age_under_24h")
 	}
-	if v.BuysH24 > 0 && v.SellsH24 >= 2*v.BuysH24 {
+	if v.SellsH24 > 0 && v.SellsH24 >= 2*v.BuysH24 {
 		add("sells_exceed_buys_2x")
 	}
 	if len(pairs) > 0 && !v.HasSocials && !v.HasWebsites {
@@ -129,7 +131,7 @@ func buildVet(pairs []dexPair, orders []vetOrder, chainID, token string, now tim
 		add("fragmented_liquidity")
 	}
 	for _, o := range v.Orders {
-		if o.Type == "communityTakeover" && !containsString(v.Flags, "cto") {
+		if o.Type == "communityTakeover" && isActiveOrder(o) && !containsString(v.Flags, "cto") {
 			add("cto")
 		}
 		if isAdOrder(o) && o.PaymentTimestamp > 0 && o.AgeHours <= 24 && !containsString(v.Flags, "paid_ad_last_24h") {
@@ -167,12 +169,15 @@ Do NOT use it to pick a trading pool; use 'best-pool' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "vet")
 			}
 			if len(args) < 2 || strings.TrimSpace(args[0]) == "" || strings.TrimSpace(args[1]) == "" {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("vet needs <chainId> <tokenAddress>, e.g. vet solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "vet")
 			}
 			chainID, token := strings.TrimSpace(args[0]), strings.TrimSpace(args[1])
 			c, err := flags.newClient()
@@ -213,7 +218,7 @@ Do NOT use it to pick a trading pool; use 'best-pool' instead.`, "\n"),
 			view.OrdersError = ordersErr
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				w := cmd.OutOrStdout()
-				fmt.Fprintf(w, "%s (%s) on %s\n", view.Symbol, view.Name, chainID)
+				fmt.Fprintf(w, "%s (%s) on %s\n", terminalText(w, view.Symbol), terminalText(w, view.Name), terminalText(w, chainID))
 				poolCount := fmt.Sprintf("%d", view.PoolCount)
 				if view.PoolsTruncated {
 					poolCount += "+"
@@ -222,7 +227,7 @@ Do NOT use it to pick a trading pool; use 'best-pool' instead.`, "\n"),
 				fmt.Fprintf(w, "24h buys %d / sells %d  socials %v  websites %v  active boosts %d\n", view.BuysH24, view.SellsH24, view.HasSocials, view.HasWebsites, view.ActiveBoosts)
 				fmt.Fprintf(w, "paid orders: %d\n", len(view.Orders))
 				for _, o := range view.Orders {
-					fmt.Fprintf(w, "  %s %s %s\n", o.Type, o.Status, o.PaidAt)
+					fmt.Fprintf(w, "  %s %s %s\n", terminalText(w, o.Type), terminalText(w, o.Status), terminalText(w, o.PaidAt))
 				}
 				if len(view.Flags) == 0 {
 					fmt.Fprintln(w, "flags: none")
@@ -231,7 +236,7 @@ Do NOT use it to pick a trading pool; use 'best-pool' instead.`, "\n"),
 				}
 				return nil
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "paidAt", "paymentTimestamp", "ageHours")
 		},
 	}
 	return cmd

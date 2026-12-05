@@ -28,6 +28,15 @@ const dexTokensBatchLimit = 30
 // A response of exactly this size usually means more pools exist upstream.
 const dexPairsPerTokenLimit = 30
 
+// dexPairCompactKeep are pair fields that --agent/--compact must retain on
+// pair responses so agents can identify and price every pool.
+var dexPairCompactKeep = []string{
+	"chainId", "dexId", "url", "pairAddress",
+	"baseToken", "quoteToken", "priceNative", "priceUsd",
+	"txns", "volume", "priceChange", "liquidity",
+	"fdv", "marketCap", "pairCreatedAt",
+}
+
 type dexToken struct {
 	Address string `json:"address"`
 	Name    string `json:"name"`
@@ -220,16 +229,53 @@ func dexPath(template string, kv ...string) string {
 	return strings.NewReplacer(kv...).Replace(template)
 }
 
-// splitAddresses splits comma/space/newline separated addresses, trims, and dedupes
-// while preserving order.
-func splitAddresses(values ...string) []string {
+// isCaseInsensitiveAddress reports whether addr on chainID uses a
+// case-insensitive encoding. Pure 0x-prefixed hex addresses (EVM chains and
+// raw hex addresses without Move "::" type suffixes) vary only in EIP-55
+// checksum casing; Base58/Base64/Move-type addresses such as Solana, Tron,
+// TON and Sui coin types are case-sensitive.
+func isCaseInsensitiveAddress(chainID, addr string) bool {
+	switch strings.ToLower(strings.TrimSpace(chainID)) {
+	case "solana", "tron", "ton", "xrpl", "stellar", "algorand", "cardano":
+		return false
+	}
+	if len(addr) <= 2 || addr[0] != '0' || (addr[1] != 'x' && addr[1] != 'X') {
+		return false
+	}
+	for i := 2; i < len(addr); i++ {
+		c := addr[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+			return false
+		}
+	}
+	return true
+}
+
+func addressKey(chainID, addr string) string {
+	addr = strings.TrimSpace(addr)
+	if isCaseInsensitiveAddress(chainID, addr) {
+		return strings.ToLower(addr)
+	}
+	return addr
+}
+
+func addressesEqual(chainID, a, b string) bool {
+	return addressKey(chainID, a) == addressKey(chainID, b)
+}
+
+// splitAddressesForChain splits comma/space/newline separated addresses, trims,
+// and dedupes while preserving order and chain-appropriate letter case.
+func splitAddressesForChain(chainID string, values ...string) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, v := range values {
 		for _, part := range strings.FieldsFunc(v, func(r rune) bool { return r == ',' || r == ' ' || r == '\n' || r == '\t' }) {
 			part = strings.TrimSpace(part)
-			key := strings.ToLower(part)
-			if part == "" || seen[key] {
+			if part == "" {
+				continue
+			}
+			key := addressKey(chainID, part)
+			if seen[key] {
 				continue
 			}
 			seen[key] = true
@@ -239,9 +285,15 @@ func splitAddresses(values ...string) []string {
 	return out
 }
 
-// readAddressFile reads the operator-supplied --file list. The path comes from
-// the local user's own flag, so opening it is the intended behavior.
-func readAddressFile(path string) ([]string, error) {
+// splitAddresses splits comma/space/newline separated values, trims, and
+// dedupes while preserving exact case for non-hex values.
+func splitAddresses(values ...string) []string {
+	return splitAddressesForChain("", values...)
+}
+
+// readAddressFileForChain reads the operator-supplied --file list and dedupes
+// with chain-appropriate address casing.
+func readAddressFileForChain(chainID, path string) ([]string, error) {
 	f, err := os.Open(filepath.Clean(path)) // #nosec G304 -- operator-chosen input file, read-only
 	if err != nil {
 		return nil, err
@@ -257,7 +309,7 @@ func readAddressFile(path string) ([]string, error) {
 		}
 		lines = append(lines, line)
 	}
-	return splitAddresses(lines...), sc.Err()
+	return splitAddressesForChain(chainID, lines...), sc.Err()
 }
 
 type dexFetchFailure struct {
@@ -266,13 +318,13 @@ type dexFetchFailure struct {
 	Error   string   `json:"error"`
 }
 
-// failedTokenSet returns the lowercased addresses covered by failed requests,
-// so callers can report them as lookup failures instead of "not found".
-func failedTokenSet(failures []dexFetchFailure) map[string]bool {
+// failedTokenSet returns the chain-normalized address keys covered by failed
+// requests, so callers can report them as lookup failures instead of "not found".
+func failedTokenSet(chainID string, failures []dexFetchFailure) map[string]bool {
 	out := map[string]bool{}
 	for _, f := range failures {
 		for _, t := range f.Tokens {
-			out[strings.ToLower(t)] = true
+			out[addressKey(chainID, t)] = true
 		}
 	}
 	return out
@@ -308,7 +360,7 @@ func quoteSideBuyRatio(row dexPairRow) *float64 {
 // token is the quote side, the USD price is the base USD price divided by the
 // native (quote-denominated) price; 0 means it could not be derived.
 func tokenSideQuote(p dexPair, token string) (string, float64) {
-	if strings.EqualFold(p.BaseToken.Address, token) {
+	if addressesEqual(p.ChainID, p.BaseToken.Address, token) {
 		return p.BaseToken.Symbol, p.priceUSD()
 	}
 	price := 0.0
@@ -358,7 +410,7 @@ func bestPairForToken(pairs []dexPair, chainID, token string) (dexPair, bool) {
 		if !strings.EqualFold(p.ChainID, chainID) {
 			continue
 		}
-		if !strings.EqualFold(p.BaseToken.Address, token) && !strings.EqualFold(p.QuoteToken.Address, token) {
+		if !addressesEqual(chainID, p.BaseToken.Address, token) && !addressesEqual(chainID, p.QuoteToken.Address, token) {
 			continue
 		}
 		// Deepest pool wins whichever side holds the token.
@@ -376,7 +428,7 @@ func bestPairForToken(pairs []dexPair, chainID, token string) (dexPair, bool) {
 // quoteSideChangeNote) and TokenSide is "quote".
 func tokenViewRow(p dexPair, token string, now time.Time) dexPairRow {
 	row := newDexPairRow(p, now)
-	if strings.EqualFold(p.BaseToken.Address, token) || !strings.EqualFold(p.QuoteToken.Address, token) {
+	if addressesEqual(p.ChainID, p.BaseToken.Address, token) || !addressesEqual(p.ChainID, p.QuoteToken.Address, token) {
 		return row
 	}
 	_, row.PriceUSD = tokenSideQuote(p, token)

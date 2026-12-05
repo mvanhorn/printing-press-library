@@ -59,7 +59,7 @@ func newAdsPromotedCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, map[string]bool{"chainId": true, "date": true, "type": true, "url": true})
+					filtered = compactFieldsKeep(filtered, []string{"tokenAddress", "durationHours", "impressions"}, map[string]bool{"chainId": true, "date": true, "type": true, "url": true})
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)
 				if wrapErr != nil {
@@ -90,7 +90,7 @@ func newAdsPromotedCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"chainId": true, "date": true, "type": true, "url": true})
+			return printOutputWithFlagsMetaAndKeep(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, []string{"tokenAddress", "durationHours", "impressions"}, map[string]bool{"chainId": true, "date": true, "type": true, "url": true})
 		},
 	}
 

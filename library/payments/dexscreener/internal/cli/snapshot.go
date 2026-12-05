@@ -142,7 +142,7 @@ Do NOT use it just to read current prices; use 'price' instead.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "snapshot")
 			}
 			if len(args) < 1 || strings.TrimSpace(args[0]) == "" {
@@ -150,17 +150,20 @@ Do NOT use it just to read current prices; use 'price' instead.`, "\n"),
 				return usageErr(fmt.Errorf("snapshot needs <chainId> and pair addresses (positional or --file)"))
 			}
 			chainID := strings.TrimSpace(args[0])
-			pairsWanted := splitAddresses(args[1:]...)
+			pairsWanted := splitAddressesForChain(chainID, args[1:]...)
 			if file != "" {
-				fromFile, err := readAddressFile(file)
+				fromFile, err := readAddressFileForChain(chainID, file)
 				if err != nil {
 					return usageErr(fmt.Errorf("reading --file %s: %w", file, err))
 				}
-				pairsWanted = splitAddresses(append(pairsWanted, fromFile...)...)
+				pairsWanted = splitAddressesForChain(chainID, append(pairsWanted, fromFile...)...)
 			}
 			if len(pairsWanted) == 0 {
 				_ = cmd.Usage()
 				return usageErr(fmt.Errorf("no pair addresses given; pass them comma-separated or with --file"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "snapshot")
 			}
 			if dbPath == "" {
 				dbPath = defaultDBPath("dexscreener-pp-cli")
@@ -211,15 +214,16 @@ Do NOT use it just to read current prices; use 'price' instead.`, "\n"),
 
 			now := time.Now()
 			view := snapshotView{ChainID: chainID, Snapshots: []snapshotRow{}, NotFound: []string{}, LookupFailed: []string{}, FetchFailures: failures, DB: dbPath}
-			failed := failedTokenSet(failures)
+			failed := failedTokenSet(chainID, failures)
 			byAddr := map[string]dexPair{}
 			for _, p := range fetched {
-				byAddr[strings.ToLower(p.PairAddress)] = p
+				byAddr[addressKey(chainID, p.PairAddress)] = p
 			}
 			for _, want := range pairsWanted {
-				p, ok := byAddr[strings.ToLower(want)]
+				wantKey := addressKey(chainID, want)
+				p, ok := byAddr[wantKey]
 				if !ok {
-					if failed[strings.ToLower(want)] {
+					if failed[wantKey] {
 						view.LookupFailed = append(view.LookupFailed, want)
 					} else {
 						view.NotFound = append(view.NotFound, want)
@@ -253,23 +257,25 @@ Do NOT use it just to read current prices; use 'price' instead.`, "\n"),
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				w := cmd.OutOrStdout()
 				for _, s := range view.Snapshots {
-					fmt.Fprintf(w, "%s/%s %s  price $%g  liquidity $%.0f  vol24h $%.0f", s.BaseSymbol, s.QuoteSymbol, s.PairAddress, s.PriceUSD, s.LiquidityUSD, s.VolumeH24)
+					fmt.Fprintf(w, "%s/%s %s  price $%g  liquidity $%.0f  vol24h $%.0f",
+						terminalText(w, s.BaseSymbol), terminalText(w, s.QuoteSymbol), terminalText(w, s.PairAddress),
+						s.PriceUSD, s.LiquidityUSD, s.VolumeH24)
 					if s.Diff != nil {
-						fmt.Fprintf(w, "  since %s: price %+.2f%% liquidity %+.2f%%", s.Diff.PreviousAt, s.Diff.PriceChangePct, s.Diff.LiquidityChgPct)
+						fmt.Fprintf(w, "  since %s: price %+.2f%% liquidity %+.2f%%", terminalText(w, s.Diff.PreviousAt), s.Diff.PriceChangePct, s.Diff.LiquidityChgPct)
 					} else if diff {
 						fmt.Fprint(w, "  (first snapshot)")
 					}
 					fmt.Fprintln(w)
 				}
 				if len(view.NotFound) > 0 {
-					fmt.Fprintf(w, "not found: %s\n", strings.Join(view.NotFound, ", "))
+					fmt.Fprintf(w, "not found: %s\n", terminalText(w, strings.Join(view.NotFound, ", ")))
 				}
 				if len(view.LookupFailed) > 0 {
-					fmt.Fprintf(w, "lookup failed: %s\n", strings.Join(view.LookupFailed, ", "))
+					fmt.Fprintf(w, "lookup failed: %s\n", terminalText(w, strings.Join(view.LookupFailed, ", ")))
 				}
 				return nil
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "diff")
 		},
 	}
 	cmd.Flags().StringVar(&file, "file", "", "File with pair addresses, one per line or comma-separated")

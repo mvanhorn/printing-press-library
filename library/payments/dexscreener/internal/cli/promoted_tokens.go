@@ -89,7 +89,7 @@ func newTokensPromotedCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, map[string]bool{"chainId": true, "dexId": true, "pairCreatedAt": true, "url": true})
+					filtered = compactFieldsKeep(filtered, dexPairCompactKeep)
 				}
 				wrapped, wrapErr := wrapWithProvenance(filtered, prov)
 				if wrapErr != nil {
@@ -120,7 +120,7 @@ func newTokensPromotedCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"chainId": true, "dexId": true, "pairCreatedAt": true, "url": true})
+			return printOutputWithFlagsMetaAndKeep(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, dexPairCompactKeep)
 		},
 	}
 

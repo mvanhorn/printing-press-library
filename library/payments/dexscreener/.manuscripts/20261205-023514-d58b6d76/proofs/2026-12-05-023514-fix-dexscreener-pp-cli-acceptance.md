@@ -24,3 +24,11 @@ Review round 1 (PR #2568, Greptile): 5 findings fixed, each with a regression te
 Review round 2 (PR #2568, Greptile): 1 finding fixed with a regression test
   - quote-side rows no longer derive a USD price change from the base/quote ratio; changeH1/changeH24 are null with note "price change unavailable for quote-side token" (TestQuoteSideRowsHaveNoDerivedChange)
   Re-dogfood after fix: full live matrix passed (see phase5-acceptance.json). Gate: PASS
+
+Review round 3 (PR #2622, Greptile): 4 findings fixed plus sibling sweep, each with behavior tests
+  - tokens, token-pairs, metas get/list-trending, token-boosts, community-takeovers, ads, and orders retain market and identifying fields under --agent/--compact (TestAgentCompactPreservesEndpointMarketFields)
+  - novel commands use printJSONFilteredKeep so minority diff, suspect, tokenSide, note, and paidAt fields survive --agent/--compact on mixed batches (TestSnapshotMixedDiffAndSolanaCasePreservedInAgentMode, TestScreenMixedSuspectPreservedInAgentMode, TestBestPoolMixedQuoteSidePreservedInAgentMode, TestPriceAndFreshMixedQuoteSidePreservedInAgentMode, TestVetSellOnlyAndZeroTradesAndCancelledCTO)
+  - chain-aware address comparisons preserve exact case on Solana and other case-sensitive chains while folding pure 0x hex EVM addresses (TestSplitAddressesDedupes, TestTokenSideQuoteAndFailedSet, TestMergeFeedItemsDedupes, TestSnapshotMixedDiffAndSolanaCasePreservedInAgentMode)
+  - vet flags sell-only tokens (0 buys, positive sells) with sells_exceed_buys_2x, skips zero-trade tokens, and ignores cancelled/rejected communityTakeover orders (TestVetSellOnlyAndZeroTradesAndCancelledCTO)
+  - novel commands validate inputs before user --dry-run and sanitize remote strings printed to terminals (TestNovelCommandsValidateInputsBeforeDryRun)
+  Re-dogfood after fixes: full live matrix 168/168 passed, 6/6 novel features, no hollow features (see phase5-acceptance.json). Gate: PASS

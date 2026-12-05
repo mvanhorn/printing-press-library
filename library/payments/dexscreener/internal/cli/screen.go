@@ -156,7 +156,7 @@ Do NOT use it to discover newly promoted tokens without a query; use 'fresh' ins
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
+			if dryRunOK(flags) && requiredInputWaived() {
 				return writeDryRun(cmd.OutOrStdout(), flags, "screen")
 			}
 			query := strings.TrimSpace(strings.Join(args, " "))
@@ -166,6 +166,12 @@ Do NOT use it to discover newly promoted tokens without a query; use 'fresh' ins
 			}
 			if _, ok := screenSortKeys[f.Sort]; !ok {
 				return usageErr(fmt.Errorf("--sort must be one of liquidity, volume, change-h1, change-h24, buy-ratio, age; got %q", f.Sort))
+			}
+			if f.MinLiquidity < 0 || f.MinVolume < 0 || f.MaxAge < 0 || f.Limit < 0 || f.MinBuyRatio < 0 || f.MinBuyRatio > 1 {
+				return usageErr(fmt.Errorf("thresholds must be non-negative and --min-buy-ratio must be between 0 and 1"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "screen")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -198,7 +204,7 @@ Do NOT use it to discover newly promoted tokens without a query; use 'fresh' ins
 				}
 				return printAutoTable(cmd.OutOrStdout(), rowsToMaps(rows))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, "suspect", "buyRatioH24", "ageHours")
 		},
 	}
 	cmd.Flags().StringVar(&f.Chain, "chain", "", "Only keep pairs on this chain id (solana, ethereum, base, bsc, ...)")
