@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "id": "novel-market-data-commands",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034640-7be148d5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Hand-written movers, quote, depth, flow, backfill, compare and listings commands with BASE-QUOTE product id validation, path escaping, taker-side trade aggregation, 300-candle request windows and a local candle/snapshot store.",
+  "reason": "These are the CLI's novel features; product id validation keeps user input from altering request paths, and the windowing respects the Exchange's 300-candle limit.",
+  "files": [
+    "internal/cli/movers.go",
+    "internal/cli/quote.go",
+    "internal/cli/depth.go",
+    "internal/cli/flow.go",
+    "internal/cli/backfill.go",
+    "internal/cli/compare.go",
+    "internal/cli/listings.go",
+    "internal/cli/market_helpers.go",
+    "internal/cli/candle_store.go",
+    "internal/cli/market_logic_test.go"
+  ],
+  "call_sites": [
+    "validateProductID(",
+    "productPath("
+  ]
+}
