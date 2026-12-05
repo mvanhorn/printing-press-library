@@ -6,6 +6,9 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -31,5 +34,52 @@ func TestNovelWhoisHelpWires(t *testing.T) {
 		if !strings.Contains(help, want) {
 			t.Fatalf("whois --help missing %q in output:\n%s", want, help)
 		}
+	}
+}
+
+func TestNovelWhoisBehaviorAndValidationBeforeDryRun(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/v2/hex/a03235":
+			_, _ = w.Write([]byte(`{"ac":[{"hex":"a03235","flight":"AAL10 ","r":"N111ZM","t":"A321","alt_baro":32000}],"total":1}`))
+		case "/1/trace/recent/a03235":
+			_, _ = w.Write([]byte(`{"icao":"a03235","r":"N111ZM","t":"A321","ownOp":"Test Air","year":"2020","timestamp":1000,"trace":[[0,40.0,-73.0,30000,450,90,0,0,null],[60,40.1,-73.1,32000,450,90,0,0,null]]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	testenv.Isolate(t)
+	t.Setenv("ADSB_LOL_BASE_URL", srv.URL)
+
+	for _, args := range [][]string{
+		{"whois", "a03235", "--kind", "bogus", "--dry-run", "--no-learn"},
+		{"whois", "not-hex", "--kind", "hex", "--dry-run", "--no-learn"},
+	} {
+		bad := RootCmd()
+		var buf bytes.Buffer
+		bad.SetOut(&buf)
+		bad.SetErr(&buf)
+		bad.SetArgs(args)
+		if err := bad.Execute(); err == nil || ExitCode(err) != 2 {
+			t.Fatalf("args %v: expected exit 2, got err=%v code=%d", args, err, ExitCode(err))
+		}
+	}
+
+	cmd := RootCmd()
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"whois", "a03235", "--json", "--no-cache", "--no-learn"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("whois failed: %v", err)
+	}
+	var res whoisResult
+	if err := json.Unmarshal(out.Bytes(), &res); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out.String())
+	}
+	if !res.Live || res.Hex != "a03235" || res.Owner != "Test Air" || res.Trace == nil || res.Trace.Points != 2 {
+		t.Fatalf("unexpected whois result: %+v", res)
 	}
 }

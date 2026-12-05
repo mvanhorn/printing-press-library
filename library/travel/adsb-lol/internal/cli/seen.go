@@ -47,9 +47,6 @@ commands for where an aircraft is now.`, "\n"),
   adsb-lol-pp-cli seen --flag military --type C17`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "seen")
-			}
 			var cutoff time.Time
 			if sinceStr != "" {
 				d, err := cliutil.ParseDurationLoose(sinceStr)
@@ -66,6 +63,9 @@ commands for where an aircraft is now.`, "\n"),
 			case "", "military", "interesting", "pia", "ladd":
 			default:
 				return usageErr(fmt.Errorf("--flag must be military, interesting, pia or ladd, got %q", flagFilter))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "seen")
 			}
 			dbPath := defaultDBPath("adsb-lol-pp-cli")
 			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
@@ -112,15 +112,16 @@ commands for where an aircraft is now.`, "\n"),
 			_ = rows.Close()
 
 			byHex := map[string]*seenRow{}
+			lastSyncedAt := map[string]time.Time{}
 			dbFlags := map[string]int{}
 			for _, r := range raws {
 				var a adsbAircraft
 				if json.Unmarshal([]byte(r.data), &a) != nil {
 					continue
 				}
-				hex := cleanRemote(a.Hex)
+				hex := strings.ToLower(cleanRemote(a.Hex))
 				if hex == "" {
-					hex = cleanRemote(r.id)
+					hex = strings.ToLower(cleanRemote(r.id))
 				}
 				syncedAt, perr := parseStoreTime(r.synced)
 				if !cutoff.IsZero() && (perr != nil || syncedAt.Before(cutoff)) {
@@ -132,7 +133,9 @@ commands for where an aircraft is now.`, "\n"),
 					byHex[hex] = row
 				}
 				dbFlags[hex] |= a.DBFlags
-				row.Lists = append(row.Lists, r.rtype)
+				if !containsString(row.Lists, r.rtype) {
+					row.Lists = append(row.Lists, r.rtype)
+				}
 				if f := cleanRemote(a.Flight); f != "" {
 					row.Flight = f
 				}
@@ -143,9 +146,10 @@ commands for where an aircraft is now.`, "\n"),
 					row.Type = v
 				}
 				if perr == nil {
-					ts := syncedAt.UTC().Format(time.RFC3339)
-					if ts > row.LastSynced {
-						row.LastSynced = ts
+					syncedUTC := syncedAt.UTC()
+					if prev, has := lastSyncedAt[hex]; !has || syncedUTC.After(prev) {
+						lastSyncedAt[hex] = syncedUTC
+						row.LastSynced = syncedUTC.Format(time.RFC3339)
 					}
 				}
 			}
@@ -162,8 +166,13 @@ commands for where an aircraft is now.`, "\n"),
 				out = append(out, *r)
 			}
 			sort.Slice(out, func(i, j int) bool {
-				if out[i].LastSynced != out[j].LastSynced {
-					return out[i].LastSynced > out[j].LastSynced
+				ti, oki := lastSyncedAt[out[i].Hex]
+				tj, okj := lastSyncedAt[out[j].Hex]
+				if oki != okj {
+					return oki
+				}
+				if !ti.Equal(tj) {
+					return ti.After(tj)
 				}
 				return out[i].Hex < out[j].Hex
 			})

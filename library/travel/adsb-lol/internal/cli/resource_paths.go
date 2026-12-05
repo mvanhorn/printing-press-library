@@ -37,9 +37,9 @@ var resourceWritePaths = map[string]string{ // #nosec G101 -- endpoint paths, no
 }
 
 var resourceReadConfigs = map[string]resourceReadConfig{
-	"ladd":     {responsePath: "", pageSize: 100},
-	"military": {responsePath: "", pageSize: 100},
-	"pia":      {responsePath: "", pageSize: 100},
+	"ladd":     {responsePath: "ac", pageSize: 100},
+	"military": {responsePath: "ac", pageSize: 100},
+	"pia":      {responsePath: "ac", pageSize: 100},
 }
 
 func resourceReadPath(resource string) (string, error) {

@@ -6,6 +6,9 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -31,5 +34,53 @@ func TestNovelNotableHelpWires(t *testing.T) {
 		if !strings.Contains(help, want) {
 			t.Fatalf("notable --help missing %q in output:\n%s", want, help)
 		}
+	}
+}
+
+func TestNovelNotableBehaviorAndValidationBeforeDryRun(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v2/point/38.9/-77/60" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ac":[
+			{"hex":"a00001","flight":"PLAIN1","t":"B738","lat":38.91,"lon":-77.01},
+			{"hex":"ae1234","flight":"RCH01 ","t":"C17","dbFlags":1,"lat":38.95,"lon":-77.05}
+		],"total":2}`))
+	}))
+	defer srv.Close()
+
+	testenv.Isolate(t)
+	t.Setenv("ADSB_LOL_BASE_URL", srv.URL)
+
+	for _, args := range [][]string{
+		{"notable", "--lat", "95", "--lon", "0", "--dry-run", "--no-learn"},
+		{"notable", "--lat", "38.9", "--dry-run", "--no-learn"},
+		{"notable", "--lat", "38.9", "--lon=-77", "--radius", "0", "--dry-run", "--no-learn"},
+	} {
+		bad := RootCmd()
+		var buf bytes.Buffer
+		bad.SetOut(&buf)
+		bad.SetErr(&buf)
+		bad.SetArgs(args)
+		if err := bad.Execute(); err == nil || ExitCode(err) != 2 {
+			t.Fatalf("args %v: expected exit 2, got err=%v code=%d", args, err, ExitCode(err))
+		}
+	}
+
+	cmd := RootCmd()
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"notable", "--lat", "38.9", "--lon=-77", "--radius", "60", "--types", "C17", "--json", "--no-cache", "--no-learn"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("notable failed: %v", err)
+	}
+	var rows []notableRow
+	if err := json.Unmarshal(out.Bytes(), &rows); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out.String())
+	}
+	if len(rows) != 1 || rows[0].Hex != "ae1234" || len(rows[0].Reasons) != 2 {
+		t.Fatalf("unexpected notable rows: %+v", rows)
 	}
 }

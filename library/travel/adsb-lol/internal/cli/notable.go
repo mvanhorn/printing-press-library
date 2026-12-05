@@ -62,18 +62,22 @@ negative values work: --lon=-77.04.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "notable")
-			}
-			if !cmd.Flags().Changed("lat") || !cmd.Flags().Changed("lon") {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("--lat and --lon are required"))
-			}
-			if err := validLatLon(lat, lon); err != nil {
-				return usageErr(err)
-			}
 			if err := validRadius(radius); err != nil {
 				return usageErr(err)
+			}
+			latSet := cmd.Flags().Changed("lat")
+			lonSet := cmd.Flags().Changed("lon")
+			if latSet || lonSet || !(dryRunOK(flags) && requiredInputWaived()) {
+				if !latSet || !lonSet {
+					_ = cmd.Usage()
+					return usageErr(fmt.Errorf("--lat and --lon are required"))
+				}
+				if err := validLatLon(lat, lon); err != nil {
+					return usageErr(err)
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "notable")
 			}
 			types := map[string]bool{}
 			for _, t := range strings.Split(typesCSV, ",") {

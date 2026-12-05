@@ -42,16 +42,18 @@ Costs one request.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "flight-legs")
-			}
-			if len(args) == 0 || !isHexID(strings.TrimSpace(args[0])) {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("a 6-digit ICAO hex address is required, e.g. a03235 (use 'whois' to resolve a registration)"))
-			}
 			gap, err := cliutil.ParseDurationLoose(gapStr)
 			if err != nil || gap <= 0 {
 				return usageErr(fmt.Errorf("--gap must be a positive duration like 10m, got %q", gapStr))
+			}
+			if len(args) > 0 || !(dryRunOK(flags) && requiredInputWaived()) {
+				if len(args) == 0 || !isHexID(strings.TrimPrefix(strings.TrimSpace(args[0]), "~")) {
+					_ = cmd.Usage()
+					return usageErr(fmt.Errorf("a 6-digit ICAO hex address is required, e.g. a03235 (use 'whois' to resolve a registration)"))
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "flight-legs")
 			}
 			hex := strings.ToLower(strings.TrimSpace(args[0]))
 			c, err := flags.newClient()

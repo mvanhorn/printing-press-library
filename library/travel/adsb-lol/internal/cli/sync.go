@@ -2665,6 +2665,8 @@ func responsePathForResource(resource, path string) []string {
 	// endpoint's envelope so fetch and unwrap stay aligned;
 	// endpoint-mirror commands bake each endpoint's own path separately.
 	switch resource {
+	case "ladd", "military", "pia":
+		return []string{"ac"}
 	}
 	return nil
 }

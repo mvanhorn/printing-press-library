@@ -42,9 +42,6 @@ meaning. Costs one API request per code.`, "\n"),
   adsb-lol-pp-cli emergencies --codes 7700`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "emergencies")
-			}
 			list := make([]string, 0, 3)
 			for _, c := range strings.Split(codes, ",") {
 				c = strings.TrimSpace(c)
@@ -58,6 +55,9 @@ meaning. Costs one API request per code.`, "\n"),
 			}
 			if len(list) == 0 {
 				return usageErr(fmt.Errorf("--codes must name at least one of 7500, 7600, 7700"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "emergencies")
 			}
 			c, err := flags.newClient()
 			if err != nil {

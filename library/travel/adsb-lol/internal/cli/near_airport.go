@@ -64,15 +64,20 @@ within --radius nautical miles of the field. Costs two API requests.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "near-airport")
-			}
-			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("airport ICAO code is required, e.g. KJFK"))
-			}
 			if err := validRadius(radius); err != nil {
 				return usageErr(err)
+			}
+			if len(args) > 0 || !(dryRunOK(flags) && requiredInputWaived()) {
+				if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
+					_ = cmd.Usage()
+					return usageErr(fmt.Errorf("airport ICAO code is required, e.g. KJFK"))
+				}
+				if err := validateLookupArg("icao", args[0]); err != nil {
+					return usageErr(err)
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "near-airport")
 			}
 			icao := strings.ToUpper(strings.TrimSpace(args[0]))
 			c, err := flags.newClient()

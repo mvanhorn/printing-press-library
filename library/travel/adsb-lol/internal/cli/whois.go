@@ -53,30 +53,32 @@ neither live nor has a recent trace.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "whois")
-			}
-			if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
-				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("an aircraft hex, registration or callsign is required"))
-			}
-			query := strings.TrimSpace(args[0])
-			k := strings.ToLower(kind)
+			k := strings.ToLower(strings.TrimSpace(kind))
 			auto := k == "" || k == "auto"
-			if auto {
-				k = detectAircraftIDKind(query)
-			}
 			if k == "reg" {
 				k = "registration"
 			}
 			switch k {
-			case "hex":
-				if !isHexID(query) {
-					return usageErr(fmt.Errorf("--kind hex needs a 6-digit ICAO hex address, got %q", query))
-				}
-			case "registration", "callsign":
+			case "", "auto", "hex", "registration", "callsign":
 			default:
 				return usageErr(fmt.Errorf("--kind must be auto, hex, registration or callsign, got %q", kind))
+			}
+			var query string
+			if len(args) > 0 || !(dryRunOK(flags) && requiredInputWaived()) {
+				if len(args) == 0 || strings.TrimSpace(args[0]) == "" {
+					_ = cmd.Usage()
+					return usageErr(fmt.Errorf("an aircraft hex, registration or callsign is required"))
+				}
+				query = strings.TrimSpace(args[0])
+				if auto {
+					k = detectAircraftIDKind(query)
+				}
+				if k == "hex" && !isHexID(query) {
+					return usageErr(fmt.Errorf("--kind hex needs a 6-digit ICAO hex address, got %q", query))
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "whois")
 			}
 			c, err := flags.newClient()
 			if err != nil {

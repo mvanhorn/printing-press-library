@@ -19,3 +19,9 @@ Agent decision under overnight batch authorization (2026-12-05), lane policy rev
 
 - Pacer: a cancelled call could wait behind another call's interval on the in-process mutex. The mutex is now a 1-slot channel semaphore selected against ctx; the file lock already polls non-blocking (LOCK_NB / LOCKFILE_FAIL_IMMEDIATELY) with a ctx check, and the interval wait is a ctx-selected timer. Regression test: TestPaceKeylessCancelledCallerReturnsPromptly (second caller with a 100ms timeout returns context.DeadlineExceeded in about 100ms).
 - Full live dogfood re-run on the fixed source at publish time: 160 passed, 0 failed, 108 skipped.
+
+## Review round 3 (PR 2640, Greptile 4/5)
+
+- Export and sync envelope extraction: set `responsePath: "ac"` for `ladd`, `military`, and `pia` in `internal/cli/resource_paths.go` and `responsePathForResource` in `internal/cli/sync.go` so `export` emits individual aircraft records (honoring `--limit` and empty `ac` arrays) and `sync` cleanly handles empty `ac` pages. Recorded in `.printing-press-patches/v2-ac-envelope-response-path.json`. Regression tests in `internal/cli/export_ac_test.go`.
+- Novel command self-review sweep: validate inputs before `--dry-run` short-circuits across all six novel commands (`emergencies`, `flight-legs`, `near-airport`, `notable`, `seen`, `whois`), normalize/deduplicate `seen` rows with real `time.Time` ordering, and added fake-server/fixture-store behavior tests for every novel command.
+- Full live dogfood re-run on the fixed source: 160 passed, 0 failed, 108 skipped. Marker: `phase5-acceptance.json` status pass.
