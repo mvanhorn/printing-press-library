@@ -269,34 +269,57 @@ type batchResult struct {
 // optional isoform suffix) or an AlphaFold model ID; used for --file tokens.
 var strictAccessionPattern = regexp.MustCompile(`^(?:AF-)?(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-[0-9]+)?(?:-F[0-9]+)?$`)
 
-// splitAccessionLine splits one --file line into cells. Comma- and
-// tab-separated lines go through encoding/csv so quoted cells ("P00519")
-// and quoted commas parse correctly; other lines split on whitespace.
+// splitAccessionLine splits one --file line into cells. The delimiter (tab,
+// then comma) is chosen from characters outside double quotes only, so a
+// quoted cell containing a tab or comma does not change how the row splits.
+// Delimited lines are parsed with encoding/csv; every resulting token has
+// surrounding quotes trimmed, including single-column and whitespace lines.
 func splitAccessionLine(line string) []string {
-	sep := rune(0)
-	switch {
-	case strings.Contains(line, "\t"):
-		sep = '\t'
-	case strings.Contains(line, ","):
-		sep = ','
+	sep := unquotedDelimiter(line)
+	var cells []string
+	if sep != 0 {
+		r := csv.NewReader(strings.NewReader(line))
+		r.Comma = sep
+		r.LazyQuotes = true
+		r.TrimLeadingSpace = true
+		r.FieldsPerRecord = -1
+		if rec, err := r.Read(); err == nil {
+			cells = rec
+		}
 	}
-	if sep == 0 {
-		return strings.Fields(line)
+	if cells == nil {
+		cells = []string{line}
 	}
-	r := csv.NewReader(strings.NewReader(line))
-	r.Comma = sep
-	r.LazyQuotes = true
-	r.TrimLeadingSpace = true
-	r.FieldsPerRecord = -1
-	rec, err := r.Read()
-	if err != nil {
-		return strings.FieldsFunc(line, func(c rune) bool { return c == sep || c == ' ' })
+	out := make([]string, 0, len(cells))
+	for _, c := range cells {
+		for _, tok := range strings.Fields(c) {
+			if tok = strings.Trim(tok, `"'`); tok != "" {
+				out = append(out, tok)
+			}
+		}
 	}
-	cells := make([]string, 0, len(rec))
-	for _, c := range rec {
-		cells = append(cells, strings.Fields(c)...)
+	return out
+}
+
+// unquotedDelimiter returns '\t' or ',' when that character appears outside
+// double-quoted text, preferring tab, or 0 when neither does.
+func unquotedDelimiter(line string) rune {
+	inQuote, comma := false, false
+	for _, r := range line {
+		switch {
+		case r == '"':
+			inQuote = !inQuote
+		case inQuote:
+		case r == '\t':
+			return '\t'
+		case r == ',':
+			comma = true
+		}
 	}
-	return cells
+	if comma {
+		return ','
+	}
+	return 0
 }
 
 func readAccessionList(args []string, file string, stdin *os.File) ([]string, error) {
