@@ -4,12 +4,12 @@
   "base_run_id": "20261205-014910-a6a02099",
   "base_printing_press_version": "4.36.2",
   "id": "opendatasoft-sync-offset-window",
-  "summary": "Catalog sync orders by modified and, when the next page would cross the offset+limit <= 10000 window, continues with a modified >= keyset from offset 0; other resources stop and report offset_window_exhausted.",
+  "summary": "Catalog sync orders by modified and, when the next page would cross the offset+limit <= 10000 window, continues with a modified >= keyset from offset 0, then fetches datasets with no modified date; other resources stop and report offset_window_exhausted.",
   "reason": "The Explore API rejects offset+limit above 10000, so portals with more than 10000 datasets failed mid-sync with an incomplete catalog.",
   "files": [
     "internal/cli/sync.go",
     "internal/cli/ods_sync.go",
     "internal/cli/ods_sync_test.go"
   ],
-  "validated_outcome": "TestSyncCatalogWalksPastOffsetWindow syncs 1050 datasets through a 300-row window without crossing it."
+  "validated_outcome": "TestSyncCatalogWalksPastOffsetWindow syncs 1050 dated plus 3 undated datasets through a 300-row window without crossing it; live data.opendatasoft.com has 1 dataset with null modified that ascending order puts last."
 }

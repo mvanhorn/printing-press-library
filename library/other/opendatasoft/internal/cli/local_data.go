@@ -24,9 +24,10 @@ const (
 	localDataKindJournal = "journal"
 )
 
+// PATCH(opendatasoft-portal-scoped-store): also matches data-portal-<hash>.db.
 // localStoreFilePattern matches the unscoped and per-credential SQLite stores
 // plus the sidecars SQLite and the legacy-store claim leave beside them.
-var localStoreFilePattern = regexp.MustCompile(`^data(-[0-9A-Za-z]+)?\.db(-wal|-shm|-journal|\.owner)?$`)
+var localStoreFilePattern = regexp.MustCompile(`^data(-[0-9A-Za-z]+)*\.db(-wal|-shm|-journal|\.owner)?$`)
 
 var localJournalFilePattern = regexp.MustCompile(`^(journal-[0-9]+\.jsonl|journal\.offset)$`)
 

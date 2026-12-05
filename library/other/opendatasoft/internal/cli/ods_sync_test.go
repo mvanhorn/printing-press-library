@@ -39,13 +39,19 @@ func (f *fakeODSCatalog) Get(_ context.Context, _ string, params map[string]stri
 	if offset > f.maxOffset {
 		f.maxOffset = offset
 	}
-	from := ""
-	if w := params["where"]; w != "" {
-		from = strings.Trim(strings.TrimPrefix(w, "modified >= "), `"`)
-	}
+	where := params["where"]
+	from := strings.Trim(strings.TrimPrefix(where, "modified >= "), `"`)
 	matched := make([]map[string]any, 0)
 	for _, r := range f.rows {
-		if r["metas"].(map[string]any)["default"].(map[string]any)["modified"].(string) >= from {
+		mod, _ := r["metas"].(map[string]any)["default"].(map[string]any)["modified"].(string)
+		switch {
+		case where == "modified is null":
+			if mod == "" {
+				matched = append(matched, r)
+			}
+		case where == "":
+			matched = append(matched, r) // nulls sort last, like the live API
+		case mod != "" && mod >= from:
 			matched = append(matched, r)
 		}
 	}
@@ -70,6 +76,12 @@ func TestSyncCatalogWalksPastOffsetWindow(t *testing.T) {
 			"metas":      map[string]any{"default": map[string]any{"modified": base.Add(time.Duration(i) * time.Minute).Format(time.RFC3339)}},
 		})
 	}
+	for i := 0; i < 3; i++ {
+		fake.rows = append(fake.rows, map[string]any{
+			"dataset_id": fmt.Sprintf("no-modified-%d", i),
+			"metas":      map[string]any{"default": map[string]any{}},
+		})
+	}
 	db, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -84,8 +96,8 @@ func TestSyncCatalogWalksPastOffsetWindow(t *testing.T) {
 	if err := db.DB().QueryRow(`SELECT COUNT(DISTINCT id) FROM resources WHERE resource_type = 'catalog'`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
-	if n != 1050 {
-		t.Fatalf("synced %d datasets, want 1050", n)
+	if n != 1053 {
+		t.Fatalf("synced %d datasets, want 1053 (1050 dated + 3 without modified)", n)
 	}
 	if fake.maxOffset+100 > 300 {
 		t.Fatalf("requested offset %d past the window", fake.maxOffset)
@@ -105,5 +117,18 @@ func TestODSAdvanceOffsetWindow(t *testing.T) {
 	}
 	if _, _, stop := odsAdvanceOffsetWindow("other", "10000", 100, items, ""); !stop {
 		t.Fatal("non-catalog resource should stop at the window")
+	}
+}
+
+func TestLocalStoreFilePatternMatchesPortalStores(t *testing.T) {
+	for _, name := range []string{"data.db", "data.db-wal", "data-abc123.db", "data-portal-633d409abd72.db", "data-portal-633d409abd72.db-wal", "data-portal-633d409abd72.db-shm", "data-portal-633d409abd72.db-journal"} {
+		if !localStoreFilePattern.MatchString(name) {
+			t.Errorf("%s should be treated as a store file", name)
+		}
+	}
+	for _, name := range []string{"data.json", "notes.db", "data-.db", "data-portal-x.db.bak"} {
+		if localStoreFilePattern.MatchString(name) {
+			t.Errorf("%s should not be treated as a store file", name)
+		}
 	}
 }

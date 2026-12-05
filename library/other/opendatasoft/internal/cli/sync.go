@@ -593,6 +593,9 @@ func syncResource(ctx context.Context, c interface {
 	// PATCH(opendatasoft-sync-offset-window): keyset lower bound once the
 	// ODS offset window (offset+limit <= 10000) is used up.
 	keysetFrom := ""
+	// odsNullPass fetches datasets with no modified date, which the
+	// modified >= keyset filter excludes, after the keyset walk ends.
+	odsNullPass := false
 
 	for {
 		params := map[string]string{}
@@ -619,7 +622,9 @@ func syncResource(ctx context.Context, c interface {
 		// Apply user-supplied --param / --resource-param overrides last so they
 		// win over spec-derived defaults (e.g. forcing mine=true on a list
 		// endpoint whose OpenAPI spec marks the filter optional).
-		if keysetFrom != "" {
+		if odsNullPass {
+			params["where"] = "modified is null"
+		} else if keysetFrom != "" {
 			params["where"] = "modified >= " + odsqlString(keysetFrom)
 		}
 		userParams.applyTo(resource, params, false)
@@ -928,6 +933,13 @@ func syncResource(ctx context.Context, c interface {
 		if !resourceSupportsPagination(resource) {
 			outcome.complete = true // resource declares no pagination: one page is the whole set
 			break
+		}
+		// PATCH(opendatasoft-sync-offset-window): the keyset walk is done;
+		// fetch the rows with no modified date before declaring completion.
+		if keysetFrom != "" && !odsNullPass && (!hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)) {
+			odsNullPass = true
+			cursor = "0"
+			continue
 		}
 		if paginationEndUnprovable(true, nextCursor, fetchedThisPage, pageSize.limit, data, responsePathForResource(resource, path)...) {
 			if !totalProof.reached() {
