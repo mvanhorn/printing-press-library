@@ -27,13 +27,21 @@ type compareRow struct {
 	AnnualVolPct   *float64 `json:"annualized_vol_pct"`
 	MaxDrawdownPct *float64 `json:"max_drawdown_pct"`
 	CorrToFirst    *float64 `json:"corr_to_first,omitempty"`
+	MissingBuckets int      `json:"missing_buckets"`
+	CoveragePct    *float64 `json:"coverage_pct"`
+	Sparse         bool     `json:"sparse"`
 	Note           string   `json:"note,omitempty"`
 }
 
-// logReturns maps bucket time to log return versus the previous bucket.
-func logReturns(cs []candle) map[int64]float64 {
+// logReturns maps bucket time to the log return versus the immediately
+// preceding bucket. Pairs that straddle a missing bucket are skipped so a
+// multi-bucket move is never annualized or correlated as a one-bucket return.
+func logReturns(cs []candle, granularity int) map[int64]float64 {
 	out := map[int64]float64{}
 	for i := 1; i < len(cs); i++ {
+		if cs[i].Time-cs[i-1].Time != int64(granularity) {
+			continue
+		}
 		if cs[i-1].Close > 0 && cs[i].Close > 0 {
 			out[cs[i].Time] = math.Log(cs[i].Close / cs[i-1].Close)
 		}
@@ -105,6 +113,9 @@ func correlation(a, b map[int64]float64) (float64, int) {
 	return sxy / math.Sqrt(sxx*syy), n
 }
 
+// minCompareCoveragePct is the bucket coverage below which risk stats are withheld.
+const minCompareCoveragePct = 80.0
+
 // summarizeCandles computes the per-product stats for compare.
 func summarizeCandles(id string, cs []candle, granularity int) compareRow {
 	r := compareRow{ProductID: id, Candles: len(cs)}
@@ -120,14 +131,31 @@ func summarizeCandles(id string, cs []candle, granularity int) compareRow {
 		ret := round((last-first)/first*100, 3)
 		r.ReturnPct = &ret
 	}
+	times := make([]int64, len(cs))
+	for i, c := range cs {
+		times[i] = c.Time
+	}
+	r.MissingBuckets = countGaps(times, granularity)
+	expected := len(cs) + r.MissingBuckets
+	cov := round(float64(len(cs))/float64(expected)*100, 2)
+	r.CoveragePct = &cov
+	dd := round(maxDrawdown(cs), 3)
+	r.MaxDrawdownPct = &dd
 	rets := make([]float64, 0)
-	for _, v := range logReturns(cs) {
+	for _, v := range logReturns(cs, granularity) {
 		rets = append(rets, v)
+	}
+	if cov < minCompareCoveragePct || len(rets) < 2 {
+		r.Sparse = true
+		r.Note = fmt.Sprintf("only %.1f%% of %ds buckets present (%d missing); volatility and correlation withheld, run backfill to fill the range", cov, granularity, r.MissingBuckets)
+		return r
 	}
 	periodsPerYear := 365.0 * 86400 / float64(granularity)
 	vol := round(stdev(rets)*math.Sqrt(periodsPerYear)*100, 3)
-	dd := round(maxDrawdown(cs), 3)
-	r.AnnualVolPct, r.MaxDrawdownPct = &vol, &dd
+	r.AnnualVolPct = &vol
+	if r.MissingBuckets > 0 {
+		r.Note = fmt.Sprintf("%d missing buckets; returns across gaps excluded from volatility and correlation", r.MissingBuckets)
+	}
 	return r
 }
 
@@ -205,7 +233,10 @@ by 'backfill'. No network calls; run backfill with the same --granularity first.
 				if len(cs) < 2 {
 					missing++
 				}
-				rets := logReturns(cs)
+				rets := logReturns(cs, flagGranularity)
+				if r.Sparse {
+					rets = map[int64]float64{}
+				}
 				if i == 0 {
 					baseReturns = rets
 				} else if len(baseReturns) > 0 && len(rets) > 0 {

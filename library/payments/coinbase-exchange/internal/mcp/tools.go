@@ -528,6 +528,7 @@ func makeAPIHandler(method, pathTemplate string, readOnly bool, binaryResponse b
 			}
 		}
 
+		data = applyMCPResponseTransform(pathTemplate, data, args)
 		if binaryResponse {
 			encoded := base64.StdEncoding.EncodeToString(data)
 			out, err := json.Marshal(map[string]any{

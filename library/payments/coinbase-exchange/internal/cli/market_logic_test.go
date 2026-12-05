@@ -188,7 +188,7 @@ func TestCompareStats(t *testing.T) {
 	if short := summarizeCandles("X", cs[:1], 86400); short.Note == "" || short.ReturnPct != nil {
 		t.Fatal("single candle should carry a backfill note and null metrics")
 	}
-	a := logReturns(cs)
+	a := logReturns(cs, 86400)
 	if corr, n := correlation(a, a); n != 3 || math.Abs(corr-1) > 1e-9 {
 		t.Fatalf("self correlation = %v over %d", corr, n)
 	}
@@ -234,5 +234,29 @@ func TestDiffListings(t *testing.T) {
 	a2, r2, c2 := diffListings(cur, cur)
 	if len(a2)+len(r2)+len(c2) != 0 {
 		t.Fatal("identical catalogs must produce no diff")
+	}
+}
+
+func TestCompareSkipsReturnsAcrossMissingBuckets(t *testing.T) {
+	day := int64(86400)
+	// Monday, Tuesday missing, Wednesday, Thursday, Friday.
+	cs := []candle{{Time: 0, Close: 100}, {Time: 2 * day, Close: 150}, {Time: 3 * day, Close: 151}, {Time: 4 * day, Close: 152}}
+	rets := logReturns(cs, int(day))
+	if _, ok := rets[2*day]; ok {
+		t.Fatal("Monday-to-Wednesday move must not count as a one-day return")
+	}
+	if len(rets) != 2 {
+		t.Fatalf("want 2 adjacent returns, got %d", len(rets))
+	}
+	r := summarizeCandles("BTC-USD", cs, int(day))
+	if r.MissingBuckets != 1 || r.CoveragePct == nil || *r.CoveragePct != 80 {
+		t.Fatalf("gap accounting wrong: missing=%d cov=%v", r.MissingBuckets, r.CoveragePct)
+	}
+	if r.Sparse || r.AnnualVolPct == nil || *r.AnnualVolPct > 50 {
+		t.Fatalf("vol should use only adjacent returns: %+v", r)
+	}
+	sparse := summarizeCandles("X", []candle{{Time: 0, Close: 1}, {Time: 5 * day, Close: 2}, {Time: 6 * day, Close: 2.1}}, int(day))
+	if !sparse.Sparse || sparse.AnnualVolPct != nil || sparse.Note == "" {
+		t.Fatalf("sparse coverage must withhold risk stats: %+v", sparse)
 	}
 }

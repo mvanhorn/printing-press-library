@@ -135,6 +135,12 @@ func inferGranularity(rows []candle) int {
 	return 0
 }
 
+// CandleRowsToObjects is the exported form of candleRowsToObjects so the MCP
+// products_candles tool returns the same named-field rows as the CLI.
+func CandleRowsToObjects(data json.RawMessage, productID string, granularity int) json.RawMessage {
+	return candleRowsToObjects(data, normalizeProductID(productID), granularity)
+}
+
 // num parses Coinbase's string-encoded decimals; blanks and junk become 0.
 func num(s string) float64 {
 	f, err := strconv.ParseFloat(strings.TrimSpace(s), 64)

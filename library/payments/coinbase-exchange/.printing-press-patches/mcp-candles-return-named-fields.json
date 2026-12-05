@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "mcp-candles-return-named-fields",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034640-7be148d5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The products_candles MCP tool applies the same array-to-object candle conversion as the CLI before wrapping the result.",
+  "reason": "makeAPIHandler returned Coinbase's raw candle arrays, so MCP clients could not read the advertised time/open/close fields.",
+  "files": [
+    "internal/mcp/tools.go",
+    "internal/mcp/candles.go",
+    "internal/mcp/candles_test.go",
+    "internal/cli/market_helpers.go"
+  ],
+  "call_sites": [
+    "applyMCPResponseTransform(",
+    "CandleRowsToObjects("
+  ]
+}
