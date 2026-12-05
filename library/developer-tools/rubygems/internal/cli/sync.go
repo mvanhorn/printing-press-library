@@ -2559,7 +2559,7 @@ func syncHTMLRequestHeaders(resource, parentResource string) map[string]string {
 var resourceIDFieldOverrides = map[string]string{
 	"activity":             "name",
 	"activity-latest-json": "name",
-	"versions":             "name+number",
+	"versions":             "name+number+platform",
 }
 
 // partitionOutcome tracks whether a sync loop (flat tenant-scoped, single-tenant

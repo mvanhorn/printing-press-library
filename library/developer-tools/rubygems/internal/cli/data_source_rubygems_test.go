@@ -177,6 +177,90 @@ func TestVersionsListCachedLocalAndCollectionLookup(t *testing.T) {
 	}
 }
 
+func TestVersionsListPreservesMultiplePlatformBuilds(t *testing.T) {
+	testenv.Isolate(t)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/versions/nokogiri.json" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[
+			{"number":"1.16.0","created_at":"2026-01-10T00:00:00Z","downloads_count":5000,"platform":"ruby","sha":"sha-ruby"},
+			{"number":"1.16.0","created_at":"2026-01-10T00:00:00Z","downloads_count":12000,"platform":"x86_64-linux","sha":"sha-linux"},
+			{"number":"1.16.0","created_at":"2026-01-10T00:00:00Z","downloads_count":8000,"platform":"arm64-darwin","sha":"sha-darwin"},
+			{"number":"1.15.0","created_at":"2025-06-01T00:00:00Z","downloads_count":300,"platform":"","sha":"sha-empty-a"},
+			{"number":"1.15.0","created_at":"2025-06-01T00:00:00Z","downloads_count":400,"platform":"","sha":"sha-empty-b"}
+		]`))
+	}))
+	t.Setenv("RUBYGEMS_BASE_URL", srv.URL)
+
+	// 1. Live auto read caches every platform build without collapsing same-number rows.
+	if _, _, err := runCLIForTest("versions", "list", "nokogiri", "--json", "--no-cache"); err != nil {
+		t.Fatalf("live versions list nokogiri failed: %v", err)
+	}
+
+	assertAllPlatforms := func(t *testing.T, raw string, wantReason string) {
+		t.Helper()
+		var env struct {
+			Results []struct {
+				Number         string `json:"number"`
+				Platform       string `json:"platform"`
+				DownloadsCount int64  `json:"downloads_count"`
+				SHA            string `json:"sha"`
+			} `json:"results"`
+			Meta struct {
+				Source string `json:"source"`
+				Reason string `json:"reason"`
+			} `json:"meta"`
+		}
+		if err := json.Unmarshal([]byte(raw), &env); err != nil {
+			t.Fatalf("unmarshal nokogiri versions: %v\n%s", err, raw)
+		}
+		if env.Meta.Source != "local" {
+			t.Fatalf("source = %q, want local", env.Meta.Source)
+		}
+		if wantReason != "" && env.Meta.Reason != wantReason {
+			t.Fatalf("reason = %q, want %q", env.Meta.Reason, wantReason)
+		}
+		if len(env.Results) != 5 {
+			t.Fatalf("got %d cached platform rows, want 5: %+v", len(env.Results), env.Results)
+		}
+		gotByKey := map[string]int64{}
+		for _, r := range env.Results {
+			gotByKey[r.Number+"|"+r.Platform+"|"+r.SHA] = r.DownloadsCount
+		}
+		want := map[string]int64{
+			"1.16.0|ruby|sha-ruby":           5000,
+			"1.16.0|x86_64-linux|sha-linux":  12000,
+			"1.16.0|arm64-darwin|sha-darwin": 8000,
+			"1.15.0||sha-empty-a":            300,
+			"1.15.0||sha-empty-b":            400,
+		}
+		for k, wantCount := range want {
+			if got, ok := gotByKey[k]; !ok || got != wantCount {
+				t.Errorf("row %q = (%v, %d), want (true, %d)", k, ok, got, wantCount)
+			}
+		}
+	}
+
+	// 2. Explicit --data-source local preserves every platform build and download count.
+	localOut, _, err := runCLIForTest("versions", "list", "nokogiri", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local versions list nokogiri failed: %v", err)
+	}
+	assertAllPlatforms(t, localOut, "")
+
+	// 3. Automatic offline fallback preserves every platform build and download count.
+	srv.Close()
+	fallbackOut, _, err := runCLIForTest("versions", "list", "nokogiri", "--json", "--no-cache")
+	if err != nil {
+		t.Fatalf("fallback versions list nokogiri failed: %v", err)
+	}
+	assertAllPlatforms(t, fallbackOut, networkFallbackReason)
+}
+
 func TestProfilesCachedLocalByHandleAndID(t *testing.T) {
 	testenv.Isolate(t)
 

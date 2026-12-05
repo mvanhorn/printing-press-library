@@ -389,20 +389,24 @@ func sortVersionsNewestFirst(data json.RawMessage) json.RawMessage {
 		return data
 	}
 	type entry struct {
-		raw    json.RawMessage
-		at     time.Time
-		hasAt  bool
-		number string
+		raw      json.RawMessage
+		at       time.Time
+		hasAt    bool
+		number   string
+		platform string
+		sha      string
 	}
 	entries := make([]entry, len(rawItems))
 	for i, raw := range rawItems {
 		var meta struct {
 			Number    string `json:"number"`
 			CreatedAt string `json:"created_at"`
+			Platform  string `json:"platform"`
+			SHA       string `json:"sha"`
 		}
 		_ = json.Unmarshal(raw, &meta)
 		t, ok := rgParseTime(meta.CreatedAt)
-		entries[i] = entry{raw: raw, at: t, hasAt: ok, number: meta.Number}
+		entries[i] = entry{raw: raw, at: t, hasAt: ok, number: meta.Number, platform: meta.Platform, sha: meta.SHA}
 	}
 	sort.SliceStable(entries, func(i, j int) bool {
 		if entries[i].hasAt != entries[j].hasAt {
@@ -411,7 +415,19 @@ func sortVersionsNewestFirst(data json.RawMessage) json.RawMessage {
 		if entries[i].hasAt && !entries[i].at.Equal(entries[j].at) {
 			return entries[i].at.After(entries[j].at)
 		}
-		return rgCompareVersions(entries[i].number, entries[j].number) > 0
+		if cmp := rgCompareVersions(entries[i].number, entries[j].number); cmp != 0 {
+			return cmp > 0
+		}
+		if entries[i].platform != entries[j].platform {
+			if entries[i].platform == "ruby" {
+				return true
+			}
+			if entries[j].platform == "ruby" {
+				return false
+			}
+			return entries[i].platform < entries[j].platform
+		}
+		return entries[i].sha < entries[j].sha
 	})
 	ordered := make([]json.RawMessage, len(entries))
 	for i, e := range entries {

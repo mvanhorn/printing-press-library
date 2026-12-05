@@ -3086,7 +3086,7 @@ func (s *Store) UpsertVersions(data json.RawMessage) error {
 var resourceIDFieldOverrides = map[string]string{
 	"activity":             "name",
 	"activity-latest-json": "name",
-	"versions":             "name+number",
+	"versions":             "name+number+platform",
 }
 
 // Only typed resources with no identity field may be stored under a
@@ -3123,6 +3123,11 @@ var resourceParentKeyColumns = map[string][]string{}
 // Callers that need to gate best-effort writes can use this to avoid passing
 // non-entity envelopes into the batch path.
 func ExtractResourceID(resourceType string, obj map[string]any) string {
+	if resourceType == "versions" {
+		if s := extractRubyGemsVersionID(obj); s != "" {
+			return s
+		}
+	}
 	if override, ok := resourceIDFieldOverrides[resourceType]; ok && override != "" {
 		if s := canonicalIDFromOverride(obj, override); s != "" {
 			return s
@@ -3142,6 +3147,47 @@ func ExtractResourceID(resourceType string, obj map[string]any) string {
 		}
 	}
 	return mapKeyIDFallback(obj)
+}
+
+// extractRubyGemsVersionID builds a collision-free composite key for RubyGems
+// version rows: name + number + platform (plus sha when present, or sha/ruby
+// when platform is omitted), so separate platform builds of the same version
+// number never overwrite one another in the store.
+func extractRubyGemsVersionID(obj map[string]any) string {
+	nameRaw, okName := lookupRawFieldValue(obj, "name")
+	numRaw, okNum := lookupRawFieldValue(obj, "number")
+	if !okName || !okNum {
+		return ""
+	}
+	name := strings.TrimSpace(ResourceIDString(nameRaw))
+	num := strings.TrimSpace(ResourceIDString(numRaw))
+	if name == "" || name == "<nil>" || num == "" || num == "<nil>" {
+		return ""
+	}
+	platform := ""
+	if v, ok := lookupRawFieldValue(obj, "platform"); ok {
+		if s := strings.TrimSpace(ResourceIDString(v)); s != "" && s != "<nil>" {
+			platform = s
+		}
+	}
+	sha := ""
+	if v, ok := lookupRawFieldValue(obj, "sha"); ok {
+		if s := strings.TrimSpace(ResourceIDString(v)); s != "" && s != "<nil>" {
+			sha = s
+		}
+	}
+	parts := []string{name, num}
+	switch {
+	case platform != "" && sha != "":
+		parts = append(parts, platform, sha)
+	case platform != "":
+		parts = append(parts, platform)
+	case sha != "":
+		parts = append(parts, sha)
+	default:
+		parts = append(parts, "ruby")
+	}
+	return CanonicalResourceID(joinCompositeResourceID(parts))
 }
 
 // Writer identity prefers a real resource id. A parameter-shaped payload

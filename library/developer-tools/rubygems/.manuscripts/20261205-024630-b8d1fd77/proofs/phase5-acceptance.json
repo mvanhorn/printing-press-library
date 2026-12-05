@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "fcaec229169a0ad24f132c46a2f043ccbc42979ac0fc30c31adc93c02a40205c",
+  "source_fingerprint": "7c2c9dd89cd915e093855a87b1fb84c8f8763f963fcd2f5de23ec38f2fda1cb6",
   "source_files": {
     "cmd/rubygems-pp-cli/main.go": "b3729490b472f0f7dd191d09480a32be16b5bdf0ca5c716e8bbb5268272f033a",
     "cmd/rubygems-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -34,7 +34,7 @@
     "internal/cli/compare.go": "3de77a80f7e9c101f4ca9e0a3dab5dc7c8f2351ae77ffcd121372e7497bd0847",
     "internal/cli/compare_test.go": "4add73bbfaf0b204b84a277465f8726e82a4de00c56f7b2a6048975af79ad1ec",
     "internal/cli/data_source.go": "0390631c355dd8c0fd7274cf5d6740cc2b2e27cd4bb56999851768ac99f548c3",
-    "internal/cli/data_source_rubygems_test.go": "069eddc063bcca1e19cc88cb1046935450219dfc00d16ec6bb061b8f859be0db",
+    "internal/cli/data_source_rubygems_test.go": "20c7ffea871fbdc7b6a9c513c6dc5215893287ec4d9f7a3fb24f99b5d98aa28c",
     "internal/cli/deliver.go": "ced18b2a09f1bfa13daf9e4b9c2f47541465a74c81c88030997a40a2f5f0b45c",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "2932a4a6814f9353532a1d7b7740811776b4e3fda65825c79831566c931ea2c8",
@@ -82,10 +82,10 @@
     "internal/cli/resource_paths.go": "7bae90aee021c4da523f7fa8751336eac3347a751e0e5f0888762ea7c2366f2f",
     "internal/cli/root.go": "d0c3b12bfb9e656d9e60a680cc00ae416a38d0a3a6b61ba47fe1fc9d5bf51045",
     "internal/cli/root_test.go": "42a4f35f8e65cd4e02be4d80d19df4a430658009d746a023a9e3e79cac8d0462",
-    "internal/cli/rubygems_common.go": "b533891a32f1e51a7ea58a0f1ced1b029db618d40e069109e2c10b2c4ceb6e38",
+    "internal/cli/rubygems_common.go": "d906b55e8f1ff8551dd4a4b497e265bfdfb1e1508bdfe779ca4cb8d090b8a605",
     "internal/cli/rubygems_novel_logic_test.go": "7fe602ea075f0521dd957014671b4b27a0ed4a9f5f896e66e401189df096061f",
     "internal/cli/search.go": "949301eab38c9fe18151b10045dc91c8c93f7a3551eaabc97e9e2bbf8d28d8e2",
-    "internal/cli/sync.go": "ba33d9b4176ef0e0a98d711250856d60151826b0cd1f11de2152702013257310",
+    "internal/cli/sync.go": "b55c4853fb83e82edb7521338b886d175d69897efe894133d8f0b7fe25f0024d",
     "internal/cli/sync_hint.go": "e18f3f298f9f596efc249cd423cc4730b49e4b5b159b9eee10141f0eac747ebd",
     "internal/cli/sync_hint_test.go": "b3470ccb70c362a7f02c63cf8ca7574de968b90a4de375482dc0a41c9f740082",
     "internal/cli/sync_numeric_id_test.go": "2b88c3fd3856a4858d8cdf492d869940646f35ffb5c452cd5492ee31eb562892",
@@ -222,7 +222,7 @@
     "internal/store/playbooks.go": "e22a3746469157629e73c6f240aa8bd820e3d1f8264fbd2c8f8bc4b0650014c8",
     "internal/store/playbooks_test.go": "7783835edc337154233cafcb8121744537a29520fbf4a5a4da945689b8ad7178",
     "internal/store/schema_version_test.go": "e3af4ba33ea5c87155c15f9aa0afd1bc54e372fc59b6337599e6260272ffd493",
-    "internal/store/store.go": "6579a7f22540da9dd895ab749e6c3ed31057f97dc22f97fb98002531520aeeac",
+    "internal/store/store.go": "23da89873428f0ca53ce0b580d5a2b606ad0da2a689cb03928de773795120748",
     "internal/store/upsert_batch_test.go": "5dc6ad4b917b6588ebe8a1c10046740c47a819d5ba598f1b0a9b8ad477a40510",
     "internal/types/types.go": "4066746e8eecf98bbedfe35628831b1ee376a1b3c6b8ee422412b5c03abb7c6e",
     "spec.yaml": "35419e067628c42c91ad4220fc7195a6fe9d1021dbcf8d80be66b41cd2c93e64"
