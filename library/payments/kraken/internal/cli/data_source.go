@@ -209,7 +209,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 		return data, attachFreshness(prov, flags), err
 	}
 	if strategy == "live" {
-		data, err := c.GetWithHeaders(ctx, path, params, headers)
+		data, err := c.GetWithHeadersNoCache(ctx, path, params, headers) // pp:patch kraken-uncached-public-reads
 		if err != nil {
 			return nil, DataProvenance{}, err
 		}
@@ -230,7 +230,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 		return data, attachFreshness(prov, flags), err
 
 	case "live":
-		data, err := c.GetWithHeaders(ctx, path, params, headers)
+		data, err := c.GetWithHeadersNoCache(ctx, path, params, headers) // pp:patch kraken-uncached-public-reads
 		if err != nil {
 			return nil, DataProvenance{}, err
 		}
@@ -246,7 +246,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 		return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 
 	default: // "auto"
-		data, err := c.GetWithHeaders(ctx, path, params, headers)
+		data, err := c.GetWithHeadersNoCache(ctx, path, params, headers) // pp:patch kraken-uncached-public-reads
 		if err == nil {
 			if isDryRunResponse(c.IsDryRun(), data) {
 				return data, attachFreshness(DataProvenance{Source: "dry-run"}, flags), nil

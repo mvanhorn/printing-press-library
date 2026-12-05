@@ -101,9 +101,9 @@ func TestEvaluateHealth(t *testing.T) {
 
 func TestResampleAndIntervals(t *testing.T) {
 	src := []candle{
-		{Time: 0, Open: 1, High: 2, Low: 1, Close: 2, VWAP: 1.5, Volume: 2, Count: 1},
-		{Time: 3600, Open: 2, High: 3, Low: 1, Close: 3, VWAP: 2.5, Volume: 2, Count: 1},
-		{Time: 7200, Open: 3, High: 4, Low: 3, Close: 4, VWAP: 3.5, Volume: 1, Count: 1},
+		{Time: 0, Open: 1, High: 2, Low: 1, Close: 2, VWAP: 1.5, Volume: 2, Count: 1, Final: true},
+		{Time: 3600, Open: 2, High: 3, Low: 1, Close: 3, VWAP: 2.5, Volume: 2, Count: 1, Final: true},
+		{Time: 7200, Open: 3, High: 4, Low: 3, Close: 4, VWAP: 3.5, Volume: 1, Count: 1, Final: true},
 	}
 	out := resample(src, 60, 120)
 	if len(out) != 2 || out[0].High != 3 || out[0].Close != 3 || out[0].VWAP != 2 || !out[0].Complete || out[1].Complete {
@@ -128,7 +128,7 @@ func TestReviewRegressions(t *testing.T) {
 	if out[0].Complete {
 		t.Fatalf("bucket whose period has not ended must not be complete")
 	}
-	same := resampleAt([]candle{{Time: 0}, {Time: 3600}}, 60, 60, 3700)
+	same := resampleAt([]candle{{Time: 0, Final: true}, {Time: 3600}}, 60, 60, 3700)
 	if !same[0].Complete || same[1].Complete {
 		t.Fatalf("forming bar must be incomplete: %+v", same)
 	}
@@ -139,5 +139,27 @@ func TestReviewRegressions(t *testing.T) {
 	h := evaluateHealth(time.Now(), time.Hour, "online", []maintenanceEvent{{EventID: 9, ExpectedStartUTC: "soon"}}, nil, nil)
 	if h.Go {
 		t.Fatalf("unreadable maintenance schedule must block")
+	}
+}
+
+func TestGreptileCandleFixes(t *testing.T) {
+	// A bar saved while forming must not turn complete just because time passed.
+	out := resampleAt([]candle{{Time: 0, Volume: 1, VWAP: 1}}, 60, 60, 99999)
+	if out[0].Complete {
+		t.Fatalf("non-final bar reported complete")
+	}
+	agg := resampleAt([]candle{{Time: 0, Final: true, Volume: 1, VWAP: 1}, {Time: 3600, Volume: 1, VWAP: 1}}, 60, 120, 99999)
+	if agg[0].Complete {
+		t.Fatalf("bucket with a non-final source bar reported complete")
+	}
+	agg = resampleAt([]candle{{Time: 0, Final: true, Volume: 1, VWAP: 1}, {Time: 3600, Final: true, Volume: 1, VWAP: 1}}, 60, 120, 99999)
+	if !agg[0].Complete {
+		t.Fatalf("fully final bucket should be complete")
+	}
+	if got := pickCandleSource([]int{240, 60}, map[int]int64{240: 5000, 60: 100}, 240); got != 60 {
+		t.Fatalf("expected longer hourly history, got %d", got)
+	}
+	if got := pickCandleSource([]int{240, 60}, map[int]int64{240: 100, 60: 100}, 240); got != 240 {
+		t.Fatalf("tie should keep larger interval, got %d", got)
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -32,6 +33,9 @@ type candle struct {
 	Volume   float64 `json:"volume"`
 	Count    int64   `json:"count"`
 	Complete bool    `json:"complete"`
+	// Final is true when the bar was fetched after its period ended, so later
+	// trades cannot change it. A bar saved while forming stays non-final until re-pulled.
+	Final bool `json:"-"`
 }
 
 // canonPair gives one storage key for BTC/USD, btc-usd, XBTUSD.
@@ -113,7 +117,7 @@ func resample(src []candle, srcMin, dstMin int) []candle {
 func resampleAt(src []candle, srcMin, dstMin int, now int64) []candle {
 	if dstMin == srcMin {
 		for i := range src {
-			src[i].Complete = src[i].Time+int64(srcMin)*60 <= now
+			src[i].Complete = src[i].Final && src[i].Time+int64(srcMin)*60 <= now
 		}
 		return src
 	}
@@ -123,12 +127,13 @@ func resampleAt(src []candle, srcMin, dstMin int, now int64) []candle {
 	var cur *candle
 	var n int64
 	var notional float64
+	allFinal := true
 	flush := func() {
 		if cur != nil {
 			if cur.Volume > 0 {
 				cur.VWAP = round(notional/cur.Volume, 8)
 			}
-			cur.Complete = n == want && cur.Time+step <= now
+			cur.Complete = n == want && allFinal && cur.Time+step <= now
 			out = append(out, *cur)
 		}
 	}
@@ -137,8 +142,9 @@ func resampleAt(src []candle, srcMin, dstMin int, now int64) []candle {
 		if cur == nil || cur.Time != bucket {
 			flush()
 			cur = &candle{Time: bucket, Open: b.Open, High: b.High, Low: b.Low}
-			n, notional = 0, 0
+			n, notional, allFinal = 0, 0, true
 		}
+		allFinal = allFinal && b.Final
 		if b.High > cur.High {
 			cur.High = b.High
 		}
@@ -202,24 +208,39 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			if path == "" {
 				path = defaultDBPath("kraken-pp-cli")
 			}
-			db, err := openCandleStore(cmd.Context(), path)
+			noData := func() error {
+				fmt.Fprintf(os.Stderr, "hint: no local candles for %s that divide %dm. Run: kraken-pp-cli candles pull %s --interval %d\n", pair, dst, args[0], bestPullInterval(dst))
+				return emitJSON(cmd, flags, []candle{})
+			}
+			if _, statErr := os.Stat(path); errors.Is(statErr, os.ErrNotExist) {
+				return noData()
+			}
+			// Reads never create or migrate the store; candles pull owns the schema.
+			db, err := store.OpenReadOnlyContext(cmd.Context(), path)
 			if err != nil {
 				return configErr(fmt.Errorf("open local store: %w", err))
 			}
 			defer db.Close()
-			// Pick the largest stored source interval that divides the target.
-			srcRows, err := db.DB().QueryContext(cmd.Context(), `SELECT DISTINCT interval_min FROM kraken_candles WHERE pair = ? ORDER BY interval_min DESC`, pair)
+			// Pick the stored source interval (dividing the target) whose history
+			// reaches furthest back; ties go to the larger interval.
+			srcRows, err := db.DB().QueryContext(cmd.Context(), `SELECT interval_min, MIN(ts) FROM kraken_candles WHERE pair = ? GROUP BY interval_min ORDER BY interval_min DESC`, pair)
 			if err != nil {
+				if strings.Contains(err.Error(), "no such table") {
+					return noData()
+				}
 				return err
 			}
 			var stored []int
+			earliest := map[int]int64{}
 			for srcRows.Next() {
 				var m int
-				if err := srcRows.Scan(&m); err != nil {
+				var first int64
+				if err := srcRows.Scan(&m, &first); err != nil {
 					_ = srcRows.Close()
 					return err
 				}
 				stored = append(stored, m)
+				earliest[m] = first
 			}
 			if err := srcRows.Err(); err != nil {
 				_ = srcRows.Close()
@@ -228,18 +249,11 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			if err := srcRows.Close(); err != nil {
 				return err
 			}
-			src := 0
-			for _, m := range stored {
-				if m <= dst && dst%m == 0 {
-					src = m
-					break
-				}
-			}
+			src := pickCandleSource(stored, earliest, dst)
 			if src == 0 {
-				fmt.Fprintf(os.Stderr, "hint: no local candles for %s that divide %dm. Run: kraken-pp-cli candles pull %s --interval %d\n", pair, dst, args[0], bestPullInterval(dst))
-				return emitJSON(cmd, flags, []candle{})
+				return noData()
 			}
-			rows, err := db.DB().QueryContext(cmd.Context(), `SELECT ts, open, high, low, close, vwap, volume, count FROM kraken_candles
+			rows, err := db.DB().QueryContext(cmd.Context(), `SELECT ts, open, high, low, close, vwap, volume, count, fetched_at FROM kraken_candles
 				WHERE pair = ? AND interval_min = ? AND ts >= ? ORDER BY ts`, pair, src, since)
 			if err != nil {
 				return err
@@ -248,11 +262,13 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			for rows.Next() {
 				var b candle
 				var vwap, vol sql.NullFloat64
-				if err := rows.Scan(&b.Time, &b.Open, &b.High, &b.Low, &b.Close, &vwap, &vol, &b.Count); err != nil {
+				var fetchedAt int64
+				if err := rows.Scan(&b.Time, &b.Open, &b.High, &b.Low, &b.Close, &vwap, &vol, &b.Count, &fetchedAt); err != nil {
 					_ = rows.Close()
 					return err
 				}
 				b.VWAP, b.Volume = vwap.Float64, vol.Float64
+				b.Final = fetchedAt >= b.Time+int64(src)*60
 				bars = append(bars, b)
 			}
 			if err := rows.Err(); err != nil {
@@ -292,6 +308,22 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&flagDB, "db", "", "SQLite path (default: the CLI's local store)")
 	cmd.AddCommand(newCandlesPullCmd(flags))
 	return cmd
+}
+
+// pickCandleSource returns the stored interval (descending in stored) that
+// divides dst and has the earliest first bar, so a newer coarse pull does not
+// hide longer fine-grained history. Ties keep the larger interval.
+func pickCandleSource(stored []int, earliest map[int]int64, dst int) int {
+	src := 0
+	for _, m := range stored {
+		if m > dst || dst%m != 0 {
+			continue
+		}
+		if src == 0 || earliest[m] < earliest[src] {
+			src = m
+		}
+	}
+	return src
 }
 
 func bestPullInterval(dst int) int {
