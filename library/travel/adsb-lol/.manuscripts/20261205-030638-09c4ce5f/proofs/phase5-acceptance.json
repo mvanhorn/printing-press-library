@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "10b7bf6b7206ab67b1255e6cf1c30d4ef45778adf0e32ced5a0a1b2063c10963",
+  "source_fingerprint": "467ba7b7f8d241cc4fec1e2bc3748cb519bc78978a524893d3e72ca79d6f600a",
   "source_files": {
     "cmd/adsb-lol-pp-cli/main.go": "475f796e2d30f79ec0a3d8215cff9d631aa6c2022af1f2cbf3b5277248cdd6c4",
     "cmd/adsb-lol-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -99,8 +99,8 @@
     "internal/client/client.go": "f2870afc75dfef6e73ad6ff868adbdadcb8f2e852824087b6966181c74e198d7",
     "internal/client/client_test.go": "e9c5168d518ee1b04d13e94732d121536d54c43ea5e8c3287c4a868fd9d87f66",
     "internal/client/client_verify_short_circuit_test.go": "c8e1157e1280607915a121d0a677c94a9e892e9cb73c1fcd6fd7028b36278067",
-    "internal/client/keyless_pacer.go": "4388094daf49c9302d7bf969d7b189ef68167a0155aba7cb7e8beaedb3df2334",
-    "internal/client/keyless_pacer_test.go": "d931289c27e67b952d053d9141fa0052bfdf28ace31d4c0dd6f92f09de4d3903",
+    "internal/client/keyless_pacer.go": "70136c6a9b5f85af6ee8372a904a527c642d9fe0d01fa8c8a36db44552fbb3f2",
+    "internal/client/keyless_pacer_test.go": "daafb54a5a08473df35117245c0576c446a8cff48507700a6cf972973e08643a",
     "internal/client/pacer_lock_unix.go": "b3aed31ff9b3f4975ea40fbd528df017bab863e52a1dd85da68eee2c2683eb4a",
     "internal/client/pacer_lock_windows.go": "343f4a3e623206183ee1a67298b39a28cf926c8d24de98b1f762dab7fc8e7571",
     "internal/client/platform_budget_test.go": "de05584b8f94df741719d1319d674155032f9e48906eb40e23caa478db65ab84",

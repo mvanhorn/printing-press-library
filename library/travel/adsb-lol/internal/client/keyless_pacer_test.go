@@ -4,6 +4,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -124,5 +125,49 @@ func TestPaceKeylessSkipsOtherHosts(t *testing.T) {
 	}
 	if time.Since(start) > time.Second {
 		t.Fatal("non-adsb.lol hosts must not be paced")
+	}
+}
+
+// Regression: a cancelled caller must not wait behind another caller's
+// interval, whether it is blocked on the in-process slot or on the wait.
+func TestPaceKeylessCancelledCallerReturnsPromptly(t *testing.T) {
+	dir := t.TempDir()
+	const long = 3 * time.Second
+	// Stamp now so the next caller must wait a full interval.
+	if err := paceKeylessIn(context.Background(), dir, long); err != nil {
+		t.Fatal(err)
+	}
+	holderStarted := make(chan struct{})
+	holderDone := make(chan struct{})
+	holderCtx, cancelHolder := context.WithCancel(context.Background())
+	defer cancelHolder()
+	go func() {
+		defer close(holderDone)
+		close(holderStarted)
+		_ = paceKeylessIn(holderCtx, dir, long) // holds the slot while it waits
+	}()
+	<-holderStarted
+	time.Sleep(50 * time.Millisecond)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	err := paceKeylessIn(ctx, dir, long)
+	elapsed := time.Since(start)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v, want context.DeadlineExceeded", err)
+	}
+	// The bound is loose for loaded CI runners but far below the 3s interval
+	// a non-cancellable wait would take.
+	if elapsed > time.Second {
+		t.Fatalf("cancelled caller waited %v, want about 100ms", elapsed)
+	}
+
+	// The holder itself also stops waiting when its ctx is cancelled.
+	cancelHolder()
+	select {
+	case <-holderDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("holder did not return after cancel")
 	}
 }

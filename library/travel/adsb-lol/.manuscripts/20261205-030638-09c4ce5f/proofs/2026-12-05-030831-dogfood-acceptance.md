@@ -14,3 +14,8 @@ Agent decision under overnight batch authorization (2026-12-05), lane policy rev
 - Pacer: concurrent processes, MCP calls and sync goroutines could read the same stamp and fire together. The stamp is now read, waited on and rewritten under an exclusive flock/LockFileEx lock plus an in-process mutex. Regression tests: TestPaceKeylessConcurrentGoroutines (5 goroutines) and TestPaceKeylessAcrossProcesses (3 OS processes) assert spacing.
 - flight-legs: parking time after touchdown extended the previous leg. Legs now end at the first ground point after airborne points and the next leg starts at the last ground point before takeoff. Regression test: TestSplitLegsEndsAtTouchdownNotParking.
 - Full live dogfood re-run on the fixed source at publish time: 160 passed, 0 failed, 108 skipped.
+
+## Review round 2 (PR 2578)
+
+- Pacer: a cancelled call could wait behind another call's interval on the in-process mutex. The mutex is now a 1-slot channel semaphore selected against ctx; the file lock already polls non-blocking (LOCK_NB / LOCKFILE_FAIL_IMMEDIATELY) with a ctx check, and the interval wait is a ctx-selected timer. Regression test: TestPaceKeylessCancelledCallerReturnsPromptly (second caller with a 100ms timeout returns context.DeadlineExceeded in about 100ms).
+- Full live dogfood re-run on the fixed source at publish time: 160 passed, 0 failed, 108 skipped.
