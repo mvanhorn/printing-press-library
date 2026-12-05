@@ -19238,6 +19238,12 @@
         "See which instances boosted or favourited a post and who the biggest amplifiers were."
       ],
       "path": "library/social-and-messaging/mastodon",
+      "release": {
+        "cli_name": "mastodon-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:45:20Z",
+        "source_commit": "fde94a99f03f0dd3240c685b59ffd928d2326ab2"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
