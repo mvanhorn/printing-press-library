@@ -4,11 +4,11 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-043655-3948b457",
   "base_printing_press_version": "4.36.2",
-  "summary": "assets list --all walks the Discovery API scroll_id cursor (last result id, starting at 0000-0000) instead of offset paging; --max-results caps the read and --offset/--order are rejected with --all. In auto mode a successful scroll is written through to the local store (honoring SOCRATA_DISCOVERY_NO_LOCAL_DATA) and a network error falls back to the generic local list reader, which marks the result local and applies the full-sync completeness rule.",
+  "summary": "assets list --all walks the Discovery API scroll_id cursor (last result id, starting at 0000-0000) instead of offset paging; --max-results caps the read and --offset/--order are rejected with --all. In auto mode a successful scroll is written through to the local store (honoring SOCRATA_DISCOVERY_NO_LOCAL_DATA) and a network error falls back to the generic local list reader, which marks the result local and applies the full-sync completeness rule. The offline fallback reapplies the scroll bounds to saved rows: ids after --scroll-id, ordered by id, capped at --max-results.",
   "reason": "The API rejects offset+limit past 10000, so the generated offset loop failed on large catalog reads. The generated client drops empty query values, so the first scroll page uses a cursor below every real 4x4 id.",
   "files": [
     "internal/cli/assets_list.go",
     "internal/cli/assets_scroll.go"
   ],
-  "validated_outcome": "Unit test TestScrollCatalogReadsPastOffsetWindow and a live --all read of q=health past 10000 results on 2026-12-05. Tests TestScrollAutoSavesLiveResults, TestScrollLiveAndDisabledDoNotSave and TestScrollFallsBackToLocalOnNetworkError; live offline --all returned saved rows with source local."
+  "validated_outcome": "Unit test TestScrollCatalogReadsPastOffsetWindow and a live --all read of q=health past 10000 results on 2026-12-05. Tests TestScrollAutoSavesLiveResults, TestScrollLiveAndDisabledDoNotSave and TestScrollFallsBackToLocalOnNetworkError; live offline --all returned saved rows with source local. TestScrollFallbackHonorsCursorAndCap; live offline --all --scroll-id 2nra-kpzu --max-results 2 returned the next two saved ids."
 }

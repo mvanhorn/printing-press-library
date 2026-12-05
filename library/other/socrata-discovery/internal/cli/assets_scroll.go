@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"sort"
 	"strconv"
 
 	"github.com/mvanhorn/printing-press-library/library/other/socrata-discovery/internal/cliutil"
@@ -125,6 +126,13 @@ func scrollAssetsWithFallback(ctx context.Context, c catalogGetter, flags *rootF
 		if localErr != nil {
 			return nil, DataProvenance{}, localFallbackError(err, localErr)
 		}
+		data, capped, boundErr := applyScrollBounds(data, startAfter, maxResults)
+		if boundErr != nil {
+			return nil, DataProvenance{}, localFallbackError(err, boundErr)
+		}
+		if capped && warn != nil {
+			fmt.Fprintf(warn, "warning: stopped at --max-results %d; more saved matches may remain.\n", maxResults)
+		}
 		return data, attachFreshness(prov, flags), nil
 	}
 	if items == nil {
@@ -145,4 +153,51 @@ func scrollAssetsWithFallback(ctx context.Context, c catalogGetter, flags *rootF
 // scrollLocalFallback is swappable in tests.
 var scrollLocalFallback = func(ctx context.Context, flags *rootFlags, warn io.Writer, path string, params map[string]string) (json.RawMessage, DataProvenance, error) {
 	return resolveLocal(ctx, flags, warn, "assets", true, path, params, networkFallbackReason)
+}
+
+// applyScrollBounds applies the scroll contract to saved rows: keep rows whose
+// 4x4 id sorts after startAfter, ordered by id like the live cursor, and stop
+// at maxResults (0 means no cap). It reports whether the cap cut rows off.
+func applyScrollBounds(data json.RawMessage, startAfter string, maxResults int) (json.RawMessage, bool, error) {
+	var items []json.RawMessage
+	if err := json.Unmarshal(data, &items); err != nil {
+		var env struct {
+			Results []json.RawMessage `json:"results"`
+		}
+		if envErr := json.Unmarshal(data, &env); envErr != nil || env.Results == nil {
+			return nil, false, fmt.Errorf("saved assets are not a list: %w", err)
+		}
+		items = env.Results
+	}
+	type row struct {
+		id  string
+		raw json.RawMessage
+	}
+	rows := make([]row, 0, len(items))
+	for _, raw := range items {
+		var r struct {
+			Resource struct {
+				ID string `json:"id"`
+			} `json:"resource"`
+		}
+		if err := json.Unmarshal(raw, &r); err != nil || r.Resource.ID == "" {
+			return nil, false, fmt.Errorf("saved asset has no resource id, so the scroll cursor cannot be applied")
+		}
+		if startAfter != "" && r.Resource.ID <= startAfter {
+			continue
+		}
+		rows = append(rows, row{r.Resource.ID, raw})
+	}
+	sort.SliceStable(rows, func(i, j int) bool { return rows[i].id < rows[j].id })
+	capped := false
+	if maxResults > 0 && len(rows) > maxResults {
+		rows = rows[:maxResults]
+		capped = true
+	}
+	out := make([]json.RawMessage, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, r.raw)
+	}
+	b, err := json.Marshal(out)
+	return b, capped, err
 }

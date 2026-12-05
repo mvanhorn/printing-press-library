@@ -245,3 +245,31 @@ func TestReadStoredAssetsAfterAutoSave(t *testing.T) {
 		t.Fatalf("data=%s prov=%v err=%v", data, prov, err)
 	}
 }
+
+func TestScrollFallbackHonorsCursorAndCap(t *testing.T) {
+	orig := scrollLocalFallback
+	defer func() { scrollLocalFallback = orig }()
+	scrollLocalFallback = func(context.Context, *rootFlags, io.Writer, string, map[string]string) (json.RawMessage, DataProvenance, error) {
+		// Saved rows come back in store order, not id order.
+		return json.RawMessage(`[{"resource":{"id":"dddd-0004"}},{"resource":{"id":"aaaa-0001"}},{"resource":{"id":"cccc-0003"}},{"resource":{"id":"bbbb-0002"}},{"resource":{"id":"eeee-0005"}}]`), DataProvenance{Source: "local", Reason: networkFallbackReason}, nil
+	}
+	var warn bytes.Buffer
+	data, prov, err := scrollAssetsWithFallback(context.Background(), offlineCatalog{}, &rootFlags{dataSource: "auto"}, "/v1", nil, "bbbb-0002", 1000, 2, &warn)
+	if err != nil || prov.Source != "local" {
+		t.Fatalf("prov=%v err=%v", prov, err)
+	}
+	var got []catalogResult
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 2 || got[0].Resource.ID != "cccc-0003" || got[1].Resource.ID != "dddd-0004" {
+		t.Fatalf("got %s, want cccc-0003, dddd-0004", data)
+	}
+	if !strings.Contains(warn.String(), "--max-results 2") {
+		t.Fatalf("missing cap warning: %q", warn.String())
+	}
+	data, _, err = scrollAssetsWithFallback(context.Background(), offlineCatalog{}, &rootFlags{dataSource: "auto"}, "/v1", nil, "", 1000, 0, nil)
+	if err != nil || !strings.HasPrefix(string(data), `[{"resource":{"id":"aaaa-0001"}}`) || strings.Count(string(data), `"id"`) != 5 {
+		t.Fatalf("unbounded fallback = %s, %v", data, err)
+	}
+}
