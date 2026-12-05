@@ -189,6 +189,20 @@ func TestValidLatLon(t *testing.T) {
 	}
 }
 
+func TestReadPostcodeListKeepsNonHeaderFirstRow(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "word.txt")
+	if err := os.WriteFile(p, []byte("hello\nSW1A 2AA\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := readPostcodeList(p, "postcode")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, []string{"hello", "SW1A 2AA"}) {
+		t.Fatalf("non-header first row dropped: %v", got)
+	}
+}
+
 func TestReadPostcodeListKeepsMalformedFirstRow(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "typo.txt")
 	if err := os.WriteFile(p, []byte("SW1A2A\nSW1A 2AA\nEH1 2NG\n"), 0o600); err != nil {

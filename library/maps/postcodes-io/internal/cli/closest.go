@@ -16,6 +16,7 @@ type closestSite struct {
 	Postcode   string  `json:"postcode"`
 	DistanceKm float64 `json:"distance_km"`
 	DistanceMi float64 `json:"distance_mi"`
+	km         float64
 }
 
 type closestView struct {
@@ -103,7 +104,7 @@ Do NOT use it to find nearby postcodes in the national dataset; use
 					if len(table[0]) > 1 {
 						return usageErr(fmt.Errorf("column %q not found in %s header %v; pass --column", flagColumn, flagFrom, table[0]))
 					}
-					pcIdx, nameIdx, start = 0, -1, firstDataRow(table)
+					pcIdx, nameIdx, start = 0, -1, firstDataRow(table, flagColumn)
 				}
 				for _, row := range table[start:] {
 					if pcIdx >= len(row) || strings.TrimSpace(row[pcIdx]) == "" {
@@ -160,9 +161,10 @@ Do NOT use it to find nearby postcodes in the national dataset; use
 					Postcode:   fieldString(rec, "postcode"),
 					DistanceKm: round2(km),
 					DistanceMi: round2(km / kmPerMile),
+					km:         km,
 				})
 			}
-			sort.SliceStable(view.Sites, func(i, j int) bool { return view.Sites[i].DistanceKm < view.Sites[j].DistanceKm })
+			sort.SliceStable(view.Sites, func(i, j int) bool { return view.Sites[i].km < view.Sites[j].km })
 			if flagLimit > 0 && len(view.Sites) > flagLimit {
 				view.Sites = view.Sites[:flagLimit]
 			}

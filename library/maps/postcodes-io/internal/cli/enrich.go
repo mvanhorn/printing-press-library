@@ -90,8 +90,16 @@ batch printed as JSON; use 'postcodes bulk' instead.`, "\n"),
 					return usageErr(fmt.Errorf("%s is empty", args[0]))
 				}
 				header, rows = table[0], table[1:]
+				for i, row := range rows {
+					if len(row) > len(header) {
+						return usageErr(fmt.Errorf("%s row %d has %d cells but the header has %d; fix the CSV so every row fits the header", args[0], i+2, len(row), len(header)))
+					}
+				}
 			}
 
+			if columnIndex(header, "pp_status") >= 0 {
+				return usageErr(fmt.Errorf("input already has a pp_status column; enrich appends its own pp_status, so rename or drop that column first"))
+			}
 			for _, f := range fields {
 				if columnIndex(header, f) >= 0 || strings.EqualFold(f, "pp_status") {
 					return usageErr(fmt.Errorf("field %q collides with an existing column; rename the column or drop it from --fields", f))
@@ -183,7 +191,7 @@ batch printed as JSON; use 'postcodes bulk' instead.`, "\n"),
 					obj["pp_status"] = statuses[i]
 					out = append(out, obj)
 				}
-				return printJSONFiltered(cmd.OutOrStdout(), out, flags)
+				return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, outHeader...)
 			}
 			w := csv.NewWriter(cmd.OutOrStdout())
 			if err := w.Write(outHeader); err != nil {

@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "1aebe660d5c236bd351ec5c250ab97c804afdff9df1f2b34c4b41a3253d70456",
+  "source_fingerprint": "32f8db7e9290b5fb15e629e70f24c00accf6e37b9d11bb9c022c0783b9fcdc2b",
   "source_files": {
     "cmd/postcodes-io-pp-cli/main.go": "a7747ce06407220acf38d67b5b27afb7de110bbdb681366767df82d6b2a1b55e",
     "cmd/postcodes-io-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -25,7 +25,7 @@
     "internal/cli/channel_workflow.go": "d655243f59c9ba7d5bc7a3a52b592d2d30ee49fe3f6d6f3696a13c37b31f14ea",
     "internal/cli/check.go": "1549d6a953c9b378de85ade5ccbd0fc0582d527f50d5eb4e7ed9aaa00b2199ef",
     "internal/cli/check_test.go": "4f25c935c05fc44d1fa6908ca5adf4e32374911825e8ad394280f0c137136635",
-    "internal/cli/closest.go": "229a09eac040ca74ca79bacf6e771d03a5a98e629d8891e4082a0cd740cebca9",
+    "internal/cli/closest.go": "aee281402a9df8978130ffe089d860535919faee677fca5aa801e0b0a2bb50df",
     "internal/cli/closest_test.go": "e21f43b5fa74d963f3cd230863bdabb748582386785bffb8c6d1abcfc65fcfbe",
     "internal/cli/data_source.go": "c494c2b775501de9f0a072eb4eb4a18b155688848f0120467a871d9ceb558f60",
     "internal/cli/deliver.go": "38d251107eb007eff234507391174a500a449b299649ee6f3f1fec949e7e93f6",
@@ -35,7 +35,7 @@
     "internal/cli/distance.go": "2dd5a2fb97ffef57c2ac6684bdbbd517b8fac6b3d6501b9b6f4765fabdc471b4",
     "internal/cli/distance_test.go": "16b8e06225ce15cd4e2c2d730ce73709b9bda4cfce05fd216c359800cdcba3ee",
     "internal/cli/doctor.go": "2be5767b69d73159400b4ff470934491c75aa6cb787938e1f1a7a378ff2a3128",
-    "internal/cli/enrich.go": "635d642b8ba6ee6c3e85a565b897a536cbd1eac43988c375ee97c95749761be4",
+    "internal/cli/enrich.go": "4ff4f2c9b47fbcd32021cc15c7323297301e815a5d82ff76947feedee832f4e3",
     "internal/cli/enrich_test.go": "7f9bd01015179394f91cd10231239bbffad170dfd4b8c5764b076937a03bd497",
     "internal/cli/feedback.go": "e84f272837501464915829e4be5374612eefaac9e9fec2a9a382fbfd13f011bf",
     "internal/cli/helpers.go": "3256e941d1a1f7d58e97fe2e87324dcb3d37feb9cb99e0151007d55d8f0dd09f",
@@ -53,8 +53,8 @@
     "internal/cli/outcodes_nearest.go": "590a97b9a92c28d802a5720f7fc50503218a267c11d767850fe67db18cce52f1",
     "internal/cli/outcodes_reverse.go": "8c5a95fda32e1750a32dea3e3627e31dbe05061ce5344c4cf66b65cc66038b2f",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
-    "internal/cli/pcio_helpers.go": "e5e1acbbd01b279e30d66526033644e49009b9accf0ae2cbaf8333a133c246e9",
-    "internal/cli/pcio_helpers_test.go": "32134efcdcceb84d5a818ce679d4c8c0f65ca8de559eab2c5e81ea09c1030269",
+    "internal/cli/pcio_helpers.go": "00058ee0c45f416e9855f95d0c8eb3a78c65325f5e1325f266b019b6169c3fc5",
+    "internal/cli/pcio_helpers_test.go": "bf5ed1f0077658d73380e53c8ceb8cd93f6a301a8f1f8f8f5f9b46211173d6b9",
     "internal/cli/places.go": "162b06e6f1ccdf08af7106fdfef71d43239a5244ff75eebcc6b5609f173014e4",
     "internal/cli/places_get.go": "025488a5d624662616b9691de5188f40c6f786c0425b36cc257f5606a2e27e80",
     "internal/cli/places_search.go": "09dd027481b3e7c3b12318d1d363ce0c830e9d75a1847a152705d03dad71ea93",

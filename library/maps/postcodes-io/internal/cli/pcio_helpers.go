@@ -269,7 +269,7 @@ func readPostcodeList(path, column string) ([]string, error) {
 		if len(rows[0]) > 1 {
 			return nil, usageErr(fmt.Errorf("column %q not found in %s header %v; pass --column", column, path, rows[0]))
 		}
-		idx, start = 0, firstDataRow(rows)
+		idx, start = 0, firstDataRow(rows, column)
 	}
 	var out []string
 	for _, row := range rows[start:] {
@@ -280,12 +280,26 @@ func readPostcodeList(path, column string) ([]string, error) {
 	return out, nil
 }
 
-// firstDataRow returns 1 when a one-column file starts with a header-like
-// first value (no digits, so it cannot be a postcode or a postcode typo)
-// followed by more rows, else 0.
-func firstDataRow(rows [][]string) int {
-	if len(rows) > 1 && len(rows[0]) > 0 && !strings.ContainsAny(rows[0][0], "0123456789") {
+// pcioHeaderNames are first-row values treated as a header in one-column
+// files, in addition to the caller's --column name.
+var pcioHeaderNames = []string{"postcode", "postcodes", "post code", "post_code", "postal code", "postal_code", "pc", "pcd", "pcds", "zip"}
+
+// firstDataRow returns 1 when a one-column file starts with a recognised
+// header (the --column name or a common postcode header) followed by more
+// rows, else 0. Any other first value is kept as data so malformed inputs
+// still show up in reports.
+func firstDataRow(rows [][]string, column string) int {
+	if len(rows) < 2 || len(rows[0]) == 0 {
+		return 0
+	}
+	first := strings.TrimSpace(rows[0][0])
+	if column != "" && strings.EqualFold(first, column) {
 		return 1
+	}
+	for _, h := range pcioHeaderNames {
+		if strings.EqualFold(first, h) {
+			return 1
+		}
 	}
 	return 0
 }
