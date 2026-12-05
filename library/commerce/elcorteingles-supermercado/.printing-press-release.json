@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "elcorteingles-supermercado",
+  "cli_name": "elcorteingles-supermercado-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T09:58:20Z",
+  "source_commit": "b405d6e3792ef85c882aba08ad6e70f82a2879cb",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261204-114231-8b8b1cf5",
+  "changes": [
+    {
+      "title": "feat(elcorteingles-supermercado): add elcorteingles-supermercado",
+      "pr": 2530,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2530",
+      "commit": "b405d6e3792ef85c882aba08ad6e70f82a2879cb"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "reddit",
+  "cli_name": "reddit-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T09:58:20Z",
+  "source_commit": "d6e7c2e1265c152e79eae9e0305753d44a7078db",
+  "printing_press_version": "4.35.1",
+  "run_id": "20261129-112928",
+  "changes": [
+    {
+      "title": "feat(reddit): add reddit",
+      "pr": 2500,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2500",
+      "commit": "d6e7c2e1265c152e79eae9e0305753d44a7078db"
+    }
+  ]
+}

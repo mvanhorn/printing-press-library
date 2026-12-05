@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "huntapi",
+  "cli_name": "huntapi-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T09:58:20Z",
+  "source_commit": "0c8c7824128898a1a0aa9460bab7aac79cd8fd9e",
+  "printing_press_version": "4.35.6",
+  "run_id": "20261204-120111-63d3d2d4",
+  "changes": [
+    {
+      "title": "feat(huntapi): add huntapi",
+      "pr": 2531,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2531",
+      "commit": "0c8c7824128898a1a0aa9460bab7aac79cd8fd9e"
+    }
+  ]
+}
