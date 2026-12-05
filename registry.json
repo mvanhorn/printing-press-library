@@ -3973,6 +3973,57 @@
       }
     },
     {
+      "name": "bluesky",
+      "category": "social-and-messaging",
+      "api": "Bluesky",
+      "description": "Read Bluesky without logging in: profiles, feeds, threads, search, and social graphs, plus follower diffs, amplifier rankings, and thread unrolling.",
+      "homepage": "https://bsky.app",
+      "search_terms": [
+        "bluesky",
+        "bluesky-pp-cli",
+        "Read Bluesky without logging in: profiles, feeds, threads, search, and social graphs, plus follower diffs, amplifier rankings, and thread unrolling.",
+        "Thread flatten and unroll",
+        "post flatten",
+        "Turn any Bluesky thread URL into flat, ordered, citable rows, or unroll just the author's self-thread.",
+        "Account activity rollup",
+        "activity",
+        "See an account's posting mix, posts per day, top posts, hashtags, and link domains over a time window.",
+        "Follower diff",
+        "graph diff",
+        "Find out who followed or unfollowed an account since the last time you checked (unfollows are reported only when both runs read the full list).",
+        "Fresh search hits",
+        "fresh",
+        "Re-run a post search (first page, up to 100 posts) and get only posts that earlier runs of the same query did not return.",
+        "Post amplifiers",
+        "Rank a post's reposters and quoters by follower count (first 100 of each by default; raise --max-pages for more).",
+        "Audience overlap",
+        "graph overlap",
+        "Compare two accounts' followers or follows: shared accounts, counts, and Jaccard similarity over the pages read (check the complete flags before treating them as totals).",
+        "Starter pack members",
+        "starterpack members",
+        "Get the full member roster of a starter pack, enriched with follower and post counts."
+      ],
+      "path": "library/social-and-messaging/bluesky",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "bluesky-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 33,
+        "public_tool_count": 33,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "bmw-cardata",
       "category": "devices",
       "api": "BMW CarData",
