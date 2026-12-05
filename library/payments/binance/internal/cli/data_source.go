@@ -826,7 +826,11 @@ func mutationResponseHasID(resourceType string, data json.RawMessage) bool {
 // the unfiltered rows would answer a different question. Projection
 // parameters are reported on stderr. Object paths fetch by the trailing ID.
 func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string) (json.RawMessage, DataProvenance, error) {
-	params = binanceLocalParams(resourceType, params)
+	listParams, depthLevelLimit, err := binancePrepareLocalListParams(resourceType, params)
+	if err != nil {
+		return nil, DataProvenance{}, err
+	}
+	params = listParams
 	db, err := openStoreForRead(ctx, "binance-pp-cli")
 	if err != nil {
 		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nRun 'binance-pp-cli sync' first.", err)
@@ -872,6 +876,9 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 				warnWriter = os.Stderr
 			}
 			fmt.Fprintf(warnWriter, "warning: local data ignored projection parameter(s) %s\n", strings.Join(projection, ", "))
+		}
+		if requestedType == "depth" {
+			return binanceFinalizeLocalDepth(items, params["symbol"], depthLevelLimit, prov)
 		}
 		if len(items) == 0 {
 			return json.RawMessage("[]"), prov, nil

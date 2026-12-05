@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -49,6 +50,9 @@ func normalizeKlineTimeZone(tz string) string {
 	if !hasMinutes || strings.Trim(minutes, "0") == "" {
 		return strconv.Itoa(h)
 	}
+	if strings.HasPrefix(hours, "-") && h == 0 {
+		return "-0:" + minutes
+	}
 	return strconv.Itoa(h) + ":" + minutes
 }
 
@@ -68,24 +72,148 @@ func binanceLocalParams(resource string, params map[string]string) map[string]st
 	return out
 }
 
-// normalizeDepthSnapshot adds the requested symbol and level limit to a depth
-// snapshot (the response carries neither) and keys it by symbol, so local
-// reads can filter by --symbol and two pairs never share a row.
+// binancePrepareLocalListParams prepares query parameters for local reads.
+// For depth, --limit caps bid/ask levels inside the single order book rather
+// than the number of stored rows, so it is parsed and removed from the row
+// scan query and applied after selecting the newest matching snapshot.
+func binancePrepareLocalListParams(resource string, params map[string]string) (map[string]string, int, error) {
+	params = binanceLocalParams(resource, params)
+	if resource != "depth" {
+		return params, 0, nil
+	}
+	rawLimit, hasLimit := params["limit"]
+	trimmedLimit := strings.TrimSpace(rawLimit)
+	if !hasLimit || trimmedLimit == "" {
+		return params, 0, nil
+	}
+	n, err := strconv.Atoi(trimmedLimit)
+	if err != nil || n <= 0 {
+		return nil, 0, fmt.Errorf("invalid depth limit %q: must be a positive integer", rawLimit)
+	}
+	if n > 5000 {
+		n = 5000
+	}
+	out := make(map[string]string, len(params))
+	for k, v := range params {
+		if k == "limit" {
+			continue
+		}
+		out[k] = v
+	}
+	return out, n, nil
+}
+
+// binanceFinalizeLocalDepth collapses matching local depth rows into the single
+// newest order book object (highest lastUpdateId), matching the live /api/v3/depth
+// response shape even when an older cache holds multiple rows for the same symbol.
+func binanceFinalizeLocalDepth(items []json.RawMessage, symbol string, levelLimit int, prov DataProvenance) (json.RawMessage, DataProvenance, error) {
+	if len(items) == 0 {
+		if symbol != "" {
+			return nil, DataProvenance{}, fmt.Errorf("no local data for \"depth\" matching symbol %q. Run 'binance-pp-cli sync' first", symbol)
+		}
+		return nil, DataProvenance{}, fmt.Errorf("no local data for \"depth\". Run 'binance-pp-cli sync' first")
+	}
+	best := items[0]
+	var bestID int64
+	hasBestID := false
+	for _, raw := range items {
+		var obj map[string]any
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.UseNumber()
+		if err := dec.Decode(&obj); err != nil || obj == nil {
+			continue
+		}
+		id, ok := jsonInt64Field(obj, "lastUpdateId")
+		if !ok {
+			continue
+		}
+		if !hasBestID || id >= bestID {
+			best = raw
+			bestID = id
+			hasBestID = true
+		}
+	}
+	return trimDepthLevels(best, levelLimit), prov, nil
+}
+
+func trimDepthLevels(raw json.RawMessage, limit int) json.RawMessage {
+	if limit <= 0 {
+		return raw
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &obj); err != nil || obj == nil {
+		return raw
+	}
+	changed := false
+	for _, side := range []string{"bids", "asks"} {
+		sideRaw, ok := obj[side]
+		if !ok {
+			continue
+		}
+		var levels []json.RawMessage
+		if err := json.Unmarshal(sideRaw, &levels); err != nil || len(levels) <= limit {
+			continue
+		}
+		trimmed, err := json.Marshal(levels[:limit])
+		if err != nil {
+			continue
+		}
+		obj[side] = trimmed
+		changed = true
+	}
+	if !changed {
+		return raw
+	}
+	out, err := json.Marshal(obj)
+	if err != nil {
+		return raw
+	}
+	return out
+}
+
+func jsonInt64Field(obj map[string]any, key string) (int64, bool) {
+	v, ok := obj[key]
+	if !ok || v == nil {
+		return 0, false
+	}
+	switch n := v.(type) {
+	case json.Number:
+		if i, err := n.Int64(); err == nil {
+			return i, true
+		}
+		if f, err := n.Float64(); err == nil {
+			return int64(f), true
+		}
+	case float64:
+		return int64(n), true
+	case int64:
+		return n, true
+	case int:
+		return int64(n), true
+	}
+	return 0, false
+}
+
+// normalizeDepthSnapshot adds the requested symbol to a depth snapshot (the
+// response omits it) and keys the stored row by symbol alone, so repeated
+// syncs and live write-through reads replace that symbol's current book
+// instead of keeping multiple snapshots per symbol.
 func normalizeDepthSnapshot(params map[string]string, data json.RawMessage) json.RawMessage {
 	symbol := params["symbol"]
 	if symbol == "" {
 		return data
 	}
 	var obj map[string]any
-	if err := json.Unmarshal(data, &obj); err != nil || obj == nil {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	if err := dec.Decode(&obj); err != nil || obj == nil {
 		return data
 	}
-	id, ok := obj["lastUpdateId"].(float64)
-	if !ok {
+	if _, ok := jsonInt64Field(obj, "lastUpdateId"); !ok {
 		return data
 	}
 	obj["symbol"] = symbol
-	obj[binanceStoreKeyField] = fmt.Sprintf("%s:%d", symbol, int64(id))
+	obj[binanceStoreKeyField] = symbol
 	b, err := json.Marshal(obj)
 	if err != nil {
 		return data
@@ -105,17 +233,19 @@ func normalizeTradeRows(resource string, params map[string]string, items []json.
 	out := make([]json.RawMessage, 0, len(items))
 	for _, raw := range items {
 		var obj map[string]any
-		if err := json.Unmarshal(raw, &obj); err != nil || obj == nil {
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.UseNumber()
+		if err := dec.Decode(&obj); err != nil || obj == nil {
 			out = append(out, raw)
 			continue
 		}
-		id, ok := obj[idField].(float64)
+		id, ok := jsonInt64Field(obj, idField)
 		if !ok {
 			out = append(out, raw)
 			continue
 		}
 		obj["symbol"] = symbol
-		obj[binanceStoreKeyField] = fmt.Sprintf("%s:%d", symbol, int64(id))
+		obj[binanceStoreKeyField] = fmt.Sprintf("%s:%d", symbol, id)
 		b, err := json.Marshal(obj)
 		if err != nil {
 			out = append(out, raw)

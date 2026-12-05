@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/mvanhorn/printing-press-library/library/payments/binance/internal/cliutil/testenv"
+	"github.com/mvanhorn/printing-press-library/library/payments/binance/internal/store"
 )
 
 func runBinanceCmd(t *testing.T, args ...string) (string, string, error) {
@@ -153,7 +154,7 @@ func TestAllRejectedOnWindowPagedEndpoints(t *testing.T) {
 }
 
 func TestNormalizeKlineTimeZone(t *testing.T) {
-	for in, want := range map[string]string{"": "0", "0": "0", "+00:00": "0", "8": "8", "+08:00": "8", "08": "8", "-1:00": "-1", "5:45": "5:45"} {
+	for in, want := range map[string]string{"": "0", "0": "0", "+00:00": "0", "8": "8", "+08:00": "8", "08": "8", "-1:00": "-1", "-00:30": "-0:30", "5:45": "5:45"} {
 		if got := normalizeKlineTimeZone(in); got != want {
 			t.Fatalf("normalizeKlineTimeZone(%q) = %q, want %q", in, got, want)
 		}
@@ -231,4 +232,178 @@ func TestDepthLocalReadBySymbol(t *testing.T) {
 	if !strings.Contains(out, "5.5") || strings.Contains(out, "100.5") {
 		t.Fatalf("local depth read must return only the ETHUSDT snapshot:\n%s", out)
 	}
+}
+
+type depthEnvelope struct {
+	Results struct {
+		LastUpdateID int64      `json:"lastUpdateId"`
+		Symbol       string     `json:"symbol"`
+		Bids         [][]string `json:"bids"`
+		Asks         [][]string `json:"asks"`
+	} `json:"results"`
+	Meta struct {
+		Source string `json:"source"`
+	} `json:"meta"`
+}
+
+// Repeated depth syncs for the same symbol must overwrite the current book
+// rather than keeping several snapshots; local reads return one book object,
+// apply --limit to price levels, replace empty sides cleanly, and fail on an
+// uncached symbol instead of returning [].
+func TestDepthRepeatedSyncKeepsSingleLatestBook(t *testing.T) {
+	testenv.Isolate(t)
+	updateID := 100
+	bidsJSON := `[["100.5","1"],["99.5","2"]]`
+	asksJSON := `[["101.5","1"],["102.5","2"]]`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/api/v3/depth" {
+			http.NotFound(w, r)
+			return
+		}
+		if r.URL.Query().Get("symbol") == "ETHUSDT" {
+			_, _ = w.Write([]byte(`{"lastUpdateId":999,"bids":[["5.5","1"]],"asks":[["5.6","1"]]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"lastUpdateId":` + jsonNumber(updateID) + `,"bids":` + bidsJSON + `,"asks":` + asksJSON + `}`))
+	}))
+	defer srv.Close()
+	t.Setenv("BINANCE_BASE_URL", srv.URL)
+
+	if out, errOut, err := runBinanceCmd(t, "sync", "--resources", "depth", "--param", "symbol=BTCUSDT", "--json"); err != nil {
+		t.Fatalf("sync 1: %v\n%s\n%s", err, out, errOut)
+	}
+	if out, errOut, err := runBinanceCmd(t, "sync", "--resources", "depth", "--param", "symbol=ETHUSDT", "--json"); err != nil {
+		t.Fatalf("sync eth: %v\n%s\n%s", err, out, errOut)
+	}
+	updateID = 200
+	bidsJSON = `[["200.5","3"],["199.5","4"]]`
+	asksJSON = `[["201.5","3"],["202.5","4"]]`
+	if out, errOut, err := runBinanceCmd(t, "sync", "--resources", "depth", "--param", "symbol=BTCUSDT", "--json"); err != nil {
+		t.Fatalf("sync 2: %v\n%s\n%s", err, out, errOut)
+	}
+
+	out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local depth read: %v\n%s\n%s", err, out, errOut)
+	}
+	var env depthEnvelope
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("local depth must return a single book object in results, got:\n%s\nerr: %v", out, err)
+	}
+	if env.Results.LastUpdateID != 200 || env.Results.Symbol != "BTCUSDT" || len(env.Results.Bids) != 2 || env.Results.Bids[0][0] != "200.5" {
+		t.Fatalf("unexpected local depth book: %+v\nraw:\n%s", env.Results, out)
+	}
+
+	out, errOut, err = runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--limit", "1", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local depth --limit 1: %v\n%s\n%s", err, out, errOut)
+	}
+	var trimmed depthEnvelope
+	if err := json.Unmarshal([]byte(out), &trimmed); err != nil {
+		t.Fatalf("unmarshal trimmed depth: %v\n%s", err, out)
+	}
+	if trimmed.Results.LastUpdateID != 200 || len(trimmed.Results.Bids) != 1 || len(trimmed.Results.Asks) != 1 {
+		t.Fatalf("expected 1 bid and 1 ask level, got %+v", trimmed.Results)
+	}
+
+	// Syncing a newer one-sided book must clear stale asks instead of merging them forward.
+	updateID = 300
+	bidsJSON = `[["300.5","5"]]`
+	asksJSON = `[]`
+	if out, errOut, err := runBinanceCmd(t, "sync", "--resources", "depth", "--param", "symbol=BTCUSDT", "--json"); err != nil {
+		t.Fatalf("sync 3: %v\n%s\n%s", err, out, errOut)
+	}
+	out, errOut, err = runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local depth after empty asks: %v\n%s\n%s", err, out, errOut)
+	}
+	var oneSided depthEnvelope
+	if err := json.Unmarshal([]byte(out), &oneSided); err != nil {
+		t.Fatalf("unmarshal one-sided depth: %v\n%s", err, out)
+	}
+	if oneSided.Results.LastUpdateID != 300 || len(oneSided.Results.Asks) != 0 {
+		t.Fatalf("stale asks leaked into newer snapshot: %+v", oneSided.Results)
+	}
+
+	// An uncached symbol must fail locally even when other symbols are stored.
+	if _, _, err := runBinanceCmd(t, "depth", "--symbol", "SOLUSDT", "--data-source", "local", "--json"); err == nil {
+		t.Fatal("expected error for uncached symbol SOLUSDT")
+	}
+}
+
+// Live write-through followed by a network failure in default auto mode must
+// fall back to the single newest cached book object.
+func TestDepthAutoNetworkFallbackReturnsSingleLatestBook(t *testing.T) {
+	testenv.Isolate(t)
+	updateID := 10
+	px := "10.0"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/api/v3/depth" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`{"lastUpdateId":` + jsonNumber(updateID) + `,"bids":[["` + px + `","1"]],"asks":[["` + px + `","2"]]}`))
+	}))
+	t.Setenv("BINANCE_BASE_URL", srv.URL)
+
+	if out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--no-cache", "--json"); err != nil {
+		t.Fatalf("live depth 1: %v\n%s\n%s", err, out, errOut)
+	}
+	updateID = 20
+	px = "20.0"
+	if out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--no-cache", "--json"); err != nil {
+		t.Fatalf("live depth 2: %v\n%s\n%s", err, out, errOut)
+	}
+	srv.Close()
+
+	out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--no-cache", "--json")
+	if err != nil {
+		t.Fatalf("auto fallback depth: %v\n%s\n%s", err, out, errOut)
+	}
+	var env depthEnvelope
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("fallback depth must return a single book object in results, got:\n%s\nerr: %v", out, err)
+	}
+	if env.Meta.Source != "local" || env.Results.LastUpdateID != 20 || len(env.Results.Bids) != 1 || env.Results.Bids[0][0] != "20.0" {
+		t.Fatalf("unexpected fallback depth: %+v\nraw:\n%s", env, out)
+	}
+}
+
+// Even if an existing store already holds multiple legacy symbol:lastUpdateId
+// depth rows for the same symbol, local reads must pick the newest snapshot.
+func TestDepthLegacyMultipleSnapshotsSelectsNewest(t *testing.T) {
+	testenv.Isolate(t)
+	db, err := store.Open(defaultDBPath("binance-pp-cli"))
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	for _, raw := range []string{
+		`{"pp_key":"BTCUSDT:100","symbol":"BTCUSDT","lastUpdateId":100,"bids":[["100","1"],["99","1"]],"asks":[["101","1"],["102","1"]]}`,
+		`{"pp_key":"BTCUSDT:250","symbol":"BTCUSDT","lastUpdateId":250,"bids":[["250","1"],["249","1"]],"asks":[["251","1"],["252","1"]]}`,
+		`{"pp_key":"BTCUSDT:150","symbol":"BTCUSDT","lastUpdateId":150,"bids":[["150","1"],["149","1"]],"asks":[["151","1"],["152","1"]]}`,
+	} {
+		if err := db.UpsertDepth(json.RawMessage(raw)); err != nil {
+			t.Fatalf("seed depth: %v", err)
+		}
+	}
+	_ = db.Close()
+
+	out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--limit", "1", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local legacy depth read: %v\n%s\n%s", err, out, errOut)
+	}
+	var env depthEnvelope
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("legacy depth must return a single book object, got:\n%s\nerr: %v", out, err)
+	}
+	if env.Results.LastUpdateID != 250 || len(env.Results.Bids) != 1 || env.Results.Bids[0][0] != "250" {
+		t.Fatalf("expected newest snapshot 250 trimmed to 1 level, got %+v", env.Results)
+	}
+}
+
+func jsonNumber(n int) string {
+	b, _ := json.Marshal(n)
+	return string(b)
 }

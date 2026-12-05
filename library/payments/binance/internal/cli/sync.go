@@ -739,7 +739,7 @@ func syncResource(ctx context.Context, c interface {
 		}
 
 		if len(items) == 0 && !cursorPageHasContinuation(pageSize.cursorType, hasMore, nextCursor) {
-			if isEmptyPageResponseForCursor(data, pageSize.nextCursorPath, responsePathForResource(resource, path)...) {
+			if resource != "depth" && isEmptyPageResponseForCursor(data, pageSize.nextCursorPath, responsePathForResource(resource, path)...) {
 				// Natural end: the API legitimately returned an empty page.
 				outcome.complete = true
 				break

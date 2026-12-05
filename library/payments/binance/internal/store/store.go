@@ -1456,6 +1456,9 @@ func isSQLiteBusy(err error) bool {
 // write is incoming as-is. Callers apply the result to both the generic
 // resources blob and the typed-table projection.
 func (s *Store) mergeIncomingResourceData(tx *sql.Tx, resourceType, id string, incoming json.RawMessage) json.RawMessage {
+	if resourceType == "depth" {
+		return incoming
+	}
 	var existing string
 	err := tx.QueryRow(
 		`SELECT data FROM resources WHERE resource_type = ? AND id = ?`,
