@@ -33402,6 +33402,56 @@
       }
     },
     {
+      "name": "thecocktaildb",
+      "category": "food-and-dining",
+      "api": "TheCocktailDB",
+      "description": "Search TheCocktailDB from the terminal, then ask what you can make with the bottles you actually own.",
+      "homepage": "https://www.thecocktaildb.com",
+      "search_terms": [
+        "thecocktaildb",
+        "thecocktaildb-pp-cli",
+        "Search TheCocktailDB from the terminal, then ask what you can make with the bottles you actually own.",
+        "Bar inventory",
+        "bar",
+        "Keep a local list of the bottles and mixers you have on hand.",
+        "What can I make",
+        "makeable",
+        "List every cocktail in the local catalog you can make with your bar, or that is only N ingredients short.",
+        "Best next bottle",
+        "unlock",
+        "Rank the ingredients you don't have by how many new cocktails each one would unlock.",
+        "Constrained random pick",
+        "pick",
+        "Pick a random cocktail from the local catalog that matches your bar, a category, a glass, or non-alcoholic only.",
+        "Scaled recipe card",
+        "recipe",
+        "Print a cocktail's ingredients, measures, glass, and steps, with parseable measures scaled to any number of servings and instructions in another language.",
+        "Party shopping list",
+        "shopping-list",
+        "Combine several cocktails into one scaled buy list, minus what's already in your bar."
+      ],
+      "path": "library/food-and-dining/thecocktaildb",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "thecocktaildb-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 10,
+        "public_tool_count": 10,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "thelancet",
       "category": "developer-tools",
       "api": "The Lancet",
