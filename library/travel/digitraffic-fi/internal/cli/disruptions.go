@@ -258,9 +258,21 @@ Do NOT use it for a single train's delay; use 'train' instead.`,
 			sort.SliceStable(view.Items, func(i, j int) bool {
 				return *view.Items[i].DistanceKm < *view.Items[j].DistanceKm
 			})
-			if len(jobs) > 0 && len(view.FetchFailures) >= len(jobs) {
-				// Every feed failed: an outage, not "no disruptions".
-				return classifyAPIErrorOnly(fmt.Errorf("all %d disruption feeds failed; first error: %s", len(jobs), view.FetchFailures[0].Error))
+			// Every feed failed: an outage, not "no disruptions". Count feed
+			// errors only; a failed station lookup alone must not discard
+			// results from feeds that succeeded.
+			feedFailures := 0
+			var firstFeedErr error
+			for _, e := range errs {
+				if e != nil {
+					feedFailures++
+					if firstFeedErr == nil {
+						firstFeedErr = e
+					}
+				}
+			}
+			if len(jobs) > 0 && feedFailures == len(jobs) {
+				return classifyAPIErrorOnly(fmt.Errorf("all %d disruption feeds failed: %w", len(jobs), firstFeedErr))
 			}
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of the disruption feeds failed; results cover the remaining feeds (see fetch_failures)\n", len(view.FetchFailures))

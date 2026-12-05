@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "d31dd67a87f4bdbd05162a5ad256b7922cd906d4c17ef04c7eff3df6331e202e",
+  "source_fingerprint": "de0a89a0f7991fad428b32e30260af26e286f110db7e0a7acdd61c75cec3fe27",
   "source_files": {
     "cmd/digitraffic-fi-pp-cli/main.go": "e473f28dbc70078ff210f0e82ffd249f1de702250b3d437fb1f81ab61ba86510",
     "cmd/digitraffic-fi-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -37,7 +37,7 @@
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "cd01247aa7358f721599ba87fa72c6229d47308e6b910c3824faa7a78564cc8c",
     "internal/cli/deliver_spacefast_test.go": "8c3168a449295953b3f658ee61472541dddf1d0b5fa5bf4f3dee7e69feddf3a5",
-    "internal/cli/disruptions.go": "2309b29808f8541e2c9ef2d0f5772c986dc4a1f65ad27105e9a2b97b9e514fc3",
+    "internal/cli/disruptions.go": "a6038544230f40277762410eadeadbd6194060fac37d4e1baf88f98fff6ab5cc",
     "internal/cli/disruptions_test.go": "d44537cc972783b160305b4c9e6cd8be3abb0ec6d2a2ad51016593636bded2ff",
     "internal/cli/doctor.go": "a9007a8ea885fd3f1982ff995b22f6969f6ddc0f9feb9c30eff200b3f5de8a4b",
     "internal/cli/dt_helpers.go": "435e1ce096e6f17da3bbda33c2559411256bb959be8e957d9df892d771b4b77a",
