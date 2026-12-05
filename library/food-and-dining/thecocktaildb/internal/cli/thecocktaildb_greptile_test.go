@@ -60,7 +60,7 @@ func TestRefreshCatalogPartialFailureKeepsPendingAndRetries(t *testing.T) {
 	db := testCatalogStore(t)
 	ctx := context.Background()
 
-	stored, failures, err := refreshCatalog(ctx, flags, db, nil, "")
+	stored, failures, err := refreshCatalog(ctx, flags, db, nil, false)
 	if err != nil || stored != len(catalogLetters)-1 || len(failures) != 1 {
 		t.Fatalf("partial refresh: stored=%d failures=%v err=%v", stored, failures, err)
 	}
@@ -72,7 +72,7 @@ func TestRefreshCatalogPartialFailureKeepsPendingAndRetries(t *testing.T) {
 	}
 
 	failing.Store("")
-	if _, _, err := refreshCatalog(ctx, flags, db, nil, "b"); err != nil {
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, true); err != nil {
 		t.Fatalf("retry: %v", err)
 	}
 	if p, _ := db.CatalogPending(ctx); p != "" {
@@ -100,12 +100,9 @@ func TestRefreshCatalogFailureKeepsOldRowsAndSuccessPrunes(t *testing.T) {
 	if _, _, err := db.UpsertBatch(catalogResource, []json.RawMessage{old}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.DB().Exec(`UPDATE resources SET updated_at = '2000-01-01T00:00:00Z' WHERE resource_type = ?`, catalogResource); err != nil {
-		t.Fatal(err)
-	}
 
 	failing.Store("abcdefghijklmnopqrstuvwxyz0123456789")
-	if _, _, err := refreshCatalog(ctx, flags, db, nil, ""); err == nil {
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, false); err == nil {
 		t.Fatalf("expected an error when every letter fails")
 	}
 	if drinks, _ := readCatalog(ctx, db); len(drinks) != 1 || drinks[0].Name != "Retired Drink" {
@@ -113,7 +110,7 @@ func TestRefreshCatalogFailureKeepsOldRowsAndSuccessPrunes(t *testing.T) {
 	}
 
 	failing.Store("")
-	if _, _, err := refreshCatalog(ctx, flags, db, nil, ""); err != nil {
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, false); err != nil {
 		t.Fatalf("full refresh: %v", err)
 	}
 	drinks, _ := readCatalog(ctx, db)
@@ -135,7 +132,7 @@ func TestRefreshCatalogHonorsNoLocalData(t *testing.T) {
 	flags := testCatalogFlags(t, srv)
 	t.Setenv(noLocalDataEnvVar, "1")
 	db := testCatalogStore(t)
-	if _, _, err := refreshCatalog(context.Background(), flags, db, nil, ""); err == nil || !strings.Contains(err.Error(), noLocalDataEnvVar) {
+	if _, _, err := refreshCatalog(context.Background(), flags, db, nil, false); err == nil || !strings.Contains(err.Error(), noLocalDataEnvVar) {
 		t.Fatalf("refresh with local data disabled: err=%v", err)
 	}
 	rows, _ := db.ListResourceData(context.Background(), catalogResource)
@@ -205,22 +202,19 @@ func TestPendingRetryCompletingSweepPrunesRetired(t *testing.T) {
 	if _, _, err := db.UpsertBatch(catalogResource, []json.RawMessage{retired}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.DB().Exec(`UPDATE resources SET updated_at = '2000-01-01T00:00:00Z' WHERE resource_type = ?`, catalogResource); err != nil {
-		t.Fatal(err)
-	}
 
-	if _, _, err := refreshCatalog(ctx, flags, db, nil, ""); err != nil {
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, false); err != nil {
 		t.Fatalf("partial sweep: %v", err)
 	}
-	if started, _ := db.CatalogSweepStarted(ctx); started == "" {
-		t.Fatalf("interrupted complete sweep did not record its start")
+	if gen, pending, _ := db.CatalogSweepState(ctx); gen != 1 || pending != "b" {
+		t.Fatalf("interrupted sweep state = gen %d pending %q, want gen 1 pending b", gen, pending)
 	}
 	if !hasDrink(t, db, "Retired Drink") {
 		t.Fatalf("partial sweep must not prune")
 	}
 
 	failing.Store("")
-	if _, _, err := refreshCatalog(ctx, flags, db, nil, "b"); err != nil {
+	if _, _, err := refreshCatalog(ctx, flags, db, nil, true); err != nil {
 		t.Fatalf("retry: %v", err)
 	}
 	if hasDrink(t, db, "Retired Drink") {
@@ -228,9 +222,6 @@ func TestPendingRetryCompletingSweepPrunesRetired(t *testing.T) {
 	}
 	if p, _ := db.CatalogPending(ctx); p != "" {
 		t.Fatalf("pending after completion = %q", p)
-	}
-	if started, _ := db.CatalogSweepStarted(ctx); started != "" {
-		t.Fatalf("sweep start marker not cleared: %q", started)
 	}
 	if _, last, _, _ := db.GetSyncState(catalogResource); last.IsZero() {
 		t.Fatalf("sync state not saved after completion")
@@ -259,7 +250,7 @@ func TestLoadCatalogRetryUsesOwnBudgetAndFallsBack(t *testing.T) {
 	if _, _, err := seed.UpsertBatch(catalogResource, []json.RawMessage{saved}); err != nil {
 		t.Fatal(err)
 	}
-	if err := seed.SetCatalogPending(ctx, "z"); err != nil {
+	if _, err := seed.CommitCatalog(ctx, catalogResource, store.CatalogCommit{Mode: store.CatalogNewSweep, Failed: "z"}); err != nil {
 		t.Fatal(err)
 	}
 	_ = seed.Close()
@@ -312,4 +303,112 @@ func hasDrink(t *testing.T, db *store.Store, name string) bool {
 		}
 	}
 	return false
+}
+
+// TestOverlappingRetryAndFailingRefreshKeepValidDrinks interleaves a pending
+// retry with a full refresh that fails on another letter, each on its own
+// store handle like two processes. The retry belongs to generation 1; the
+// refresh starts generation 2 while the retry is still fetching. The retry
+// must write nothing, no valid drink may be deleted, and generation 2's
+// pending letter must survive until its own retry completes it.
+func TestOverlappingRetryAndFailingRefreshKeepValidDrinks(t *testing.T) {
+	var failing atomic.Value
+	failing.Store("b")
+	var blockNextB atomic.Bool
+	bArrived := make(chan struct{})
+	releaseB := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		l := r.URL.Query().Get("f")
+		if l == "b" && blockNextB.CompareAndSwap(true, false) {
+			close(bArrived)
+			<-releaseB
+		}
+		if bad, _ := failing.Load().(string); l != "" && strings.Contains(bad, l) {
+			http.Error(w, `{"error":"bad letter"}`, http.StatusBadRequest)
+			return
+		}
+		fmt.Fprintf(w, `{"drinks":[{"idDrink":"id-%s","strDrink":"Drink %s","strIngredient1":"Gin","strMeasure1":"1 oz"}]}`, l, l)
+	}))
+	defer srv.Close()
+	flags := testCatalogFlags(t, srv)
+	path := filepath.Join(t.TempDir(), "c.db")
+	ctx := context.Background()
+	open := func() *store.Store {
+		db, err := store.OpenWithContext(ctx, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = db.Close() })
+		return db
+	}
+	retryDB, refreshDB := open(), open()
+
+	retired := json.RawMessage(`{"idDrink":"gone-1","strDrink":"Retired Drink","strIngredient1":"Rum"}`)
+	if _, _, err := refreshDB.UpsertBatch(catalogResource, []json.RawMessage{retired}); err != nil {
+		t.Fatal(err)
+	}
+	// Generation 1: every letter but b.
+	if _, _, err := refreshCatalog(ctx, flags, refreshDB, nil, false); err != nil {
+		t.Fatalf("generation 1 sweep: %v", err)
+	}
+
+	// The retry for generation 1 starts and blocks while fetching b.
+	failing.Store("")
+	blockNextB.Store(true)
+	retryErr := make(chan error, 1)
+	go func() {
+		_, _, err := refreshCatalog(ctx, flags, retryDB, nil, true)
+		retryErr <- err
+	}()
+	select {
+	case <-bArrived:
+	case <-time.After(10 * time.Second):
+		t.Fatal("retry never fetched b")
+	}
+
+	// Meanwhile a full refresh fails on c and starts generation 2.
+	failing.Store("c")
+	if _, _, err := refreshCatalog(ctx, flags, refreshDB, nil, false); err != nil {
+		t.Fatalf("generation 2 sweep: %v", err)
+	}
+	failing.Store("")
+	close(releaseB)
+	if err := <-retryErr; err != nil {
+		t.Fatalf("superseded retry: %v", err)
+	}
+
+	gen, pending, err := refreshDB.CatalogSweepState(ctx)
+	if err != nil || gen != 2 || pending != "c" {
+		t.Fatalf("after overlap: gen %d pending %q err %v, want gen 2 pending c", gen, pending, err)
+	}
+	drinks, _ := readCatalog(ctx, refreshDB)
+	ids := map[string]bool{}
+	for _, d := range drinks {
+		ids[d.ID] = true
+	}
+	for _, l := range catalogLetters {
+		if !ids["id-"+string(l)] {
+			t.Fatalf("valid drink id-%c was deleted by the overlapping retry", l)
+		}
+	}
+	if !hasDrink(t, refreshDB, "Retired Drink") {
+		t.Fatalf("an unfinished generation pruned rows")
+	}
+	if _, last, _, _ := refreshDB.GetSyncState(catalogResource); !last.IsZero() {
+		t.Fatalf("sync state saved while generation 2 still has pending letters")
+	}
+
+	// A retry for generation 2 completes it and only then prunes.
+	if _, _, err := refreshCatalog(ctx, flags, retryDB, nil, true); err != nil {
+		t.Fatalf("generation 2 retry: %v", err)
+	}
+	if _, pending, _ := retryDB.CatalogSweepState(ctx); pending != "" {
+		t.Fatalf("pending after completing generation 2 = %q", pending)
+	}
+	if hasDrink(t, retryDB, "Retired Drink") {
+		t.Fatalf("completed generation did not prune the retired drink")
+	}
+	if drinks, _ := readCatalog(ctx, retryDB); len(drinks) != len(catalogLetters) {
+		t.Fatalf("catalog holds %d drinks, want %d", len(drinks), len(catalogLetters))
+	}
 }

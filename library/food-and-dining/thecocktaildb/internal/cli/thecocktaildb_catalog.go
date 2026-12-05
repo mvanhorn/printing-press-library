@@ -171,13 +171,24 @@ func catalogDBPath(dbPath string) string {
 // an explicit --rate-limit always wins.
 const catalogSweepRate = 5.0
 
+// The sweep client bypasses the response cache: a refresh must see what the
+// API returns now, or a retired drink (or a letter that is failing) would be
+// masked by a cached page.
 func newSweepClient(flags *rootFlags) (*client.Client, error) {
+	var c *client.Client
+	var err error
 	if flags.rateLimit != client.RateLimitAuto {
-		return flags.newClient()
+		c, err = flags.newClient()
+	} else {
+		flags.rateLimit = catalogSweepRate
+		c, err = flags.newClient()
+		flags.rateLimit = client.RateLimitAuto
 	}
-	flags.rateLimit = catalogSweepRate
-	defer func() { flags.rateLimit = client.RateLimitAuto }()
-	return flags.newClient()
+	if err != nil {
+		return nil, err
+	}
+	c.NoCache = true
+	return c, nil
 }
 
 // catalogWorkers bounds concurrent letter requests during a catalog sweep.
@@ -187,26 +198,38 @@ const catalogWorkers = 4
 // record locally. Under live dogfood it sweeps a few letters to fit the
 // per-command time budget.
 //
-// only names the letters to fetch; "" means a full sweep. A full sweep that
-// succeeds for every letter prunes drinks it no longer returned and records the
-// sync time. Letters that fail are saved as pending: the sync time is not
-// recorded, the rows already stored are kept, and the next catalog use (or
-// catalog refresh) retries them.
-func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, progress io.Writer, only string) (int, []string, error) {
+// Every catalog write goes through one store.CommitCatalog transaction, which
+// is exclusive across processes, and every row is tagged with its sweep
+// generation. A full sweep starts a new generation; letters that fail stay
+// pending for that generation, the rows already stored are kept, and the next
+// catalog use (or catalog refresh) retries them. A retry (retry=true) fetches
+// only the pending letters of the generation it read at the start and commits
+// against that generation: if a newer sweep started meanwhile, the retry writes
+// nothing. Rows of older generations are pruned, and the sync time recorded,
+// only in the commit that completes every letter of a generation.
+func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, progress io.Writer, retry bool) (int, []string, error) {
 	if localDataDisabled() {
 		return 0, nil, usageErr(fmt.Errorf("local copies are disabled (%s=1), so the catalog cannot be stored; unset it to use catalog refresh, makeable, unlock, and pick", noLocalDataEnvVar))
+	}
+	commit := store.CatalogCommit{Mode: store.CatalogNewSweep}
+	letters := []rune(catalogLetters)
+	if retry {
+		gen, pending, err := db.CatalogSweepState(ctx)
+		if err != nil {
+			return 0, nil, err
+		}
+		if pending == "" {
+			return 0, nil, nil
+		}
+		commit = store.CatalogCommit{Mode: store.CatalogRetry, Gen: gen}
+		letters = []rune(pending)
+	} else if cliutil.IsDogfoodEnv() {
+		commit.Mode = store.CatalogSample
+		letters = []rune("mg")
 	}
 	c, err := newSweepClient(flags)
 	if err != nil {
 		return 0, nil, err
-	}
-	fullSweep := only == ""
-	letters := []rune(only)
-	if fullSweep {
-		letters = []rune(catalogLetters)
-		if cliutil.IsDogfoodEnv() {
-			letters = []rune("mg")
-		}
 	}
 	// Fetch letters with a small worker pool (the free API answers each letter
 	// in well under a second; sequential sweeps took ~15s), then merge in
@@ -237,72 +260,51 @@ func refreshCatalog(ctx context.Context, flags *rootFlags, db *store.Store, prog
 		}(i, l)
 	}
 	wg.Wait()
-	all := make([]json.RawMessage, 0, 512)
 	failures := make([]string, 0)
-	var pending strings.Builder
+	var done, failed strings.Builder
 	for i, l := range letters {
 		if results[i].err != nil {
 			failures = append(failures, fmt.Sprintf("%c: %v", l, results[i].err))
-			pending.WriteRune(l)
+			failed.WriteRune(l)
 			continue
 		}
-		all = append(all, results[i].items...)
+		done.WriteRune(l)
+		commit.Items = append(commit.Items, results[i].items...)
 	}
-	cutoff := time.Now().UTC().Truncate(time.Second).Format(time.RFC3339)
-	if len(all) > 0 {
-		if _, _, err := db.UpsertBatch(catalogResource, all); err != nil {
-			return 0, failures, fmt.Errorf("storing drinks: %w", err)
-		}
+	commit.Done, commit.Failed = done.String(), failed.String()
+	if commit.Mode == store.CatalogSample && commit.Done == "" {
+		return 0, failures, fmt.Errorf("catalog refresh failed for every letter: %s", strings.Join(failures, "; "))
 	}
-	completeSweep := fullSweep && len(letters) == len(catalogLetters)
-	if pending.Len() > 0 {
-		// Use a fresh context for bookkeeping: the sweep context may already be
-		// past its deadline, and losing these markers would hide the gap.
-		bctx := context.WithoutCancel(ctx)
-		if err := db.SetCatalogPending(bctx, pending.String()); err != nil {
-			return len(all), failures, err
-		}
-		if completeSweep {
-			// Remember when this sweep started so the retry that finishes it
-			// can prune retired drinks exactly as a clean full sweep would.
-			if err := db.SetCatalogSweepStarted(bctx, cutoff); err != nil {
-				return len(all), failures, err
-			}
-		}
-		if ctx.Err() != nil {
-			return len(all), failures, fmt.Errorf("catalog refresh interrupted after %d drinks; letters %q will be retried on next use (raise --timeout): %w", len(all), pending.String(), ctx.Err())
-		}
-		if len(all) == 0 {
-			return 0, failures, fmt.Errorf("catalog refresh failed for every letter: %s", strings.Join(failures, "; "))
-		}
+	// Commit on a context free of the sweep deadline: the fetched drinks and
+	// the pending markers must land even when --timeout ran out mid-sweep.
+	res, err := db.CommitCatalog(context.WithoutCancel(ctx), catalogResource, commit)
+	if err != nil {
+		return 0, failures, fmt.Errorf("storing drinks: %w", err)
+	}
+	if res.Superseded {
 		if progress != nil {
-			fmt.Fprintf(progress, "warning: %d of %d letters failed (%s); kept %d fetched drinks, the failed letters will be retried on next use or with 'thecocktaildb-pp-cli catalog refresh'\n", len(failures), len(letters), pending.String(), len(all))
+			fmt.Fprintf(progress, "note: a newer catalog refresh started while retrying letters %q; kept its data and wrote nothing from this retry\n", string(letters))
 		}
-		return len(all), failures, nil
+		return 0, failures, nil
 	}
-	sweepStart := ""
-	switch {
-	case completeSweep:
-		sweepStart = cutoff
-	case !fullSweep:
-		// A retry of pending letters finishes the sweep that left them.
-		started, err := db.CatalogSweepStarted(ctx)
-		if err != nil {
-			return len(all), failures, err
+	if commit.Mode == store.CatalogSample && len(failures) == 0 {
+		if err := db.SaveSyncState(catalogResource, "", res.Stored); err != nil {
+			return res.Stored, failures, fmt.Errorf("saving sync state: %w", err)
 		}
-		sweepStart = started
 	}
-	if sweepStart != "" {
-		if _, err := db.CompleteCatalogSweep(ctx, catalogResource, sweepStart); err != nil {
-			return len(all), failures, err
-		}
-	} else if err := db.SetCatalogPending(ctx, ""); err != nil {
-		return len(all), failures, err
+	if len(failures) == 0 {
+		return res.Stored, failures, nil
 	}
-	if err := db.SaveSyncState(catalogResource, "", len(all)); err != nil {
-		return len(all), failures, fmt.Errorf("saving sync state: %w", err)
+	if ctx.Err() != nil {
+		return res.Stored, failures, fmt.Errorf("catalog refresh interrupted after %d drinks; letters %q will be retried on next use (raise --timeout): %w", res.Stored, commit.Failed, ctx.Err())
 	}
-	return len(all), failures, nil
+	if res.Stored == 0 {
+		return 0, failures, fmt.Errorf("catalog refresh failed for every letter: %s", strings.Join(failures, "; "))
+	}
+	if progress != nil {
+		fmt.Fprintf(progress, "warning: %d of %d letters failed (%s); kept %d fetched drinks, the failed letters will be retried on next use or with 'thecocktaildb-pp-cli catalog refresh'\n", len(failures), len(letters), commit.Failed, res.Stored)
+	}
+	return res.Stored, failures, nil
 }
 
 // thinCatalogThreshold is the drink count below which the local catalog is
@@ -358,14 +360,14 @@ func loadCatalog(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbPa
 	case lastSynced.IsZero() && len(drinks) < thinCatalogThreshold && pending == "":
 		hintIfUnsynced(cmd, db, catalogResource)
 		fmt.Fprintln(cmd.ErrOrStderr(), "local cocktail catalog has not been fetched yet; fetching it now (thecocktaildb-pp-cli catalog refresh)")
-		if _, _, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), ""); err != nil {
+		if _, _, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), false); err != nil {
 			_ = db.Close() // returning the refresh error
 			return nil, nil, err
 		}
 	case pending != "":
 		fmt.Fprintf(cmd.ErrOrStderr(), "retrying catalog letters that failed last time: %s\n", pending)
 		retryCtx, cancelRetry := context.WithTimeout(context.WithoutCancel(ctx), catalogRetryBudget)
-		_, _, rerr := refreshCatalog(retryCtx, flags, db, cmd.ErrOrStderr(), pending)
+		_, _, rerr := refreshCatalog(retryCtx, flags, db, cmd.ErrOrStderr(), true)
 		cancelRetry()
 		// Re-read on a context independent of --timeout so the fallback to the
 		// stored rows works even when the command deadline has passed.
@@ -480,7 +482,7 @@ pending and retried on the next use. Refused when THECOCKTAILDB_NO_LOCAL_DATA=1.
 				return fmt.Errorf("opening database: %w", err)
 			}
 			defer db.Close()
-			stored, failures, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), "")
+			stored, failures, err := refreshCatalog(ctx, flags, db, cmd.ErrOrStderr(), false)
 			if err != nil {
 				return err
 			}

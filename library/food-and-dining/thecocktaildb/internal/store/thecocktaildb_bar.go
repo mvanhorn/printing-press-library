@@ -5,6 +5,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -119,29 +120,208 @@ func (s *Store) ListResourceData(ctx context.Context, resourceType string) ([][]
 	return out, rows.Err()
 }
 
-// PruneResourcesBefore deletes rows of one resource type last written before
-// cutoff (RFC3339, UTC), together with their search-index and typed-table rows,
-// in one transaction. A complete catalog sweep upserts the new rows first and
-// prunes afterwards, so a failed or interrupted refresh never loses the old
-// catalog.
-func (s *Store) PruneResourcesBefore(ctx context.Context, resourceType, cutoff string) (int, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, fmt.Errorf("starting prune of %s: %w", resourceType, err)
-	}
-	defer tx.Rollback()
-	n, err := pruneResourcesBeforeTx(ctx, tx, resourceType, cutoff)
-	if err != nil {
-		return 0, err
-	}
-	if err := tx.Commit(); err != nil {
-		return 0, fmt.Errorf("committing prune of %s: %w", resourceType, err)
-	}
-	return n, nil
+// CatalogGenKey is the field each catalog row carries with the sweep
+// generation that wrote it. Rows without it (live lookups, older versions)
+// count as generation 0.
+const CatalogGenKey = "_ppCatalogGen"
+
+// CatalogCommitMode says how CommitCatalog treats the fetched letters.
+type CatalogCommitMode int
+
+const (
+	// CatalogNewSweep starts a new generation covering every catalog letter;
+	// the letters that failed become that generation's pending letters.
+	CatalogNewSweep CatalogCommitMode = iota
+	// CatalogRetry finishes letters of the generation it was started for. If
+	// another sweep started a newer generation meanwhile, it writes nothing.
+	CatalogRetry
+	// CatalogSample stores a sampled subset of letters (dogfood) under the
+	// current generation without touching pending letters or pruning.
+	CatalogSample
+)
+
+// CatalogCommit is one catalog write: the drinks fetched for some letters.
+type CatalogCommit struct {
+	Mode   CatalogCommitMode
+	Gen    int64             // CatalogRetry: the generation the retry was started for
+	Done   string            // letters fetched successfully
+	Failed string            // letters that failed (CatalogNewSweep: become pending)
+	Items  []json.RawMessage // drinks fetched for Done
 }
 
-func pruneResourcesBeforeTx(ctx context.Context, tx *sql.Tx, resourceType, cutoff string) (int, error) {
-	rows, err := tx.QueryContext(ctx, `SELECT id FROM resources WHERE resource_type = ? AND updated_at < ?`, resourceType, cutoff)
+// CatalogCommitResult reports what CommitCatalog applied.
+type CatalogCommitResult struct {
+	Gen        int64  // generation the rows were written under
+	Stored     int    // rows written
+	Pending    string // letters still pending for Gen after this commit
+	Completed  bool   // every letter of Gen is in; older rows were pruned
+	Pruned     int    // rows of older generations removed
+	Superseded bool   // a newer generation exists; nothing was written
+}
+
+// CatalogSweepState returns the active catalog generation and its pending
+// letters (0 and "" before the first sweep).
+func (s *Store) CatalogSweepState(ctx context.Context) (int64, string, error) {
+	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
+		return 0, "", fmt.Errorf("creating catalog_meta: %w", err)
+	}
+	return readCatalogState(ctx, s.db)
+}
+
+type queryRower interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+func readCatalogState(ctx context.Context, q queryRower) (int64, string, error) {
+	var gen int64
+	var pending string
+	for key, dst := range map[string]any{"active_gen": &gen, "pending_letters": &pending} {
+		err := q.QueryRowContext(ctx, `SELECT value FROM catalog_meta WHERE key = ?`, key).Scan(dst)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return 0, "", fmt.Errorf("reading catalog %s: %w", key, err)
+		}
+	}
+	return gen, pending, nil
+}
+
+// CommitCatalog applies one catalog write as a single exclusive transaction.
+// The write DSN opens transactions with BEGIN IMMEDIATE, so every catalog
+// writer (full sweep, pending retry, catalog refresh) in every process is
+// serialized here: the generation check, the tagged upserts, the pending
+// letters, the prune of older generations, and the sync state all commit
+// together or not at all. Fetching happens before this call, outside the lock.
+func (s *Store) CommitCatalog(ctx context.Context, resourceType string, c CatalogCommit) (CatalogCommitResult, error) {
+	var res CatalogCommitResult
+	s.lockForWrite()
+	defer s.unlockAfterWrite()
+	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
+		return res, fmt.Errorf("creating catalog_meta: %w", err)
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return res, fmt.Errorf("starting catalog write: %w", err)
+	}
+	defer tx.Rollback()
+
+	active, pending, err := readCatalogState(ctx, tx)
+	if err != nil {
+		return res, err
+	}
+	switch c.Mode {
+	case CatalogNewSweep:
+		res.Gen = active + 1
+		res.Pending = c.Failed
+	case CatalogRetry:
+		if c.Gen != active {
+			res.Gen, res.Pending, res.Superseded = active, pending, true
+			return res, nil
+		}
+		res.Gen = active
+		res.Pending = removeLetters(pending, c.Done)
+	case CatalogSample:
+		res.Gen = active
+		res.Pending = pending
+	}
+
+	for i, item := range c.Items {
+		ok, err := s.upsertCatalogItemTx(tx, resourceType, item, res.Gen, i)
+		if err != nil {
+			return res, err
+		}
+		if ok {
+			res.Stored++
+		}
+	}
+	if c.Mode == CatalogSample {
+		return res, commitCatalogTx(tx)
+	}
+	for key, value := range map[string]string{"active_gen": fmt.Sprint(res.Gen), "pending_letters": res.Pending} {
+		if err := setCatalogMetaTx(ctx, tx, key, value); err != nil {
+			return res, err
+		}
+	}
+	if res.Pending == "" {
+		if res.Pruned, err = pruneOlderGenerationsTx(ctx, tx, resourceType, res.Gen); err != nil {
+			return res, err
+		}
+		var total int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM resources WHERE resource_type = ?`, resourceType).Scan(&total); err != nil {
+			return res, fmt.Errorf("counting %s: %w", resourceType, err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO sync_state (resource_type, last_cursor, last_synced_at, total_count, last_attempt_complete)
+			 VALUES (?, '', ?, ?, 1)
+			 ON CONFLICT(resource_type) DO UPDATE SET last_cursor = excluded.last_cursor,
+			 last_synced_at = excluded.last_synced_at, total_count = excluded.total_count,
+			 last_attempt_complete = 1`,
+			resourceType, time.Now().UTC().Format(time.RFC3339), total); err != nil {
+			return res, fmt.Errorf("saving sync state: %w", err)
+		}
+		res.Completed = true
+	}
+	return res, commitCatalogTx(tx)
+}
+
+func commitCatalogTx(tx *sql.Tx) error {
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("committing catalog write: %w", err)
+	}
+	return nil
+}
+
+// upsertCatalogItemTx stores one drink tagged with gen, mirroring
+// UpsertBatchDetailed's id resolution and typed-table write.
+func (s *Store) upsertCatalogItemTx(tx *sql.Tx, resourceType string, item json.RawMessage, gen int64, i int) (bool, error) {
+	obj, err := DecodeJSONObject(item)
+	if err != nil {
+		return false, nil
+	}
+	obj[CatalogGenKey] = gen
+	tagged, err := json.Marshal(obj)
+	if err != nil {
+		return false, fmt.Errorf("tagging %s item: %w", resourceType, err)
+	}
+	item = tagged
+	id := ExtractResourceID(resourceType, obj)
+	if id == "" {
+		id = ResolveStorageID(resourceType, obj)
+	}
+	if id == "" {
+		return false, nil
+	}
+	storageID := resourceStorageID(resourceType, id, obj)
+	item = s.mergeIncomingResourceData(tx, resourceType, storageID, item)
+	if merged, err := DecodeJSONObject(item); err == nil {
+		obj = merged
+	}
+	if err := s.upsertGenericResourceTx(tx, resourceType, storageID, item); err != nil {
+		return false, fmt.Errorf("upserting %s/%s: %w", resourceType, storageID, err)
+	}
+	if resourceType != "drinks" {
+		return true, nil
+	}
+	savepoint := fmt.Sprintf("pp_catalog_%d", i)
+	if _, err := tx.Exec("SAVEPOINT " + savepoint); err != nil {
+		return false, fmt.Errorf("savepoint for %s/%s: %w", resourceType, storageID, err)
+	}
+	if err := s.upsertDrinksTx(tx, storageID, obj, item); err != nil {
+		// The typed table is a query convenience; keep the generic row.
+		if _, rbErr := tx.Exec("ROLLBACK TO SAVEPOINT " + savepoint); rbErr != nil {
+			return false, fmt.Errorf("rollback to savepoint for %s/%s: %w", resourceType, storageID, rbErr)
+		}
+	}
+	if _, err := tx.Exec("RELEASE SAVEPOINT " + savepoint); err != nil {
+		return false, fmt.Errorf("release savepoint for %s/%s: %w", resourceType, storageID, err)
+	}
+	return true, nil
+}
+
+// pruneOlderGenerationsTx deletes rows written by a generation older than gen
+// (untagged rows count as 0), with their search-index and typed-table rows.
+func pruneOlderGenerationsTx(ctx context.Context, tx *sql.Tx, resourceType string, gen int64) (int, error) {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT id FROM resources WHERE resource_type = ? AND COALESCE(CAST(json_extract(data, '$.`+CatalogGenKey+`') AS INTEGER), 0) < ?`,
+		resourceType, gen)
 	if err != nil {
 		return 0, fmt.Errorf("listing stale %s: %w", resourceType, err)
 	}
@@ -176,79 +356,35 @@ func pruneResourcesBeforeTx(ctx context.Context, tx *sql.Tx, resourceType, cutof
 	return len(stale), nil
 }
 
-// CompleteCatalogSweep finishes a first-letter sweep in one transaction: it
-// prunes rows not rewritten since cutoff (the sweep start) and clears the
-// pending-letter and sweep-start markers, so either everything is applied or
-// the store keeps its previous state.
-func (s *Store) CompleteCatalogSweep(ctx context.Context, resourceType, cutoff string) (int, error) {
-	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
-		return 0, fmt.Errorf("creating catalog_meta: %w", err)
+// removeLetters returns pending without the letters in done.
+func removeLetters(pending, done string) string {
+	var b strings.Builder
+	for _, l := range pending {
+		if !strings.ContainsRune(done, l) {
+			b.WriteRune(l)
+		}
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, fmt.Errorf("starting sweep completion: %w", err)
-	}
-	defer tx.Rollback()
-	n, err := pruneResourcesBeforeTx(ctx, tx, resourceType, cutoff)
-	if err != nil {
-		return 0, err
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key IN ('pending_letters', 'sweep_started')`); err != nil {
-		return 0, fmt.Errorf("clearing sweep markers: %w", err)
-	}
-	if err := tx.Commit(); err != nil {
-		return 0, fmt.Errorf("committing sweep completion: %w", err)
-	}
-	return n, nil
+	return b.String()
 }
 
 const catalogMetaDDL = `CREATE TABLE IF NOT EXISTS catalog_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`
 
-// CatalogMeta reads one catalog bookkeeping value ("" when unset).
-func (s *Store) CatalogMeta(ctx context.Context, key string) (string, error) {
-	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
-		return "", fmt.Errorf("creating catalog_meta: %w", err)
-	}
-	var v string
-	err := s.db.QueryRowContext(ctx, `SELECT value FROM catalog_meta WHERE key = ?`, key).Scan(&v)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return "", fmt.Errorf("reading catalog %s: %w", key, err)
-	}
-	return v, nil
-}
-
-// SetCatalogMeta stores one catalog bookkeeping value; "" deletes it.
-func (s *Store) SetCatalogMeta(ctx context.Context, key, value string) error {
-	if _, err := s.db.ExecContext(ctx, catalogMetaDDL); err != nil {
-		return fmt.Errorf("creating catalog_meta: %w", err)
-	}
+func setCatalogMetaTx(ctx context.Context, tx *sql.Tx, key, value string) error {
+	var err error
 	if value == "" {
-		_, err := s.db.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key = ?`, key)
-		return err
+		_, err = tx.ExecContext(ctx, `DELETE FROM catalog_meta WHERE key = ?`, key)
+	} else {
+		_, err = tx.ExecContext(ctx, `INSERT INTO catalog_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value)
 	}
-	_, err := s.db.ExecContext(ctx, `INSERT INTO catalog_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, key, value)
-	return err
+	if err != nil {
+		return fmt.Errorf("saving catalog %s: %w", key, err)
+	}
+	return nil
 }
 
-// CatalogPending returns the first letters whose last catalog fetch failed and
-// still need a retry.
+// CatalogPending returns the first letters of the active generation whose
+// fetch failed and still need a retry.
 func (s *Store) CatalogPending(ctx context.Context) (string, error) {
-	return s.CatalogMeta(ctx, "pending_letters")
-}
-
-// SetCatalogPending records the letters still to retry; "" clears it.
-func (s *Store) SetCatalogPending(ctx context.Context, letters string) error {
-	return s.SetCatalogMeta(ctx, "pending_letters", letters)
-}
-
-// CatalogSweepStarted returns the start time (RFC3339) of a complete sweep
-// that ended with pending letters, or "" when no sweep is unfinished.
-func (s *Store) CatalogSweepStarted(ctx context.Context) (string, error) {
-	return s.CatalogMeta(ctx, "sweep_started")
-}
-
-// SetCatalogSweepStarted records the start of a complete sweep that still has
-// pending letters, so the retry that finishes it can prune like a full sweep.
-func (s *Store) SetCatalogSweepStarted(ctx context.Context, cutoff string) error {
-	return s.SetCatalogMeta(ctx, "sweep_started", cutoff)
+	_, pending, err := s.CatalogSweepState(ctx)
+	return pending, err
 }

@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "4fcc4e13a488a3def8fd64c32bd943fadba1db78c6742574f18fecd7251ce517",
+  "source_fingerprint": "1bdf3edde9ecf59a1af76c5220b0f1fb90323902cdf2d56d9253571b4542e728",
   "source_files": {
     "cmd/thecocktaildb-pp-cli/main.go": "0aaa4a8aaeeece807e0f5f34e21b296710ac30a7862699e1777d00e1f1c78bd2",
     "cmd/thecocktaildb-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -84,9 +84,9 @@
     "internal/cli/teach_playbook.go": "927dbe8b5f86af1caac28acb5b1d1776b0b7475f3e15740e9712597bf7b9cdc0",
     "internal/cli/teach_playbook_test.go": "40fdabce3595838bb386e0ebc3dfa8297feb97a1a89f2933a8e92bfdb4aeea49",
     "internal/cli/teach_test.go": "f761bda79c1cb5be3e99cbe14ece2749eb0e3663e2da6b5195fd24ddd3c668fe",
-    "internal/cli/thecocktaildb_catalog.go": "db37f8f74cf14acdd3e02930d040260a06379a909d750eb0fdc15f7e699e1e73",
+    "internal/cli/thecocktaildb_catalog.go": "984c4c914713c5422f55d0cbfac14700d8bfa32d235a7a48904501895a2822a6",
     "internal/cli/thecocktaildb_catalog_test.go": "0bca415756e6851363c6532efe631bc4f2a7e3512642f601c1e8ac12e12096f1",
-    "internal/cli/thecocktaildb_greptile_test.go": "742be696c8654a7f31778a931ebd7956cdd33a733af5218e286cf204e3fade7d",
+    "internal/cli/thecocktaildb_greptile_test.go": "788340907ac80450dde262274f75c90cef58df2c9f5b5f5b1ca60da11bd696f3",
     "internal/cli/unlock.go": "25e5cbc1abd060cd6ce21927bf2d80a772c1fa3b5a006bb9ef6e316cc88c7d88",
     "internal/cli/unlock_test.go": "afe2dbad98a58c7fbca1b176d938935d9dd402ed5c8e9620be61b08967ed4be1",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
@@ -208,7 +208,7 @@
     "internal/store/playbooks_test.go": "7783835edc337154233cafcb8121744537a29520fbf4a5a4da945689b8ad7178",
     "internal/store/schema_version_test.go": "9b4732a6af8033c7a8077182f56aa1393c22ea84ef711cbcfa2179d552071d09",
     "internal/store/store.go": "ea7c77880e5f98a78040430f5a9b1e43d3a23faf8794560af406076f8c67e4eb",
-    "internal/store/thecocktaildb_bar.go": "e546110485f2fcf91e47fac46e4998ea2c33dfc9ecfe284454720c476be09757",
+    "internal/store/thecocktaildb_bar.go": "9b302dfde5a138421cc690481bbd030e4a6c02f1b5288241ec142838f9846402",
     "internal/store/upsert_batch_test.go": "20dd45ca5caed86a47c295b6cfe672ba600f27875f5f40fce110dc98501d1320",
     "internal/types/types.go": "fbf324f3c395c0e5edf1e1ae434f08fc1fc9b2b049b364d2a9a9069bc7447877",
     "spec.yaml": "d4ccafdcaea9b486068a92b431a984019730b2f0b8a2e441728142a80eb845c1"
