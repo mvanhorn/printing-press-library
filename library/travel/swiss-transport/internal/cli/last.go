@@ -200,6 +200,10 @@ Do NOT use this command for upcoming departures now; use 'next' instead.`, "\n")
 			// at a time until a batch holds an in-day departure, then walk
 			// forward from that batch so a frequent service is read to its end.
 			if len(cands) == 0 {
+				// Completion is decided by the backward walk below, not by the
+				// empty after-22:30 scan: only a walk that reads to the end of
+				// the service may claim complete.
+				reachedEnd = false
 				backAnchor := time.Date(day.Year(), day.Month(), day.Day(), 22, 30, 0, 0, zurich)
 				var fwd time.Time
 				for step := 1; step <= maxScanPages; step++ {

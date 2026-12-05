@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "a748221223e172c4cee35279934487f53a02cbd5a3bc715de61ef4d52c191493",
+  "source_fingerprint": "17af7cf7b1315ed9d119fc25617cd81f805019b3e7feddc6c3a30fb5934e47ae",
   "source_files": {
     "cmd/swiss-transport-pp-cli/main.go": "ffed7bfec2b759a44469e74d609c21509f157eef44dd9be8abe830c353a62a51",
     "cmd/swiss-transport-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -39,7 +39,7 @@
     "internal/cli/follow_test.go": "e74ea31ccbfbc2e220163e69dad8411908a01207490f0a1dbac2013a92e7f4fa",
     "internal/cli/greptile_fixes_test.go": "39e8bd745e125fc447ed7f515751745125f0c604da92af72d298622fc8508c45",
     "internal/cli/helpers.go": "d8722d97be086b72695e17a54ad97340d836cce3b24f6cb1f7e7d1a1dfcfbc4f",
-    "internal/cli/last.go": "5bcc7049958876da2a73bfea8359496512a734da0bc52bfc967bdf0ed9c559d8",
+    "internal/cli/last.go": "578efe27afecec3e46f47042762ef633d9c64dfdf3c58c0396442be49a5cd083",
     "internal/cli/last_test.go": "42ab17375807b8146ac1fe487fe5abb00c870b9886f913914c407e19e1d5a0e7",
     "internal/cli/learn_init.go": "9389016bb1a7ea3e47ac53fecce04e50cc78bfa8e5d2cbc4445a0e4f5d28eb6a",
     "internal/cli/learn_init_test.go": "49cbf5cf020b00c9aba7aad61d8d1c8dc68ec916b0b7c3c1dd975f8144e49db0",
