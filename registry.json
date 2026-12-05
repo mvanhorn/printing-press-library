@@ -20937,6 +20937,53 @@
       }
     },
     {
+      "name": "npi-registry",
+      "category": "health",
+      "api": "NPI Registry",
+      "description": "Look up any US provider by NPI, name, specialty, or location, then check whole rosters, rank name matches, and catch record drift from a local cache.",
+      "homepage": "https://npiregistry.cms.hhs.gov/",
+      "search_terms": [
+        "npi-registry",
+        "NPI Registry",
+        "npi-registry-pp-cli",
+        "Look up any US provider by NPI, name, specialty, or location, then check whole rosters, rank name matches, and catch record drift from a local cache.",
+        "Roster check",
+        "Verify a file of NPIs in one pass: check digits, active status, and whether each still matches the expected name and taxonomy.",
+        "Best-match resolver",
+        "providers match",
+        "Turn a provider name plus partial context (state, zip, credential, specialty) into a ranked list with a score and the reasons for it.",
+        "Record drift",
+        "providers diff",
+        "See exactly which fields changed in providers you looked up before: status, names, practice address, phone, taxonomies, licenses.",
+        "License audit",
+        "providers licenses",
+        "One row per taxonomy with license, state, and primary flag, plus warnings for missing licenses, out-of-state licenses, and bad primary flags.",
+        "Authorized-official reverse lookup",
+        "officials find",
+        "Find every organization where a person is the authorized official, with org NPI, AO title, phone, and status."
+      ],
+      "path": "library/health/npi-registry",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "npi-registry-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 2,
+        "public_tool_count": 2,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "npm",
       "category": "developer-tools",
       "api": "npm",
