@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "nhl",
+  "cli_name": "nhl-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T13:28:19Z",
+  "source_commit": "87a139f2dd2cd71b40a14d30581eccbf497545bf",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-035729-c31ad702",
+  "changes": [
+    {
+      "title": "feat(nhl): add nhl",
+      "pr": 2577,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2577",
+      "commit": "87a139f2dd2cd71b40a14d30581eccbf497545bf"
+    }
+  ]
+}
