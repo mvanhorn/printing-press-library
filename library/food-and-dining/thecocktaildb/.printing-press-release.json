@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "thecocktaildb",
+  "cli_name": "thecocktaildb-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T11:55:59Z",
+  "source_commit": "273fcc5e631ba30557b908c0ebf3049ca3201e60",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-011304-8acf9e13",
+  "changes": [
+    {
+      "title": "feat(thecocktaildb): add thecocktaildb",
+      "pr": 2550,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2550",
+      "commit": "273fcc5e631ba30557b908c0ebf3049ca3201e60"
+    }
+  ]
+}
