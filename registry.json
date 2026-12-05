@@ -3409,6 +3409,51 @@
       }
     },
     {
+      "name": "ban-adresse",
+      "category": "maps",
+      "api": "Base Adresse Nationale",
+      "description": "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts.",
+      "homepage": "https://adresse.data.gouv.fr",
+      "search_terms": [
+        "ban-adresse",
+        "Base Adresse Nationale",
+        "ban-adresse-pp-cli",
+        "Geocode, reverse-geocode and batch-process French addresses against the official national address base, and turn raw BAN scores into ok, ambiguous or low_score verdicts.",
+        "Address validation verdict",
+        "validate",
+        "Get an ok, ambiguous, low_score, imprecise or not_found verdict for one French address instead of a raw score.",
+        "Batch result triage",
+        "triage",
+        "Split a geocoded CSV into ok, ambiguous, low, street_fallback, postcode_mismatch and not_found buckets with counts.",
+        "Duplicate address finder",
+        "dedupe",
+        "Find rows in an address file that point to the same BAN address even when spelled differently.",
+        "Address-vs-coordinate crosscheck",
+        "crosscheck",
+        "Check whether a stored coordinate really sits at its address, with the distance in meters."
+      ],
+      "path": "library/maps/ban-adresse",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "ban-adresse-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "bandsintown",
       "category": "media-and-entertainment",
       "api": "Bandsintown",
