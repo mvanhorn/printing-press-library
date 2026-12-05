@@ -58,8 +58,9 @@ func ResolveDataStorageID(queryParams map[string]string, obj map[string]any) str
 		return ""
 	}
 	queryKey := canonicalDataQueryParams(queryParams)
+	drilldownCols := dataDrilldownColumns(queryParams)
 	measureCols, hasDerived := dataMeasureColumns(queryParams)
-	rowKey := dataRowIdentityFields(obj, measureCols, hasDerived)
+	rowKey := dataRowIdentityFields(obj, drilldownCols, measureCols, hasDerived)
 	if len(queryKey) == 0 && len(rowKey) == 0 {
 		return parameterSnapshotID(obj)
 	}
@@ -204,13 +205,70 @@ func dataMeasureColumns(params map[string]string) (map[string]bool, bool) {
 	return cols, hasDerived
 }
 
-func dataRowIdentityFields(obj map[string]any, measureCols map[string]bool, hasDerived bool) map[string]any {
+func dataDrilldownColumns(params map[string]string) map[string]bool {
+	if len(params) == 0 {
+		return nil
+	}
+	cols := map[string]bool{}
+	addDrilldown := func(name string) {
+		d := strings.ToLower(strings.TrimSpace(name))
+		if d == "" {
+			return
+		}
+		cols[d] = true
+		cols[d+" id"] = true
+		cols["id "+d] = true
+		if idx := strings.LastIndex(d, "."); idx >= 0 && idx+1 < len(d) {
+			if leaf := strings.TrimSpace(d[idx+1:]); leaf != "" {
+				cols[leaf] = true
+				cols[leaf+" id"] = true
+				cols["id "+leaf] = true
+			}
+		}
+	}
+	for k, v := range params {
+		if strings.EqualFold(strings.TrimSpace(k), "drilldowns") {
+			for _, part := range strings.Split(v, ",") {
+				addDrilldown(part)
+			}
+		}
+	}
+	if len(cols) == 0 {
+		return nil
+	}
+	for k, v := range params {
+		if strings.EqualFold(strings.TrimSpace(k), "alias") {
+			for _, part := range strings.Split(v, ",") {
+				part = strings.TrimSpace(part)
+				orig, aliased, ok := strings.Cut(part, ":")
+				if !ok {
+					orig, aliased, ok = strings.Cut(part, "=")
+				}
+				if ok && cols[strings.ToLower(strings.TrimSpace(orig))] {
+					addDrilldown(aliased)
+				}
+			}
+		}
+	}
+	return cols
+}
+
+func dataRowIdentityFields(obj map[string]any, drilldownCols, measureCols map[string]bool, hasDerived bool) map[string]any {
 	out := make(map[string]any, len(obj))
 	for k, v := range obj {
+		lk := strings.ToLower(strings.TrimSpace(k))
+		// Requested drilldown columns (including aliases such as Year:observed_at
+		// or Year:timestamp) identify the row and must never be stripped by the
+		// generic volatile-key filter.
+		if drilldownCols[lk] {
+			if scalar, ok := fingerprintScalar(v); ok {
+				out[k] = scalar
+			}
+			continue
+		}
 		if isVolatileParameterKey(k) {
 			continue
 		}
-		lk := strings.ToLower(strings.TrimSpace(k))
 		if len(measureCols) > 0 {
 			if measureCols[lk] {
 				continue

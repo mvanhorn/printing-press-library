@@ -185,3 +185,68 @@ func TestUpsertBatch_DirectDataFallbackExcludesNumericMeasures(t *testing.T) {
 		t.Fatalf("direct UpsertBatch data rows = %d, want 1", count)
 	}
 }
+
+func TestUpsertBatchWithQuery_AliasedDrilldownEndingInAtStaysDistinctAcrossYears(t *testing.T) {
+	s, err := Open(filepath.Join(t.TempDir(), "data.db"))
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	defer s.Close()
+
+	query := map[string]string{
+		"cube":       "acs_yg_total_population_5",
+		"drilldowns": "State,Year",
+		"measures":   "Population",
+		"alias":      "Year:observed_at",
+	}
+
+	batch1 := []json.RawMessage{
+		json.RawMessage(`{"State ID":"04000US48","State":"Texas","observed_at":2022,"Population":29527941}`),
+		json.RawMessage(`{"State ID":"04000US48","State":"Texas","observed_at":2023,"Population":30503301}`),
+	}
+	if stored, failed, err := s.UpsertBatchWithQuery("data", query, batch1); err != nil || stored != 2 || failed != 0 {
+		t.Fatalf("batch1 upsert = (%d,%d,%v), want (2,0,nil)", stored, failed, err)
+	}
+
+	// Different years of the same state must keep distinct storage IDs and not overwrite each other.
+	count, err := s.Count("data")
+	if err != nil {
+		t.Fatalf("count after batch1: %v", err)
+	}
+	if count != 2 {
+		t.Fatalf("stored data rows = %d, want 2 (aliased Year:observed_at must distinguish years)", count)
+	}
+
+	// Revising 2023 Population must update the 2023 row in place without overwriting 2022 or duplicating.
+	batch2 := []json.RawMessage{
+		json.RawMessage(`{"State ID":"04000US48","State":"Texas","observed_at":2023,"Population":30600000}`),
+	}
+	if stored, failed, err := s.UpsertBatchWithQuery("data", query, batch2); err != nil || stored != 1 || failed != 0 {
+		t.Fatalf("batch2 upsert = (%d,%d,%v), want (1,0,nil)", stored, failed, err)
+	}
+	count, err = s.Count("data")
+	if err != nil {
+		t.Fatalf("count after batch2: %v", err)
+	}
+	if count != 2 {
+		t.Fatalf("stored data rows after 2023 revision = %d, want 2", count)
+	}
+
+	rows, err := s.List("data", 10)
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("list = (%d, %v), want 2 rows", len(rows), err)
+	}
+	byYear := map[float64]float64{}
+	for _, r := range rows {
+		var obj map[string]any
+		if err := json.Unmarshal(r, &obj); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		y, _ := obj["observed_at"].(float64)
+		p, _ := obj["Population"].(float64)
+		byYear[y] = p
+	}
+	if byYear[2022] != 29527941 || byYear[2023] != 30600000 {
+		t.Fatalf("stored values by observed_at = %v, want 2022:29527941 and 2023:30600000", byYear)
+	}
+}

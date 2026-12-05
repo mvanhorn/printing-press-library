@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "6b11b0db6620758c7554cf8a95b05d03d2b9aa4be1cfe7c0484b41d1f7960500",
+  "source_fingerprint": "361d3b462522e88f2ee68a654d21f723b3942c7220c6bd606e17366ae512c14f",
   "source_files": {
     "cmd/datausa-pp-cli/main.go": "6d4bac3b54513b55392512da6a6db735f698aa071dbf8f8593cd24e44a33ea49",
     "cmd/datausa-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -194,8 +194,8 @@
     "internal/platform/receipt.go": "711076306db3da42ed6c7a57e7362acd262d186892c1d63bbf54d7678f997e3b",
     "internal/store/candidates.go": "39a22a9d39bfd8948896373c4ea62631380323a88d35d13da1b31cda0f627795",
     "internal/store/candidates_test.go": "337b198ddf2d5b96db23111736c0bb45f60ab972868301b792e7a2b862c8a478",
-    "internal/store/datausa_keys.go": "a8698b82f2e1e86f5154b01803df61e85055e89f3c15a55196fade5e70762fff",
-    "internal/store/datausa_keys_test.go": "fd9912192c9e66e8680df652aeac2a4c27d7daa2638b5a1753d615431c89de3d",
+    "internal/store/datausa_keys.go": "dffc7c898b93cf4415a8d25ca2d86ed2f13e0eba74e6be033d54ebac097a5844",
+    "internal/store/datausa_keys_test.go": "5511d559e421ded0dea95a3154973fb1fd01850460dcc90301a7e496b6169760",
     "internal/store/events.go": "c49c9c0f6426c30ea20cd6d582ff190ca495ae0ba6c53832715fe977038b833a",
     "internal/store/events_test.go": "64da82556976f59de75103f778ad682a728c3bf128e2decc6223ff773ebd8b1b",
     "internal/store/extras.go": "17d1944ae8cde30a0f6a57e712a580695d6e88a08bfb4e1552b2210a5a980f79",
