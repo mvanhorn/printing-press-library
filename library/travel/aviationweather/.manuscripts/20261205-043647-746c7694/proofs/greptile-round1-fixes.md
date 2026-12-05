@@ -9,3 +9,5 @@
 Pre-push self-review (lane policy rev 5): inputs are now validated before --dry-run on all six novel commands (TestNovelCommandsValidateBeforeDryRun); --json, --csv, --agent, --select and --quiet checked live on crosswind, taf-window, trend, categories and alternates.
 
 Gates after the fixes: go test ./... pass, go vet clean, verify 48/48, full live dogfood 160 passed / 0 failed / no hollow features (paced at 1.5 req/s).
+
+Round 2: invalid input on all six novel commands under --dry-run --json now writes {"success": false, "dry_run": true, "error": ...} and keeps exit code 2 (awcInputErr wraps dryRunValidationErr). Test: TestNovelCommandsValidateBeforeDryRun checks exit code and JSON shape. Live dogfood rerun after the change.

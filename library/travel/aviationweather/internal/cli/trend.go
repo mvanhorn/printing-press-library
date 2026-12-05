@@ -158,10 +158,10 @@ func newNovelTrendCmd(flags *rootFlags) *cobra.Command {
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("exactly one station ICAO identifier is required (e.g. KSEA)"))
+				return awcInputErr(cmd, flags, fmt.Errorf("exactly one station ICAO identifier is required (e.g. KSEA)"))
 			}
 			if hours < 1 || hours > 72 {
-				return usageErr(fmt.Errorf("--hours must be between 1 and 72"))
+				return awcInputErr(cmd, flags, fmt.Errorf("--hours must be between 1 and 72"))
 			}
 			// Validate inputs first so a dry run never previews an invalid call.
 			if dryRunOK(flags) {

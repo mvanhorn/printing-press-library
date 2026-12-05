@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/spf13/cobra"
 	"math"
 	"sort"
 	"strconv"
@@ -553,4 +554,12 @@ func truncateText(s string, n int) string {
 		return s
 	}
 	return string(r[:n]) + "..."
+}
+
+// awcInputErr reports invalid command input with the usage exit code. Under
+// --dry-run --json it also writes the standard {"success": false,
+// "dry_run": true, "error": ...} result, so agents previewing a bad call get
+// a readable JSON failure instead of empty stdout.
+func awcInputErr(cmd *cobra.Command, flags *rootFlags, err error) error {
+	return dryRunValidationErr(cmd, flags, usageErr(err))
 }

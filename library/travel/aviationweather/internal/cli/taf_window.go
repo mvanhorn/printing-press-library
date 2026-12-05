@@ -200,27 +200,27 @@ func newNovelTafWindowCmd(flags *rootFlags) *cobra.Command {
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("exactly one airport ICAO identifier is required (e.g. KPDX)"))
+				return awcInputErr(cmd, flags, fmt.Errorf("exactly one airport ICAO identifier is required (e.g. KPDX)"))
 			}
 			now := time.Now().UTC()
 			from, to := now.Add(eta-pad), now.Add(eta+pad)
 			if fromStr != "" || toStr != "" {
 				if cmd.Flags().Changed("eta") || cmd.Flags().Changed("pad") {
-					return usageErr(fmt.Errorf("use either --eta/--pad or --from/--to, not both"))
+					return awcInputErr(cmd, flags, fmt.Errorf("use either --eta/--pad or --from/--to, not both"))
 				}
 				if fromStr == "" || toStr == "" {
-					return usageErr(fmt.Errorf("--from and --to must be used together (RFC3339, e.g. 2026-12-05T20:00:00Z)"))
+					return awcInputErr(cmd, flags, fmt.Errorf("--from and --to must be used together (RFC3339, e.g. 2026-12-05T20:00:00Z)"))
 				}
 				var err error
 				if from, err = time.Parse(time.RFC3339, fromStr); err != nil {
-					return usageErr(fmt.Errorf("--from: %w", err))
+					return awcInputErr(cmd, flags, fmt.Errorf("--from: %w", err))
 				}
 				if to, err = time.Parse(time.RFC3339, toStr); err != nil {
-					return usageErr(fmt.Errorf("--to: %w", err))
+					return awcInputErr(cmd, flags, fmt.Errorf("--to: %w", err))
 				}
 			}
 			if !to.After(from) {
-				return usageErr(fmt.Errorf("window end must be after window start"))
+				return awcInputErr(cmd, flags, fmt.Errorf("window end must be after window start"))
 			}
 			// Validate inputs first so a dry run never previews an invalid call.
 			if dryRunOK(flags) {

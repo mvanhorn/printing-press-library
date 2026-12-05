@@ -119,13 +119,13 @@ func newNovelAlternatesCmd(flags *rootFlags) *cobra.Command {
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("exactly one airport ICAO identifier is required (e.g. KPDX)"))
+				return awcInputErr(cmd, flags, fmt.Errorf("exactly one airport ICAO identifier is required (e.g. KPDX)"))
 			}
 			if !validCategory(minCat) {
-				return usageErr(fmt.Errorf("--min must be one of LIFR, IFR, MVFR, VFR"))
+				return awcInputErr(cmd, flags, fmt.Errorf("--min must be one of LIFR, IFR, MVFR, VFR"))
 			}
 			if radius <= 0 || radius > 250 {
-				return usageErr(fmt.Errorf("--radius must be between 1 and 250 NM"))
+				return awcInputErr(cmd, flags, fmt.Errorf("--radius must be between 1 and 250 NM"))
 			}
 			// Validate inputs first so a dry run never previews an invalid call.
 			if dryRunOK(flags) {

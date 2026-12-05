@@ -109,10 +109,10 @@ func newNovelCategoriesCmd(flags *rootFlags) *cobra.Command {
 			ids := normalizeIDs(args)
 			if len(ids) == 0 && bbox == "" {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("give a state selector like @WA, station IDs, or --bbox lat0,lon0,lat1,lon1"))
+				return awcInputErr(cmd, flags, fmt.Errorf("give a state selector like @WA, station IDs, or --bbox lat0,lon0,lat1,lon1"))
 			}
 			if minCat != "" && !validCategory(minCat) {
-				return usageErr(fmt.Errorf("--at-or-below must be one of LIFR, IFR, MVFR, VFR"))
+				return awcInputErr(cmd, flags, fmt.Errorf("--at-or-below must be one of LIFR, IFR, MVFR, VFR"))
 			}
 			// Validate inputs first so a dry run never previews an invalid call.
 			if dryRunOK(flags) {

@@ -191,7 +191,7 @@ func newNovelCrosswindCmd(flags *rootFlags) *cobra.Command {
 			ids := normalizeIDs(args)
 			if len(ids) != 1 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("exactly one airport ICAO identifier is required (e.g. KSEA)"))
+				return awcInputErr(cmd, flags, fmt.Errorf("exactly one airport ICAO identifier is required (e.g. KSEA)"))
 			}
 			// Validate inputs first so a dry run never previews an invalid call.
 			if dryRunOK(flags) {
@@ -240,7 +240,7 @@ func newNovelCrosswindCmd(flags *rootFlags) *cobra.Command {
 			}
 			res := computeCrosswind(airports[0], latest, runway, maxKt)
 			if runway != "" && len(res.Runways) == 0 {
-				return usageErr(fmt.Errorf("runway %q not found at %s", runway, ids[0]))
+				return awcInputErr(cmd, flags, fmt.Errorf("runway %q not found at %s", runway, ids[0]))
 			}
 			return flags.printJSON(cmd, res)
 		},

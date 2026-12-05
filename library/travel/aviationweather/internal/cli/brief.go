@@ -218,16 +218,16 @@ func newNovelBriefCmd(flags *rootFlags) *cobra.Command {
 			ids := normalizeIDs(args)
 			if len(ids) == 0 {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("at least one airport ICAO identifier is required (e.g. KSEA KPDX)"))
+				return awcInputErr(cmd, flags, fmt.Errorf("at least one airport ICAO identifier is required (e.g. KSEA KPDX)"))
 			}
 			if len(ids) > 10 {
-				return usageErr(fmt.Errorf("brief accepts at most 10 airports"))
+				return awcInputErr(cmd, flags, fmt.Errorf("brief accepts at most 10 airports"))
 			}
 			if corridor < 1 || corridor > 200 {
-				return usageErr(fmt.Errorf("--corridor must be between 1 and 200 NM"))
+				return awcInputErr(cmd, flags, fmt.Errorf("--corridor must be between 1 and 200 NM"))
 			}
 			if pirepAge < 1 || pirepAge > 24 {
-				return usageErr(fmt.Errorf("--pirep-age must be between 1 and 24 hours"))
+				return awcInputErr(cmd, flags, fmt.Errorf("--pirep-age must be between 1 and 24 hours"))
 			}
 			// Validate inputs first so a dry run never previews an invalid call.
 			if dryRunOK(flags) {

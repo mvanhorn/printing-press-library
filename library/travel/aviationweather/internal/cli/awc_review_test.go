@@ -141,8 +141,25 @@ func TestNovelCommandsValidateBeforeDryRun(t *testing.T) {
 		var out strings.Builder
 		root.SetOut(&out)
 		root.SetErr(&out)
-		if err := root.Execute(); err == nil {
+		err := root.Execute()
+		if err == nil {
 			t.Errorf("%v: invalid input must fail even under --dry-run; output %s", args, out.String())
+			continue
+		}
+		if code := ExitCode(err); code != 2 {
+			t.Errorf("%v: exit code = %d, want 2 (usage)", args, code)
+		}
+		var res struct {
+			Success *bool  `json:"success"`
+			DryRun  bool   `json:"dry_run"`
+			Error   string `json:"error"`
+		}
+		line := strings.TrimSpace(out.String())
+		if i := strings.Index(line, "{"); i >= 0 {
+			line = line[i:]
+		}
+		if json.NewDecoder(strings.NewReader(line)).Decode(&res) != nil || res.Success == nil || *res.Success || !res.DryRun || res.Error == "" {
+			t.Errorf("%v: want a success:false dry-run JSON result, got %q", args, out.String())
 		}
 	}
 }
