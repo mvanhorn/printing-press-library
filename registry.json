@@ -33431,6 +33431,12 @@
         "Combine several cocktails into one scaled buy list, minus what's already in your bar."
       ],
       "path": "library/food-and-dining/thecocktaildb",
+      "release": {
+        "cli_name": "thecocktaildb-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:55:59Z",
+        "source_commit": "932386c5cfb0cc73b1c6b0b29cb38743f0bf4227"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
