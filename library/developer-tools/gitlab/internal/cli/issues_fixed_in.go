@@ -97,6 +97,7 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 			if err := glGet(ctx, c, projectAPIPath(project, "/issues/"+strconv.Itoa(iid)+"/closed_by"), map[string]string{"per_page": "100"}, &closers); err != nil {
 				closedByKnown = false
 			}
+			relatedCount := len(mrs)
 			closing := map[string]bool{}
 			for _, m := range closers {
 				closing[mrKey(m.ProjectID, m.IID)] = true
@@ -104,7 +105,7 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 					mrs = append(mrs, m)
 				}
 			}
-			relatedFull := len(mrs) >= 100 || len(closers) >= 100
+			relatedFull := relatedCount >= 100 || len(closers) >= 100
 			view := fixedInView{Project: project, Issue: iid, IssueTitle: issue.Title, IssueState: issue.State,
 				MergedMRs: make([]fixedInMR, 0), OpenMRs: make([]fixedInMR, 0), FetchFailures: make([]briefFetchFailed, 0)}
 			for _, mr := range mrs {
@@ -166,6 +167,10 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 						}
 						continue
 					}
+					if refErr != nil {
+						row.TagsTruncated = true
+						view.FetchFailures = append(view.FetchFailures, briefFetchFailed{Part: "refs for !" + strconv.Itoa(mr.IID), Error: refErr.Error()})
+					}
 					lookedUp = true
 					if row.CommitSHA == "" {
 						row.CommitSHA = shortSHA(sha)
@@ -186,9 +191,6 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 				})
 				row.TagCount = len(row.Tags)
 				row.TagLookupFailed = len(candidates) > 0 && !lookedUp
-				if len(row.Tags) > 10 {
-					row.Tags = row.Tags[:10]
-				}
 				view.MergedMRs = append(view.MergedMRs, row)
 			}
 			if !closedByKnown {
@@ -199,6 +201,11 @@ func newNovelIssuesFixedInCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: GitLab returned 100 related or closing merge requests; only the first page was inspected")
 			}
 			view.Status, view.FirstTag, view.FirstStable = fixedInOutcome(view.MergedMRs, len(view.OpenMRs), issue.ProjectID, closedByKnown)
+			for i := range view.MergedMRs {
+				if len(view.MergedMRs[i].Tags) > 10 {
+					view.MergedMRs[i].Tags = view.MergedMRs[i].Tags[:10]
+				}
+			}
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d tag lookups failed; status computed from the remaining merge requests\n", len(view.FetchFailures))
 			}

@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "881497632bccebb0f4045f59f3c6dd233ef5d394bc1a0d7b3173e69cfff8df3d",
+  "source_fingerprint": "cdf61346db8156068abe26f427aa6fd94f4ba4e246f80804dc473a314ac88f59",
   "source_files": {
     "cmd/gitlab-pp-cli/main.go": "33c4c3082d467091ced1d3d0e55d727e195dd2b21f9048d376aa73ef74544af4",
     "cmd/gitlab-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -35,7 +35,7 @@
     "internal/cli/feedback.go": "d25d6f9774bdf95211e9c416b78d8d49736797b34db988bea70d2f309ad4354a",
     "internal/cli/gitlab_novel_helpers.go": "04c7461f27a3410ac3f41d0e1151d4025b946d614e2e3407647ba2f133a4f99b",
     "internal/cli/gitlab_novel_helpers_test.go": "3dba46ea7c5683c5e85e17e601987e0a801bb3e3fb2c16423eda1817f0ddf90b",
-    "internal/cli/gitlab_review_fixes_test.go": "77d7b04669daee0f6a69cfbe6d36bbb73f09167ed2206c35de022958e682955c",
+    "internal/cli/gitlab_review_fixes_test.go": "bb87f6e8c588b3c6218377c4b516356a2aa16bebdd83cae684ce331d1895caea",
     "internal/cli/groups_projects.go": "cbefdac8e562cd90935dfed4dc220ba747adfb13ef97cc5973925903f03b1034",
     "internal/cli/groups_projects_list-group.go": "588e95c4fd3f50d2e4ffa3e3c527a8cbb7da8924e7c1c85fa3967d767f58ac93",
     "internal/cli/groups_pulse.go": "687c352296fbd9d58f37cb2159a0c114e0aa132cbaf2d8579c38b8864d8a1ab4",
@@ -44,7 +44,7 @@
     "internal/cli/groups_subgroups_list.go": "e2de5c44af0a39807c5075d95d79ef60d1d4365cab6a3052ee439628333bd757",
     "internal/cli/helpers.go": "6803b2003082fcc7b161f6356251346de49ac14ef7d6fc420e3d4e7140791c7a",
     "internal/cli/issues.go": "9b0e0227ae1a40c37d8e1ec123c38e8fa766646fbe1075a8cc8c9a5775010d47",
-    "internal/cli/issues_fixed_in.go": "f5ecb82bc36cb1efcb1d328a60457d2e6edbbdfd0f79cdb8da4a110baeb6518b",
+    "internal/cli/issues_fixed_in.go": "4ef0a7600b99ec1dbf80ec8d5b7c5c802b25adf59e7351b07b03c9247f21b23c",
     "internal/cli/issues_fixed_in_test.go": "c0bf174aeb4f95fe6a6218404e35503b873772ff27aed319d90463cd29fdf8ed",
     "internal/cli/learn_init.go": "312d1563ce40d4a9a30602726c419901df0d548d92868373e2d0ff686a0da1a2",
     "internal/cli/learn_init_test.go": "809abe543fbc5ce502feecd7c384aef18147b106a4b15638511e0aaff82ef540",

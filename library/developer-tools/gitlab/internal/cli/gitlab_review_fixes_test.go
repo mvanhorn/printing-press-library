@@ -208,3 +208,84 @@ func TestIssuesFixedInFlagsFullPageOfRelatedMRs(t *testing.T) {
 		t.Fatalf("a full page of related MRs must be reported as truncated\nstdout:\n%s\nstderr:\n%s", out, stderr)
 	}
 }
+
+func TestIssuesFixedInComputesFirstStableBeforeTruncatingTags(t *testing.T) {
+	testenv.Isolate(t)
+	issue := map[string]any{"title": "race", "state": "closed", "project_id": 7}
+	closer := map[string]any{"iid": 12, "project_id": 7, "state": "merged", "title": "fix race", "merge_commit_sha": "deadbeef1234"}
+	refs := make([]any, 0, 12)
+	for i := 1; i <= 10; i++ {
+		refs = append(refs, map[string]any{"type": "tag", "name": fmt.Sprintf("v1.0.0-rc.%d", i)})
+	}
+	refs = append(refs,
+		map[string]any{"type": "tag", "name": "v1.0.0"},
+		map[string]any{"type": "tag", "name": "v1.1.0"},
+	)
+	fakeGitLab(t, map[string]func(http.ResponseWriter, *http.Request){
+		"/projects/7/issues/9":                             jsonBody(issue),
+		"/projects/7/issues/9/related_merge_requests":      jsonBody([]any{closer}),
+		"/projects/7/issues/9/closed_by":                   jsonBody([]any{closer}),
+		"/projects/7/repository/commits/deadbeef1234/refs": jsonBody(refs),
+	})
+
+	out, _, err := runCLI(t, "issues", "fixed-in", "7", "9", "--json")
+	if err != nil {
+		t.Fatalf("fixed-in --json: %v", err)
+	}
+	var got fixedInView
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("unmarshal json: %v\n%s", err, out)
+	}
+	if got.Status != "released" || got.FirstTag != "v1.0.0-rc.1" || got.FirstStable != "v1.0.0" {
+		t.Fatalf("got (status=%q, first_tag=%q, first_stable=%q), want (released, v1.0.0-rc.1, v1.0.0)", got.Status, got.FirstTag, got.FirstStable)
+	}
+	if len(got.MergedMRs) != 1 || got.MergedMRs[0].TagCount != 12 || len(got.MergedMRs[0].Tags) != 10 {
+		t.Fatalf("merged MR display tags must be capped at 10 while keeping tag_count=12: %+v", got.MergedMRs)
+	}
+
+	human, _, err := runCLI(t, "issues", "fixed-in", "7", "9", "--human-friendly")
+	if err != nil {
+		t.Fatalf("fixed-in --human-friendly: %v", err)
+	}
+	if !strings.Contains(human, "fixed in v1.0.0-rc.1 (first stable: v1.0.0)") {
+		t.Fatalf("human output missing first stable tag:\n%s", human)
+	}
+}
+
+func TestIssuesFixedInFlagsPartialTagPaginationFailure(t *testing.T) {
+	testenv.Isolate(t)
+	issue := map[string]any{"title": "race", "state": "closed", "project_id": 7}
+	closer := map[string]any{"iid": 12, "project_id": 7, "state": "merged", "title": "fix race", "merge_commit_sha": "deadbeef1234"}
+	page1 := make([]any, 0, 100)
+	for i := 1; i <= 100; i++ {
+		page1 = append(page1, map[string]any{"type": "tag", "name": fmt.Sprintf("v1.0.0-rc.%d", i)})
+	}
+	fakeGitLab(t, map[string]func(http.ResponseWriter, *http.Request){
+		"/projects/7/issues/9":                        jsonBody(issue),
+		"/projects/7/issues/9/related_merge_requests": jsonBody([]any{closer}),
+		"/projects/7/issues/9/closed_by":              jsonBody([]any{closer}),
+		"/projects/7/repository/commits/deadbeef1234/refs": func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Query().Get("page") == "1" {
+				jsonBody(page1)(w, r)
+				return
+			}
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"message":"403 Forbidden"}`))
+		},
+	})
+
+	out, stderr, err := runCLI(t, "issues", "fixed-in", "7", "9", "--json")
+	if err != nil {
+		t.Fatalf("fixed-in: %v", err)
+	}
+	var got fixedInView
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("unmarshal json: %v\n%s", err, out)
+	}
+	if len(got.MergedMRs) != 1 || !got.MergedMRs[0].TagsTruncated {
+		t.Fatalf("partial ref pagination failure must set tags_truncated=true: %+v", got.MergedMRs)
+	}
+	if len(got.FetchFailures) == 0 || !strings.Contains(stderr, "warning:") {
+		t.Fatalf("partial ref pagination failure must record fetch_failures and warn\nstdout:\n%s\nstderr:\n%s", out, stderr)
+	}
+}
