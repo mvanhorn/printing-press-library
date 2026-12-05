@@ -5217,6 +5217,56 @@
       }
     },
     {
+      "name": "chembl",
+      "category": "health",
+      "api": "ChEMBL",
+      "description": "Core ChEMBL read endpoints plus compound and target dossiers that join molecules, bioactivities, mechanisms and indications in one call.",
+      "homepage": "https://www.ebi.ac.uk/chembl/",
+      "search_terms": [
+        "chembl",
+        "chembl-pp-cli",
+        "Core ChEMBL read endpoints plus compound and target dossiers that join molecules, bioactivities, mechanisms and indications in one call.",
+        "Compound dossier",
+        "molecule profile",
+        "One call returns a compound's properties, approval status, mechanisms, indications, safety warnings and its most potent targets.",
+        "Per-target activity rollup",
+        "molecule targets",
+        "See every protein target a compound is active on, one row per target ranked by median pChEMBL with replicated measurements first.",
+        "Potent ligands for a target",
+        "target ligands",
+        "Find the most potent measured compounds for a target, deduplicated per molecule with names and phase.",
+        "Universal ID resolver",
+        "lookup resolve",
+        "Turn a drug name, gene symbol, UniProt accession, InChIKey or ChEMBL ID into the right ChEMBL ID.",
+        "Drugs acting on a target",
+        "target drugs",
+        "List approved and clinical drugs with a curated mechanism on a target, with phase and first approval year.",
+        "Drugs for an indication",
+        "drug for-indication",
+        "List drugs for a disease, one row per drug, with their mechanism and highest phase for that indication."
+      ],
+      "path": "library/health/chembl",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "chembl-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 69,
+        "public_tool_count": 69,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "chrome-history",
       "category": "productivity",
       "api": "Chrome History",
