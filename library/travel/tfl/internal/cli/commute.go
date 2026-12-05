@@ -50,17 +50,22 @@ var journeyLocationLike = regexp.MustCompile(`(?i)^(\d{7}|(940G|910G|490|HUB)[A-
 
 func resolveJourneyLocation(cmd *cobra.Command, c *client.Client, s string) (string, string, error) {
 	s = strings.TrimSpace(s)
+	id, name := s, s
 	if journeyLocationLike.MatchString(s) {
-		return s, s, nil
+		if !strings.HasPrefix(strings.ToUpper(s), "HUB") {
+			return s, s, nil
+		}
+		id = strings.ToUpper(s)
+	} else {
+		matches, err := searchStops(cmd.Context(), c, s, "")
+		if err != nil {
+			return "", "", err
+		}
+		if len(matches) == 0 {
+			return "", "", notFoundErr(fmt.Errorf("no stop matched %q; pass a postcode, lat,lon or naptan id", s))
+		}
+		id, name = matches[0].ID, matches[0].Name
 	}
-	matches, err := searchStops(cmd.Context(), c, s, "")
-	if err != nil {
-		return "", "", err
-	}
-	if len(matches) == 0 {
-		return "", "", notFoundErr(fmt.Errorf("no stop matched %q; pass a postcode, lat,lon or naptan id", s))
-	}
-	id := matches[0].ID
 	if strings.HasPrefix(strings.ToUpper(id), "HUB") {
 		// The journey planner answers hub ids with a 300 disambiguation;
 		// plan from the hub's tube station when it has one, else its first child.
@@ -70,14 +75,14 @@ func resolveJourneyLocation(cmd *cobra.Command, c *client.Client, s string) (str
 		}
 		for _, ch := range children {
 			if strings.HasPrefix(ch, "940G") {
-				return ch, matches[0].Name, nil
+				return ch, name, nil
 			}
 		}
 		if len(children) > 0 {
-			return children[0], matches[0].Name, nil
+			return children[0], name, nil
 		}
 	}
-	return id, matches[0].Name, nil
+	return id, name, nil
 }
 
 func newNovelCommuteCmd(flags *rootFlags) *cobra.Command {
@@ -137,7 +142,7 @@ From and to accept station names, naptan ids, ICS codes, postcodes or lat,lon.`,
 					params["timeIs"] = "Departing"
 				}
 			}
-			data, err := c.Get(ctx, "/Journey/JourneyResults/"+url.PathEscape(from)+"/to/"+url.PathEscape(to), params)
+			data, err := c.GetNoCache(ctx, "/Journey/JourneyResults/"+url.PathEscape(from)+"/to/"+url.PathEscape(to), params)
 			if err != nil {
 				return classifyAPIError(cmd.ErrOrStderr(), err, flags)
 			}

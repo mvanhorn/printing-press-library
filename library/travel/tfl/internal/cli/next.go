@@ -97,7 +97,7 @@ compact rows sorted by minutes until arrival.`,
 				return notFoundErr(fmt.Errorf("%s has no station-level stops with arrivals; pass a child naptan id or add --modes bus", view.StopID))
 			}
 			for _, id := range ids {
-				data, err := c.Get(ctx, "/StopPoint/"+url.PathEscape(id)+"/Arrivals", nil)
+				data, err := c.GetNoCache(ctx, "/StopPoint/"+url.PathEscape(id)+"/Arrivals", nil)
 				if err != nil {
 					return classifyAPIError(cmd.ErrOrStderr(), err, flags)
 				}

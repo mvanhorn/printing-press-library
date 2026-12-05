@@ -75,7 +75,7 @@ The origin is a "lat,lon" pair or a stop/station name resolved with TfL stop sea
 				lat, lon = matches[0].Lat, matches[0].Lon
 			}
 			view.Lat, view.Lon = lat, lon
-			data, err := c.Get(ctx, "/BikePoint", nil)
+			data, err := c.GetNoCache(ctx, "/BikePoint", nil)
 			if err != nil {
 				return classifyAPIError(cmd.ErrOrStderr(), err, flags)
 			}

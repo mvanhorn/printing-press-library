@@ -72,7 +72,7 @@ Severity is TfL's raw statusSeverity code (10 is Good Service); results are orde
 				view.Disrupted = append(view.Disrupted, disruptedRow{Kind: "line", ID: l.LineID, Name: l.Name, Mode: l.Mode, Severity: l.Severity, Status: l.Status, Reason: l.Reason, rank: severityRank(l.Severity)})
 			}
 			if flagRoads {
-				data, err := c.Get(ctx, "/Road/all/Status", nil)
+				data, err := c.GetNoCache(ctx, "/Road/all/Status", nil)
 				if err != nil {
 					view.FetchFailures = append(view.FetchFailures, "roads: "+err.Error())
 					fmt.Fprintf(cmd.ErrOrStderr(), "warning: road status fetch failed; showing rail only: %v\n", err)

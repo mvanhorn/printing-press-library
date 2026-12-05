@@ -4593,9 +4593,10 @@ func truncateRunes(text string, maxRunes int) string {
 
 func clientMaxRetries() int {
 	if cliutil.IsVerifyEnv() || cliutil.IsDogfoodEnv() {
-		// TfL's anonymous tier answers 429 with a short Retry-After; two
-		// honored retries keep verify/dogfood from failing on bursts.
-		return 2
+		// TfL's anonymous tier answers 429 with a short Retry-After and a
+		// longer rolling window; four honored retries (within the one-minute
+		// retry budget) keep verify/dogfood from failing on bursts.
+		return 4
 	}
 	return 3
 }

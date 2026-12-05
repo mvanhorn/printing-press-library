@@ -127,7 +127,7 @@ func cleanReason(s string) string {
 
 // fetchLineStatusByMode calls /Line/Mode/{modes}/Status.
 func fetchLineStatusByMode(ctx context.Context, c *client.Client, modes string) ([]lineStatus, error) {
-	data, err := c.Get(ctx, "/Line/Mode/"+url.PathEscape(modes)+"/Status", nil)
+	data, err := c.GetNoCache(ctx, "/Line/Mode/"+url.PathEscape(modes)+"/Status", nil)
 	if err != nil {
 		return nil, err
 	}
@@ -139,7 +139,7 @@ func fetchLineStatusByIDs(ctx context.Context, c *client.Client, ids []string) (
 	if len(ids) == 0 {
 		return []lineStatus{}, nil
 	}
-	data, err := c.Get(ctx, "/Line/"+url.PathEscape(strings.Join(ids, ","))+"/Status", nil)
+	data, err := c.GetNoCache(ctx, "/Line/"+url.PathEscape(strings.Join(ids, ","))+"/Status", nil)
 	if err != nil {
 		return nil, err
 	}

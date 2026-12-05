@@ -16,8 +16,6 @@ func newLineStatusLineCmd(flags *rootFlags) *cobra.Command {
 	var flagDetail bool
 	var flagStartDate string
 	var flagEndDate string
-	var flagStartDate2 string
-	var flagEndDate2 string
 
 	cmd := &cobra.Command{
 		Use:     "line <ids>",
@@ -67,12 +65,6 @@ func newLineStatusLineCmd(flags *rootFlags) *cobra.Command {
 			if !cmd.Flags().Changed("end-date") && flagEndDate == "" && !requiredInputWaived() {
 				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "end-date"))
 			}
-			if !cmd.Flags().Changed("start-date-2") && flagStartDate2 == "" && !requiredInputWaived() {
-				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "start-date-2"))
-			}
-			if !cmd.Flags().Changed("end-date-2") && flagEndDate2 == "" && !requiredInputWaived() {
-				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "end-date-2"))
-			}
 			path := "/Line/{ids}/Status/{StartDate}/to/{EndDate}"
 			if len(args) < 1 || args[0] == "" {
 				return usageErr(fmt.Errorf("ids is required\nUsage: %s <%s>", cmd.CommandPath(), "ids"))
@@ -82,17 +74,11 @@ func newLineStatusLineCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			path = replacePathParam(path, "StartDate", formatCLIParamValue(flagStartDate2))
-			path = replacePathParam(path, "EndDate", formatCLIParamValue(flagEndDate2))
+			path = replacePathParam(path, "StartDate", formatCLIParamValue(flagStartDate))
+			path = replacePathParam(path, "EndDate", formatCLIParamValue(flagEndDate))
 			params := map[string]string{}
 			if cmd.Flags().Changed("detail") || flagDetail != false {
 				params["detail"] = formatCLIParamValue(flagDetail)
-			}
-			if cmd.Flags().Changed("start-date") || flagStartDate != "" {
-				params["startDate"] = formatCLIParamValue(flagStartDate)
-			}
-			if cmd.Flags().Changed("end-date") || flagEndDate != "" {
-				params["endDate"] = formatCLIParamValue(flagEndDate)
 			}
 			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "status", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
@@ -157,10 +143,8 @@ func newLineStatusLineCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&flagDetail, "detail", false, "Include details of the disruptions that are causing the line status including the affected stops and routes")
-	cmd.Flags().StringVar(&flagStartDate, "start-date", "", "Start date")
-	cmd.Flags().StringVar(&flagEndDate, "end-date", "", "End date")
-	cmd.Flags().StringVar(&flagStartDate2, "start-date-2", "", "Automatically added")
-	cmd.Flags().StringVar(&flagEndDate2, "end-date-2", "", "Automatically added")
+	cmd.Flags().StringVar(&flagStartDate, "start-date", "", "Start date of the status window (path segment)")
+	cmd.Flags().StringVar(&flagEndDate, "end-date", "", "End date of the status window (path segment)")
 
 	return cmd
 }

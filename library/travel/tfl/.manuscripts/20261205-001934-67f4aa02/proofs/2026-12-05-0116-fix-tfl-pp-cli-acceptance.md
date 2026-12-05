@@ -19,3 +19,7 @@ Acceptance Report: tfl
     - output-review live-check classifies read-only novel commands as mutating and skips them
   Gate: PASS
 Decision: agent decision under overnight batch authorization (2026-12-05), lane policy rev 2.
+
+Post-review rerun (Greptile findings on PR 2535): live commands bypass the cache, changed honors TFL_NO_LOCAL_DATA,
+commute expands explicit HUB ids, line status line takes one date pair. Full live dogfood rerun after a TfL
+anonymous rate-limit cooldown; result recorded in phase5-acceptance.json.
