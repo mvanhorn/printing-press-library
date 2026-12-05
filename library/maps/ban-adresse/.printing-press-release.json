@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "ban-adresse",
+  "cli_name": "ban-adresse-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T11:49:08Z",
+  "source_commit": "19fd3c73b1a4f0c9156f78470272c0f88cd71ede",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-021435-18a73db1",
+  "changes": [
+    {
+      "title": "feat(ban-adresse): add ban-adresse",
+      "pr": 2561,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2561",
+      "commit": "19fd3c73b1a4f0c9156f78470272c0f88cd71ede"
+    }
+  ]
+}
