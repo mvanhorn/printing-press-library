@@ -202,13 +202,26 @@ func openSyncedCatalog(cmd *cobra.Command, flags *rootFlags, dbPath string, need
 				return nil, nil, fmt.Errorf("opening local store: %w", err)
 			}
 		} else {
-			synced := false
-			if state, err := readSyncHintState(db, "formula"); err == nil && state.hasState {
-				synced = true
+			// Every catalog the command needs must be synced before the
+			// store is trusted; a formula-only sync must not make casks
+			// look missing.
+			required := []string{"formula"}
+			if needCasks {
+				required = append(required, "cask")
 			}
-			if synced || mode == "local" {
-				if !hintIfUnsynced(cmd, db, "formula") {
-					hintIfStale(cmd, db, "formula", flags.maxAge)
+			missing := make([]string, 0, len(required))
+			for _, r := range required {
+				if state, err := readSyncHintState(db, r); err != nil || !state.hasState {
+					missing = append(missing, r)
+				}
+			}
+			if mode == "local" && len(missing) > 0 {
+				_ = db.Close()
+				return nil, nil, configErr(fmt.Errorf("local store has no synced %s catalog: run 'homebrew-pp-cli sync --resources %s' first, or use --data-source auto to download it", strings.Join(missing, " and "), strings.Join(missing, ",")))
+			}
+			if len(missing) == 0 {
+				for _, r := range required {
+					hintIfStale(cmd, db, r, flags.maxAge)
 				}
 				cat, err := loadBrewCatalog(db)
 				_ = db.Close()
@@ -364,10 +377,14 @@ func fetchSecurityFindings(ctx context.Context, c *client.Client) (map[string]br
 		return nil, err
 	}
 	var doc struct {
-		Formulae []brewSecurityFinding `json:"formulae"`
+		Available *bool                 `json:"available"`
+		Formulae  []brewSecurityFinding `json:"formulae"`
 	}
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		return nil, fmt.Errorf("decoding security findings: %w", err)
+	}
+	if doc.Available != nil && !*doc.Available {
+		return nil, fmt.Errorf("the Homebrew security feed reports available=false")
 	}
 	out := make(map[string]brewSecurityFinding, len(doc.Formulae))
 	for _, f := range doc.Formulae {

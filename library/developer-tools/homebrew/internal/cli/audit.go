@@ -40,10 +40,11 @@ type auditResult struct {
 }
 
 type auditReport struct {
-	Checked  int           `json:"checked"`
-	Problems int           `json:"problems"`
-	Skipped  []string      `json:"skipped_third_party"`
-	Results  []auditResult `json:"results"`
+	Checked         int           `json:"checked"`
+	Problems        int           `json:"problems"`
+	SecurityChecked bool          `json:"security_checked"`
+	Skipped         []string      `json:"skipped_third_party"`
+	Results         []auditResult `json:"results"`
 }
 
 var brewfileLine = regexp.MustCompile(`^\s*(brew|cask)\s+["']([^"']+)["']`)
@@ -116,17 +117,20 @@ func newNovelAuditCmd(flags *rootFlags) *cobra.Command {
 			defer closeFn()
 			var findings map[string]brewSecurityFinding
 			if !noSecurity {
-				if c, err := flags.newClient(); err == nil {
-					findings, err = fetchSecurityFindings(cmd.Context(), c)
-					if err != nil {
-						fmt.Fprintf(cmd.ErrOrStderr(), "warning: security findings unavailable: %v\n", err)
-					}
-				} else {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: security findings unavailable: %v\n", err)
+				// A requested security check that cannot finish fails the
+				// audit instead of reporting unchecked packages as ok.
+				c, err := flags.newClient()
+				if err != nil {
+					return err
+				}
+				findings, err = fetchSecurityFindings(cmd.Context(), c)
+				if err != nil {
+					return apiErr(fmt.Errorf("security findings unavailable (pass --no-security to audit without them): %w", err))
 				}
 			}
 			report := runAudit(cat, entries, findings)
 			report.Skipped = skipped
+			report.SecurityChecked = !noSecurity
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				if err := printJSONFiltered(cmd.OutOrStdout(), report, flags); err != nil {
 					return err

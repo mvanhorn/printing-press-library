@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "5a6d348fd61a0ae7707ae9d784ef3e46a474aa2bdfebfa711c12eaa97efed8f6",
+  "source_fingerprint": "13398412835b9ec44b4bd66251b056dfd794aacdfa01727f2be40b38392d4842",
   "source_files": {
     "cmd/homebrew-pp-cli/main.go": "68b3a8446e33b057a2544e6b103fc4c5cba340b3cdf0d6f945439fa5242d3fa2",
     "cmd/homebrew-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -22,10 +22,11 @@
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/agent_context.go": "a9b2ec51aa6a9a6c00a00e25a423d9a70a83a9405c61f826cfad71c3a79ae2e1",
     "internal/cli/api_discovery.go": "239dd5ab3ae06d7e3351b6f34ae490906059bd39bbe7612a05d5995618dfe91c",
-    "internal/cli/audit.go": "cbebf05ea851bb6ac8445381f6fef96b9ce80e5204bb8ca221dffea9f81d0b52",
+    "internal/cli/audit.go": "7456d859373594762b19b12b2e5a549e4339aa1dbdfbc817caa05dc60c8dffe7",
     "internal/cli/audit_test.go": "7e34cc453254cb59f82761e877369d964aaceee6dbad5dd3020cd1c28f005f6f",
-    "internal/cli/brew_catalog.go": "6d76605ae052248e1182ce275ebe02ddf644e1372455c2af38932b10932e56c6",
+    "internal/cli/brew_catalog.go": "41329f6e122a042d72f41f6f73dd32bdd4170a60c1d4dcceac4536042f9b9251",
     "internal/cli/brew_catalog_test.go": "8d7f810286ba34f567a997533cef7d907967c7d41451a860bbe486cceeedc386",
+    "internal/cli/brew_security_test.go": "a4fd60bc8782087f7a38b5a6a613e9a4ab5a23c12bf571f05082f8313157ecfe",
     "internal/cli/build_failures.go": "b2229ba3d7b3ec0ca12ef1aebbac2003d2e137e5eea609ef87731e508e9ea442",
     "internal/cli/build_failures_test.go": "ed59fce7b5b01db8bfe46504353ba0d2bdec889282abf5497e670d96c4f764c3",
     "internal/cli/cask.go": "af2a063d17c892e4cceeabacfd1cb2b4c7e8b4ed34cf86f28a807884c767561c",
