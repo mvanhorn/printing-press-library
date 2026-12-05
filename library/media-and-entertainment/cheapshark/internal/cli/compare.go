@@ -131,6 +131,40 @@ func buildCompareRow(input, id string, g *csGameDetail, stores *storeDirectory) 
 	return row, true
 }
 
+// assembleCompare builds rows, totals and (optionally) per-store totals.
+// Games rejected here (unknown, no deals, no usable price) go to Failures and
+// are left out of every total, including the per-store comparison.
+func assembleCompare(ids []string, inputs map[string]string, games map[string]*csGameDetail, stores *storeDirectory, failures []compareFailure, byStore bool) compareView {
+	view := compareView{Games: []compareRow{}, Failures: failures, Currency: "USD"}
+	titles := map[string]string{}
+	accepted := make([]string, 0, len(ids))
+	for _, id := range ids {
+		g := games[id]
+		if g == nil {
+			view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "unknown gameID " + id})
+			continue
+		}
+		if len(g.Deals) == 0 {
+			view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "no current deals for gameID " + id})
+			continue
+		}
+		row, ok := buildCompareRow(inputs[id], id, g, stores)
+		if !ok {
+			view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "no usable price for gameID " + id})
+			continue
+		}
+		accepted = append(accepted, id)
+		titles[id] = row.Title
+		view.Games = append(view.Games, row)
+		view.CheapestTotal += row.Price
+	}
+	view.CheapestTotal = round2(view.CheapestTotal)
+	if byStore {
+		view.ByStore = storeTotals(games, accepted, titles, stores)
+	}
+	return view
+}
+
 func storeTotals(games map[string]*csGameDetail, order []string, titles map[string]string, stores *storeDirectory) []compareStoreTotal {
 	type acc struct {
 		total float64
@@ -232,31 +266,7 @@ Do NOT use this command for games you track over time with target prices; use 'w
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
 			}
-			view := compareView{Games: []compareRow{}, Failures: failures, Currency: "USD"}
-			titles := map[string]string{}
-			for _, id := range ids {
-				g := games[id]
-				if g == nil {
-					view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "unknown gameID " + id})
-					continue
-				}
-				if len(g.Deals) == 0 {
-					view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "no current deals for gameID " + id})
-					continue
-				}
-				row, ok := buildCompareRow(inputs[id], id, g, stores)
-				if !ok {
-					view.Failures = append(view.Failures, compareFailure{Input: inputs[id], Error: "no usable price for gameID " + id})
-					continue
-				}
-				titles[id] = row.Title
-				view.Games = append(view.Games, row)
-				view.CheapestTotal += row.Price
-			}
-			view.CheapestTotal = round2(view.CheapestTotal)
-			if byStore {
-				view.ByStore = storeTotals(games, ids, titles, stores)
-			}
+			view := assembleCompare(ids, inputs, games, stores, failures, byStore)
 			if len(view.Failures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d inputs could not be resolved; totals cover the remaining %d games\n", len(view.Failures), len(args), len(view.Games))
 			}

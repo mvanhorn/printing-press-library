@@ -24,3 +24,7 @@ Gate: PASS
 ## Review round 1 (Greptile on PR 2566)
 
 Fixes: pctAboveLow is null with previouslyFree=true when the all-time low was $0 (price, compare, verdict); compare and watch check report games whose deals carry no usable price in fetch_failures instead of $0 rows. Unit tests added. Full live dogfood re-run on the final tree: 131/131 passed, 0 failed (an earlier attempt hit CheapShark 429s and was discarded; the run was repeated after the throttle cleared).
+
+## Review round 2 (Greptile on PR 2566)
+
+Fix: compare --by-store now builds per-store totals only from games that produced a usable row, so games rejected into fetch_failures no longer show up as blank entries in a store's missing list. Covered by TestAssembleCompareByStoreSkipsRejectedGames. Full live dogfood re-run on the final tree, about 10 minutes after the previous run: 131/131 passed, 0 failed, no 429s.

@@ -165,3 +165,39 @@ func TestBuildCompareRowRejectsUnusablePrices(t *testing.T) {
 		t.Fatalf("got ok=%v price=%v pct=%v free=%v, want true,4.99,nil,true", ok, row.Price, row.PctAboveLow, row.PreviouslyFree)
 	}
 }
+
+func TestAssembleCompareByStoreSkipsRejectedGames(t *testing.T) {
+	good := &csGameDetail{}
+	good.Info.Title = "Good Game"
+	good.CheapestPriceEver.Price = "1.99"
+	bad := &csGameDetail{}
+	bad.Info.Title = "Bad Game"
+	if err := json.Unmarshal([]byte(`[{"storeID":"1","dealID":"a","price":"4.99"}]`), &good.Deals); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal([]byte(`[{"storeID":"7","dealID":"b","price":"n/a"}]`), &bad.Deals); err != nil {
+		t.Fatal(err)
+	}
+	games := map[string]*csGameDetail{"1": good, "2": bad}
+	inputs := map[string]string{"1": "1", "2": "2"}
+	view := assembleCompare([]string{"1", "2"}, inputs, games, &storeDirectory{}, nil, true)
+	if len(view.Games) != 1 || view.CheapestTotal != 4.99 {
+		t.Fatalf("games=%d total=%v, want 1 game and 4.99", len(view.Games), view.CheapestTotal)
+	}
+	if len(view.Failures) != 1 || view.Failures[0].Input != "2" {
+		t.Fatalf("failures=%+v, want the unusable game", view.Failures)
+	}
+	if len(view.ByStore) != 1 {
+		t.Fatalf("byStore=%+v, want only the store with a usable price", view.ByStore)
+	}
+	for _, s := range view.ByStore {
+		for _, m := range s.Missing {
+			if m == "" {
+				t.Fatalf("store %s has an empty missing title: %+v", s.StoreID, s.Missing)
+			}
+		}
+		if s.GamesCount != 1 || len(s.Missing) != 0 {
+			t.Errorf("store %s: count=%d missing=%v, want 1 and none", s.StoreID, s.GamesCount, s.Missing)
+		}
+	}
+}

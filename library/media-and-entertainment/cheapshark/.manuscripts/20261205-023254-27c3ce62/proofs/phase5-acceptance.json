@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "be565def009f3d06142385cb7897a77777372b86e23969dac6465f0527401426",
+  "source_fingerprint": "95a0a497b014859e9cff34f3370f04e509c5b1c59754f12f8bea6996c7fe7f69",
   "source_files": {
     "cmd/cheapshark-pp-cli/main.go": "47caa803ba8bdfd8dccb5babdfe66029a8c238eb68329a25cb4f44ad728e52d4",
     "cmd/cheapshark-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -24,8 +24,8 @@
     "internal/cli/api_discovery.go": "a6d36e2835d04058cac9667a50063118362a2be511e967cbef13a55e3bf63975",
     "internal/cli/channel_workflow.go": "d1c74d5193406809f30bf6d91631dce66a8c89c46be90a9f800cdf180d5ef7d1",
     "internal/cli/cheapshark_common.go": "6e132877f9872165a84838fe235a2e65d04130986dd61bdbec395587cae444b4",
-    "internal/cli/cheapshark_common_test.go": "2a392b2d06e202511b6ea1fecc18fb0c0ed7ddcc4a2bb27bf88dc00166eeabb5",
-    "internal/cli/compare.go": "d7daa75277320526880a07607c98b2af14ebbbe66a1dfb2d31e745f31c59af6e",
+    "internal/cli/cheapshark_common_test.go": "182c4a71cff155b67fb2c62d0a62d9ef9f409bc150e60bfd776fbf34f22bd025",
+    "internal/cli/compare.go": "13bee4a87aa03435b90d1bd7f487beef0864cf0cc96b7ddcf0ecddfb0a0d3ec0",
     "internal/cli/compare_test.go": "93bcbe688b54bd0b6b9290472eb16cf68b8f91dd9615981ed825b4123c7f96b6",
     "internal/cli/data_source.go": "a4819b43cc977d3dabd7307347d28ecff5669f6634992292a13d761350747f12",
     "internal/cli/deals.go": "addb5868fd37d4c5462993eb04c2172b5ad8112c68cf4a17c8b7501257cd030a",
