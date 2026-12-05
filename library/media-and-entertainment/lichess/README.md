@@ -305,7 +305,7 @@ List bot accounts that are online right now (read-only).
 
 Official and top Lichess broadcasts, players and team standings (read-only, no token).
 
-- **`lichess-pp-cli broadcast official`** - Returns active (a round is scheduled or ongoing) official broadcasts sorted by tier. 
+- **`lichess-pp-cli broadcast official`** - Returns active (a round is scheduled or ongoing) official broadcasts sorted by tier.
 After that, returns finished broadcasts sorted by most recent sync time.
 Broadcasts are streamed as NDJSON.
 - **`lichess-pp-cli broadcast top`** - The same data, in the same order, as can be seen on [https://lichess.org/broadcast](/broadcast).
