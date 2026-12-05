@@ -8847,6 +8847,59 @@
       }
     },
     {
+      "name": "elcorteingles-supermercado",
+      "category": "commerce",
+      "api": "El Corte Inglés Supermercado",
+      "description": "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first.",
+      "homepage": "https://www.elcorteingles.pt/supermercado/",
+      "search_terms": [
+        "elcorteingles-supermercado",
+        "El Corte Inglés Supermercado",
+        "elcorteingles-supermercado-pp-cli",
+        "Tell any agent 'add this to the shopping list' and it lands on your El Corte Inglés supermarket cart or list - resolved to the right product, previewed first.",
+        "Deterministic product resolver",
+        "products match",
+        "Turn free text like '2 kg laranjas' into ranked concrete products with reasons and a valid quantity, without touching the cart.",
+        "Text to shopping list",
+        "lists add-text",
+        "Say 'add azeite and leite to the shopping list' and each line lands on your ECI list, with a matched/ambiguous/unmatched report.",
+        "The usual",
+        "usual",
+        "See and re-add the products you add most often through this CLI, ranked by frequency and recency.",
+        "Cart preflight",
+        "cart check",
+        "One readiness report before checkout: stock at your store, promotions, the free-shipping gap and the earliest delivery slot.",
+        "Swap a cart line",
+        "cart swap",
+        "Replace an out-of-stock line with the closest in-stock alternative, or with --cheaper a lower price-per-unit one (own brand first).",
+        "My deals",
+        "deals",
+        "Your usual products (from this CLI's add history) that are on promotion now, against the lowest price seen before."
+      ],
+      "path": "library/commerce/elcorteingles-supermercado",
+      "printer": "lamelas",
+      "printer_name": "André Lamelas",
+      "creator": {
+        "handle": "lamelas",
+        "name": "André Lamelas"
+      },
+      "mcp": {
+        "binary": "elcorteingles-supermercado-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 11,
+        "public_tool_count": 1,
+        "auth_type": "cookie",
+        "env_vars": [
+          "ECI_SUPERMERCADO_COOKIES"
+        ],
+        "mcp_ready": "partial",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "elevenlabs",
       "category": "ai",
       "api": "ElevenLabs",
@@ -14888,6 +14941,58 @@
         "env_vars": [],
         "mcp_ready": "partial",
         "spec_format": "internal"
+      }
+    },
+    {
+      "name": "huntapi",
+      "category": "media-and-entertainment",
+      "api": "HuntAPI",
+      "description": "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history.",
+      "homepage": "https://www.huntapi.com",
+      "search_terms": [
+        "huntapi",
+        "huntapi-pp-cli",
+        "From a media URL to a local file or clean metadata in one command, with free pre-flight checks, credit-aware batches and a local job history.",
+        "One-shot download",
+        "download",
+        "Turn a media URL into a saved video or audio file in one command: submit, wait with progress, save.",
+        "Free pre-flight",
+        "preflight",
+        "Check a list of URLs for free and drop unavailable, too long, too large or already-downloaded items before spending credits.",
+        "Local job history",
+        "history",
+        "List the download jobs this CLI submitted or polled, with status, title and hosted file URL, even after a webhook was lost.",
+        "Reconcile jobs",
+        "reconcile",
+        "Refresh every unfinished job at once, save finished files and optionally retry failures under a credit cap.",
+        "Spend and runway",
+        "spend",
+        "See credits spent per day, week, endpoint or platform, your burn rate and how many days the balance lasts until renewal.",
+        "Download manifest",
+        "manifest",
+        "Export one row per completed download with its source URL, title, channel, duration, hosted file URL, and local path and sha256 once saved."
+      ],
+      "path": "library/media-and-entertainment/huntapi",
+      "printer": "josselinlbe",
+      "printer_name": "Josselin",
+      "creator": {
+        "handle": "josselinlbe",
+        "name": "Josselin"
+      },
+      "mcp": {
+        "binary": "huntapi-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 6,
+        "public_tool_count": 0,
+        "auth_type": "api_key",
+        "env_vars": [
+          "HUNTAPI_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
       }
     },
     {
@@ -26211,6 +26316,65 @@
       }
     },
     {
+      "name": "reddit",
+      "category": "social-and-messaging",
+      "api": "Reddit",
+      "description": "Every Reddit user and subreddit-moderator action from the command line, with a local mirror, offline search, and multi-account OAuth.",
+      "search_terms": [
+        "reddit",
+        "reddit-pp-cli",
+        "Every Reddit user and subreddit-moderator action from the command line, with a local mirror, offline search, and multi-account OAuth.",
+        "User rap sheet",
+        "rapsheet",
+        "See a user's full moderation history across every subreddit you moderate before deciding to ban.",
+        "Mod-team audit",
+        "mod-audit",
+        "Aggregate each moderator's removes, approves, and bans over a window to review workload and consistency.",
+        "Queue aging / SLA",
+        "queue-age",
+        "Show how long each unactioned modqueue item has been waiting so nothing rots.",
+        "Expiring bans watch",
+        "bans expiring",
+        "List temporary bans nearing expiry across the subreddits you moderate.",
+        "Offline keyword watch",
+        "watch",
+        "Regex/keyword scan over synced new posts and comments to catch policy terms across subs.",
+        "Subreddit health digest",
+        "sub-digest",
+        "Posts per day, top authors, removal rate, and modqueue depth for a subreddit from the local mirror.",
+        "Personal footprint delta",
+        "since",
+        "Time-windowed diff of your own posts, comments, and karma from local snapshots.",
+        "Unified cross-sub triage",
+        "triage",
+        "Merge the modqueue across every subreddit you moderate into one aged, sortable view."
+      ],
+      "path": "library/social-and-messaging/reddit",
+      "printer": "ElizabethcStone",
+      "printer_name": "Mini",
+      "creator": {
+        "handle": "ElizabethcStone",
+        "name": "Mini"
+      },
+      "mcp": {
+        "binary": "reddit-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 75,
+        "public_tool_count": 0,
+        "auth_type": "oauth2_refresh",
+        "env_vars": [
+          "REDDIT_REFRESH_TOKEN",
+          "REDDIT_CLIENT_ID",
+          "REDDIT_CLIENT_SECRET"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "redfin",
       "category": "other",
       "api": "Redfin",
@@ -27577,9 +27741,9 @@
       "path": "library/other/scientific-consensus",
       "release": {
         "cli_name": "scientific-consensus-pp-cli",
-        "version": "2026.11.1",
-        "released_at": "2026-11-12T09:54:53Z",
-        "source_commit": "7fd5d417250f957a7a2f541338be2e91d07d4147"
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T09:56:40Z",
+        "source_commit": "966c05d0cd4422685aad1f4e2c5acc4f34481481"
       },
       "printer": "laci141",
       "printer_name": "laci141",
