@@ -19206,6 +19206,58 @@
       }
     },
     {
+      "name": "mastodon",
+      "category": "social-and-messaging",
+      "api": "Mastodon",
+      "description": "Read the public fediverse from any Mastodon instance with no account, plus cross-instance trends, thread trees and hashtag momentum.",
+      "homepage": "https://joinmastodon.org",
+      "search_terms": [
+        "mastodon",
+        "mastodon-pp-cli",
+        "Read the public fediverse from any Mastodon instance with no account, plus cross-instance trends, thread trees and hashtag momentum.",
+        "Cross-instance trend compare",
+        "trends compare",
+        "See which hashtags, links or posts are trending on several instances at once, with per-instance rank and shared vs unique flags.",
+        "Thread tree",
+        "thread",
+        "Read a whole conversation as an indented reply tree with plain text, content warnings and counts.",
+        "Instance side-by-side",
+        "instance compare",
+        "Compare instances on users, registrations, rules, weekly activity, languages and public domain blocks in one table.",
+        "Multi-tag pulse",
+        "tags pulse",
+        "Rank hashtags by momentum using their 7-day usage history: totals, today vs average, slope and peak day.",
+        "Account profile digest",
+        "digest",
+        "Summarize how an account posts: cadence, original/reply/boost mix, top hashtags, linked domains, languages and content-warning count.",
+        "Tag co-occurrence",
+        "tags cooccur",
+        "Find the hashtags, accounts and link domains that show up alongside a tag in posts you have synced.",
+        "Post spread map",
+        "spread",
+        "See which instances boosted or favourited a post and who the biggest amplifiers were."
+      ],
+      "path": "library/social-and-messaging/mastodon",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "mastodon-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 31,
+        "public_tool_count": 31,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "mcpmarket",
       "category": "developer-tools",
       "api": "MCP Market",
