@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-12-05T11:35:28.162351Z",
+  "cli_dir": "\u003ccli-dir\u003e/mastodon",
+  "findings": [
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261205-014434-469901dd/research.json",
+      "line": 85,
+      "column": 42,
+      "matched_span": "Gargron@mastodon.social",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "research.json novel_features[] digest example: \"example\": \"mastodon-pp-cli digest Gargron@mastodon.social --agent\". Gargron@mastodon.social is a Mastodon acct handle (user@instance), the public official account of Mastodon founder Eugen Rochko, not an email address; digest takes a fediverse handle positional."
+    },
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261205-014434-469901dd/research.json",
+      "line": 150,
+      "column": 42,
+      "matched_span": "Gargron@mastodon.social",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "research.json novel_features_built[] copy of the digest example: \"example\": \"mastodon-pp-cli digest Gargron@mastodon.social --agent\". Same public Mastodon acct handle (user@instance form) of the project founder used to demonstrate the handle argument; no mailbox involved."
+    },
+    {
+      "kind": "email",
+      "file": "README.md",
+      "line": 179,
+      "column": 26,
+      "matched_span": "Gargron@mastodon.social",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "README Unique Features code fence under the digest bullet: \"mastodon-pp-cli digest Gargron@mastodon.social --agent\". Rendered from research.json; the value is the fediverse acct handle of the public @Gargron account on mastodon.social, the documented argument format for digest."
+    },
+    {
+      "kind": "email",
+      "file": "SKILL.md",
+      "line": 91,
+      "column": 26,
+      "matched_span": "Gargron@mastodon.social",
+      "status": "accepted",
+      "category": "documentation_example",
+      "evidence_context": "SKILL Unique Capabilities code fence for digest: \"mastodon-pp-cli digest Gargron@mastodon.social --agent\". Teaches agents the user@instance handle shape digest expects, using Mastodon's founder's widely published public account rather than any customer value."
+    }
+  ],
+  "findings_count_before": 4
+}
