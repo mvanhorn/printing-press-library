@@ -113,7 +113,9 @@ func aggregateFlow(trades []exchangeTrade, cutoff time.Time, top int) flowView {
 	v.TakerBuyBase, v.TakerSellBase = round(v.TakerBuyBase, 8), round(v.TakerSellBase, 8)
 	v.TakerBuyQuote, v.TakerSellQuote = round(v.TakerBuyQuote, 2), round(v.TakerSellQuote, 2)
 	sort.SliceStable(prints, func(i, j int) bool { return prints[i].Notional > prints[j].Notional })
-	if top > 0 && len(prints) > top {
+	if top <= 0 {
+		prints = make([]flowPrint, 0)
+	} else if len(prints) > top {
 		prints = prints[:top]
 	}
 	v.Largest = prints
@@ -157,6 +159,9 @@ Do NOT use this command to list raw trades; use 'products trades' instead.`,
 			window, err := parseLookback(flagWindow)
 			if err != nil {
 				return usageErr(fmt.Errorf("--window: %w", err))
+			}
+			if flagTop < 0 {
+				return usageErr(fmt.Errorf("--top must be >= 0"))
 			}
 			if flagMaxPages < 1 {
 				return usageErr(fmt.Errorf("--max-pages must be >= 1"))
@@ -234,10 +239,10 @@ Do NOT use this command to list raw trades; use 'products trades' instead.`,
 				}
 			}
 			if stalled {
-				view.Note = fmt.Sprintf("trade pagination stopped advancing after %d pages; totals cover only %ds (%s to %s) of the %s window", pages, view.CoveredSeconds, view.From, view.To, flagWindow)
+				view.Note = fmt.Sprintf("trade pagination stopped advancing after %d pages; totals cover only %ds (%s to %s) of the %s window", pages, view.CoveredSeconds, view.From, view.To, sanitizeText(flagWindow))
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+view.Note)
 			} else if !covered {
-				view.Note = fmt.Sprintf("stopped after %d pages before reaching the window start; totals cover only %ds (%s to %s) of the %s window; raise --max-pages to cover it", pages, view.CoveredSeconds, view.From, view.To, flagWindow)
+				view.Note = fmt.Sprintf("stopped after %d pages before reaching the window start; totals cover only %ds (%s to %s) of the %s window; raise --max-pages to cover it", pages, view.CoveredSeconds, view.From, view.To, sanitizeText(flagWindow))
 				fmt.Fprintln(cmd.ErrOrStderr(), "warning: "+view.Note)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {

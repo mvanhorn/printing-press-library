@@ -129,6 +129,9 @@ Do NOT use this command for raw per-product stats; use 'products stats-all' inst
 			if flagLimit < 0 {
 				return usageErr(fmt.Errorf("--limit must be >= 0"))
 			}
+			if math.IsNaN(flagMinVolume) || math.IsInf(flagMinVolume, 0) || flagMinVolume < 0 {
+				return usageErr(fmt.Errorf("--min-volume must be a finite number >= 0"))
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			stats, err := fetchAllStats(ctx, flags)

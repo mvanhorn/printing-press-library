@@ -31,9 +31,16 @@ type backfillResult struct {
 }
 
 // backfillWindows splits [start, end] into request windows. Each window spans
-// 299 bucket widths so that even the inclusive final request returns at most
-// 300 candles.
+// at most 299 bucket widths so that even the inclusive final request returns
+// at most 300 candles. When start equals end, a single equal-bound window is
+// returned so resuming within the same bucket still refreshes the open candle.
 func backfillWindows(start, end time.Time, granularity int) [][2]time.Time {
+	if granularity <= 0 || start.After(end) {
+		return make([][2]time.Time, 0)
+	}
+	if start.Equal(end) {
+		return [][2]time.Time{{start, end}}
+	}
 	out := make([][2]time.Time, 0)
 	step := time.Duration(granularity*(maxCandlesPerRequest-1)) * time.Second
 	for s := start; s.Before(end); s = s.Add(step) {
@@ -74,6 +81,9 @@ Do NOT use this command for products or currencies; use 'sync' instead.`,
 			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "backfill candles")
+			}
+			if localDataDisabled() {
+				return fmt.Errorf("backfill is disabled while %s=1: it would save API data to the local store", noLocalDataEnvVar)
 			}
 			if len(args) == 0 {
 				_ = cmd.Usage()
@@ -128,6 +138,9 @@ Do NOT use this command for products or currencies; use 'sync' instead.`,
 				if !flagFull {
 					if last, err := maxStoredCandleTime(ctx, db.DB(), id, g); err == nil && last > 0 {
 						resume := time.Unix(last, 0).UTC() // refetch the newest bucket: it may still be open
+						if resume.After(now) {
+							resume = now
+						}
 						if resume.After(start) {
 							start = resume
 						}
@@ -191,7 +204,7 @@ Do NOT use this command for products or currencies; use 'sync' instead.`,
 				}
 				results = append(results, res)
 			}
-			if err := emitRows(cmd, flags, results, "Nothing to backfill."); err != nil {
+			if err := emitRowsKeep(cmd, flags, results, "Nothing to backfill.", "error", "first", "last"); err != nil {
 				return err
 			}
 			if failed == len(args) {

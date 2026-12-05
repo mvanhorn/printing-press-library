@@ -46,7 +46,7 @@ func TestParseLookback(t *testing.T) {
 			t.Errorf("parseLookback(%q) = %v, %v; want %v", in, got, err, want)
 		}
 	}
-	for _, bad := range []string{"", "abc", "-3d", "0d", "1e12d", "100000h"} {
+	for _, bad := range []string{"", "abc", "-3d", "0d", "1e12d", "100000h", "nand", "infd", "+infw"} {
 		if _, err := parseLookback(bad); err == nil {
 			t.Errorf("parseLookback(%q) should fail", bad)
 		}
@@ -150,8 +150,10 @@ func TestDepthMath(t *testing.T) {
 	if s := spreadBps(99, 101); math.Abs(s-200) > 1e-9 {
 		t.Fatalf("spread bps = %v, want 200", s)
 	}
-	if _, err := parsePctList("0.5,x"); err == nil {
-		t.Fatal("bad pct list should fail")
+	for _, bad := range []string{"0.5,x", "NaN", "Inf", "-1"} {
+		if _, err := parsePctList(bad); err == nil {
+			t.Fatalf("bad pct list %q should fail", bad)
+		}
 	}
 }
 
@@ -181,12 +183,15 @@ func TestAggregateFlow(t *testing.T) {
 
 func TestCompareStats(t *testing.T) {
 	cs := []candle{{Time: 0, Close: 100}, {Time: 86400, Close: 120}, {Time: 172800, Close: 90}, {Time: 259200, Close: 110}}
-	r := summarizeCandles("BTC-USD", cs, 86400)
+	r := summarizeCandles("BTC-USD", cs, 86400, 0, 259200)
 	if r.ReturnPct == nil || *r.ReturnPct != 10 || *r.MaxDrawdownPct != 25 || *r.AnnualVolPct <= 0 {
 		t.Fatalf("summary wrong: %+v", r)
 	}
-	if short := summarizeCandles("X", cs[:1], 86400); short.Note == "" || short.ReturnPct != nil {
-		t.Fatal("single candle should carry a backfill note and null metrics")
+	if r.MissingBuckets != 0 || r.CoveragePct == nil || *r.CoveragePct != 100 || r.Sparse {
+		t.Fatalf("full window coverage wrong: %+v", r)
+	}
+	if short := summarizeCandles("X", cs[:1], 86400, 0, 259200); short.Note == "" || short.ReturnPct != nil || short.MissingBuckets != 3 || !short.Sparse {
+		t.Fatalf("single candle should carry backfill note, missing count and null metrics: %+v", short)
 	}
 	a := logReturns(cs, 86400)
 	if corr, n := correlation(a, a); n != 3 || math.Abs(corr-1) > 1e-9 {
@@ -205,13 +210,20 @@ func TestBackfillWindows(t *testing.T) {
 		t.Fatalf("windows wrong: %v", w)
 	}
 	exact := backfillWindows(start, start.Add(598*time.Hour), 3600)
+	if len(exact) != 2 {
+		t.Fatalf("exact multiple of step should yield 2 windows, got %d: %v", len(exact), exact)
+	}
 	for _, win := range exact {
 		if buckets := int(win[1].Sub(win[0]).Hours()) + 1; buckets > 300 {
 			t.Fatalf("window %v spans %d buckets inclusive, over the 300 limit", win, buckets)
 		}
 	}
+	same := backfillWindows(end, end, 3600)
+	if len(same) != 1 || !same[0][0].Equal(end) || !same[0][1].Equal(end) {
+		t.Fatalf("equal start/end must return one window to refresh the open bucket, got %v", same)
+	}
 	if len(backfillWindows(end, start, 3600)) != 0 {
-		t.Fatal("empty range must yield no windows")
+		t.Fatal("inverted range must yield no windows")
 	}
 }
 
@@ -248,15 +260,36 @@ func TestCompareSkipsReturnsAcrossMissingBuckets(t *testing.T) {
 	if len(rets) != 2 {
 		t.Fatalf("want 2 adjacent returns, got %d", len(rets))
 	}
-	r := summarizeCandles("BTC-USD", cs, int(day))
+	r := summarizeCandles("BTC-USD", cs, int(day), 0, 4*day)
 	if r.MissingBuckets != 1 || r.CoveragePct == nil || *r.CoveragePct != 80 {
 		t.Fatalf("gap accounting wrong: missing=%d cov=%v", r.MissingBuckets, r.CoveragePct)
 	}
 	if r.Sparse || r.AnnualVolPct == nil || *r.AnnualVolPct > 50 {
 		t.Fatalf("vol should use only adjacent returns: %+v", r)
 	}
-	sparse := summarizeCandles("X", []candle{{Time: 0, Close: 1}, {Time: 5 * day, Close: 2}, {Time: 6 * day, Close: 2.1}}, int(day))
+	sparse := summarizeCandles("X", []candle{{Time: 0, Close: 1}, {Time: 5 * day, Close: 2}, {Time: 6 * day, Close: 2.1}}, int(day), 0, 6*day)
 	if !sparse.Sparse || sparse.AnnualVolPct != nil || sparse.Note == "" {
 		t.Fatalf("sparse coverage must withhold risk stats: %+v", sparse)
+	}
+	// Seven consecutive days inside a 90-day requested window must NOT report 100% coverage.
+	sevenDays := make([]candle, 7)
+	for i := range sevenDays {
+		sevenDays[i] = candle{Time: int64(83+i) * day, Close: 100 + float64(i)}
+	}
+	shortHist := summarizeCandles("BTC-USD", sevenDays, int(day), 0, 89*day)
+	if shortHist.MissingBuckets != 83 || shortHist.CoveragePct == nil || *shortHist.CoveragePct >= 10 {
+		t.Fatalf("leading edge gaps not counted: missing=%d cov=%v", shortHist.MissingBuckets, shortHist.CoveragePct)
+	}
+	if !shortHist.Sparse || shortHist.AnnualVolPct != nil || shortHist.Note == "" {
+		t.Fatalf("7d history inside 90d window must be sparse and withhold vol: %+v", shortHist)
+	}
+	// Trailing edge gaps must also count against coverage.
+	earlyOnly := make([]candle, 7)
+	for i := range earlyOnly {
+		earlyOnly[i] = candle{Time: int64(i) * day, Close: 100 + float64(i)}
+	}
+	staleHist := summarizeCandles("ETH-USD", earlyOnly, int(day), 0, 89*day)
+	if staleHist.MissingBuckets != 83 || !staleHist.Sparse || staleHist.AnnualVolPct != nil {
+		t.Fatalf("trailing edge gaps not counted: %+v", staleHist)
 	}
 }

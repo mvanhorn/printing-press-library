@@ -116,10 +116,54 @@ func correlation(a, b map[int64]float64) (float64, int) {
 // minCompareCoveragePct is the bucket coverage below which risk stats are withheld.
 const minCompareCoveragePct = 80.0
 
-// summarizeCandles computes the per-product stats for compare.
-func summarizeCandles(id string, cs []candle, granularity int) compareRow {
+// ceilBucket returns the smallest multiple of g >= ts.
+func ceilBucket(ts, g int64) int64 {
+	r := ts % g
+	if r == 0 {
+		return ts
+	}
+	if ts > 0 {
+		return ts + (g - r)
+	}
+	return ts - r
+}
+
+// floorBucket returns the largest multiple of g <= ts.
+func floorBucket(ts, g int64) int64 {
+	r := ts % g
+	if r == 0 {
+		return ts
+	}
+	if ts > 0 {
+		return ts - r
+	}
+	return ts - (g + r)
+}
+
+// summarizeCandles computes the per-product stats for compare over the
+// requested window [from, to], counting missing buckets at both window edges
+// as well as internal gaps.
+func summarizeCandles(id string, cs []candle, granularity int, from, to int64) compareRow {
 	r := compareRow{ProductID: id, Candles: len(cs)}
+	var firstExpected, lastExpected int64
+	hasBounds := from <= to && granularity > 0
+	if hasBounds {
+		g := int64(granularity)
+		firstExpected = ceilBucket(from, g)
+		lastExpected = floorBucket(to, g)
+		hasBounds = firstExpected <= lastExpected
+	}
 	if len(cs) < 2 {
+		if hasBounds {
+			g := int64(granularity)
+			expected := int((lastExpected-firstExpected)/g) + 1
+			if expected > len(cs) {
+				r.MissingBuckets = expected - len(cs)
+			}
+			cov := round(float64(len(cs))/float64(expected)*100, 2)
+			r.CoveragePct = &cov
+			r.Sparse = cov < minCompareCoveragePct
+		}
 		r.Note = fmt.Sprintf("not enough local %ds candles in the window; run backfill first", granularity)
 		return r
 	}
@@ -135,7 +179,18 @@ func summarizeCandles(id string, cs []candle, granularity int) compareRow {
 	for i, c := range cs {
 		times[i] = c.Time
 	}
-	r.MissingBuckets = countGaps(times, granularity)
+	internal := countGaps(times, granularity)
+	leading, trailing := 0, 0
+	if hasBounds {
+		g := int64(granularity)
+		if cs[0].Time > firstExpected {
+			leading = int((cs[0].Time - firstExpected) / g)
+		}
+		if lastExpected > cs[len(cs)-1].Time {
+			trailing = int((lastExpected - cs[len(cs)-1].Time) / g)
+		}
+	}
+	r.MissingBuckets = leading + internal + trailing
 	expected := len(cs) + r.MissingBuckets
 	cov := round(float64(len(cs))/float64(expected)*100, 2)
 	r.CoveragePct = &cov
@@ -153,8 +208,10 @@ func summarizeCandles(id string, cs []candle, granularity int) compareRow {
 	periodsPerYear := 365.0 * 86400 / float64(granularity)
 	vol := round(stdev(rets)*math.Sqrt(periodsPerYear)*100, 3)
 	r.AnnualVolPct = &vol
-	if r.MissingBuckets > 0 {
+	if internal > 0 {
 		r.Note = fmt.Sprintf("%d missing buckets; returns across gaps excluded from volatility and correlation", r.MissingBuckets)
+	} else if r.MissingBuckets > 0 {
+		r.Note = fmt.Sprintf("%d missing buckets at window edges; stats cover %s to %s", r.MissingBuckets, r.From, r.To)
 	}
 	return r
 }
@@ -200,36 +257,43 @@ by 'backfill'. No network calls; run backfill with the same --granularity first.
 				}
 				ids = append(ids, id)
 			}
+			now := time.Now().UTC()
+			to := now.Unix()
+			from := now.Add(-window).Unix()
 			if dbPath == "" {
 				dbPath = defaultDBPath("coinbase-exchange-pp-cli")
 			}
 			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
-				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: coinbase-exchange-pp-cli backfill %s --granularity %d --since %s\n", dbPath, strings.Join(args, " "), flagGranularity, flagWindow)
-				rows := make([]compareRow, 0, len(args))
+				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: coinbase-exchange-pp-cli backfill %s --granularity %d --since %s\n", dbPath, strings.Join(ids, " "), flagGranularity, sanitizeText(flagWindow))
+				rows := make([]compareRow, 0, len(ids))
 				for _, id := range ids {
-					rows = append(rows, compareRow{ProductID: id, Note: fmt.Sprintf("no local %ds candles; run backfill first", flagGranularity)})
+					r := summarizeCandles(id, nil, flagGranularity, from, to)
+					r.Note = fmt.Sprintf("no local %ds candles; run backfill first", flagGranularity)
+					rows = append(rows, r)
 				}
-				return emitRows(cmd, flags, rows, "No local candles.")
+				return emitRowsKeep(cmd, flags, rows, "No local candles.", "corr_to_first", "note", "from", "to")
 			}
 			db, err := store.OpenWithContext(cmd.Context(), dbPath)
 			if err != nil {
 				return fmt.Errorf("opening local store: %w", err)
 			}
 			defer db.Close()
-			if err := ensureCandleTable(cmd.Context(), db.DB()); err != nil {
+			hasCandles, err := tableExists(cmd.Context(), db.DB(), "cbx_candles")
+			if err != nil {
 				return err
 			}
-			to := time.Now().Unix()
-			from := time.Now().Add(-window).Unix()
-			rows := make([]compareRow, 0, len(args))
+			rows := make([]compareRow, 0, len(ids))
 			var baseReturns map[int64]float64
 			missing := 0
 			for i, id := range ids {
-				cs, err := loadCandles(cmd.Context(), db.DB(), id, flagGranularity, from, to)
-				if err != nil {
-					return fmt.Errorf("reading candles for %s: %w", id, err)
+				var cs []candle
+				if hasCandles {
+					cs, err = loadCandles(cmd.Context(), db.DB(), id, flagGranularity, from, to)
+					if err != nil {
+						return fmt.Errorf("reading candles for %s: %w", id, err)
+					}
 				}
-				r := summarizeCandles(id, cs, flagGranularity)
+				r := summarizeCandles(id, cs, flagGranularity, from, to)
 				if len(cs) < 2 {
 					missing++
 				}
@@ -248,9 +312,9 @@ by 'backfill'. No network calls; run backfill with the same --granularity first.
 				rows = append(rows, r)
 			}
 			if missing > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "hint: %d product(s) lack local candles; run: coinbase-exchange-pp-cli backfill %s --granularity %d --since %s\n", missing, strings.Join(args, " "), flagGranularity, flagWindow)
+				fmt.Fprintf(cmd.ErrOrStderr(), "hint: %d product(s) lack local candles; run: coinbase-exchange-pp-cli backfill %s --granularity %d --since %s\n", missing, strings.Join(ids, " "), flagGranularity, sanitizeText(flagWindow))
 			}
-			return emitRows(cmd, flags, rows, "No local candles in range.")
+			return emitRowsKeep(cmd, flags, rows, "No local candles in range.", "corr_to_first", "note", "from", "to")
 		},
 	}
 	cmd.Flags().IntVar(&flagGranularity, "granularity", 86400, "Candle width in seconds to read (must match what backfill stored)")

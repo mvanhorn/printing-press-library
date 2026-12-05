@@ -9,6 +9,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -152,6 +153,9 @@ records a baseline and reports no changes.`,
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "listings diff")
 			}
+			if localDataDisabled() && !flagNoSave {
+				return fmt.Errorf("listings snapshot saving is disabled while %s=1: pass --no-save to compare without writing local data", noLocalDataEnvVar)
+			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			products, _, err := fetchProducts(ctx, flags, true)
@@ -164,17 +168,42 @@ records a baseline and reports no changes.`,
 			if dbPath == "" {
 				dbPath = defaultDBPath("coinbase-exchange-pp-cli")
 			}
-			db, err := store.OpenWithContext(ctx, dbPath)
-			if err != nil {
-				return fmt.Errorf("opening local store: %w", err)
-			}
-			defer db.Close()
-			if err := ensureSnapshotTable(ctx, db.DB()); err != nil {
-				return err
-			}
-			prevAt, prev, err := loadLatestSnapshot(ctx, db.DB())
-			if err != nil {
-				return fmt.Errorf("reading last snapshot: %w", err)
+			var prevAt string
+			prev := map[string]productMeta{}
+			var db *store.Store
+			if flagNoSave {
+				if _, statErr := os.Stat(dbPath); statErr == nil {
+					db, err = store.OpenWithContext(ctx, dbPath)
+					if err != nil {
+						return fmt.Errorf("opening local store: %w", err)
+					}
+					defer db.Close()
+					exists, err := tableExists(ctx, db.DB(), "cbx_product_snapshots")
+					if err != nil {
+						return err
+					}
+					if exists {
+						prevAt, prev, err = loadLatestSnapshot(ctx, db.DB())
+						if err != nil {
+							return fmt.Errorf("reading last snapshot: %w", err)
+						}
+					}
+				} else if !os.IsNotExist(statErr) {
+					return fmt.Errorf("checking local store: %w", statErr)
+				}
+			} else {
+				db, err = store.OpenWithContext(ctx, dbPath)
+				if err != nil {
+					return fmt.Errorf("opening local store: %w", err)
+				}
+				defer db.Close()
+				if err := ensureSnapshotTable(ctx, db.DB()); err != nil {
+					return err
+				}
+				prevAt, prev, err = loadLatestSnapshot(ctx, db.DB())
+				if err != nil {
+					return fmt.Errorf("reading last snapshot: %w", err)
+				}
 			}
 			cur := map[string]productMeta{}
 			for _, p := range products {

@@ -7,6 +7,7 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -153,7 +154,7 @@ func parsePctList(s string) ([]float64, error) {
 			continue
 		}
 		f, err := strconv.ParseFloat(part, 64)
-		if err != nil || f <= 0 || f > 100 {
+		if err != nil || math.IsNaN(f) || math.IsInf(f, 0) || f <= 0 || f > 100 {
 			return nil, fmt.Errorf("invalid --pct value %q (use numbers like 0.1,0.5,1)", part)
 		}
 		out = append(out, f)
@@ -199,8 +200,8 @@ Do NOT use this command to dump raw book levels; use 'products book' instead.`,
 			if err != nil {
 				return usageErr(err)
 			}
-			if flagNotional < 0 {
-				return usageErr(fmt.Errorf("--notional must be >= 0"))
+			if math.IsNaN(flagNotional) || math.IsInf(flagNotional, 0) || flagNotional < 0 {
+				return usageErr(fmt.Errorf("--notional must be a finite number >= 0"))
 			}
 			id, err := validateProductID(args[0])
 			if err != nil {

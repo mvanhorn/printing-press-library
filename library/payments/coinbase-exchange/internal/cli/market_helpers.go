@@ -173,7 +173,7 @@ func parseLookback(s string) (time.Duration, error) {
 	}
 	if mult > 0 {
 		n, err := strconv.ParseFloat(strings.TrimSuffix(strings.TrimSuffix(s, "d"), "w"), 64)
-		if err != nil || n <= 0 {
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n <= 0 {
 			return 0, fmt.Errorf("invalid duration %q", s)
 		}
 		if n*float64(mult) > float64(maxLookback) {
@@ -302,8 +302,14 @@ func toRowMaps(v any) []map[string]any {
 
 // emitRows prints rows as JSON for machines and a table for humans.
 func emitRows(cmd *cobra.Command, flags *rootFlags, rows any, emptyMsg string) error {
+	return emitRowsKeep(cmd, flags, rows, emptyMsg)
+}
+
+// emitRowsKeep prints rows like emitRows while preserving keep keys under
+// --agent/--compact even when only a subset of rows carry them.
+func emitRowsKeep(cmd *cobra.Command, flags *rootFlags, rows any, emptyMsg string, keep ...string) error {
 	if !wantsHumanTable(cmd.OutOrStdout(), flags) {
-		return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+		return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, keep...)
 	}
 	maps := toRowMaps(rows)
 	if len(maps) == 0 {

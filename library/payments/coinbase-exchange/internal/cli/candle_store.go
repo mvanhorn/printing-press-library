@@ -42,6 +42,18 @@ func ensureSnapshotTable(ctx context.Context, db *sql.DB) error {
 	return nil
 }
 
+func tableExists(ctx context.Context, db *sql.DB, table string) (bool, error) {
+	var name string
+	err := db.QueryRowContext(ctx, `SELECT name FROM sqlite_master WHERE type='table' AND name=?`, table).Scan(&name)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("checking table %s: %w", table, err)
+	}
+	return true, nil
+}
+
 // upsertCandles writes candles in one transaction and returns how many rows
 // were new.
 func upsertCandles(ctx context.Context, db *sql.DB, rows []candle) (int, error) {
