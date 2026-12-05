@@ -42,17 +42,17 @@ Re-running replaces the baseline for those files. Pair with 'baseline diff'.`, "
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "baseline save")
-			}
-			if len(args) == 0 {
-				return usageErr(fmt.Errorf("at least one file is required"))
-			}
 			if err := o.validate(); err != nil {
 				return err
 			}
 			if err := o.rejectData("baseline save"); err != nil {
 				return err
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "baseline save")
+			}
+			if len(args) == 0 {
+				return usageErr(fmt.Errorf("at least one file is required"))
 			}
 			if err := requireLocalData("baseline save"); err != nil {
 				return err

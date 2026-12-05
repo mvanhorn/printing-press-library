@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"net/url"
 	"regexp"
 	"strings"
 	"unicode/utf16"
@@ -84,6 +85,23 @@ func (c Chunk) DataJSON() string {
 	}
 	b, _ := json.Marshal(map[string]any{"annotation": items})
 	return string(b)
+}
+
+// Form builds the /check form payload for this chunk, choosing the annotation
+// data field when the chunk contains markup and text otherwise.
+func (c Chunk) Form(p CheckParams) url.Values {
+	raw := c.Raw()
+	data := ""
+	if c.HasMarkup() {
+		data = c.DataJSON()
+	}
+	return p.Form(raw, data)
+}
+
+// EncodedBytes returns the byte length of the URL-encoded /check body for this
+// chunk, matching the byte count Client charges against ByteWindow.
+func (c Chunk) EncodedBytes(p CheckParams) int {
+	return len(c.Form(p).Encode())
 }
 
 // PlainSegments treats the whole document as checkable text.
@@ -236,7 +254,9 @@ func atSentenceStart(doc string, off int) bool {
 }
 
 // splitText splits s into pieces of at most max bytes, preferring paragraph,
-// then line, then word boundaries, never splitting a UTF-8 rune.
+// then line, then word boundaries, never splitting a UTF-8 rune. If a single
+// rune is wider than max bytes, that whole rune is kept together as its own
+// piece so the output stays valid UTF-8 and offsets remain mappable.
 func splitText(s string, max int) []string {
 	if max <= 0 || len(s) <= max {
 		return []string{s}
@@ -257,7 +277,11 @@ func splitText(s string, max int) []string {
 				cut--
 			}
 			if cut == 0 {
-				cut = max
+				_, size := utf8.DecodeRuneInString(s)
+				if size <= 0 {
+					size = 1
+				}
+				cut = size
 			}
 		}
 		out = append(out, s[:cut])

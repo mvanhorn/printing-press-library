@@ -33,14 +33,14 @@ No request is sent to LanguageTool.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
+			if rate < 0 || bpm < 0 || maxBytes <= 0 {
+				return usageErr(fmt.Errorf("--rate and --bytes-per-min must be >= 0 and --max-request-bytes > 0"))
+			}
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "budget")
 			}
 			if len(args) == 0 {
 				return usageErr(fmt.Errorf("at least one file is required"))
-			}
-			if rate < 0 || bpm < 0 || maxBytes <= 0 {
-				return usageErr(fmt.Errorf("--rate and --bytes-per-min must be >= 0 and --max-request-bytes > 0"))
 			}
 			files := make([]lt.BudgetFile, 0, len(args))
 			checked := 0
@@ -62,14 +62,14 @@ No request is sent to LanguageTool.`, "\n"),
 			for _, f := range plan.Files {
 				fmt.Fprintf(w, "%-40s %8d bytes  %3d request(s)\n", f.File, f.Bytes, f.Requests)
 			}
-			fmt.Fprintf(w, "total: %d request(s), %d bytes checked; minimum %.2f min at %.0f req/min and %d bytes/min (bottleneck: %s)\n",
+			fmt.Fprintf(w, "total: %d request(s), %d encoded request bytes; minimum %.2f min at %.0f req/min and %d bytes/min (bottleneck: %s)\n",
 				plan.TotalRequests, plan.CheckedBytes, plan.MinMinutes, rate, bpm, plan.Bottleneck)
 			fmt.Fprintln(w, plan.Advice)
 			return nil
 		},
 	}
 	cmd.Flags().Float64Var(&rate, "rate", lt.FreeTierRequestsPerMinute, "Requests per minute allowed (free tier: 20)")
-	cmd.Flags().IntVar(&bpm, "bytes-per-min", lt.FreeTierBytesPerMinute, "Text bytes per minute allowed (free tier: 75000)")
+	cmd.Flags().IntVar(&bpm, "bytes-per-min", lt.FreeTierBytesPerMinute, "Encoded request bytes per minute allowed (free tier: 75000)")
 	cmd.Flags().IntVar(&maxBytes, "max-request-bytes", lt.DefaultChunkBytes, "Bytes per request the chunker targets (free tier cap: 20000)")
 	cmd.Flags().BoolVar(&markdown, "markdown", false, "Treat all inputs as Markdown (auto for .md files)")
 	cmd.Flags().BoolVar(&plain, "plain-text", false, "Treat .md files as plain text")

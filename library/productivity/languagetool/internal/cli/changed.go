@@ -45,18 +45,16 @@ Use this command to check only the lines touched in a git diff, typically on a P
 Do NOT use it to suppress known issues across whole files; use baseline diff
 instead.
 
-Runs 'git diff --unified=0' against --base (default: working tree vs HEAD; use
---staged for the index), checks each changed prose file (.md, .txt, .rst, .adoc
-unless --all-files) live, and keeps matches whose line falls inside an added or
-modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
+Runs 'git diff --unified=0' against --base (default: unstaged edits only;
+use --staged for staged edits or --base HEAD for both), checks each changed
+prose file (.md, .txt, .rst, .adoc unless --all-files) live, and keeps matches
+whose line falls inside an added or modified hunk. Then 'report --format github'
+annotates the PR.`, "\n"),
 		Example: strings.Trim(`
   languagetool-pp-cli changed --base origin/main
   languagetool-pp-cli changed --staged --fail-on-match`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live", "pp:typed-exit-codes": "0,1,2,5,7,10"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "changed")
-			}
 			if err := o.validate(); err != nil {
 				return err
 			}
@@ -65,6 +63,9 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 			}
 			if strings.HasPrefix(base, "-") {
 				return usageErr(fmt.Errorf("--base must be a git revision, not an option: %q", base))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "changed")
 			}
 			gitArgs := changedDiffArgs(staged, base)
 			// Check for a work tree first: outside one, git diff falls back
@@ -178,7 +179,7 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 				}
 			} else {
 				for _, d := range kept {
-					fmt.Fprintln(cmd.OutOrStdout(), lt.LintLine(d))
+					fmt.Fprintln(cmd.OutOrStdout(), terminalText(cmd.OutOrStdout(), lt.LintLine(d)))
 				}
 				fmt.Fprintf(cmd.ErrOrStderr(), "%d match(es) on changed lines (%d in the whole files) across %d file(s) (run %d)\n", len(kept), res.Total, len(docs), runID)
 			}
@@ -189,7 +190,7 @@ modified hunk. Then 'report --format github' annotates the PR.`, "\n"),
 		},
 	}
 	addLTCheckFlags(cmd, &o)
-	cmd.Flags().StringVar(&base, "base", "", "Git revision to diff against, e.g. origin/main (default: working tree vs index/HEAD)")
+	cmd.Flags().StringVar(&base, "base", "", "Git revision to diff against, e.g. origin/main or HEAD (default: unstaged edits vs index; with --staged: index vs HEAD)")
 	cmd.Flags().BoolVar(&staged, "staged", false, "Diff the staged index instead of the working tree")
 	cmd.Flags().BoolVar(&all, "all-files", false, "Check every changed file, not only prose files (.md, .txt, .rst, .adoc)")
 	cmd.Flags().BoolVar(&failOnMatch, "fail-on-match", false, "Exit with code 1 when changed lines have matches (for CI)")

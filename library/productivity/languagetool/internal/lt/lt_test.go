@@ -5,10 +5,14 @@ package lt
 import (
 	"context"
 	"database/sql"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	_ "modernc.org/sqlite"
 )
@@ -622,4 +626,128 @@ func TestAdjacentFenceBlocksStayMasked(t *testing.T) {
 			t.Fatalf("%q: prose = %q", doc, prose.String())
 		}
 	}
+}
+
+// PlanFile must count the exact same form-encoded request bytes that Client.do
+// charges against ByteWindow, including URL-encoding of multi-byte Unicode,
+// Markdown annotation JSON and form fields.
+func TestPlanFileMatchesEncodedRequestBytes(t *testing.T) {
+	cases := []struct {
+		name     string
+		doc      string
+		markdown bool
+		maxBytes int
+	}{
+		{
+			name:     "chinese_54kb",
+			doc:      strings.Repeat("中文", 9000), // 54,000 UTF-8 bytes -> ~162 KB form-encoded
+			markdown: false,
+			maxBytes: DefaultChunkBytes,
+		},
+		{
+			name:     "markdown_with_code_and_links",
+			doc:      "# Title\n\nSee [docs](https://example.com) and `inline_code`.\n\n```go\nfunc main() {}\n```\n\nMore prose.\n",
+			markdown: true,
+			maxBytes: DefaultChunkBytes,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var sentBytes, reqs int
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				b, _ := io.ReadAll(r.Body)
+				sentBytes += len(b)
+				reqs++
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"language":{"code":"en-US","detectedLanguage":{"code":"en-US"}},"matches":[]}`))
+			}))
+			defer srv.Close()
+
+			c := NewClient(srv.URL+"/v2", 5*time.Second, 0)
+			if _, err := CheckDocument(context.Background(), c, "doc", tc.doc, tc.markdown, tc.maxBytes, CheckParams{}); err != nil {
+				t.Fatalf("CheckDocument: %v", err)
+			}
+			bf, plannedBytes := PlanFile("doc", tc.doc, tc.markdown, tc.maxBytes)
+			if bf.Requests != reqs {
+				t.Fatalf("planned requests = %d, sent = %d", bf.Requests, reqs)
+			}
+			if plannedBytes != sentBytes {
+				t.Fatalf("planned encoded bytes = %d, actual HTTP body bytes = %d", plannedBytes, sentBytes)
+			}
+			if tc.name == "chinese_54kb" {
+				summary := Summarize([]BudgetFile{bf}, plannedBytes, tc.maxBytes, FreeTierRequestsPerMinute, FreeTierBytesPerMinute)
+				if !summary.OverFreeTier {
+					t.Fatalf("54KB Chinese batch should be over free tier: %+v", summary)
+				}
+				if summary.Bottleneck != "bytes_per_minute" || summary.MinMinutes <= 1 {
+					t.Fatalf("54KB Chinese batch summary = %+v, want bytes_per_minute > 1 min", summary)
+				}
+			}
+		})
+	}
+}
+
+// splitText and CheckDocument must never split a multi-byte UTF-8 rune even
+// when maxBytes is smaller than a single character.
+func TestSplitTextPreservesUnicodeWithSmallLimit(t *testing.T) {
+	for _, doc := range []string{"中文", "😀🚀", "a😀b", "中 文"} {
+		for _, max := range []int{1, 2, 3} {
+			pieces := splitText(doc, max)
+			var joined strings.Builder
+			for i, p := range pieces {
+				if p == "" {
+					t.Fatalf("doc=%q max=%d piece %d is empty", doc, max, i)
+				}
+				if !utf8.ValidString(p) {
+					t.Fatalf("doc=%q max=%d piece %d is invalid UTF-8: %q", doc, max, i, p)
+				}
+				joined.WriteString(p)
+			}
+			if joined.String() != doc {
+				t.Fatalf("doc=%q max=%d round-trip = %q", doc, max, joined.String())
+			}
+		}
+	}
+
+	// End-to-end check with --max-request-bytes 1 on multi-byte text.
+	doc := "中文"
+	var seen []string
+	fc := &recordingChecker{onCheck: func(text string) {
+		if !utf8.ValidString(text) {
+			t.Errorf("sent invalid UTF-8 chunk: %q", text)
+		}
+		seen = append(seen, text)
+	}}
+	res, err := CheckDocument(context.Background(), fc, "u.txt", doc, false, 1, CheckParams{})
+	if err != nil {
+		t.Fatalf("CheckDocument: %v", err)
+	}
+	if strings.Join(seen, "") != doc || len(seen) != 2 {
+		t.Fatalf("chunks = %q, want [中 文]", seen)
+	}
+	if len(res.Diags) != 1 || res.Diags[0].Line != 1 || res.Diags[0].Column != 2 || res.Diags[0].MatchedText != "文" {
+		t.Fatalf("diags = %+v, want 1:2 matched '文'", res.Diags)
+	}
+}
+
+type recordingChecker struct {
+	onCheck func(text string)
+}
+
+func (r *recordingChecker) Check(_ context.Context, text, _ string, _ CheckParams) (*CheckResponse, error) {
+	if r.onCheck != nil {
+		r.onCheck(text)
+	}
+	resp := &CheckResponse{}
+	resp.Language.Code = "zh-CN"
+	if text == "文" {
+		resp.Matches = []Match{{
+			Message: "test",
+			Offset:  0,
+			Length:  1,
+			Rule:    Rule{ID: "TEST"},
+		}}
+	}
+	return resp, nil
 }

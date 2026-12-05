@@ -33,9 +33,6 @@ matches are errors; style and other issue types are warnings.`, "\n"),
   languagetool-pp-cli report --format sarif --run 12 > languagetool.sarif`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "report")
-			}
 			valid := false
 			for _, f := range lt.ReportFormats {
 				if f == strings.ToLower(format) {
@@ -45,10 +42,21 @@ matches are errors; style and other issue types are warnings.`, "\n"),
 			if !valid {
 				return usageErr(fmt.Errorf("--format must be one of %s", strings.Join(lt.ReportFormats, ", ")))
 			}
+			var runID int64
+			if run != "" && run != "last" {
+				var parseErr error
+				runID, parseErr = strconv.ParseInt(run, 10, 64)
+				if parseErr != nil || runID <= 0 {
+					return usageErr(fmt.Errorf("--run must be 'last' or a positive run id, got %q", run))
+				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "report")
+			}
 			dbPath := defaultDBPath("languagetool-pp-cli")
 			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
 				fmt.Fprintf(cmd.ErrOrStderr(), "no local history at %s\nrun: languagetool-pp-cli check <file> first\n", dbPath)
-				if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+				if wantsMachineOutput(flags) {
 					return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"run_id": 0, "format": format, "matches": 0, "report": ""}, flags)
 				}
 				return nil
@@ -58,21 +66,16 @@ matches are errors; style and other issue types are warnings.`, "\n"),
 				return err
 			}
 			defer st.Close()
-			var id int64
-			if run == "" || run == "last" {
+			id := runID
+			if id == 0 {
 				id, err = lt.LatestRunID(cmd.Context(), st.DB())
 				if err != nil {
 					return storeErr(err)
 				}
-			} else {
-				id, err = strconv.ParseInt(run, 10, 64)
-				if err != nil || id <= 0 {
-					return usageErr(fmt.Errorf("--run must be 'last' or a positive run id, got %q", run))
-				}
 			}
 			if id == 0 {
 				fmt.Fprintln(cmd.ErrOrStderr(), "no stored check runs yet; run 'languagetool-pp-cli check <file>' first")
-				if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+				if wantsMachineOutput(flags) {
 					return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"run_id": 0, "format": format, "matches": 0, "report": ""}, flags)
 				}
 				return nil
@@ -92,7 +95,7 @@ matches are errors; style and other issue types are warnings.`, "\n"),
 			if err != nil {
 				return usageErr(err)
 			}
-			if flags.asJSON || flags.agent {
+			if wantsMachineOutput(flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"run_id": info.ID, "run": info, "format": format, "matches": len(diags), "report": text}, flags)
 			}
 			fmt.Fprint(cmd.OutOrStdout(), text)

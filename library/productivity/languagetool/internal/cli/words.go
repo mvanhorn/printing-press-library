@@ -5,6 +5,7 @@ package cli
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -36,6 +37,14 @@ func newNovelWordsListCmd(flags *rootFlags) *cobra.Command {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "words list")
 			}
+			dbPath := defaultDBPath("languagetool-pp-cli")
+			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
+				if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+					return printJSONFiltered(cmd.OutOrStdout(), make([]lt.WordEntry, 0), flags)
+				}
+				fmt.Fprintln(cmd.OutOrStdout(), "No words yet. Add some with: languagetool-pp-cli words add <word>")
+				return nil
+			}
 			st, err := openLTStore(cmd.Context())
 			if err != nil {
 				return err
@@ -43,7 +52,7 @@ func newNovelWordsListCmd(flags *rootFlags) *cobra.Command {
 			defer st.Close()
 			ws, err := lt.ListWords(cmd.Context(), st.DB())
 			if err != nil {
-				return err
+				return storeErr(err)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), ws, flags)
@@ -86,7 +95,7 @@ func newNovelWordsRemoveCmd(flags *rootFlags) *cobra.Command {
 			defer st.Close()
 			n, err := lt.RemoveWords(cmd.Context(), st.DB(), args)
 			if err != nil {
-				return err
+				return storeErr(err)
 			}
 			out := map[string]any{"removed": n, "requested": len(args), "words": args}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {

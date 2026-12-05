@@ -43,7 +43,7 @@ dictionary for keyless users; nothing is sent to the server.`, "\n"),
 			defer st.Close()
 			n, err := lt.AddWords(cmd.Context(), st.DB(), args)
 			if err != nil {
-				return err
+				return storeErr(err)
 			}
 			out := map[string]any{"added": n, "requested": len(args), "words": args}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {

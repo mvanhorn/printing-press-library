@@ -35,8 +35,10 @@ sample message.`, "\n"),
   languagetool-pp-cli stats --by file --limit 5`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "stats")
+			switch by {
+			case "rule", "category", "issue-type", "file":
+			default:
+				return usageErr(fmt.Errorf("%w %q (want rule, category, issue-type or file)", lt.ErrUnknownGroup, by))
 			}
 			var sinceT time.Time
 			if since != "" {
@@ -48,6 +50,9 @@ sample message.`, "\n"),
 			}
 			if limit <= 0 {
 				return usageErr(fmt.Errorf("--limit must be positive"))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "stats")
 			}
 			dbPath := defaultDBPath("languagetool-pp-cli")
 			if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
@@ -82,7 +87,8 @@ sample message.`, "\n"),
 				if r := []rune(sample); len(r) > 60 {
 					sample = string(r[:57]) + "..."
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "%-36s %8d %5d %6d %9.2f  %s\n", r.Key, r.Matches, r.Runs, r.Files, r.PerThousand, sample)
+				fmt.Fprintf(cmd.OutOrStdout(), "%-36s %8d %5d %6d %9.2f  %s\n",
+					terminalText(cmd.OutOrStdout(), r.Key), r.Matches, r.Runs, r.Files, r.PerThousand, terminalText(cmd.OutOrStdout(), sample))
 			}
 			fmt.Fprintf(cmd.ErrOrStderr(), "%d words checked in matching runs\n", words)
 			return nil

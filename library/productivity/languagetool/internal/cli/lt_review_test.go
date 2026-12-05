@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/cliutil/testenv"
 	"github.com/mvanhorn/printing-press-library/library/productivity/languagetool/internal/lt"
 )
@@ -251,5 +252,113 @@ func TestBytePacingDoesNotCancelBatch(t *testing.T) {
 	}
 	if waited < 50*time.Second {
 		t.Fatalf("byte pacing waited %v, want about a minute for 90 KB", waited)
+	}
+}
+
+func runExecute(t *testing.T, args ...string) error {
+	t.Helper()
+	origArgs := os.Args
+	origOut := os.Stdout
+	origErr := os.Stderr
+	devNull, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		os.Args = origArgs
+		os.Stdout = origOut
+		os.Stderr = origErr
+		_ = devNull.Close()
+	}()
+	os.Args = append([]string{"languagetool-pp-cli"}, args...)
+	os.Stdout = devNull
+	os.Stderr = devNull
+	return Execute()
+}
+
+// Execute() runs journalInvocation and deriveFlagCorrections after ExecuteC;
+// LANGUAGETOOL_NO_LOCAL_DATA=1 must keep both from writing journal files or
+// opening the learn database, even after a paired flag correction.
+func TestExecuteNoLocalDataSkipsJournalAndDerivation(t *testing.T) {
+	t.Run("opt_out_writes_nothing", func(t *testing.T) {
+		testenv.Isolate(t, cliutil.StateDir, cliutil.DataDir)
+		fakeLT(t)
+		t.Setenv(cliutil.VerifyEnvVar, "")
+		t.Setenv(cliutil.DogfoodEnvVar, "")
+		t.Setenv("LANGUAGETOOL_NO_LEARN", "")
+		t.Setenv("LANGUAGETOOL_LEARN_NO_CAPTURE", "")
+		t.Setenv("LANGUAGETOOL_LEARN_SESSION", "no-local-data-test")
+		t.Setenv(noLocalDataEnvVar, "1")
+
+		// Unknown flag followed by corrected retry would pair into a
+		// flag_alias candidate if journaling or derivation were active.
+		if err := runExecute(t, "check", "--lang", "en-US", "--text", "hi"); err == nil {
+			t.Fatal("expected unknown flag error for --lang")
+		}
+		if err := runExecute(t, "check", "--language", "en-US", "--text", "Private text.", "--json"); err != nil {
+			t.Fatalf("check via Execute: %v", err)
+		}
+		if err := runExecute(t, "words", "list", "--json"); err != nil {
+			t.Fatalf("words list via Execute: %v", err)
+		}
+
+		stateDir, err := cliutil.StateDir()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(filepath.Join(stateDir, "learn")); !os.IsNotExist(err) {
+			t.Fatalf("learn journal directory created despite %s=1: %v", noLocalDataEnvVar, err)
+		}
+		if _, err := os.Stat(defaultDBPath("languagetool-pp-cli")); !os.IsNotExist(err) {
+			t.Fatalf("history database created despite %s=1: %v", noLocalDataEnvVar, err)
+		}
+		if _, err := os.Stat(learnDBPath("")); !os.IsNotExist(err) {
+			t.Fatalf("learn database created despite %s=1: %v", noLocalDataEnvVar, err)
+		}
+	})
+
+	t.Run("control_without_opt_out_writes_journal", func(t *testing.T) {
+		testenv.Isolate(t, cliutil.StateDir, cliutil.DataDir)
+		fakeLT(t)
+		t.Setenv(cliutil.VerifyEnvVar, "")
+		t.Setenv(cliutil.DogfoodEnvVar, "")
+		t.Setenv("LANGUAGETOOL_NO_LEARN", "")
+		t.Setenv("LANGUAGETOOL_LEARN_NO_CAPTURE", "")
+		t.Setenv("LANGUAGETOOL_LEARN_SESSION", "control-test")
+		t.Setenv(noLocalDataEnvVar, "")
+
+		if err := runExecute(t, "check", "--language", "en-US", "--text", "Public text.", "--json"); err != nil {
+			t.Fatalf("check via Execute: %v", err)
+		}
+		stateDir, err := cliutil.StateDir()
+		if err != nil {
+			t.Fatal(err)
+		}
+		matches, err := filepath.Glob(filepath.Join(stateDir, "learn", "journal-*.jsonl"))
+		if err != nil || len(matches) == 0 {
+			t.Fatalf("control run should write a learn journal segment, got %v (err=%v)", matches, err)
+		}
+	})
+}
+
+// Invalid flag values must be rejected even when --dry-run is set.
+func TestDryRunValidatesFlags(t *testing.T) {
+	testenv.Isolate(t)
+	cases := [][]string{
+		{"check", "--level", "bogus", "--dry-run"},
+		{"fix", "--max-request-bytes", "0", "--dry-run"},
+		{"budget", "--rate", "-1", "--dry-run"},
+		{"report", "--format", "pdf", "--dry-run"},
+		{"stats", "--by", "bogus", "--dry-run"},
+		{"changed", "--base", "-foo", "--dry-run"},
+	}
+	for _, args := range cases {
+		out, err := runRoot(t, args...)
+		if err == nil {
+			t.Fatalf("%v succeeded under --dry-run, want validation error:\n%s", args, out)
+		}
+		if ExitCode(err) != 2 {
+			t.Fatalf("%v exit = %d, want 2 (err=%v)", args, ExitCode(err), err)
+		}
 	}
 }

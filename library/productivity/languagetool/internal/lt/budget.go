@@ -32,8 +32,16 @@ type Budget struct {
 	Advice            string       `json:"advice"`
 }
 
-// PlanFile computes requests and checked bytes for one document.
+// PlanFile computes requests and form-encoded request bytes for one document
+// using the default /check form fields (language=auto), matching what Client
+// charges against ByteWindow.
 func PlanFile(file, doc string, markdown bool, maxBytes int) (BudgetFile, int) {
+	return PlanFileWithParams(file, doc, markdown, maxBytes, CheckParams{})
+}
+
+// PlanFileWithParams computes requests and form-encoded request bytes for one
+// document using the supplied /check parameters.
+func PlanFileWithParams(file, doc string, markdown bool, maxBytes int, p CheckParams) (BudgetFile, int) {
 	segs := PlainSegments(doc)
 	if markdown {
 		segs = MarkdownSegments(doc)
@@ -45,7 +53,7 @@ func PlanFile(file, doc string, markdown bool, maxBytes int) (BudgetFile, int) {
 			continue
 		}
 		bf.Requests++
-		checked += len(ch.Raw())
+		checked += ch.EncodedBytes(p)
 	}
 	return bf, checked
 }

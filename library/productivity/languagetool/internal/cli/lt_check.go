@@ -51,11 +51,11 @@ category, issueType), message and replacements. Every run is stored locally for
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 && isTerminalReader(cmd) {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "check")
-			}
 			if err := o.validate(); err != nil {
 				return err
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "check")
 			}
 			var docs []ltDoc
 			var err error
@@ -108,7 +108,7 @@ func printLTResult(cmd *cobra.Command, flags *rootFlags, res *ltCheckResult) err
 	}
 	w := cmd.OutOrStdout()
 	for _, d := range res.Matches {
-		fmt.Fprintln(w, lt.LintLine(d))
+		fmt.Fprintln(w, terminalText(w, lt.LintLine(d)))
 	}
 	lang := ""
 	if len(res.Files) > 0 {
@@ -150,9 +150,6 @@ corrected text to stdout; files are never modified in place. --json returns
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 && isTerminalReader(cmd) {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "fix")
-			}
 			if err := o.validate(); err != nil {
 				return err
 			}
@@ -161,6 +158,9 @@ corrected text to stdout; files are never modified in place. --json returns
 			}
 			if len(args) > 1 {
 				return usageErr(fmt.Errorf("fix takes one input file, got %d", len(args)))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "fix")
 			}
 			if text == "" && len(args) == 0 {
 				args = []string{"-"}

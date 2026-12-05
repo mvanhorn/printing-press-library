@@ -48,9 +48,10 @@ const (
 // disable shared with the teach/recall loop; NO_CAPTURE disables
 // journaling and derivation only (recall still surfaces candidates).
 const (
-	journalSessionEnvVar   = "LANGUAGETOOL_LEARN_SESSION"
-	journalNoLearnEnvVar   = "LANGUAGETOOL_NO_LEARN"
-	journalNoCaptureEnvVar = "LANGUAGETOOL_LEARN_NO_CAPTURE"
+	journalSessionEnvVar     = "LANGUAGETOOL_LEARN_SESSION"
+	journalNoLearnEnvVar     = "LANGUAGETOOL_NO_LEARN"
+	journalNoCaptureEnvVar   = "LANGUAGETOOL_LEARN_NO_CAPTURE"
+	journalNoLocalDataEnvVar = "LANGUAGETOOL_NO_LOCAL_DATA"
 )
 
 // Argv value classes. Flag values are classified, never serialized;
@@ -143,6 +144,11 @@ func takeJournalLearnContext() (string, []string) {
 // caller (the flag lives on the Cobra tree, not here).
 func JournalCaptureDisabled() bool {
 	if cliutil.IsVerifyEnv() || cliutil.IsDogfoodEnv() {
+		return true
+	}
+	// PATCH(languagetool-no-local-data-journal-optout): honor the local-data
+	// opt-out across all journal and derivation entry points.
+	if strings.TrimSpace(os.Getenv(journalNoLocalDataEnvVar)) == "1" {
 		return true
 	}
 	return journalEnvTruthy(journalNoLearnEnvVar) || journalEnvTruthy(journalNoCaptureEnvVar)

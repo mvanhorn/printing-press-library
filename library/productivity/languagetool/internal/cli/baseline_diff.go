@@ -35,17 +35,17 @@ fixed. --fail-on-new exits 1 when anything new appears.`, "\n"),
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "baseline diff")
-			}
-			if len(args) == 0 {
-				return usageErr(fmt.Errorf("at least one file is required"))
-			}
 			if err := o.validate(); err != nil {
 				return err
 			}
 			if err := o.rejectData("baseline diff"); err != nil {
 				return err
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "baseline diff")
+			}
+			if len(args) == 0 {
+				return usageErr(fmt.Errorf("at least one file is required"))
 			}
 			docs, err := readLTInputs(cmd, args, "", &o)
 			if err != nil {
@@ -90,7 +90,7 @@ fixed. --fail-on-new exits 1 when anything new appears.`, "\n"),
 				}
 			} else {
 				for _, d := range newOnes {
-					fmt.Fprintln(cmd.OutOrStdout(), lt.LintLine(d))
+					fmt.Fprintln(cmd.OutOrStdout(), terminalText(cmd.OutOrStdout(), lt.LintLine(d)))
 				}
 				fmt.Fprintf(cmd.ErrOrStderr(), "%d new, %d still present, %d fixed since baseline\n", len(newOnes), still, fixed)
 			}

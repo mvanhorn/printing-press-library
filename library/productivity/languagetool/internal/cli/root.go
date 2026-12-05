@@ -648,7 +648,9 @@ func journalInvocation(flags *rootFlags, rootCmd, executed *cobra.Command, err e
 	// parse-failure path the flag was never parsed into rootFlags, so
 	// the raw args are consulted as well. --dry-run is the same shape:
 	// a preview must not create the learn journal.
-	if noLearnActive(flags) || dryRunActive(flags, rootCmd) || argsDisableLearn(os.Args[1:]) || isLocalDataInvocation(rootCmd, executed) {
+	// PATCH(languagetool-no-local-data-journal-optout): LANGUAGETOOL_NO_LOCAL_DATA=1
+	// keeps all local state off disk, including the invocation journal.
+	if noLearnActive(flags) || localDataDisabled() || dryRunActive(flags, rootCmd) || argsDisableLearn(os.Args[1:]) || isLocalDataInvocation(rootCmd, executed) {
 		return
 	}
 	exitCode := 0
@@ -942,7 +944,9 @@ var learnFamilyCommands = map[string]struct{}{
 func deriveFlagCorrections(flags *rootFlags, rootCmd, executed *cobra.Command) {
 	// Derivation opens the store once it pairs a correction and creates
 	// the journal directory on the way in. A preview must do neither.
-	if noLearnActive(flags) || dryRunActive(flags, rootCmd) || argsDisableLearn(os.Args[1:]) || learn.JournalCaptureDisabled() || isLocalDataInvocation(rootCmd, executed) {
+	// PATCH(languagetool-no-local-data-journal-optout): LANGUAGETOOL_NO_LOCAL_DATA=1
+	// prevents flag-correction derivation from touching the journal or learn DB.
+	if noLearnActive(flags) || localDataDisabled() || dryRunActive(flags, rootCmd) || argsDisableLearn(os.Args[1:]) || learn.JournalCaptureDisabled() || isLocalDataInvocation(rootCmd, executed) {
 		return
 	}
 	chain := journalVerbChain(rootCmd, executed)
