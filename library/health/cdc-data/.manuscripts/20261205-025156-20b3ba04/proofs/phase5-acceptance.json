@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "0614daf4349ead52a5f62ada8a05805824bb9591a2ad9385b55a51664f8975ce",
+  "source_fingerprint": "fcf090814f2f265bfb7a065a2e7e1f810118b6331297a6cec1c164535890f825",
   "source_files": {
     "cmd/cdc-data-pp-cli/main.go": "d1e2ff08958c5bc85e00ad6c92b9fc4e983a36fe38d711c06223ef6369c2b33f",
     "cmd/cdc-data-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -27,7 +27,7 @@
     "internal/cli/covid.go": "d7cc71e8eba0a29931e8ce92f4e056c4584645b81ead3845bed1296cde7012f9",
     "internal/cli/covid_test.go": "06f23ce27c7aeb922b9c237d62f5ce306eace5909fb3c82b543c01cc78287da0",
     "internal/cli/data_source.go": "dd1266a9f8fd8a9d840e10bdacd3c6686b77dc785e70ffe24f2ea5e5e60820af",
-    "internal/cli/datasets_local_params.go": "b2d7bfd1db1d2c532fa76f76b8e0ecc28d359c42c5f5017dbcfd872b344748d3",
+    "internal/cli/datasets_local_params.go": "0fe33c15ff2d73affec99293c20b78a33b50a43b1da6b88c2903139946f117f3",
     "internal/cli/datasets_with_column.go": "38ed4a6127d8cbd67eba29a5935bce9e3d1ea16e562c859c2d1c3a6d8795a46e",
     "internal/cli/datasets_with_column_test.go": "fdac6235ee4bc63bd4c894c51bde0e23a0da4c0b8a97b405d87b13471d39b54d",
     "internal/cli/deliver.go": "277c4b238bf06b28131ef37882bc939d9f0e3aaaa121fb98b03ea6868f291eb8",
@@ -64,12 +64,12 @@
     "internal/cli/playbooks/embed.go": "072a0ec462b8425cd0247c328e5527deced4a8d848a8f646455427251dc61b7a",
     "internal/cli/profile.go": "b28f00bf2a716c164d9b53e258c2e4e4c06e20bb2591e45e7aaf0a34137bf4d9",
     "internal/cli/promoted_categories.go": "88063b1ab93d857bd2bc0b7727467cf316c57d656efb58d120f124c2e43aa150",
-    "internal/cli/promoted_datasets.go": "dee260f0d8917923cbc8dea0e601de5b62e4493f2302ab46d3023742ef980fba",
+    "internal/cli/promoted_datasets.go": "a47182a2cd6a8c60f6f386c0a661cec1f11b6a441717ec21c0800ef7610a9b1e",
     "internal/cli/promoted_rows.go": "abc1f1666f079c64313248d9e0ea17ed29614caf5f51ca85d8a2d5d0ae1fb3aa",
     "internal/cli/promoted_tags.go": "1393413b99c89c4ecc7e1bb37082de3e460aceefab4888e1db9e2ccf998e89c8",
     "internal/cli/promoted_views.go": "32fdd62f7378492b70e53288a08cee2de1dcf030b95a237b392a05024c1d5fb3",
     "internal/cli/resource_paths.go": "280d62eb58a94b31662e8f8f40a301f698c4863d7418512793c0d5365f6d7e6f",
-    "internal/cli/review_fixes_test.go": "09abf540f72e7c9f21467037a3fd18ab6fc2051b8e27feda2db972552d62ab75",
+    "internal/cli/review_fixes_test.go": "2f5ca4cc824bf0a75b54a0bef5995ef12a51645d9527ef51aaca6557ca5cd9ac",
     "internal/cli/root.go": "20851935e68b395c45b54ec455a2f79c60b6a95fe33e5bb8411d9f33c1a4ba9b",
     "internal/cli/root_test.go": "c9622cb84d6584b9fa04cd58587894fd6b698e2252f2f6a7d0da039f206123c9",
     "internal/cli/search.go": "b1ba87c5261b50e3226b7e03d565a0f350af3ed60390e7d33d525e5e36dd82bb",

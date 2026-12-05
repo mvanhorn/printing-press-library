@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -130,7 +131,10 @@ func TestDatasetsLocalExcludesOtherDomains(t *testing.T) {
 }
 
 func TestDatasetLocalScopePagesAfterFiltering(t *testing.T) {
-	_, scope := datasetLocalParams("local", map[string]string{"domains": "data.cdc.gov", "only": "dataset", "limit": "1", "offset": "0"})
+	_, scope, err := datasetLocalParams("local", map[string]string{"domains": "data.cdc.gov", "only": "dataset", "limit": "1", "offset": "0"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	data, err := scope.apply(json.RawMessage("[" + localCDCChart + "," + localOtherPortal + "," + localCDCDataset + "]"))
 	if err != nil {
 		t.Fatal(err)
@@ -138,7 +142,68 @@ func TestDatasetLocalScopePagesAfterFiltering(t *testing.T) {
 	if s := string(data); !strings.Contains(s, "xkb8-kh2a") || strings.Count(s, `"id"`) != 1 {
 		t.Fatalf("limit must apply after scope filtering, got %s", s)
 	}
-	if live, scope := datasetLocalParams("auto", map[string]string{"domains": "data.cdc.gov"}); scope != nil || live["domains"] != "data.cdc.gov" {
+	if live, scope, _ := datasetLocalParams("auto", map[string]string{"domains": "data.cdc.gov"}); scope != nil || live["domains"] != "data.cdc.gov" {
 		t.Fatalf("live reads must keep scope params")
+	}
+}
+
+const (
+	localNCHSDataset = `{"resource":{"id":"nchs-aaaa","name":"NCHS deaths","type":"dataset"},"metadata":{"domain":"data.cdc.gov"},"classification":{"categories":[],"tags":[],"domain_category":"National Center for Health Statistics","domain_tags":["nchs","mortality"]}}`
+	localFederated   = `{"resource":{"id":"fed1-cccc","name":"Federated dataset","type":"dataset"},"metadata":{"domain":"data.cdc.gov"},"classification":{"categories":["health"],"tags":["covid"],"domain_category":"COVID-19","domain_tags":[]}}`
+)
+
+func TestDatasetsLocalSearchContextDoesNotDropRecords(t *testing.T) {
+	_, scope, err := datasetLocalParams("local", map[string]string{"domains": "data.cdc.gov", "search_context": "data.cityofchicago.org", "only": "dataset"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := scope.apply(json.RawMessage("[" + localCDCDataset + "]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "xkb8-kh2a") {
+		t.Fatalf("search_context must not filter records by domain, got %s", data)
+	}
+}
+
+func TestDatasetsLocalCategoryUsesSearchContextFields(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localNCHSDataset, localFederated, localCDCDataset)
+	out := runLocalDatasets(t, "--category", "national center for health statistics")
+	if !strings.Contains(out, "nchs-aaaa") || strings.Contains(out, "fed1-cccc") || strings.Contains(out, "xkb8-kh2a") {
+		t.Fatalf("--category with default search context must match domain_category:\n%s", out)
+	}
+	if tags := runLocalDatasets(t, "--tag", "NCHS"); !strings.Contains(tags, "nchs-aaaa") || strings.Contains(tags, "fed1-cccc") {
+		t.Fatalf("--tag must match domain_tags case-insensitively:\n%s", tags)
+	}
+	_, scope, err := datasetLocalParams("local", map[string]string{"categories": "health"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := scope.apply(json.RawMessage("[" + localNCHSDataset + "," + localFederated + "]"))
+	if !strings.Contains(string(data), "fed1-cccc") || strings.Contains(string(data), "nchs-aaaa") {
+		t.Fatalf("without search_context, --category must match classification.categories: %s", data)
+	}
+}
+
+func TestDatasetsBadPagingIsUsageError(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localCDCDataset)
+	for _, args := range [][]string{{"--offset", "abc"}, {"--offset", "-1"}, {"--limit", "-5"}} {
+		for _, source := range []string{"local", "live"} {
+			cmd := RootCmd()
+			cmd.SetArgs(append([]string{"datasets", "--data-source", source, "--agent"}, args...))
+			var out bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetErr(&out)
+			err := cmd.Execute()
+			var ce *cliError
+			if err == nil || !errors.As(err, &ce) || ce.code != 2 {
+				t.Fatalf("%s %v: want usage error (exit 2), got %v\n%s", source, args, err, out.String())
+			}
+		}
+	}
+	if _, _, err := datasetLocalParams("local", map[string]string{"offset": "x"}); err == nil {
+		t.Fatal("local params must reject a non-numeric offset")
 	}
 }

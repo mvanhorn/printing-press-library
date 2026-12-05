@@ -33,6 +33,9 @@ func newDatasetsPromotedCmd(flags *rootFlags) *cobra.Command {
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "datasets.search", "pp:method": "GET", "pp:path": "/api/catalog/v1", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDatasetPaging(flagLimit, flagOffset); err != nil {
+				return usageErr(err)
+			}
 			ctx := listPageContext(cmd.Context(), "--offset")
 			c, err := flags.newClient()
 			if err != nil {
@@ -42,7 +45,7 @@ func newDatasetsPromotedCmd(flags *rootFlags) *cobra.Command {
 			path := "/api/catalog/v1"
 			// PATCH(cdc-data-datasets-local-scope): local reads apply the catalog
 			// scope (domain, asset type) against each saved record; see datasetLocalScope.
-			readParams, localScope := datasetLocalParams(flags.dataSource, retainCLIQueryParams(cmd, map[string]string{
+			readParams, localScope, scopeErr := datasetLocalParams(flags.dataSource, retainCLIQueryParams(cmd, map[string]string{
 				"q":              formatCLIParamValue(flagQ),
 				"categories":     formatCLIParamValue(flagCategories),
 				"tags":           formatCLIParamValue(flagTags),
@@ -54,6 +57,9 @@ func newDatasetsPromotedCmd(flags *rootFlags) *cobra.Command {
 				"limit":          formatCLIParamValue(flagLimit),
 				"offset":         formatCLIParamValue(flagOffset),
 			}, map[string][]string{"q": {"query"}, "categories": {"category"}, "tags": {"tag"}, "only": {"type"}, "order": {"order"}, "ids": {"ids"}, "domains": {"domains"}, "search_context": {"search-context"}, "limit": {"limit"}, "offset": {"offset"}}, "offset", "offset"))
+			if scopeErr != nil {
+				return usageErr(scopeErr)
+			}
 			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "datasets", path, readParams, nil, flagAll, "offset", "offset", "limit", 20, "", "", "results", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
