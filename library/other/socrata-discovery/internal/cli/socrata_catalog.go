@@ -136,7 +136,43 @@ func fetchCatalogSized(ctx context.Context, c catalogGetter, base map[string]str
 		}
 		offset += len(page.Results)
 	}
-	return out, total, total > len(out), nil
+	// resultSetSize is capped at catalogMaxWindow, so a full read of 10000
+	// rows can still leave matches unread.
+	return out, total, total > len(out) || totalIsLowerBound(total), nil
+}
+
+// totalIsLowerBound reports whether a resultSetSize hit the API's cap, which
+// means the real match count may be higher.
+func totalIsLowerBound(total int) bool {
+	return total >= catalogMaxWindow
+}
+
+// totalLabel renders a match count, marking capped counts with "+".
+func totalLabel(total int) string {
+	if totalIsLowerBound(total) {
+		return strconv.Itoa(total) + "+"
+	}
+	return strconv.Itoa(total)
+}
+
+// emitRows handles the shared non-JSON format flags for the novel commands:
+// --quiet prints nothing, --csv and --plain print rows. It returns false when
+// the caller should render JSON or the human view itself.
+func emitRows(cmd *cobra.Command, flags *rootFlags, rows any) (bool, error) {
+	if flags.asJSON {
+		return false, nil
+	}
+	if flags.quiet {
+		return true, nil
+	}
+	if !flags.csv && !flags.plain {
+		return false, nil
+	}
+	raw, err := json.Marshal(rows)
+	if err != nil {
+		return true, err
+	}
+	return true, printOutputWithFlags(cmd.OutOrStdout(), raw, flags)
 }
 
 // fetchCatalogByIDs looks up assets by 4x4 id, preserving request order.
@@ -192,7 +228,7 @@ func validateMax(name string, v int) error {
 // moreHint explains how to see more results after a truncated scan. Past the
 // API's 10000-result window, raising --max cannot help.
 func moreHint(total int) string {
-	if total > catalogMaxWindow {
+	if totalIsLowerBound(total) {
 		return "the Discovery API serves at most 10000 results per query; narrow with --domains or --only"
 	}
 	return "raise --max to scan more"

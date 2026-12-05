@@ -177,19 +177,23 @@ Use this command to find datasets that carry given columns. Do NOT use this comm
 			if matches == nil {
 				matches = []columnMatch{}
 			}
+			if handled, err := emitRows(cmd, flags, matches); handled {
+				return err
+			}
 			if wantsJSONOutput(cmd, flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
-					"columns":     wanted,
-					"candidates":  total,
-					"scanned":     len(results),
-					"truncated":   truncated,
-					"match_count": matchCount,
-					"by_portal":   sortedCounts(byDomain, 0),
-					"matches":     matches,
+					"columns":                   wanted,
+					"candidates":                total,
+					"candidates_is_lower_bound": totalIsLowerBound(total),
+					"scanned":                   len(results),
+					"truncated":                 truncated,
+					"match_count":               matchCount,
+					"by_portal":                 sortedCounts(byDomain, 0),
+					"matches":                   matches,
 				}, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%d assets contain %s (scanned %d of %d with %q)\n\n", matchCount, terminalText(w, strings.Join(wanted, " + ")), len(results), total, terminalText(w, wanted[0]))
+			fmt.Fprintf(w, "%d assets contain %s (scanned %d of %s with %q)\n\n", matchCount, terminalText(w, strings.Join(wanted, " + ")), len(results), totalLabel(total), terminalText(w, wanted[0]))
 			tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
 			fmt.Fprintln(tw, "PORTAL\tID\tNAME\tMATCHED")
 			for _, m := range matches {
@@ -203,7 +207,7 @@ Use this command to find datasets that carry given columns. Do NOT use this comm
 				return err
 			}
 			if truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(), "\nOnly %d of %d candidates were checked; %s.\n", len(results), total, moreHint(total))
+				fmt.Fprintf(cmd.ErrOrStderr(), "\nOnly %d of %s candidates were checked; %s.\n", len(results), totalLabel(total), moreHint(total))
 			}
 			return nil
 		},

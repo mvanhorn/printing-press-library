@@ -78,6 +78,16 @@ Run SODA queries against the parent dataset, not a filtered view.`,
 			if unresolved == nil {
 				unresolved = []string{}
 			}
+			lineageRows := make([]map[string]any, 0, len(parents)+len(kids))
+			for _, p := range parents {
+				lineageRows = append(lineageRows, map[string]any{"relation": "parent", "id": p.ID, "name": p.Name, "type": p.Type, "domain": p.Domain})
+			}
+			for _, k := range kids {
+				lineageRows = append(lineageRows, map[string]any{"relation": "child", "id": k.ID, "name": k.Name, "type": k.Type, "domain": k.Domain})
+			}
+			if handled, err := emitRows(cmd, flags, lineageRows); handled {
+				return err
+			}
 			if wantsJSONOutput(cmd, flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
 					"asset":              summarize(asset),
@@ -107,7 +117,7 @@ Run SODA queries against the parent dataset, not a filtered view.`,
 				fmt.Fprintf(w, "%s  ├─ %s  %s  [%s]\n", pad, terminalText(w, k.ID), terminalText(w, truncate(k.Name, 60)), terminalText(w, k.Type))
 			}
 			if truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(), "\nShowing %d of %d derived assets; %s.\n", len(kids), total, moreHint(total))
+				fmt.Fprintf(cmd.ErrOrStderr(), "\nShowing %d of %s derived assets; %s.\n", len(kids), totalLabel(total), moreHint(total))
 			}
 			return nil
 		},

@@ -103,15 +103,19 @@ Use this command for a per-asset list of out-of-date datasets. Do NOT use this c
 			if stale == nil {
 				stale = []staleAsset{}
 			}
+			if handled, err := emitRows(cmd, flags, stale); handled {
+				return err
+			}
 			if wantsJSONOutput(cmd, flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
-					"domain":      domain,
-					"older_than":  flagOlderThan,
-					"cutoff":      cutoff.Format(time.RFC3339),
-					"total":       total,
-					"scanned":     len(results),
-					"truncated":   truncated,
-					"stale_count": staleCount,
+					"domain":               domain,
+					"older_than":           flagOlderThan,
+					"cutoff":               cutoff.Format(time.RFC3339),
+					"total":                total,
+					"total_is_lower_bound": totalIsLowerBound(total),
+					"scanned":              len(results),
+					"truncated":            truncated,
+					"stale_count":          staleCount,
 					// A truncated scan reads the least recently modified assets
 					// (by metadata); assets with old data but newer metadata
 					// may be outside it, so the count is a lower bound.
@@ -130,7 +134,7 @@ Use this command for a per-asset list of out-of-date datasets. Do NOT use this c
 				return err
 			}
 			if truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(), "\nScanned the %d least recently modified (by metadata) of %d assets, so the stale count is a lower bound; %s.\n", len(results), total, moreHint(total))
+				fmt.Fprintf(cmd.ErrOrStderr(), "\nScanned the %d least recently modified (by metadata) of %s assets, so the stale count is a lower bound; %s.\n", len(results), totalLabel(total), moreHint(total))
 			}
 			return nil
 		},

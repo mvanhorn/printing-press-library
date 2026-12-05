@@ -32,6 +32,7 @@ func newAssetsListCmd(flags *rootFlags) *cobra.Command {
 	var flagLimit int
 	var flagScrollId string
 	var flagAll bool
+	var flagMaxResults int
 
 	cmd := &cobra.Command{
 		Use:         "list",
@@ -72,7 +73,7 @@ func newAssetsListCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "assets", path, retainCLIQueryParams(cmd, map[string]string{
+			queryParams := retainCLIQueryParams(cmd, map[string]string{
 				"q":              formatCLIParamValue(flagQ),
 				"domains":        formatCLIParamValue(flagDomains),
 				"search_context": formatCLIParamValue(flagSearchContext),
@@ -91,7 +92,40 @@ func newAssetsListCmd(flags *rootFlags) *cobra.Command {
 				"offset":         formatCLIParamValue(flagOffset),
 				"limit":          formatCLIParamValue(flagLimit),
 				"scroll_id":      formatCLIParamValue(flagScrollId),
-			}, map[string][]string{"q": {"q"}, "domains": {"domains"}, "search_context": {"search-context"}, "categories": {"categories"}, "tags": {"tags"}, "only": {"only"}, "ids": {"ids"}, "names": {"names"}, "attribution": {"attribution"}, "license": {"license"}, "column_names": {"column-names"}, "provenance": {"provenance"}, "parent_ids": {"parent-ids"}, "derived": {"derived"}, "order": {"order"}, "offset": {"offset"}, "limit": {"limit"}, "scroll_id": {"scroll-id"}}, "offset", "offset"), nil, flagAll, "offset", "offset", "limit", 25, "", "", "results", cmd.ErrOrStderr())
+			}, map[string][]string{"q": {"q"}, "domains": {"domains"}, "search_context": {"search-context"}, "categories": {"categories"}, "tags": {"tags"}, "only": {"only"}, "ids": {"ids"}, "names": {"names"}, "attribution": {"attribution"}, "license": {"license"}, "column_names": {"column-names"}, "provenance": {"provenance"}, "parent_ids": {"parent-ids"}, "derived": {"derived"}, "order": {"order"}, "offset": {"offset"}, "limit": {"limit"}, "scroll_id": {"scroll-id"}}, "offset", "offset")
+			var data json.RawMessage
+			var prov DataProvenance
+			if flagAll && !flags.dryRun && flags.dataSource != "local" {
+				// PATCH(socrata-assets-list-scroll): offset paging stops at the
+				// API's 10000-result window, so --all walks the scroll_id cursor.
+				if cmd.Flags().Changed("offset") || cmd.Flags().Changed("order") {
+					return usageErr(fmt.Errorf("--all reads with the scroll_id cursor, which orders by id; drop --offset and --order"))
+				}
+				if flagMaxResults < 0 {
+					return usageErr(fmt.Errorf("--max-results must be 0 or more"))
+				}
+				pageSize := scrollPageSize
+				if cmd.Flags().Changed("limit") {
+					pageSize = flagLimit
+				}
+				items, capped, scrollErr := scrollCatalogRaw(ctx, c, queryParams, flagScrollId, pageSize, flagMaxResults)
+				if scrollErr != nil {
+					return classifyAPIError(cmd.OutOrStdout(), scrollErr, flags)
+				}
+				if items == nil {
+					items = []json.RawMessage{}
+				}
+				if capped {
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: stopped at --max-results %d; more matches may remain.\n", flagMaxResults)
+				}
+				data, err = json.Marshal(items)
+				if err != nil {
+					return err
+				}
+				prov = DataProvenance{Source: "live", ResourceType: "assets"}
+			} else {
+				data, prov, err = resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "assets", path, queryParams, nil, flagAll, "offset", "offset", "limit", 25, "", "", "results", cmd.ErrOrStderr())
+			}
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -174,7 +208,8 @@ func newAssetsListCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&flagOffset, "offset", "", "Result offset (offset+limit may not exceed 10000; use --all to scroll deeper)")
 	cmd.Flags().IntVar(&flagLimit, "limit", 25, "Results per page (offset+limit may not exceed 10000)")
 	cmd.Flags().StringVar(&flagScrollId, "scroll-id", "", "Deep-scroll cursor: return results after this 4x4 id (results are then ordered by id)")
-	cmd.Flags().BoolVar(&flagAll, "all", false, "Fetch all pages")
+	cmd.Flags().BoolVar(&flagAll, "all", false, "Fetch every match with the scroll_id cursor (past the 10000 offset window; results ordered by id)")
+	cmd.Flags().IntVar(&flagMaxResults, "max-results", 0, "With --all, stop after this many results (0 = no cap)")
 
 	return cmd
 }

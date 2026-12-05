@@ -52,7 +52,26 @@ func newAssetsGetCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("ids") || flagIds != "" {
 				params["ids"] = formatCLIParamValue(flagIds)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "assets", false, path, params, nil, "results", cmd.ErrOrStderr())
+			// PATCH(socrata-assets-get-local-ids): local reads look up the
+			// requested 4x4 ids, not the last path segment ("v1").
+			var data json.RawMessage
+			var prov DataProvenance
+			if flags.dataSource == "local" && !flags.dryRun {
+				ids, idErr := normalizeAssetIDs([]string{flagIds})
+				if idErr != nil {
+					return usageErr(idErr)
+				}
+				data, prov, err = readStoredAssets(cmd.Context(), flags, ids, "user_requested", cmd.ErrOrStderr())
+			} else {
+				data, prov, err = resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "assets", false, path, params, nil, "results", cmd.ErrOrStderr())
+				if err != nil && isNetworkError(err) && flags.dataSource != "live" {
+					if ids, idErr := normalizeAssetIDs([]string{flagIds}); idErr == nil && len(ids) > 0 {
+						if localData, localProv, localErr := readStoredAssets(cmd.Context(), flags, ids, "api_unreachable", cmd.ErrOrStderr()); localErr == nil {
+							data, prov, err = localData, localProv, nil
+						}
+					}
+				}
+			}
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

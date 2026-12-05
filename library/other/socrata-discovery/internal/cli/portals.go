@@ -115,18 +115,23 @@ Use this command to see which portals publish a topic. Do NOT use this command f
 			if flagLimit > 0 && len(groups) > flagLimit {
 				groups = groups[:flagLimit]
 			}
+			if handled, err := emitRows(cmd, flags, groups); handled {
+				return err
+			}
 			if wantsJSONOutput(cmd, flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
 					"query":         query,
 					"total_matches": total,
-					"scanned":       len(results),
-					"truncated":     truncated,
-					"portal_count":  portalCount,
-					"portals":       groups,
+					// resultSetSize is capped at 10000.
+					"total_is_lower_bound": totalIsLowerBound(total),
+					"scanned":              len(results),
+					"truncated":            truncated,
+					"portal_count":         portalCount,
+					"portals":              groups,
 				}, flags)
 			}
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "%d portals publish %q (scanned %d of %d matches)\n\n", portalCount, terminalText(w, query), len(results), total)
+			fmt.Fprintf(w, "%d portals publish %q (scanned %d of %s matches)\n\n", portalCount, terminalText(w, query), len(results), totalLabel(total))
 			tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
 			fmt.Fprintln(tw, "PORTAL\tMATCHES\tLATEST DATA\tTOP ASSET")
 			for _, g := range groups {
@@ -140,7 +145,7 @@ Use this command to see which portals publish a topic. Do NOT use this command f
 				return err
 			}
 			if truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(), "\nOnly the first %d of %d matches were grouped; %s.\n", len(results), total, moreHint(total))
+				fmt.Fprintf(cmd.ErrOrStderr(), "\nOnly the first %d of %s matches were grouped; %s.\n", len(results), totalLabel(total), moreHint(total))
 			}
 			return nil
 		},

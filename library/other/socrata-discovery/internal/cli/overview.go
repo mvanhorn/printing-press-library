@@ -40,6 +40,9 @@ type portalOverview struct {
 	// StaleShare is stale/StaleScanned. When StaleTruncated is true only the
 	// oldest StaleScanned datasets were read, so the share covers that slice.
 	StaleTruncated bool `json:"stale_truncated"`
+	// StaleCountIsLowerBound is true when the scan stopped before every
+	// dataset was read (including at the API's 10000-result cap).
+	StaleCountIsLowerBound bool `json:"stale_count_is_lower_bound"`
 }
 
 func topFacet(groups []facetGroup, name string, n int) []facetValue {
@@ -117,6 +120,7 @@ func buildOverview(ctx context.Context, c catalogGetter, domain string, top, max
 	}
 	ov.StaleScanned = len(scan)
 	ov.StaleTruncated = truncated
+	ov.StaleCountIsLowerBound = truncated
 	ov.StaleDatasets = stale
 	if ov.StaleScanned > 0 {
 		ov.StaleShare = float64(stale) / float64(ov.StaleScanned)
@@ -179,6 +183,17 @@ Use this command for a summary of one or more portals. Do NOT use this command t
 					return classifyAPIError(cmd.OutOrStdout(), fmt.Errorf("%s: %w", d, err), flags)
 				}
 				out = append(out, ov)
+			}
+			overviewRows := make([]map[string]any, 0, len(out))
+			for _, ov := range out {
+				overviewRows = append(overviewRows, map[string]any{
+					"domain": ov.Domain, "datasets": ov.Datasets, "stale_datasets": ov.StaleDatasets,
+					"stale_share": ov.StaleShare, "stale_scanned": ov.StaleScanned,
+					"stale_count_is_lower_bound": ov.StaleCountIsLowerBound,
+				})
+			}
+			if handled, err := emitRows(cmd, flags, overviewRows); handled {
+				return err
 			}
 			if wantsJSONOutput(cmd, flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"older_than": flagOlderThan, "portals": out}, flags)

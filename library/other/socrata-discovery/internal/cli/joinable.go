@@ -134,6 +134,9 @@ Use this command to check whether specific known datasets share join keys. Do NO
 					mismatches++
 				}
 			}
+			if handled, err := emitRows(cmd, flags, shared); handled {
+				return err
+			}
 			if wantsJSONOutput(cmd, flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{
 					"assets":          assets,
