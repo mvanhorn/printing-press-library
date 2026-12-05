@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "d405d6fb06a4f952d0a7d165c491a0882b74728076bb3c4a5192b7b3f9ac5d15",
+  "source_fingerprint": "0b6c9f5dad33fd166ce4cb4967983f426a70197d79d10e4ea57b41167559b216",
   "source_files": {
     "cmd/quickgo-pp-cli/main.go": "0d019234e650c2a7f9ab76b5892e1939bae25c8dcc54e894dc00d92f87eac46c",
     "cmd/quickgo-pp-mcp/main.go": "ffa93c9598992ebbb59145e13820b2f0e7c27a91577c82ed869904300d2988f2",
@@ -87,7 +87,7 @@
     "internal/cli/go_terms.go": "8bda66bc46f6896c164e6dd5c2bd05dd8c4a8a0df3ea85116939da9f932c9fdd",
     "internal/cli/go_xontology-relations.go": "e5e3e6b26b892a38dc809229c450da7aece0be716a40628ce745a2999e52c73b",
     "internal/cli/go_xrefs.go": "d8938755abb39ee47889c6f173ea5346e469f6185c36a740f750b70378900c0d",
-    "internal/cli/helpers.go": "d813c0c9d098f8ec3b9d227a9c1d19aee85f07486d25db1851cd4e03e5f9207e",
+    "internal/cli/helpers.go": "fe8fb25f34b8b8ae0ffd935173cb8d84c2ada5805c1d95b62034c96835138a4f",
     "internal/cli/learn_init.go": "d524f12d603a13f16425386a69b34aaf281b42a2d56a50a92e1851044fbed69c",
     "internal/cli/learn_init_test.go": "dd8c581f214b83e5b208fedbe92bd444f7c723dff83fe205db303433b160d5e7",
     "internal/cli/learnings_candidates.go": "291e0e289c2534d4512aa01681fbb938ea2c601ea78fa040400e547d9a16f2ba",
@@ -107,7 +107,7 @@
     "internal/cli/quickgo_annotation_download.go": "2f0e4cd77da6d990a6188c5e5b28971c5b2befca63ecddfd6719edc59f6a43d6",
     "internal/cli/quickgo_novel.go": "d01168962df822753659c752377708e0e14ae1ad9329554cd6abdada9f316fba",
     "internal/cli/quickgo_novel_test.go": "1b3f65516aaba4606b7b50b58559f10207ac088fcf5bf2c17a5343fd603b86ac",
-    "internal/cli/quickgo_regression_test.go": "881cb4364af9145ff466a94268042bac05ce4dce741a344892a591ae42fb4678",
+    "internal/cli/quickgo_regression_test.go": "071a3944d69295a4dca7490605ffc433ea254166a7150868de958a8eaa8699fe",
     "internal/cli/resource_paths.go": "e554ea4e47facf33316b46fdd3fffbb99ec3bb542fbd7dd0ab4dc4a59cbecf17",
     "internal/cli/root.go": "698fa0055fb4072fd7044ee6ef58efa1f9b5451311f5ee7202bdbe3276e174ef",
     "internal/cli/root_test.go": "491c18ccf1cf95c5cb3a56a65a78117cfd6494e0d3b7192e56bb66a7e0664f0d",

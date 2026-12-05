@@ -1296,6 +1296,12 @@ func paginatedGet(ctx context.Context, c interface {
 						hasExplicitNoMore = true
 					}
 				}
+				// A reported total or page counter is authoritative: once every
+				// item (or the last page) is in hand, stop instead of letting the
+				// full-page heuristic request a phantom page past the end.
+				if collectionWalkComplete(obj, reportedTotal, len(allItems)) {
+					break
+				}
 				if !hasExplicitNoMore {
 					moreByTotal := reportedTotal > 0 && len(allItems) < reportedTotal
 					usePageHeuristic := nextCursorPath == "" && hasMoreField == ""
@@ -1919,6 +1925,35 @@ func cursorTokenFromMaybeURL(token, cursorParam string) string {
 	return cursorFromNextURL(token, cursorParam)
 }
 
+// pageInfoPosition reads a QuickGO-style pageInfo{current,total} page counter.
+func pageInfoPosition(obj map[string]json.RawMessage) (current, total int, ok bool) {
+	raw, found := obj["pageInfo"]
+	if !found {
+		return 0, 0, false
+	}
+	var pi struct {
+		Current int `json:"current"`
+		Total   int `json:"total"`
+	}
+	if json.Unmarshal(raw, &pi) != nil || pi.Total <= 0 || pi.Current <= 0 {
+		return 0, 0, false
+	}
+	return pi.Current, pi.Total, true
+}
+
+// collectionWalkComplete reports whether a paginated walk has reached the end
+// according to the server's own accounting: the fetched item count meets the
+// reported total, or the page counter says this is the last page.
+func collectionWalkComplete(obj map[string]json.RawMessage, reportedTotal, fetched int) bool {
+	if reportedTotal > 0 && fetched >= reportedTotal {
+		return true
+	}
+	if cur, total, ok := pageInfoPosition(obj); ok && cur >= total {
+		return true
+	}
+	return false
+}
+
 func reportedCollectionTotal(obj map[string]json.RawMessage) int {
 	return reportedCollectionTotalAtDepth(obj, 0)
 }
@@ -1953,6 +1988,13 @@ func reportedCollectionTotalAtDepth(obj map[string]json.RawMessage, depth int) i
 			Total          int `json:"total"`
 		}
 		if json.Unmarshal(raw, &pi) == nil && pi.Total > 0 && pi.ResultsPerPage > 0 {
+			// On the last page the exact count is known; elsewhere it is a ceiling.
+			if pi.Current >= pi.Total {
+				var items []json.RawMessage
+				if json.Unmarshal(obj["results"], &items) == nil {
+					return (pi.Total-1)*pi.ResultsPerPage + len(items)
+				}
+			}
 			return pi.Total * pi.ResultsPerPage
 		}
 	}
