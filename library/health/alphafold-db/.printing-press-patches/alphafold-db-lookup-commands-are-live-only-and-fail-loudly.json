@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "alphafold-db-lookup-commands-are-live-only-and-fail-loudly",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004255-527ab6d7",
+  "base_printing_press_version": "4.36.2",
+  "summary": "confidence, files, download and batch are hand-built live lookups: --file input takes only strict UniProt or AF model IDs, an all-failed batch exits non-zero, and downloads keep the versioned file name from the URL path and write atomically.",
+  "reason": "The API has no list endpoint to sync, so these commands replace the generator's store-backed list/search; gene symbols in CSVs, query strings in URLs and silent all-failure exits were real failure modes found in review.",
+  "files": [
+    "internal/cli/afdb_lookup.go"
+  ],
+  "validated_outcome": "Bare FASTA header no longer panics; CSV with gene symbols yields only accessions; download writes AF-<acc>-F1-model_v6.cif."
+}
