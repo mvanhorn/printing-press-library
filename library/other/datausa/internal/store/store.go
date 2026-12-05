@@ -2743,6 +2743,12 @@ func ExtractResourceID(resourceType string, obj map[string]any) string {
 // An identity-shaped key whose value was refused (timestamp, zero, empty)
 // still returns "" — fingerprinting those would hide a rejected entity id.
 func ResolveStorageID(resourceType string, obj map[string]any) string {
+	// PATCH(datausa-data-rows-parameter-keyed): Tesseract data rows are
+	// keyed by their query and drilldown values, leaving measures out of
+	// the key so revised values update the existing row instead of duplicating.
+	if resourceType == "data" {
+		return ResolveDataStorageID(nil, obj)
+	}
 	if id := ExtractResourceID(resourceType, obj); id != "" {
 		return id
 	}
@@ -3442,7 +3448,18 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (int, 
 	return stored, extractFailures, err
 }
 
+// UpsertBatchWithQuery is UpsertBatch with optional request query parameters
+// used to key aggregated Tesseract data rows by query + drilldowns.
+func (s *Store) UpsertBatchWithQuery(resourceType string, queryParams map[string]string, items []json.RawMessage) (int, int, error) {
+	stored, extractFailures, _, err := s.UpsertBatchDetailedWithQuery(resourceType, queryParams, items)
+	return stored, extractFailures, err
+}
+
 func (s *Store) UpsertBatchDetailed(resourceType string, items []json.RawMessage) (int, int, int, error) {
+	return s.UpsertBatchDetailedWithQuery(resourceType, nil, items)
+}
+
+func (s *Store) UpsertBatchDetailedWithQuery(resourceType string, queryParams map[string]string, items []json.RawMessage) (int, int, int, error) {
 	s.lockForWrite()
 	defer s.unlockAfterWrite()
 	tx, err := s.db.Begin()
@@ -3458,20 +3475,27 @@ func (s *Store) UpsertBatchDetailed(resourceType string, items []json.RawMessage
 			skippedCount++
 			continue
 		}
-		// Templated IDField wins; generic fallback list runs second when
-		// the override is empty OR the override field is absent on this
-		// particular item (response shape mismatches happen even when the
-		// spec declares x-resource-id).
-		id := ExtractResourceID(resourceType, obj)
-		if id == "" {
-			if keyObj, rowObj, rowItem, ok := unwrapIDBearingEnvelopeItem(resourceType, item, obj); ok {
-				id = ExtractResourceID(resourceType, keyObj)
-				obj = rowObj
-				item = rowItem
+		var id string
+		if resourceType == "data" {
+			// PATCH(datausa-data-rows-parameter-keyed): key Tesseract data rows
+			// by normalized query + drilldowns without measure values.
+			id = ResolveDataStorageID(queryParams, obj)
+		} else {
+			// Templated IDField wins; generic fallback list runs second when
+			// the override is empty OR the override field is absent on this
+			// particular item (response shape mismatches happen even when the
+			// spec declares x-resource-id).
+			id = ExtractResourceID(resourceType, obj)
+			if id == "" {
+				if keyObj, rowObj, rowItem, ok := unwrapIDBearingEnvelopeItem(resourceType, item, obj); ok {
+					id = ExtractResourceID(resourceType, keyObj)
+					obj = rowObj
+					item = rowItem
+				}
 			}
-		}
-		if id == "" {
-			id = ResolveStorageID(resourceType, obj)
+			if id == "" {
+				id = ResolveStorageID(resourceType, obj)
+			}
 		}
 		if id == "" {
 			skippedCount++

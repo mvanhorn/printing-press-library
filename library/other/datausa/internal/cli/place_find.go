@@ -13,6 +13,9 @@ import (
 
 type placeFindView struct {
 	Query          string         `json:"query"`
+	TotalMatches   int            `json:"total_matches"`
+	Truncated      bool           `json:"truncated,omitempty"`
+	Note           string         `json:"note,omitempty"`
 	Matches        []placeRef     `json:"matches"`
 	FetchFailures  []levelFailure `json:"fetch_failures,omitempty"`
 	LevelsSearched []string       `json:"levels_searched"`
@@ -40,23 +43,23 @@ Use this command to turn a place name into Data USA geo IDs across all geography
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "place find")
-			}
-			if len(args) == 0 || strings.TrimSpace(strings.Join(args, " ")) == "" {
+			if (len(args) == 0 || strings.TrimSpace(strings.Join(args, " ")) == "") && !(dryRunOK(flags) && requiredInputWaived()) {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("a place name argument is required, e.g. 'place find Seattle'"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("a place name argument is required, e.g. 'place find Seattle'")))
 			}
 			if flagLimit < 1 {
-				return usageErr(fmt.Errorf("--limit must be at least 1"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must be at least 1")))
 			}
 			levels := geoLevels
 			if flagLevel != "" {
 				l, err := lookupGeoLevel(flagLevel)
 				if err != nil {
-					return usageErr(err)
+					return dryRunValidationErr(cmd, flags, usageErr(err))
 				}
 				levels = []geoLevel{l}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "place find")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -65,17 +68,29 @@ Use this command to turn a place name into Data USA geo IDs across all geography
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
 			query := strings.Join(args, " ")
-			matches, failures := findPlaces(ctx, c, query, levels, flagLimit)
+			matches, failures, levelCapped := findPlacesWithCap(ctx, c, query, levels, flagLimit)
 			if len(failures) == len(levels) {
 				return apiErr(fmt.Errorf("every level search failed; first error: %s", failures[0].Error))
 			}
 			if len(failures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of %d level searches failed; results cover the rest\n", len(failures), len(levels))
 			}
+			totalMatches := len(matches)
+			truncated := false
+			note := ""
 			if len(matches) > flagLimit {
+				truncated = true
 				matches = matches[:flagLimit]
+				if levelCapped {
+					note = fmt.Sprintf("showing %d of at least %d matching places; pass a higher --limit or narrow with --level", len(matches), totalMatches)
+				} else {
+					note = fmt.Sprintf("showing %d of %d matching places; pass --limit %d to see all", len(matches), totalMatches, totalMatches)
+				}
+			} else if levelCapped {
+				truncated = true
+				note = fmt.Sprintf("showing %d matches, but at least one geography level hit its per-level fetch limit; pass a higher --limit or narrow with --level", len(matches))
 			}
-			view := placeFindView{Query: query, Matches: matches, FetchFailures: failures}
+			view := placeFindView{Query: query, TotalMatches: totalMatches, Truncated: truncated, Note: note, Matches: matches, FetchFailures: failures}
 			for _, l := range levels {
 				view.LevelsSearched = append(view.LevelsSearched, l.Name)
 			}
@@ -90,8 +105,16 @@ Use this command to turn a place name into Data USA geo IDs across all geography
 				if err := flags.printTable(cmd, []string{"ID", "NAME", "LEVEL"}, rows); err != nil {
 					return err
 				}
-			} else if err := flags.printJSON(cmd, view); err != nil {
-				return err
+				if view.Note != "" {
+					fmt.Fprintln(cmd.ErrOrStderr(), terminalText(cmd.ErrOrStderr(), view.Note))
+				}
+			} else {
+				if view.Truncated && (flags.csv || flags.plain || flags.quiet) {
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", terminalText(cmd.ErrOrStderr(), view.Note))
+				}
+				if err := flags.printJSON(cmd, view); err != nil {
+					return err
+				}
 			}
 			if len(matches) == 0 {
 				return notFoundErr(fmt.Errorf("no Data USA geography matches %q", query))

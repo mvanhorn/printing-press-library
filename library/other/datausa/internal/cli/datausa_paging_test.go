@@ -229,15 +229,19 @@ func TestWalkTesseractPagesCapReportsTruncationWithoutPageBlock(t *testing.T) {
 func TestReadTesseractAllWritesThroughAndWarns(t *testing.T) {
 	type write struct {
 		resource string
+		path     string
+		cube     string
 		body     string
 	}
 	var writes []write
 	old := tesseractCacheWrite
-	tesseractCacheWrite = func(_ context.Context, r string, d json.RawMessage) { writes = append(writes, write{r, string(d)}) }
+	tesseractCacheWrite = func(_ context.Context, r, p string, params map[string]string, d json.RawMessage) {
+		writes = append(writes, write{r, p, params["cube"], string(d)})
+	}
 	t.Cleanup(func() { tesseractCacheWrite = old })
 
 	f := &fakeTesseract{total: 5, itemsKey: "data", pageBlock: true}
-	data, pageRaw, prov, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2"}, "data", "data", nil)
+	data, pageRaw, prov, err := readTesseractAll(context.Background(), f, &rootFlags{dataSource: "auto"}, "data", "/p", map[string]string{"limit": "2", "cube": "acs_yg_total_population_5"}, "data", "data", nil)
 	if err != nil || prov.Source != "live" {
 		t.Fatalf("err=%v prov=%+v", err, prov)
 	}
@@ -245,7 +249,7 @@ func TestReadTesseractAllWritesThroughAndWarns(t *testing.T) {
 	if json.Unmarshal(data, &rows) != nil || len(rows) != 5 || pageRaw == nil {
 		t.Fatalf("data = %s", data)
 	}
-	if len(writes) != 1 || writes[0].resource != "data" || writes[0].body != string(data) {
+	if len(writes) != 1 || writes[0].resource != "data" || writes[0].path != "/p" || writes[0].cube != "acs_yg_total_population_5" || writes[0].body != string(data) {
 		t.Fatalf("write-through = %+v", writes)
 	}
 
@@ -288,7 +292,7 @@ func (f *failingTesseract) Get(ctx context.Context, path string, params map[stri
 func TestReadTesseractAllPageTwoFailureIsAnError(t *testing.T) {
 	var writes int
 	old := tesseractCacheWrite
-	tesseractCacheWrite = func(context.Context, string, json.RawMessage) { writes++ }
+	tesseractCacheWrite = func(context.Context, string, string, map[string]string, json.RawMessage) { writes++ }
 	t.Cleanup(func() { tesseractCacheWrite = old })
 
 	for _, tc := range []struct{ key, resp string }{{"data", "data"}, {"members", ""}} {

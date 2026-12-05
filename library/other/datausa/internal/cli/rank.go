@@ -96,37 +96,37 @@ Use this command to rank or screen many geographies by a measure. Do NOT use it 
   datausa-pp-cli rank --measure property-value --level county --within California --min "income>100000" --json`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "rank")
-			}
 			m, err := lookupHeadline(flagMeasure)
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
 			}
 			level, err := lookupGeoLevel(flagLevel)
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
 			}
 			if flagTop < 1 {
-				return usageErr(fmt.Errorf("--top must be at least 1"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--top must be at least 1")))
 			}
 			order := strings.ToLower(flagOrder)
 			if order != "desc" && order != "asc" {
-				return usageErr(fmt.Errorf("--order must be desc or asc"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--order must be desc or asc")))
 			}
 			var filter *thresholdFilter
 			if strings.TrimSpace(flagMin) != "" {
 				f, err := parseThreshold(flagMin)
 				if err != nil {
-					return usageErr(err)
+					return dryRunValidationErr(cmd, flags, usageErr(err))
 				}
 				filter = &f
 			}
 			if filter != nil && flagWithin == "" && level.Name != "State" {
-				return usageErr(fmt.Errorf("--min needs --within <state> at --level %s to keep the scan bounded", strings.ToLower(level.Name)))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--min needs --within <state> at --level %s to keep the scan bounded", strings.ToLower(level.Name))))
 			}
 			if flagWithin != "" && level.StateCut == "" {
-				return usageErr(fmt.Errorf("--within works with --level place, county or congressional-district, not %s", level.Name))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--within works with --level place, county or congressional-district, not %s", level.Name)))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "rank")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -258,7 +258,13 @@ Use this command to rank or screen many geographies by a measure. Do NOT use it 
 				if filter != nil {
 					headers = append(headers, strings.ToUpper(filter.Measure.Key))
 				}
-				return flags.printTable(cmd, headers, t)
+				if err := flags.printTable(cmd, headers, t); err != nil {
+					return err
+				}
+				if view.Note != "" {
+					fmt.Fprintln(cmd.ErrOrStderr(), terminalText(cmd.ErrOrStderr(), view.Note))
+				}
+				return nil
 			}
 			return flags.printJSON(cmd, view)
 		},

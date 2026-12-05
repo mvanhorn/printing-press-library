@@ -45,6 +45,8 @@ type measureFindView struct {
 	Query        string       `json:"query"`
 	Level        string       `json:"level,omitempty"`
 	CubesScanned int          `json:"cubes_scanned"`
+	TotalMatches int          `json:"total_matches"`
+	Truncated    bool         `json:"truncated,omitempty"`
 	Matches      []measureHit `json:"matches"`
 	Note         string       `json:"note,omitempty"`
 }
@@ -79,16 +81,16 @@ Use this command to find which cubes hold a specific measure at a given geograph
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "measure find")
-			}
 			query := strings.ToLower(strings.TrimSpace(strings.Join(args, " ")))
-			if query == "" {
+			if query == "" && !(dryRunOK(flags) && requiredInputWaived()) {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("a measure text argument is required, e.g. 'measure find income'"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("a measure text argument is required, e.g. 'measure find income'")))
 			}
 			if flagLimit < 1 {
-				return usageErr(fmt.Errorf("--limit must be at least 1"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--limit must be at least 1")))
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "measure find")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -154,8 +156,11 @@ Use this command to find which cubes hold a specific measure at a given geograph
 				}
 				return view.Matches[a].Cube < view.Matches[b].Cube
 			})
+			view.TotalMatches = len(view.Matches)
 			if len(view.Matches) > flagLimit {
+				view.Truncated = true
 				view.Matches = view.Matches[:flagLimit]
+				view.Note = fmt.Sprintf("showing %d of %d matching measures; pass --limit %d to see all", len(view.Matches), view.TotalMatches, view.TotalMatches)
 			}
 			if len(view.Matches) == 0 {
 				view.Note = fmt.Sprintf("no measure in %d cubes matches %q", view.CubesScanned, query)
@@ -168,14 +173,19 @@ Use this command to find which cubes hold a specific measure at a given geograph
 				for _, h := range view.Matches {
 					rows = append(rows, []string{h.Measure, h.Cube, h.Dataset, h.TableID})
 				}
-				if view.Note != "" {
-					fmt.Fprintln(cmd.ErrOrStderr(), view.Note)
-				}
 				if err := flags.printTable(cmd, []string{"MEASURE", "CUBE", "DATASET", "TABLE"}, rows); err != nil {
 					return err
 				}
-			} else if err := flags.printJSON(cmd, view); err != nil {
-				return err
+				if view.Note != "" {
+					fmt.Fprintln(cmd.ErrOrStderr(), terminalText(cmd.ErrOrStderr(), view.Note))
+				}
+			} else {
+				if view.Truncated && (flags.csv || flags.plain || flags.quiet) {
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", terminalText(cmd.ErrOrStderr(), view.Note))
+				}
+				if err := flags.printJSON(cmd, view); err != nil {
+					return err
+				}
 			}
 			if len(view.Matches) == 0 {
 				return notFoundErr(fmt.Errorf("%s", view.Note))

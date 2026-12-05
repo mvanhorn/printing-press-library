@@ -106,18 +106,18 @@ Use this command for a single place's headline facts. Do NOT use it to put sever
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "place profile")
-			}
 			name := strings.TrimSpace(strings.Join(args, " "))
-			if name == "" {
+			if name == "" && !(dryRunOK(flags) && requiredInputWaived()) {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("a place name or GEOID argument is required, e.g. 'place profile Seattle'"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("a place name or GEOID argument is required, e.g. 'place profile Seattle'")))
 			}
 			if flagLevel != "" {
 				if _, err := lookupGeoLevel(flagLevel); err != nil {
-					return usageErr(err)
+					return dryRunValidationErr(cmd, flags, usageErr(err))
 				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "place profile")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -149,7 +149,8 @@ Use this command for a single place's headline facts. Do NOT use it to put sever
 					}
 					rows = append(rows, []string{m.Label, v})
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "%s [%s %s]\n", facts[0].Name, facts[0].Level, facts[0].ID)
+				out := cmd.OutOrStdout()
+				fmt.Fprintf(out, "%s [%s %s]\n", terminalText(out, facts[0].Name), terminalText(out, facts[0].Level), terminalText(out, facts[0].ID))
 				return flags.printTable(cmd, []string{"MEASURE", "VALUE (YEAR)"}, rows)
 			}
 			return flags.printJSON(cmd, view)

@@ -166,6 +166,14 @@ type levelFailure struct {
 // findPlaces searches each level and returns matches ordered by match quality
 // then level preference. Per-level failures are returned, not swallowed.
 func findPlaces(ctx context.Context, c *client.Client, query string, levels []geoLevel, perLevel int) ([]placeRef, []levelFailure) {
+	matches, failures, _ := findPlacesWithCap(ctx, c, query, levels, perLevel)
+	return matches, failures
+}
+
+// findPlacesWithCap is findPlaces plus a flag reporting whether any level
+// returned as many rows as the per-level fetch limit (so more matches may
+// exist on the server).
+func findPlacesWithCap(ctx context.Context, c *client.Client, query string, levels []geoLevel, perLevel int) ([]placeRef, []levelFailure, bool) {
 	type scored struct {
 		ref   placeRef
 		score int
@@ -174,11 +182,16 @@ func findPlaces(ctx context.Context, c *client.Client, query string, levels []ge
 	}
 	var all []scored
 	var failures []levelFailure
+	fetchLimit := max(perLevel, 25)
+	levelCapped := false
 	for i, l := range levels {
-		refs, err := searchMembers(ctx, c, l.Name, query, max(perLevel, 25))
+		refs, err := searchMembers(ctx, c, l.Name, query, fetchLimit)
 		if err != nil {
 			failures = append(failures, levelFailure{Level: l.Name, Error: err.Error()})
 			continue
+		}
+		if len(refs) >= fetchLimit {
+			levelCapped = true
 		}
 		// Population breaks ties between same-named places ("Portland, OR"
 		// vs "Portland, AR"); a failed lookup just leaves API order.
@@ -209,7 +222,7 @@ func findPlaces(ctx context.Context, c *client.Client, query string, levels []ge
 	for _, s := range all {
 		out = append(out, s.ref)
 	}
-	return out, failures
+	return out, failures, levelCapped
 }
 
 // resolvePlace turns a name or GEOID into one placeRef. levelHint restricts
@@ -537,8 +550,41 @@ func walkTesseractPages(ctx context.Context, c tesseractGetter, path string, par
 	return out, !done, nil
 }
 
+// usesTesseractPackedLimit reports whether a synced resource pages via
+// Tesseract's packed "limit=size,offset" query parameter.
+func usesTesseractPackedLimit(resource string) bool {
+	return resource == "data" || resource == "members"
+}
+
+// syncTesseractPageSpec computes the page size and offset for one sync page
+// of a packed-limit Tesseract resource. A non-empty resumed cursor overrides
+// any initial offset carried by userLimit while preserving a user-chosen page size.
+func syncTesseractPageSpec(defaultLimit int, userLimit, cursor string) (size, offset int, err error) {
+	size = defaultLimit
+	if size <= 0 {
+		size = 100
+	}
+	if strings.TrimSpace(userLimit) != "" {
+		uSize, uOffset, parseErr := parseTesseractLimit(userLimit)
+		if parseErr != nil {
+			return 0, 0, parseErr
+		}
+		if uSize > 0 {
+			size = uSize
+		}
+		offset = uOffset
+	}
+	if c := strings.TrimSpace(cursor); c != "" {
+		resumed, convErr := strconv.Atoi(c)
+		if convErr == nil && resumed >= 0 {
+			offset = resumed
+		}
+	}
+	return size, offset, nil
+}
+
 // tesseractCacheWrite is the write-through hook; tests replace it.
-var tesseractCacheWrite = writeThroughCache
+var tesseractCacheWrite = writeThroughCacheWithQuery
 
 // readTesseractAll serves --all for data and members. It walks every page,
 // writes the result through to the local store in auto mode (the same as the
@@ -561,7 +607,7 @@ func readTesseractAll(ctx context.Context, c tesseractGetter, flags *rootFlags, 
 		}
 	}
 	if flags.dataSource != "live" {
-		tesseractCacheWrite(ctx, resourceType, data)
+		tesseractCacheWrite(ctx, resourceType, path, params, data)
 	}
 	if truncated && warn != nil {
 		fmt.Fprintf(warn, "warning: --all stopped after %d pages with rows left; the result is incomplete (has_more=true). Narrow the query or page on with --limit.\n", tesseractMaxPages)

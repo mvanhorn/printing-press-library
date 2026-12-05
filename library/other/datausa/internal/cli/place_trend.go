@@ -144,25 +144,25 @@ Use this command to see one place's measure over time. Do NOT use it to compare 
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "place trend")
-			}
 			name := strings.TrimSpace(strings.Join(args, " "))
-			if name == "" {
+			if name == "" && !(dryRunOK(flags) && requiredInputWaived()) {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("a place name or GEOID argument is required, e.g. 'place trend Seattle'"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("a place name or GEOID argument is required, e.g. 'place trend Seattle'")))
 			}
 			m, err := lookupHeadline(flagMeasure)
 			if err != nil {
-				return usageErr(err)
+				return dryRunValidationErr(cmd, flags, usageErr(err))
 			}
 			if flagYears < 2 {
-				return usageErr(fmt.Errorf("--years must be at least 2"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("--years must be at least 2")))
 			}
 			if flagLevel != "" {
 				if _, err := lookupGeoLevel(flagLevel); err != nil {
-					return usageErr(err)
+					return dryRunValidationErr(cmd, flags, usageErr(err))
 				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "place trend")
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -195,7 +195,8 @@ Use this command to see one place's measure over time. Do NOT use it to compare 
 			}
 			view.Points, view.FirstYear, view.LastYear, view.MissingYears, view.TotalPct, view.CAGRPct = buildTrend(raw)
 			if view.FirstYear == 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "no %s values for %s (%s) in %s\n", m.Key, ref.Name, ref.ID, m.Cube)
+				errOut := cmd.ErrOrStderr()
+				fmt.Fprintf(errOut, "no %s values for %s (%s) in %s\n", m.Key, terminalText(errOut, ref.Name), terminalText(errOut, ref.ID), m.Cube)
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				rows := [][]string{}
@@ -206,7 +207,8 @@ Use this command to see one place's measure over time. Do NOT use it to compare 
 					}
 					rows = append(rows, []string{strconv.Itoa(p.Year), val, trendChangeLabel(p)})
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "%s [%s] %s\n", ref.Name, ref.ID, m.Label)
+				out := cmd.OutOrStdout()
+				fmt.Fprintf(out, "%s [%s] %s\n", terminalText(out, ref.Name), terminalText(out, ref.ID), m.Label)
 				if err := flags.printTable(cmd, []string{"YEAR", "VALUE", "CHANGE"}, rows); err != nil {
 					return err
 				}

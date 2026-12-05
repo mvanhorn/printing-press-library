@@ -617,6 +617,7 @@ func syncResource(ctx context.Context, c interface {
 	outcome := partitionOutcome{}
 	totalProof := newDeclaredTotalProof()
 	var seenIDs []string
+	tesseractPacked := usesTesseractPackedLimit(resource)
 
 	for {
 		params := map[string]string{}
@@ -626,7 +627,7 @@ func syncResource(ctx context.Context, c interface {
 			params[defaultKey] = defaultValue
 		}
 
-		if resourceSupportsPagination(resource) {
+		if resourceSupportsPagination(resource) && !tesseractPacked {
 			if pageSize.limitParam != "" {
 				params[pageSize.limitParam] = strconv.Itoa(pageSize.limit)
 			}
@@ -644,6 +645,23 @@ func syncResource(ctx context.Context, c interface {
 		// win over spec-derived defaults (e.g. forcing mine=true on a list
 		// endpoint whose OpenAPI spec marks the filter optional).
 		userParams.applyTo(resource, params, false)
+		effectiveLimit := pageSize.limit
+		currentOffset := 0
+		if tesseractPacked && pageSize.limitParam != "" {
+			// PATCH(datausa-tesseract-sync-paging): Tesseract data and members
+			// pack the offset into limit ("size,offset") with no separate cursor
+			// param. Compute the packed limit after userParams so --param limit=N
+			// sets the page size while resumed/advanced offsets still progress.
+			var limErr error
+			effectiveLimit, currentOffset, limErr = syncTesseractPageSpec(pageSize.limit, params[pageSize.limitParam], cursor)
+			if limErr != nil {
+				if !humanFriendly {
+					fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", limErr))
+				}
+				return syncResult{Resource: resource, Count: totalCount, Err: limErr, Duration: time.Since(started)}
+			}
+			params[pageSize.limitParam] = fmt.Sprintf("%d,%d", effectiveLimit, currentOffset)
+		}
 		sortEffective = effectiveSince != "" && sortParam != "" && sortValue != "" && sortField != "" && params[sortParam] == sortValue
 
 		data, err := syncGet(ctx, c, resource, "", path, params)
@@ -708,14 +726,38 @@ func syncResource(ctx context.Context, c interface {
 		// Guard on cursorType, not cursorParam name, so all canonical
 		// spellings (page / page_number / pageNumber / page[number]) work.
 		// A declared strategy without a request parameter cannot advance safely.
-		if pageSize.cursorParam != "" && pageSize.cursorType == "page" && nextCursor == "" && len(items) >= pageSize.limit && pageAllowsPageIntFallback(data) {
-			nextCursor = nextSyncPageNumber(cursor)
-			hasMore = true
-		}
-		if pageSize.cursorParam != "" && pageSize.cursorType == "offset" && nextCursor == "" && len(items) >= pageSize.limit && pageAllowsPageIntFallback(data) {
-			currentOffset, _ := strconv.Atoi(cursor)
-			nextCursor = strconv.Itoa(currentOffset + pageSize.limit)
-			hasMore = true
+		tesseractPageComplete := false
+		if tesseractPacked {
+			// PATCH(datausa-tesseract-sync-paging): advance the numeric offset
+			// using Tesseract's page.total when present (data.jsonrecords), or
+			// until a short/empty page (members).
+			nextOffset := currentOffset + len(items)
+			if page, _, ok := readTesseractPage(data); ok && page.Total >= 0 {
+				if len(items) > 0 && nextOffset < page.Total {
+					nextCursor = strconv.Itoa(nextOffset)
+					hasMore = true
+				} else {
+					nextCursor = ""
+					hasMore = false
+					tesseractPageComplete = true
+				}
+			} else if len(items) >= effectiveLimit && effectiveLimit > 0 {
+				nextCursor = strconv.Itoa(nextOffset)
+				hasMore = true
+			} else {
+				nextCursor = ""
+				hasMore = false
+			}
+		} else {
+			if pageSize.cursorParam != "" && pageSize.cursorType == "page" && nextCursor == "" && len(items) >= pageSize.limit && pageAllowsPageIntFallback(data) {
+				nextCursor = nextSyncPageNumber(cursor)
+				hasMore = true
+			}
+			if pageSize.cursorParam != "" && pageSize.cursorType == "offset" && nextCursor == "" && len(items) >= pageSize.limit && pageAllowsPageIntFallback(data) {
+				currentOffset, _ := strconv.Atoi(cursor)
+				nextCursor = strconv.Itoa(currentOffset + pageSize.limit)
+				hasMore = true
+			}
 		}
 		if hasMore && previousPageItemsSet && syncPageItemsEqual(previousPageItems, items) && syncPaginationPageIsStuck(pageSize.cursorType, cursor, nextCursor) {
 			outcome.reason = "stuck_page"
@@ -770,7 +812,7 @@ func syncResource(ctx context.Context, c interface {
 		// outcomes are classified precisely: all items rejected by ID extraction,
 		// partial primary-key misses, typed projection failures, and rows that
 		// extracted cleanly but still failed to land.
-		stored, extractFailures, typedFailures, err := upsertResourceBatch(db, resource, items)
+		stored, extractFailures, typedFailures, err := upsertResourceBatchWithQuery(db, resource, path, params, items)
 		if err != nil {
 			if !humanFriendly {
 				fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err))
@@ -850,7 +892,7 @@ func syncResource(ctx context.Context, c interface {
 			}
 		}
 		totalProof.observe(resource, data, items)
-		if resourceSupportsPagination(resource) && nextCursor == "" && pageSize.cursorParam != "offset" && fetchedThisPage >= pageSize.limit && pageMayHaveMore(data, responsePathForResource(resource, path)...) && !totalProof.reached() {
+		if resourceSupportsPagination(resource) && !tesseractPageComplete && nextCursor == "" && pageSize.cursorParam != "offset" && fetchedThisPage >= effectiveLimit && pageMayHaveMore(data, responsePathForResource(resource, path)...) && !totalProof.reached() {
 			emitSyncMissingPaginationCursorWarning(syncEvents, humanFriendly, resource, "")
 		}
 
@@ -879,7 +921,7 @@ func syncResource(ctx context.Context, c interface {
 		// sync_error output in the same stream.
 		if maxPages > 0 && pagesFetched >= maxPages {
 			truncatedByCap := resourceSupportsPagination(resource) && hasMore
-			truncatedByCap = truncatedByCap && !shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)
+			truncatedByCap = truncatedByCap && !shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, effectiveLimit)
 			capResumed := false
 			if truncatedByCap {
 				capExitCursor = nextCursor
@@ -893,7 +935,7 @@ func syncResource(ctx context.Context, c interface {
 				}
 			}
 			capResumed = truncatedByCap && capExitCursor != cursor
-			capPageLimit := pageSize.limit
+			capPageLimit := effectiveLimit
 			// A resume cursor alone does not prove that the page window was
 			// truncated. Only a full page with a real continuation advances a
 			// watermark; short cursor pages retain the cursor but leave the
@@ -914,7 +956,7 @@ func syncResource(ctx context.Context, c interface {
 			// the operator's page ceiling fired on that same request.
 			if capResumed {
 				outcome.reason = "max_pages_cap"
-			} else if unprovable := paginationEndUnprovable(resourceSupportsPagination(resource), nextCursor, fetchedThisPage, capPageLimit, data, responsePathForResource(resource, path)...); unprovable && !totalProof.reached() {
+			} else if unprovable := !tesseractPageComplete && paginationEndUnprovable(resourceSupportsPagination(resource), nextCursor, fetchedThisPage, capPageLimit, data, responsePathForResource(resource, path)...); unprovable && !totalProof.reached() {
 				outcome.reason = "cursor_unavailable"
 			} else if !hasMore ||
 				shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, capPageLimit) {
@@ -950,14 +992,14 @@ func syncResource(ctx context.Context, c interface {
 			outcome.complete = true // resource declares no pagination: one page is the whole set
 			break
 		}
-		if paginationEndUnprovable(true, nextCursor, fetchedThisPage, pageSize.limit, data, responsePathForResource(resource, path)...) {
+		if !tesseractPageComplete && paginationEndUnprovable(true, nextCursor, fetchedThisPage, effectiveLimit, data, responsePathForResource(resource, path)...) {
 			if !totalProof.reached() {
 				outcome.reason = "cursor_unavailable"
 				break
 			}
 			outcome.countProven = true
 		}
-		if !hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit) {
+		if !hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, effectiveLimit) {
 			outcome.complete = true
 			break
 		}
@@ -1334,6 +1376,9 @@ func cursorPageHasContinuation(cursorType string, hasMore bool, nextCursor strin
 
 // determinePaginationDefaults returns the pagination parameter names to use.
 // Values are detected from the API spec by the profiler at generation time.
+// PATCH(datausa-tesseract-sync-paging): data and members have no separate
+// cursor query parameter because Tesseract packs the offset into limit
+// ("size,offset"); syncResource walks those resources via usesTesseractPackedLimit.
 func determinePaginationDefaults(resource string) paginationDefaults {
 	switch resource {
 	case "data":
@@ -1425,14 +1470,16 @@ func syncResourceParamDefaults(resource string) map[string]string {
 			"show_all": "false",
 		}
 	case "data":
+		// PATCH(datausa-tesseract-sync-paging): omit OpenAPI array default
+		// filters="[]" because Tesseract returns HTTP 500 on filters=[].
 		return map[string]string{
-			"sparse":  "true",
-			"filters": "[]",
+			"sparse": "true",
 		}
 	case "members":
+		// PATCH(datausa-tesseract-sync-paging): omit OpenAPI array default
+		// properties="[]".
 		return map[string]string{
-			"parents":    "false",
-			"properties": "[]",
+			"parents": "false",
 		}
 	}
 	return nil
@@ -2296,8 +2343,13 @@ type discriminatorDispatch struct {
 var discriminatorDispatchers = map[string]discriminatorDispatch{}
 
 func upsertResourceBatch(db *store.Store, resource string, items []json.RawMessage) (int, int, int, error) {
+	return upsertResourceBatchWithQuery(db, resource, "", nil, items)
+}
+
+func upsertResourceBatchWithQuery(db *store.Store, resource, path string, params map[string]string, items []json.RawMessage) (int, int, int, error) {
+	queryParams := store.MergePathQueryParams(path, params)
 	if _, ok := discriminatorDispatchers[resource]; !ok {
-		return db.UpsertBatchDetailed(resource, items)
+		return db.UpsertBatchDetailedWithQuery(resource, queryParams, items)
 	}
 
 	grouped := map[string][]json.RawMessage{}
@@ -2315,7 +2367,7 @@ func upsertResourceBatch(db *store.Store, resource string, items []json.RawMessa
 
 	var stored, extractFailures, typedFailures int
 	for _, target := range order {
-		targetStored, targetExtractFailures, targetTypedFailures, err := db.UpsertBatchDetailed(target, grouped[target])
+		targetStored, targetExtractFailures, targetTypedFailures, err := db.UpsertBatchDetailedWithQuery(target, queryParams, grouped[target])
 		if err != nil {
 			return stored, extractFailures + targetExtractFailures, typedFailures + targetTypedFailures, err
 		}
@@ -2806,6 +2858,8 @@ func responsePathForResource(resource, path string) []string {
 	switch resource {
 	case "data":
 		return []string{"data"}
+	case "members":
+		return []string{"members"}
 	}
 	return nil
 }

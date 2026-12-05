@@ -257,7 +257,7 @@ func resolveReadWithStrategyResponsePathAndJSONGuard(ctx context.Context, c *cli
 				}
 			}
 			data = applyResponsePath(data, responsePath)
-			writeThroughCache(ctx, resourceType, data)
+			writeThroughCacheWithQuery(ctx, resourceType, path, params, data)
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {
@@ -357,7 +357,7 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 					return nil, DataProvenance{}, err
 				}
 			}
-			writeThroughCache(ctx, resourceType, data)
+			writeThroughCacheWithQuery(ctx, resourceType, path, params, data)
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {
@@ -417,6 +417,10 @@ var writeThroughNestedEnvelopeKeys = []string{"data", "Data", "result", "Result"
 // FTS search covers everything the user has looked up — not just explicit syncs.
 // Best-effort: failures are silently ignored (the live result already succeeded).
 func writeThroughCache(ctx context.Context, resourceType string, data json.RawMessage) {
+	writeThroughCacheWithQuery(ctx, resourceType, "", nil, data)
+}
+
+func writeThroughCacheWithQuery(ctx context.Context, resourceType, path string, params map[string]string, data json.RawMessage) {
 	if localDataDisabled() {
 		return
 	}
@@ -428,6 +432,7 @@ func writeThroughCache(ctx context.Context, resourceType string, data json.RawMe
 	// ID overrides and the generic partition use the stored name. The spec
 	// key is only for matching an envelope field to this resource.
 	storedType := localWriteResourceType(db, resourceType)
+	queryParams := store.MergePathQueryParams(path, params)
 
 	// Collect items to upsert from various response shapes
 	var items []json.RawMessage
@@ -485,7 +490,7 @@ func writeThroughCache(ctx context.Context, resourceType string, data json.RawMe
 					}
 				}
 				if !looksLikeListEnvelope {
-					_, _, _ = db.UpsertBatch(storedType, []json.RawMessage{data})
+					_, _, _ = db.UpsertBatchWithQuery(storedType, queryParams, []json.RawMessage{data})
 					return
 				}
 			}
@@ -493,7 +498,7 @@ func writeThroughCache(ctx context.Context, resourceType string, data json.RawMe
 	}
 
 	if len(items) > 0 {
-		_, _, _ = db.UpsertBatch(storedType, items)
+		_, _, _ = db.UpsertBatchWithQuery(storedType, queryParams, items)
 	}
 }
 

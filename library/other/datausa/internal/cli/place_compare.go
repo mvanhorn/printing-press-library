@@ -40,31 +40,35 @@ Use this command to compare two or more places on the same measures. Do NOT use 
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, "place compare")
-			}
-			if len(args) < 2 {
+			if len(args) < 2 && !(dryRunOK(flags) && requiredInputWaived()) {
 				_ = cmd.Usage()
-				return usageErr(fmt.Errorf("give at least two places, e.g. 'place compare Seattle Denver'"))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("give at least two places, e.g. 'place compare Seattle Denver'")))
 			}
 			if len(args) > 10 {
-				return usageErr(fmt.Errorf("compare at most 10 places at once (got %d)", len(args)))
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("compare at most 10 places at once (got %d)", len(args))))
 			}
 			measures := headlineMeasures
 			if strings.TrimSpace(flagMeasures) != "" {
 				measures = nil
+				seenMeasures := map[string]bool{}
 				for _, name := range strings.Split(flagMeasures, ",") {
 					m, err := lookupHeadline(name)
 					if err != nil {
-						return usageErr(err)
+						return dryRunValidationErr(cmd, flags, usageErr(err))
 					}
-					measures = append(measures, m)
+					if !seenMeasures[m.Key] {
+						seenMeasures[m.Key] = true
+						measures = append(measures, m)
+					}
 				}
 			}
 			if flagLevel != "" {
 				if _, err := lookupGeoLevel(flagLevel); err != nil {
-					return usageErr(err)
+					return dryRunValidationErr(cmd, flags, usageErr(err))
 				}
+			}
+			if dryRunOK(flags) {
+				return writeDryRun(cmd.OutOrStdout(), flags, "place compare")
 			}
 			c, err := flags.newClient()
 			if err != nil {
