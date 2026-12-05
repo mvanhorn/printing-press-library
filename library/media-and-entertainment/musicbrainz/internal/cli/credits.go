@@ -89,13 +89,16 @@ such as the instrument played, and the track it applies to).`, "\n"),
 			case err == nil:
 				entity["type"], entity["title"], entity["artist"] = "recording", str(rec, "title"), artistCreditString(rec)
 				collectArtistRels(rec, "recording", str(rec, "title"), seen, &rows)
-				works := 0
+				// Every linked work is fetched (a medley can link many); requests
+				// go through the client's shared 1 req/s pacing.
+				fetchedWorks := map[string]bool{}
 				for _, rel := range objs(rec, "relations") {
-					if str(rel, "target-type") != "work" || works >= 3 {
+					workID := str(obj(rel, "work"), "id")
+					if str(rel, "target-type") != "work" || workID == "" || fetchedWorks[workID] {
 						continue
 					}
-					works++
-					w, werr := mbGetObject(ctx, c, "/work/"+str(obj(rel, "work"), "id"), map[string]string{"inc": "artist-rels"})
+					fetchedWorks[workID] = true
+					w, werr := mbGetObject(ctx, c, "/work/"+workID, map[string]string{"inc": "artist-rels"})
 					if werr != nil {
 						return classifyAPIError(cmd.OutOrStdout(), werr, flags)
 					}

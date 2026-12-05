@@ -111,6 +111,13 @@ Exit codes & warnings:
   --strict to exit non-zero on any per-resource failure. Exit is always
   non-zero when every selected resource failed, regardless of --strict.
 
+MusicBrainz scoping:
+  MusicBrainz lists entities only for a search query or a linked-entity
+  browse, so the default run syncs genre only. Every other resource needs
+  --resource-param <resource>:query=<lucene> or
+  --resource-param <resource>:<linked-entity>=<mbid>; an unscoped resource
+  is refused with a usage error instead of an HTTP 400.
+
 Resource scoping:
   --resources runs the named top-level resources, plus any parent-keyed
   dependent whose own name is listed OR whose parent table is listed.
@@ -120,10 +127,12 @@ Resource scoping:
   parent. To run a dependent without re-syncing its parent, list only
   the dependent by name; the parent table must already be populated
   from a prior sync.`,
-		Example: `  # Sync all resources
+		Example: `  # Sync the genre vocabulary (the only resource MusicBrainz lists unscoped)
   musicbrainz-pp-cli sync
-  # Sync specific resources only
-  musicbrainz-pp-cli sync --resources area,artist
+  # Sync one artist's release groups (browse scoped to a linked MBID)
+  musicbrainz-pp-cli sync --resources release-group --resource-param release-group:artist=a74b1b7f-71a5-4011-9441-d0b5e4122711
+  # Sync artists matching a search query
+  musicbrainz-pp-cli sync --resources artist --resource-param artist:query=radiohead
 
   # Full resync (ignore previous checkpoint)
   musicbrainz-pp-cli sync --full
@@ -195,6 +204,9 @@ Resource scoping:
 			// If no specific resources, sync top-level resources
 			if len(resources) == 0 {
 				resources = defaultSyncResources()
+			}
+			if err := mbCheckSyncScope(resources, userParams); err != nil {
+				return usageErr(err)
 			}
 
 			// --full drops the resume cursor for the scope this run will walk.
@@ -2549,20 +2561,8 @@ func parseRestSyncTimestamp(value string) (time.Time, bool) {
 }
 
 func defaultSyncResources() []string {
-	return []string{
-		"area",
-		"artist",
-		"event",
-		"genre",
-		"instrument",
-		"label",
-		"place",
-		"recording",
-		"release",
-		"release-group",
-		"series",
-		"work",
-	}
+	// MusicBrainz serves only genre without a query or linked-entity scope.
+	return mbDefaultSyncResources()
 }
 
 // knownSyncResourceNames returns every resource name sync will accept —

@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/musicbrainz/internal/client"
@@ -37,31 +38,65 @@ type tracklistView struct {
 const tracklistInc = "recordings+media+artist-credits+labels+isrcs+release-groups"
 
 // pickEditionForGroup returns the earliest official release in a release group.
+// maxEditionPages bounds the release-group browse (100 releases per page); no
+// MusicBrainz release group comes close to 2,000 editions.
+const maxEditionPages = 20
+
+// browseGroupReleases pages through every release in a release group
+// (optionally filtered by status) so the earliest edition is chosen from the
+// whole set, not just the first page.
+func browseGroupReleases(ctx context.Context, c *client.Client, groupID, status string) ([]mbObject, error) {
+	var all []mbObject
+	for page := 0; page < maxEditionPages; page++ {
+		params := map[string]string{"release-group": groupID, "limit": "100", "offset": strconv.Itoa(len(all))}
+		if status != "" {
+			params["status"] = status
+		}
+		res, err := mbGetObject(ctx, c, "/release", params)
+		if err != nil {
+			return nil, err
+		}
+		batch := objs(res, "releases")
+		all = append(all, batch...)
+		total, _ := num(res, "release-count")
+		if len(batch) == 0 || float64(len(all)) >= total {
+			break
+		}
+	}
+	return all, nil
+}
+
+// earlierDate orders MusicBrainz dates by year first, then prefers a full
+// date over a year-only one, so "1997-05-21" is not beaten by a bare "1997".
+// Empty dates sort last.
+func earlierDate(a, b string) bool {
+	if (a == "") != (b == "") {
+		return b == ""
+	}
+	if len(a) >= 4 && len(b) >= 4 && a[:4] != b[:4] {
+		return a[:4] < b[:4]
+	}
+	if len(a) != len(b) {
+		return len(a) > len(b)
+	}
+	return a < b
+}
+
 func pickEditionForGroup(ctx context.Context, c *client.Client, groupID string) (string, error) {
-	res, err := mbGetObject(ctx, c, "/release", map[string]string{"release-group": groupID, "status": "official", "limit": "100"})
+	releases, err := browseGroupReleases(ctx, c, groupID, "official")
 	if err != nil {
 		return "", err
 	}
-	releases := objs(res, "releases")
 	if len(releases) == 0 {
-		res, err = mbGetObject(ctx, c, "/release", map[string]string{"release-group": groupID, "limit": "100"})
-		if err != nil {
+		if releases, err = browseGroupReleases(ctx, c, groupID, ""); err != nil {
 			return "", err
 		}
-		releases = objs(res, "releases")
 	}
 	if len(releases) == 0 {
 		return "", notFoundErr(fmt.Errorf("release group %s has no releases", groupID))
 	}
 	sort.SliceStable(releases, func(i, j int) bool {
-		di, dj := str(releases[i], "date"), str(releases[j], "date")
-		if di == "" {
-			return false
-		}
-		if dj == "" {
-			return true
-		}
-		return di < dj
+		return earlierDate(str(releases[i], "date"), str(releases[j], "date"))
 	})
 	return str(releases[0], "id"), nil
 }

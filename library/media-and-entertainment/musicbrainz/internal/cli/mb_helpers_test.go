@@ -145,3 +145,54 @@ func TestParseDurationRejectsBadValues(t *testing.T) {
 		}
 	}
 }
+
+func TestYouTubeIDs(t *testing.T) {
+	cases := map[string]string{
+		"https://www.youtube.com/watch?v=abc123":                   "abc123",
+		"https://youtu.be/xyz789":                                  "xyz789",
+		"https://www.youtube.com/shorts/sh0rt":                     "sh0rt",
+		"https://www.youtube.com/channel/UCc4K7bAqpdBP8jh1j9XZAww": "UCc4K7bAqpdBP8jh1j9XZAww",
+		"https://www.youtube.com/watch":                            "",
+	}
+	for in, want := range cases {
+		if s, id := externalService(in); s != "youtube" || id != want {
+			t.Errorf("externalService(%q) = (%q, %q), want (youtube, %q)", in, s, id, want)
+		}
+	}
+}
+
+func TestRelationTarget(t *testing.T) {
+	rg := map[string]any{"id": "rg1"}
+	if got := relationTarget(mbObject{"target-type": "release_group", "release_group": rg}); str(got, "id") != "rg1" {
+		t.Errorf("underscore key not read: %v", got)
+	}
+	if got := relationTarget(mbObject{"target-type": "release_group", "release-group": rg}); str(got, "id") != "rg1" {
+		t.Errorf("hyphen key not read: %v", got)
+	}
+}
+
+func TestEarlierDate(t *testing.T) {
+	if !earlierDate("1997-05-21", "1997") || earlierDate("1997", "1997-05-21") {
+		t.Error("full date should beat a same-year bare year")
+	}
+	if !earlierDate("1996", "1997-01-01") || !earlierDate("2000", "") {
+		t.Error("earlier year first, empty last")
+	}
+}
+
+func TestSyncScope(t *testing.T) {
+	if err := mbCheckSyncScope([]string{"genre"}, &syncUserParams{}); err != nil {
+		t.Errorf("genre needs no scope: %v", err)
+	}
+	if err := mbCheckSyncScope([]string{"artist"}, &syncUserParams{}); err == nil {
+		t.Error("unscoped artist sync should be refused")
+	}
+	p := &syncUserParams{perResource: map[string]map[string]string{"artist": {"query": "radiohead"}}}
+	if err := mbCheckSyncScope([]string{"artist"}, p); err != nil {
+		t.Errorf("artist with query should pass: %v", err)
+	}
+	p = &syncUserParams{perResource: map[string]map[string]string{"artist": {"limit": "50"}}}
+	if err := mbCheckSyncScope([]string{"artist"}, p); err == nil {
+		t.Error("paging keys are not a scope")
+	}
+}

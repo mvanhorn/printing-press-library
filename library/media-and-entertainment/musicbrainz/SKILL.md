@@ -328,6 +328,9 @@ Global format flags share one contract on promoted, novel, sync, and `--deliver`
   ```
 - **Previewable** — `--dry-run` shows the request without sending. A completed dry run exits 0 with `"success": true` and `"dry_run": true` and no HTTP `status`; validation failures still exit non-zero with `"success": false`.
 - **Offline-friendly** — sync/search commands can use the local SQLite store when available
+
+MusicBrainz lists entities only for a search query or a linked-entity browse, so a bare `sync` copies the genre vocabulary only. Scope any other resource: `musicbrainz-pp-cli sync --resources artist --resource-param artist:query=radiohead` or `musicbrainz-pp-cli sync --resources release-group --resource-param release-group:artist=a74b1b7f-71a5-4011-9441-d0b5e4122711`. An unscoped resource is refused with exit 2.
+
 - **Non-interactive** — never prompts, every input is a flag
 - **Read-only** — do not use this CLI for create, update, delete, publish, comment, upvote, invite, order, send, or other mutating requests
 

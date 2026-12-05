@@ -264,8 +264,8 @@ func externalService(raw string) (service, id string) {
 		return "deezer", last
 	case strings.HasSuffix(host, "tidal.com"):
 		return "tidal", last
-	case strings.HasSuffix(host, "youtube.com"):
-		return "youtube", last
+	case strings.HasSuffix(host, "youtube.com"), host == "youtu.be":
+		return "youtube", youtubeID(host, u, segs, last)
 	case strings.HasSuffix(host, "soundcloud.com"):
 		return "soundcloud", last
 	case strings.HasSuffix(host, "last.fm"):
@@ -307,4 +307,30 @@ func emitRows(cmd *cobra.Command, flags *rootFlags, envelope any, rows any) erro
 		return nil
 	}
 	return printAutoTable(cmd.OutOrStdout(), items)
+}
+
+// youtubeID extracts the identifier from a YouTube link: the v= parameter for
+// watch links, the path segment after /shorts/, /embed/ or /live/, the first
+// path segment of a youtu.be short link, and otherwise the last path segment
+// (channel and user IDs).
+func youtubeID(host string, u *url.URL, segs []string, last string) string {
+	if host == "youtu.be" {
+		if len(segs) > 0 {
+			return segs[0]
+		}
+		return ""
+	}
+	if v := u.Query().Get("v"); v != "" {
+		return v
+	}
+	if len(segs) >= 2 {
+		switch segs[0] {
+		case "shorts", "embed", "live", "v":
+			return segs[1]
+		}
+	}
+	if last == "watch" {
+		return ""
+	}
+	return last
 }

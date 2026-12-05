@@ -72,6 +72,10 @@ func resolveOne(ctx context.Context, c *client.Client, input, mbidType string) (
 	kind, norm := classifyIdentifier(input)
 	out := resolveResult{Input: input, Kind: kind, Query: norm, Entities: []resolvedEntity{}}
 	add := func(t string, m mbObject, relation string) {
+		if str(m, "id") == "" {
+			// Never report a relation whose target object could not be read.
+			return
+		}
 		name := str(m, "name")
 		if name == "" {
 			name = str(m, "title")
@@ -119,8 +123,7 @@ func resolveOne(ctx context.Context, c *client.Client, input, mbidType string) (
 		}
 		if err == nil {
 			for _, rel := range objs(res, "relations") {
-				t := str(rel, "target-type")
-				add(strings.ReplaceAll(t, "_", "-"), obj(rel, strings.ReplaceAll(t, "-", "_")), str(rel, "type"))
+				add(strings.ReplaceAll(str(rel, "target-type"), "_", "-"), relationTarget(rel), str(rel, "type"))
 			}
 		}
 	case "mbid":
@@ -285,4 +288,17 @@ func toggleWWW(raw string) string {
 		u.Host = "www." + u.Host
 	}
 	return u.String()
+}
+
+// relationTarget returns a relation's nested target object. MusicBrainz JSON
+// names it after target-type, which uses underscores ("release_group"); the
+// hyphenated spelling is accepted too so a format change cannot yield empty IDs.
+func relationTarget(rel mbObject) mbObject {
+	t := str(rel, "target-type")
+	for _, key := range []string{t, strings.ReplaceAll(t, "-", "_"), strings.ReplaceAll(t, "_", "-")} {
+		if m := obj(rel, key); m != nil {
+			return m
+		}
+	}
+	return nil
 }

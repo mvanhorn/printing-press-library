@@ -527,6 +527,9 @@ This CLI is designed for AI agent consumption:
 - **Previewable** - `--dry-run` shows the request without sending
 - **Read-only by default** - this CLI does not create, update, delete, publish, send, or mutate remote resources
 - **Offline-friendly** - sync/search commands can use the local SQLite store when available
+
+MusicBrainz lists entities only for a search query or a linked-entity browse, so a bare `sync` copies the genre vocabulary only. Scope any other resource: `musicbrainz-pp-cli sync --resources artist --resource-param artist:query=radiohead` or `musicbrainz-pp-cli sync --resources release-group --resource-param release-group:artist=a74b1b7f-71a5-4011-9441-d0b5e4122711`. An unscoped resource is refused with exit 2.
+
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
 Exit codes: `0` success, `2` usage error, `3` not found, `5` API error, `7` rate limited or blocked, `10` config error.
