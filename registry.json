@@ -24593,6 +24593,53 @@
       }
     },
     {
+      "name": "osv",
+      "category": "developer-tools",
+      "api": "OSV",
+      "description": "Audit lockfiles against OSV.dev from the terminal: minimum safe versions, severity gates, and lockfile diffs without running any project tooling.",
+      "homepage": "https://osv.dev",
+      "search_terms": [
+        "osv",
+        "osv-pp-cli",
+        "Audit lockfiles against OSV.dev from the terminal: minimum safe versions, severity gates, and lockfile diffs without running any project tooling.",
+        "Fix plan",
+        "fixes",
+        "Get the minimum safe upgrade version for every vulnerable dependency in your lockfiles.",
+        "Severity gate",
+        "gate",
+        "Fail a build only when a dependency has a vulnerability at or above a severity threshold, with expiring ignores.",
+        "Lockfile diff",
+        "diff",
+        "See which vulnerabilities a lockfile change introduces, resolves, or leaves in place.",
+        "Exposure sweep",
+        "exposed",
+        "Answer whether a CVE or GHSA affects any of your lockfiles, matching through aliases.",
+        "Upgrade check",
+        "bump-check",
+        "Compare two versions of one package and see which advisories the upgrade fixes and which remain."
+      ],
+      "path": "library/developer-tools/osv",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "osv-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "oura",
       "category": "health",
       "api": "Oura",
