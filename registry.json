@@ -31639,6 +31639,60 @@
       }
     },
     {
+      "name": "swiss-transport",
+      "category": "travel",
+      "api": "Swiss public transport (transport.opendata.ch)",
+      "description": "Swiss trains, trams, buses and boats from the terminal: connections, departure boards, delays, prices and where to stand on the platform.",
+      "homepage": "https://transport.opendata.ch",
+      "search_terms": [
+        "swiss-transport",
+        "Swiss public transport (transport.opendata.ch)",
+        "swiss-transport-pp-cli",
+        "Swiss trains, trams, buses and boats from the terminal: connections, departure boards, delays, prices and where to stand on the platform.",
+        "Plan and price",
+        "price",
+        "Get the next connections between two stations with the full and half-fare ticket price in both classes, in one call.",
+        "Next departures A to B",
+        "next",
+        "See the next few connections between two stations as one compact row each, with platform, delay, changes and crowding.",
+        "Transfer slack",
+        "transfers",
+        "See how many minutes you have at each change, with real-time delays applied, and which changes are tight or already missed.",
+        "Station delay summary",
+        "delays",
+        "Count on-time, late and cancelled departures at a station, with median and worst delays.",
+        "Follow a train",
+        "follow",
+        "See where a specific train is now: last stop passed, next stop, current delay and remaining stops.",
+        "Where to stand",
+        "coach",
+        "Find which platform sector to wait at for 1st class, bicycles, family, restaurant or wheelchair coaches on your next train.",
+        "Last connection home",
+        "last",
+        "Find the last connection of the day between two stations."
+      ],
+      "path": "library/travel/swiss-transport",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "swiss-transport-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 7,
+        "public_tool_count": 7,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "synology",
       "category": "devices",
       "api": "Synology",
