@@ -10,7 +10,10 @@ require (
 
 require modernc.org/sqlite v1.37.0
 
-require github.com/mark3labs/mcp-go v0.57.0
+require (
+	github.com/mark3labs/mcp-go v0.57.0
+	github.com/yuin/goldmark v1.8.7
+)
 
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect

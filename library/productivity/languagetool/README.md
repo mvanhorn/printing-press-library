@@ -312,7 +312,7 @@ All commands are read-only against LanguageTool. Local state (check history, the
 
 ### Checking
 
-- **`languagetool-pp-cli check [file...]`** - Grammar-, style- and spell-check `--text`, files, or stdin. Output is `file:line:col: [RULE] message (suggest: ...)` for humans and `{files, matches[], total}` as JSON (wrapped in `results` under `--agent`). Markdown files skip code, URLs and markup automatically. Filters: `--rule`, `--category`, `--issue-type`; server options: `--language`, `--level picky`, `--mother-tongue`, `--enabled-rules`, `--disabled-rules`, `--enabled-categories`, `--disabled-categories`, `--enabled-only`, `--data`. `--fail-on-match` exits 1 for CI.
+- **`languagetool-pp-cli check [file...]`** - Grammar-, style- and spell-check `--text`, files, or stdin. Output is `file:line:col: [RULE] message (suggest: ...)` for humans and `{files, matches[], total}` as JSON (wrapped in `results` under `--agent`). Markdown files are parsed as CommonMark (goldmark), so fenced and indented code, inline code, HTML blocks and tags, URLs and markup are skipped automatically, including inside list items and blockquotes. Filters: `--rule`, `--category`, `--issue-type`; server options: `--language`, `--level picky`, `--mother-tongue`, `--enabled-rules`, `--disabled-rules`, `--enabled-categories`, `--disabled-categories`, `--enabled-only`, `--data`. `--fail-on-match` exits 1 for CI.
 - **`languagetool-pp-cli fix [file]`** - Apply the top suggestion of each match and print the corrected text (files are never modified).
 - **`languagetool-pp-cli languages`** - List supported languages (`name`, `code`, `longCode`).
 

@@ -12,21 +12,21 @@
   "live_happy_path_runs": [
     {
       "command": "words add",
-      "source_fingerprint": "fffaec311f1c83bc0cd53314be4d7f64ac675c1c6f7dbd64ffcf2dda0ac4f1ca",
-      "ran_at": "2026-12-05T12:47:09.423115Z",
+      "source_fingerprint": "de84ebbd1d89163e094ca02bed85004a4301f061ec3f30bdb1cc0d54b49e64c1",
+      "ran_at": "2026-12-05T13:03:45.969679Z",
       "reused": true
     }
   ],
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "fffaec311f1c83bc0cd53314be4d7f64ac675c1c6f7dbd64ffcf2dda0ac4f1ca",
+  "source_fingerprint": "de84ebbd1d89163e094ca02bed85004a4301f061ec3f30bdb1cc0d54b49e64c1",
   "source_files": {
     "cmd/languagetool-pp-cli/main.go": "bfb38610698bcb6d0e89ef6edd5f8e80135b223df9c3ee21a759f274c042575f",
     "cmd/languagetool-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
     "cmd/languagetool-pp-mcp/main.go": "7e9283e2757f8db9d7b844fb0b569f23382db8b41a9329a9bce0145c4ad7c91b",
-    "go.mod": "0a74348cd68b0f80a7301cf6d1c44f781b32b23581602c8e9dfb2bfd63cfda5e",
-    "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
+    "go.mod": "dae7eb816684af32eaefbb5c837565c0a517ce66181010d1ca834e615c3a0cf0",
+    "go.sum": "3f6394dbf7d82579d0c6b39e6d13ab0e62f4c10af5d1abad1cebdc74ef19ce51",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/agent_context.go": "1cc71a5cdc0f146c2deebea49a810ff6c2df37d549a3a5bad408cc08c966b6a6",
     "internal/cli/baseline.go": "49e9cdcf8ed95d93d968263acec1be09a68457b669fc377e1c4f56a580d43385",
@@ -176,9 +176,10 @@
     "internal/lt/filter.go": "49053977ef5279c39c84e1ca5ca660b1e9f8a642ffff0056918fd86d55345767",
     "internal/lt/gitdiff.go": "34ce6a9e564a4211a9f052cc44d40bd0192116945c3a359c4256c2f1cf22f61d",
     "internal/lt/history.go": "a75a0a72ff4cb74b75f4df6cd7b613b6b3c47e78200bbcf7fa696d34a25cdaa2",
-    "internal/lt/lt_test.go": "cf6e555c18f3466028e8eee223b34b95f929dd14d9ac671eb780749a07eeb93f",
+    "internal/lt/lt_test.go": "392500b83ddf5f2f0e05b3e9fa10ca591fab65323d96b8bfd25da5d2c59d68d6",
+    "internal/lt/markdown_ast.go": "ffdbff4bc80adf3c38f17356502b81a9e93bc1f9a3a0bccec0ea6f405967ee6d",
     "internal/lt/report.go": "f86a91b6d052ffad4a497ca5c5b7ed9a30dd94346fac377d4bb1fb46022a6dff",
-    "internal/lt/text.go": "528322a3582ecafc8a504f3366f527754846e7601a289c024b37e72179fda078",
+    "internal/lt/text.go": "14980472004a0c45fd84a1ffa1ed3e4b39d4014d5730b8dba6da6d4865e3a859",
     "internal/lt/types.go": "05ce3c370b20d979af73094de6a64837a1c94d9f5fa0f8b18854e0b7c40e4275",
     "internal/mcp/bound/bound.go": "8ba1df4469e58bc32886a453e0f93f0662d84cfc4250e8e03b058fd7ddbb017d",
     "internal/mcp/bound/bound_test.go": "8cb8974032989b7c62d61173bc5ffc4fea319300aa6599363e6f69b11aacc04d",

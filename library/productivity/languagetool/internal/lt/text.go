@@ -95,14 +95,11 @@ func PlainSegments(doc string) []Segment {
 }
 
 var (
-	reInlineCode = regexp.MustCompile("`[^`\n]+`")
 	reLinkTarget = regexp.MustCompile(`\]\([^)\s]*(?:\s+"[^"]*")?\)`)
 	// reLink matches an inline link or image so its opening "[" (or "![")
 	// can be masked together with the "](target)" tail; masking only the
 	// tail left an unpaired "[" that LanguageTool flagged on every link.
 	reLink       = regexp.MustCompile(`!?\[([^\[\]\n]*)\]\([^)\s]*(?:\s+"[^"]*")?\)`)
-	reHTMLTag    = regexp.MustCompile(`</?[A-Za-z][^>\n]*>`)
-	reHTMLCmt    = regexp.MustCompile(`(?s)<!--.*?-->`)
 	reBareURL    = regexp.MustCompile(`https?://[^\s)>\]]+`)
 	reHeading    = regexp.MustCompile(`(?m)^[ \t]{0,3}#{1,6}[ \t]+`)
 	reListMarker = regexp.MustCompile(`(?m)^[ \t]*(?:[-*+]|\d+[.)])[ \t]+`)
@@ -113,179 +110,6 @@ var (
 type span struct {
 	start, end int
 	interpret  string
-}
-
-// FencedCodeSpans returns [start, end) byte ranges of CommonMark fenced code
-// blocks. It follows the block structure that matters for fences:
-//
-//   - A fence opens with 3+ backticks or tildes indented at most three spaces
-//     past its container (list item content column and/or blockquote
-//     markers) and closes on a line of the same character, at least as long,
-//     with nothing after it.
-//   - A fence inside a list item or blockquote also closes when that
-//     container ends: a non-blank line indented less than the item's content
-//     column, or a line with fewer ">" markers.
-//   - A top-level fence that never closes runs to the end of the document.
-//   - Fence-looking lines inside an HTML comment block ("<!--" at the start
-//     of a line, through the line containing "-->") are not fences.
-func FencedCodeSpans(doc string) [][2]int {
-	type openBlock struct {
-		start   int  // byte offset where the block starts
-		comment bool // HTML comment block rather than a fence
-		ch      byte
-		n       int
-		bq      int // blockquote depth of the container
-		indent  int // list content column of the container
-	}
-	var out [][2]int
-	var blk *openBlock
-	listIndent, listBQ := 0, 0
-	pos, prevEnd := 0, 0
-	for pos < len(doc) {
-		lineEnd := len(doc)
-		next := len(doc)
-		if i := strings.IndexByte(doc[pos:], '\n'); i >= 0 {
-			lineEnd = pos + i
-			next = lineEnd + 1
-		}
-		line := doc[pos:lineEnd]
-		if blk != nil {
-			depth, rest := stripBlockquotes(line, blk.bq)
-			ended := depth < blk.bq || (strings.TrimSpace(rest) != "" && leadingSpaces(rest) < blk.indent)
-			if ended {
-				// The container ended: the block closes implicitly before
-				// this line, which is then scanned as ordinary content.
-				if !blk.comment {
-					out = append(out, [2]int{blk.start, prevEnd})
-				}
-				blk = nil
-				continue
-			}
-			body := stripSpaces(rest, blk.indent)
-			if blk.comment {
-				if strings.Contains(body, "-->") {
-					blk = nil
-				}
-			} else if ch, n, info, ok := fenceRun(body); ok && ch == blk.ch && n >= blk.n && strings.TrimSpace(info) == "" {
-				out = append(out, [2]int{blk.start, lineEnd})
-				blk = nil
-			}
-			prevEnd, pos = lineEnd, next
-			continue
-		}
-		depth, rest := stripBlockquotes(line, -1)
-		if depth != listBQ {
-			listIndent, listBQ = 0, depth
-		}
-		lead := leadingSpaces(rest)
-		item := listItemContent(rest, listIndent)
-		if strings.TrimSpace(rest) != "" && lead < listIndent && item < 0 {
-			listIndent = 0
-		}
-		indent := minInt(lead, listIndent)
-		body := stripSpaces(rest, indent)
-		if item >= 0 {
-			// The item's own first line can open a block: "- ```".
-			listIndent, indent, body = item, item, rest[minInt(item, len(rest)):]
-		}
-		if ch, n, info, ok := fenceRun(body); ok && !(ch == '`' && strings.ContainsRune(info, '`')) {
-			blk = &openBlock{start: pos, ch: ch, n: n, bq: depth, indent: indent}
-		} else if t := stripSpaces(body, 3); strings.HasPrefix(t, "<!--") && !strings.Contains(t[4:], "-->") {
-			blk = &openBlock{start: pos, comment: true, bq: depth, indent: indent}
-		}
-		prevEnd, pos = lineEnd, next
-	}
-	if blk != nil && !blk.comment {
-		out = append(out, [2]int{blk.start, len(doc)})
-	}
-	return out
-}
-
-// stripBlockquotes removes up to max ">" markers (each after at most three
-// spaces, with one optional following space); max < 0 removes all of them.
-// It returns how many were removed and the rest of the line.
-func stripBlockquotes(line string, max int) (int, string) {
-	depth := 0
-	for max < 0 || depth < max {
-		lead := leadingSpaces(line)
-		if lead > 3 || lead >= len(line) || line[lead] != '>' {
-			break
-		}
-		line = line[lead+1:]
-		if strings.HasPrefix(line, " ") {
-			line = line[1:]
-		}
-		depth++
-	}
-	return depth, line
-}
-
-var reListItem = regexp.MustCompile(`^( *)([-*+]|\d{1,9}[.)])( *)`)
-
-// listItemContent returns the content column of a list item line, or -1. A
-// marker may be indented up to three spaces past the enclosing item's
-// content column, which is how nested lists are written. An item that starts
-// blank, or whose text starts 5+ spaces after the marker, has its content
-// column one space after the marker.
-func listItemContent(line string, parent int) int {
-	m := reListItem.FindStringSubmatchIndex(line)
-	if m == nil || m[3]-m[2] > parent+3 {
-		return -1
-	}
-	markerEnd, spaces := m[5], m[7]-m[6]
-	if spaces == 0 && m[1] < len(line) {
-		return -1 // "-foo" or "1.5" is not a list item
-	}
-	if m[1] == len(line) || spaces >= 5 {
-		return markerEnd + 1
-	}
-	return markerEnd + spaces
-}
-
-func leadingSpaces(line string) int {
-	i := 0
-	for i < len(line) && line[i] == ' ' {
-		i++
-	}
-	return i
-}
-
-// stripSpaces removes up to n leading spaces.
-func stripSpaces(line string, n int) string {
-	i := 0
-	for i < len(line) && i < n && line[i] == ' ' {
-		i++
-	}
-	return line[i:]
-}
-
-func minInt(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
-// fenceRun reports whether line starts (after at most three spaces) with a
-// run of 3+ backticks or tildes, returning the character, run length and the
-// rest of the line.
-func fenceRun(line string) (byte, int, string, bool) {
-	i := 0
-	for i < len(line) && i < 3 && line[i] == ' ' {
-		i++
-	}
-	if i >= len(line) || (line[i] != '`' && line[i] != '~') {
-		return 0, 0, "", false
-	}
-	ch := line[i]
-	j := i
-	for j < len(line) && line[j] == ch {
-		j++
-	}
-	if j-i < 3 {
-		return 0, 0, "", false
-	}
-	return ch, j - i, line[j:], true
 }
 
 // MarkdownSegments splits a Markdown document into text and markup so that
@@ -327,17 +151,22 @@ func MarkdownSegments(doc string) []Segment {
 		}
 		spans = append(spans, span{start, end, interpret})
 	}
-	for _, loc := range FencedCodeSpans(doc) {
-		addLoc(loc[0], loc[1], "\n\n")
-	}
-	for _, loc := range reInlineCode.FindAllStringIndex(doc, -1) {
-		// Read inline code as a capitalized word at a sentence start so
-		// LanguageTool does not report UPPERCASE_SENTENCE_START on it.
-		interpret := "code"
-		if atSentenceStart(doc, loc[0]) {
-			interpret = "Code"
+	md := markdownMarkup(doc)
+	for _, m := range md {
+		if m.kind == mdBlock {
+			addLoc(m.start, m.end, "\n\n")
 		}
-		addLoc(loc[0], loc[1], interpret)
+	}
+	for _, m := range md {
+		if m.kind == mdCodeSpan {
+			// Read inline code as a capitalized word at a sentence start so
+			// LanguageTool does not report UPPERCASE_SENTENCE_START on it.
+			interpret := "code"
+			if atSentenceStart(doc, m.start) {
+				interpret = "Code"
+			}
+			addLoc(m.start, m.end, interpret)
+		}
 	}
 	for _, m := range reLink.FindAllStringSubmatchIndex(doc, -1) {
 		// m[2]:m[3] is the label; mask the opener and the "](target)" tail
@@ -346,15 +175,17 @@ func MarkdownSegments(doc string) []Segment {
 		addLoc(m[3], m[1], "")
 	}
 	add(reLinkTarget, "")
-	add(reHTMLCmt, "")
-	for _, loc := range reHTMLTag.FindAllStringIndex(doc, -1) {
+	for _, m := range md {
+		if m.kind != mdRawHTML {
+			continue
+		}
 		// A tag between spaces is a prose placeholder like "<files>"; read it
 		// as a word so masking does not leave a double space behind.
 		interpret := ""
-		if loc[0] > 0 && loc[1] < len(doc) && doc[loc[0]-1] == ' ' && doc[loc[1]] == ' ' {
+		if !strings.HasPrefix(doc[m.start:], "<!--") && m.start > 0 && m.end < len(doc) && doc[m.start-1] == ' ' && doc[m.end] == ' ' {
 			interpret = "code"
 		}
-		addLoc(loc[0], loc[1], interpret)
+		addLoc(m.start, m.end, interpret)
 	}
 	add(reBareURL, "link")
 	add(reHeading, "")

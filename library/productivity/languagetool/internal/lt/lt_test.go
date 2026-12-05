@@ -515,6 +515,8 @@ func TestFencedCodeSpansCommonMarkSpec(t *testing.T) {
 		{"comment in list item ends with item", "- <!--\n  ```\n- Real prose.\n", nil, []string{"Real prose."}},
 		{"inline code mentioning comment", "Use `<!--` here.\n```\ncode\n```\nafter\n", []string{"code"}, []string{"after"}},
 		{"fence content looking like comment", "```\n<!--\n```\nReal prose.\n", []string{"<!--"}, []string{"Real prose."}},
+		{"list then quote then fence", "1. Intro\n\n   > Quote\n\n   ~~~sh\n   echo teh\n   ~~~\n", []string{"echo teh"}, []string{"Intro", "Quote"}},
+		{"list then quote then unclosed fence then sibling", "1. Intro\n\n   > Quote\n\n   ~~~sh\n   echo teh\n2. This are wrong.\n", []string{"echo teh"}, []string{"This are wrong."}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -563,5 +565,34 @@ func TestUnclosedListFenceKeepsLaterProse(t *testing.T) {
 		if !found {
 			t.Fatalf("%q: prose after the list item was hidden", doc)
 		}
+	}
+}
+
+// Every code and raw HTML node is masked and everything else is checked,
+// following goldmark's CommonMark block structure.
+func TestMarkdownSegmentsMaskCodeAndHTMLNodes(t *testing.T) {
+	doc := "1. Intro\n\n   > Quote\n\n   ~~~sh\n   echo teh\n   ~~~\n\nPara one.\n\n    indented teh code\n\n<div>\nblock teh html\n</div>\n\nUse `teh flag` and <kbd>Ctrl</kbd> <!-- teh note --> here.\n"
+	var prose strings.Builder
+	for _, s := range MarkdownSegments(doc) {
+		if !s.Markup {
+			prose.WriteString(s.Text)
+		}
+	}
+	got := prose.String()
+	if strings.Contains(got, "teh") {
+		t.Fatalf("code or HTML checked as prose: %q", got)
+	}
+	for _, want := range []string{"Intro", "Quote", "Para one.", "Use", "Ctrl", "here."} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("prose %q was masked: %q", want, got)
+		}
+	}
+	// Segments still concatenate back to the document.
+	var all strings.Builder
+	for _, s := range MarkdownSegments(doc) {
+		all.WriteString(s.Text)
+	}
+	if all.String() != doc {
+		t.Fatal("segments do not reassemble the document")
 	}
 }
