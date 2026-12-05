@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T09:38:07.258855Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "bluesky",
+  "display_name": "Bluesky",
+  "cli_name": "bluesky-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:a351fc3fa181a3502deb23fea412585221231452d7296dc26c7c7de2662db1cf",
+  "run_id": "20261205-004332-d3668b6c",
+  "category": "social-and-messaging",
+  "description": "Read Bluesky without logging in: profiles, feeds, threads, search, and social graphs, plus follower diffs, amplifier rankings, and thread unrolling.",
+  "homepage": "https://bsky.app",
+  "mcp_binary": "bluesky-pp-mcp",
+  "mcp_tool_count": 33,
+  "mcp_public_tool_count": 33,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Thread flatten and unroll",
+      "command": "post flatten",
+      "description": "Turn any Bluesky thread URL into flat, ordered, citable rows, or unroll just the author's self-thread."
+    },
+    {
+      "name": "Account activity rollup",
+      "command": "activity",
+      "description": "See an account's posting mix, posts per day, top posts, hashtags, and link domains over a time window."
+    },
+    {
+      "name": "Follower diff",
+      "command": "graph diff",
+      "description": "Find out who followed or unfollowed an account since the last time you checked (unfollows are reported only when both runs read the full list)."
+    },
+    {
+      "name": "Fresh search hits",
+      "command": "fresh",
+      "description": "Re-run a post search (first page, up to 100 posts) and get only posts that earlier runs of the same query did not return."
+    },
+    {
+      "name": "Post amplifiers",
+      "command": "post amplifiers",
+      "description": "Rank a post's reposters and quoters by follower count (first 100 of each by default; raise --max-pages for more)."
+    },
+    {
+      "name": "Audience overlap",
+      "command": "graph overlap",
+      "description": "Compare two accounts' followers or follows: shared accounts, counts, and Jaccard similarity over the pages read (check the complete flags before treating them as totals)."
+    },
+    {
+      "name": "Starter pack members",
+      "command": "starterpack members",
+      "description": "Get the full member roster of a starter pack, enriched with follower and post counts."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Thread flatten and unroll",
+      "command": "post flatten",
+      "description": "Turn any Bluesky thread URL into flat, ordered, citable rows, or unroll just the author's self-thread."
+    },
+    {
+      "name": "Account activity rollup",
+      "command": "activity",
+      "description": "See an account's posting mix, posts per day, top posts, hashtags, and link domains over a time window."
+    },
+    {
+      "name": "Follower diff",
+      "command": "graph diff",
+      "description": "Find out who followed or unfollowed an account since the last time you checked (unfollows are reported only when both runs read the full list)."
+    },
+    {
+      "name": "Fresh search hits",
+      "command": "fresh",
+      "description": "Re-run a post search (first page, up to 100 posts) and get only posts that earlier runs of the same query did not return."
+    },
+    {
+      "name": "Post amplifiers",
+      "command": "post amplifiers",
+      "description": "Rank a post's reposters and quoters by follower count (first 100 of each by default; raise --max-pages for more)."
+    },
+    {
+      "name": "Audience overlap",
+      "command": "graph overlap",
+      "description": "Compare two accounts' followers or follows: shared accounts, counts, and Jaccard similarity over the pages read (check the complete flags before treating them as totals)."
+    },
+    {
+      "name": "Starter pack members",
+      "command": "starterpack members",
+      "description": "Get the full member roster of a starter pack, enriched with follower and post counts."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 46,
+    "total": 46,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 93,
+      "grade": "A",
+      "total": 93
+    }
+  }
+}
