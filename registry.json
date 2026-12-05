@@ -22658,6 +22658,57 @@
       }
     },
     {
+      "name": "openbrewerydb",
+      "category": "food-and-dining",
+      "api": "Open Brewery DB",
+      "description": "Find breweries by place, type or radius, with real distances, crawl routes and an offline copy of the whole dataset.",
+      "homepage": "https://www.openbrewerydb.org",
+      "search_terms": [
+        "openbrewerydb",
+        "Open Brewery DB",
+        "openbrewerydb-pp-cli",
+        "Find breweries by place, type or radius, with real distances, crawl routes and an offline copy of the whole dataset.",
+        "Radius search with distances",
+        "near",
+        "Breweries within a real radius of a point, nearest first, with distance on every row and closed or planned breweries hidden by default.",
+        "Brewery crawl planner",
+        "crawl",
+        "An ordered visit route of N open breweries from a starting point, with per-leg and total distance.",
+        "Constrained random pick",
+        "pick",
+        "Random breweries that match a city, state, type or country filter, open-only by default.",
+        "Snapshot changes",
+        "changes",
+        "After a sync, lists breweries added, removed, closed, retyped or moved since the baseline you saved with changes --save-baseline.",
+        "Data-quality gaps",
+        "gaps",
+        "After a sync, counts and lists breweries missing coordinates, phone or website, or with malformed US postal codes, grouped by state or country.",
+        "Density hotspots",
+        "hotspots",
+        "After a sync, ranks geographic clusters of breweries on an equal-size grid, with count, centroid and top cities per cell."
+      ],
+      "path": "library/food-and-dining/openbrewerydb",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "openbrewerydb-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 5,
+        "public_tool_count": 5,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "openfda",
       "category": "developer-tools",
       "api": "OpenFDA",
