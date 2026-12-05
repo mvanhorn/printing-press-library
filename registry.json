@@ -11111,6 +11111,12 @@
         "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs."
       ],
       "path": "library/other/figshare",
+      "release": {
+        "cli_name": "figshare-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T13:18:36Z",
+        "source_commit": "02ab7477971f6bf1488ca7bae07a78ccf51b6b88"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
