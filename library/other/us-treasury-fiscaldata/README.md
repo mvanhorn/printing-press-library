@@ -93,11 +93,11 @@ Requires Claude Desktop 1.0.0 or later. Pre-built bundles ship for macOS Apple S
 <details>
 <summary>Manual JSON config (advanced)</summary>
 
-If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install the MCP binary and configure it manually.
-
+If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install the MCP binary and its companion CLI, then configure the server manually. The answer and table tools run through the companion `us-treasury-fiscaldata-pp-cli` binary, so both must be on your PATH.
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/cmd/us-treasury-fiscaldata-pp-mcp@latest
+go install github.com/mvanhorn/printing-press-library/library/other/us-treasury-fiscaldata/cmd/us-treasury-fiscaldata-pp-cli@latest
 ```
 
 Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):

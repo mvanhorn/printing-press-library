@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "a8987c6ad804fed8fa570a93f204e239f1eeb9985ca8298a0882005c72ce2911",
+  "source_fingerprint": "3b0c6c3808f7d453e7f8ef6923728089e41f700c263c207865b5c4fe4bb59912",
   "source_files": {
     "cmd/us-treasury-fiscaldata-pp-cli/main.go": "e1369a8008f04120254658cbcdf75ebd9e13c353b7064ca06855f50d34d7483f",
     "cmd/us-treasury-fiscaldata-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -82,6 +82,7 @@
     "internal/cli/federal-investments-program-statement-of-account_fip-statement-of-account-table2.go": "9fd82dc10a8b9c97475dd44cccc771330b630f9aad37578ae2aec0503f57d39f",
     "internal/cli/federal-investments-program-statement-of-account_fip-statement-of-account-table3.go": "791fbdfdd89ee2eb88db8b09fccba88e210fd8a94f96e3cdb2690db7c6c6efa5",
     "internal/cli/feedback.go": "e91cf4614aef50559bc3066fddf4bc1aa3812d4147e10217003b148f386b5afe",
+    "internal/cli/fiscal_answers_test.go": "9f1097ae245f8427d60c25e9e8c1fcf36993c07284410f9095fe71f7aa1eaf8c",
     "internal/cli/fiscal_helpers.go": "dc8d111e2304c6c0f53639503c0adbcb92eb679863acd852d606d3ac479caee1",
     "internal/cli/fiscal_helpers_test.go": "b749a0fa88a7eb1ce3669115b0b2abb0fa9a23ec69da3656720cbbbbb4e5f787",
     "internal/cli/frn-daily-indexes.go": "57f1ad4977affc1f92e84385135c48a220961fa9ec2503fc081c07202998d0ff",
