@@ -36,9 +36,10 @@ func newNovelClassOverlapCmd(flags *rootFlags) *cobra.Command {
 		Use:   "class-overlap <drug> <drug> [drug...]",
 		Short: "Show drug classes shared by two or more drugs in a medication list.",
 		Long: strings.Trim(`
-Resolves each drug to an RXCUI, looks up its RxClass classes, and lists every
-class (ATC, EPC, MoA and VA by default) that two or more drugs share. This is a
-mechanical terminology check, not clinical advice about duplication.`, "\n"),
+Resolves each drug name or NDC to an RXCUI (numeric RXCUIs are used as-is),
+looks up its RxClass classes, and lists every class (ATC, EPC, MoA and VA by
+default) that two or more drugs share. This is a mechanical terminology check,
+not clinical advice about duplication.`, "\n"),
 		Example: strings.Trim(`
   rxnorm-pp-cli class-overlap lisinopril benazepril metoprolol --agent
   rxnorm-pp-cli class-overlap atorvastatin simvastatin --class-types EPC`, "\n"),
@@ -58,8 +59,6 @@ mechanical terminology check, not clinical advice about duplication.`, "\n"),
 			if err != nil {
 				return err
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
 			types := parseCSVSet(classTypes, defaultClassTypes)
 			view := overlapView{Drugs: []overlapDrug{}, Overlaps: []overlapClass{}}
 			byKey := map[string]*overlapClass{}
@@ -67,48 +66,56 @@ mechanical terminology check, not clinical advice about duplication.`, "\n"),
 			classified := 0
 			apiFailures := 0
 			for _, in := range args {
-				r := resolveInput(ctx, c, in, true)
-				if r.RxCUI == "" {
-					if r.Error != "" {
+				func() {
+					// --timeout bounds each drug's lookups, not the whole list.
+					ctx, cancel := boundCtx(cmd.Context(), flags)
+					defer cancel()
+					r := resolveDrugOrRxCUI(ctx, c, in)
+					if r.RxCUI == "" {
+						if r.Error != "" {
+							apiFailures++
+						}
+						msg := r.Error
+						if msg == "" {
+							msg = r.Note
+						}
+						if msg == "" {
+							msg = "no RxNorm match"
+						}
+						view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", msg})
+						return
+					}
+					if r.Confidence == "low" {
+						view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", fmt.Sprintf("only a low-confidence match (%s, RXCUI %s); skipped. Check the spelling or pass the numeric RXCUI", r.Name, r.RxCUI)})
+						return
+					}
+					if seenRx[r.RxCUI] {
+						view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", "duplicate of an earlier drug (RXCUI " + r.RxCUI + "); skipped"})
+						return
+					}
+					seenRx[r.RxCUI] = true
+					view.Drugs = append(view.Drugs, overlapDrug{in, r.RxCUI, r.Name})
+					classRx := r.RxCUI
+					if r.TTY != "IN" && r.TTY != "MIN" {
+						if ing := singleIngredient(ctx, c, r.RxCUI); ing != "" {
+							classRx = ing
+						}
+					}
+					classes, err := fetchClasses(ctx, c, classRx, types, includeCombos)
+					if err != nil {
+						view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "classes", err.Error()})
 						apiFailures++
+						return
 					}
-					msg := r.Error
-					if msg == "" {
-						msg = "no RxNorm match"
+					classified++
+					for _, cl := range classes {
+						k := cl.ClassType + "|" + cl.ClassID
+						if byKey[k] == nil {
+							byKey[k] = &overlapClass{drugClass: cl}
+						}
+						byKey[k].Drugs = append(byKey[k].Drugs, r.Name)
 					}
-					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", msg})
-					continue
-				}
-				if r.Confidence == "low" {
-					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", fmt.Sprintf("only a low-confidence match (%s, RXCUI %s); skipped. Check the spelling or pass an RXCUI", r.Name, r.RxCUI)})
-					continue
-				}
-				if seenRx[r.RxCUI] {
-					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "resolve", "duplicate of an earlier drug (RXCUI " + r.RxCUI + "); skipped"})
-					continue
-				}
-				seenRx[r.RxCUI] = true
-				view.Drugs = append(view.Drugs, overlapDrug{in, r.RxCUI, r.Name})
-				classRx := r.RxCUI
-				if r.TTY != "IN" && r.TTY != "MIN" {
-					if ing := singleIngredient(ctx, c, r.RxCUI); ing != "" {
-						classRx = ing
-					}
-				}
-				classes, err := fetchClasses(ctx, c, classRx, types, includeCombos)
-				if err != nil {
-					view.FetchFailures = append(view.FetchFailures, fetchFailure{in, "classes", err.Error()})
-					apiFailures++
-					continue
-				}
-				classified++
-				for _, cl := range classes {
-					k := cl.ClassType + "|" + cl.ClassID
-					if byKey[k] == nil {
-						byKey[k] = &overlapClass{drugClass: cl}
-					}
-					byKey[k].Drugs = append(byKey[k].Drugs, r.Name)
-				}
+				}()
 			}
 			for _, oc := range byKey {
 				if len(oc.Drugs) >= 2 {

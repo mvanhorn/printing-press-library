@@ -67,8 +67,6 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 			if err != nil {
 				return err
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
 			params := map[string]string{"classId": args[0], "relaSource": relaSource}
 			if rela != "" {
 				params["rela"] = rela
@@ -80,7 +78,12 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 					} `json:"drugMember"`
 				} `json:"drugMemberGroup"`
 			}
-			if err := rxGet(ctx, c, "/rxclass/classMembers.json", params, &mem); err != nil {
+			// --timeout bounds each request group (the member list, then each
+			// member's expansion), not the whole value set.
+			memCtx, memCancel := boundCtx(cmd.Context(), flags)
+			err = rxGet(memCtx, c, "/rxclass/classMembers.json", params, &mem)
+			memCancel()
+			if err != nil {
 				return err
 			}
 			view := valuesetView{ClassID: args[0], RelaSource: relaSource, Members: len(mem.Group.Member), Products: []valuesetRow{}}
@@ -94,38 +97,42 @@ Output is one flat row per product, ready for CSV or JSON value-set authoring.
 					break
 				}
 				view.ScannedMembers++
-				var rel struct {
-					RelatedGroup struct {
-						ConceptGroup []struct {
-							ConceptProperties []conceptProps `json:"conceptProperties"`
-						} `json:"conceptGroup"`
-					} `json:"relatedGroup"`
-				}
-				if err := rxGet(ctx, c, "/rxcui/"+m.Min.RxCUI+"/related.json", map[string]string{"tty": tty}, &rel); err != nil {
-					view.FetchFailures = append(view.FetchFailures, fetchFailure{m.Min.RxCUI, "related", err.Error()})
-					relatedFailures++
-					continue
-				}
-				for _, g := range rel.RelatedGroup.ConceptGroup {
-					for _, p := range g.ConceptProperties {
-						row := valuesetRow{ClassID: args[0], IngredientID: m.Min.RxCUI, IngredientName: m.Min.Name, RxCUI: p.RxCUI, Name: p.Name, TTY: p.TTY}
-						if withNDCs {
-							var nd struct {
-								G struct {
-									L struct {
-										NDC []string `json:"ndc"`
-									} `json:"ndcList"`
-								} `json:"ndcGroup"`
-							}
-							if err := rxGet(ctx, c, "/rxcui/"+p.RxCUI+"/ndcs.json", nil, &nd); err != nil {
-								view.FetchFailures = append(view.FetchFailures, fetchFailure{p.RxCUI, "ndcs", err.Error()})
-							} else {
-								row.NDCs = nd.G.L.NDC
-							}
-						}
-						view.Products = append(view.Products, row)
+				func() {
+					ctx, cancel := boundCtx(cmd.Context(), flags)
+					defer cancel()
+					var rel struct {
+						RelatedGroup struct {
+							ConceptGroup []struct {
+								ConceptProperties []conceptProps `json:"conceptProperties"`
+							} `json:"conceptGroup"`
+						} `json:"relatedGroup"`
 					}
-				}
+					if err := rxGet(ctx, c, "/rxcui/"+m.Min.RxCUI+"/related.json", map[string]string{"tty": tty}, &rel); err != nil {
+						view.FetchFailures = append(view.FetchFailures, fetchFailure{m.Min.RxCUI, "related", err.Error()})
+						relatedFailures++
+						return
+					}
+					for _, g := range rel.RelatedGroup.ConceptGroup {
+						for _, p := range g.ConceptProperties {
+							row := valuesetRow{ClassID: args[0], IngredientID: m.Min.RxCUI, IngredientName: m.Min.Name, RxCUI: p.RxCUI, Name: p.Name, TTY: p.TTY}
+							if withNDCs {
+								var nd struct {
+									G struct {
+										L struct {
+											NDC []string `json:"ndc"`
+										} `json:"ndcList"`
+									} `json:"ndcGroup"`
+								}
+								if err := rxGet(ctx, c, "/rxcui/"+p.RxCUI+"/ndcs.json", nil, &nd); err != nil {
+									view.FetchFailures = append(view.FetchFailures, fetchFailure{p.RxCUI, "ndcs", err.Error()})
+								} else {
+									row.NDCs = nd.G.L.NDC
+								}
+							}
+							view.Products = append(view.Products, row)
+						}
+					}
+				}()
 			}
 			if view.Members == 0 {
 				view.Note = "class has no members for this rela-source; check the class ID with 'rxclass by-id' or try another --rela-source"

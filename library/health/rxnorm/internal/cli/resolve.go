@@ -49,11 +49,13 @@ single positional input and an array otherwise (including any --file input).`, "
 			if err != nil {
 				return err
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
+			// --timeout bounds each lookup, not the whole batch, so long
+			// --file inputs are not cut off partway by a single deadline.
 			results := make([]resolveResult, 0, len(inputs))
 			for _, in := range inputs {
+				ctx, cancel := boundCtx(cmd.Context(), flags)
 				results = append(results, resolveInput(ctx, c, in, !noApprox))
+				cancel()
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				rows := make([][]string, 0, len(results))

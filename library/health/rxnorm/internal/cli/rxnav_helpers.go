@@ -308,6 +308,27 @@ func resolveInput(ctx context.Context, c *client.Client, input string, approx bo
 	return res
 }
 
+// resolveDrugOrRxCUI treats a bare numeric input that is not NDC-shaped as an
+// RXCUI and looks up its properties directly; anything else goes through the
+// resolveInput name/NDC cascade.
+func resolveDrugOrRxCUI(ctx context.Context, c *client.Client, input string) resolveResult {
+	if !isAllDigits(input) || looksLikeNDC(input) {
+		return resolveInput(ctx, c, input, true)
+	}
+	res := resolveResult{Input: input, Method: "none", Confidence: "none"}
+	p, err := fetchProperties(ctx, c, input)
+	if err != nil {
+		res.Error = err.Error()
+		return res
+	}
+	if p.Name == "" {
+		res.Note = "RXCUI " + input + " has no active RxNorm properties; if it was retired, run 'rxnorm-pp-cli remap " + input + "'"
+		return res
+	}
+	res.RxCUI, res.Name, res.TTY, res.Method, res.Confidence = p.RxCUI, p.Name, p.TTY, "rxcui", "high"
+	return res
+}
+
 // drugClass is a deduplicated RxClass membership.
 type drugClass struct {
 	ClassID    string `json:"class_id"`

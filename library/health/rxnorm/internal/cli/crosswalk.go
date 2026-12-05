@@ -54,50 +54,51 @@ SNOMEDCT, VUID, UNII_CODE, ...). Use --sources to keep only some vocabularies.`,
 			if err != nil {
 				return err
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
 			rows := make([]crosswalkRow, 0, len(inputs))
 			for _, in := range inputs {
-				row := crosswalkRow{RxCUI: in, Codes: map[string][]string{}}
-				if !isAllDigits(in) {
-					row.Error = "RXCUI must be numeric"
-					rows = append(rows, row)
-					continue
-				}
-				var resp struct {
-					G struct {
-						P []struct {
-							Cat   string `json:"propCategory"`
-							Name  string `json:"propName"`
-							Value string `json:"propValue"`
-						} `json:"propConcept"`
-					} `json:"propConceptGroup"`
-				}
-				if err := rxGet(ctx, c, "/rxcui/"+in+"/allProperties.json", map[string]string{"prop": "codes names"}, &resp); err != nil {
-					row.Error = err.Error()
-					rows = append(rows, row)
-					continue
-				}
-				for _, p := range resp.G.P {
-					switch p.Cat {
-					case "NAMES":
-						if p.Name == "RxNorm Name" && row.Name == "" {
-							row.Name = p.Value
-						}
-					case "CODES":
-						if p.Name == "RxCUI" {
-							continue
-						}
-						if len(keep) > 0 && !keep[strings.ToUpper(p.Name)] {
-							continue
-						}
-						row.Codes[p.Name] = append(row.Codes[p.Name], p.Value)
+				rows = append(rows, func() crosswalkRow {
+					// --timeout bounds each lookup, not the whole batch.
+					ctx, cancel := boundCtx(cmd.Context(), flags)
+					defer cancel()
+					row := crosswalkRow{RxCUI: in, Codes: map[string][]string{}}
+					if !isAllDigits(in) {
+						row.Error = "RXCUI must be numeric"
+						return row
 					}
-				}
-				if len(resp.G.P) == 0 {
-					row.Error = "RXCUI not found or has no codes"
-				}
-				rows = append(rows, row)
+					var resp struct {
+						G struct {
+							P []struct {
+								Cat   string `json:"propCategory"`
+								Name  string `json:"propName"`
+								Value string `json:"propValue"`
+							} `json:"propConcept"`
+						} `json:"propConceptGroup"`
+					}
+					if err := rxGet(ctx, c, "/rxcui/"+in+"/allProperties.json", map[string]string{"prop": "codes names"}, &resp); err != nil {
+						row.Error = err.Error()
+						return row
+					}
+					for _, p := range resp.G.P {
+						switch p.Cat {
+						case "NAMES":
+							if p.Name == "RxNorm Name" && row.Name == "" {
+								row.Name = p.Value
+							}
+						case "CODES":
+							if p.Name == "RxCUI" {
+								continue
+							}
+							if len(keep) > 0 && !keep[strings.ToUpper(p.Name)] {
+								continue
+							}
+							row.Codes[p.Name] = append(row.Codes[p.Name], p.Value)
+						}
+					}
+					if len(resp.G.P) == 0 {
+						row.Error = "RXCUI not found or has no codes"
+					}
+					return row
+				}())
 			}
 			errs := make([]string, 0, len(rows))
 			for _, r := range rows {

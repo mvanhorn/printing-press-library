@@ -59,61 +59,62 @@ mapped RXCUI and concept, and labeler/packaging from NDC properties.`, "\n"),
 			if err != nil {
 				return err
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
 			rows := make([]ndcAuditRow, 0, len(inputs))
 			for _, in := range inputs {
-				row := ndcAuditRow{Input: in}
-				ndc, err := normalizeNDC(in)
-				if err != nil {
-					row.Error = err.Error()
-					rows = append(rows, row)
-					continue
-				}
-				row.NDC11, row.Valid = ndc, true
-				var st struct {
-					NDCStatus struct {
-						Status        string `json:"status"`
-						RxCUI         string `json:"rxcui"`
-						ConceptName   string `json:"conceptName"`
-						ConceptStatus string `json:"conceptStatus"`
-					} `json:"ndcStatus"`
-				}
-				if err := rxGet(ctx, c, "/ndcstatus.json", map[string]string{"ndc": ndc}, &st); err != nil {
-					row.Error = err.Error()
-					rows = append(rows, row)
-					continue
-				}
-				row.Status, row.RxCUI, row.ConceptName, row.ConceptStatus = st.NDCStatus.Status, st.NDCStatus.RxCUI, st.NDCStatus.ConceptName, st.NDCStatus.ConceptStatus
-				if !noProps && row.Status != "" && row.Status != "UNKNOWN" {
-					var pr struct {
-						List struct {
-							Prop []struct {
-								Packaging struct {
-									Packaging []string `json:"packaging"`
-								} `json:"packagingList"`
-								Concepts struct {
-									Concept []struct {
-										Name  string `json:"propName"`
-										Value string `json:"propValue"`
-									} `json:"propertyConcept"`
-								} `json:"propertyConceptList"`
-							} `json:"ndcProperty"`
-						} `json:"ndcPropertyList"`
+				rows = append(rows, func() ndcAuditRow {
+					// --timeout bounds each lookup, not the whole batch.
+					ctx, cancel := boundCtx(cmd.Context(), flags)
+					defer cancel()
+					row := ndcAuditRow{Input: in}
+					ndc, err := normalizeNDC(in)
+					if err != nil {
+						row.Error = err.Error()
+						return row
 					}
-					if err := rxGet(ctx, c, "/ndcproperties.json", map[string]string{"id": ndc, "ndcstatus": "all"}, &pr); err != nil {
-						row.Error = "ndc properties lookup failed: " + err.Error()
-					} else if len(pr.List.Prop) > 0 {
-						p := pr.List.Prop[0]
-						for _, kv := range p.Concepts.Concept {
-							if kv.Name == "LABELER" {
-								row.Labeler = kv.Value
-							}
+					row.NDC11, row.Valid = ndc, true
+					var st struct {
+						NDCStatus struct {
+							Status        string `json:"status"`
+							RxCUI         string `json:"rxcui"`
+							ConceptName   string `json:"conceptName"`
+							ConceptStatus string `json:"conceptStatus"`
+						} `json:"ndcStatus"`
+					}
+					if err := rxGet(ctx, c, "/ndcstatus.json", map[string]string{"ndc": ndc}, &st); err != nil {
+						row.Error = err.Error()
+						return row
+					}
+					row.Status, row.RxCUI, row.ConceptName, row.ConceptStatus = st.NDCStatus.Status, st.NDCStatus.RxCUI, st.NDCStatus.ConceptName, st.NDCStatus.ConceptStatus
+					if !noProps && row.Status != "" && row.Status != "UNKNOWN" {
+						var pr struct {
+							List struct {
+								Prop []struct {
+									Packaging struct {
+										Packaging []string `json:"packaging"`
+									} `json:"packagingList"`
+									Concepts struct {
+										Concept []struct {
+											Name  string `json:"propName"`
+											Value string `json:"propValue"`
+										} `json:"propertyConcept"`
+									} `json:"propertyConceptList"`
+								} `json:"ndcProperty"`
+							} `json:"ndcPropertyList"`
 						}
-						row.Packaging = strings.Join(p.Packaging.Packaging, "; ")
+						if err := rxGet(ctx, c, "/ndcproperties.json", map[string]string{"id": ndc, "ndcstatus": "all"}, &pr); err != nil {
+							row.Error = "ndc properties lookup failed: " + err.Error()
+						} else if len(pr.List.Prop) > 0 {
+							p := pr.List.Prop[0]
+							for _, kv := range p.Concepts.Concept {
+								if kv.Name == "LABELER" {
+									row.Labeler = kv.Value
+								}
+							}
+							row.Packaging = strings.Join(p.Packaging.Packaging, "; ")
+						}
 					}
-				}
-				rows = append(rows, row)
+					return row
+				}())
 			}
 			errs := make([]string, 0, len(rows))
 			for _, r := range rows {

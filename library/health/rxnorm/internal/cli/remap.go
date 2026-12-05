@@ -4,9 +4,11 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"strings"
 
+	"github.com/mvanhorn/printing-press-library/library/health/rxnorm/internal/client"
 	"github.com/spf13/cobra"
 )
 
@@ -64,89 +66,20 @@ remap fall back to RxNorm's active-product search.`, "\n"),
 			if err != nil {
 				return err
 			}
-			ctx, cancel := boundCtx(cmd.Context(), flags)
-			defer cancel()
+			// errs covers every lookup, including rows --changed-only hides, so
+			// filtering never turns a partial success into an all-failed exit.
 			rows := make([]remapRow, 0, len(inputs))
+			errs := make([]string, 0, len(inputs))
 			for _, in := range inputs {
-				row := remapRow{Input: in, Replacements: []remapConcept{}}
-				if !isAllDigits(in) {
-					row.Error = "RXCUI must be numeric"
-					rows = append(rows, row)
-					continue
-				}
-				var h struct {
-					H struct {
-						Meta struct {
-							Status    string `json:"status"`
-							IsCurrent string `json:"isCurrent"`
-						} `json:"metaData"`
-						Attr struct {
-							Name string `json:"name"`
-							TTY  string `json:"tty"`
-						} `json:"attributes"`
-						Derived struct {
-							Remapped []struct {
-								RxCUI  string `json:"remappedRxCui"`
-								Name   string `json:"remappedName"`
-								TTY    string `json:"remappedTTY"`
-								Active string `json:"remappedActive"`
-							} `json:"remappedConcept"`
-							Quantified []struct {
-								RxCUI  string `json:"quantifiedRxcui"`
-								Name   string `json:"quantifiedName"`
-								TTY    string `json:"quantifiedTTY"`
-								Active string `json:"quantifiedActive"`
-							} `json:"quantifiedConcept"`
-						} `json:"derivedConcepts"`
-					} `json:"rxcuiStatusHistory"`
-				}
-				if err := rxGet(ctx, c, "/rxcui/"+in+"/historystatus.json", nil, &h); err != nil {
-					row.Error = err.Error()
-					rows = append(rows, row)
-					continue
-				}
-				row.Status, row.Name, row.TTY = h.H.Meta.Status, h.H.Attr.Name, h.H.Attr.TTY
-				row.IsCurrent = strings.EqualFold(h.H.Meta.IsCurrent, "YES")
-				for _, r := range h.H.Derived.Remapped {
-					row.Replacements = append(row.Replacements, remapConcept{r.RxCUI, r.Name, r.TTY, r.Active})
-					row.Via = "remapped"
-				}
-				for _, q := range h.H.Derived.Quantified {
-					row.Replacements = append(row.Replacements, remapConcept{q.RxCUI, q.Name, q.TTY, q.Active})
-					row.Via = "quantified"
-				}
-				if row.Status == "" {
-					row.Status = "Unknown"
-				}
-				hasActive := false
-				for _, r := range row.Replacements {
-					if strings.EqualFold(r.Active, "YES") {
-						hasActive = true
-					}
-				}
-				if !hasActive && !strings.EqualFold(row.Status, "Active") && !strings.EqualFold(row.Status, "Unknown") {
-					var act struct {
-						MinConceptGroup struct {
-							MinConcept []conceptProps `json:"minConcept"`
-						} `json:"minConceptGroup"`
-					}
-					if err := rxGet(ctx, c, "/rxcui/"+in+"/active.json", nil, &act); err != nil {
-						row.Error = "active products lookup failed: " + err.Error()
-					} else {
-						for _, m := range act.MinConceptGroup.MinConcept {
-							row.Replacements = append(row.Replacements, remapConcept{RxCUI: m.RxCUI, Name: m.Name, TTY: m.TTY, Active: "YES"})
-							row.Via = "active-products"
-						}
-					}
-				}
+				// --timeout bounds each lookup, not the whole batch.
+				ctx, cancel := boundCtx(cmd.Context(), flags)
+				row := remapOne(ctx, c, in)
+				cancel()
+				errs = append(errs, row.Error)
 				if onlyChanged && strings.EqualFold(row.Status, "Active") && row.Error == "" {
 					continue
 				}
 				rows = append(rows, row)
-			}
-			errs := make([]string, 0, len(rows))
-			for _, r := range rows {
-				errs = append(errs, r.Error)
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				t := make([][]string, 0, len(rows))
@@ -171,4 +104,78 @@ remap fall back to RxNorm's active-product search.`, "\n"),
 	cmd.Flags().StringVar(&file, "file", "", "Read one RXCUI per line from this file ('-' for stdin)")
 	cmd.Flags().BoolVar(&onlyChanged, "changed-only", false, "Omit RXCUIs that are still Active")
 	return cmd
+}
+
+// remapOne reads one RXCUI's history status and its replacements.
+func remapOne(ctx context.Context, c *client.Client, in string) remapRow {
+	row := remapRow{Input: in, Replacements: []remapConcept{}}
+	if !isAllDigits(in) {
+		row.Error = "RXCUI must be numeric"
+		return row
+	}
+	var h struct {
+		H struct {
+			Meta struct {
+				Status    string `json:"status"`
+				IsCurrent string `json:"isCurrent"`
+			} `json:"metaData"`
+			Attr struct {
+				Name string `json:"name"`
+				TTY  string `json:"tty"`
+			} `json:"attributes"`
+			Derived struct {
+				Remapped []struct {
+					RxCUI  string `json:"remappedRxCui"`
+					Name   string `json:"remappedName"`
+					TTY    string `json:"remappedTTY"`
+					Active string `json:"remappedActive"`
+				} `json:"remappedConcept"`
+				Quantified []struct {
+					RxCUI  string `json:"quantifiedRxcui"`
+					Name   string `json:"quantifiedName"`
+					TTY    string `json:"quantifiedTTY"`
+					Active string `json:"quantifiedActive"`
+				} `json:"quantifiedConcept"`
+			} `json:"derivedConcepts"`
+		} `json:"rxcuiStatusHistory"`
+	}
+	if err := rxGet(ctx, c, "/rxcui/"+in+"/historystatus.json", nil, &h); err != nil {
+		row.Error = err.Error()
+		return row
+	}
+	row.Status, row.Name, row.TTY = h.H.Meta.Status, h.H.Attr.Name, h.H.Attr.TTY
+	row.IsCurrent = strings.EqualFold(h.H.Meta.IsCurrent, "YES")
+	for _, r := range h.H.Derived.Remapped {
+		row.Replacements = append(row.Replacements, remapConcept{r.RxCUI, r.Name, r.TTY, r.Active})
+		row.Via = "remapped"
+	}
+	for _, q := range h.H.Derived.Quantified {
+		row.Replacements = append(row.Replacements, remapConcept{q.RxCUI, q.Name, q.TTY, q.Active})
+		row.Via = "quantified"
+	}
+	if row.Status == "" {
+		row.Status = "Unknown"
+	}
+	hasActive := false
+	for _, r := range row.Replacements {
+		if strings.EqualFold(r.Active, "YES") {
+			hasActive = true
+		}
+	}
+	if !hasActive && !strings.EqualFold(row.Status, "Active") && !strings.EqualFold(row.Status, "Unknown") {
+		var act struct {
+			MinConceptGroup struct {
+				MinConcept []conceptProps `json:"minConcept"`
+			} `json:"minConceptGroup"`
+		}
+		if err := rxGet(ctx, c, "/rxcui/"+in+"/active.json", nil, &act); err != nil {
+			row.Error = "active products lookup failed: " + err.Error()
+		} else {
+			for _, m := range act.MinConceptGroup.MinConcept {
+				row.Replacements = append(row.Replacements, remapConcept{RxCUI: m.RxCUI, Name: m.Name, TTY: m.TTY, Active: "YES"})
+				row.Via = "active-products"
+			}
+		}
+	}
+	return row
 }
