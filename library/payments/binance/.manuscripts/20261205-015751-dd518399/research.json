@@ -1,0 +1,217 @@
+{
+  "api_name": "binance",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "binance-connector-js (@binance/binance-cli)",
+      "url": "https://github.com/binance/binance-connector-js",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "python-binance",
+      "url": "https://github.com/sammchardy/python-binance",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "ccxt",
+      "url": "https://github.com/ccxt/ccxt",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T10:02:22Z",
+  "novel_features": [
+    {
+      "name": "Market movers",
+      "command": "movers",
+      "description": "Top gainers, losers, or highest-volume pairs for a quote asset, skipping thin and halted markets.",
+      "rationale": "Joins the all-symbol 24h ticker with exchange trading status and ranks it locally; the raw endpoint returns thousands of unsorted rows.",
+      "example": "binance-pp-cli movers --quote USDT --by pct --min-quote-volume 1000000 --limit 10 --agent",
+      "why_it_matters": "Reach for this when asked what is pumping or dumping across the market.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Book summary",
+      "command": "book",
+      "description": "Spread, mid, liquidity within each percent band of mid, imbalance, and slippage for a given order size.",
+      "rationale": "Computes liquidity metrics from the raw depth ladder that no endpoint returns.",
+      "example": "binance-pp-cli book BTCUSDT --bands 0.5,1,2 --notional 50000 --agent",
+      "why_it_matters": "Use before sizing an order to know how much it will move the price.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Symbol rules and order check",
+      "command": "rules",
+      "description": "Tick size, step size, min/max quantity, and min notional per symbol; rounds and validates a candidate price and quantity.",
+      "rationale": "Flattens nested, symbol-varying exchange filters and applies them with decimal-safe rounding.",
+      "example": "binance-pp-cli rules BTCUSDT --price 67123.456 --qty 0.00012345 --agent",
+      "why_it_matters": "Use to avoid filter-failure rejections before placing an order elsewhere.",
+      "group": "Trading-rule safety"
+    },
+    {
+      "name": "Local-first candles",
+      "command": "candles",
+      "description": "Candle history served from a local cache, fetching only missing bars, with a gap report.",
+      "rationale": "Keeps klines in SQLite keyed by symbol, interval, and open time so repeat pulls cost no API weight.",
+      "example": "binance-pp-cli candles BTCUSDT --interval 1h --since 7d --csv",
+      "why_it_matters": "Use for backtests or charts that need a complete series without re-downloading history.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Symbol pulse",
+      "command": "pulse",
+      "description": "One compact row per symbol with last price, 24h change, volume, range position, spread, and 1% liquidity.",
+      "rationale": "Joins the 24h ticker, a shallow depth snapshot, and symbol rules in one weight-bounded call set.",
+      "example": "binance-pp-cli pulse BTCUSDT ETHUSDT --agent",
+      "why_it_matters": "Use for quick questions like what is X trading at, is it up today, and how liquid is it.",
+      "group": "Market answers in one call"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Market movers",
+      "command": "movers",
+      "description": "Top gainers, losers, or highest-volume pairs for a quote asset, skipping thin and halted markets.",
+      "rationale": "Joins the all-symbol 24h ticker with exchange trading status and ranks it locally; the raw endpoint returns thousands of unsorted rows.",
+      "example": "binance-pp-cli movers --quote USDT --by pct --min-quote-volume 1000000 --limit 10 --agent",
+      "why_it_matters": "Reach for this when asked what is pumping or dumping across the market.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Book summary",
+      "command": "book",
+      "description": "Spread, mid, liquidity within each percent band of mid, imbalance, and slippage for a given order size.",
+      "rationale": "Computes liquidity metrics from the raw depth ladder that no endpoint returns.",
+      "example": "binance-pp-cli book BTCUSDT --bands 0.5,1,2 --notional 50000 --agent",
+      "why_it_matters": "Use before sizing an order to know how much it will move the price.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Symbol rules and order check",
+      "command": "rules",
+      "description": "Tick size, step size, min/max quantity, and min notional per symbol; rounds and validates a candidate price and quantity.",
+      "rationale": "Flattens nested, symbol-varying exchange filters and applies them with decimal-safe rounding.",
+      "example": "binance-pp-cli rules BTCUSDT --price 67123.456 --qty 0.00012345 --agent",
+      "why_it_matters": "Use to avoid filter-failure rejections before placing an order elsewhere.",
+      "group": "Trading-rule safety"
+    },
+    {
+      "name": "Local-first candles",
+      "command": "candles",
+      "description": "Candle history served from a local cache, fetching only missing bars, with a gap report.",
+      "rationale": "Keeps klines in SQLite keyed by symbol, interval, and open time so repeat pulls cost no API weight.",
+      "example": "binance-pp-cli candles BTCUSDT --interval 1h --since 7d --csv",
+      "why_it_matters": "Use for backtests or charts that need a complete series without re-downloading history.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Symbol pulse",
+      "command": "pulse",
+      "description": "One compact row per symbol with last price, 24h change, volume, range position, spread, and 1% liquidity.",
+      "rationale": "Joins the 24h ticker, a shallow depth snapshot, and symbol rules in one weight-bounded call set.",
+      "example": "binance-pp-cli pulse BTCUSDT ETHUSDT --agent",
+      "why_it_matters": "Use for quick questions like what is X trading at, is it up today, and how liquid is it.",
+      "group": "Market answers in one call"
+    }
+  ],
+  "narrative": {
+    "display_name": "Binance",
+    "headline": "Keyless Binance Spot market data for agents: prices, movers, order-book liquidity, symbol rules, and cached candles.",
+    "value_prop": "Every public Binance Spot market endpoint with no API key and no trading surface. On top of the raw endpoints, movers ranks the whole market, book and pulse turn depth into spread and liquidity numbers, rules validates an order against exchange filters, and candles keeps kline history in a local cache.",
+    "auth_narrative": "No account or API key. The CLI reads the market-data-only host data-api.binance.vision, which also works where api.binance.com is geo-restricted. Signed, account, and trading endpoints are not included.",
+    "quickstart": [
+      {
+        "command": "binance-pp-cli doctor --dry-run",
+        "comment": "Check the install without touching the network"
+      },
+      {
+        "command": "binance-pp-cli ticker price --symbol BTCUSDT",
+        "comment": "Current BTC price"
+      },
+      {
+        "command": "binance-pp-cli pulse BTCUSDT ETHUSDT",
+        "comment": "Price, 24h change, spread, and liquidity in one row each"
+      },
+      {
+        "command": "binance-pp-cli movers --quote USDT --limit 10",
+        "comment": "Top USDT gainers today, skipping thin pairs"
+      },
+      {
+        "command": "binance-pp-cli rules BTCUSDT",
+        "comment": "Tick size, step size, and min notional before you size an order"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 451 or 403 from Binance",
+        "fix": "Keep the default base URL https://data-api.binance.vision; api.binance.com is geo-restricted in some regions"
+      },
+      {
+        "symptom": "HTTP 429 or 418 (rate limited or IP banned)",
+        "fix": "Slow down: all-symbol ticker calls cost 80 weight and depth --limit 5000 costs 250 of the 6000 per minute budget"
+      },
+      {
+        "symptom": "Invalid symbol error (-1121)",
+        "fix": "Use the concatenated pair name in upper case, for example BTCUSDT, and check it with binance-pp-cli rules BTCUSDT"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs live Binance Spot prices, 24h statistics, market-wide movers, order-book spread and depth, recent trades, candles, or symbol trading rules. It needs no API key and cannot place orders.",
+    "anti_triggers": [
+      "Placing, canceling, or listing orders on Binance",
+      "Reading account balances, deposits, or withdrawals",
+      "Binance futures, options, or margin markets",
+      "Prices from exchanges other than Binance"
+    ],
+    "recipes": [
+      {
+        "title": "Top volume pairs, narrow output",
+        "command": "binance-pp-cli movers --quote USDT --by volume --limit 5 --agent --select symbol,lastPrice,priceChangePercent,quoteVolume",
+        "explanation": "Ranks all USDT pairs by 24h quote volume and keeps only the fields an agent needs."
+      },
+      {
+        "title": "Slippage check before a 50k buy",
+        "command": "binance-pp-cli book ETHUSDT --notional 50000 --agent",
+        "explanation": "Walks both sides of the book to estimate average fill price and slippage in basis points for a buy and a sell of that size."
+      },
+      {
+        "title": "Validate an order",
+        "command": "binance-pp-cli rules SOLUSDT --price 142.1234 --qty 0.0567 --agent",
+        "explanation": "Rounds price and quantity to the symbol's tick and step sizes and reports which filters pass."
+      },
+      {
+        "title": "Cached hourly candles to CSV",
+        "command": "binance-pp-cli candles BTCUSDT --interval 1h --since 7d --csv",
+        "explanation": "Fills missing bars from the API once, then serves the series from the local cache."
+      }
+    ],
+    "trigger_phrases": [
+      "what is BTC trading at on Binance",
+      "top movers on Binance today",
+      "binance order book spread for ETHUSDT",
+      "binance tick size for SOLUSDT",
+      "use binance",
+      "run binance-pp-cli"
+    ]
+  },
+  "homepage": "https://www.binance.com"
+}
