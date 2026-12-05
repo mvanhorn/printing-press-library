@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "alphafold-db",
+  "cli_name": "alphafold-db-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T10:11:04Z",
+  "source_commit": "61fab5153f3d95ff8fb8166ed9cc436425b2a57b",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-004255-527ab6d7",
+  "changes": [
+    {
+      "title": "feat(alphafold-db): add alphafold-db",
+      "pr": 2544,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2544",
+      "commit": "61fab5153f3d95ff8fb8166ed9cc436425b2a57b"
+    }
+  ]
+}
