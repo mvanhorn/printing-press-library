@@ -5246,6 +5246,12 @@
         "List drugs for a disease, one row per drug, with their mechanism and highest phase for that indication."
       ],
       "path": "library/health/chembl",
+      "release": {
+        "cli_name": "chembl-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T10:50:23Z",
+        "source_commit": "c362e7966e268063dc04321b832dab4e1eda9085"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
