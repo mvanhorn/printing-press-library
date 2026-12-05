@@ -20202,6 +20202,58 @@
       }
     },
     {
+      "name": "musicbrainz",
+      "category": "media-and-entertainment",
+      "api": "MusicBrainz",
+      "description": "The open music graph for agents: search, discographies, tracklists, credits and identifier resolution, with the 1 req/s rule built in.",
+      "homepage": "https://musicbrainz.org",
+      "search_terms": [
+        "musicbrainz",
+        "musicbrainz-pp-cli",
+        "The open music graph for agents: search, discographies, tracklists, credits and identifier resolution, with the 1 req/s rule built in.",
+        "Discography",
+        "Get an artist's albums, EPs and singles the way the website shows them, sorted by first release date.",
+        "Tracklist",
+        "Get the full disc/track listing of an album edition with lengths and ISRCs.",
+        "Credits",
+        "See who performed on, produced, engineered or wrote a recording or release.",
+        "Fuzzy recording match",
+        "match",
+        "Find the right recording MBID from just an artist and title, optionally a duration.",
+        "Universal resolve",
+        "resolve",
+        "Turn any ISRC, ISWC, disc ID, MBID or external URL into MusicBrainz entities.",
+        "Band members",
+        "members",
+        "List a band's members over time with instruments and active dates.",
+        "Versions of a song",
+        "versions",
+        "Find covers, live takes and other recordings of the same song.",
+        "External ID crosswalk",
+        "xref",
+        "Get Wikidata, Discogs, Spotify, AllMusic, Bandcamp and official-site IDs for an entity."
+      ],
+      "path": "library/media-and-entertainment/musicbrainz",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "musicbrainz-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 37,
+        "public_tool_count": 37,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "myanimelist",
       "category": "media-and-entertainment",
       "api": "MyAnimeList",
