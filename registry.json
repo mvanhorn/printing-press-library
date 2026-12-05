@@ -22688,6 +22688,12 @@
         "After a sync, ranks geographic clusters of breweries on an equal-size grid, with count, centroid and top cities per cell."
       ],
       "path": "library/food-and-dining/openbrewerydb",
+      "release": {
+        "cli_name": "openbrewerydb-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:19:16Z",
+        "source_commit": "b5c48d23bbbed5b449bdd5f96c9bfec360c548ef"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
