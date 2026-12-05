@@ -3719,6 +3719,12 @@
         "One compact row per symbol with last price, 24h change, volume, range position, spread, and 1% liquidity."
       ],
       "path": "library/payments/binance",
+      "release": {
+        "cli_name": "binance-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:09:51Z",
+        "source_commit": "30bb9f0d5db71188e71ac1c08ab9e7a0976a03a5"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
