@@ -36736,6 +36736,12 @@
         "Find the countries that changed the most on an indicator between two years."
       ],
       "path": "library/health/who-gho",
+      "release": {
+        "cli_name": "who-gho-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-05T11:58:27Z",
+        "source_commit": "279cf6969d51ef50ae9a18d77798b1f34a818580"
+      },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
       "creator": {
