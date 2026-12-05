@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"sync/atomic"
 	"testing"
 
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/openbrewerydb/internal/cliutil/testenv"
@@ -17,7 +18,7 @@ import (
 
 // fakeBreweryAPI serves /breweries with page/per_page/by_state over 150 rows:
 // rows 0-119 are in state "s1", the rest in "s2".
-func fakeBreweryAPI(t *testing.T) (*httptest.Server, *int) {
+func fakeBreweryAPI(t *testing.T) (*httptest.Server, *atomic.Int64) {
 	t.Helper()
 	var all []map[string]any
 	for i := 0; i < 150; i++ {
@@ -27,7 +28,8 @@ func fakeBreweryAPI(t *testing.T) (*httptest.Server, *int) {
 		}
 		all = append(all, map[string]any{"id": fmt.Sprintf("b%03d", i), "name": fmt.Sprintf("Brewery %03d", i), "brewery_type": "micro", "state_province": state, "country": "United States"})
 	}
-	unfilteredFirstPage := 0
+	// The handler runs on server goroutines, so the counter is atomic.
+	var unfilteredFirstPage atomic.Int64
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/breweries" {
 			http.NotFound(w, r)
@@ -35,7 +37,7 @@ func fakeBreweryAPI(t *testing.T) (*httptest.Server, *int) {
 		}
 		q := r.URL.Query()
 		if q.Get("by_state") == "" && (q.Get("page") == "" || q.Get("page") == "1") {
-			unfilteredFirstPage++
+			unfilteredFirstPage.Add(1)
 		}
 		rows := all
 		if s := q.Get("by_state"); s != "" {
@@ -97,11 +99,11 @@ func TestPlainSyncDoesNotResumeFilteredCheckpoint(t *testing.T) {
 	if complete, _ := mirrorState(t); complete {
 		t.Fatal("capped filtered sync must not record a mirror")
 	}
-	*firstPages = 0
+	firstPages.Store(0)
 	if _, err := runRoot(t, "sync", "--resources", "breweries", "--json"); err != nil {
 		t.Fatalf("plain sync: %v", err)
 	}
-	if *firstPages == 0 {
+	if firstPages.Load() == 0 {
 		t.Fatal("plain sync resumed from the filtered checkpoint instead of fetching the unfiltered first page")
 	}
 	if complete, n := mirrorState(t); !complete || n != 150 {

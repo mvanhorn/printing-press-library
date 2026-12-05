@@ -650,13 +650,14 @@ func syncParamIsGlobalScope(name string) bool {
 	return false
 }
 
-// syncCheckpointScope is the tenant identity for one resource checkpoint.
-// Ordinary filters (--param, --global-param, --resource-param, --since,
-// --dates) narrow prune but stay out of the key, so a sort or window
-// override does not drop the incremental watermark. A declared global-scope
-// selector is the exception, and its effective value follows applyTo: flat
-// --param on flat walks, then --global-param, then --resource-param. An
-// empty key matches upgraded rows whose scope_key defaulted to "".
+// syncCheckpointScope is the identity for one resource checkpoint. Every
+// user filter param keys it (--param on flat walks, then --global-param,
+// then --resource-param, later sources overriding earlier ones as in
+// applyTo), so a filtered walk such as by_state=oregon and an unfiltered
+// walk never share a resume cursor. Changing any param therefore starts a
+// fresh walk from page 1. Only --since and --dates stay out of the key,
+// since they narrow the incremental window rather than the result list. An
+// empty key (no params) matches upgraded rows whose scope_key defaulted to "".
 func syncCheckpointScope(resource string, dependent bool, userParams *syncUserParams, templateVars, pathContext map[string]string) string {
 	var lines []string
 	seen := map[string]struct{}{}

@@ -21,3 +21,7 @@ Greptile found that a plain sync resuming from a capped filtered run's cursor ne
 ## Review round 4
 
 Greptile asked that filtered and unfiltered syncs never share a checkpoint. `syncCheckpointScope` now keys the checkpoint by every filter param, not only tenant-scope ones, so a capped `sync --param by_state=oregon --max-pages 1` stores its cursor under `param:by_state=oregon` and a following plain `sync` starts from the unfiltered first page. The mirror marker still requires an unfiltered walk that started at page 1 and reached the end with no `--max-pages` cap. Live repro: the capped filtered run leaves no marker and `partial_mirror: true`; the plain sync then stored 12753 rows, recorded the marker, and `gaps` reports `partial_mirror: false`. Tests: TestPlainSyncDoesNotResumeFilteredCheckpoint runs exactly that sequence against a local fake API and asserts the plain sync fetched the unfiltered first page; TestResumedWalkDoesNotRecordMirror keeps the guard for a plain walk resuming its own capped checkpoint.
+
+## Review round 5 (follow-up PR)
+
+Greptile flagged two items on the follow-up PR. The test counter in `fakeBreweryAPI` is now an `atomic.Int64`, so the sync tests pass under `-race`. The doc comment on `syncCheckpointScope` now describes the filter-keyed checkpoint: every user filter param keys it, so changing any param starts a fresh walk from page 1, and only `--since`/`--dates` stay out of the key.
