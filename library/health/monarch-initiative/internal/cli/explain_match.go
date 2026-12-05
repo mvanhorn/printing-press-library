@@ -36,6 +36,8 @@ type explainResult struct {
 	Disease         string               `json:"disease"`
 	DiseaseName     string               `json:"disease_name"`
 	DiseaseTerms    int                  `json:"disease_phenotype_count"`
+	ComparedTerms   int                  `json:"compared_phenotype_count"`
+	Truncated       bool                 `json:"truncated"`
 	AverageScore    float64              `json:"average_score"`
 	BestScore       float64              `json:"best_score"`
 	MinScore        float64              `json:"min_score"`
@@ -115,7 +117,7 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			_, drows, err := kgAssocTable(ctx, c, e.ID, kgDiseasePheno, 1000, true)
+			drowsTotal, drows, err := kgAssocTable(ctx, c, e.ID, kgDiseasePheno, 1000, true)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -124,6 +126,9 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 			order := make([]string, 0)
 			for _, r := range drows {
 				id, label := kgOtherSide(r, e.ID)
+				if kgExcluded(r) {
+					continue
+				}
 				if _, ok := dterms[id]; ok || !looksLikeCURIE(id) {
 					continue
 				}
@@ -163,7 +168,7 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 					seen := map[string]bool{}
 					for _, r := range prows {
 						id, _ := kgOtherSide(r, pe.ID)
-						if !seen[id] && looksLikeCURIE(id) {
+						if !kgExcluded(r) && !seen[id] && looksLikeCURIE(id) {
 							seen[id] = true
 							patientTerms = append(patientTerms, id)
 						}
@@ -187,7 +192,7 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			name := e.Name
-			res := explainResult{Disease: e.ID, DiseaseName: name, DiseaseTerms: len(order), AverageScore: cmp.AverageScore, BestScore: cmp.BestScore, MinScore: minScore,
+			res := explainResult{Disease: e.ID, DiseaseName: name, DiseaseTerms: len(order), ComparedTerms: len(compareTerms), Truncated: len(compareTerms) < len(order) || drowsTotal > len(drows), AverageScore: cmp.AverageScore, BestScore: cmp.BestScore, MinScore: minScore,
 				PatientTerms: make([]explainPatientTerm, 0), Unmatched: make([]string, 0), MissingFeatures: make([]explainMissing, 0)}
 			for _, t := range patientTerms {
 				m, ok := cmp.SubjectBestMatches[t]
@@ -222,6 +227,9 @@ func newNovelExplainMatchCmd(flags *rootFlags) *cobra.Command {
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)
 			}
 			w := cmd.OutOrStdout()
+			if res.Truncated {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: compared %d of %d disease phenotypes (fetch or compare cap reached)\n", res.ComparedTerms, res.DiseaseTerms)
+			}
 			fmt.Fprintf(w, "%s  %s  (average score %.2f, %d disease phenotypes)\n\n", scrub(res.Disease), scrub(res.DiseaseName), res.AverageScore, res.DiseaseTerms)
 			rows := make([][]string, 0, len(res.PatientTerms))
 			for _, p := range res.PatientTerms {

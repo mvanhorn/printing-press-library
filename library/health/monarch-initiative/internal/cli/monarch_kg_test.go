@@ -116,3 +116,20 @@ func TestClassifyCrosswalkUpgradesToExact(t *testing.T) {
 		t.Errorf("got %+v", r)
 	}
 }
+
+func TestKgExcluded(t *testing.T) {
+	cases := []struct {
+		a    kgAssoc
+		want bool
+	}{
+		{kgAssoc{}, false},
+		{kgAssoc{Negated: true}, true},
+		{kgAssoc{FrequencyQualifier: "HP:0040285"}, true},
+		{kgAssoc{FrequencyQualifier: "HP:0040281"}, false},
+	}
+	for _, c := range cases {
+		if got := kgExcluded(c.a); got != c.want {
+			t.Errorf("kgExcluded(%+v) = %v, want %v", c.a, got, c.want)
+		}
+	}
+}

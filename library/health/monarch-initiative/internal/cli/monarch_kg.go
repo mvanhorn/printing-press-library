@@ -41,7 +41,12 @@ type kgAssoc struct {
 	FrequencyQualifier      string   `json:"frequency_qualifier"`
 	FrequencyQualifierLabel string   `json:"frequency_qualifier_label"`
 	Publications            []string `json:"publications"`
+	Negated                 bool     `json:"negated"`
 }
+
+// kgExcluded reports whether an association asserts the feature is absent
+// (negated, or the HPO Excluded frequency) so it must not count as present.
+func kgExcluded(a kgAssoc) bool { return a.Negated || a.FrequencyQualifier == "HP:0040285" }
 
 type kgAssocPage struct {
 	Total int       `json:"total"`

@@ -21,9 +21,16 @@ type genePanelRow struct {
 	Sources      []string `json:"sources"`
 }
 
+// genePanelFetchCap bounds association rows fetched per disease and relation.
+const genePanelFetchCap = 2000
+
 type genePanelResult struct {
 	Diseases []string       `json:"input_diseases"`
 	Genes    []genePanelRow `json:"genes"`
+	// Truncated is true when any disease had more association rows than the
+	// fetch cap, so the panel may be missing genes.
+	Truncated          bool     `json:"truncated"`
+	IncompleteDiseases []string `json:"incomplete_diseases"`
 }
 
 // buildGenePanel folds per-disease association rows into one deduped panel.
@@ -124,22 +131,31 @@ func newNovelGenePanelCmd(flags *rootFlags) *cobra.Command {
 				diseases[i] = e.ID
 			}
 			rows := map[string]map[string][]kgAssoc{}
+			incomplete := make([]string, 0)
 			for _, d := range diseases {
 				rows[d] = map[string][]kgAssoc{}
-				_, causal, err := kgAssocTable(ctx, c, d, kgCausalGene, 2000, !descendants)
+				causalTotal, causal, err := kgAssocTable(ctx, c, d, kgCausalGene, genePanelFetchCap, !descendants)
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
 				rows[d]["causal"] = causal
+				capped := causalTotal > len(causal)
 				if includeCorrelated {
-					_, corr, err := kgAssocTable(ctx, c, d, kgCorrelatedGen, 2000, !descendants)
+					corrTotal, corr, err := kgAssocTable(ctx, c, d, kgCorrelatedGen, genePanelFetchCap, !descendants)
 					if err != nil {
 						return classifyAPIError(cmd.OutOrStdout(), err, flags)
 					}
 					rows[d]["correlated"] = corr
+					capped = capped || corrTotal > len(corr)
+				}
+				if capped {
+					incomplete = append(incomplete, d)
 				}
 			}
-			res := genePanelResult{Diseases: diseases, Genes: buildGenePanel(rows, diseases)}
+			res := genePanelResult{Diseases: diseases, Genes: buildGenePanel(rows, diseases), Truncated: len(incomplete) > 0, IncompleteDiseases: incomplete}
+			if res.Truncated && (flags.csv || wantsHumanTable(cmd.OutOrStdout(), flags)) {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: panel may be incomplete; more than %d association rows for %s\n", genePanelFetchCap, strings.Join(incomplete, ", "))
+			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				if flags.csv {
 					flat := make([]map[string]any, 0, len(res.Genes))
