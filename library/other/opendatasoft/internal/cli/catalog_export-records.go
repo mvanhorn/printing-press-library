@@ -123,8 +123,9 @@ func newCatalogExportRecordsCmd(flags *rootFlags) *cobra.Command {
 			if flags.asJSON || flags.csv || flags.compact || flags.plain || flags.selectFields != "" {
 				return printExportAsJSON(cmd, flags, data)
 			}
-			_, err = cmd.OutOrStdout().Write(data)
-			return err
+			// PATCH(opendatasoft-export-json-envelope): stdout gets the decoded
+			// download bytes, not the client's base64 wrapper.
+			return writeExportRaw(cmd.OutOrStdout(), data)
 		},
 	}
 	cmd.Flags().StringVar(&flagFormat, "format", "csv", "Format (one of: csv, fgb, geojson, gpx, json, jsonl, jsonld, kml, n3, ov2, parquet, rdfxml, shp, turtle, xlsx)")

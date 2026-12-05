@@ -356,6 +356,7 @@ See README.md or the bundled SKILL.md for recipes.`,
 		// including a profile applied below. Argv is the wrong signal: the
 		// token "--dry-run" may be a flag value on a real write.
 		preRunReached = true
+		storeConfigPath = flags.configPath
 		resetProfileAppliedFlags()
 		if err := enforceMCPBoundProfile(cmd, flags); err != nil {
 			return err

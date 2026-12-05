@@ -4,15 +4,16 @@
   "base_run_id": "20261205-014910-a6a02099",
   "base_printing_press_version": "4.36.2",
   "id": "opendatasoft-export-json-envelope",
-  "summary": "Binary export commands return a JSON envelope (content_type, bytes, body or body_base64) under --json instead of refusing.",
-  "reason": "Generated binary-response commands refused --json, which failed live dogfood json_fidelity for export-datasets and export-dcat.",
+  "summary": "Binary export commands write the decoded download bytes to stdout and return a JSON envelope (content_type, bytes, body or body_base64) only under --json.",
+  "reason": "Generated binary-response commands wrote the client's base64 wrapper to stdout (unreadable Parquet/XLSX files) and refused --json.",
   "files": [
     "internal/cli/ods_export.go",
+    "internal/cli/ods_review_fixes_test.go",
     "internal/cli/catalog_export-datasets.go",
     "internal/cli/catalog_export-dcat.go",
     "internal/cli/catalog_export-records.go",
     "internal/cli/catalog_export-records-gpx.go",
     "internal/cli/catalog_export-records-parquet.go"
   ],
-  "validated_outcome": "catalog export-dcat --json returns the RDF body inline; live dogfood json_fidelity passes."
+  "validated_outcome": "TestWriteExportRawUnwrapsBinaryEnvelope; live export-records-parquet > file starts and ends with PAR1."
 }

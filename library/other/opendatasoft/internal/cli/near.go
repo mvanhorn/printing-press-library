@@ -15,13 +15,16 @@ import (
 )
 
 type nearView struct {
-	DatasetID  string            `json:"dataset_id"`
-	GeoField   string            `json:"geo_field"`
-	Center     map[string]any    `json:"center"`
-	Radius     string            `json:"radius"`
-	Where      string            `json:"where"`
-	TotalCount int64             `json:"total_count"`
-	Records    []json.RawMessage `json:"records"`
+	DatasetID string         `json:"dataset_id"`
+	GeoField  string         `json:"geo_field"`
+	Center    map[string]any `json:"center"`
+	Radius    string         `json:"radius"`
+	Where     string         `json:"where"`
+	// NearestFirst is false for geo_shape columns: the API's distance()
+	// ordering only accepts geo_point fields.
+	NearestFirst bool              `json:"nearest_first"`
+	TotalCount   int64             `json:"total_count"`
+	Records      []json.RawMessage `json:"records"`
 }
 
 var radiusRe = regexp.MustCompile(`^\d+(\.\d+)?(m|km|mi|yd|ft)$`)
@@ -57,9 +60,11 @@ func newNovelNearCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "near [dataset_id]",
-		Short: "Records within a radius of a point, nearest first, with the geo column detected from the schema",
+		Short: "Records within a radius of a point, nearest first on point columns, with the geo column detected from the schema",
 		Long: "Find the dataset's geo_point_2d (or geo_shape) column, then query records inside the radius with " +
-			"within_distance and sort them by distance. Pass --geo-field when a dataset has several geo columns.",
+			"within_distance and sort them by distance. Pass --geo-field when a dataset has several geo columns. " +
+			"Distance sorting needs a geo_point_2d column; on a geo_shape column the radius filter still applies but " +
+			"results come back unordered and the output reports nearest_first=false.",
 		Example: strings.Trim(`
   opendatasoft-pp-cli near geonames-all-cities-with-a-population-1000 --lat 48.85 --lon 2.35 --radius 20km --agent
   opendatasoft-pp-cli near geonames-all-cities-with-a-population-1000 --lat 40.71 --lon -74.0 --radius 5km --select name,population`, "\n"),
@@ -116,8 +121,11 @@ func newNovelNearCmd(flags *rootFlags) *cobra.Command {
 				"where": fullWhere,
 				"limit": strconv.Itoa(limit),
 			}
-			if fieldTypeOf(ds.Fields, field) == "geo_point_2d" {
-				params["order_by"] = fmt.Sprintf("distance(%s, %s)", odsqlIdent(field), point)
+			orderBy := nearOrderBy(fieldTypeOf(ds.Fields, field), field, point)
+			if orderBy != "" {
+				params["order_by"] = orderBy
+			} else {
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: %s is a geo_shape column; the API can filter it by radius but cannot sort it by distance, so results are not nearest-first\n", field)
 			}
 			if strings.TrimSpace(selectClause) != "" {
 				params["select"] = selectClause
@@ -139,7 +147,7 @@ func newNovelNearCmd(flags *rootFlags) *cobra.Command {
 			view := nearView{
 				DatasetID: ds.DatasetID, GeoField: field, Radius: radius, Where: fullWhere,
 				Center: map[string]any{"lat": lat, "lon": lon}, TotalCount: page.TotalCount,
-				Records: page.Results,
+				Records: page.Results, NearestFirst: orderBy != "",
 			}
 			if view.Records == nil {
 				view.Records = make([]json.RawMessage, 0)
@@ -179,4 +187,13 @@ func fieldTypeOf(fields []odsField, name string) string {
 		}
 	}
 	return ""
+}
+
+// nearOrderBy returns the ODSQL order_by for nearest-first results, or ""
+// when the column type cannot be ordered by distance (geo_shape).
+func nearOrderBy(fieldType, field, point string) string {
+	if fieldType != "geo_point_2d" {
+		return ""
+	}
+	return fmt.Sprintf("distance(%s, %s)", odsqlIdent(field), point)
 }

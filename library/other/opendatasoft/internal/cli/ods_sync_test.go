@@ -1,0 +1,109 @@
+// Copyright 2026 Matt Van Horn and contributors. Licensed under Apache-2.0. See LICENSE.
+
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/other/opendatasoft/internal/store"
+)
+
+// fakeODSCatalog serves /catalog/datasets with ODS paging rules: it rejects
+// offset+limit beyond window, orders by modified, and honors a
+// `modified >= "X"` where clause.
+type fakeODSCatalog struct {
+	rows      []map[string]any
+	window    int
+	maxOffset int
+}
+
+func (f *fakeODSCatalog) RateLimit() float64 { return 0 }
+
+func (f *fakeODSCatalog) Get(_ context.Context, _ string, params map[string]string) (json.RawMessage, error) {
+	offset, _ := strconv.Atoi(params["offset"])
+	limit, _ := strconv.Atoi(params["limit"])
+	if limit == 0 {
+		limit = 100
+	}
+	if offset+limit > f.window {
+		return nil, fmt.Errorf("HTTP 400: offset+limit above %d", f.window)
+	}
+	if offset > f.maxOffset {
+		f.maxOffset = offset
+	}
+	from := ""
+	if w := params["where"]; w != "" {
+		from = strings.Trim(strings.TrimPrefix(w, "modified >= "), `"`)
+	}
+	matched := make([]map[string]any, 0)
+	for _, r := range f.rows {
+		if r["metas"].(map[string]any)["default"].(map[string]any)["modified"].(string) >= from {
+			matched = append(matched, r)
+		}
+	}
+	end := min(offset+limit, len(matched))
+	page := []map[string]any{}
+	if offset < len(matched) {
+		page = matched[offset:end]
+	}
+	return json.Marshal(map[string]any{"total_count": len(matched), "results": page})
+}
+
+func TestSyncCatalogWalksPastOffsetWindow(t *testing.T) {
+	old := odsOffsetWindow
+	odsOffsetWindow = 300
+	defer func() { odsOffsetWindow = old }()
+
+	base := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+	fake := &fakeODSCatalog{window: 300}
+	for i := 0; i < 1050; i++ {
+		fake.rows = append(fake.rows, map[string]any{
+			"dataset_id": fmt.Sprintf("ds-%04d", i),
+			"metas":      map[string]any{"default": map[string]any{"modified": base.Add(time.Duration(i) * time.Minute).Format(time.RFC3339)}},
+		})
+	}
+	db, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	res := syncResource(context.Background(), fake, db, "catalog", "", true, 0, false, false, nil, io.Discard)
+	if res.Err != nil {
+		t.Fatalf("sync: %v", res.Err)
+	}
+	var n int
+	if err := db.DB().QueryRow(`SELECT COUNT(DISTINCT id) FROM resources WHERE resource_type = 'catalog'`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 1050 {
+		t.Fatalf("synced %d datasets, want 1050", n)
+	}
+	if fake.maxOffset+100 > 300 {
+		t.Fatalf("requested offset %d past the window", fake.maxOffset)
+	}
+}
+
+func TestODSAdvanceOffsetWindow(t *testing.T) {
+	items := []json.RawMessage{json.RawMessage(`{"metas":{"default":{"modified":"2024-01-01T00:00:00Z"}}}`)}
+	if next, _, stop := odsAdvanceOffsetWindow("catalog", "9800", 100, items, ""); stop || next != "9800" {
+		t.Fatalf("inside window: next=%q stop=%v", next, stop)
+	}
+	if next, from, stop := odsAdvanceOffsetWindow("catalog", "10000", 100, items, ""); stop || next != "0" || from != "2024-01-01T00:00:00Z" {
+		t.Fatalf("catalog switch: next=%q from=%q stop=%v", next, from, stop)
+	}
+	if _, _, stop := odsAdvanceOffsetWindow("catalog", "10000", 100, items, "2024-01-01T00:00:00Z"); !stop {
+		t.Fatal("same keyset should stop")
+	}
+	if _, _, stop := odsAdvanceOffsetWindow("other", "10000", 100, items, ""); !stop {
+		t.Fatal("non-catalog resource should stop at the window")
+	}
+}

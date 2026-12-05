@@ -5,6 +5,7 @@ package cli
 import (
 	"encoding/base64"
 	"fmt"
+	"io"
 	"unicode/utf8"
 
 	"github.com/spf13/cobra"
@@ -35,4 +36,12 @@ func printExportAsJSON(cmd *cobra.Command, flags *rootFlags, data []byte) error 
 		env.BodyBase64 = base64.StdEncoding.EncodeToString(raw)
 	}
 	return printJSONFiltered(cmd.OutOrStdout(), env, flags)
+}
+
+// writeExportRaw writes the downloaded file bytes to w, unwrapping the
+// client's binary envelope so `> out.parquet` produces a readable file.
+func writeExportRaw(w io.Writer, data []byte) error {
+	raw, _ := binaryDeliverPayload(data)
+	_, err := w.Write(raw)
+	return err
 }

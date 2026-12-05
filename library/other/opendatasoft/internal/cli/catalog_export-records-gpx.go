@@ -80,8 +80,9 @@ func newCatalogExportRecordsGpxCmd(flags *rootFlags) *cobra.Command {
 			if flags.asJSON || flags.csv || flags.compact || flags.plain || flags.selectFields != "" {
 				return printExportAsJSON(cmd, flags, data)
 			}
-			_, err = cmd.OutOrStdout().Write(data)
-			return err
+			// PATCH(opendatasoft-export-json-envelope): stdout gets the decoded
+			// download bytes, not the client's base64 wrapper.
+			return writeExportRaw(cmd.OutOrStdout(), data)
 		},
 	}
 	cmd.Flags().StringVar(&flagNameField, "name-field", "", "Sets the field that is used as the 'name' attribute in the GPX output")

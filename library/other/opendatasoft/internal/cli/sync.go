@@ -590,6 +590,9 @@ func syncResource(ctx context.Context, c interface {
 	outcome := partitionOutcome{}
 	totalProof := newDeclaredTotalProof()
 	var seenIDs []string
+	// PATCH(opendatasoft-sync-offset-window): keyset lower bound once the
+	// ODS offset window (offset+limit <= 10000) is used up.
+	keysetFrom := ""
 
 	for {
 		params := map[string]string{}
@@ -616,6 +619,9 @@ func syncResource(ctx context.Context, c interface {
 		// Apply user-supplied --param / --resource-param overrides last so they
 		// win over spec-derived defaults (e.g. forcing mine=true on a list
 		// endpoint whose OpenAPI spec marks the filter optional).
+		if keysetFrom != "" {
+			params["where"] = "modified >= " + odsqlString(keysetFrom)
+		}
 		userParams.applyTo(resource, params, false)
 		sortEffective = effectiveSince != "" && sortParam != "" && sortValue != "" && sortField != "" && params[sortParam] == sortValue
 
@@ -946,6 +952,18 @@ func syncResource(ctx context.Context, c interface {
 				outcome.reason = "cursor_unavailable"
 				break
 			}
+		}
+
+		// PATCH(opendatasoft-sync-offset-window): never request past the ODS
+		// offset window; continue large catalogs with a modified-date keyset.
+		if pageSize.cursorType == "offset" {
+			next, from, stop := odsAdvanceOffsetWindow(resource, nextCursor, pageSize.limit, items, keysetFrom)
+			if stop {
+				outcome.reason = "offset_window_exhausted"
+				fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"offset_window_exhausted","message":"the API caps offset+limit at %d and no keyset continuation is available; data is truncated."}`+"\n", resource, odsOffsetWindow)
+				break
+			}
+			nextCursor, keysetFrom = next, from
 		}
 
 		// Save cursor after each page for resumability
@@ -1385,6 +1403,7 @@ func syncResourceParamDefaults(resource string) map[string]string {
 	case "catalog":
 		return map[string]string{
 			"offset":            "0",
+			"order_by":          "modified",
 			"timezone":          "UTC",
 			"include_links":     "false",
 			"include_app_metas": "false",

@@ -99,8 +99,9 @@ func newCatalogExportDatasetsCmd(flags *rootFlags) *cobra.Command {
 			if flags.asJSON || flags.csv || flags.compact || flags.plain || flags.selectFields != "" {
 				return printExportAsJSON(cmd, flags, data)
 			}
-			_, err = cmd.OutOrStdout().Write(data)
-			return err
+			// PATCH(opendatasoft-export-json-envelope): stdout gets the decoded
+			// download bytes, not the client's base64 wrapper.
+			return writeExportRaw(cmd.OutOrStdout(), data)
 		},
 	}
 	cmd.Flags().StringVar(&flagFormat, "format", "csv", "Format (one of: csv, data.json, dcat, dcat_ap_ch, dcat_ap_de, dcat_ap_se, dcat_ap_sp, dcat_ap_it, dcat_ap_vl, dcat_ap_benap, dcat_ap_be, dublin_core, json, rdf, rss, ttl, xlsx)")

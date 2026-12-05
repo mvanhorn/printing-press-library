@@ -4647,6 +4647,11 @@ func defaultDBPath(name string) string {
 }
 
 func defaultDBPathInDir(dir string) string {
+	// PATCH(opendatasoft-portal-scoped-store): each non-default portal gets
+	// its own store so a mirror of portal A is never read for portal B.
+	if suffix := portalStoreSuffix(); suffix != "" {
+		return filepath.Join(dir, "data-"+suffix+".db")
+	}
 	unscoped := filepath.Join(dir, "data.db")
 	return unscoped
 }
