@@ -40,8 +40,9 @@ func newDatasetsPromotedCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			path := "/api/catalog/v1"
-			// PATCH(cdc-data-datasets-local-defaults): see datasetLocalParams.
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "datasets", path, datasetLocalParams(flags.dataSource, retainCLIQueryParams(cmd, map[string]string{
+			// PATCH(cdc-data-datasets-local-scope): local reads apply the catalog
+			// scope (domain, asset type) against each saved record; see datasetLocalScope.
+			readParams, localScope := datasetLocalParams(flags.dataSource, retainCLIQueryParams(cmd, map[string]string{
 				"q":              formatCLIParamValue(flagQ),
 				"categories":     formatCLIParamValue(flagCategories),
 				"tags":           formatCLIParamValue(flagTags),
@@ -52,9 +53,15 @@ func newDatasetsPromotedCmd(flags *rootFlags) *cobra.Command {
 				"search_context": formatCLIParamValue(flagSearchContext),
 				"limit":          formatCLIParamValue(flagLimit),
 				"offset":         formatCLIParamValue(flagOffset),
-			}, map[string][]string{"q": {"query"}, "categories": {"category"}, "tags": {"tag"}, "only": {"type"}, "order": {"order"}, "ids": {"ids"}, "domains": {"domains"}, "search_context": {"search-context"}, "limit": {"limit"}, "offset": {"offset"}}, "offset", "offset")), nil, flagAll, "offset", "offset", "limit", 20, "", "", "results", cmd.ErrOrStderr())
+			}, map[string][]string{"q": {"query"}, "categories": {"category"}, "tags": {"tag"}, "only": {"type"}, "order": {"order"}, "ids": {"ids"}, "domains": {"domains"}, "search_context": {"search-context"}, "limit": {"limit"}, "offset": {"offset"}}, "offset", "offset"))
+			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "datasets", path, readParams, nil, flagAll, "offset", "offset", "limit", 20, "", "", "results", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}
+			if localScope != nil && prov.Source == "local" {
+				if data, err = localScope.apply(data); err != nil {
+					return err
+				}
 			}
 			outputData := collectionItemsForOutput(data, path)
 			// Print provenance to stderr for human-facing output only.

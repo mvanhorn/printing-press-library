@@ -15,25 +15,6 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/health/cdc-data/internal/store"
 )
 
-func TestDatasetLocalParamsDropsSyncDefaults(t *testing.T) {
-	in := map[string]string{"domains": "data.cdc.gov", "search_context": "data.cdc.gov", "only": "dataset", "q": "covid", "limit": "20"}
-	got := datasetLocalParams("local", in)
-	for _, k := range []string{"domains", "search_context", "only"} {
-		if _, ok := got[k]; ok {
-			t.Fatalf("local params kept default %s: %v", k, got)
-		}
-	}
-	if got["q"] != "covid" || got["limit"] != "20" {
-		t.Fatalf("local params dropped user filters: %v", got)
-	}
-	if live := datasetLocalParams("auto", in); live["domains"] != "data.cdc.gov" {
-		t.Fatalf("live params must keep domains: %v", live)
-	}
-	if other := datasetLocalParams("local", map[string]string{"domains": "data.cityofchicago.org"}); other["domains"] == "" {
-		t.Fatalf("non-default domain must be kept so local refuses it: %v", other)
-	}
-}
-
 func covidRow(deaths any) map[string]any {
 	return map[string]any{"state": "Ohio", "week_ending_date": "2026-11-01T00:00:00.000", "covid_19_deaths": deaths}
 }
@@ -80,8 +61,8 @@ func TestCheckRequestedColumnsRejectsTypo(t *testing.T) {
 	}
 }
 
-func TestDatasetsLocalReadAfterSync(t *testing.T) {
-	testenv.Isolate(t)
+func seedLocalDatasets(t *testing.T, items ...string) {
+	t.Helper()
 	dbPath := defaultDBPath("cdc-data-pp-cli")
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
 		t.Fatal(err)
@@ -90,21 +71,74 @@ func TestDatasetsLocalReadAfterSync(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	item := json.RawMessage(`{"resource":{"id":"xkb8-kh2a","name":"VSRR Provisional Drug Overdose Death Counts"}}`)
-	if _, _, err := s.UpsertBatch("datasets", []json.RawMessage{item}); err != nil {
+	defer s.Close()
+	raws := make([]json.RawMessage, len(items))
+	for i, it := range items {
+		raws[i] = json.RawMessage(it)
+	}
+	if _, _, err := s.UpsertBatch("datasets", raws); err != nil {
 		t.Fatal(err)
 	}
-	s.Close()
+}
 
+func runLocalDatasets(t *testing.T, args ...string) string {
+	t.Helper()
 	cmd := RootCmd()
-	cmd.SetArgs([]string{"datasets", "--data-source", "local", "--agent"})
+	cmd.SetArgs(append([]string{"datasets", "--data-source", "local", "--agent"}, args...))
 	var out, errOut bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&errOut)
 	if err := cmd.Execute(); err != nil {
-		t.Fatalf("datasets --data-source local failed after sync: %v\n%s%s", err, out.String(), errOut.String())
+		t.Fatalf("datasets --data-source local %v failed: %v\n%s%s", args, err, out.String(), errOut.String())
 	}
-	if !strings.Contains(out.String(), "xkb8-kh2a") {
-		t.Fatalf("local read missing synced dataset:\n%s", out.String())
+	return out.String()
+}
+
+const (
+	localCDCDataset  = `{"resource":{"id":"xkb8-kh2a","name":"VSRR overdose","type":"dataset"},"metadata":{"domain":"data.cdc.gov"}}`
+	localCDCChart    = `{"resource":{"id":"cht1-aaaa","name":"Overdose chart","type":"chart"},"metadata":{"domain":"data.cdc.gov"}}`
+	localOtherPortal = `{"resource":{"id":"oth1-bbbb","name":"Chicago crimes","type":"dataset"},"metadata":{"domain":"data.cityofchicago.org"}}`
+)
+
+func TestDatasetsLocalReadAfterSync(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localCDCDataset)
+	if out := runLocalDatasets(t); !strings.Contains(out, "xkb8-kh2a") {
+		t.Fatalf("local read missing synced dataset:\n%s", out)
+	}
+}
+
+func TestDatasetsLocalDefaultExcludesOtherTypes(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localCDCDataset, localCDCChart)
+	out := runLocalDatasets(t)
+	if !strings.Contains(out, "xkb8-kh2a") || strings.Contains(out, "cht1-aaaa") {
+		t.Fatalf("default local read must return only datasets:\n%s", out)
+	}
+	if charts := runLocalDatasets(t, "--type", "chart"); !strings.Contains(charts, "cht1-aaaa") || strings.Contains(charts, "xkb8-kh2a") {
+		t.Fatalf("--type chart local read must return only charts:\n%s", charts)
+	}
+}
+
+func TestDatasetsLocalExcludesOtherDomains(t *testing.T) {
+	testenv.Isolate(t)
+	seedLocalDatasets(t, localCDCDataset, localOtherPortal)
+	out := runLocalDatasets(t)
+	if !strings.Contains(out, "xkb8-kh2a") || strings.Contains(out, "oth1-bbbb") {
+		t.Fatalf("default local read must exclude other portals:\n%s", out)
+	}
+}
+
+func TestDatasetLocalScopePagesAfterFiltering(t *testing.T) {
+	_, scope := datasetLocalParams("local", map[string]string{"domains": "data.cdc.gov", "only": "dataset", "limit": "1", "offset": "0"})
+	data, err := scope.apply(json.RawMessage("[" + localCDCChart + "," + localOtherPortal + "," + localCDCDataset + "]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := string(data); !strings.Contains(s, "xkb8-kh2a") || strings.Count(s, `"id"`) != 1 {
+		t.Fatalf("limit must apply after scope filtering, got %s", s)
+	}
+	if live, scope := datasetLocalParams("auto", map[string]string{"domains": "data.cdc.gov"}); scope != nil || live["domains"] != "data.cdc.gov" {
+		t.Fatalf("live reads must keep scope params")
 	}
 }
