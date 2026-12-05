@@ -48,6 +48,11 @@ func newComicsLatestCmd(flags *rootFlags) *cobra.Command {
 				if err != nil {
 					return classifyAPIError(cmd.OutOrStdout(), err, flags)
 				}
+				if prov.Source == "live" {
+					// pp:patch save the live comic into xkcd_comics so search,
+					// cite and the local-latest fallback see it offline.
+					archiveLiveComic(cmd.Context(), "", repairComicJSON(data))
+				}
 			}
 			data = repairComicJSON(data) // pp:patch strip title HTML, repair double-encoded text
 			outputData := data

@@ -65,7 +65,7 @@ Do NOT use it for one comic; use 'download' instead.`, "\n"),
 		Example: strings.Trim(`
   xkcd-pp-cli mirror --dir ./xkcd-images --since-num 3300
   xkcd-pp-cli mirror --dir ./xkcd-images --max 100 --agent`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "local", "mcp:write-flags": "dir", "pp:live-happy-path": "true", "pp:happy-args": "--dir=./xkcd-images;--since-num=3300;--max=1"},
+		Annotations: map[string]string{"mcp:read-only": "false", "mcp:hidden": "true", "pp:data-source": "local", "mcp:write-flags": "dir", "pp:live-happy-path": "true", "pp:happy-args": "--dir=./xkcd-images;--since-num=3300;--max=1"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
@@ -173,12 +173,8 @@ Do NOT use it for one comic; use 'download' instead.`, "\n"),
 					entries = append(entries, e)
 					continue
 				}
-				tmp := dest + ".part"
-				if werr := os.WriteFile(tmp, data, 0o644); werr != nil { // #nosec G306 -- public comic image in the user mirror dir
-					return fmt.Errorf("writing %s: %w", tmp, werr)
-				}
-				if rerr := os.Rename(tmp, dest); rerr != nil {
-					return fmt.Errorf("finalizing %s: %w", dest, rerr)
+				if werr := writeMirrorFile(dir, name, data); werr != nil {
+					return werr
 				}
 				e.File = name
 				report.Downloaded++
@@ -215,4 +211,36 @@ Do NOT use it for one comic; use 'download' instead.`, "\n"),
 	cmd.Flags().DurationVar(&delay, "delay", 250*time.Millisecond, "Pause between image requests to stay polite")
 	cmd.Flags().StringVar(&dbPath, "db", "", "Local archive path (default: the CLI data dir)")
 	return cmd
+}
+
+// writeMirrorFile writes data to dir/name atomically. Each call writes its own
+// uniquely named temp file and renames it into place, so overlapping mirror
+// runs never share a partial file: the final image is always one complete
+// download, whichever run renames last.
+func writeMirrorFile(dir, name string, data []byte) error {
+	dest := filepath.Join(dir, name)
+	tmp, err := os.CreateTemp(dir, "."+name+".*.part")
+	if err != nil {
+		return fmt.Errorf("creating temp file for %s: %w", dest, err)
+	}
+	tmpName := tmp.Name()
+	cleanup := func() { _ = os.Remove(tmpName) }
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		cleanup()
+		return fmt.Errorf("writing %s: %w", tmpName, err)
+	}
+	if err := tmp.Close(); err != nil {
+		cleanup()
+		return fmt.Errorf("closing %s: %w", tmpName, err)
+	}
+	if err := os.Chmod(tmpName, 0o644); err != nil { // #nosec G302 -- public comic image in the user mirror dir
+		cleanup()
+		return fmt.Errorf("setting mode on %s: %w", tmpName, err)
+	}
+	if err := os.Rename(tmpName, dest); err != nil {
+		cleanup()
+		return fmt.Errorf("finalizing %s: %w", dest, err)
+	}
+	return nil
 }

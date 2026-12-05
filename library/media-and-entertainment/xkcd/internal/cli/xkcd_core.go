@@ -239,6 +239,30 @@ func latestLocalComic(ctx context.Context, dbPath string) (comicRec, bool, error
 	return recs[0], true, nil
 }
 
+// archiveLiveComic best-effort saves one live comic JSON object into the
+// xkcd_comics archive (the table search, cite and the local fallbacks read).
+// It does nothing when XKCD_NO_LOCAL_DATA=1 or the body is not a comic; a
+// failed save never fails the live read that already succeeded.
+func archiveLiveComic(ctx context.Context, dbPath string, data json.RawMessage) {
+	if localDataDisabled() {
+		return
+	}
+	rec, err := parseComic(data)
+	if err != nil {
+		return
+	}
+	path := xkcdDBPath(dbPath)
+	if err := ensureParentDir(path); err != nil {
+		return
+	}
+	db, err := openXkcdStore(ctx, path)
+	if err != nil {
+		return
+	}
+	defer func() { _ = db.Close() }()
+	_ = upsertComics(ctx, db, []comicRec{rec})
+}
+
 // upsertComics writes comics and their FTS rows in a single transaction.
 func upsertComics(ctx context.Context, db *store.Store, recs []comicRec) error {
 	if len(recs) == 0 {

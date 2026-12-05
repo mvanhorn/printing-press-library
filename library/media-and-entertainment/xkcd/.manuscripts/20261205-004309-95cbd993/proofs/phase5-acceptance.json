@@ -12,14 +12,14 @@
   "live_happy_path_runs": [
     {
       "command": "mirror",
-      "source_fingerprint": "fdfb4accea2f85a2bc26943db4234e19c94e4816b61d3a4acfdc6dbd6552f81f",
-      "ran_at": "2026-12-05T10:10:02.202161Z"
+      "source_fingerprint": "aad0fb6a1b0723c9b10dfdd8dbf016edf152733c998e79bc47dcf9404c6838a1",
+      "ran_at": "2026-12-05T14:45:44.254299Z"
     }
   ],
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "fdfb4accea2f85a2bc26943db4234e19c94e4816b61d3a4acfdc6dbd6552f81f",
+  "source_fingerprint": "aad0fb6a1b0723c9b10dfdd8dbf016edf152733c998e79bc47dcf9404c6838a1",
   "source_files": {
     "cmd/xkcd-pp-cli/main.go": "eff58f4b6681e4ab0efedb76800c5c39aa0980a1c7de9a2cb0e18fd4e54982f9",
     "cmd/xkcd-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -34,7 +34,7 @@
     "internal/cli/cite_test.go": "ef8ecec282f4b054801e965d0f53ebb5e0981ff58e81b84864aa269713a332a8",
     "internal/cli/comics.go": "29361cc288f5c0ae8703906d87217c2772209e2a07b216a7208f47680dbd6722",
     "internal/cli/comics_get.go": "0a23522132a7f85c18eb1fbe77b0a55109b80f6fabad855bb07d187b3a38fa84",
-    "internal/cli/comics_latest.go": "3935d537c9f107902c872aa7637ad061204e248c18a6db2f39fde89aa5508481",
+    "internal/cli/comics_latest.go": "807f6821fe15957ea3f699f3236f1edcfbfa16d226cbc3acd6545f982e809170",
     "internal/cli/data_source.go": "01761e8bbc6ef0e482928c3b0cb649efd7146745a0b35461fe2877f3d0027ed9",
     "internal/cli/deliver.go": "b3e36587b24bc9d17aa9bb168370ecdd4cabb0f2956fa41020b133465041b7ad",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
@@ -52,7 +52,7 @@
     "internal/cli/learnings_stats.go": "ca296b3d87fc70bf65d0f1da2a99cb9ad754c059c55e6f553b68f58c1ea517f3",
     "internal/cli/learnings_stats_test.go": "d7f2f2630ed00e18ee8040c795407426f3916d78d360bd30d8b899c28dce277a",
     "internal/cli/local_data.go": "be30b74ed05ec2de2b5363fbfdb7cfa93af02da727dcd904a0af0c8c2e4a6559",
-    "internal/cli/mirror.go": "c48419a72fca70093038b2e19505fa6afc82f61dfd3d1c9261791f892e325f7d",
+    "internal/cli/mirror.go": "3158403644ca1e9163bac30945d1108a98ec99aff9dacea7363e729117565f63",
     "internal/cli/mirror_test.go": "8b7a505cea07ed8853433abc124755d389284e1ad41d8c99aa3873e0cbeae9b8",
     "internal/cli/on_this_day.go": "72327348aec56f0bede51d6a878f0f6ac8fcc69874150e4d3805c698d17f2024",
     "internal/cli/on_this_day_test.go": "70b6104ed621ebdb1406fb2946cabf54c4d1ab1615ae5def560b6886b323a63e",
@@ -71,6 +71,7 @@
     "internal/cli/refs_test.go": "3f4c1dbca0900d8aa7c2e98d1d8a4fb72f9ccaf627ddefc97d9f897dc386725d",
     "internal/cli/relevant.go": "8306f40cd6840a26f6b3cba2f60db5a9e11b5c74e7413bf485ae0d813026ab6b",
     "internal/cli/relevant_test.go": "2ff45a9503e4df73ee912841061fe47bc7a39cbafba013bf4d103375a8e37bfa",
+    "internal/cli/review_fixes_test.go": "e6714b31878309ee5bd9f24a9461f082314d869337f51729ea611c7054f3d0a1",
     "internal/cli/root.go": "7684d3955e6c406ee8aa784b9fd59fc14377506a2cf09e624d7d75ac12bb41dd",
     "internal/cli/root_test.go": "e55c170e49cab48e0029d5da0984beb0472b1e0d20eaf796c89a2d3f45d20acc",
     "internal/cli/teach.go": "6d4d3e5bfb8ba303b520fd108b8c63fd0b163efa33ebb50605bcfbb4d6124940",
@@ -80,7 +81,7 @@
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
     "internal/cli/which.go": "cb6e4f53e2e3e9028b4424a1364529b9f7ee86d25277a3df5f2049f4b78fe5a2",
     "internal/cli/which_test.go": "a9167cdfa3f41c104f235be0ba093b481be7c4be14f5d37949d8f4796e79b2ff",
-    "internal/cli/xkcd_core.go": "64dd893f61634c968fb7fb3470d48679382e50c21a5ce7b024ee587834208989",
+    "internal/cli/xkcd_core.go": "45ae273398b628eb7a0bcdec94ebb593ba2c7f359f7d03dbd491d8498a7ef289",
     "internal/cli/xkcd_download.go": "1aa1882f5afb0ceb37a28c4e93f067aa12017cd5c94415c7ffdc0db8d9f70408",
     "internal/cli/xkcd_logic_test.go": "24ca176449770e53e20e785212d78cf899c7efe2fe8f1aeddedd23e1318fbae3",
     "internal/cli/xkcd_random.go": "e381aa09544bfe89cc42252f86cbd9a363386ff014bc8ec1a4363e574d37bb3d",
