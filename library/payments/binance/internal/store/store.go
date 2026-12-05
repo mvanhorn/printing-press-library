@@ -1452,12 +1452,73 @@ func isSQLiteBusy(err error) bool {
 		strings.Contains(msg, "database table is locked")
 }
 
+func depthSnapshotMeta(raw json.RawMessage) (updateID int64, levels int, ok bool) {
+	var snap struct {
+		LastUpdateID json.Number       `json:"lastUpdateId"`
+		Bids         []json.RawMessage `json:"bids"`
+		Asks         []json.RawMessage `json:"asks"`
+	}
+	if err := json.Unmarshal(raw, &snap); err != nil {
+		return 0, 0, false
+	}
+	if snap.LastUpdateID == "" {
+		return 0, 0, false
+	}
+	id, err := snap.LastUpdateID.Int64()
+	if err != nil {
+		f, ferr := snap.LastUpdateID.Float64()
+		if ferr != nil {
+			return 0, 0, false
+		}
+		id = int64(f)
+	}
+	return id, len(snap.Bids) + len(snap.Asks), true
+}
+
+// depthIncomingSuperseded reports whether the already-stored depth snapshot
+// for id is newer (higher lastUpdateId) or deeper at the same lastUpdateId
+// than incoming. Depth writes replace whole snapshots rather than merging
+// fields across update IDs, so an older or shallower cached response must not
+// overwrite a newer or deeper book.
+func (s *Store) depthIncomingSuperseded(tx *sql.Tx, id string, incoming json.RawMessage) (json.RawMessage, bool) {
+	var existing string
+	err := tx.QueryRow(
+		`SELECT data FROM resources WHERE resource_type = 'depth' AND id = ?`,
+		id,
+	).Scan(&existing)
+	if err != nil || existing == "" {
+		return incoming, false
+	}
+	existingRaw := json.RawMessage(existing)
+	existingID, existingLevels, existingOK := depthSnapshotMeta(existingRaw)
+	if !existingOK {
+		return incoming, false
+	}
+	incomingID, incomingLevels, incomingOK := depthSnapshotMeta(incoming)
+	if !incomingOK {
+		return existingRaw, true
+	}
+	if incomingID < existingID {
+		return existingRaw, true
+	}
+	if incomingID == existingID && incomingLevels < existingLevels {
+		return existingRaw, true
+	}
+	return incoming, false
+}
+
+func (s *Store) depthTypedRowExistsTx(tx *sql.Tx, id string) bool {
+	var exists int
+	return tx.QueryRow(`SELECT 1 FROM "depth" WHERE "id" = ?`, id).Scan(&exists) == nil
+}
+
 // A later list-shaped write must not shrink a richer cached blob. First
 // write is incoming as-is. Callers apply the result to both the generic
 // resources blob and the typed-table projection.
 func (s *Store) mergeIncomingResourceData(tx *sql.Tx, resourceType, id string, incoming json.RawMessage) json.RawMessage {
 	if resourceType == "depth" {
-		return incoming
+		chosen, _ := s.depthIncomingSuperseded(tx, id, incoming)
+		return chosen
 	}
 	var existing string
 	err := tx.QueryRow(
@@ -1513,6 +1574,11 @@ func (s *Store) Upsert(resourceType, id string, data json.RawMessage) error {
 	}
 	defer tx.Rollback()
 
+	if resourceType == "depth" {
+		if _, superseded := s.depthIncomingSuperseded(tx, id, data); superseded {
+			return tx.Commit()
+		}
+	}
 	if err := s.upsertGenericResourceTx(tx, resourceType, id, s.mergeIncomingResourceData(tx, resourceType, id, data)); err != nil {
 		return err
 	}
@@ -2622,6 +2688,9 @@ func (s *Store) UpsertDepth(data json.RawMessage) error {
 	}
 	defer tx.Rollback()
 
+	if _, superseded := s.depthIncomingSuperseded(tx, storageID, data); superseded && s.depthTypedRowExistsTx(tx, storageID) {
+		return tx.Commit()
+	}
 	data = s.mergeIncomingResourceData(tx, "depth", storageID, data)
 	if merged, err := DecodeJSONObject(data); err == nil {
 		obj = merged
@@ -3578,6 +3647,12 @@ func (s *Store) UpsertBatchDetailed(resourceType string, items []json.RawMessage
 			continue
 		}
 		storageID := resourceStorageID(resourceType, id, obj)
+		if resourceType == "depth" {
+			if _, superseded := s.depthIncomingSuperseded(tx, storageID, item); superseded && s.depthTypedRowExistsTx(tx, storageID) {
+				stored++
+				continue
+			}
+		}
 		item = s.mergeIncomingResourceData(tx, resourceType, storageID, item)
 		if merged, err := DecodeJSONObject(item); err == nil {
 			obj = merged

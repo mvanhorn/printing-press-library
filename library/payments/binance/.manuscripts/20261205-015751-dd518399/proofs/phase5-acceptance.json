@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "14858e800b15593880dbc7e370ef48d89ac877fe43dd6aac088801c20f9b4161",
+  "source_fingerprint": "b70b8e4b9593e9542acfb0229e58e0444ecb4ed6ab0c19898b2ad1ef5d2d180d",
   "source_files": {
     "cmd/binance-pp-cli/main.go": "058b73402fd551f6414d649bb1871398a6d53fae02ea274025c16e2298e2b646",
     "cmd/binance-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -25,7 +25,7 @@
     "internal/cli/api_discovery.go": "49ecbcf9076b4468fdb9f8d3a961b05884981fbf892fb3b3e6c4503ab011ed64",
     "internal/cli/binance_market.go": "d80d38c39b199ffb8bc19a5023d59013aa8bdcd608e53ef50f3e4b167635078a",
     "internal/cli/binance_market_test.go": "424ab042a442f6858aff89e6a535cc56617408e62c5eee50c957a9fa1053889b",
-    "internal/cli/binance_review_fixes_test.go": "561b24deff1af0832ecf856db6374ab67413e863b7b087059091a03c9987fe2c",
+    "internal/cli/binance_review_fixes_test.go": "67b7c967f81d337b828daa207549543c848f18255dd73cdf8a330629eae407a2",
     "internal/cli/binance_sync_klines.go": "63fc923e71e059c48d83b2391005a744fcf9f74580710e5d45a3a275998f24cc",
     "internal/cli/book.go": "694325ac19a3549d89c1e46b0157d2e91cd8aa91c5bdfd0966f450fe2f0db2bd",
     "internal/cli/book_test.go": "f901d80d7f02f141bb2eb2b0507f59ee916773fe5dd7c944f65977c794dbec48",
@@ -207,7 +207,7 @@
     "internal/store/playbooks.go": "e22a3746469157629e73c6f240aa8bd820e3d1f8264fbd2c8f8bc4b0650014c8",
     "internal/store/playbooks_test.go": "7783835edc337154233cafcb8121744537a29520fbf4a5a4da945689b8ad7178",
     "internal/store/schema_version_test.go": "f00ce23fa5d05b064ce72ba8da2cb20468f8a0c13723399bbe9956c43673674f",
-    "internal/store/store.go": "e34e074bf6ad073dfd549c6e2bb4a75a6b2eaafb2ec5fa3ebadd2d9a39830112",
+    "internal/store/store.go": "bfaa2cf7cc09636716ea54bdb037e811793d79da39a307c693411531645d466b",
     "internal/store/upsert_batch_test.go": "b1f2ac9f2a6191a14bc6e44422974bbcfc93c1f287322f30713412ebbf2bc43e",
     "internal/types/types.go": "aa7d722a5d6299e4d4a7890b0a852956240f04bb755945b45b5b4c303aea7148",
     "spec.json": "30fb5d549f44bbdf3b95c2ae84ac91111bbb2fdc379856bd247791d7a34a4c25"

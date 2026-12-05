@@ -403,6 +403,98 @@ func TestDepthLegacyMultipleSnapshotsSelectsNewest(t *testing.T) {
 	}
 }
 
+// Replaying an older cached depth response (e.g. --limit 100 after --limit 500)
+// or writing a shallower book at the same lastUpdateId must not overwrite the
+// newer or deeper book already saved for that symbol.
+func TestDepthOlderOrShallowerWriteDoesNotOverwriteNewerBook(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/api/v3/depth" {
+			http.NotFound(w, r)
+			return
+		}
+		if r.URL.Query().Get("limit") == "500" {
+			_, _ = w.Write([]byte(`{"lastUpdateId":200,"bids":[["200.5","1"],["200.4","2"],["200.3","3"]],"asks":[["200.6","1"],["200.7","2"],["200.8","3"]]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"lastUpdateId":100,"bids":[["100.5","1"]],"asks":[["100.6","1"]]}`))
+	}))
+	defer srv.Close()
+	t.Setenv("BINANCE_BASE_URL", srv.URL)
+
+	// 1) Fetch --limit 100 (lastUpdateId 100, cached by HTTP response cache).
+	if out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--limit", "100", "--json"); err != nil {
+		t.Fatalf("depth limit 100 (1): %v\n%s\n%s", err, out, errOut)
+	}
+	// 2) Fetch --limit 500 (lastUpdateId 200, deeper and newer).
+	if out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--limit", "500", "--json"); err != nil {
+		t.Fatalf("depth limit 500: %v\n%s\n%s", err, out, errOut)
+	}
+	// 3) Repeat --limit 100 (reuses the older HTTP-cached lastUpdateId 100 response).
+	if out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--limit", "100", "--json"); err != nil {
+		t.Fatalf("depth limit 100 (2): %v\n%s\n%s", err, out, errOut)
+	}
+
+	// Local read must still return the newer lastUpdateId 200 book with all 3 levels per side.
+	out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "BTCUSDT", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local depth read after stale replay: %v\n%s\n%s", err, out, errOut)
+	}
+	var env depthEnvelope
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("unmarshal local depth: %v\n%s", err, out)
+	}
+	if env.Results.LastUpdateID != 200 || len(env.Results.Bids) != 3 || len(env.Results.Asks) != 3 {
+		t.Fatalf("older cached response overwrote newer book: %+v", env.Results)
+	}
+
+	// Same lastUpdateId with fewer levels must not truncate the deeper saved book,
+	// whereas same lastUpdateId with more levels replaces it.
+	db, err := store.Open(defaultDBPath("binance-pp-cli"))
+	if err != nil {
+		t.Fatalf("open store: %v", err)
+	}
+	defer db.Close()
+	shallower := json.RawMessage(`{"pp_key":"BTCUSDT","symbol":"BTCUSDT","lastUpdateId":200,"bids":[["200.5","1"]],"asks":[["200.6","1"]]}`)
+	if err := db.UpsertDepth(shallower); err != nil {
+		t.Fatalf("upsert shallower: %v", err)
+	}
+	if _, _, err := db.UpsertBatch("depth", []json.RawMessage{shallower}); err != nil {
+		t.Fatalf("upsert batch shallower: %v", err)
+	}
+	raw, err := db.Get("depth", "BTCUSDT")
+	if err != nil {
+		t.Fatalf("get depth after shallower write: %v", err)
+	}
+	var got struct {
+		LastUpdateID int64      `json:"lastUpdateId"`
+		Bids         [][]string `json:"bids"`
+		Asks         [][]string `json:"asks"`
+	}
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatalf("unmarshal depth: %v", err)
+	}
+	if got.LastUpdateID != 200 || len(got.Bids) != 3 || len(got.Asks) != 3 {
+		t.Fatalf("shallower same-id snapshot truncated deeper book: %+v", got)
+	}
+
+	deeper := json.RawMessage(`{"pp_key":"BTCUSDT","symbol":"BTCUSDT","lastUpdateId":200,"bids":[["200.5","1"],["200.4","2"],["200.3","3"],["200.2","4"]],"asks":[["200.6","1"],["200.7","2"],["200.8","3"],["200.9","4"]]}`)
+	if err := db.UpsertDepth(deeper); err != nil {
+		t.Fatalf("upsert deeper: %v", err)
+	}
+	raw, err = db.Get("depth", "BTCUSDT")
+	if err != nil {
+		t.Fatalf("get depth after deeper write: %v", err)
+	}
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatalf("unmarshal deeper depth: %v", err)
+	}
+	if got.LastUpdateID != 200 || len(got.Bids) != 4 || len(got.Asks) != 4 {
+		t.Fatalf("deeper same-id snapshot should replace shallower book: %+v", got)
+	}
+}
+
 func jsonNumber(n int) string {
 	b, _ := json.Marshal(n)
 	return string(b)

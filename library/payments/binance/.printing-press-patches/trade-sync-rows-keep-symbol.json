@@ -4,13 +4,13 @@
   "applied_at": "2026-12-05",
   "base_run_id": "20261205-015751-dd518399",
   "base_printing_press_version": "4.36.2",
-  "summary": "sync and live write-through must add the request context Binance omits from rows: symbol plus a symbol:id pp_key on trades and agg-trades, symbol plus a per-symbol pp_key on depth snapshots (replacing prior snapshots atomically and returning a single latest book object locally with --limit applied to bid/ask levels), and a normalized timeZone (default UTC \"0\") on klines/ui-klines that is part of the row id and always filtered on local reads.",
-  "reason": "Binance trade and depth responses omit symbol and kline rows omit timeZone; without per-symbol keys trades collided across pairs, depth accumulated multiple stale snapshots or merged stale sides instead of returning one current book, and candles from different timezones mixed day boundaries.",
+  "summary": "sync and live write-through must add the request context Binance omits from rows: symbol plus a symbol:id pp_key on trades and agg-trades, symbol plus a per-symbol pp_key on depth snapshots (comparing lastUpdateId inside the write transaction so older or shallower same-id snapshots never overwrite a newer/deeper book, replacing whole snapshots atomically, and returning a single latest book object locally with --limit applied to bid/ask levels), and a normalized timeZone (default UTC \"0\") on klines/ui-klines that is part of the row id and always filtered on local reads.",
+  "reason": "Binance trade and depth responses omit symbol and kline rows omit timeZone; without per-symbol keys trades collided across pairs, depth accumulated multiple stale snapshots, merged stale sides, or let older cached responses overwrite newer books instead of returning one current book, and candles from different timezones mixed day boundaries.",
   "files": [
     "internal/cli/sync.go",
     "internal/store/store.go",
     "internal/cli/data_source.go",
     "internal/cli/binance_sync_klines.go"
   ],
-  "validated_outcome": "TestSyncedTradesReadLocallyBySymbol, TestDepthLocalReadBySymbol, TestDepthRepeatedSyncKeepsSingleLatestBook, TestDepthAutoNetworkFallbackReturnsSingleLatestBook, TestDepthLegacyMultipleSnapshotsSelectsNewest and TestKlineLocalReadKeepsTimezonesApart pass against fake servers."
+  "validated_outcome": "TestSyncedTradesReadLocallyBySymbol, TestDepthLocalReadBySymbol, TestDepthRepeatedSyncKeepsSingleLatestBook, TestDepthAutoNetworkFallbackReturnsSingleLatestBook, TestDepthLegacyMultipleSnapshotsSelectsNewest, TestDepthOlderOrShallowerWriteDoesNotOverwriteNewerBook and TestKlineLocalReadKeepsTimezonesApart pass against fake servers."
 }
