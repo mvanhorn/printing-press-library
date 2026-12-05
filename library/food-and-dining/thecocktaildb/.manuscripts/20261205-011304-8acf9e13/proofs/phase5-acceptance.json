@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "2a5c15eca545018ef8870623c5860d0012baaf0d654d6800da7aa63c76fc6c9b",
+  "source_fingerprint": "31c4b4451389f918785ee185066429d9cf177622299894b1f9513bf042da916c",
   "source_files": {
     "cmd/thecocktaildb-pp-cli/main.go": "0aaa4a8aaeeece807e0f5f34e21b296710ac30a7862699e1777d00e1f1c78bd2",
     "cmd/thecocktaildb-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -87,7 +87,7 @@
     "internal/cli/thecocktaildb_catalog.go": "3d7a211fec52a9ad5dec7eb72d2ad232ed51c2c6e9112132fb8e3f5f7eb708ec",
     "internal/cli/thecocktaildb_catalog_test.go": "0bca415756e6851363c6532efe631bc4f2a7e3512642f601c1e8ac12e12096f1",
     "internal/cli/thecocktaildb_greptile_test.go": "6d9df5420f661eb77bd4fe80b33961df5a50571cf00c3124cd58b35fedb2d847",
-    "internal/cli/thecocktaildb_timeout_test.go": "259820da88c05c3844394cbb7e1f419a4d38452997ca0dcb06da6929cb5c9485",
+    "internal/cli/thecocktaildb_timeout_test.go": "f6e0b26a885a29529365d24f970803252eeaed1b1fa73226e77b9a022de32176",
     "internal/cli/unlock.go": "39309456b7013c9c3ca8842606ad13ee7332b2c9d926dc2840063ab9714c5553",
     "internal/cli/unlock_test.go": "afe2dbad98a58c7fbca1b176d938935d9dd402ed5c8e9620be61b08967ed4be1",
     "internal/cli/version.go": "53ca5a3da2cfcecedf4b34bcfb0de0e3f60c66c182f0fd833b99eac4b3c20cbe",
