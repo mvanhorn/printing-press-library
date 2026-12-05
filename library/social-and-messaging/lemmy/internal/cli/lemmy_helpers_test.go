@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 )
@@ -117,5 +118,26 @@ func TestModlogAction(t *testing.T) {
 	action, when := modlogAction(entry)
 	if when != "2026-12-05T01:00:00Z" || jnum(action, "id") != 7 {
 		t.Fatalf("modlogAction = %v, %q", action, when)
+	}
+}
+
+func TestFlattenModlogPage(t *testing.T) {
+	page := []byte(`{"removed_posts":[{"mod_remove_post":{"id":7,"when_":"2026-12-01T00:00:00Z"},"post":{"id":1}}],
+"banned":[{"mod_ban":{"id":9,"when_":"2026-12-02T00:00:00Z"}},{"mod_ban":{"id":10,"when_":"2026-12-03T00:00:00Z"}}],
+"hidden_communities":[]}`)
+	rows, err := flattenModlogPage(page)
+	if err != nil || len(rows) != 3 {
+		t.Fatalf("rows=%d err=%v", len(rows), err)
+	}
+	var first map[string]any
+	if err := json.Unmarshal(rows[0], &first); err != nil {
+		t.Fatal(err)
+	}
+	if first["id"] != "banned:9" || first["action"] != "banned" || first["action_type"] != "mod_ban" || first["when_"] != "2026-12-02T00:00:00Z" {
+		t.Fatalf("unexpected row %v", first)
+	}
+	empty, err := flattenModlogPage([]byte(`{"banned":[]}`))
+	if err != nil || len(empty) != 0 {
+		t.Fatalf("empty page: %d %v", len(empty), err)
 	}
 }

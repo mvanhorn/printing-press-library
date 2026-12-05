@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "dea43b53127384595485695c80e0c592ee99fc900e09277fef74aab072d8941c",
+  "source_fingerprint": "3cbd5bac8d3397b499a959d77e2a6acca4178428eafb82aebde270cc4f4ace9a",
   "source_files": {
     "cmd/lemmy-pp-cli/main.go": "bfa65e674797477d2fa0d355d373a5215d37b3dde0c5c48a66b54c0ee67be08a",
     "cmd/lemmy-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -56,7 +56,8 @@
     "internal/cli/learnings_stats.go": "37cec4a680188f7d040bc07d865d76e1c34cb02e1c9ee81c260c7c489b219669",
     "internal/cli/learnings_stats_test.go": "fba60bbd8b22d6912c154ef2a7fff73e5c06eadfd7e86233574d4a7afb2e491f",
     "internal/cli/lemmy_helpers.go": "5cd947cbb712a920022d38584979aaabff8af575f775fe9612e180ac4ea14e83",
-    "internal/cli/lemmy_helpers_test.go": "c353f2df4123d4d607438ef984a49ba57c9ab5485cffc2acdcea9e706025a354",
+    "internal/cli/lemmy_helpers_test.go": "0d82de2ccffb340d399cdd6c059679a2d7fc64a3e4851b6dd3077359b3788c77",
+    "internal/cli/lemmy_modlog_sync.go": "34b9a459a18e6cfd85763da3270f141d11ad6dbacd21e3af948b4ed2ffa9d4ad",
     "internal/cli/local_data.go": "887f2469d7601318057131617399ab024d5218e287130bc2c0f9bef2085e7afa",
     "internal/cli/modlog_digest.go": "89ef8a73eb946350418859c2f3f19ccb86493b8d2ff6eaacd01cc057348d7ff7",
     "internal/cli/modlog_digest_test.go": "802ef08b21f455aad374aa650cfc9861b9751b5cf0f7db17cbca124211058dc8",
@@ -84,7 +85,7 @@
     "internal/cli/site.go": "e4825e43ec31662271f92a0f32cc9ee1b64b661c6ff1038c8683778ebdfe97d2",
     "internal/cli/site_get.go": "9decc74dd354bb360aeab87d3286adbd09b872f5084293c165c2807ccb2ecac0",
     "internal/cli/site_search.go": "6f780e59aabda6abe3839e36f9ae1ef9ae5574bd02884bcf77e82a501a97f481",
-    "internal/cli/sync.go": "5807f5d61eea150cc77c6c8923c18f660d13b85349819364fa0ed2f4def25881",
+    "internal/cli/sync.go": "1a7a8c0087a4d3ec359c20c8bba290868c287c810588623e25854f51370bf914",
     "internal/cli/sync_hint.go": "f2ec8441d41b4a3715fcea81d6e2f118fae7a4b60fae50034784ad44337087d7",
     "internal/cli/sync_hint_test.go": "0e4c4f8a8063df5cb5bf655ad02022577ae16d8d6468268d6aafe777f282ebfe",
     "internal/cli/sync_numeric_id_test.go": "7cfbeb725bb160b6dd9d6b3b78d72754bea95a3495b5e8864ed78cc679a16642",

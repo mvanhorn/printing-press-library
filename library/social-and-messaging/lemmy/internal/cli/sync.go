@@ -644,6 +644,16 @@ func syncResource(ctx context.Context, c interface {
 		// Try to extract items from the response.
 		// Strategy: try array first, then common wrapper keys.
 		items, nextCursor, hasMore := extractPageItemsWithPagination(data, pageSize.cursorParam, pageSize.nextCursorPath, responsePathForResource(resource, path)...)
+		if resource == "modlog" {
+			// Lemmy's modlog holds one list per action type; flatten them so
+			// every action is stored and paging continues until all lists are
+			// exhausted (see lemmy_modlog_sync.go).
+			flat, flatErr := flattenModlogPage(data)
+			if flatErr != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: flatErr, Duration: time.Since(started)}
+			}
+			items, nextCursor, hasMore = flat, "", false
+		}
 		if responseDeclaresFailure(data) {
 			err := fmt.Errorf("%s response declared failure", resource)
 			if !humanFriendly {
@@ -2378,6 +2388,7 @@ func knownSyncResourceNames() []string {
 	names := []string{
 		"comments",
 		"communities",
+		"modlog",
 		"posts",
 	}
 	return names
