@@ -7949,6 +7949,60 @@
       }
     },
     {
+      "name": "digitraffic-fi",
+      "category": "travel",
+      "api": "Digitraffic Finland",
+      "description": "Finnish trains, roads, and ships from one keyless command line, with station boards, delay math, and vessel lookups built for agents.",
+      "homepage": "https://www.digitraffic.fi/en/",
+      "search_terms": [
+        "digitraffic-fi",
+        "Digitraffic Finland",
+        "digitraffic-fi-pp-cli",
+        "Finnish trains, roads, and ships from one keyless command line, with station boards, delay math, and vessel lookups built for agents.",
+        "Station board",
+        "board",
+        "See every train at a station (or between two stations) with live estimates, delay minutes, track and cancellations, using the station's name.",
+        "Train status",
+        "train",
+        "One answer for one train: delay at each passed station, next stop, decoded delay causes, composition and last GPS fix.",
+        "Road weather near a place",
+        "road-weather near",
+        "Air and road temperature, road condition, wind, and the nearest camera images around a point or station name.",
+        "Road conditions by road number",
+        "road",
+        "Forecast road condition, active announcements and roadworks, and cameras along one numbered road.",
+        "Vessel lookup",
+        "vessel",
+        "Latest AIS position, speed, heading, destination and port calls for a ship by MMSI, IMO or name.",
+        "Port board",
+        "port",
+        "Arrivals, departures and ships in port for one Finnish port with vessel names and winter navigation restrictions.",
+        "Disruptions near a place",
+        "disruptions",
+        "Rail and road incidents, restrictions and roadworks within a radius of a station or coordinates."
+      ],
+      "path": "library/travel/digitraffic-fi",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "digitraffic-fi-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 61,
+        "public_tool_count": 61,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "discogs",
       "category": "media-and-entertainment",
       "api": "Discogs",
