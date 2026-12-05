@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"sort"
 	"strings"
 	"time"
@@ -66,11 +67,22 @@ func newOSVScanCmd(flags *rootFlags) *cobra.Command {
 			}
 			warnFailures(cmd, res)
 			warnSkipped(cmd, skipped)
-			return printJSONFilteredKeep(cmd.OutOrStdout(), res, flags, "dep_source", "reason", "error", "fixed_in", "severity", "aliases", "summary")
+			return printOSVReport(cmd.OutOrStdout(), res, res.Findings, flags, "dep_source", "reason", "error", "fixed_in", "severity", "aliases", "summary")
 		},
 	}
 	cmd.Flags().BoolVar(&noDetails, "no-details", false, "Skip fetching each advisory (IDs only, no severity or fixed versions)")
 	return cmd
+}
+
+// printOSVReport renders the full report object in JSON/agent modes, and
+// explicitly renders the primary row slice in --csv, --plain, and --quiet
+// modes so auxiliary arrays (skipped_dependencies, fetch_failures,
+// expired_ignores) never collapse tabular output into a single envelope row.
+func printOSVReport(w io.Writer, report, rows any, flags *rootFlags, keep ...string) error {
+	if flags != nil && (flags.csv || flags.plain || flags.quiet) {
+		return printJSONFilteredKeep(w, rows, flags, keep...)
+	}
+	return printJSONFilteredKeep(w, report, flags, keep...)
 }
 
 func warnFailures(cmd *cobra.Command, res *scanResult) {
@@ -233,7 +245,7 @@ func newNovelFixesCmd(flags *rootFlags) *cobra.Command {
 			if len(skipped) > 0 {
 				out["skipped_dependencies"] = sanitizeSkipped(skipped)
 			}
-			return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags,
+			return printOSVReport(cmd.OutOrStdout(), out, rows, flags,
 				"minimum_safe_version", "no_fix_available", "details_unavailable",
 				"note", "search_status", "last_checked_version", "still_affected_by",
 				"next_candidate_version", "max_severity", "dep_source", "reason", "error")
@@ -416,7 +428,7 @@ func newNovelGateCmd(flags *rootFlags) *cobra.Command {
 			if len(skipped) > 0 {
 				out["skipped_dependencies"] = sanitizeSkipped(skipped)
 			}
-			if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason", "error", "fixed_in", "severity", "aliases", "until"); err != nil {
+			if err := printOSVReport(cmd.OutOrStdout(), out, failing, flags, "dep_source", "reason", "error", "fixed_in", "severity", "aliases", "until"); err != nil {
 				return err
 			}
 			if len(failing) > 0 {
@@ -661,13 +673,13 @@ func newNovelExposedCmd(flags *rootFlags) *cobra.Command {
 				if len(hits) == 0 {
 					out["exposed"] = nil
 					out["status"] = "incomplete"
-					if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason", "error", "matched_id"); err != nil {
+					if err := printOSVReport(cmd.OutOrStdout(), out, hits, flags, "dep_source", "reason", "error", "matched_id"); err != nil {
 						return err
 					}
 					return apiErr(fmt.Errorf("could not fetch %d advisories to check aliases; exposure unknown", len(failures)))
 				}
 			}
-			return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "dep_source", "reason", "error", "matched_id")
+			return printOSVReport(cmd.OutOrStdout(), out, hits, flags, "dep_source", "reason", "error", "matched_id")
 		},
 	}
 	return cmd

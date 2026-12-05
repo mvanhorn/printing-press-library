@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "6b89f439e50caeed1c565ca76470ff5d180d2ea2b3ebb2fcdb7bebcc2d027ac6",
+  "source_fingerprint": "db1b34c6d20ce7143d867a84aa4ac00b095b1d103c6d0df0207f86ada43ebda3",
   "source_files": {
     "cmd/osv-pp-cli/main.go": "84ad3eca612f7650c1024916d31ef89f15b42238283e01387292482aa59ea424",
     "cmd/osv-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -43,9 +43,9 @@
     "internal/cli/local_data.go": "6c0cbfdb1e6d066f7ae9417c21989352fe72d4228d78d5ab94508e93d7d84887",
     "internal/cli/osv_audit.go": "c5710e706b4416f9c7e6955f8eddc2b147c07d1752513c40506d7c5f3655fd53",
     "internal/cli/osv_audit_test.go": "6b8a564e2049dd3e41ca778b48d09b0c6dd1cc4b75a18eb26d1880e54fc1dddc",
-    "internal/cli/osv_commands.go": "7ec75148509c8ed806ed1f650873ba20f84eeb057186bbac0c96d51c9ef437d5",
+    "internal/cli/osv_commands.go": "ca8bba72bd5942e979b64a199b1cf2e194c0ba350bf26fc0edb373306fa92002",
     "internal/cli/osv_deps.go": "e76628e66f0bf5dd7e10eea58a565c422741a4e6b0fe7428b66b632a6cf95b0e",
-    "internal/cli/osv_review_test.go": "c7712fc684cfc20d59c944068901beae941707d15d4f6a426ba0ce267991ff93",
+    "internal/cli/osv_review_test.go": "69fa4a97c0935f1fd3a49a016cf4127bd0abf59be91c7c4e72bddfab39915ce8",
     "internal/cli/osv_scan.go": "41a986513875a7579c26292e1a6f8578af4169cfc6f39e1cc4467531b3435944",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "346ecc7004f96975ca322f0a758f9b8e8ed321a23b2b504f8f0816b122f2d034",

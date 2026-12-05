@@ -5,6 +5,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -652,5 +653,195 @@ func TestFixesFailedAdvisoryFetchReportsIncomplete(t *testing.T) {
 	du, ok := foundAlpha["details_unavailable"].([]any)
 	if !ok || len(du) != 1 || du[0] != "GHSA-FAIL" {
 		t.Fatalf("alpha details_unavailable = %#v (stripped under --agent?), want [GHSA-FAIL]", foundAlpha["details_unavailable"])
+	}
+}
+
+// Greptile #10: skipped_dependencies alongside findings/fixes must not
+// collapse --csv, --plain, or --quiet output into a single envelope row.
+func TestTabularFormatsIgnoreSkippedDependencies(t *testing.T) {
+	testenv.Isolate(t)
+
+	cargoTOML := `
+version = 3
+
+[[package]]
+name = "my-local-app"
+version = "0.1.0"
+
+[[package]]
+name = "git-helper"
+version = "0.2.0"
+source = "git+https://github.com/example/git-helper#deadbeef"
+
+[[package]]
+name = "regex"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "serde"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`
+	crateRecord := func(id, pkg, fixed, severity string, aliases ...string) map[string]any {
+		return map[string]any{
+			"id":                id,
+			"aliases":           aliases,
+			"database_specific": map[string]string{"severity": severity},
+			"affected": []any{map[string]any{
+				"package": map[string]string{"name": pkg, "ecosystem": "crates.io"},
+				"ranges": []any{map[string]any{
+					"type":   "SEMVER",
+					"events": []any{map[string]string{"introduced": "0"}, map[string]string{"fixed": fixed}},
+				}},
+			}},
+		}
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/querybatch":
+			var req struct {
+				Queries []struct {
+					Package struct{ Name string } `json:"package"`
+					Version string                `json:"version"`
+				} `json:"queries"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&req)
+			results := make([]map[string]any, len(req.Queries))
+			for i, q := range req.Queries {
+				switch q.Package.Name + "@" + q.Version {
+				case "regex@1.5.0":
+					results[i] = map[string]any{"vulns": []map[string]string{{"id": "RUSTSEC-2022-0013"}}}
+				case "serde@1.0.0":
+					results[i] = map[string]any{"vulns": []map[string]string{{"id": "RUSTSEC-2023-0001"}}}
+				default:
+					results[i] = map[string]any{}
+				}
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"results": results})
+		case "/v1/vulns/RUSTSEC-2022-0013":
+			_ = json.NewEncoder(w).Encode(crateRecord("RUSTSEC-2022-0013", "regex", "1.5.5", "HIGH", "CVE-2022-24713"))
+		case "/v1/vulns/RUSTSEC-2023-0001":
+			_ = json.NewEncoder(w).Encode(crateRecord("RUSTSEC-2023-0001", "serde", "1.0.197", "CRITICAL"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("OSV_BASE_URL", srv.URL)
+
+	lockPath := filepath.Join(t.TempDir(), "Cargo.lock")
+	if err := os.WriteFile(lockPath, []byte(cargoTOML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	run := func(args ...string) (string, string, error) {
+		cmd := RootCmd()
+		var out, errBuf bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&errBuf)
+		cmd.SetArgs(args)
+		err := cmd.Execute()
+		return out.String(), errBuf.String(), err
+	}
+
+	for _, subcmd := range []string{"scan", "fixes"} {
+		// --csv: header + 2 per-package rows, no envelope fields like dependencies_scanned
+		csvOut, errOut, err := run(subcmd, lockPath, "--csv")
+		if err != nil {
+			t.Fatalf("%s --csv error: %v\nstderr=%s", subcmd, err, errOut)
+		}
+		records, rerr := csv.NewReader(strings.NewReader(csvOut)).ReadAll()
+		if rerr != nil {
+			t.Fatalf("%s --csv invalid CSV: %v\n%s", subcmd, rerr, csvOut)
+		}
+		if len(records) != 3 {
+			t.Fatalf("%s --csv rows = %d, want 3 (header + regex + serde):\n%s", subcmd, len(records), csvOut)
+		}
+		header := strings.Join(records[0], ",")
+		if strings.Contains(header, "dependencies_scanned") || strings.Contains(header, "skipped_dependencies") {
+			t.Fatalf("%s --csv collapsed into envelope header: %q", subcmd, header)
+		}
+		if !strings.Contains(csvOut, "regex") || !strings.Contains(csvOut, "serde") {
+			t.Fatalf("%s --csv missing package rows:\n%s", subcmd, csvOut)
+		}
+		if !strings.Contains(errOut, "skipped 2 dependencies") {
+			t.Fatalf("%s --csv missing skipped warning on stderr: %q", subcmd, errOut)
+		}
+
+		// --plain: TSV header + 2 per-package rows
+		plainOut, _, err := run(subcmd, lockPath, "--plain")
+		if err != nil {
+			t.Fatalf("%s --plain error: %v", subcmd, err)
+		}
+		plainLines := strings.Split(strings.TrimSpace(plainOut), "\n")
+		if len(plainLines) != 3 {
+			t.Fatalf("%s --plain lines = %d, want 3:\n%s", subcmd, len(plainLines), plainOut)
+		}
+		if strings.Contains(plainLines[0], "dependencies_scanned") || strings.Contains(plainLines[0], "skipped_dependencies") {
+			t.Fatalf("%s --plain collapsed into envelope header: %q", subcmd, plainLines[0])
+		}
+
+		// --quiet: exact vulnerable package names, one per line
+		quietOut, _, err := run(subcmd, lockPath, "--quiet")
+		if err != nil {
+			t.Fatalf("%s --quiet error: %v", subcmd, err)
+		}
+		quietLines := strings.Split(strings.TrimSpace(quietOut), "\n")
+		if len(quietLines) != 2 || quietLines[0] != "regex" || quietLines[1] != "serde" {
+			t.Fatalf("%s --quiet lines = %q, want [regex serde]", subcmd, quietLines)
+		}
+
+		// --json: still carries full report including skipped_dependencies
+		jsonOut, _, err := run(subcmd, lockPath, "--json")
+		if err != nil {
+			t.Fatalf("%s --json error: %v", subcmd, err)
+		}
+		var payload map[string]any
+		if err := json.Unmarshal([]byte(jsonOut), &payload); err != nil {
+			t.Fatalf("%s --json invalid JSON: %v\n%s", subcmd, err, jsonOut)
+		}
+		sk, ok := payload["skipped_dependencies"].([]any)
+		if !ok || len(sk) != 2 {
+			t.Fatalf("%s --json skipped_dependencies = %#v, want 2 entries", subcmd, payload["skipped_dependencies"])
+		}
+	}
+
+	// gate --csv / --quiet with both failing findings and skipped dependencies
+	gateCSV, _, gateErr := run("gate", lockPath, "--fail-on", "high", "--csv")
+	if gateErr == nil {
+		t.Fatal("gate --csv unexpectedly passed")
+	}
+	gateRecords, rerr := csv.NewReader(strings.NewReader(gateCSV)).ReadAll()
+	if rerr != nil || len(gateRecords) != 3 {
+		t.Fatalf("gate --csv rows = %d (err=%v), want 3:\n%s", len(gateRecords), rerr, gateCSV)
+	}
+	if strings.Contains(strings.Join(gateRecords[0], ","), "dependencies_scanned") {
+		t.Fatalf("gate --csv collapsed into envelope header: %v", gateRecords[0])
+	}
+	gateQuiet, _, _ := run("gate", lockPath, "--fail-on", "high", "--quiet")
+	gateQuietLines := strings.Split(strings.TrimSpace(gateQuiet), "\n")
+	if len(gateQuietLines) != 2 || gateQuietLines[0] != "RUSTSEC-2023-0001" || gateQuietLines[1] != "RUSTSEC-2022-0013" {
+		t.Fatalf("gate --quiet lines = %q, want [RUSTSEC-2023-0001 RUSTSEC-2022-0013]", gateQuietLines)
+	}
+
+	// exposed --csv / --quiet with both a match and skipped dependencies
+	expCSV, _, err := run("exposed", "CVE-2022-24713", lockPath, "--csv")
+	if err != nil {
+		t.Fatalf("exposed --csv error: %v", err)
+	}
+	expRecords, rerr := csv.NewReader(strings.NewReader(expCSV)).ReadAll()
+	if rerr != nil || len(expRecords) != 2 {
+		t.Fatalf("exposed --csv rows = %d (err=%v), want 2:\n%s", len(expRecords), rerr, expCSV)
+	}
+	if strings.Contains(strings.Join(expRecords[0], ","), "dependencies_scanned") {
+		t.Fatalf("exposed --csv collapsed into envelope header: %v", expRecords[0])
+	}
+	expQuiet, _, err := run("exposed", "CVE-2022-24713", lockPath, "--quiet")
+	if err != nil {
+		t.Fatalf("exposed --quiet error: %v", err)
+	}
+	if strings.TrimSpace(expQuiet) != "regex" {
+		t.Fatalf("exposed --quiet = %q, want \"regex\"", expQuiet)
 	}
 }
