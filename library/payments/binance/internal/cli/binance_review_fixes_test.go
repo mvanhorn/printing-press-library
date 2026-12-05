@@ -151,3 +151,84 @@ func TestAllRejectedOnWindowPagedEndpoints(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeKlineTimeZone(t *testing.T) {
+	for in, want := range map[string]string{"": "0", "0": "0", "+00:00": "0", "8": "8", "+08:00": "8", "08": "8", "-1:00": "-1", "5:45": "5:45"} {
+		if got := normalizeKlineTimeZone(in); got != want {
+			t.Fatalf("normalizeKlineTimeZone(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// Candles synced in UTC and in timeZone=8 must stay separate: a default local
+// read returns only UTC rows and --time-zone +08:00 returns only the shifted ones.
+func TestKlineLocalReadKeepsTimezonesApart(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/api/v3/klines" {
+			http.NotFound(w, r)
+			return
+		}
+		open, closePx := "1700000000000", "111"
+		if r.URL.Query().Get("timeZone") == "8" {
+			open, closePx = "1699971200000", "888"
+		}
+		_, _ = w.Write([]byte(`[[` + open + `,"1","2","0.5","` + closePx + `","10",1700086399999,"15",3,"4","6","0"]]`))
+	}))
+	defer srv.Close()
+	t.Setenv("BINANCE_BASE_URL", srv.URL)
+	for _, extra := range [][]string{nil, {"--param", "timeZone=8"}} {
+		args := append([]string{"sync", "--resources", "klines", "--param", "symbol=BTCUSDT", "--param", "interval=1d", "--json"}, extra...)
+		if out, errOut, err := runBinanceCmd(t, args...); err != nil {
+			t.Fatalf("sync %v: %v\n%s\n%s", extra, err, out, errOut)
+		}
+	}
+	base := []string{"klines", "--symbol", "BTCUSDT", "--interval", "1d", "--data-source", "local", "--json"}
+	out, errOut, err := runBinanceCmd(t, base...)
+	if err != nil {
+		t.Fatalf("UTC local read: %v\n%s\n%s", err, out, errOut)
+	}
+	if !strings.Contains(out, "111") || strings.Contains(out, "888") {
+		t.Fatalf("default local read must return only UTC candles:\n%s", out)
+	}
+	out, errOut, err = runBinanceCmd(t, append(base, "--time-zone", "+08:00")...)
+	if err != nil {
+		t.Fatalf("tz8 local read: %v\n%s\n%s", err, out, errOut)
+	}
+	if !strings.Contains(out, "888") || strings.Contains(out, "111") {
+		t.Fatalf("--time-zone +08:00 local read must return only tz 8 candles:\n%s", out)
+	}
+}
+
+// Depth snapshots carry no symbol; they must be stored with it so a local
+// --symbol read works and pairs never share a row.
+func TestDepthLocalReadBySymbol(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path != "/api/v3/depth" {
+			http.NotFound(w, r)
+			return
+		}
+		px := "100.5"
+		if r.URL.Query().Get("symbol") == "ETHUSDT" {
+			px = "5.5"
+		}
+		_, _ = w.Write([]byte(`{"lastUpdateId":77,"bids":[["` + px + `","1"]],"asks":[["` + px + `","1"]]}`))
+	}))
+	defer srv.Close()
+	t.Setenv("BINANCE_BASE_URL", srv.URL)
+	for _, sym := range []string{"BTCUSDT", "ETHUSDT"} {
+		if out, errOut, err := runBinanceCmd(t, "sync", "--resources", "depth", "--param", "symbol="+sym, "--json"); err != nil {
+			t.Fatalf("sync depth %s: %v\n%s\n%s", sym, err, out, errOut)
+		}
+	}
+	out, errOut, err := runBinanceCmd(t, "depth", "--symbol", "ETHUSDT", "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local depth read: %v\n%s\n%s", err, out, errOut)
+	}
+	if !strings.Contains(out, "5.5") || strings.Contains(out, "100.5") {
+		t.Fatalf("local depth read must return only the ETHUSDT snapshot:\n%s", out)
+	}
+}

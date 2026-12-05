@@ -745,7 +745,7 @@ func syncResource(ctx context.Context, c interface {
 				break
 			}
 			// Single object response - try to store as-is
-			if err := upsertSingleObject(db, resource, data); err != nil {
+			if err := upsertSingleObject(db, resource, normalizeBinanceStoreBody(resource, params, data)); err != nil {
 				if !humanFriendly {
 					fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err))
 				}
@@ -2633,7 +2633,7 @@ func syncHTMLRequestHeaders(resource, parentResource string) map[string]string {
 // flat paths.
 var resourceIDFieldOverrides = map[string]string{
 	"agg-trades": "pp_key",
-	"depth":      "lastUpdateId",
+	"depth":      "pp_key",
 	"trades":     "pp_key",
 }
 

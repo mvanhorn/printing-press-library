@@ -175,7 +175,7 @@ func TestNormalizeKlineSyncItems(t *testing.T) {
 	if err := json.Unmarshal(got[0], &obj); err != nil {
 		t.Fatalf("not an object: %s", got[0])
 	}
-	if obj["id"] != "BTCUSDT:1h:1700000000000" || obj["close"] != "1.5" {
+	if obj["id"] != "BTCUSDT:1h:0:1700000000000" || obj["timeZone"] != "0" || obj["close"] != "1.5" {
 		t.Fatalf("unexpected %v", obj)
 	}
 	if out := normalizeKlineSyncItems("trades", nil, []json.RawMessage{raw}); string(out[0]) != string(raw) {

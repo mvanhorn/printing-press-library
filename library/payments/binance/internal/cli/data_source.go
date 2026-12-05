@@ -826,6 +826,7 @@ func mutationResponseHasID(resourceType string, data json.RawMessage) bool {
 // the unfiltered rows would answer a different question. Projection
 // parameters are reported on stderr. Object paths fetch by the trailing ID.
 func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string) (json.RawMessage, DataProvenance, error) {
+	params = binanceLocalParams(resourceType, params)
 	db, err := openStoreForRead(ctx, "binance-pp-cli")
 	if err != nil {
 		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nRun 'binance-pp-cli sync' first.", err)

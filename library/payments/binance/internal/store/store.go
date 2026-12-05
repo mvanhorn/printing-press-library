@@ -2774,7 +2774,7 @@ func (s *Store) UpsertTicker(data json.RawMessage) error {
 // path-item.
 var resourceIDFieldOverrides = map[string]string{
 	"agg-trades": "pp_key",
-	"depth":      "lastUpdateId",
+	"depth":      "pp_key",
 	"trades":     "pp_key",
 }
 

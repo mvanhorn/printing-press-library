@@ -3,6 +3,8 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
+	"strings"
 )
 
 // binanceStoreKeyField is the composite storage key added to synced trade
@@ -24,6 +26,71 @@ func normalizeKlineSyncItems(resource string, params map[string]string, items []
 		return normalizeTradeRows(resource, params, items)
 	}
 	return items
+}
+
+// klineTimeZoneField stores the timezone a candle was requested in. Binance
+// shifts interval boundaries (1d and up) by timeZone, so candles from
+// different timezones are different rows and must never be mixed.
+const klineTimeZoneField = "timeZone"
+
+// normalizeKlineTimeZone canonicalizes Binance's timeZone parameter so "",
+// "0", "+00:00" all mean UTC ("0") and "+08:00", "08", "8" all mean "8".
+// Values with minutes ("5:45") keep them.
+func normalizeKlineTimeZone(tz string) string {
+	tz = strings.TrimPrefix(strings.TrimSpace(tz), "+")
+	if tz == "" {
+		return "0"
+	}
+	hours, minutes, hasMinutes := strings.Cut(tz, ":")
+	h, err := strconv.Atoi(hours)
+	if err != nil {
+		return tz
+	}
+	if !hasMinutes || strings.Trim(minutes, "0") == "" {
+		return strconv.Itoa(h)
+	}
+	return strconv.Itoa(h) + ":" + minutes
+}
+
+// binanceLocalParams adds the row-shaping request context that local reads
+// must filter on: klines always filter by normalized timeZone (UTC when the
+// flag is absent), so a default read never returns candles cached from
+// another timezone.
+func binanceLocalParams(resource string, params map[string]string) map[string]string {
+	if resource != "klines" && resource != "ui-klines" {
+		return params
+	}
+	out := make(map[string]string, len(params)+1)
+	for k, v := range params {
+		out[k] = v
+	}
+	out[klineTimeZoneField] = normalizeKlineTimeZone(params[klineTimeZoneField])
+	return out
+}
+
+// normalizeDepthSnapshot adds the requested symbol and level limit to a depth
+// snapshot (the response carries neither) and keys it by symbol, so local
+// reads can filter by --symbol and two pairs never share a row.
+func normalizeDepthSnapshot(params map[string]string, data json.RawMessage) json.RawMessage {
+	symbol := params["symbol"]
+	if symbol == "" {
+		return data
+	}
+	var obj map[string]any
+	if err := json.Unmarshal(data, &obj); err != nil || obj == nil {
+		return data
+	}
+	id, ok := obj["lastUpdateId"].(float64)
+	if !ok {
+		return data
+	}
+	obj["symbol"] = symbol
+	obj[binanceStoreKeyField] = fmt.Sprintf("%s:%d", symbol, int64(id))
+	b, err := json.Marshal(obj)
+	if err != nil {
+		return data
+	}
+	return b
 }
 
 func normalizeTradeRows(resource string, params map[string]string, items []json.RawMessage) []json.RawMessage {
@@ -64,6 +131,8 @@ func normalizeTradeRows(resource string, params map[string]string, items []json.
 // land in the same shape (and under the same keys) as synced rows.
 func normalizeBinanceStoreBody(resource string, params map[string]string, data json.RawMessage) json.RawMessage {
 	switch resource {
+	case "depth":
+		return normalizeDepthSnapshot(params, data)
 	case "klines", "ui-klines", "trades", "agg-trades":
 	default:
 		return data
@@ -98,6 +167,7 @@ func binanceAllUnsupportedError(resource string) error {
 
 func normalizeKlineRows(params map[string]string, items []json.RawMessage) []json.RawMessage {
 	symbol, interval := params["symbol"], params["interval"]
+	tz := normalizeKlineTimeZone(params[klineTimeZoneField])
 	out := make([]json.RawMessage, 0, len(items))
 	for _, raw := range items {
 		var row []any
@@ -113,9 +183,10 @@ func normalizeKlineRows(params map[string]string, items []json.RawMessage) []jso
 			closeTime = int64(f)
 		}
 		obj := map[string]any{
-			"id":                     fmt.Sprintf("%s:%s:%d", symbol, interval, openTime),
+			"id":                     fmt.Sprintf("%s:%s:%s:%d", symbol, interval, tz, openTime),
 			"symbol":                 symbol,
 			"interval":               interval,
+			klineTimeZoneField:       tz,
 			"open_time":              openTime,
 			"open":                   row[1],
 			"high":                   row[2],
