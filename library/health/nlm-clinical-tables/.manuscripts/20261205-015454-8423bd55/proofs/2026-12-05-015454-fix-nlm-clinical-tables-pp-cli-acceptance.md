@@ -17,3 +17,6 @@ Review round 1 fixes (re-verified with full live dogfood, 198/198):
   - codeset: --prefix matching is case-sensitive for UCUM (mg vs Mg)
   - loinc expand: failed or undecodable answer lookups are reported per row and exit 5
   - endpoint commands: human tables, counts and CSV use the normalized items array
+
+Review round 2 fix (re-verified with full live dogfood):
+  - csv/plain: items.* --select paths map to row fields so the same selectors work across output formats

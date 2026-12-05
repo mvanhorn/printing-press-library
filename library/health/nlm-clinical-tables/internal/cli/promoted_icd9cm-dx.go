@@ -146,6 +146,7 @@ func newIcd9cmDxPromotedCmd(flags *rootFlags) *cobra.Command {
 			formatData := data
 			if flags.csv || flags.plain {
 				formatData = outputData
+				flags.selectFields = nlmRowSelect(data, flags.selectFields)
 			}
 			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, nil)
 		},

@@ -95,3 +95,22 @@ func nlmHasPrefix(t nlm.Table, s, prefix string) bool {
 	}
 	return strings.HasPrefix(strings.ToUpper(s), strings.ToUpper(prefix))
 }
+
+// nlmRowSelect rewrites --select paths for formats that print the unwrapped
+// items rows (CSV, plain): "items.code" becomes "code", so the same selectors
+// work for JSON (full envelope) and row formats. Envelope-only fields such as
+// "total" are left as given. Non-envelope payloads are returned unchanged.
+func nlmRowSelect(data json.RawMessage, fields string) string {
+	if fields == "" || string(nlmItemsData(data)) == string(data) {
+		return fields
+	}
+	parts := strings.Split(fields, ",")
+	for i, f := range parts {
+		f = strings.TrimSpace(f)
+		if len(f) > len("items.") && strings.EqualFold(f[:len("items.")], "items.") {
+			f = f[len("items."):]
+		}
+		parts[i] = f
+	}
+	return strings.Join(parts, ",")
+}

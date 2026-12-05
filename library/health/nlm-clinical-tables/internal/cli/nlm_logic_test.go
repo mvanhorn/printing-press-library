@@ -104,3 +104,14 @@ func TestNLMHasPrefixUCUMCaseSensitive(t *testing.T) {
 		t.Fatal("icd10cm prefix should be case-insensitive")
 	}
 }
+
+func TestNLMRowSelect(t *testing.T) {
+	env := json.RawMessage(`{"table":"icd10cm","total":1,"items":[{"code":"E11.9","name":"x"}]}`)
+	if got := nlmRowSelect(env, "items.code, items.name"); got != "code,name" {
+		t.Fatalf("got %q", got)
+	}
+	raw := json.RawMessage(`[{"code":"a"}]`)
+	if got := nlmRowSelect(raw, "items.code"); got != "items.code" {
+		t.Fatalf("non-envelope selectors must be unchanged, got %q", got)
+	}
+}
