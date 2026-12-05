@@ -28756,6 +28756,55 @@
       }
     },
     {
+      "name": "rubygems",
+      "category": "developer-tools",
+      "api": "RubyGems",
+      "description": "Every public RubyGems.org read in one keyless CLI, plus gem health, version diffs, lockfile audits and dependent ranking.",
+      "homepage": "https://rubygems.org",
+      "search_terms": [
+        "rubygems",
+        "rubygems-pp-cli",
+        "Every public RubyGems.org read in one keyless CLI, plus gem health, version diffs, lockfile audits and dependent ranking.",
+        "Gem health summary",
+        "health",
+        "A health summary for one gem: release age, release cadence, downloads, owners, dependents, license, source link and attestation, with risk flags.",
+        "Version compare",
+        "compare",
+        "Diff two versions of a gem: dependency changes, added and removed files, license and Ruby requirement changes, days between releases.",
+        "Lockfile check",
+        "Audit every gem in a Gemfile.lock: locked vs latest version, release ages, majors behind and yanked versions.",
+        "Blast radius",
+        "blast-radius",
+        "Rank a gem's dependents by downloads (the first --max-scan dependents, default 50) to see who a breaking change or compromise would hit.",
+        "Owner portfolio",
+        "portfolio",
+        "A maintainer's gems ranked by staleness or downloads, with portfolio totals.",
+        "Version adoption",
+        "adoption",
+        "Share of lifetime downloads per version, minor or major line."
+      ],
+      "path": "library/developer-tools/rubygems",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "rubygems-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 17,
+        "public_tool_count": 17,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "rundown",
       "category": "ai",
       "api": "The Rundown University",
