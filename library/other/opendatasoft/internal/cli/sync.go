@@ -729,6 +729,13 @@ func syncResource(ctx context.Context, c interface {
 
 		if len(items) == 0 && !cursorPageHasContinuation(pageSize.cursorType, hasMore, nextCursor) {
 			if isEmptyPageResponseForCursor(data, pageSize.nextCursorPath, responsePathForResource(resource, path)...) {
+				// PATCH(opendatasoft-sync-offset-window): an empty page ends the
+				// dated keyset walk; run the undated pass before completing.
+				if odsNeedsNullPass(keysetFrom, odsNullPass) {
+					odsNullPass = true
+					cursor = "0"
+					continue
+				}
 				// Natural end: the API legitimately returned an empty page.
 				outcome.complete = true
 				break
@@ -900,6 +907,10 @@ func syncResource(ctx context.Context, c interface {
 				outcome.reason = "max_pages_cap"
 			} else if unprovable := paginationEndUnprovable(resourceSupportsPagination(resource), nextCursor, fetchedThisPage, capPageLimit, data, responsePathForResource(resource, path)...); unprovable && !totalProof.reached() {
 				outcome.reason = "cursor_unavailable"
+			} else if odsNeedsNullPass(keysetFrom, odsNullPass) {
+				// PATCH(opendatasoft-sync-offset-window): the undated pass has
+				// not run, so the catalog is not complete.
+				outcome.reason = "max_pages_cap"
 			} else if !hasMore ||
 				shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, capPageLimit) {
 				outcome.complete = true
@@ -936,7 +947,7 @@ func syncResource(ctx context.Context, c interface {
 		}
 		// PATCH(opendatasoft-sync-offset-window): the keyset walk is done;
 		// fetch the rows with no modified date before declaring completion.
-		if keysetFrom != "" && !odsNullPass && (!hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)) {
+		if odsNeedsNullPass(keysetFrom, odsNullPass) && (!hasMore || shortPageEndsPagination(pageSize.cursorType, fetchedThisPage, pageSize.limit)) {
 			odsNullPass = true
 			cursor = "0"
 			continue

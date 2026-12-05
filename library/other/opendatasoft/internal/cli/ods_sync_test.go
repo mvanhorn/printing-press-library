@@ -132,3 +132,48 @@ func TestLocalStoreFilePatternMatchesPortalStores(t *testing.T) {
 		}
 	}
 }
+
+// Regression: when the dated rows are an exact multiple of the page size the
+// dated walk ends on an empty page (e.g. 399 rows with a 300-row window: the
+// keyset page re-reads the boundary row and fills 100 exactly); the undated
+// pass must still run.
+func TestSyncCatalogUndatedPassAfterFullLastPage(t *testing.T) {
+	old := odsOffsetWindow
+	odsOffsetWindow = 300
+	defer func() { odsOffsetWindow = old }()
+
+	for _, dated := range []int{399, 699, 600, 1000, 1099} {
+		t.Run(strconv.Itoa(dated), func(t *testing.T) {
+			base := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+			fake := &fakeODSCatalog{window: 300}
+			for i := 0; i < dated; i++ {
+				fake.rows = append(fake.rows, map[string]any{
+					"dataset_id": fmt.Sprintf("ds-%05d", i),
+					"metas":      map[string]any{"default": map[string]any{"modified": base.Add(time.Duration(i) * time.Minute).Format(time.RFC3339)}},
+				})
+			}
+			for i := 0; i < 2; i++ {
+				fake.rows = append(fake.rows, map[string]any{
+					"dataset_id": fmt.Sprintf("undated-%d", i),
+					"metas":      map[string]any{"default": map[string]any{}},
+				})
+			}
+			db, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			res := syncResource(context.Background(), fake, db, "catalog", "", true, 0, false, false, nil, io.Discard)
+			if res.Err != nil {
+				t.Fatalf("sync: %v", res.Err)
+			}
+			var n int
+			if err := db.DB().QueryRow(`SELECT COUNT(DISTINCT id) FROM resources WHERE resource_type = 'catalog'`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			if n != dated+2 {
+				t.Fatalf("synced %d datasets, want %d (%d dated + 2 undated)", n, dated+2, dated)
+			}
+		})
+	}
+}

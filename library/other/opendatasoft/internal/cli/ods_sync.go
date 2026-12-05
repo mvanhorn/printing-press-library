@@ -47,3 +47,10 @@ func odsAdvanceOffsetWindow(resource, nextCursor string, limit int, items []json
 	}
 	return "0", last, false
 }
+
+// odsNeedsNullPass reports whether the dated keyset walk has run but the
+// "modified is null" pass has not. Every completion path in sync checks it,
+// whatever the last page size was, so undated datasets are never skipped.
+func odsNeedsNullPass(keysetFrom string, nullPassStarted bool) bool {
+	return keysetFrom != "" && !nullPassStarted
+}
