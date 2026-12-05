@@ -87,17 +87,21 @@ func resolveLocalMealsEndpoint(ctx context.Context, db *store.Store, hintWriter 
 			if category != "" && localFilterTerm(mealString(m, "strCategory")) != category {
 				continue
 			}
-			if area != "" && localFilterTerm(mealString(m, "strArea")) != area {
+			// The live API matches area against either the area name
+			// ("Japanese") or the country ("Belgium").
+			if area != "" && localFilterTerm(mealString(m, "strArea")) != area && localFilterTerm(mealString(m, "strCountry")) != area {
 				continue
 			}
 			if ingredient != "" && !mealObjectHasIngredient(m, ingredient) {
 				continue
 			}
-			// filter.php returns summaries only; match that shape.
+			// filter.php returns MealSummary rows; keep every field it has.
 			out = append(out, map[string]any{
 				"strMeal":      m["strMeal"],
 				"strMealThumb": m["strMealThumb"],
 				"idMeal":       m["idMeal"],
+				"strArea":      m["strArea"],
+				"strCountry":   m["strCountry"],
 			})
 		}
 		warnPartial()

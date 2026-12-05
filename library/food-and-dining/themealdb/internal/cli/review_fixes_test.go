@@ -18,9 +18,19 @@ import (
 )
 
 func fixtureMeal(id, name, category, area string, ingredients ...string) json.RawMessage {
+	return fixtureMealInCountry(id, name, category, area, "", ingredients...)
+}
+
+func fixtureMealInCountry(id, name, category, area, country string, ingredients ...string) json.RawMessage {
 	obj := map[string]any{
 		"idMeal": id, "strMeal": name, "strCategory": category, "strArea": area,
 		"strMealThumb": "https://example.test/" + id + ".jpg", "strInstructions": "Cook it.",
+	}
+	if country != "" {
+		obj["strCountry"] = country
+	}
+	if area == "" {
+		obj["strArea"] = nil
 	}
 	for i, ing := range ingredients {
 		obj["strIngredient"+string(rune('1'+i))] = ing
@@ -186,5 +196,39 @@ func TestShoppingKeepsCompoundMeasures(t *testing.T) {
 	items, _ = aggregateShopping(two, nil)
 	if len(items) != 1 || items[0].Total != "" {
 		t.Fatalf("compound + simple measures must stay unsummed, got %+v", items)
+	}
+}
+
+func TestLocalMealsFilterMatchesCountryAndKeepsSummaryFields(t *testing.T) {
+	testenv.Isolate(t)
+	seedMealsMirror(t, true,
+		fixtureMealInCountry("53463", "Belgian Stoemp", "Side", "", "Belgium", "Potatoes"),
+		fixtureMealInCountry("52772", "Teriyaki Chicken Casserole", "Chicken", "Japanese", "Japan", "Chicken"),
+	)
+	out, stderr, err := runMealsLocal(t, "meals", "filter", "--area", "belgium")
+	if err != nil {
+		t.Fatalf("filter --area belgium: %v\n%s", err, stderr)
+	}
+	var env struct {
+		Results []map[string]any `json:"results"`
+	}
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("decode %s: %v", out, err)
+	}
+	if len(env.Results) != 1 || env.Results[0]["idMeal"] != "53463" {
+		t.Fatalf("country filter results = %+v", env.Results)
+	}
+	row := env.Results[0]
+	for _, key := range []string{"idMeal", "strMeal", "strMealThumb", "strArea", "strCountry"} {
+		if _, ok := row[key]; !ok {
+			t.Fatalf("summary missing %s: %+v", key, row)
+		}
+	}
+	if row["strCountry"] != "Belgium" || row["strArea"] != nil {
+		t.Fatalf("summary fields = %+v", row)
+	}
+	out, _, err = runMealsLocal(t, "meals", "filter", "--area", "Japanese")
+	if err != nil || !strings.Contains(out, "52772") || strings.Contains(out, "53463") {
+		t.Fatalf("area-name filter: %s err=%v", out, err)
 	}
 }
