@@ -24830,6 +24830,57 @@
       }
     },
     {
+      "name": "postcodes-io",
+      "category": "maps",
+      "api": "Postcodes.io",
+      "description": "Geocode, validate and batch-enrich UK postcodes from the terminal, plus CSV enrichment, postcode diagnosis, area rollups and distance commands.",
+      "homepage": "https://postcodes.io",
+      "search_terms": [
+        "postcodes-io",
+        "Postcodes.io",
+        "postcodes-io-pp-cli",
+        "Geocode, validate and batch-enrich UK postcodes from the terminal, plus CSV enrichment, postcode diagnosis, area rollups and distance commands.",
+        "CSV geography enrichment",
+        "enrich",
+        "Add latitude, longitude, district, region or any postcode field as new columns to every row of a CSV, with a per-row status.",
+        "Postcode diagnosis",
+        "check",
+        "Explain why a postcode fails: malformed, unknown, or terminated (with date), plus likely valid alternatives.",
+        "Postcode distance",
+        "distance",
+        "Straight-line distance between two postcodes and which admin areas they share.",
+        "Closest from your locations",
+        "closest",
+        "Rank your own list of depots, stores or offices by distance from a postcode, optionally within a radius.",
+        "Admin-area rollup",
+        "rollup",
+        "Count a list of postcodes per constituency, ward, LSOA, ICB, region or any other area field.",
+        "Place to postcodes",
+        "locate",
+        "Go from a town or village name to its nearest outcodes and postcodes."
+      ],
+      "path": "library/maps/postcodes-io",
+      "printer": "mvanhorn",
+      "printer_name": "Matt Van Horn",
+      "creator": {
+        "handle": "mvanhorn",
+        "name": "Matt Van Horn"
+      },
+      "mcp": {
+        "binary": "postcodes-io-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 17,
+        "public_tool_count": 17,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "posthog",
       "category": "developer-tools",
       "api": "PostHog",
