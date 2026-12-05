@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "cheapshark",
+  "cli_name": "cheapshark-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-05T12:25:22Z",
+  "source_commit": "5f32d290d0c8dec95e4f455dae45797340a6f60b",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-023254-27c3ce62",
+  "changes": [
+    {
+      "title": "feat(cheapshark): add cheapshark",
+      "pr": 2566,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2566",
+      "commit": "5f32d290d0c8dec95e4f455dae45797340a6f60b"
+    }
+  ]
+}
