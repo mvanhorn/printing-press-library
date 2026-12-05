@@ -89,7 +89,7 @@ func newTimelinesTagCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("min-id") || flagMinId != "" {
 				params["min_id"] = formatCLIParamValue(flagMinId)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "timelines", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "timelines", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

@@ -1309,6 +1309,9 @@ func cursorPageHasContinuation(cursorType string, hasMore bool, nextCursor strin
 
 // determinePaginationDefaults returns the pagination parameter names to use.
 // Values are detected from the API spec by the profiler at generation time.
+// Page sizes are the per-endpoint maxima from spec.yaml (directory 80,
+// trending statuses 40, trending tags and links 20). Requesting more than the
+// server cap makes every page look short, which ends offset paging early.
 func determinePaginationDefaults(resource string) paginationDefaults {
 	switch resource {
 	case "directory":
@@ -1318,7 +1321,7 @@ func determinePaginationDefaults(resource string) paginationDefaults {
 			initialCursor:  "",
 			nextCursorPath: "",
 			limitParam:     "limit",
-			limit:          100,
+			limit:          80,
 		}
 	case "timelines":
 		// Mastodon timelines page backwards with max_id=<last status id> and
@@ -1338,7 +1341,7 @@ func determinePaginationDefaults(resource string) paginationDefaults {
 			initialCursor:  "",
 			nextCursorPath: "",
 			limitParam:     "limit",
-			limit:          100,
+			limit:          40,
 		}
 	case "trends-links":
 		return paginationDefaults{
@@ -1347,7 +1350,7 @@ func determinePaginationDefaults(resource string) paginationDefaults {
 			initialCursor:  "",
 			nextCursorPath: "",
 			limitParam:     "limit",
-			limit:          100,
+			limit:          20,
 		}
 	case "trends-tags":
 		return paginationDefaults{
@@ -1356,7 +1359,7 @@ func determinePaginationDefaults(resource string) paginationDefaults {
 			initialCursor:  "",
 			nextCursorPath: "",
 			limitParam:     "limit",
-			limit:          100,
+			limit:          20,
 		}
 	}
 	return paginationDefaults{

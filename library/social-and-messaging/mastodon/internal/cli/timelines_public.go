@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -30,9 +31,14 @@ func newTimelinesPublicCmd(flags *rootFlags) *cobra.Command {
 		Annotations: map[string]string{"pp:endpoint": "timelines.public", "pp:method": "GET", "pp:path": "/api/v1/timelines/public", "mcp:read-only": "true", "pp:happy-args": "--instance=fosstodon.org;--limit=5"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := "/api/v1/timelines/public"
-			c, _, err := instanceClient(flags, flagInstance)
+			c, host, err := instanceClient(flags, flagInstance)
 			if err != nil {
 				return err
+			}
+			if strings.TrimSpace(flagInstance) != "" {
+				// Read and write the queried instance's store, not the
+				// configured one: status ids are only unique per server.
+				storeInstanceOverride = host
 			}
 			params := map[string]string{}
 			if cmd.Flags().Changed("local") || flagLocal != false {
@@ -56,7 +62,7 @@ func newTimelinesPublicCmd(flags *rootFlags) *cobra.Command {
 			if cmd.Flags().Changed("min-id") || flagMinId != "" {
 				params["min_id"] = formatCLIParamValue(flagMinId)
 			}
-			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "timelines", false, path, params, nil, "", cmd.ErrOrStderr())
+			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "auto", "timelines", true, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}

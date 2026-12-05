@@ -37,11 +37,11 @@ var whichIndex = []whichEntry{
 	{Command: "digest", Description: "Summarize how an account posts: cadence, original/reply/boost mix, top hashtags, linked domains, languages and content-warning count.", Group: "Reading conversations", WhyItMatters: "Use this to vet a source or understand an account quickly without reading its timeline."},
 	{Command: "tags cooccur", Description: "Find the hashtags, accounts and link domains that show up alongside a tag in posts you have synced.", Group: "Hashtag intelligence", WhyItMatters: "Use this after syncing trends and the public timeline to map the community around a topic."},
 	{Command: "spread", Description: "See which instances boosted or favourited a post and who the biggest amplifiers were.", Group: "Across the federation", WhyItMatters: "Use this to explain how a post traveled across the fediverse."},
-	{Command: "custom-emojis", Description: "List custom emojis", Group: "custom-emojis", WhyItMatters: "List custom emojis"}, // pp:which-promoted
-	{Command: "directory", Description: "List accounts in the profile directory", Group: "directory", WhyItMatters: "List accounts in the profile directory"}, // pp:which-promoted
-	{Command: "discover", Description: "Search accounts and hashtags by text", Group: "discover", WhyItMatters: "Search accounts and hashtags by text"}, // pp:which-promoted
+	{Command: "custom-emojis", Description: "List custom emojis", Group: "custom-emojis", WhyItMatters: "List custom emojis"},                                             // pp:which-promoted
+	{Command: "directory", Description: "List accounts in the profile directory", Group: "directory", WhyItMatters: "List accounts in the profile directory"},             // pp:which-promoted
+	{Command: "discover", Description: "Search accounts and hashtags by text", Group: "discover", WhyItMatters: "Search accounts and hashtags by text"},                   // pp:which-promoted
 	{Command: "oembed", Description: "oEmbed embed HTML and metadata for a status URL", Group: "oembed", WhyItMatters: "oEmbed embed HTML and metadata for a status URL"}, // pp:which-promoted
-	{Command: "tags", Description: "Hashtag info with 7-day usage history", Group: "tags", WhyItMatters: "Hashtag info with 7-day usage history"}, // pp:which-promoted
+	{Command: "tags", Description: "Hashtag info with 7-day usage history", Group: "tags", WhyItMatters: "Hashtag info with 7-day usage history"},                         // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.

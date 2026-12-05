@@ -49,7 +49,14 @@ func instanceClient(flags *rootFlags, host string) (*client.Client, string, erro
 	if flags.timeoutExplicit {
 		c.SetTimeoutExplicit(true)
 	}
+	c.DryRun = flags.dryRun
 	c.NoCache = flags.noCache
+	if err := bindPlatformClient(c, flags); err != nil {
+		return nil, "", err
+	}
+	if err := ApplyClientHooks(c); err != nil {
+		return nil, "", err
+	}
 	// The host came from user or remote input: resolve it and refuse private
 	// addresses at dial time, which also covers DNS rebinding and redirects.
 	if err := c.RequirePublicDial(); err != nil {

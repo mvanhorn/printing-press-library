@@ -30,7 +30,7 @@ func newTrendsTagsCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "trends", path, retainCLIQueryParams(cmd, map[string]string{
+			data, prov, err := resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", "trends-tags", path, retainCLIQueryParams(cmd, map[string]string{
 				"limit":  formatCLIParamValue(flagLimit),
 				"offset": formatCLIParamValue(flagOffset),
 			}, map[string][]string{"limit": {"limit"}, "offset": {"offset"}}, "offset", "offset"), nil, flagAll, "offset", "offset", "limit", 0, "", "", "", cmd.ErrOrStderr())

@@ -19,9 +19,19 @@ const defaultInstanceHost = "mastodon.social"
 // base_url as the API client. Set in the root PersistentPreRunE.
 var storeConfigPath string
 
-// storeInstanceHost is the lowercased host of the configured instance
-// (MASTODON_BASE_URL, then config base_url), or "" when it cannot be resolved.
+// storeInstanceOverride, when set, is the host a command queried instead of
+// the configured instance (timelines public --instance). Store reads and
+// write-through then use that instance's store so ids from two servers never
+// mix. Reset in the root PersistentPreRunE.
+var storeInstanceOverride string
+
+// storeInstanceHost is the lowercased host of the instance whose store is in
+// use: the per-command override, then MASTODON_BASE_URL, then config base_url,
+// or "" when it cannot be resolved.
 func storeInstanceHost() string {
+	if h := strings.ToLower(strings.TrimSpace(storeInstanceOverride)); h != "" {
+		return h
+	}
 	cfg, err := config.Load(storeConfigPath)
 	if err != nil || cfg == nil {
 		return ""

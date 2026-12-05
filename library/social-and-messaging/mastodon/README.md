@@ -293,7 +293,7 @@ Existing installs keep working because the platform-default rung matches the leg
 
 ### Local data
 
-Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db` for mastodon.social, `data-<host>.db` for any other instance, since Mastodon ids are only unique within one server) in the data directory. GET responses are cached for five minutes under `http/` in the cache directory. The learn journal lives under `learn/` in the state directory. `mastodon-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
+Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db` for mastodon.social, `data-<host>.db` for any other instance, since Mastodon ids are only unique within one server) in the data directory. `instance get`, `instance peers`, the instance description and policy commands, and `timelines tag` always read live, because `sync` never stores them; `timelines public --instance <host>` uses that host's store. GET responses are cached for five minutes under `http/` in the cache directory. The learn journal lives under `learn/` in the state directory. `mastodon-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
 
 None of it is encrypted. New files are created owner-only; beyond that the data relies on OS account permissions and full-disk encryption (FileVault, BitLocker, LUKS).
 
