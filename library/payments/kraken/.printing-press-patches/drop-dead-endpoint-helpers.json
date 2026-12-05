@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "drop-dead-endpoint-helpers",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022031-6cb35a62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Remove generated helpers this CLI never calls: endpointPositionalArgs, endpointArgsUsageErr, endpointUsageLine, booleanSpaceFormPositionalErr, booleanNoValueFlags, retainCLIQueryParams, retainExplicitQueryParams.",
+  "reason": "Dogfood flagged endpointPositionalArgs and retainCLIQueryParams as dead (Dead Code 3/5); the other five were only reachable from those two. No generated endpoint command in this spec uses positional args or explicit-false query retention. Generator retro candidate: emit these helpers only when a command uses them.",
+  "files": [
+    "internal/cli/helpers.go"
+  ],
+  "validated_outcome": "go build, go vet, and dogfood Dead Functions PASS after removal."
+}
