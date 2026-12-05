@@ -663,3 +663,44 @@ func geoObjectCoords(obj map[string]any) any {
 	}
 	return nil
 }
+
+// Keep lists for --agent/--compact output. Row structs omit empty optional
+// fields, and list compaction drops keys present in fewer than ~80% of rows,
+// so a sparse live estimate or track would vanish from agent output without
+// these floors.
+var (
+	boardKeepFields           = []string{"train", "train_number", "destination", "scheduled", "estimate", "actual", "delay_minutes", "track", "cancelled", "line", "arrival_at", "arrival_scheduled"}
+	trainKeepFields           = []string{"station", "scheduled", "estimate", "actual", "delay_minutes", "track", "cancelled", "detailed"}
+	roadKeepFields            = []string{"road_condition_now", "worst_condition_at", "municipality", "start", "end"}
+	roadWeatherNearKeepFields = []string{"unit", "description", "measured_at", "updated_at"}
+	portVisitKeepFields       = []string{"portName", "berth", "eta", "etd", "ata", "atd"}
+	disruptionKeepFields      = []string{"state", "start", "end", "stations", "distance_km"}
+)
+
+// railNoticeActive reports whether a rail traffic restriction or trackwork
+// notice is in force at now. Only published states count: SENT for
+// restrictions, ACTIVE or SENT for trackwork. DRAFT, REMOVED, REJECTED,
+// PASSIVE and FINISHED are not in force. A notice whose start is in the
+// future, or whose end has passed (state can lag), is not active either.
+func railNoticeActive(n railNotice, now time.Time) bool {
+	switch n.State {
+	case "SENT", "ACTIVE":
+	default:
+		return false
+	}
+	return inActiveWindow(n.StartDate, n.EndDate, now)
+}
+
+// inActiveWindow reports whether now falls inside [start, end]. A missing or
+// unparseable bound is treated as open, so open-ended incidents stay listed,
+// while planned work that has not started and stale entries past their end
+// are dropped from "active" results.
+func inActiveWindow(start, end string, now time.Time) bool {
+	if t, ok := tsTime(start); ok && t.After(now) {
+		return false
+	}
+	if t, ok := tsTime(end); ok && t.Before(now) {
+		return false
+	}
+	return true
+}

@@ -248,7 +248,7 @@ Do NOT use it to list what departs from a station; use 'board' instead.`,
 			if len(out.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of the joined lookups failed; see fetch_failures\n", len(out.FetchFailures))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), out, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, trainKeepFields...)
 		},
 	}
 	cmd.Flags().StringVar(&flagDate, "date", "", "Departure date YYYY-MM-DD (default: the train's latest run)")

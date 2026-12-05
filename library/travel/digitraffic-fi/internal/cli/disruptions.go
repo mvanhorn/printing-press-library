@@ -207,11 +207,8 @@ Do NOT use it for a single train's delay; use 'train' instead.`,
 					list  []railNotice
 				}{{"rail restriction", restrictions}, {"trackwork", trackwork}} {
 					for _, n := range src.list {
-						if n.State == "FINISHED" || n.State == "PASSIVE" {
+						if !railNoticeActive(n, now) {
 							continue
-						}
-						if end, ok := tsTime(n.EndDate); ok && end.Before(now) {
-							continue // state can lag behind the end date
 						}
 						d, ok := within(n.Location)
 						if !ok {
@@ -250,6 +247,9 @@ Do NOT use it for a single train's delay; use 'train' instead.`,
 							continue
 						}
 						a := f.first()
+						if !inActiveWindow(a.TimeAndDuration.StartTime, a.TimeAndDuration.EndTime, now) {
+							continue // planned or already-ended work is not an active disruption
+						}
 						view.Items = append(view.Items, disruptionItem{Mode: "road", Type: src.label, ID: f.Properties.SituationID, Title: strings.TrimSpace(a.Title), Start: a.TimeAndDuration.StartTime, End: a.TimeAndDuration.EndTime, DistanceKm: d})
 					}
 				}
@@ -277,7 +277,7 @@ Do NOT use it for a single train's delay; use 'train' instead.`,
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d of the disruption feeds failed; results cover the remaining feeds (see fetch_failures)\n", len(view.FetchFailures))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, disruptionKeepFields...)
 		},
 	}
 	cmd.Flags().Float64Var(&flagRadius, "radius", 25, "Search radius in km around the place")

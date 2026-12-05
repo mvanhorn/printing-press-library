@@ -215,7 +215,7 @@ Do NOT use it to track one named vessel; use 'vessel' instead.`,
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed; see fetch_failures\n", len(view.FetchFailures))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, portVisitKeepFields...)
 		},
 	}
 	cmd.Flags().IntVar(&flagHours, "hours", 0, "Only arrivals/departures within the next N hours (0 = every known upcoming call)")

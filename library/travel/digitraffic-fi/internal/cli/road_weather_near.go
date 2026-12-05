@@ -186,7 +186,7 @@ Do NOT use it for a whole road; use 'road' instead.`,
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed; see fetch_failures\n", len(view.FetchFailures))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, roadWeatherNearKeepFields...)
 		},
 	}
 	cmd.Flags().IntVar(&flagN, "n", 3, "Number of nearest weather stations and cameras to return (1-20)")

@@ -175,7 +175,7 @@ Do NOT use it to see everything arriving at a port; use 'port' instead.`,
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed; see fetch_failures\n", len(view.FetchFailures))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, portVisitKeepFields...)
 		},
 	}
 	return cmd

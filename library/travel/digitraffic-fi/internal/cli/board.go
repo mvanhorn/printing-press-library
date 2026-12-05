@@ -176,7 +176,7 @@ Do NOT use it to follow one specific train across its route; use 'train' instead
 				}
 				return printAutoTable(cmd.OutOrStdout(), items)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), rows, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), rows, flags, boardKeepFields...)
 		},
 	}
 	cmd.Flags().StringVar(&flagTo, "to", "", "Only trains that continue to this station (name or short code), e.g. Tampere")

@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -189,6 +190,9 @@ For combined rail and road incidents around a place, use 'disruptions'.`,
 						continue
 					}
 					a := f.first()
+					if !inActiveWindow(a.TimeAndDuration.StartTime, a.TimeAndDuration.EndTime, time.Now()) {
+						continue // planned or already-ended work is not active
+					}
 					inc := roadIncident{Type: kind.label, SituationID: f.Properties.SituationID, Title: strings.TrimSpace(a.Title), Municipality: f.municipality(), Start: a.TimeAndDuration.StartTime, End: a.TimeAndDuration.EndTime}
 					if kind.label == "announcement" {
 						view.Announcements = append(view.Announcements, inc)
@@ -244,7 +248,7 @@ For combined rail and road incidents around a place, use 'disruptions'.`,
 			if len(view.FetchFailures) > 0 {
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d lookups failed; see fetch_failures\n", len(view.FetchFailures))
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), view, flags)
+			return printJSONFilteredKeep(cmd.OutOrStdout(), view, flags, roadKeepFields...)
 		},
 	}
 	cmd.Flags().IntVar(&flagCameras, "cameras", 5, "Maximum weathercams to list along the road (0 to skip)")
