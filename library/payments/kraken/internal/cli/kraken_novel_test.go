@@ -164,31 +164,56 @@ func TestGreptileCandleFixes(t *testing.T) {
 	}
 }
 
-func TestMergeCandleBucketsKeepsNewerCoarseBars(t *testing.T) {
-	per := map[int][]candle{
-		240: {{Time: 28800, Complete: true, Close: 9}},
-		60:  {{Time: 0, Complete: true, Close: 1}, {Time: 14400, Complete: true, Close: 2}, {Time: 28800, Complete: false, Close: 3}},
+func TestMergeCandleSourcesKeepsNewerCoarseBars(t *testing.T) {
+	// Hourly history is older; a later 4h pull has a newer, complete bucket.
+	raw := map[int][]candle{
+		240: {{Time: 28800, Close: 9, Volume: 1, VWAP: 9, Final: true, FetchedAt: 99999}},
+		60:  {{Time: 0, Close: 1, Volume: 1, VWAP: 1, Final: true, FetchedAt: 20000}, {Time: 14400, Close: 2, Volume: 1, VWAP: 2, Final: true, FetchedAt: 20000}},
 	}
-	out := mergeCandleBuckets([]int{240, 60}, per)
-	if len(out) != 3 || out[0].Time != 0 || out[2].Close != 9 {
+	out := mergeCandleSources([]int{240, 60}, raw, 240, 99999)
+	if len(out) != 3 || out[0].Time != 0 || out[2].Close != 9 || !out[2].Complete {
 		t.Fatalf("merge = %+v", out)
 	}
 }
 
-func TestMergeCandleBucketsPrefersFresherIncomplete(t *testing.T) {
-	// 4h pulled at 08:05; hourly pulled through 11:05. The 08:00 4h bucket is
-	// incomplete in both; the hourly rebuild is newer and must win.
-	day := int64(1796428800) // 00:00 UTC
+func TestMergeCandleSourcesFinerBarsCoverStart(t *testing.T) {
+	// Greptile scenario 1: 4h pulled at 08:05, hourly pulled through 11:05.
+	// The hourly bars cover the bucket start, so the bucket is rebuilt from them.
+	day := int64(1796428800)
 	at := func(h, m int64) int64 { return day + h*3600 + m*60 }
-	coarse := []candle{{Time: at(8, 0), Close: 100, Volume: 1, VWAP: 100, FetchedAt: at(8, 5)}}
-	var fine []candle
+	raw := map[int][]candle{240: {{Time: at(8, 0), Open: 100, High: 101, Low: 99, Close: 100, Volume: 1, VWAP: 100, FetchedAt: at(8, 5)}}}
 	for h := int64(8); h <= 11; h++ {
-		fine = append(fine, candle{Time: at(h, 0), Close: float64(100 + h), Volume: 2, VWAP: 100, Final: h < 11, FetchedAt: at(11, 5)})
+		raw[60] = append(raw[60], candle{Time: at(h, 0), Open: 100, High: float64(102 + h), Low: 98, Close: float64(100 + h), Volume: 2, VWAP: 100, Final: h < 11, FetchedAt: at(11, 5)})
 	}
-	now := at(11, 30)
-	per := map[int][]candle{240: resampleAt(coarse, 240, 240, now), 60: resampleAt(fine, 60, 240, now)}
-	out := mergeCandleBuckets([]int{240, 60}, per)
-	if len(out) != 1 || out[0].Close != 111 || out[0].Volume != 8 || out[0].Complete {
-		t.Fatalf("expected fresher hourly rebuild (close 111, volume 8, incomplete), got %+v", out)
+	out := mergeCandleSources([]int{240, 60}, raw, 240, at(11, 30))
+	if len(out) != 1 || out[0].Close != 111 || out[0].Volume != 8 || out[0].High != 113 || out[0].Complete || out[0].FetchedAt != at(11, 5) {
+		t.Fatalf("expected hourly rebuild, got %+v", out)
+	}
+}
+
+func TestMergeCandleSourcesExtendsSnapshotWithRecentFineBars(t *testing.T) {
+	// Greptile scenario 2: daily pulled at 19:00, 1-minute pulled at 20:05
+	// keeping only recent bars (from 08:05). The daily snapshot keeps the open
+	// and earlier volume; minute bars from 19:00 on extend it.
+	day := int64(1796428800)
+	at := func(h, m int64) int64 { return day + h*3600 + m*60 }
+	raw := map[int][]candle{1440: {{Time: day, Open: 50, High: 60, Low: 40, Close: 55, Volume: 1000, VWAP: 50, FetchedAt: at(19, 0)}}}
+	for ts := at(8, 5); ts <= at(20, 4); ts += 60 {
+		c := candle{Time: ts, Open: 55, High: 56, Low: 54, Close: 55, Volume: 1, VWAP: 55, Final: true, FetchedAt: at(20, 5)}
+		if ts == at(19, 30) {
+			c.High = 70
+		}
+		if ts == at(20, 4) {
+			c.Close, c.Low = 57, 30
+		}
+		raw[1] = append(raw[1], c)
+	}
+	out := mergeCandleSources([]int{1440, 1}, raw, 1440, at(20, 10))
+	if len(out) != 1 {
+		t.Fatalf("buckets = %d", len(out))
+	}
+	got := out[0]
+	if got.Open != 50 || got.High != 70 || got.Low != 30 || got.Close != 57 || got.Volume != 1065 || got.FetchedAt != at(20, 5) || got.Complete {
+		t.Fatalf("expected daily snapshot extended by 65 minute bars, got %+v", got)
 	}
 }

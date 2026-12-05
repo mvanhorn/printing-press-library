@@ -267,7 +267,7 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 			if len(sources) == 0 {
 				return noData()
 			}
-			perSource := map[int][]candle{}
+			rawBars := map[int][]candle{}
 			var newestEnd int64
 			for _, src := range sources {
 				bars, err := loadCandles(cmd.Context(), db, pair, src, since)
@@ -279,7 +279,7 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 						newestEnd = end
 					}
 				}
-				perSource[src] = resample(bars, src, dst)
+				rawBars[src] = bars
 			}
 			if newestEnd > 0 && flags.maxAge > 0 {
 				if age := time.Since(time.Unix(newestEnd, 0)); age > flags.maxAge {
@@ -287,7 +287,7 @@ func newNovelCandlesCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 			src := pickCandleSource(stored, earliest, dst)
-			out := mergeCandleBuckets(sources, perSource)
+			out := mergeCandleSources(sources, rawBars, dst, time.Now().Unix())
 			if flagLimit > 0 && len(out) > flagLimit {
 				out = out[len(out)-flagLimit:]
 			}
@@ -358,27 +358,137 @@ func loadCandles(ctx context.Context, db *store.Store, pair string, src int, sin
 	return bars, rows.Close()
 }
 
-// mergeCandleBuckets combines resampled buckets from several source intervals
-// (sources in descending interval order). Per bucket a complete bar wins;
-// when both are incomplete the more recently fetched one wins, so a newer
-// fine-grained pull is not hidden by an older snapshot of the forming bar;
-// equal fetch times keep the coarser source.
-func mergeCandleBuckets(sources []int, perSource map[int][]candle) []candle {
-	byTime := map[int64]candle{}
+// mergeCandleSources resamples raw bars from every stored source interval
+// (sources in descending interval order) to dstMin buckets and combines them
+// per bucket instead of picking one source:
+//
+//   - A complete bucket from any source wins (coarsest first).
+//   - Otherwise the base is a source whose bars start at the bucket start: the
+//     most recently fetched one, ties keeping the coarser source. If no source
+//     covers the start, the source whose first bar is earliest is the base.
+//   - A coarser base is an older snapshot of the forming bar, so it is extended
+//     with the finer bars that start at or after the snapshot's fetch time:
+//     high is the max, low the min, close the latest bar's close, volume the
+//     snapshot volume plus those bars, and fetched_at the max.
+//
+// Known gap: the finer bar that straddles the snapshot's fetch time starts
+// before it and is not added, so trades in that bar after the snapshot are
+// missed and the bucket volume can be slightly under-counted.
+func mergeCandleSources(sources []int, raw map[int][]candle, dstMin int, now int64) []candle {
+	step := int64(dstMin) * 60
+	type bucketBars struct {
+		agg  candle
+		bars []candle
+	}
+	perSource := map[int]map[int64]*bucketBars{}
+	times := map[int64]bool{}
 	for _, src := range sources {
-		for _, b := range perSource[src] {
-			cur, ok := byTime[b.Time]
-			if !ok || (!cur.Complete && b.Complete) || (!cur.Complete && !b.Complete && b.FetchedAt > cur.FetchedAt) {
-				byTime[b.Time] = b
+		bars := append([]candle(nil), raw[src]...)
+		m := map[int64]*bucketBars{}
+		for _, b := range bars {
+			t := b.Time - b.Time%step
+			if m[t] == nil {
+				m[t] = &bucketBars{}
+			}
+			m[t].bars = append(m[t].bars, b)
+		}
+		for _, agg := range resampleAt(bars, src, dstMin, now) {
+			if m[agg.Time] != nil {
+				m[agg.Time].agg = agg
+				times[agg.Time] = true
 			}
 		}
+		perSource[src] = m
 	}
-	out := make([]candle, 0, len(byTime))
-	for _, b := range byTime {
-		out = append(out, b)
+	out := make([]candle, 0, len(times))
+	for t := range times {
+		out = append(out, combineBucket(t, sources, func(src int) (candle, []candle, bool) {
+			bb := perSource[src][t]
+			if bb == nil {
+				return candle{}, nil, false
+			}
+			return bb.agg, bb.bars, true
+		}))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Time < out[j].Time })
 	return out
+}
+
+// combineBucket applies the mergeCandleSources rules to one bucket.
+func combineBucket(t int64, sources []int, get func(int) (candle, []candle, bool)) candle {
+	// Complete beats incomplete.
+	for _, src := range sources {
+		if agg, _, ok := get(src); ok && agg.Complete {
+			return agg
+		}
+	}
+	base, baseSrc := candle{}, 0
+	for _, src := range sources {
+		agg, bars, ok := get(src)
+		if !ok || len(bars) == 0 || bars[0].Time != t {
+			continue
+		}
+		if baseSrc == 0 || agg.FetchedAt > base.FetchedAt {
+			base, baseSrc = agg, src
+		}
+	}
+	if baseSrc == 0 {
+		var first int64
+		for _, src := range sources {
+			agg, bars, ok := get(src)
+			if !ok || len(bars) == 0 {
+				continue
+			}
+			if baseSrc == 0 || bars[0].Time < first {
+				base, baseSrc, first = agg, src, bars[0].Time
+			}
+		}
+	}
+	// Extend an older coarser snapshot with the freshest finer source.
+	var ext []candle
+	var extLast int64
+	for _, src := range sources {
+		if src >= baseSrc {
+			continue
+		}
+		_, bars, ok := get(src)
+		if !ok {
+			continue
+		}
+		var after []candle
+		for _, b := range bars {
+			if b.Time >= base.FetchedAt {
+				after = append(after, b)
+			}
+		}
+		if n := len(after); n > 0 && (ext == nil || after[n-1].Time > extLast) {
+			ext, extLast = after, after[n-1].Time
+		}
+	}
+	if len(ext) == 0 {
+		return base
+	}
+	notional := base.VWAP * base.Volume
+	for _, b := range ext {
+		if b.High > base.High {
+			base.High = b.High
+		}
+		if b.Low < base.Low {
+			base.Low = b.Low
+		}
+		base.Close = b.Close
+		base.Volume += b.Volume
+		base.Count += b.Count
+		notional += b.VWAP * b.Volume
+		if b.FetchedAt > base.FetchedAt {
+			base.FetchedAt = b.FetchedAt
+		}
+	}
+	if base.Volume > 0 {
+		base.VWAP = round(notional/base.Volume, 8)
+	}
+	base.Complete = false
+	return base
 }
 
 func bestPullInterval(dst int) int {
