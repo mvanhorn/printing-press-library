@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "id": "swiss-transport-mcp-fare-connection",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004311-c21d8083",
+  "base_printing_press_version": "4.36.2",
+  "summary": "MCP fare_fare takes a required connection object and sends it as the POST /v1/fare body; README and SKILL MCP install steps also install the companion CLI.",
+  "reason": "The generated fare_fare tool declared no inputs and rejected extra fields, so every MCP call sent {} and could never return a price. Manual MCP setup installed only the server binary, leaving the mirrored transit tools without their companion CLI.",
+  "files": [
+    "internal/mcp/tools.go",
+    "internal/mcp/body_object.go",
+    "internal/mcp/fare_tool_test.go",
+    "internal/cli/promoted_fare.go",
+    "tools-manifest.json",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "fare_fare with a connection from connections_search posts that connection and returns the price; missing or invalid input is rejected before any request.",
+  "markers": [
+    "Location: \"body_object\"",
+    "func FareConnectionBody(",
+    "cmd/swiss-transport-pp-cli@latest"
+  ]
+}
