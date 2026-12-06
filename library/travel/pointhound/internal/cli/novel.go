@@ -24,8 +24,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/enetx/g"
-	"github.com/enetx/surf"
 	"github.com/spf13/cobra"
 
 	"github.com/mvanhorn/printing-press-library/library/travel/pointhound/internal/client"
@@ -1329,43 +1327,39 @@ func runTopDealsMatrixCell(ctx context.Context, c *client.Client, origin, dest, 
 //
 // Returns (responseBody, status, error). Status is 0 on transport error.
 func postFlightsViaSurf(ctx context.Context, urlStr, cookieHeader string) ([]byte, int, error) {
-	client, err := surf.NewClient().
-		Builder().
-		Impersonate().
-		Chrome().
-		Timeout(30 * time.Second).
-		Build().
-		Result()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, urlStr, nil)
 	if err != nil {
-		return nil, 0, fmt.Errorf("building surf client: %w", err)
+		return nil, 0, fmt.Errorf("building flights request: %w", err)
 	}
-	req := client.Post(g.String(urlStr)).WithContext(ctx)
 	if cookieHeader != "" {
-		req = req.AddHeaders("Cookie", cookieHeader)
+		req.Header.Set("Cookie", cookieHeader)
 	}
 	// Cloudflare's bot challenge accepts the cf_clearance cookie only when
 	// the request looks like a real same-origin form submit from the /search
 	// page. Setting Sec-Fetch-* and Referer/Origin matches what Chrome sends.
-	req = req.
-		AddHeaders("Referer", "https://www.pointhound.com/search").
-		AddHeaders("Origin", "https://www.pointhound.com").
-		AddHeaders("Sec-Fetch-Site", "same-origin").
-		AddHeaders("Sec-Fetch-Mode", "navigate").
-		AddHeaders("Sec-Fetch-Dest", "document").
-		AddHeaders("Sec-Fetch-User", "?1").
-		AddHeaders("Upgrade-Insecure-Requests", "1").
-		AddHeaders("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8").
-		AddHeaders("Accept-Language", "en-US,en;q=0.9")
-	resp, err := req.Do().Result()
+	for _, h := range [][2]string{
+		{"Referer", "https://www.pointhound.com/search"},
+		{"Origin", "https://www.pointhound.com"},
+		{"Sec-Fetch-Site", "same-origin"},
+		{"Sec-Fetch-Mode", "navigate"},
+		{"Sec-Fetch-Dest", "document"},
+		{"Sec-Fetch-User", "?1"},
+		{"Upgrade-Insecure-Requests", "1"},
+		{"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"},
+		{"Accept-Language", "en-US,en;q=0.9"},
+	} {
+		req.Header.Set(h[0], h[1])
+	}
+	resp, err := client.NewChromeHTTPClient(30*time.Second, nil).Do(req)
 	if err != nil {
-		return nil, 0, fmt.Errorf("surf POST: %w", err)
+		return nil, 0, fmt.Errorf("chrome POST: %w", err)
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(resp.Body.Reader)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, int(resp.StatusCode), fmt.Errorf("reading surf response: %w", err)
+		return nil, resp.StatusCode, fmt.Errorf("reading chrome response: %w", err)
 	}
-	return body, int(resp.StatusCode), nil
+	return body, resp.StatusCode, nil
 }
 
 func topDealsRepresentativeDate(month string) (string, error) {

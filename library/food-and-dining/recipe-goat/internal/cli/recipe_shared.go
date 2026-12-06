@@ -15,8 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enetx/surf"
-
+	"github.com/mvanhorn/printing-press-library/library/food-and-dining/recipe-goat/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/recipe-goat/internal/recipes"
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/recipe-goat/internal/store"
 )
@@ -49,10 +48,7 @@ func httpClientForSites(timeout time.Duration) *http.Client {
 	if timeout <= 0 {
 		timeout = 10 * time.Second
 	}
-	c := surf.NewClient().Builder().Impersonate().Chrome().Timeout(timeout).Session().Build().Unwrap()
-	hc := c.Std()
-	hc.Timeout = timeout
-	return hc
+	return client.NewChromeHTTPClient(timeout, nil)
 }
 
 // recipeToStored converts the parsed schema.org Recipe into our store DTO.
