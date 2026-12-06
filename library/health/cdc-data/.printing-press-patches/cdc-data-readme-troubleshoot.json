@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "cdc-data-readme-troubleshoot",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-025156-20b3ba04",
+  "base_printing_press_version": "4.36.2",
+  "summary": "README troubleshoot line points at datasets --query and views <id> instead of a nonexistent list command.",
+  "reason": "Generated README template references a generic list command this CLI does not have.",
+  "files": ["README.md"],
+  "markers": ["datasets --query <topic>"]
+}
