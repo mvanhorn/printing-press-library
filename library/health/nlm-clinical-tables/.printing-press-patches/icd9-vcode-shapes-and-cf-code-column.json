@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "icd9-vcode-shapes-and-cf-code-column",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-015454-8423bd55",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Code-shape detection recognizes dotted and undotted ICD-9-CM V-codes (V09.2, V092) separately from numeric diagnosis codes, and normalization keeps a requested 'code' display column under code_column when a custom cf makes the item code a different field.",
+  "reason": "Review found identify/crosswalk V09.2 skipped the ICD-9 diagnosis table (the pattern required three digits before the dot), and --cf name --df code,name silently dropped the diagnosis code.",
+  "files": [
+    "internal/nlm/codes.go",
+    "internal/nlm/normalize.go",
+    "internal/nlm/nlm_test.go",
+    "internal/cli/icd9_vcode_test.go"
+  ],
+  "call_sites": [
+    "CandidateTables(",
+    "Normalize("
+  ],
+  "validated_outcome": "go test ./...; fake-server tests show identify V09.2 runs an exact icd9cm_dx code_dotted lookup and crosswalk V09.2 runs in icd9 mode with an exact term_icd9_code query; normalization test keeps code_column for cf=name."
+}
