@@ -1,0 +1,197 @@
+
+=== verify ===
+info: converting Swagger 2.0 spec to OpenAPI 3 before parsing
+Runtime Verification: <runstate>/slot-13-f5d4758b/runs/20261205-021704-83581d00/working/quickgo-pp-cli/quickgo-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:tail             static       PASS   PASS     PASS     3/3
+resource-path:export           static       PASS   PASS     PASS     3/3
+ae                             read         PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+annotation                     read         PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+doctor                         local        PASS   PASS     PASS     3/3
+eco                            read         PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+gene                           read         PASS   PASS     PASS     3/3
+geneproduct                    read         PASS   PASS     PASS     3/3
+go                             read         PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+search                         data-layer   PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+tail                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+term                           read         PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS ae domain-relations
+  PASS ae validate
+  PASS annotation coterms
+  PASS eco ancestors
+  PASS eco children
+  PASS eco complete
+  PASS eco constraints
+  PASS eco descendants
+  PASS eco guidelines
+  PASS eco history
+  PASS eco paths
+  PASS eco secondary-ids
+  PASS eco terms
+  PASS eco xontology-relations
+  PASS eco xrefs
+  PASS geneproduct get
+  PASS geneproduct target-set
+  PASS go ancestors
+  PASS go children
+  PASS go complete
+  PASS go constraints
+  PASS go descendants
+  PASS go guidelines
+  PASS go history
+  PASS go paths
+  PASS go secondary-ids
+  PASS go terms
+  PASS go xontology-relations
+  PASS go xrefs
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS term genes
+  PASS term lineage
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources ae]
+Pass Rate: 100% (67/67 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 7 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-13-f5d4758b/runs/20261205-021704-83581d00/working/quickgo-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/slot-13-f5d4758b/runs/20261205-021704-83581d00/research/quickgo-spec.json overridden by bundled <runstate>/slot-13-f5d4758b/runs/20261205-021704-83581d00/working/quickgo-pp-cli/spec.json
+info: converting Swagger 2.0 spec to OpenAPI 3 before parsing
+Dogfood Report: quickgo-pp-cli
+================================
+
+Path Validity:     6/6 valid (PASS)
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     PARTIAL
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: uses generic Search only or direct SQL
+  Domain tables: 4
+
+Examples:          4/4 commands have examples (PASS)
+
+Novel Features:    7/7 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: quickgo-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== quickgo-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: quickgo
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       8/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          10/10
+  MCP Desc Quality     10/10
+  MCP Token Efficiency 10/10
+  MCP Remote Transport 5/10
+  MCP Tool Design      7/10
+  MCP Surface Strategy N/A
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              10/10
+  Vision               9/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           N/A
+  Data Pipeline Integrity 10/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 95/100 - Grade A
+  Denominator: infrastructure 190, domain 40
+  Note: omitted from denominator: mcp_surface_strategy, auth_protocol, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: fail
+  Passed: 5/6  (83% pass rate, 1 skipped)
+  Failures:
+    - Distinct genes for a term: output does not contain any token from query "GO:0006915"
+
+Gaps:
+  - MCP: 43 tools (43 public, 0 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         33.318s
+  validate-narrative  PASS    0         980ms
+  dogfood           PASS    0         7.92s
+  workflow-verify   PASS    0         60ms
+  apify-audit       PASS    0         138ms
+  verify-skill      PASS    0         27.955s
+  scorecard         PASS    0         15.404s
+
+Verdict: PASS (7/7 legs passed)
