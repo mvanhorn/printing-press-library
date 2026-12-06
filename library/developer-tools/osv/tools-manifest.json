@@ -1,0 +1,161 @@
+{
+  "api_name": "osv",
+  "base_url": "https://api.osv.dev",
+  "description": "Audit lockfiles against OSV.dev from the terminal: minimum safe versions, severity gates, and lockfile diffs without running any project tooling.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "query_osv-affected",
+      "description": "Query vulnerabilities for a particular project at a given commit or version. Optional: commit, package, page_token (plus 1 more). Returns array of OsvVulnerability.",
+      "method": "POST",
+      "path": "/v1/query",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "commit",
+          "type": "string",
+          "location": "body",
+          "description": "The commit hash to query for. If specified, `version` should not be set."
+        },
+        {
+          "name": "package-ecosystem",
+          "wire_name": "package.ecosystem",
+          "type": "string",
+          "location": "body",
+          "description": "Required. The ecosystem for this package. For the complete list of valid ecosystem names, see \u003chttps://ossf.github.io/osv-schema/#affectedpackage-field\u003e."
+        },
+        {
+          "name": "package-name",
+          "wire_name": "package.name",
+          "type": "string",
+          "location": "body",
+          "description": "Required. Name of the package. Should match the name used in the package ecosystem (e.g. the npm package name). For C/C++ projects integrated in OSS-Fuzz, this is the name used for the integration."
+        },
+        {
+          "name": "package-purl",
+          "wire_name": "package.purl",
+          "type": "string",
+          "location": "body",
+          "description": "Optional. The package URL for this package."
+        },
+        {
+          "name": "page_token",
+          "type": "string",
+          "location": "body",
+          "description": "Page token"
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "location": "body",
+          "description": "The version string to query for. A fuzzy match is done against upstream versions. If specified, `commit` should not be set."
+        }
+      ]
+    },
+    {
+      "name": "querybatch_osv-query-affected-batch",
+      "description": "Query vulnerabilities (batched) for given package versions and commits. This currently allows a maximum of 1000 package versions to be included in a single query. Optional: queries. Returns array of V1VulnerabilityList.",
+      "method": "POST",
+      "path": "/v1/querybatch",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "queries",
+          "type": "array",
+          "location": "body",
+          "description": "The queries that form this batch query."
+        }
+      ]
+    },
+    {
+      "name": "v1experimental_osv-determine-version",
+      "description": "Determine the version of the provided hash values. Optional: file_hashes, name. Returns array of V1VersionMatch.",
+      "method": "POST",
+      "path": "/v1experimental/determineversion",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "file_hashes",
+          "type": "array",
+          "location": "body",
+          "description": "File hashes"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "body",
+          "description": "The name of the dependency. Can be empty."
+        }
+      ]
+    },
+    {
+      "name": "v1experimental_osv-query-ubuntu-package-mapping",
+      "description": "Map Ubuntu binary package names to their corresponding source package names. Optional: binary_names, ecosystem. Returns array of V1SourcePackages.",
+      "method": "POST",
+      "path": "/v1experimental/ubuntu/binary-to-source",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "binary_names",
+          "type": "array",
+          "location": "body",
+          "description": "Binary names"
+        },
+        {
+          "name": "ecosystem",
+          "type": "string",
+          "location": "body",
+          "description": "Ecosystem"
+        }
+      ]
+    },
+    {
+      "name": "vulns_osv-get-by-id",
+      "description": "Return a `Vulnerability` object for a given OSV ID. Required: id. Returns the OsvVulnerability.",
+      "method": "GET",
+      "path": "/v1/vulns/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Fix plan",
+      "command": "fixes",
+      "description": "Get the minimum safe upgrade version for every vulnerable dependency in your lockfiles."
+    },
+    {
+      "name": "Severity gate",
+      "command": "gate",
+      "description": "Fail a build only when a dependency has a vulnerability at or above a severity threshold, with expiring ignores."
+    },
+    {
+      "name": "Lockfile diff",
+      "command": "diff",
+      "description": "See which vulnerabilities a lockfile change introduces, resolves, or leaves in place."
+    },
+    {
+      "name": "Exposure sweep",
+      "command": "exposed",
+      "description": "Answer whether a CVE or GHSA affects any of your lockfiles, matching through aliases."
+    },
+    {
+      "name": "Upgrade check",
+      "command": "bump-check",
+      "description": "Compare two versions of one package and see which advisories the upgrade fixes and which remain."
+    }
+  ]
+}

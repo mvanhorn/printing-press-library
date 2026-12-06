@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035932-03f39897",
+  "base_printing_press_version": "4.36.2",
+  "id": "osv-mcp-ubuntu-binary-names-array",
+  "summary": "Declares binary_names as an array of strings on the Ubuntu package mapping MCP tool and tools-manifest instead of a bare string.",
+  "reason": "The generator emits mcplib.WithString for string_csv_array body fields, which makes schema-compliant MCP calls send a JSON string to /v1experimental/ubuntu/binary-to-source instead of the string array OSV requires.",
+  "files": [
+    "internal/mcp/tools.go",
+    "tools-manifest.json",
+    "internal/mcp/ubuntu_mapping_test.go"
+  ],
+  "validated_outcome": "TestUbuntuPackageMappingToolDeclaresAndSendsStringArray verifies the MCP schema declares type=array with string items and sends a JSON string array over HTTP."
+}
