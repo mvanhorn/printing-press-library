@@ -23754,6 +23754,61 @@
       }
     },
     {
+      "name": "piloterr",
+      "category": "developer-tools",
+      "api": "Piloterr",
+      "description": "Piloterr's web scraping API from the terminal, plus crawl escalation, one-command domain enrichment, credit estimates and a local cache that stops you paying twice.",
+      "homepage": "https://www.piloterr.com",
+      "search_terms": [
+        "piloterr",
+        "piloterr-pp-cli",
+        "Piloterr's web scraping API from the terminal, plus crawl escalation, one-command domain enrichment, credit estimates and a local cache that stops you paying twice.",
+        "Escalating fetch",
+        "fetch",
+        "Get any page's HTML in one command: crawler first, headless rendering when the page comes back empty or thin, and WebUnlocker when it is blocked (WebUnlocker works only on domains Piloterr has whitelisted).",
+        "Domain enrichment",
+        "enrich",
+        "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois.",
+        "Credit estimate",
+        "cost",
+        "See how many credits a command or a batch will cost before running it, and whether your balance covers it.",
+        "SERP rank tracking",
+        "serp track",
+        "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check.",
+        "SERP to pages pipeline",
+        "serp pages",
+        "Search Google and fetch the top results' pages in one call, each through the escalation ladder.",
+        "Product price tracking",
+        "price track",
+        "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run.",
+        "Request history and replay",
+        "history",
+        "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline."
+      ],
+      "path": "library/developer-tools/piloterr",
+      "printer": "josselinlbe",
+      "printer_name": "Josselin",
+      "creator": {
+        "handle": "josselinlbe",
+        "name": "Josselin"
+      },
+      "mcp": {
+        "binary": "piloterr-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 46,
+        "public_tool_count": 0,
+        "auth_type": "api_key",
+        "env_vars": [
+          "PILOTERR_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "pinclicks",
       "category": "marketing",
       "api": "PinClicks",
