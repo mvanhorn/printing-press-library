@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/languagetool-pp-cli
+/languagetool-pp-cli.exe
+/languagetool-pp-mcp
+/languagetool-pp-mcp.exe
+/bin/
+/build/
+/dist/
