@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.3",
+  "name": "adsb-lol-pp-mcp",
+  "display_name": "adsb.lol",
+  "version": "0.0.2",
+  "description": "Keyless live aircraft tracking from the adsb.lol network, plus emergency sweeps, airport views and trace forensics no other adsb.lol tool has.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/adsb-lol-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/adsb-lol-pp-mcp",
+      "args": [],
+      "env": {
+        "ADSB_LOL_MIN_INTERVAL": "${user_config.adsb_lol_min_interval}"
+      }
+    }
+  },
+  "user_config": {
+    "adsb_lol_min_interval": {
+      "type": "string",
+      "title": "ADSB_LOL_MIN_INTERVAL",
+      "description": "Optional. Sets ADSB_LOL_MIN_INTERVAL for the adsb.lol MCP server. Discovered setting; not a credential."
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

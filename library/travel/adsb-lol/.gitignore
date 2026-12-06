@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/adsb-lol-pp-cli
+/adsb-lol-pp-cli.exe
+/adsb-lol-pp-mcp
+/adsb-lol-pp-mcp.exe
+/bin/
+/build/
+/dist/

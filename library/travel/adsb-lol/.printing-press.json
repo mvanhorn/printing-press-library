@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T12:47:16.885129Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "adsb-lol",
+  "display_name": "adsb.lol",
+  "cli_name": "adsb-lol-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:74ef397761575d50616e9cc89a1d37e59c3d98f25ce4397fb6c825f98474242b",
+  "run_id": "20261205-030638-09c4ce5f",
+  "category": "travel",
+  "description": "Keyless live aircraft tracking from the adsb.lol network, plus emergency sweeps, airport views and trace forensics.",
+  "homepage": "https://www.adsb.lol",
+  "mcp_binary": "adsb-lol-pp-mcp",
+  "mcp_tool_count": 14,
+  "mcp_public_tool_count": 14,
+  "mcp_ready": "full",
+  "api_version": "0.0.2",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Emergency scan",
+      "command": "emergencies",
+      "description": "See every aircraft squawking 7500, 7600 or 7700 worldwide in one answer, with what each code means."
+    },
+    {
+      "name": "Aircraft near an airport",
+      "command": "near-airport",
+      "description": "List traffic around an airport by ICAO code, with distance from the field and airborne or ground state."
+    },
+    {
+      "name": "Notable traffic near a point",
+      "command": "notable",
+      "description": "Find military, privacy-flagged, emergency or chosen-type aircraft near a location."
+    },
+    {
+      "name": "Aircraft whois",
+      "command": "whois",
+      "description": "One aircraft's live state plus a readable summary of its recent track, from a hex, registration or callsign."
+    },
+    {
+      "name": "Flight legs",
+      "command": "flight-legs",
+      "description": "Break an aircraft's full-day trace into separate flights with times, endpoints, max altitude and distance."
+    },
+    {
+      "name": "Seen log",
+      "command": "seen",
+      "description": "Review which military, LADD and PIA airframes your synced snapshots recorded, and when each was last recorded."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Emergency scan",
+      "command": "emergencies",
+      "description": "See every aircraft squawking 7500, 7600 or 7700 worldwide in one answer, with what each code means."
+    },
+    {
+      "name": "Aircraft near an airport",
+      "command": "near-airport",
+      "description": "List traffic around an airport by ICAO code, with distance from the field and airborne or ground state."
+    },
+    {
+      "name": "Notable traffic near a point",
+      "command": "notable",
+      "description": "Find military, privacy-flagged, emergency or chosen-type aircraft near a location."
+    },
+    {
+      "name": "Aircraft whois",
+      "command": "whois",
+      "description": "One aircraft's live state plus a readable summary of its recent track, from a hex, registration or callsign."
+    },
+    {
+      "name": "Flight legs",
+      "command": "flight-legs",
+      "description": "Break an aircraft's full-day trace into separate flights with times, endpoints, max altitude and distance."
+    },
+    {
+      "name": "Seen log",
+      "command": "seen",
+      "description": "Review which military, LADD and PIA airframes your synced snapshots recorded, and when each was last recorded."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 48,
+    "total": 48,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 86,
+      "grade": "A",
+      "total": 86
+    }
+  }
+}
