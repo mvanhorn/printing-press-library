@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "aviationweather-local-reads-translate-awc-selectors",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043647-746c7694",
+  "base_printing_press_version": "4.36.2",
+  "summary": "parseLocalListQuery calls awcAdjustLocalQuery so local and fallback reads map a single ids= station to icaoId, ignore the format= response option, and fail closed on every other AWC selector.",
+  "reason": "The generic local reader matched AWC query parameters (ids, format) as stored field names, so --data-source local and the network-failure fallback never found stored METAR/TAF rows.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/awc_local_query.go",
+    "internal/cli/awc_review_test.go"
+  ],
+  "call_sites": [
+    "awcAdjustLocalQuery(&q)"
+  ],
+  "validated_outcome": "TestLocalQueryTranslatesAWCSelectors: ids=ksea plus format=json filters stored rows to KSEA; multi-id, @state, bbox and hours selectors fail closed."
+}
