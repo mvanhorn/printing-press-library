@@ -1,0 +1,121 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T13:19:48.933708Z",
+  "printing_press_version": "4.35.6",
+  "api_name": "piloterr",
+  "display_name": "Piloterr",
+  "cli_name": "piloterr-pp-cli",
+  "creator": {
+    "handle": "josselinlbe",
+    "name": "Josselin"
+  },
+  "owner": "josselinlbe",
+  "printer": "josselinlbe",
+  "printer_name": "Josselin",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:7553c06fa904fec3053612326c7867a0d3e01bdd3c1301b124c53f965b0bd1ba",
+  "run_id": "20261205-100754-751e4206",
+  "category": "developer-tools",
+  "description": "Piloterr's web scraping API from the terminal, plus crawl escalation, one-command domain enrichment, credit estimates and a local cache that stops you paying twice.",
+  "homepage": "https://www.piloterr.com",
+  "mcp_binary": "piloterr-pp-mcp",
+  "mcp_tool_count": 46,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "api_key",
+  "auth_preference": "ApiKeyAuth",
+  "auth_env_vars": [
+    "PILOTERR_API_KEY"
+  ],
+  "novel_features": [
+    {
+      "name": "Escalating fetch",
+      "command": "fetch",
+      "description": "Get any page's HTML in one command: crawler first, headless rendering when the page comes back empty or thin, and WebUnlocker when it is blocked (WebUnlocker works only on domains Piloterr has whitelisted)."
+    },
+    {
+      "name": "Domain enrichment",
+      "command": "enrich",
+      "description": "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois."
+    },
+    {
+      "name": "Credit estimate",
+      "command": "cost",
+      "description": "See how many credits a command or a batch will cost before running it, and whether your balance covers it."
+    },
+    {
+      "name": "SERP rank tracking",
+      "command": "serp track",
+      "description": "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check."
+    },
+    {
+      "name": "SERP to pages pipeline",
+      "command": "serp pages",
+      "description": "Search Google and fetch the top results' pages in one call, each through the escalation ladder."
+    },
+    {
+      "name": "Product price tracking",
+      "command": "price track",
+      "description": "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run."
+    },
+    {
+      "name": "Request history and replay",
+      "command": "history",
+      "description": "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Escalating fetch",
+      "command": "fetch",
+      "description": "Get any page's HTML in one command: crawler first, headless rendering when the page comes back empty or thin, and WebUnlocker when it is blocked (WebUnlocker works only on domains Piloterr has whitelisted)."
+    },
+    {
+      "name": "Domain enrichment",
+      "command": "enrich",
+      "description": "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois."
+    },
+    {
+      "name": "Credit estimate",
+      "command": "cost",
+      "description": "See how many credits a command or a batch will cost before running it, and whether your balance covers it."
+    },
+    {
+      "name": "SERP rank tracking",
+      "command": "serp track",
+      "description": "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check."
+    },
+    {
+      "name": "SERP to pages pipeline",
+      "command": "serp pages",
+      "description": "Search Google and fetch the top results' pages in one call, each through the escalation ladder."
+    },
+    {
+      "name": "Product price tracking",
+      "command": "price track",
+      "description": "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run."
+    },
+    {
+      "name": "Request history and replay",
+      "command": "history",
+      "description": "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 63,
+    "total": 63,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 94,
+      "grade": "A",
+      "total": 94
+    }
+  }
+}

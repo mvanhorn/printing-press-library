@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/piloterr-pp-cli
+/piloterr-pp-cli.exe
+/piloterr-pp-mcp
+/piloterr-pp-mcp.exe
+/bin/
+/build/
+/dist/
