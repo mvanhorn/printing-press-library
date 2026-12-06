@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/coinbase-exchange-pp-cli
+/coinbase-exchange-pp-cli.exe
+/coinbase-exchange-pp-mcp
+/coinbase-exchange-pp-mcp.exe
+/bin/
+/build/
+/dist/
