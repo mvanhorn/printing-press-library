@@ -1,0 +1,99 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T13:06:13.465363Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "monarch-initiative",
+  "display_name": "Monarch Initiative",
+  "cli_name": "monarch-initiative-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:55be9f74c148d750139bf95d58312d8de901fdd5bc27c6edd75e10e53980f0a6",
+  "run_id": "20261205-035516-4d1f8680",
+  "category": "health",
+  "description": "The Monarch knowledge graph from your terminal: diseases, genes, phenotypes, and phenotype-driven differentials in one call.",
+  "homepage": "https://monarchinitiative.org",
+  "mcp_binary": "monarch-initiative-pp-mcp",
+  "mcp_tool_count": 20,
+  "mcp_public_tool_count": 20,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Phenotype differential with genes",
+      "command": "differential",
+      "description": "Rank candidate diseases for a list of HPO phenotypes and see each candidate's causal genes in the same table."
+    },
+    {
+      "name": "Entity dossier",
+      "command": "dossier",
+      "description": "One-shot summary of a disease or gene: identity, synonyms, top causal genes, top phenotypes, and body-system breakdown."
+    },
+    {
+      "name": "Match explanation",
+      "command": "explain-match",
+      "description": "See which patient phenotypes match a disease, which do not, and which hallmark disease features the patient lacks."
+    },
+    {
+      "name": "Multi-disease gene panel",
+      "command": "gene-panel",
+      "description": "Union of causal genes across several diseases, deduped, with the diseases each gene supports."
+    },
+    {
+      "name": "Batch ID crosswalk",
+      "command": "crosswalk",
+      "description": "Map a list of MONDO, OMIM, or Orphanet IDs to their equivalents, flagging unmapped and one-to-many IDs."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Phenotype differential with genes",
+      "command": "differential",
+      "description": "Rank candidate diseases for a list of HPO phenotypes and see each candidate's causal genes in the same table."
+    },
+    {
+      "name": "Entity dossier",
+      "command": "dossier",
+      "description": "One-shot summary of a disease or gene: identity, synonyms, top causal genes, top phenotypes, and body-system breakdown."
+    },
+    {
+      "name": "Match explanation",
+      "command": "explain-match",
+      "description": "See which patient phenotypes match a disease, which do not, and which hallmark disease features the patient lacks."
+    },
+    {
+      "name": "Multi-disease gene panel",
+      "command": "gene-panel",
+      "description": "Union of causal genes across several diseases, deduped, with the diseases each gene supports."
+    },
+    {
+      "name": "Batch ID crosswalk",
+      "command": "crosswalk",
+      "description": "Map a list of MONDO, OMIM, or Orphanet IDs to their equivalents, flagging unmapped and one-to-many IDs."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 98.11320754716981,
+    "passed": 52,
+    "total": 53,
+    "failed": 1,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}
