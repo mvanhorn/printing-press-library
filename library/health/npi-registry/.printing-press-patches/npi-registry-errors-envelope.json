@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "npi-registry-errors-envelope",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004315-3ea06e57",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Map the registry HTTP-200 {\"Errors\":[...]} envelope to an API error (exit 5) and never cache it.",
+  "reason": "NPPES returns validation errors with HTTP 200, so the generated client treated them as success and cached them.",
+  "files": [
+    "internal/client/client.go",
+    "internal/client/registry_errors.go",
+    "internal/client/registry_errors_test.go"
+  ],
+  "call_sites": [
+    "registryErrorsEnvelope("
+  ],
+  "validated_outcome": "go test ./internal/client; live search with an invalid param exits 5 with the registry message."
+}
