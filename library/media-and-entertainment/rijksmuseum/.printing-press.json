@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T09:29:25.611235Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "rijksmuseum",
+  "display_name": "Rijksmuseum",
+  "cli_name": "rijksmuseum-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:6e5778d1fc1dadc3c13194643839b5946c5bf425ba31f2fc14fca051054f6d3f",
+  "run_id": "20261205-004306-91171b1d",
+  "category": "media-and-entertainment",
+  "description": "Search the Rijksmuseum collection and get readable rows, images, makers, and citations, with no API key.",
+  "homepage": "https://www.rijksmuseum.nl",
+  "mcp_binary": "rijksmuseum-pp-mcp",
+  "mcp_tool_count": 2,
+  "mcp_public_tool_count": 2,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Hydrated result rows",
+      "command": "collection rows",
+      "description": "Search the collection with any filter and get readable rows (object number, title, maker, date, image URL, rights) instead of bare IDs."
+    },
+    {
+      "name": "Maker works",
+      "command": "maker works",
+      "description": "List a maker's works in the collection with life dates in the header, sorted by date within the returned page."
+    },
+    {
+      "name": "Wallpaper picker",
+      "command": "collection wallpapers",
+      "description": "Find public-domain images that meet a minimum pixel size and orientation, and optionally download them."
+    },
+    {
+      "name": "Bucketed counts",
+      "command": "collection histogram",
+      "description": "Count objects per decade, century, or per value of type, material, or technique for any filter."
+    },
+    {
+      "name": "Citation formatter",
+      "command": "object cite",
+      "description": "Print a Chicago, MLA, or BibTeX citation for any object with maker, title, date, medium, and permalink."
+    },
+    {
+      "name": "Related objects",
+      "command": "object related",
+      "description": "Find objects that share a maker or a curated set with a given object, tagged with why they match."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Hydrated result rows",
+      "command": "collection rows",
+      "description": "Search the collection with any filter and get readable rows (object number, title, maker, date, image URL, rights) instead of bare IDs."
+    },
+    {
+      "name": "Maker works",
+      "command": "maker works",
+      "description": "List a maker's works in the collection with life dates in the header, sorted by date within the returned page."
+    },
+    {
+      "name": "Wallpaper picker",
+      "command": "collection wallpapers",
+      "description": "Find public-domain images that meet a minimum pixel size and orientation, and optionally download them."
+    },
+    {
+      "name": "Bucketed counts",
+      "command": "collection histogram",
+      "description": "Count objects per decade, century, or per value of type, material, or technique for any filter."
+    },
+    {
+      "name": "Citation formatter",
+      "command": "object cite",
+      "description": "Print a Chicago, MLA, or BibTeX citation for any object with maker, title, date, medium, and permalink."
+    },
+    {
+      "name": "Related objects",
+      "command": "object related",
+      "description": "Find objects that share a maker or a curated set with a given object, tagged with why they match."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 30,
+    "total": 30,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 88,
+      "grade": "A",
+      "total": 88
+    }
+  }
+}
