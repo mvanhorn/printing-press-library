@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/lemmy-pp-cli
+/lemmy-pp-cli.exe
+/lemmy-pp-mcp
+/lemmy-pp-mcp.exe
+/bin/
+/build/
+/dist/
