@@ -1,0 +1,2002 @@
+name: chembl
+description: 'ChEMBL bioactive molecule database (EMBL-EBI): molecules, targets, bioactivities, mechanisms and drugs'
+version: 0.1.0
+category: health
+base_url: https://www.ebi.ac.uk/chembl/api/data
+health_check_path: /chembl_release/1
+required_headers:
+- name: Accept
+  value: application/json
+auth:
+  type: none
+learn:
+  ticker_patterns:
+  - ^chembl[0-9]+$
+  - ^[a-z]{14}-[a-z]{10}-[a-z]$
+  synonyms:
+    ic50s: ic50
+    potency: pchembl
+  entity_lookup_seeds:
+    molecule:
+    - canonical: ASPIRIN
+      aliases:
+      - acetylsalicylic acid
+      - asa
+      - CHEMBL25
+    - canonical: IMATINIB
+      aliases:
+      - gleevec
+      - glivec
+      - CHEMBL941
+    - canonical: ATORVASTATIN
+      aliases:
+      - lipitor
+      - CHEMBL1487
+    - canonical: GEFITINIB
+      aliases:
+      - iressa
+      - CHEMBL939
+    target:
+    - canonical: Epidermal growth factor receptor
+      aliases:
+      - egfr
+      - erbb1
+      - her1
+      - CHEMBL203
+    - canonical: Cyclooxygenase-2
+      aliases:
+      - cox-2
+      - ptgs2
+      - CHEMBL230
+resources:
+  molecule:
+    description: 'Small molecules and biotherapeutics: structures, properties, max phase, approvals'
+    endpoints:
+      list:
+        method: GET
+        path: /molecule
+        description: 'List small molecules and biotherapeutics: structures, properties, max phase, approvals'
+        params:
+        - name: pref_name__icontains
+          flag_name: name-contains
+          type: string
+          description: Preferred name contains (case-insensitive)
+        - name: molecule_synonyms__molecule_synonym__iexact
+          flag_name: synonym
+          type: string
+          description: Exact synonym or trade name (case-insensitive)
+        - name: max_phase
+          flag_name: max-phase
+          type: string
+          description: Highest development phase (4 = approved, 3, 2, 1, 0.5, -1 unknown)
+        - name: first_approval__gte
+          flag_name: approved-since
+          type: int
+          description: First approval year on or after
+        - name: molecule_type
+          flag_name: molecule-type
+          type: string
+          description: Molecule type (Small molecule, Protein, Antibody, Oligonucleotide, ...)
+        - name: molecule_properties__mw_freebase__lte
+          flag_name: max-mw
+          type: float
+          description: Maximum parent molecular weight (Da)
+        - name: molecule_properties__num_ro5_violations__lte
+          flag_name: max-ro5-violations
+          type: int
+          description: Maximum Lipinski rule-of-five violations
+        - name: molecule_properties__alogp__lte
+          flag_name: max-alogp
+          type: float
+          description: Maximum calculated logP
+        - name: molecule_structures__standard_inchi_key
+          flag_name: inchi-key
+          type: string
+          description: Standard InChIKey exact match
+        - name: therapeutic_flag
+          flag_name: therapeutic
+          type: bool
+          description: Only molecules with a therapeutic application
+        - name: atc_classifications__level5
+          flag_name: atc-code
+          type: string
+          description: ATC level-5 code (e.g. N02BA01)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: molecules
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --name-contains statin --max-phase 4
+        example: '  chembl-pp-cli molecule list --name-contains statin --max-phase 4'
+      get:
+        method: GET
+        path: /molecule/{molecule_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: molecule_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Molecule ChEMBL ID (e.g. CHEMBL25) or standard InChIKey
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: molecule_chembl_id=CHEMBL25
+      search:
+        method: GET
+        path: /molecule/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: molecules
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli molecule search aspirin --limit 5'
+      set:
+        method: GET
+        path: /molecule/set/{ids}
+        description: Fetch several records in one call (IDs separated by ;)
+        params:
+        - name: ids
+          type: string
+          required: true
+          positional: true
+          description: Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: array
+        response_path: molecules
+  target:
+    description: Protein targets, complexes, families, organisms and cell-line targets
+    endpoints:
+      list:
+        method: GET
+        path: /target
+        description: List protein targets, complexes, families, organisms and cell-line targets
+        params:
+        - name: pref_name__icontains
+          flag_name: name-contains
+          type: string
+          description: Preferred name contains (case-insensitive)
+        - name: target_components__accession
+          flag_name: accession
+          type: string
+          description: UniProt accession of a target component (e.g. P00533)
+        - name: target_synonym__icontains
+          flag_name: gene
+          type: string
+          description: Gene symbol or synonym contains (case-insensitive)
+        - name: organism__icontains
+          flag_name: organism
+          type: string
+          description: Organism name contains (e.g. Homo sapiens)
+        - name: target_type
+          flag_name: target-type
+          type: string
+          description: Target type (SINGLE PROTEIN, PROTEIN COMPLEX, PROTEIN FAMILY, ORGANISM, CELL-LINE, ...)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: targets
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --accession P00533
+        example: '  chembl-pp-cli target list --accession P00533'
+      get:
+        method: GET
+        path: /target/{target_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: target_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Target ChEMBL ID (e.g. CHEMBL203)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: target_chembl_id=CHEMBL203
+      search:
+        method: GET
+        path: /target/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: targets
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli target search EGFR --limit 5'
+      set:
+        method: GET
+        path: /target/set/{ids}
+        description: Fetch several records in one call (IDs separated by ;)
+        params:
+        - name: ids
+          type: string
+          required: true
+          positional: true
+          description: Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: array
+        response_path: targets
+  activity:
+    description: Bioactivity measurements (IC50, Ki, EC50, Kd, pChEMBL) linking molecules, targets, assays and documents
+    endpoints:
+      list:
+        method: GET
+        path: /activity
+        description: List bioactivity measurements (IC50, Ki, EC50, Kd, pChEMBL) linking molecules, targets, assays and documents
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: target_chembl_id
+          flag_name: target
+          type: string
+          description: Target ChEMBL ID
+        - name: assay_chembl_id
+          flag_name: assay
+          type: string
+          description: Assay ChEMBL ID
+        - name: document_chembl_id
+          flag_name: document
+          type: string
+          description: Document ChEMBL ID
+        - name: standard_type
+          flag_name: standard-type
+          type: string
+          description: Standardised activity type (IC50, Ki, EC50, Kd, Potency, ...)
+        - name: pchembl_value__gte
+          flag_name: min-pchembl
+          type: float
+          description: Minimum pChEMBL value (-log10 molar potency; 6 = 1 uM, 9 = 1 nM)
+        - name: assay_type
+          flag_name: assay-type
+          type: string
+          description: 'Assay type: B binding, F functional, A ADME, T toxicity, P physicochemical'
+        - name: target_organism
+          flag_name: organism
+          type: string
+          description: Target organism, exact (e.g. Homo sapiens)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending (e.g. -pchembl_value)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: activities
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --target CHEMBL203 --min-pchembl 9
+        example: '  chembl-pp-cli activity list --target CHEMBL203 --min-pchembl 9'
+      get:
+        method: GET
+        path: /activity/{activity_id}
+        description: Get one record by ID
+        params:
+        - name: activity_id
+          type: string
+          required: true
+          positional: true
+          description: Activity ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: activity_id=31863
+      search:
+        method: GET
+        path: /activity/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: activities
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli activity search kinase --limit 5'
+      set:
+        method: GET
+        path: /activity/set/{ids}
+        description: Fetch several records in one call (IDs separated by ;)
+        params:
+        - name: ids
+          type: string
+          required: true
+          positional: true
+          description: Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: array
+        response_path: activities
+  assay:
+    description: 'Assays: description, type, target, organism, cell line and source document'
+    endpoints:
+      list:
+        method: GET
+        path: /assay
+        description: 'List assays: description, type, target, organism, cell line and source document'
+        params:
+        - name: target_chembl_id
+          flag_name: target
+          type: string
+          description: Target ChEMBL ID
+        - name: document_chembl_id
+          flag_name: document
+          type: string
+          description: Document ChEMBL ID
+        - name: assay_type
+          flag_name: assay-type
+          type: string
+          description: 'Assay type: B, F, A, T, P, U'
+        - name: description__icontains
+          flag_name: description-contains
+          type: string
+          description: Assay description contains
+        - name: assay_organism__icontains
+          flag_name: organism
+          type: string
+          description: Assay organism contains
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: assays
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --target CHEMBL203 --assay-type B
+        example: '  chembl-pp-cli assay list --target CHEMBL203 --assay-type B'
+      get:
+        method: GET
+        path: /assay/{assay_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: assay_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Assay ChEMBL ID (e.g. CHEMBL615117)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: assay_chembl_id=CHEMBL615117
+      search:
+        method: GET
+        path: /assay/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: assays
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli assay search kinase --limit 5'
+      set:
+        method: GET
+        path: /assay/set/{ids}
+        description: Fetch several records in one call (IDs separated by ;)
+        params:
+        - name: ids
+          type: string
+          required: true
+          positional: true
+          description: Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: array
+        response_path: assays
+  mechanism:
+    description: 'Curated mechanisms of action for drugs: action type and target'
+    endpoints:
+      list:
+        method: GET
+        path: /mechanism
+        description: 'List curated mechanisms of action for drugs: action type and target'
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: target_chembl_id
+          flag_name: target
+          type: string
+          description: Target ChEMBL ID
+        - name: action_type
+          flag_name: action-type
+          type: string
+          description: Action type (INHIBITOR, AGONIST, ANTAGONIST, ...)
+        - name: mechanism_of_action__icontains
+          flag_name: mechanism-contains
+          type: string
+          description: Mechanism of action text contains
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: mechanisms
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --molecule CHEMBL25
+        example: '  chembl-pp-cli mechanism list --molecule CHEMBL25'
+      get:
+        method: GET
+        path: /mechanism/{mec_id}
+        description: Get one record by ID
+        params:
+        - name: mec_id
+          type: string
+          required: true
+          positional: true
+          description: Mechanism record ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: mec_id=1187
+  drug:
+    description: Approved and clinical drugs with ATC classes, applicants, synonyms and research codes
+    endpoints:
+      list:
+        method: GET
+        path: /drug
+        description: List approved and clinical drugs with ATC classes, applicants, synonyms and research codes
+        params:
+        - name: max_phase
+          flag_name: max-phase
+          type: string
+          description: Highest development phase (4 = approved)
+        - name: first_approval__gte
+          flag_name: approved-since
+          type: int
+          description: First approval year on or after
+        - name: pref_name__icontains
+          flag_name: name-contains
+          type: string
+          description: Preferred name contains
+        - name: usan_stem__icontains
+          flag_name: usan-stem
+          type: string
+          description: USAN stem contains (e.g. -tinib)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: drugs
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --name-contains tinib
+        example: '  chembl-pp-cli drug list --name-contains tinib'
+      get:
+        method: GET
+        path: /drug/{molecule_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: molecule_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Drug molecule ChEMBL ID (e.g. CHEMBL25)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: molecule_chembl_id=CHEMBL25
+      set:
+        method: GET
+        path: /drug/set/{ids}
+        description: Fetch several records in one call (IDs separated by ;)
+        params:
+        - name: ids
+          type: string
+          required: true
+          positional: true
+          description: Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: array
+        response_path: drugs
+  drug-indication:
+    description: Therapeutic indications (EFO and MeSH) per drug with highest phase for that indication
+    endpoints:
+      list:
+        method: GET
+        path: /drug_indication
+        description: List therapeutic indications (EFO and MeSH) per drug with highest phase for that indication
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: efo_term__icontains
+          flag_name: efo-term
+          type: string
+          description: EFO disease term contains
+        - name: mesh_heading__icontains
+          flag_name: mesh-heading
+          type: string
+          description: MeSH heading contains
+        - name: max_phase_for_ind
+          flag_name: phase
+          type: string
+          description: Highest phase for this indication (4 = approved)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: drug_indications
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --molecule CHEMBL25
+        example: '  chembl-pp-cli drug-indication list --molecule CHEMBL25'
+      get:
+        method: GET
+        path: /drug_indication/{drugind_id}
+        description: Get one record by ID
+        params:
+        - name: drugind_id
+          type: string
+          required: true
+          positional: true
+          description: Drug indication record ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: drugind_id=22713
+  drug-warning:
+    description: 'Safety warnings: withdrawals and boxed warnings by class and country'
+    endpoints:
+      list:
+        method: GET
+        path: /drug_warning
+        description: 'List safety warnings: withdrawals and boxed warnings by class and country'
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: parent_molecule_chembl_id
+          flag_name: parent-molecule
+          type: string
+          description: Parent molecule ChEMBL ID
+        - name: warning_class__icontains
+          flag_name: warning-class
+          type: string
+          description: Warning class contains (e.g. hepatotoxicity)
+        - name: warning_type
+          flag_name: warning-type
+          type: string
+          description: Warning type (Black Box Warning, Withdrawn)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: drug_warnings
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --warning-class hepatotoxicity
+        example: '  chembl-pp-cli drug-warning list --warning-class hepatotoxicity'
+      get:
+        method: GET
+        path: /drug_warning/{warning_id}
+        description: Get one record by ID
+        params:
+        - name: warning_id
+          type: string
+          required: true
+          positional: true
+          description: Drug warning record ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: warning_id=1
+  metabolism:
+    description: 'Drug metabolism: substrate to metabolite conversions and enzymes'
+    endpoints:
+      list:
+        method: GET
+        path: /metabolism
+        description: 'List drug metabolism: substrate to metabolite conversions and enzymes'
+        params:
+        - name: drug_chembl_id
+          flag_name: drug
+          type: string
+          description: Drug ChEMBL ID
+        - name: substrate_chembl_id
+          flag_name: substrate
+          type: string
+          description: Substrate ChEMBL ID
+        - name: enzyme_name__icontains
+          flag_name: enzyme
+          type: string
+          description: Enzyme name contains (e.g. CYP3A4)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: metabolisms
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /metabolism/{met_id}
+        description: Get one record by ID
+        params:
+        - name: met_id
+          type: string
+          required: true
+          positional: true
+          description: Metabolism record ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: met_id=119
+  document:
+    description: Source publications, patents and datasets
+    endpoints:
+      list:
+        method: GET
+        path: /document
+        description: List source publications, patents and datasets
+        params:
+        - name: year__gte
+          flag_name: since-year
+          type: int
+          description: Publication year on or after
+        - name: journal__icontains
+          flag_name: journal
+          type: string
+          description: Journal name contains
+        - name: doi
+          type: string
+          description: DOI exact match
+        - name: pubmed_id
+          flag_name: pubmed-id
+          type: int
+          description: PubMed ID
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: documents
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --journal J Med Chem --since-year 2024
+        example: '  chembl-pp-cli document list --journal "J Med Chem" --since-year 2024'
+      get:
+        method: GET
+        path: /document/{document_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: document_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Document ChEMBL ID (e.g. CHEMBL1134302)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: document_chembl_id=CHEMBL1134302
+      search:
+        method: GET
+        path: /document/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: documents
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli document search kinase --limit 5'
+  lookup:
+    description: Resolve any ChEMBL ID to its entity type and resource URL
+    endpoints:
+      list:
+        method: GET
+        path: /chembl_id_lookup
+        description: List resolve any ChEMBL ID to its entity type and resource URL
+        params:
+        - name: entity_type
+          flag_name: entity-type
+          type: string
+          description: Entity type (COMPOUND, TARGET, ASSAY, DOCUMENT, CELL, TISSUE)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: chembl_id_lookups
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /chembl_id_lookup/{chembl_id}
+        description: Get one record by ID
+        params:
+        - name: chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Any ChEMBL ID (e.g. CHEMBL25)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: chembl_id=CHEMBL25
+      search:
+        method: GET
+        path: /chembl_id_lookup/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: chembl_id_lookups
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli lookup search aspirin --limit 5'
+  atc-class:
+    description: WHO ATC classification hierarchy
+    endpoints:
+      list:
+        method: GET
+        path: /atc_class
+        description: List wHO ATC classification hierarchy
+        params:
+        - name: level1
+          type: string
+          description: ATC level-1 code (e.g. N)
+        - name: level3
+          type: string
+          description: ATC level-3 code (e.g. N02B)
+        - name: who_name__icontains
+          flag_name: who-name
+          type: string
+          description: WHO name contains
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: atc
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /atc_class/{level5}
+        description: Get one record by ID
+        params:
+        - name: level5
+          type: string
+          required: true
+          positional: true
+          description: ATC level-5 code (e.g. N02BA01)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: level5=N02BA01
+  protein-class:
+    description: Protein family classification tree (kinase, GPCR, ion channel, ...)
+    endpoints:
+      list:
+        method: GET
+        path: /protein_classification
+        description: List protein family classification tree (kinase, GPCR, ion channel, ...)
+        params:
+        - name: l2__icontains
+          flag_name: l2
+          type: string
+          description: Level-2 class contains (e.g. Kinase)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: protein_classifications
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /protein_classification/{protein_class_id}
+        description: Get one record by ID
+        params:
+        - name: protein_class_id
+          type: string
+          required: true
+          positional: true
+          description: Protein class ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: protein_class_id=1
+      search:
+        method: GET
+        path: /protein_classification/search
+        description: Free-text search
+        params:
+        - name: q
+          flag_name: query
+          type: string
+          required: true
+          positional: true
+          description: Search text
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+        response_path: protein_classifications
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        example: '  chembl-pp-cli protein-class search kinase --limit 5'
+  similarity:
+    description: Tanimoto similarity search from a SMILES string
+    endpoints:
+      get:
+        method: GET
+        path: /similarity/{smiles}/{similarity}
+        description: Tanimoto similarity search from a SMILES string
+        params:
+        - name: smiles
+          type: string
+          required: true
+          positional: true
+          description: SMILES string
+        - name: similarity
+          type: int
+          required: true
+          positional: true
+          description: Minimum Tanimoto similarity percent (40-100)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+          item: Molecule
+        response_path: molecules
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: smiles=CC(=O)Oc1ccccc1C(=O)O;similarity=90;--limit=5
+  substructure:
+    description: Substructure search from a SMILES string
+    endpoints:
+      get:
+        method: GET
+        path: /substructure/{smiles}
+        description: Substructure search from a SMILES string
+        params:
+        - name: smiles
+          type: string
+          required: true
+          positional: true
+          description: SMILES or SMARTS-like substructure
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        response:
+          type: array
+          item: Molecule
+        response_path: molecules
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: smiles=CC(=O)Oc1ccccc1C(=O)O;--limit=5
+  cell-line:
+    description: Cell lines used in assays
+    endpoints:
+      list:
+        method: GET
+        path: /cell_line
+        description: List cell lines used in assays
+        params:
+        - name: cell_name__icontains
+          flag_name: name-contains
+          type: string
+          description: Cell line name contains
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: cell_lines
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /cell_line/{cell_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: cell_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Cell line ChEMBL ID (e.g. CHEMBL3307241)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: cell_chembl_id=CHEMBL3307241
+  tissue:
+    description: Tissues used in assays
+    endpoints:
+      list:
+        method: GET
+        path: /tissue
+        description: List tissues used in assays
+        params:
+        - name: pref_name__icontains
+          flag_name: name-contains
+          type: string
+          description: Tissue name contains
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: tissues
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /tissue/{tissue_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: tissue_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Tissue ChEMBL ID (e.g. CHEMBL3638178)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: tissue_chembl_id=CHEMBL3638178
+  organism:
+    description: Organism taxonomy used for targets
+    endpoints:
+      list:
+        method: GET
+        path: /organism
+        description: List organism taxonomy used for targets
+        params:
+        - name: l3__icontains
+          flag_name: l3
+          type: string
+          description: Level-3 taxonomy contains
+        - name: tax_id
+          flag_name: tax-id
+          type: int
+          description: NCBI taxonomy ID (e.g. 9606)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: organisms
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /organism/{oc_id}
+        description: Get one record by ID
+        params:
+        - name: oc_id
+          type: string
+          required: true
+          positional: true
+          description: ChEMBL organism class ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: oc_id=1
+  binding-site:
+    description: Drug binding sites on targets
+    endpoints:
+      list:
+        method: GET
+        path: /binding_site
+        description: List drug binding sites on targets
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: binding_sites
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /binding_site/{site_id}
+        description: Get one record by ID
+        params:
+        - name: site_id
+          type: string
+          required: true
+          positional: true
+          description: Binding site ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: site_id=2
+  biotherapeutic:
+    description: Biotherapeutic sequences and HELM notation
+    endpoints:
+      list:
+        method: GET
+        path: /biotherapeutic
+        description: List biotherapeutic sequences and HELM notation
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: biotherapeutics
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /biotherapeutic/{molecule_chembl_id}
+        description: Get one record by ID
+        params:
+        - name: molecule_chembl_id
+          type: string
+          required: true
+          positional: true
+          description: Biotherapeutic molecule ChEMBL ID
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: molecule_chembl_id=CHEMBL1201580
+  target-component:
+    description: Protein/nucleic acid components of targets with sequences and accessions
+    endpoints:
+      list:
+        method: GET
+        path: /target_component
+        description: List protein/nucleic acid components of targets with sequences and accessions
+        params:
+        - name: accession
+          type: string
+          description: UniProt accession
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: target_components
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /target_component/{component_id}
+        description: Get one record by ID
+        params:
+        - name: component_id
+          type: string
+          required: true
+          positional: true
+          description: Target component ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: component_id=147
+  target-relation:
+    description: Relationships between targets (subset of, overlaps with, ...)
+    endpoints:
+      list:
+        method: GET
+        path: /target_relation
+        description: List relationships between targets (subset of, overlaps with, ...)
+        params:
+        - name: target_chembl_id
+          flag_name: target
+          type: string
+          description: Target ChEMBL ID
+        - name: relationship
+          type: string
+          description: Relationship (SUBSET OF, SUPERSET OF, OVERLAPS WITH, EQUIVALENT TO)
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: target_relations
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --target CHEMBL203
+        example: '  chembl-pp-cli target-relation list --target CHEMBL203'
+  compound-record:
+    description: How each compound was recorded in a source document
+    endpoints:
+      list:
+        method: GET
+        path: /compound_record
+        description: List how each compound was recorded in a source document
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: document_chembl_id
+          flag_name: document
+          type: string
+          description: Document ChEMBL ID
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: compound_records
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /compound_record/{record_id}
+        description: Get one record by ID
+        params:
+        - name: record_id
+          type: string
+          required: true
+          positional: true
+          description: Compound record ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: record_id=1
+  structural-alert:
+    description: Structural alerts (PAINS, toxicophores) matched by compounds
+    endpoints:
+      list:
+        method: GET
+        path: /compound_structural_alert
+        description: List structural alerts (PAINS, toxicophores) matched by compounds
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: compound_structural_alerts
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /compound_structural_alert/{cpd_str_alert_id}
+        description: Get one record by ID
+        params:
+        - name: cpd_str_alert_id
+          type: string
+          required: true
+          positional: true
+          description: Compound structural alert ID
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: cpd_str_alert_id=88516761
+  molecule-form:
+    description: Salt and parent forms of molecules
+    endpoints:
+      list:
+        method: GET
+        path: /molecule_form
+        description: List salt and parent forms of molecules
+        params:
+        - name: molecule_chembl_id
+          flag_name: molecule
+          type: string
+          description: Molecule ChEMBL ID
+        - name: parent_chembl_id
+          flag_name: parent
+          type: string
+          description: Parent molecule ChEMBL ID
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: molecule_forms
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+        happy_args: --parent CHEMBL25
+        example: '  chembl-pp-cli molecule-form list --parent CHEMBL25'
+  go-slim:
+    description: Gene Ontology slim terms mapped to targets
+    endpoints:
+      list:
+        method: GET
+        path: /go_slim
+        description: List gene Ontology slim terms mapped to targets
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: go_slims
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /go_slim/{go_id}
+        description: Get one record by ID
+        params:
+        - name: go_id
+          type: string
+          required: true
+          positional: true
+          description: GO term ID (e.g. GO:0005575)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: go_id=GO:0005575
+  source:
+    description: Data sources that deposit into ChEMBL
+    endpoints:
+      list:
+        method: GET
+        path: /source
+        description: List data sources that deposit into ChEMBL
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: sources
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /source/{src_id}
+        description: Get one record by ID
+        params:
+        - name: src_id
+          type: string
+          required: true
+          positional: true
+          description: Data source ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: src_id=1
+  release:
+    description: ChEMBL release history
+    endpoints:
+      list:
+        method: GET
+        path: /chembl_release
+        description: List chEMBL release history
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: chembl_releases
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /chembl_release/{chembl_release_id}
+        description: Get one record by ID
+        params:
+        - name: chembl_release_id
+          type: string
+          required: true
+          positional: true
+          description: Release ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: chembl_release_id=37
+  xref-source:
+    description: External cross-reference databases
+    endpoints:
+      list:
+        method: GET
+        path: /xref_source
+        description: List external cross-reference databases
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: xref_sources
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /xref_source/{xref_src_db}
+        description: Get one record by ID
+        params:
+        - name: xref_src_db
+          type: string
+          required: true
+          positional: true
+          description: Cross-reference source name
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: xref_src_db=AlphaFoldDB
+  assay-class:
+    description: BAO assay classification
+    endpoints:
+      list:
+        method: GET
+        path: /assay_class
+        description: List bAO assay classification
+        params:
+        - name: limit
+          type: int
+          default: 20
+          description: Rows per page (max 1000)
+        - name: offset
+          type: int
+          description: Rows to skip
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return (server-side projection)
+        - name: order_by
+          flag_name: order-by
+          type: string
+          description: Sort field, prefix - for descending
+        response:
+          type: array
+        response_path: assay_class
+        pagination:
+          type: offset
+          limit_param: limit
+          cursor_param: offset
+      get:
+        method: GET
+        path: /assay_class/{assay_class_id}
+        description: Get one record by ID
+        params:
+        - name: assay_class_id
+          type: string
+          required: true
+          positional: true
+          description: Assay class ID (integer)
+        - name: only
+          flag_name: fields
+          type: string
+          description: Comma-separated fields to return
+        response:
+          type: object
+        happy_args: assay_class_id=1
+  status:
+    description: Database release and size
+    endpoints:
+      get:
+        method: GET
+        path: /status
+        description: Current ChEMBL release, release date and entity counts
+        params: []
+        response:
+          type: object

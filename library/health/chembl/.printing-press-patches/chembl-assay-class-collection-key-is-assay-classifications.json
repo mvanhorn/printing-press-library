@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "chembl-assay-class-collection-key-is-assay-classifications",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004141-1bba55bb",
+  "base_printing_press_version": "4.36.2",
+  "summary": "GET /assay_class returns its rows under assay_classifications alongside a page_meta object; list, export and sync must all read assay_classifications and treat page_meta as envelope metadata.",
+  "reason": "The generated response path assumed assay_class in list, export and sync, and the single-array fallback rejected ChEMBL's sibling page_meta object, breaking assay-class list and causing export to emit one wrapped page and stop.",
+  "files": [
+    "internal/cli/assay-class_list.go",
+    "internal/cli/resource_paths.go",
+    "internal/cli/sync.go",
+    "internal/cli/export_assay_class_test.go"
+  ],
+  "validated_outcome": "assay-class list returns rows live; export assay-class unwraps and paginates multi-page ChEMBL responses in unit tests."
+}
