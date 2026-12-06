@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T13:17:20.256369Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "endoflife",
+  "display_name": "endoflife.date",
+  "cli_name": "endoflife-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:c9df28cafee4d6167180a7149b4b0c3b581ab1c26cd02f38ce261e57e0a24600",
+  "run_id": "20261205-043849-fa0450d6",
+  "category": "developer-tools",
+  "description": "End-of-life dates for hundreds of products, plus stack-wide EOL checks, an upcoming-EOL radar and upgrade planning from one full-dataset request.",
+  "homepage": "https://endoflife.date",
+  "mcp_binary": "endoflife-pp-mcp",
+  "mcp_tool_count": 11,
+  "mcp_public_tool_count": 11,
+  "mcp_ready": "full",
+  "api_version": "1.2.1",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Stack check",
+      "command": "stack check",
+      "description": "Check a whole list of product@version pairs for end-of-life risk in one call, with CI-friendly exit codes."
+    },
+    {
+      "name": "Upcoming EOL radar",
+      "command": "upcoming",
+      "description": "List every release cycle reaching end-of-life (or end of active or extended support) in the next N days."
+    },
+    {
+      "name": "Upgrade path",
+      "command": "upgrade-path",
+      "description": "Rank the newer supported cycles of a product by remaining support runway, preferring LTS."
+    },
+    {
+      "name": "Compare cycles",
+      "command": "compare",
+      "description": "Show support windows side by side for cycles of one product or across products."
+    },
+    {
+      "name": "Identifier resolve",
+      "command": "resolve",
+      "description": "Turn a purl, CPE or repology id into the endoflife.date product, release cycle and support status."
+    },
+    {
+      "name": "Fresh releases",
+      "command": "fresh",
+      "description": "List new release cycles and patch releases from the last N days across every product."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Stack check",
+      "command": "stack check",
+      "description": "Check a whole list of product@version pairs for end-of-life risk in one call, with CI-friendly exit codes."
+    },
+    {
+      "name": "Upcoming EOL radar",
+      "command": "upcoming",
+      "description": "List every release cycle reaching end-of-life (or end of active or extended support) in the next N days."
+    },
+    {
+      "name": "Upgrade path",
+      "command": "upgrade-path",
+      "description": "Rank the newer supported cycles of a product by remaining support runway, preferring LTS."
+    },
+    {
+      "name": "Compare cycles",
+      "command": "compare",
+      "description": "Show support windows side by side for cycles of one product or across products."
+    },
+    {
+      "name": "Identifier resolve",
+      "command": "resolve",
+      "description": "Turn a purl, CPE or repology id into the endoflife.date product, release cycle and support status."
+    },
+    {
+      "name": "Fresh releases",
+      "command": "fresh",
+      "description": "List new release cycles and patch releases from the last N days across every product."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 38,
+    "total": 38,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 85,
+      "grade": "A",
+      "total": 85
+    }
+  }
+}

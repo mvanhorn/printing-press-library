@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T13:15:28.570623Z",
+  "cli_dir": "\u003ccli-dir\u003e/endoflife-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 7,
+    "captured": "2026-12-05T13:10:06.775612Z"
+  }
+}
