@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "mcp-read-only-preserves-local-write-tools",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-031030-579ba170",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Preserve mirrored mcp:local-write learning tools (teach, teach_playbook, teach_lookup, teach_pattern, playbook_amend, learnings_confirm) when OSRM_MCP_READ_ONLY=1 while continuing to drop all other non-read-only tools.",
+  "reason": "cobratree.RegisterAll intentionally keeps mcp:local-write commands without setting readOnlyHint=true so hosts prompt, but the generated dropNonReadOnlyTools pass in internal/mcp/tools.go deleted them anyway, breaking the documented read-only contract.",
+  "files": [
+    "internal/mcp/cobratree/walker.go",
+    "internal/mcp/tools.go",
+    "internal/mcp/osrm_read_only_test.go"
+  ],
+  "validated_outcome": "TestMCPReadOnlyPreservesLocalWriteLearningTools verifies all six local-write learning tools stay registered without readOnlyHint=true while mutating and unannotated write tools are dropped."
+}
