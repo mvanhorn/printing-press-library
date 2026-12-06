@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "underscore-path-param-names",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043735-67e83b8e",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Spec path placeholders use underscore names (editor_type, page_type, activity_level, access_site, page_title, media_type, file_path) with hyphenated flag_name, and the agent path param is exposed as --agent-type.",
+  "reason": "Generator left hyphenated path placeholders unsubstituted and sent them as query params (HTTP 400); a local --agent flag shadowed the global --agent output flag.",
+  "files": [
+    "spec.yaml"
+  ],
+  "validated_outcome": "editors, edits, edited-pages, bytes-difference, unique-devices, legacy and mediarequests commands return 200 in live dogfood."
+}

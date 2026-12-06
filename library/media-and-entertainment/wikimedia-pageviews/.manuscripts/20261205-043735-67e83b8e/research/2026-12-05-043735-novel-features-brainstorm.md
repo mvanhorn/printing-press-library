@@ -1,0 +1,1 @@
+Novel-features subagent output (agent a40392ae7cb757935) recorded in the absorb manifest transcendence table; 15 candidates, 7 survivors, 8 kills: top-clean, yoy, where, langs, country-diff, alert, digest, media-top.
