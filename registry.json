@@ -23786,6 +23786,12 @@
         "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline."
       ],
       "path": "library/developer-tools/piloterr",
+      "release": {
+        "cli_name": "piloterr-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-06T09:50:50Z",
+        "source_commit": "67f296f05f2fc403c66a5c60a71811d78ec70878"
+      },
       "printer": "josselinlbe",
       "printer_name": "Josselin",
       "creator": {
