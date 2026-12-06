@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "piloterr",
+  "cli_name": "piloterr-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-06T09:50:50Z",
+  "source_commit": "c714e91c12193a4176334ceabaef0c20416b6edc",
+  "printing_press_version": "4.35.6",
+  "run_id": "20261205-100754-751e4206",
+  "changes": [
+    {
+      "title": "feat(piloterr): add piloterr",
+      "pr": 2591,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2591",
+      "commit": "c714e91c12193a4176334ceabaef0c20416b6edc"
+    }
+  ]
+}
