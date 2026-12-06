@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "thecocktaildb-random-no-cache",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011304-8acf9e13",
+  "base_printing_press_version": "4.36.2",
+  "summary": "drinks random bypasses the response cache so each call asks the random endpoint again.",
+  "reason": "The generated read path caches GET responses, so repeated random calls within the cache lifetime returned the same drink.",
+  "files": ["internal/cli/drinks_random.go"],
+  "markers": ["c.NoCache = true"],
+  "validated_outcome": "TestDrinksRandomBypassesResponseCache: two calls hit the endpoint twice; fails with the cache enabled."
+}
