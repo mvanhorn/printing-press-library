@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "apple-search-ads",
   "cli_name": "apple-search-ads-pp-cli",
-  "version": "2026.10.2",
-  "released_at": "2026-10-02T01:57:00Z",
-  "source_commit": "d616ff03c10cc0d57096472bdd5b3c6c37df433c",
+  "version": "2026.12.1",
+  "released_at": "2026-12-06T08:57:51Z",
+  "source_commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36",
   "printing_press_version": "4.19.0",
   "run_id": "20260529-060535",
   "changes": [
     {
-      "title": "fix(apple-search-ads): secure HTTP MCP and nested path IDs",
-      "pr": 2214,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2214",
-      "commit": "d616ff03c10cc0d57096472bdd5b3c6c37df433c"
+      "title": "fix(library): drop dead enetx/surf so go install works",
+      "pr": 2508,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2508",
+      "commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36"
     }
   ]
 }

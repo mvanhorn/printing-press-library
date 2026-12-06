@@ -19,7 +19,7 @@ import (
 )
 
 // PATCH: keep runtime --version aligned with the generated manifest version.
-var version = "2026.9.1"
+var version = "2026.12.1"
 
 type rootFlags struct {
 	asJSON       bool

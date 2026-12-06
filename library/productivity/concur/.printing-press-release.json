@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "concur",
   "cli_name": "concur-pp-cli",
-  "version": "2026.11.1",
-  "released_at": "2026-11-05T09:51:26Z",
-  "source_commit": "8291a6bcc3d82507f53a4456a7fab0697c54eb6d",
+  "version": "2026.12.1",
+  "released_at": "2026-12-06T08:57:51Z",
+  "source_commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36",
   "printing_press_version": "4.30.3",
   "run_id": "20260812-144651-60addfc5",
   "changes": [
     {
-      "title": "fix(concur): harden browser fallbacks; add receipts attach fallback and per-report expense sync",
-      "pr": 2428,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2428",
-      "commit": "8291a6bcc3d82507f53a4456a7fab0697c54eb6d"
+      "title": "fix(library): drop dead enetx/surf so go install works",
+      "pr": 2508,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2508",
+      "commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36"
     }
   ]
 }

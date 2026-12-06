@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.4 - 2026-12-06
+
+- fix(library): drop dead enetx/surf so go install works (#2508).
+
 ## 2026.12.3 - 2026-12-05
 
 - fix(woot): credit skill author by GitHub handle (#2528).

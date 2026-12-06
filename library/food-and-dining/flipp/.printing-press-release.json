@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "flipp",
   "cli_name": "flipp-pp-cli",
-  "version": "2026.10.2",
-  "released_at": "2026-10-02T01:48:11Z",
-  "source_commit": "e1e176b5b7e267b8e284e3a09fa9ed4b371006f2",
+  "version": "2026.12.1",
+  "released_at": "2026-12-06T08:57:51Z",
+  "source_commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36",
   "printing_press_version": "4.27.0",
   "run_id": "20260627-124259-5ec5d802",
   "changes": [
     {
-      "title": "fix(flipp): keep offline markets separate and complete archive",
-      "pr": 2211,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2211",
-      "commit": "e1e176b5b7e267b8e284e3a09fa9ed4b371006f2"
+      "title": "fix(library): drop dead enetx/surf so go install works",
+      "pr": 2508,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2508",
+      "commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36"
     }
   ]
 }

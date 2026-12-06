@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "redmine",
   "cli_name": "redmine-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-07T08:58:29Z",
-  "source_commit": "85bf5cba56a6243559dd4bc03e5776d279da4795",
+  "version": "2026.12.1",
+  "released_at": "2026-12-06T08:57:51Z",
+  "source_commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36",
   "printing_press_version": "4.31.1",
   "run_id": "20260826-150701-249752e9",
   "changes": [
     {
-      "title": "fix(redmine): replace REDMINE_URL with REDMINE_BASE_URL in docs and spec",
-      "pr": 2276,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2276",
-      "commit": "85bf5cba56a6243559dd4bc03e5776d279da4795"
+      "title": "fix(library): drop dead enetx/surf so go install works",
+      "pr": 2508,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2508",
+      "commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36"
     }
   ]
 }
