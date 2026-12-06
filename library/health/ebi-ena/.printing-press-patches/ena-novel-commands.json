@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "ena-novel-commands",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043919-956bb4b4",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Hand-written live-only commands runs-for, tally, fields check, resolve and audit plus shared helpers and tests.",
+  "reason": "The ENA Portal API has no facet, accession-resolution, field-validation, metadata-audit or FASTQ-manifest endpoint; these commands compose /search, /count, /filereport, /returnFields, /searchFields and /controlledVocab.",
+  "files": [
+    "internal/cli/audit.go",
+    "internal/cli/ena_behavior_test.go",
+    "internal/cli/ena_novel.go",
+    "internal/cli/ena_novel_test.go",
+    "internal/cli/fields_check.go",
+    "internal/cli/resolve.go",
+    "internal/cli/runs_for.go",
+    "internal/cli/tally.go"
+  ],
+  "validated_outcome": "Fake-server behavior tests for every novel command (including vocab-failure, unpaired FASTQ, local-refusal and dry-run validation cases); live dogfood full passes."
+}

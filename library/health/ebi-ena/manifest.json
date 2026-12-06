@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "ebi-ena-pp-mcp",
+  "display_name": "ENA",
+  "version": "1.0.0",
+  "description": "Search the European Nucleotide Archive with JSON output, FASTQ manifests and query linting, without downloading data.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/ebi-ena-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/ebi-ena-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
