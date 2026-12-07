@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "baseline-negation-five-word-window",
+  "applied_at": "2026-12-07",
+  "base_run_id": "20260620-165352-e55cec69",
+  "base_printing_press_version": "4.24.0",
+  "summary": "The claim-agnostic baseline looks for a negation in a word window before a support cue (baselineNegationWindowWords = 5; the walk keeps the word that crosses the limit, so up to 6 whole words), never across the sentence start, instead of the harm branch's 25-character look-back; the window is cut at the last clause-ending word and then at the last comma, so a negation before a comma does not reach the cue; 'whether or not' and 'or not' are pseudo-negations. The harm branch, backWindow and negationCues are unchanged.",
+  "reason": "The character look-back missed a negation a few words back ('no evidence that the treatment significantly reduced', 'In no subgroup did'), 'whether or not X improves' read as negated, and without the comma cut a word window let 'Not surprisingly, X reduced', 'no side effects, and X improved' and 'did not reduce falls, and it reduced' read as negated. Known gaps: 'did not, however, reduce/improve' is not negated (the clause-end cut and the comma cut both drop the 'not'); a comma between negation and cue drops it too ('did not, in adults, improve' reads as support); 'Results do not support the claim that ...' stays supporting (the 'not' is outside the window); baselineBack keeps up to 6 words (the word crossing the limit); 'non-significant reduction'.",
+  "files": [
+    "internal/scengine/stance.go",
+    "internal/scengine/stance_baseline_negation_window_test.go",
+    "internal/scengine/stance_baseline_negation_test.go"
+  ],
+  "validated_outcome": "go test ./... passes. The comma cases are pinned in the word-window test, and the 3 comma controls in stance_baseline_negation_test.go pass unchanged. Each of 6 mutations fails at least one test: window 3, window 7, pseudo-cues removed, backWindow restored, whole sentence, comma cut removed (the last fails the 3 comma controls and the new comma case)."
+}

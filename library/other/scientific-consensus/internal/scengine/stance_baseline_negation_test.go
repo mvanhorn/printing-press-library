@@ -38,6 +38,10 @@ func TestBaselineStanceNegatedSupportCues(t *testing.T) {
 		{"Vitamin D supplementation was not associated with a reduced risk of fractures.", StanceRefuting},
 		{"Vitamin D neither reduced the risk of fractures nor improved bone density.", StanceRefuting},
 		{"No significant improvement in bone density was seen with vitamin D.", StanceRefuting},
+		// Reached by the word window (baselineBack); the old 25-character
+		// look-back missed the "no" and read these as support.
+		{"There was no evidence that vitamin D could reduce the risk of fractures.", StanceRefuting},
+		{"In no subgroup did vitamin D reduce the risk of fractures.", StanceRefuting},
 
 		// Controls: genuine support, including pseudo-negations, words that are
 		// not triggers and a "no" outside the cue's clause.
@@ -56,18 +60,14 @@ func TestBaselineStanceNegatedSupportCues(t *testing.T) {
 		{"Vitamin D did not reduce falls, and it reduced the risk of fractures.", StanceMixed},
 		{"Vitamin D did not reduce falls; it reduced the risk of fractures.", StanceMixed},
 		{"Vitamin D did not affect falls, although it reduced the risk of fractures.", StanceMixed},
-		{"There was no evidence that vitamin D could reduce the risk of fractures.", StanceMixed},
 		// One negated cue is one null finding: counted twice, it would outvote
 		// the genuine finding and read as refuting.
 		{"Vitamin D hasn't lowered the risk of falls, but it reduced the risk of fractures.", StanceMixed},
 
-		// KNOWN LIMITS: both are null findings misread as support. In "In no
-		// subgroup did" the "no" sits farther back than the look-back window. In
-		// "non-significant reduction" the cue "significant reduc" starts inside
-		// the word, so only "non-" is left in front of it, which is no trigger.
-		// These are known misreads: a fix must move them to the refuting group
-		// on purpose.
-		{"In no subgroup did vitamin D reduce the risk of fractures.", StanceSupporting},
+		// KNOWN LIMIT: a null finding misread as support. In "non-significant
+		// reduction" the cue "significant reduc" starts inside the word, so only
+		// "non-" is left in front of it, which is no trigger. A fix must move it
+		// to the refuting group on purpose.
 		{"Vitamin D produced a non-significant reduction in the risk of fractures.", StanceSupporting},
 	}
 	for _, tc := range cases {
