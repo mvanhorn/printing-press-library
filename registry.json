@@ -28214,9 +28214,9 @@
       "path": "library/developer-tools/sec-edgar",
       "release": {
         "cli_name": "sec-edgar-pp-cli",
-        "version": "2026.11.3",
-        "released_at": "2026-11-12T09:55:51Z",
-        "source_commit": "4410e377cf9fa182ac8a923bad6f87677159dc55"
+        "version": "2026.12.1",
+        "released_at": "2026-12-07T09:52:14Z",
+        "source_commit": "9e51959f7f95728b83b375dfe547b70cb82be2ae"
       },
       "printer": "ChrisDrit",
       "printer_name": "Chris Drit",
