@@ -78,7 +78,7 @@ func classifyTickerLookupError(err error, flags *rootFlags) error {
 	if !errors.As(classified, &ce) {
 		return classified
 	}
-	return &cliError{code: ce.code, err: fmt.Errorf("%w\ncompany_tickers.json also failed: %v", ce.err, te.mapErr)}
+	return &cliError{code: ce.code, err: fmt.Errorf("%w\ncompany_tickers.json also failed: %w", ce.err, te.mapErr)}
 }
 
 func fetchFullTickerMap(c clientLike) ([]tickerRow, error) {
@@ -1093,9 +1093,7 @@ func parsePeriodsCount(raw string) (int, error) {
 	if s == "" || s == "all" || s == "0" {
 		return 0, nil
 	}
-	if strings.HasPrefix(s, "last") {
-		s = strings.TrimPrefix(s, "last")
-	}
+	s = strings.TrimPrefix(s, "last")
 	n, err := strconv.Atoi(s)
 	if err != nil {
 		return 0, fmt.Errorf("--periods must be 'lastN', integer N, or 'all'; got %q", raw)
@@ -1154,7 +1152,9 @@ func printJSONOrTableWithMeta(cmd *cobra.Command, flags *rootFlags, rows []map[s
 		return printOutput(cmd.OutOrStdout(), buf, true)
 	}
 	if len(rows) == 0 {
-		fmt.Fprintln(cmd.OutOrStdout(), "(no rows)")
+		if _, err := fmt.Fprintln(cmd.OutOrStdout(), "(no rows)"); err != nil {
+			return err
+		}
 		return nil
 	}
 	return printAutoTable(cmd.OutOrStdout(), rows)
