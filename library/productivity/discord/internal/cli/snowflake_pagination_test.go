@@ -232,3 +232,31 @@ func TestSnowflakePaginationDropsStalledPage(t *testing.T) {
 		t.Fatalf("got %d requests, want 2", len(api.calls))
 	}
 }
+
+// dryRunSnowflakeAPI answers like client.Client in dry-run mode: every GET
+// returns the dry-run sentinel instead of hitting the API.
+type dryRunSnowflakeAPI struct{ calls []map[string]string }
+
+func (d *dryRunSnowflakeAPI) IsDryRun() bool { return true }
+
+func (d *dryRunSnowflakeAPI) GetWithHeaders(_ context.Context, _ string, params map[string]string, _ map[string]string) (json.RawMessage, error) {
+	copied := map[string]string{}
+	for k, v := range params {
+		copied[k] = v
+	}
+	d.calls = append(d.calls, copied)
+	return json.RawMessage(`{"dry_run":true}`), nil
+}
+
+func TestSnowflakeDryRunPreviewsFirstRequestOfAll(t *testing.T) {
+	api := &dryRunSnowflakeAPI{}
+	if _, err := paginatedGet(context.Background(), api, "/guilds/1/scheduled-events/7/users", map[string]string{}, nil, true, "after", paginationTypeSnowflake, "limit", 100, "user.id|user_id", ""); err != nil {
+		t.Fatalf("paginatedGet: %v", err)
+	}
+	if len(api.calls) != 1 || api.calls[0]["after"] != "0" || api.calls[0]["limit"] != "100" {
+		t.Fatalf("dry-run calls = %v, want one request with after=0 limit=100", api.calls)
+	}
+	if _, err := paginatedGet(context.Background(), &dryRunSnowflakeAPI{}, "/channels/1/messages", map[string]string{"around": "5"}, nil, true, "before", paginationTypeSnowflake, "limit", 100, "id", ""); err == nil {
+		t.Fatal("dry run accepted --around with --all")
+	}
+}
