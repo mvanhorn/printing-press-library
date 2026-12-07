@@ -16,6 +16,10 @@
     {
       "handle": "cathrynlavery",
       "name": "Cathryn Lavery"
+    },
+    {
+      "handle": "giuseppebisemi",
+      "name": "Giuseppe Bisemi"
     }
   ],
   "spec_url": "https://github.com/discord/discord-api-spec/blob/main/specs/openapi.json",

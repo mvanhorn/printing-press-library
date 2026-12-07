@@ -49,7 +49,7 @@ func newGuildsMembersListGuildCmd(flags *rootFlags) *cobra.Command {
 			data, prov, err := resolvePaginatedReadWithStrategy(cmd.Context(), c, flags, "live", "members", path, map[string]string{
 				"limit": formatCLIParamValue(flagLimit),
 				"after": formatCLIParamValue(flagAfter),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "user.id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
