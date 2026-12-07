@@ -236,26 +236,36 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 				case strings.Contains(s, "not ") || strings.Contains(s, "skipped") || strings.Contains(s, "inferred"):
 					indicator = yellow("WARN")
 				}
-				fmt.Fprintf(w, "  %s %s: %s\n", indicator, ck.label, s)
+				if _, err := fmt.Fprintf(w, "  %s %s: %s\n", indicator, ck.label, s); err != nil {
+					return err
+				}
 			}
 			// Print info keys without status indicator
 			for _, key := range []string{"config_path", "base_url", "auth_source", "version"} {
 				if v, ok := report[key]; ok {
-					fmt.Fprintf(w, "  %s: %v\n", key, v)
+					if _, err := fmt.Fprintf(w, "  %s: %v\n", key, v); err != nil {
+						return err
+					}
 				}
 			}
 			// Print auth setup hints (indented under Auth line)
 			if hint, ok := report["auth_hint"]; ok {
-				fmt.Fprintf(w, "  hint: %v\n", hint)
+				if _, err := fmt.Fprintf(w, "  hint: %v\n", hint); err != nil {
+					return err
+				}
 			}
 			if keyURL, ok := report["auth_key_url"]; ok {
-				fmt.Fprintf(w, "  Get a key at: %v\n", keyURL)
+				if _, err := fmt.Fprintf(w, "  Get a key at: %v\n", keyURL); err != nil {
+					return err
+				}
 			}
 			// Cache section: render after the primary health block so it
 			// sits next to version info, mirroring the JSON report layout.
 			if cacheAny, ok := report["cache"]; ok {
 				if cacheRep, ok := cacheAny.(map[string]any); ok {
-					renderCacheReport(w, cacheRep)
+					if err := renderCacheReport(w, cacheRep); err != nil {
+						return err
+					}
 				}
 			}
 			return doctorExitForFailOn(failOn, report)
@@ -315,6 +325,13 @@ func doctorExitForFailOn(failOn string, report map[string]any) error {
 // because the alternative is no freshness story at all.
 func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]any {
 	report := map[string]any{}
+	closeResource := func(closer io.Closer) {
+		if err := closer.Close(); err != nil {
+			report["status"] = "error"
+			previous, _ := report["error"].(string)
+			report["error"] = strings.TrimSpace(previous + " " + err.Error())
+		}
+	}
 	dbPath := defaultDBPath("sec-edgar-pp-cli")
 	report["db_path"] = dbPath
 
@@ -337,7 +354,7 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		report["error"] = err.Error()
 		return report
 	}
-	defer s.Close()
+	defer closeResource(s)
 
 	if v, verr := s.SchemaVersion(); verr == nil {
 		report["schema_version"] = v
@@ -358,7 +375,7 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		report["hint"] = "No sync state recorded; run 'sec-edgar-pp-cli sync' to populate."
 		return report
 	}
-	defer rows.Close()
+	defer closeResource(rows)
 
 	var resources []map[string]any
 	fresh := true
@@ -406,7 +423,7 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 	return report
 }
 
-func renderCacheReport(w io.Writer, rep map[string]any) {
+func renderCacheReport(w io.Writer, rep map[string]any) error {
 	status, _ := rep["status"].(string)
 	indicator := green("OK")
 	switch status {
@@ -417,34 +434,53 @@ func renderCacheReport(w io.Writer, rep map[string]any) {
 	case "unknown":
 		indicator = yellow("INFO")
 	}
-	fmt.Fprintf(w, "  %s Cache: %s\n", indicator, status)
+	if _, err := fmt.Fprintf(w, "  %s Cache: %s\n", indicator, status); err != nil {
+		return err
+	}
 	if v, ok := rep["db_path"]; ok {
-		fmt.Fprintf(w, "    db_path: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    db_path: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["schema_version"]; ok {
-		fmt.Fprintf(w, "    schema_version: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    schema_version: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["db_bytes"]; ok {
-		fmt.Fprintf(w, "    db_bytes: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    db_bytes: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["stale_after"]; ok {
-		fmt.Fprintf(w, "    stale_after: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    stale_after: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["oldest_age"]; ok {
-		fmt.Fprintf(w, "    oldest_age: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    oldest_age: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if resourcesAny, ok := rep["resources"]; ok {
 		if resources, ok := resourcesAny.([]map[string]any); ok && len(resources) > 0 {
-			fmt.Fprintf(w, "    resources:\n")
+			if _, err := fmt.Fprintf(w, "    resources:\n"); err != nil {
+				return err
+			}
 			for _, r := range resources {
 				rtype, _ := r["type"].(string)
 				rows := r["rows"]
 				staleness, _ := r["staleness"].(string)
-				fmt.Fprintf(w, "      - %s: %v rows, %s\n", rtype, rows, staleness)
+				if _, err := fmt.Fprintf(w, "      - %s: %v rows, %s\n", rtype, rows, staleness); err != nil {
+					return err
+				}
 			}
 		}
 	}
 	if hint, ok := rep["hint"]; ok {
-		fmt.Fprintf(w, "    hint: %v\n", hint)
+		if _, err := fmt.Fprintf(w, "    hint: %v\n", hint); err != nil {
+			return err
+		}
 	}
+	return nil
 }

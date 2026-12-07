@@ -10,6 +10,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"os"
@@ -96,7 +97,7 @@ func OpenWithContext(ctx context.Context, dbPath string) (*Store, error) {
 		return nil, fmt.Errorf("creating db directory: %w", err)
 	}
 
-	db, err := sql.Open("sqlite", dbPath+"?_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)&_pragma=temp_store(MEMORY)&_pragma=mmap_size(268435456)")
+	db, err := sql.Open("sqlite", dbPath+"?_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(ON)&_pragma=temp_store(MEMORY)&_pragma=mmap_size(268435456)")
 	if err != nil {
 		return nil, fmt.Errorf("opening database: %w", err)
 	}
@@ -108,8 +109,7 @@ func OpenWithContext(ctx context.Context, dbPath string) (*Store, error) {
 
 	s := &Store{db: db, path: dbPath}
 	if err := s.migrate(ctx); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("running migrations: %w", err)
+		return nil, errors.Join(fmt.Errorf("running migrations: %w", err), db.Close())
 	}
 
 	return s, nil
@@ -155,12 +155,12 @@ func (s *Store) SchemaVersion() (int, error) {
 // connection so it sees the writes performed by the in-flight BEGIN
 // IMMEDIATE transaction; using s.db here would route through the pool
 // and BUSY against the holding writer under concurrent migrators.
-func (s *Store) ensureColumn(ctx context.Context, conn *sql.Conn, table, column, decl string) error {
+func (s *Store) ensureColumn(ctx context.Context, conn *sql.Conn, table, column, decl string) (resultErr error) {
 	var name string
 	err := conn.QueryRowContext(ctx,
 		`SELECT name FROM sqlite_master WHERE type='table' AND name=?`, table,
 	).Scan(&name)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
 	if err != nil {
@@ -171,7 +171,7 @@ func (s *Store) ensureColumn(ctx context.Context, conn *sql.Conn, table, column,
 	if err != nil {
 		return fmt.Errorf("table_info %s: %w", table, err)
 	}
-	defer rows.Close()
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 	for rows.Next() {
 		var cid int
 		var n, typ string
@@ -228,18 +228,24 @@ func (s *Store) backfillColumns(ctx context.Context, conn *sql.Conn) error {
 	return nil
 }
 
-func (s *Store) migrate(ctx context.Context) error {
-	conn, err := s.db.Conn(ctx)
-	if err != nil {
-		return fmt.Errorf("acquiring migration connection: %w", err)
+func (s *Store) migrate(ctx context.Context) (resultErr error) {
+	// Physical connection setup can contend before the first query. Include
+	// it in the same retry budget as schema reads and migration writes.
+	deadline := time.Now().Add(migrationLockTimeout)
+	var conn *sql.Conn
+	if err := retryOnBusy(ctx, deadline, "acquiring migration connection", func() error {
+		var err error
+		conn, err = s.db.Conn(ctx)
+		return err
+	}); err != nil {
+		return err
 	}
-	defer conn.Close()
+	defer func() { resultErr = errors.Join(resultErr, conn.Close()) }()
 
 	// Read user_version before the migration lock so an old binary
 	// opening a newer-schema DB rejects immediately. WAL readers don't
 	// normally block on writers, but the fresh-DB WAL-init race can BUSY
 	// a SELECT — share the lock's deadline so total budget stays bounded.
-	deadline := time.Now().Add(migrationLockTimeout)
 	var current int
 	if err := retryOnBusy(ctx, deadline, "reading schema version", func() error {
 		return conn.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&current)
@@ -248,6 +254,12 @@ func (s *Store) migrate(ctx context.Context) error {
 	}
 	if current > StoreSchemaVersion {
 		return fmt.Errorf("database schema version %d is newer than supported version %d; upgrade the CLI binary or open an older database", current, StoreSchemaVersion)
+	}
+	// Set persistent WAL mode only after the version read. Putting this pragma
+	// in the DSN makes connection acquisition attempt a write lock before an
+	// incompatible database can be rejected, and races on concurrent opens.
+	if err := execWithBusyRetry(ctx, conn, "PRAGMA journal_mode=WAL", "enabling WAL mode", deadline); err != nil {
+		return err
 	}
 
 	migrations := []string{
@@ -453,14 +465,18 @@ func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, dat
 	return nil
 }
 
-func (s *Store) Upsert(resourceType, id string, data json.RawMessage) error {
+func (s *Store) Upsert(resourceType, id string, data json.RawMessage) (resultErr error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			resultErr = errors.Join(resultErr, fmt.Errorf("rolling back write transaction: %w", err))
+		}
+	}()
 
 	if err := s.upsertGenericResourceTx(tx, resourceType, id, data); err != nil {
 		return err
@@ -475,7 +491,7 @@ func (s *Store) Get(resourceType, id string) (json.RawMessage, error) {
 		`SELECT data FROM resources WHERE resource_type = ? AND id = ?`,
 		resourceType, id,
 	).Scan(&data)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
@@ -484,7 +500,7 @@ func (s *Store) Get(resourceType, id string) (json.RawMessage, error) {
 	return json.RawMessage(data), nil
 }
 
-func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) {
+func (s *Store) List(resourceType string, limit int) (result []json.RawMessage, resultErr error) {
 	if limit <= 0 {
 		limit = 200
 	}
@@ -495,7 +511,7 @@ func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) 
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	var results []json.RawMessage
 	for rows.Next() {
@@ -508,7 +524,7 @@ func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) 
 	return results, rows.Err()
 }
 
-func (s *Store) Search(query string, limit int) ([]json.RawMessage, error) {
+func (s *Store) Search(query string, limit int) (result []json.RawMessage, resultErr error) {
 	if limit <= 0 {
 		limit = 50
 	}
@@ -523,7 +539,7 @@ func (s *Store) Search(query string, limit int) ([]json.RawMessage, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	var results []json.RawMessage
 	for rows.Next() {
@@ -534,15 +550,6 @@ func (s *Store) Search(query string, limit int) ([]json.RawMessage, error) {
 		results = append(results, json.RawMessage(data))
 	}
 	return results, rows.Err()
-}
-
-func extractObjectID(obj map[string]any) string {
-	for _, key := range []string{"id", "ID", "uuid", "slug", "name"} {
-		if v, ok := obj[key]; ok {
-			return fmt.Sprintf("%v", v)
-		}
-	}
-	return ""
 }
 
 // ftsRowID derives a deterministic rowid from a string ID for use with FTS5.
@@ -632,14 +639,18 @@ var genericIDFieldFallbacks = []string{"id", "ID", "name", "uuid", "slug", "key"
 // inside the same transaction. Without that dispatch, paginated syncs would
 // only populate the generic resources table — typed tables (and indexed
 // columns like parent_id added by dependent-resource sync) would stay empty.
-func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (int, int, error) {
+func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (storedResult int, failedResult int, resultErr error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return 0, 0, fmt.Errorf("starting batch transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			resultErr = errors.Join(resultErr, fmt.Errorf("rolling back write transaction: %w", err))
+		}
+	}()
 
 	var stored, skippedCount, extractFailures int
 	for _, item := range items {
@@ -719,7 +730,7 @@ func (s *Store) GetSyncState(resourceType string) (cursor string, lastSynced tim
 		`SELECT last_cursor, last_synced_at, total_count FROM sync_state WHERE resource_type = ?`,
 		resourceType,
 	).Scan(&cursor, &lastSynced, &count)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return "", time.Time{}, 0, nil
 	}
 	return
@@ -741,7 +752,13 @@ func (s *Store) SaveSyncCursor(resourceType, cursor string) error {
 // GetSyncCursor returns the last pagination cursor for a resource type.
 func (s *Store) GetSyncCursor(resourceType string) string {
 	var cursor sql.NullString
-	s.db.QueryRow("SELECT last_cursor FROM sync_state WHERE resource_type = ?", resourceType).Scan(&cursor)
+	if err := s.db.QueryRow("SELECT last_cursor FROM sync_state WHERE resource_type = ?", resourceType).Scan(&cursor); err != nil {
+		// An absent state has always meant no saved cursor/timestamp.
+		if !errors.Is(err, sql.ErrNoRows) {
+			fmt.Fprintf(os.Stderr, "warning: reading sync state: %v\n", err)
+		}
+		return ""
+	}
 	if cursor.Valid {
 		return cursor.String
 	}
@@ -750,7 +767,7 @@ func (s *Store) GetSyncCursor(resourceType string) string {
 
 // ListIDs returns all IDs from a resource's domain table, or from the generic
 // resources table if no domain table exists. Used by dependent sync to iterate parents.
-func (s *Store) ListIDs(resourceType string) ([]string, error) {
+func (s *Store) ListIDs(resourceType string) (result []string, resultErr error) {
 	// PATCH(greptile P1 sec): only attempt the domain-table path when
 	// resourceType is a plain identifier. SQLite cannot bind table names, so
 	// untrusted resourceType values must be validated before interpolation,
@@ -772,7 +789,7 @@ func (s *Store) ListIDs(resourceType string) ([]string, error) {
 			return nil, err
 		}
 	}
-	defer rows.Close()
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	var ids []string
 	for rows.Next() {
@@ -788,7 +805,13 @@ func (s *Store) ListIDs(resourceType string) ([]string, error) {
 // GetLastSyncedAt returns the last sync timestamp for a resource type.
 func (s *Store) GetLastSyncedAt(resourceType string) string {
 	var ts sql.NullString
-	s.db.QueryRow("SELECT last_synced_at FROM sync_state WHERE resource_type = ?", resourceType).Scan(&ts)
+	if err := s.db.QueryRow("SELECT last_synced_at FROM sync_state WHERE resource_type = ?", resourceType).Scan(&ts); err != nil {
+		// An absent state has always meant no saved cursor/timestamp.
+		if !errors.Is(err, sql.ErrNoRows) {
+			fmt.Fprintf(os.Stderr, "warning: reading sync state: %v\n", err)
+		}
+		return ""
+	}
 	if ts.Valid {
 		return ts.String
 	}
@@ -818,14 +841,14 @@ func (s *Store) Count(resourceType string) (int, error) {
 	return count, err
 }
 
-func (s *Store) Status() (map[string]int, error) {
+func (s *Store) Status() (result map[string]int, resultErr error) {
 	rows, err := s.db.Query(
 		`SELECT resource_type, COUNT(*) FROM resources GROUP BY resource_type ORDER BY resource_type`,
 	)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	status := make(map[string]int)
 	for rows.Next() {
@@ -880,7 +903,9 @@ func (s *Store) ResolveByName(resourceType string, input string, matchFields ...
 				}
 			}
 		}
-		rows.Close()
+		if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+			return "", fmt.Errorf("reading name matches: %w", err)
+		}
 	}
 
 	switch len(matches) {
@@ -889,7 +914,7 @@ func (s *Store) ResolveByName(resourceType string, input string, matchFields ...
 	case 1:
 		return matches[0], nil
 	default:
-		hint := matches[0]
+		var hint string
 		if len(matches) > 5 {
 			hint = strings.Join(matches[:5], ", ") + "..."
 		} else {

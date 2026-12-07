@@ -178,10 +178,14 @@ func FanoutRun[S, T any](
 //
 // Call this after FanoutRun so partial failures never get silently dropped
 // — the warning surface is the whole reason for the helper.
-func FanoutReportErrors(w io.Writer, errs []FanoutError) {
+// If the destination fails, stop attempting to write further warning lines.
+func FanoutReportErrors(w io.Writer, errs []FanoutError) error {
 	for _, e := range errs {
-		fmt.Fprintf(w, "warn: %s: %s\n", e.Source, shortFanoutErr(e.Err))
+		if _, err := fmt.Fprintf(w, "warn: %s: %s\n", e.Source, shortFanoutErr(e.Err)); err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
 // shortFanoutErr condenses an error to a single-line reason string for

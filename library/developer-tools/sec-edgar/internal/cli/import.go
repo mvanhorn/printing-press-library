@@ -34,7 +34,7 @@ but do not stop the import.`,
   # Import from stdin
   cat data.jsonl | sec-edgar-pp-cli import <resource> --input -`,
 		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (resultErr error) {
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -52,7 +52,7 @@ but do not stop the import.`,
 				if err != nil {
 					return fmt.Errorf("opening input file: %w", err)
 				}
-				defer f.Close()
+				defer closeInto(f, &resultErr)
 				reader = f
 			}
 

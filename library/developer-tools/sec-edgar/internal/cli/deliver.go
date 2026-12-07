@@ -89,7 +89,7 @@ func deliverFile(path string, body []byte) error {
 	return nil
 }
 
-func deliverWebhook(url string, body []byte, compact bool) error {
+func deliverWebhook(url string, body []byte, compact bool) (resultErr error) {
 	contentType := "application/json"
 	if compact {
 		contentType = "application/x-ndjson"
@@ -106,7 +106,7 @@ func deliverWebhook(url string, body []byte, compact bool) error {
 	if err != nil {
 		return fmt.Errorf("posting to webhook: %w", err)
 	}
-	defer resp.Body.Close()
+	defer closeInto(resp.Body, &resultErr)
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("webhook returned %s", resp.Status)
 	}
