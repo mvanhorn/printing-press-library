@@ -1,0 +1,280 @@
+{
+  "api_name": "veille",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "veille-cli",
+      "url": "https://github.com/veilleio/veille-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 13,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "veille-mcp",
+      "url": "https://github.com/veilleio/veille-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 11,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "veille-python",
+      "url": "https://github.com/veilleio/veille-python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "veille-node",
+      "url": "https://github.com/veilleio/veille-node",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-07T08:04:31Z",
+  "novel_features": [
+    {
+      "name": "Sign-up verdict",
+      "command": "signup",
+      "description": "One allow, review or block verdict for a sign-up from its email, IP and optional phone, with the reasons that drove it.",
+      "rationale": "Fuses several check answers, fresh or reused from the local store, into one decision; every endpoint returns one raw document per value.",
+      "example": "veille-pp-cli signup --email jane.doe@example.com --ip 8.8.8.8 --agent",
+      "why_it_matters": "Reach for it when an agent must decide whether a new account looks real without reasoning over three JSON documents.",
+      "group": "Decisions, not documents"
+    },
+    {
+      "name": "Verdict-split list clean",
+      "command": "clean",
+      "description": "Split an email list into valid, risky, invalid, disposable and unknown files, de-duplicated by normalized email, with a credit cap.",
+      "rationale": "Dedup and reuse of earlier verdicts come from the local store; no endpoint takes a list.",
+      "example": "veille-pp-cli clean leads.csv --column email --out-dir clean --max-credits 500",
+      "why_it_matters": "The default way to clean a mailing list before a campaign without paying twice for the same address.",
+      "group": "Lists at scale"
+    },
+    {
+      "name": "Supplier KYB cross-check",
+      "command": "kyb",
+      "description": "Check the VAT number and IBAN of every supplier in a file and flag country mismatches, non-SEPA IBANs and names that differ from the VIES record.",
+      "rationale": "Joins the VAT and IBAN answers per row and compares them with the supplier name in the file.",
+      "example": "veille-pp-cli kyb vendors.csv --vat-column vat --iban-column iban --name-column supplier --json",
+      "why_it_matters": "Use it for supplier onboarding or before an invoice run instead of checking VIES and IBAN sites one by one.",
+      "group": "Lists at scale"
+    },
+    {
+      "name": "Drift re-check",
+      "command": "recheck",
+      "description": "Re-verify stored values of one kind and report what changed: a VAT number that went invalid, a renamed company, a domain that turned disposable, a risk score that jumped.",
+      "rationale": "The previous answer only exists in the local store; the API returns the present state.",
+      "example": "veille-pp-cli recheck --kind vat --older-than 30d --dry-run",
+      "why_it_matters": "Answers 'which of my suppliers or customers changed since last month' in one call.",
+      "group": "Change over time"
+    },
+    {
+      "name": "Credit spend and run-out",
+      "command": "spend",
+      "description": "Credits spent by this CLI per endpoint or day, credits saved by reuse, and the date the balance runs out at the current pace.",
+      "rationale": "Every billable call is recorded in a local ledger and joined with the free usage call.",
+      "example": "veille-pp-cli spend --since 30d --by endpoint --json",
+      "why_it_matters": "Tells an agent whether the account can afford more checks this cycle.",
+      "group": "Credits under control"
+    },
+    {
+      "name": "Batch preflight",
+      "command": "preflight",
+      "description": "Price a planned list after de-duplication and reuse of stored answers, then check it against remaining credits, key quotas and, when the plan includes stats, engine health, before spending anything.",
+      "rationale": "Needs the local record of what was already checked plus the free account endpoints.",
+      "example": "veille-pp-cli preflight emailq leads.csv --column email --json",
+      "why_it_matters": "Run it before clean, kyb or batch on a large file to see whether the run fits the balance and the key's quotas.",
+      "group": "Credits under control"
+    },
+    {
+      "name": "ASN abuse rollup",
+      "command": "asn",
+      "description": "Roll up checked IPs by network (ASN) with VPN, proxy, Tor, datacenter and abuser counts and threat scores, or print a blocklist.",
+      "rationale": "Aggregates IP answers kept in the local store; the API scores one IP at a time.",
+      "example": "veille-pp-cli asn --since 7d --json",
+      "why_it_matters": "Turns a week of IP checks into the networks worth rate-limiting, without a spreadsheet.",
+      "group": "Change over time"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Sign-up verdict",
+      "command": "signup",
+      "description": "One allow, review or block verdict for a sign-up from its email, IP and optional phone, with the reasons that drove it.",
+      "rationale": "Fuses several check answers, fresh or reused from the local store, into one decision; every endpoint returns one raw document per value.",
+      "example": "veille-pp-cli signup --email jane.doe@example.com --ip 8.8.8.8 --agent",
+      "why_it_matters": "Reach for it when an agent must decide whether a new account looks real without reasoning over three JSON documents.",
+      "group": "Decisions, not documents"
+    },
+    {
+      "name": "Verdict-split list clean",
+      "command": "clean",
+      "description": "Split an email list into valid, risky, invalid, disposable and unknown files, de-duplicated by normalized email, with a credit cap.",
+      "rationale": "Dedup and reuse of earlier verdicts come from the local store; no endpoint takes a list.",
+      "example": "veille-pp-cli clean leads.csv --column email --out-dir clean --max-credits 500",
+      "why_it_matters": "The default way to clean a mailing list before a campaign without paying twice for the same address.",
+      "group": "Lists at scale"
+    },
+    {
+      "name": "Supplier KYB cross-check",
+      "command": "kyb",
+      "description": "Check the VAT number and IBAN of every supplier in a file and flag country mismatches, non-SEPA IBANs and names that differ from the VIES record.",
+      "rationale": "Joins the VAT and IBAN answers per row and compares them with the supplier name in the file.",
+      "example": "veille-pp-cli kyb vendors.csv --vat-column vat --iban-column iban --name-column supplier --json",
+      "why_it_matters": "Use it for supplier onboarding or before an invoice run instead of checking VIES and IBAN sites one by one.",
+      "group": "Lists at scale"
+    },
+    {
+      "name": "Drift re-check",
+      "command": "recheck",
+      "description": "Re-verify stored values of one kind and report what changed: a VAT number that went invalid, a renamed company, a domain that turned disposable, a risk score that jumped.",
+      "rationale": "The previous answer only exists in the local store; the API returns the present state.",
+      "example": "veille-pp-cli recheck --kind vat --older-than 30d --dry-run",
+      "why_it_matters": "Answers 'which of my suppliers or customers changed since last month' in one call.",
+      "group": "Change over time"
+    },
+    {
+      "name": "Credit spend and run-out",
+      "command": "spend",
+      "description": "Credits spent by this CLI per endpoint or day, credits saved by reuse, and the date the balance runs out at the current pace.",
+      "rationale": "Every billable call is recorded in a local ledger and joined with the free usage call.",
+      "example": "veille-pp-cli spend --since 30d --by endpoint --json",
+      "why_it_matters": "Tells an agent whether the account can afford more checks this cycle.",
+      "group": "Credits under control"
+    },
+    {
+      "name": "Batch preflight",
+      "command": "preflight",
+      "description": "Price a planned list after de-duplication and reuse of stored answers, then check it against remaining credits, key quotas and, when the plan includes stats, engine health, before spending anything.",
+      "rationale": "Needs the local record of what was already checked plus the free account endpoints.",
+      "example": "veille-pp-cli preflight emailq leads.csv --column email --json",
+      "why_it_matters": "Run it before clean, kyb or batch on a large file to see whether the run fits the balance and the key's quotas.",
+      "group": "Credits under control"
+    },
+    {
+      "name": "ASN abuse rollup",
+      "command": "asn",
+      "description": "Roll up checked IPs by network (ASN) with VPN, proxy, Tor, datacenter and abuser counts and threat scores, or print a blocklist.",
+      "rationale": "Aggregates IP answers kept in the local store; the API scores one IP at a time.",
+      "example": "veille-pp-cli asn --since 7d --json",
+      "why_it_matters": "Turns a week of IP checks into the networks worth rate-limiting, without a spreadsheet.",
+      "group": "Change over time"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "VEILLE_API_KEY"
+  },
+  "narrative": {
+    "display_name": "Veille",
+    "headline": "Email, domain, phone, IP, VAT and IBAN checks from the terminal, plus sign-up verdicts, list cleaning, supplier KYB and drift re-checks that reuse recent answers instead of paying twice.",
+    "value_prop": "Every Veille endpoint as a typed command, from email and SMTP qualification to IP reputation, VIES VAT and IBAN validation, and ECB rates. On top: signup fuses email, IP and phone into one allow/review/block verdict, clean and kyb process whole files with a credit cap, recheck reports what changed since the last check, and preflight, spend and asn keep credits and abuse networks in view.",
+    "quickstart": [
+      {
+        "command": "veille-pp-cli doctor",
+        "comment": "Check config, key and API reachability (no credits)"
+      },
+      {
+        "command": "veille-pp-cli usage --select remaining,subscription,renewal_date",
+        "comment": "Free call: confirms the key works and shows the remaining credits"
+      },
+      {
+        "command": "veille-pp-cli signup --email jane.doe@example.com --ip 8.8.8.8",
+        "comment": "One verdict for a sign-up; repeat runs reuse stored answers"
+      },
+      {
+        "command": "veille-pp-cli preflight emailq leads.csv --column email",
+        "comment": "Price a list before cleaning it"
+      },
+      {
+        "command": "veille-pp-cli clean leads.csv --column email --out-dir clean",
+        "comment": "Split the list into verdict files"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 with 'Rate limit exceeded'",
+        "fix": "Slow down or lower --concurrency on batch, clean and kyb; Veille also uses 401 for rate limiting"
+      },
+      {
+        "symptom": "HTTP 402 Payment required",
+        "fix": "Out of credits: check veille-pp-cli usage and top up in the dashboard"
+      },
+      {
+        "symptom": "HTTP 403 on stats",
+        "fix": "The stats endpoint is enabled per account; contact Veille support to activate it"
+      },
+      {
+        "symptom": "Phone check answers 400",
+        "fix": "Pass the number in E.164 format with a leading +, for example +33612345678"
+      },
+      {
+        "symptom": "HTTP 403 with error code 1010 from a script",
+        "fix": "Cloudflare blocks generic HTTP clients; use this CLI, which sends its own User-Agent"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs to know whether an email, domain, phone number or IP address looks real or risky, whether an EU VAT number or IBAN is valid and who it belongs to, or what an amount is worth at today's ECB rate. It also fits list work: cleaning a mailing list by verdict, checking a supplier file, re-checking stored values for changes, and keeping credit spend in view.",
+    "anti_triggers": [
+      "Sending email or testing inbox placement of a campaign",
+      "Non-EU tax identifiers such as US EINs or UK UTRs",
+      "Payment initiation or checking that a bank account has funds",
+      "Geolocating a user precisely or identifying a person behind an IP"
+    ],
+    "recipes": [
+      {
+        "title": "Decide on a suspicious sign-up",
+        "command": "veille-pp-cli signup --email jane.doe@example.com --ip 8.8.8.8 --phone +33612345678 --json",
+        "explanation": "One verdict with reasons from three checks; stored answers younger than a day are reused."
+      },
+      {
+        "title": "Narrow an email check to what matters",
+        "command": "veille-pp-cli intelligence email --query jane.doe@example.com --agent --select risk_score,disposable,role_account,dns.mx",
+        "explanation": "The email answer carries DNS records and many flags; --select keeps the context small."
+      },
+      {
+        "title": "Clean a lead list before a campaign",
+        "command": "veille-pp-cli clean leads.csv --column email --out-dir clean --max-credits 500",
+        "explanation": "Writes one CSV per verdict that has rows; refuses to start if the estimate is above 500 credits and stops before spend passes it."
+      },
+      {
+        "title": "Supplier check before an invoice run",
+        "command": "veille-pp-cli kyb vendors.csv --vat-column vat --iban-column iban --name-column supplier --csv",
+        "explanation": "One row per supplier with VIES company, bank, BIC and mismatch flags."
+      },
+      {
+        "title": "What changed since last month",
+        "command": "veille-pp-cli recheck --kind vat --older-than 30d --dry-run",
+        "explanation": "Lists the stored VAT checks due for a re-check and what it would cost; drop --dry-run to run it."
+      }
+    ],
+    "trigger_phrases": [
+      "is this email disposable",
+      "validate this VAT number",
+      "check this IBAN",
+      "is this IP a VPN",
+      "clean this email list",
+      "use veille",
+      "run veille"
+    ]
+  },
+  "homepage": "https://www.veille.io"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "veille-dead-max-age-and-query-helpers",
+  "applied_at": "2026-12-07",
+  "base_run_id": "20261207-085713-638032fb",
+  "base_printing_press_version": "4.36.2",
+  "summary": "veille: drop the no-op --max-age root flag and the unused retainCLIQueryParams/retainExplicitQueryParams helpers",
+  "reason": "This CLI has no sync command, so the persistent --max-age flag (a local-store staleness hint that suggests sync) was declared but never read and showed up as a do-nothing flag on every command. The generated commands add a query param only when its flag changed, so retainCLIQueryParams and its only callee retainExplicitQueryParams were never called. Dogfood flagged both as dead code.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/cli/helpers.go"
+  ],
+  "call_sites": [],
+  "validated_outcome": "go build, go vet and go test ./internal/cli/ pass; dogfood dead flags and dead functions both 0",
+  "deferred_to_upstream": [
+    {
+      "feature": "Emit --max-age only when the CLI has a sync command, and emit retainCLIQueryParams only when a generated command calls it",
+      "reason": "Both are framework emissions that end up dead in sync-less, non-paginated CLIs."
+    }
+  ]
+}
