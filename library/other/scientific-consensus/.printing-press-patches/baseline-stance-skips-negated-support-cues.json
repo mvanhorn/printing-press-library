@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "baseline-stance-skips-negated-support-cues",
+  "applied_at": "2026-12-07",
+  "base_run_id": "20260620-165352-e55cec69",
+  "base_printing_press_version": "4.24.0",
+  "summary": "Decision: the claim-agnostic stance baseline no longer counts a support cue negated within its clause (harm-branch look-back, narrower triggers incl. n't and cannot, pseudo-negations removed, cut at the last clause-end word). A negated cue counts as a null finding, except increas*, which is dropped; do/does/did + not/n't is a baseline null cue. The harm branch, nullCues and the LLM path are unchanged; 'without' is not a trigger.",
+  "reason": "Only the harm branch had a negation gate, so 'does not reduce the risk' scored as support. Under-counting support is the safer failure. Known limits: a negation farther back than the look-back, 'non-significant reduction', 'In no subgroup did'.",
+  "files": [
+    "internal/scengine/stance.go",
+    "internal/scengine/stance_baseline_negation_test.go",
+    "internal/scengine/stance_refuting_gap_test.go"
+  ],
+  "validated_outcome": "306 corpus works: 7 rows changed, 3 labels (supporting -> mixed). Fixtures: F1 mixed -> refuting, F2/F4/F7 supporting -> mixed; conf >= 0.85 supporting 4 -> 1. New test fails 21 of 36 cases on the old code; it catches all 7 mutations, 4 of which the old suite misses."
+}
