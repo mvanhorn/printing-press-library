@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "sec-edgar",
   "cli_name": "sec-edgar-pp-cli",
-  "version": "2026.11.3",
-  "released_at": "2026-11-12T09:55:51Z",
-  "source_commit": "2d385e4c09446d2e32991190ec72e38ce93cef10",
+  "version": "2026.12.1",
+  "released_at": "2026-12-07T09:52:14Z",
+  "source_commit": "6963ea55612f7f5d9cd25a7496349769e8e1db47",
   "printing_press_version": "4.2.2",
   "run_id": "20260511-180534",
   "changes": [
     {
-      "title": "feat(sec-edgar): resolve tickers through EFTS when company_tickers.json is blocked",
-      "pr": 2461,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2461",
-      "commit": "2d385e4c09446d2e32991190ec72e38ce93cef10"
+      "title": "fix(sec-edgar): accept compatible CIK inputs and restore validation",
+      "pr": 2643,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2643",
+      "commit": "6963ea55612f7f5d9cd25a7496349769e8e1db47"
     }
   ]
 }

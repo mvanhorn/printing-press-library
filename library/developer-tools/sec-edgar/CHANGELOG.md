@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-07
+
+- fix(sec-edgar): accept compatible CIK inputs and restore validation (#2643).
+
 ## 2026.11.3 - 2026-11-12
 
 - feat(sec-edgar): resolve tickers through EFTS when company_tickers.json is blocked (#2461).
