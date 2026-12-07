@@ -72,12 +72,16 @@ var (
 	// baseline. Narrower than negationCues on purpose: "without", "against",
 	// "reject*" and "absence" are left out because they routinely sit in front
 	// of a genuine finding ("benefit without adverse events").
-	baselineNegationCues = regexp.MustCompile(`(?i)\b(?:no|not|never|neither|nor|cannot|fail\w*|lack\w*|non-?significant\w*|insignificant\w*|\w+n['\x{2019}]t)\b`)
+	baselineNegationCues = regexp.MustCompile(`(?i)\b(?:no|not|never|neither|nor|cannot|fail(?:s|ed|ing)?|lack\w*|non-?significant\w*|insignificant\w*|\w+n['\x{2019}]t)\b`)
 
 	// negationPseudoCues look like negation but introduce, not cancel, a
 	// finding ("not only improved ...", "no longer deteriorating"). Removed from
 	// the look-back window before baselineNegationCues is applied.
 	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change)\b`)
+
+	// negationNotYet folds "not yet" into "not" before the clause-end cut:
+	// "not yet effective" is a negation, and "yet" there starts no new clause.
+	negationNotYet = regexp.MustCompile(`(?i)\bnot\s+yet\b`)
 
 	// negationClauseEnd bounds a negation's scope: a negation before one of
 	// these words does not reach a cue after it ("no difference in X but
@@ -86,8 +90,10 @@ var (
 
 	// baselineNullExtra adds the do/does/did + not (or n't) forms that nullCues
 	// lacks, for the claim-agnostic baseline only: nullCues also feeds the harm
-	// branch and stays untouched there.
-	baselineNullExtra = regexp.MustCompile(`(?i)\b(?:does|do|did)(?:\s+not|n['\x{2019}]t)\s+(?:significantly\s+)?(?:improv|increas|reduc|lower|prevent|protect|decreas|result in)`)
+	// branch and stays untouched there. increas* is left out: a negated
+	// increase is direction-ambiguous ("does not increase LDL" is good news),
+	// the same rule the support loop applies.
+	baselineNullExtra = regexp.MustCompile(`(?i)\b(?:does|do|did)(?:\s+not|n['\x{2019}]t)\s+(?:significantly\s+)?(?:improv|reduc|lower|prevent|protect|decreas|result in)`)
 
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
@@ -232,6 +238,7 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 func baselineSupportNegated(hay string, at int) bool {
 	sentStart, _ := sentenceBounds(hay, at)
 	w := negationPseudoCues.ReplaceAllString(backWindow(hay, at, sentStart), " ")
+	w = negationNotYet.ReplaceAllString(w, "not")
 	if ends := negationClauseEnd.FindAllStringIndex(w, -1); len(ends) > 0 {
 		w = w[ends[len(ends)-1][1]:]
 	}

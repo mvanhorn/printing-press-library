@@ -79,3 +79,27 @@ func TestBaselineStanceNegatedSupportCues(t *testing.T) {
 		})
 	}
 }
+
+// The trigger list and the null cues must not over-reach: "failure" is a
+// disease noun, not a negation; a negated increase is direction-ambiguous
+// ("does not increase LDL" is good news); and "yet" after "not" starts no new
+// clause, so "not yet effective" stays negated.
+func TestBaselineStanceNegationCueBoundaries(t *testing.T) {
+	cases := []struct {
+		abstract, claim string
+		want            Stance
+	}{
+		{"Patients with heart failure improved.", "Therapy improves heart function", StanceSupporting},
+		{"Renal failure patients improved after therapy.", "Therapy improves kidney function", StanceSupporting},
+		{"Therapy improved outcomes but does not increase LDL.", "Therapy improves outcomes", StanceSupporting},
+		{"The treatment is not yet effective.", "The treatment is effective", StanceRefuting},
+	}
+	for _, tc := range cases {
+		t.Run(tc.abstract, func(t *testing.T) {
+			got, conf := ClassifyStance("", tc.abstract, tc.claim)
+			if got != tc.want {
+				t.Errorf("ClassifyStance(%q, claim %q) = %s (conf %.2f), want %s", tc.abstract, tc.claim, got, conf, tc.want)
+			}
+		})
+	}
+}
