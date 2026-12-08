@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "discord",
   "cli_name": "discord-pp-cli",
-  "version": "2026.10.4",
-  "released_at": "2026-10-23T14:24:31Z",
-  "source_commit": "ec9c86e0eb3a3cba12a001972231bbefa5d8ada3",
+  "version": "2026.12.1",
+  "released_at": "2026-12-08T09:55:29Z",
+  "source_commit": "585c2122bc3084d3e92cedec152cbff15f80000a",
   "printing_press_version": "4.33.10",
   "run_id": "20260810-204427",
   "changes": [
     {
-      "title": "fix(library): refresh CLIs to printing-press v4.33.10 (MCP upload input handling and share command hardening)",
-      "pr": 2370,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2370",
-      "commit": "ec9c86e0eb3a3cba12a001972231bbefa5d8ada3"
+      "title": "fix(discord): page --all through bare-array lists by item snowflake",
+      "pr": 2646,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2646",
+      "commit": "585c2122bc3084d3e92cedec152cbff15f80000a"
     }
   ]
 }

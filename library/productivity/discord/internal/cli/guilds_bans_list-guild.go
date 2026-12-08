@@ -51,7 +51,7 @@ func newGuildsBansListGuildCmd(flags *rootFlags) *cobra.Command {
 				"limit":  formatCLIParamValue(flagLimit),
 				"before": formatCLIParamValue(flagBefore),
 				"after":  formatCLIParamValue(flagAfter),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "user.id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

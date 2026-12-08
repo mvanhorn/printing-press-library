@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-08
+
+- fix(scientific-consensus): baseline stance skips negated support cues (#2645).
+
 ## 2026.12.1 - 2026-12-05
 
 - chore(scientific-consensus): bump excelize to v2.11.1 (x/net v0.62.0) (#2526).

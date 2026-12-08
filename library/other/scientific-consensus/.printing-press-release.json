@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "scientific-consensus",
   "cli_name": "scientific-consensus-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-05T09:56:40Z",
-  "source_commit": "a28342def53e23ba9427f9bef604cd261283484d",
+  "version": "2026.12.2",
+  "released_at": "2026-12-08T09:54:30Z",
+  "source_commit": "8342c262b408b6265c230f242809123d15ef16c2",
   "printing_press_version": "4.24.0",
   "run_id": "20260620-165352-e55cec69",
   "changes": [
     {
-      "title": "chore(scientific-consensus): bump excelize to v2.11.1 (x/net v0.62.0)",
-      "pr": 2526,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2526",
-      "commit": "a28342def53e23ba9427f9bef604cd261283484d"
+      "title": "fix(scientific-consensus): baseline stance skips negated support cues",
+      "pr": 2645,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2645",
+      "commit": "8342c262b408b6265c230f242809123d15ef16c2"
     }
   ]
 }
