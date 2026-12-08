@@ -78,10 +78,12 @@ var (
 	// finding ("not only improved ...", "no longer deteriorating"). Removed from
 	// the look-back window before baselineNegationCues is applied. "whether or
 	// not" and "or not" pose a question, they negate nothing.
-	// Patient descriptions ("with no history of", "no prior", "no previous",
-	// "no known", "no family history of") say who was enrolled; they negate
-	// no finding.
-	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change|whether or not|or not|no (?:personal |family )?history of|no prior|no previous|no known)\b`)
+	// The exemption for patient descriptions is limited to enrollment
+	// descriptions after "with" ("with no history of", "with no family history
+	// of", "with no prior", "with no previous", "with no known"): they say who
+	// was enrolled and negate no finding. A bare "no known effective treatment"
+	// or "no previous trial showed" stays a negation.
+	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change|whether or not|or not|with no (?:personal |family )?history of|with no prior|with no previous|with no known)\b`)
 
 	// negationNotYet folds "not yet" into "not" before the clause-end cut:
 	// "not yet effective" is a negation, and "yet" there starts no new clause.

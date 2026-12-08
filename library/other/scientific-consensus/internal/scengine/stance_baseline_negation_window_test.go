@@ -53,6 +53,15 @@ func TestBaselineNegationWordWindow(t *testing.T) {
 		{"In no subgroup did the drug reduce mortality.", StanceInconclusive},
 		{"The drug did not, however, reduce mortality.", StanceInconclusive},
 		{"Results do not support the claim that the drug improves outcomes.", StanceSupporting},
+		// Greptile P1 round 2 on #2648: the patient-description exemption
+		// applies only after "with". A bare "no known", "no previous", "no
+		// prior" or "no history of" is a real negation.
+		{"There is no known effective treatment.", StanceRefuting},
+		{"No previous trial showed improved survival.", StanceRefuting},
+		{"There was no prior evidence that the drug improved outcomes.", StanceRefuting},
+		{"No known intervention improved survival.", StanceRefuting},
+		{"No previous study reported that therapy improved outcomes.", StanceRefuting},
+		{"There is no history of the drug improving outcomes.", StanceRefuting},
 		// "whether or not" is a pseudo-negation, and "was unclear" is no null cue.
 		{"Whether or not patients improved was unclear.", StanceSupporting},
 	}
