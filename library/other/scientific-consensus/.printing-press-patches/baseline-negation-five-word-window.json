@@ -11,5 +11,5 @@
     "internal/scengine/stance_baseline_negation_window_test.go",
     "internal/scengine/stance_baseline_negation_test.go"
   ],
-  "validated_outcome": "go test ./... passes. The 'with no ...' exemption and removing pseudo-cues before the window is cut change none of the 306 stored works. Long patient descriptions ('with no known history of severe allergies') stay supporting and bare 'no known'/'no previous' negations stay refuting; cutting the window before removing the cues fails the long descriptions, and a 2-word window fails the negation shapes."
+  "validated_outcome": "go test ./... passes, and filling each pseudo-cue word before the window is cut changes none of the 306 stored works. Long 'with no ...' descriptions and an earlier unrelated 'no' ('No patients withdrew and treatment was not only effective') stay supporting; bare 'no known'/'no previous' stay refuting. Deleting the cues fails the earlier-'no' shapes, cutting the window first fails the long descriptions, and a 2-word window fails the negation shapes."
 }

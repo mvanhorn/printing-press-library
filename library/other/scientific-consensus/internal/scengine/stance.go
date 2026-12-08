@@ -75,18 +75,25 @@ var (
 	baselineNegationCues = regexp.MustCompile(`(?i)\b(?:no|not|never|neither|nor|cannot|fail(?:s|ed|ing)?|lack\w*|non-?significant\w*|insignificant\w*|\w+n['\x{2019}]t)\b`)
 
 	// negationPseudoCues look like negation but introduce, not cancel, a
-	// finding ("not only improved ...", "no longer deteriorating"). Removed from
-	// the look-back window before baselineNegationCues is applied. "whether or
-	// not" and "or not" pose a question, they negate nothing.
+	// finding ("not only improved ...", "no longer deteriorating"). Each word of
+	// a match is replaced by a filler word before baselineNegationCues is
+	// applied. "whether or not" and "or not" pose a question, they negate
+	// nothing.
 	// The exemption for patient descriptions is limited to enrollment
 	// descriptions after "with" ("with no history of", "with no family history
 	// of", "with no prior", "with no previous", "with no known"): they say who
 	// was enrolled and negate no finding. A bare "no known effective treatment"
-	// or "no previous trial showed" stays a negation. The cues are removed from
-	// the sentence before the word window is cut, so a long description ("with
-	// no known history of severe allergies") never loses its "with" to the
-	// window edge.
+	// or "no previous trial showed" stays a negation. The matched words are
+	// replaced by filler words in the sentence before the word window is cut,
+	// so a long description ("with no known history of severe allergies") never
+	// loses its "with" to the window edge, and the word distances stay the same,
+	// so the window never reaches an earlier unrelated "no".
 	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change|whether or not|or not|with no (?:personal |family )?history of|with no prior|with no previous|with no known)\b`)
+
+	// pseudoCueWord is one word of a negationPseudoCues match, split on spaces
+	// as baselineBack splits words. Each is replaced by the filler "x", which
+	// no cue list matches, so the word count before the cue stays the same.
+	pseudoCueWord = regexp.MustCompile(`[^ ]+`)
 
 	// negationNotYet folds "not yet" into "not" before the clause-end cut:
 	// "not yet effective" is a negation, and "yet" there starts no new clause.
@@ -246,12 +253,15 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 
 // baselineSupportNegated reports whether the support cue starting at byte at is
 // negated within its clause: a baselineNegationCues word in the word window
-// before the cue (baselineBack), taken after pseudo-negations are removed from
-// the sentence before the cue, then cut at the last clause-ending word and then
-// at the last comma.
+// before the cue (baselineBack), taken after every word of a pseudo-negation in
+// the sentence before the cue is replaced by a filler word, which keeps the
+// word distances, then cut at the last clause-ending word and then at the last
+// comma.
 func baselineSupportNegated(hay string, at int) bool {
 	sentStart, _ := sentenceBounds(hay, at)
-	prefix := negationPseudoCues.ReplaceAllString(hay[sentStart:at], " ")
+	prefix := negationPseudoCues.ReplaceAllStringFunc(hay[sentStart:at], func(m string) string {
+		return pseudoCueWord.ReplaceAllString(m, "x")
+	})
 	w := baselineBack(prefix, len(prefix), 0)
 	w = negationNotYet.ReplaceAllString(w, "not")
 	if ends := negationClauseEnd.FindAllStringIndex(w, -1); len(ends) > 0 {

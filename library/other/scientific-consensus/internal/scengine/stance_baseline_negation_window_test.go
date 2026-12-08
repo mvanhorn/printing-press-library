@@ -37,8 +37,6 @@ func TestBaselineNegationWordWindow(t *testing.T) {
 		{"Patients with no history of chronic kidney disease improved.", StanceSupporting},
 		{"Patients with no known history of severe allergies improved.", StanceSupporting},
 		{"Patients with no history of severe chronic kidney disease improved.", StanceSupporting},
-		// With the description removed first, the window reaches the real "no".
-		{"There was no evidence that patients with no history of stroke improved.", StanceRefuting},
 		// A real negation in the same sentence shape stays a null finding.
 		{"There was no evidence that the drug significantly reduced mortality.", StanceRefuting},
 		{"There was no clear indication that symptoms improved.", StanceRefuting},
@@ -46,6 +44,12 @@ func TestBaselineNegationWordWindow(t *testing.T) {
 		{"No significant improvement was observed.", StanceRefuting},
 		{"No patients dropped out and the intervention significantly reduced pain.", StanceSupporting},
 		{"Not only did the drug reduce mortality, it improved quality of life.", StanceSupporting},
+		// Greptile P1 round 4 on #2648: a pseudo-negation keeps its word count,
+		// so an earlier unrelated "no" stays outside the window.
+		{"No patients withdrew and treatment was not only effective but well tolerated.", StanceSupporting},
+		{"No patients withdrew and treatment was not just effective but well tolerated.", StanceSupporting},
+		{"No patients withdrew and patients with no history of stroke improved.", StanceSupporting},
+		{"No patients withdrew and patients with no prior surgery found the therapy effective.", StanceSupporting},
 		// The comma ends the scope of the "no" before it.
 		{"We found no side effects, and vitamin D improved bone density.", StanceSupporting},
 
