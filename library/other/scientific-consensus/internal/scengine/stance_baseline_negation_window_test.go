@@ -26,6 +26,17 @@ func TestBaselineNegationWordWindow(t *testing.T) {
 		// a "no" farther back than the window does not reach the cue.
 		{"Whether or not the diet improves glycaemic control remains debated.", StanceSupporting},
 		{"Patients with no prior history responded well and symptoms improved.", StanceSupporting},
+		// Greptile P1 on #2648: a patient-description "no" is no negation.
+		{"Patients with no history of cardiovascular disease improved.", StanceSupporting},
+		{"Participants with no prior stroke improved.", StanceSupporting},
+		{"Adults with no known allergies improved.", StanceSupporting},
+		{"Patients with no previous treatment improved.", StanceSupporting},
+		{"Women with no family history of cancer improved.", StanceSupporting},
+		// A real negation in the same sentence shape stays a null finding.
+		{"There was no evidence that the drug significantly reduced mortality.", StanceRefuting},
+		{"There was no clear indication that symptoms improved.", StanceRefuting},
+		{"The drug did not improve outcomes.", StanceRefuting},
+		{"No significant improvement was observed.", StanceRefuting},
 		{"No patients dropped out and the intervention significantly reduced pain.", StanceSupporting},
 		{"Not only did the drug reduce mortality, it improved quality of life.", StanceSupporting},
 		// The comma ends the scope of the "no" before it.
@@ -42,6 +53,8 @@ func TestBaselineNegationWordWindow(t *testing.T) {
 		{"In no subgroup did the drug reduce mortality.", StanceInconclusive},
 		{"The drug did not, however, reduce mortality.", StanceInconclusive},
 		{"Results do not support the claim that the drug improves outcomes.", StanceSupporting},
+		// "whether or not" is a pseudo-negation, and "was unclear" is no null cue.
+		{"Whether or not patients improved was unclear.", StanceSupporting},
 	}
 	for _, tc := range cases {
 		t.Run(tc.abstract, func(t *testing.T) {
