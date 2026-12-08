@@ -7704,9 +7704,9 @@
       "path": "library/productivity/discord",
       "release": {
         "cli_name": "discord-pp-cli",
-        "version": "2026.10.4",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-08T09:55:29Z",
+        "source_commit": "94414d5a46fa12079b8ecfeca827eae4dd07d994"
       },
       "printer": "mvanhorn",
       "printer_name": "Hunter Veltri",
