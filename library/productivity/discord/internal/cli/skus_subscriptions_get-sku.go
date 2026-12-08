@@ -54,7 +54,7 @@ func newSkusSubscriptionsGetSkuCmd(flags *rootFlags) *cobra.Command {
 				"after":   formatCLIParamValue(flagAfter),
 				"limit":   formatCLIParamValue(flagLimit),
 				"user_id": formatCLIParamValue(flagUserId),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

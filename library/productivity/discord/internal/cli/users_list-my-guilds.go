@@ -34,7 +34,7 @@ func newUsersListMyGuildsCmd(flags *rootFlags) *cobra.Command {
 				"after":       formatCLIParamValue(flagAfter),
 				"limit":       formatCLIParamValue(flagLimit),
 				"with_counts": formatCLIParamValue(flagWithCounts),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
