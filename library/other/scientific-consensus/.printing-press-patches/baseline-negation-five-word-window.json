@@ -11,5 +11,5 @@
     "internal/scengine/stance_baseline_negation_window_test.go",
     "internal/scengine/stance_baseline_negation_test.go"
   ],
-  "validated_outcome": "go test ./... passes. The comma cases are pinned in the word-window test, and the 3 comma controls in stance_baseline_negation_test.go pass unchanged. Each of 6 mutations fails at least one test: window 3, window 7, pseudo-cues removed, backWindow restored, whole sentence, comma cut removed (the last fails the 3 comma controls and the new comma case). Patient-description cues: the 5 patient shapes read supporting and the 4 negation shapes stay refuting; the 306 stored works show 0 stance or confidence changes; mutation M7 (cues removed) fails all 5 patient cases."
+  "validated_outcome": "go test ./... passes. The 'with no ...' exemption and removing pseudo-cues before the window is cut change none of the 306 stored works. Long patient descriptions ('with no known history of severe allergies') stay supporting and bare 'no known'/'no previous' negations stay refuting; cutting the window before removing the cues fails the long descriptions, and a 2-word window fails the negation shapes."
 }

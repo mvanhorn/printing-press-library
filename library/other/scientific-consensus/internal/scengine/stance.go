@@ -82,7 +82,10 @@ var (
 	// descriptions after "with" ("with no history of", "with no family history
 	// of", "with no prior", "with no previous", "with no known"): they say who
 	// was enrolled and negate no finding. A bare "no known effective treatment"
-	// or "no previous trial showed" stays a negation.
+	// or "no previous trial showed" stays a negation. The cues are removed from
+	// the sentence before the word window is cut, so a long description ("with
+	// no known history of severe allergies") never loses its "with" to the
+	// window edge.
 	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change|whether or not|or not|with no (?:personal |family )?history of|with no prior|with no previous|with no known)\b`)
 
 	// negationNotYet folds "not yet" into "not" before the clause-end cut:
@@ -243,11 +246,13 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 
 // baselineSupportNegated reports whether the support cue starting at byte at is
 // negated within its clause: a baselineNegationCues word in the word window
-// before the cue (baselineBack), after pseudo-negations are removed and cut at
-// the last clause-ending word and then at the last comma.
+// before the cue (baselineBack), taken after pseudo-negations are removed from
+// the sentence before the cue, then cut at the last clause-ending word and then
+// at the last comma.
 func baselineSupportNegated(hay string, at int) bool {
 	sentStart, _ := sentenceBounds(hay, at)
-	w := negationPseudoCues.ReplaceAllString(baselineBack(hay, at, sentStart), " ")
+	prefix := negationPseudoCues.ReplaceAllString(hay[sentStart:at], " ")
+	w := baselineBack(prefix, len(prefix), 0)
 	w = negationNotYet.ReplaceAllString(w, "not")
 	if ends := negationClauseEnd.FindAllStringIndex(w, -1); len(ends) > 0 {
 		w = w[ends[len(ends)-1][1]:]

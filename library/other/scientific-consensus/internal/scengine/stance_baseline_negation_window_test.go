@@ -32,6 +32,13 @@ func TestBaselineNegationWordWindow(t *testing.T) {
 		{"Adults with no known allergies improved.", StanceSupporting},
 		{"Patients with no previous treatment improved.", StanceSupporting},
 		{"Women with no family history of cancer improved.", StanceSupporting},
+		// The "with" of a patient description may sit past the word window
+		// when the description is long; it must still exempt the "no".
+		{"Patients with no history of chronic kidney disease improved.", StanceSupporting},
+		{"Patients with no known history of severe allergies improved.", StanceSupporting},
+		{"Patients with no history of severe chronic kidney disease improved.", StanceSupporting},
+		// With the description removed first, the window reaches the real "no".
+		{"There was no evidence that patients with no history of stroke improved.", StanceRefuting},
 		// A real negation in the same sentence shape stays a null finding.
 		{"There was no evidence that the drug significantly reduced mortality.", StanceRefuting},
 		{"There was no clear indication that symptoms improved.", StanceRefuting},
