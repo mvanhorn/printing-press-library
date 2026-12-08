@@ -1,0 +1,58 @@
+{
+  "api_name": "capcut",
+  "base_url": "https://www.capcut.com",
+  "description": "Consulta CapCut y prepara una edición desde la terminal.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "oauth2",
+    "header": "Authorization",
+    "in": "header"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "oauth_resource",
+      "description": "Show the CapCut OAuth resource and scopes.",
+      "method": "GET",
+      "path": "/.well-known/oauth-protected-resource/api/external_mcp",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "oauth_server",
+      "description": "Show the CapCut OAuth server metadata.",
+      "method": "GET",
+      "path": "/.well-known/oauth-authorization-server/api/external_mcp/oauth",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Selección de referencias",
+      "command": "shortlist compose",
+      "description": "Reúne plantillas y materiales en una selección deduplicada."
+    },
+    {
+      "name": "Inventario de clips",
+      "command": "footage manifest",
+      "description": "Valida nombres, extensiones y tamaños de los archivos en orden."
+    },
+    {
+      "name": "Revisión de borradores",
+      "command": "drafts review",
+      "description": "Comprueba la posición y duración de los segmentos de audio y video seleccionados en dos archivos STDraft."
+    },
+    {
+      "name": "Comparación de cotizaciones",
+      "command": "credits compare",
+      "description": "Compara costos observados con un presupuesto."
+    },
+    {
+      "name": "Validación de solicitudes",
+      "command": "workflow preflight",
+      "description": "Valida argumentos con una copia local del catálogo de esquemas de CapCut."
+    }
+  ]
+}

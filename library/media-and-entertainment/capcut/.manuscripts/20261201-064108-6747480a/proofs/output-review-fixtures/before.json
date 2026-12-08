@@ -1,0 +1,1 @@
+{"segments": [{"id": "before", "type": "DRAFT"}, {"id": "intro", "type": "VIDEO", "parent_id": "before", "timeline": {"start.ms": 0, "duration.ms": 4000}}]}
