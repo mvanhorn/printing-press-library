@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "oauth2"
   },
-  "source_fingerprint": "d84c4f124b1645fbb104d3e9397c70e9bdd1fbd17a7e8fde676ebdac8db34769",
+  "source_fingerprint": "fdce5ec802879d3d6efd95f71e8052b8261797579bc55a0b3351a41d6a9b1e74",
   "source_files": {
     "cmd/capcut-pp-cli/main.go": "ed6618443170e072b4c37fceb232bbac56cc2c375e65e9aeb4fc2a941741fb44",
     "cmd/capcut-pp-mcp/main.go": "7e4b19e426349cc3311f552d3696dd125e1dd14888d324873d4316caf929b9c8",
@@ -23,13 +23,14 @@
     "internal/cli/api_discovery.go": "c3eb9e853d95dba7960b4d701048348839a9b6a583200a3ad53c1638e7688733",
     "internal/cli/auth.go": "ecb44b126ea6285dfa84f3dd1cc1a322ba631433212083ad4c9d6c8154caba4f",
     "internal/cli/capcut_auth.go": "16efda2b93b2d135b209483c1e65d7935351e1f0b7faabfa3a89e80a8f212ec2",
-    "internal/cli/capcut_commands.go": "c8481ae858a6613767c663be32e2bcdb5a4102a135006e2ce60880f931c9ae2a",
+    "internal/cli/capcut_commands.go": "4a8c565be2ce31aab29ffe064d09ac059e905d5bd5df68dc4c88f1d20360e0fa",
     "internal/cli/capcut_local.go": "609fc599ca06c99bfb0575c6ee61d767dae5d019bebf608528aecd78c35dcb31",
     "internal/cli/capcut_mcp.go": "d8f5ba3a436f08c80211766d69c00cf7947ef08c4881dba531b70cad9bff4cc0",
     "internal/cli/capcut_open_other.go": "7b869c76f24c83e96ac8007e3bb690969b82072b432485119bd16898a6aa6f8f",
     "internal/cli/capcut_open_unix.go": "83ff29f047e80d9b81c8175fa7493fd570b7684c46372e69cde8aff7f93e2d9b",
     "internal/cli/capcut_review.go": "4a4cca8df714a62649a2953e83458a992123bfeb59c98773c441ee46794ba55c",
     "internal/cli/capcut_test.go": "1d727ac9ce546b0be16ee10b632f611dea6086d369eab7f7c9425048d80b55de",
+    "internal/cli/capcut_workflows_test.go": "8a2971532830d0d8b414acc6a8b365637a64e8005087b52def59905905d8edfd",
     "internal/cli/channel_workflow.go": "ccd11be4d1bb0aebf14e3898de6b2756c88c0e26c2b31d353f42980907f79a1c",
     "internal/cli/data_source.go": "e8c432e87031b8cb98efe40e330df0450ba6c44205d0aa85aa884296b31c9c89",
     "internal/cli/deliver.go": "1f5c15a73970ade4180ee220accf6015e8b3d6e8aed4a9273b59665c9af9f0e2",
@@ -110,6 +111,7 @@
     "internal/config/config_perms_test.go": "fd3b2686ad02c08c43e5efdf0ef11a0fd9312215ceb91bad1c39930e30eeea63",
     "internal/mcp/bound/bound.go": "35216d5e1d44631d4217d56365a46a8a06d6dce11fcbd345f555c1a6f75d93db",
     "internal/mcp/bound/bound_test.go": "be1e82c62b5a7edf0f5e015840d2b7c844f7d158b9c413ec578617f3ee0c7ef7",
+    "internal/mcp/capcut_read_only_test.go": "23fe8e13028ca85a0ea55d25087127610edb54ccfd749f8892ef92969b6ba331",
     "internal/mcp/cobratree/classify.go": "4a667e521986346874d44f4d06e2dd209499276afaf97bc9b641ead029a5a9f4",
     "internal/mcp/cobratree/cli_path.go": "55857d02e37a16abab75a2d7ddbafd9cd8c2782194fb0a40de1f910499a5f73d",
     "internal/mcp/cobratree/names.go": "5c5832445b08c7ae367fc68f16e4abc1e9d91cc1cc8c849f329deaf6c12a7a82",

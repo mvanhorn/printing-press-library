@@ -198,7 +198,7 @@ func capcutTemplateStatusCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use: "status [search-id]", Short: "Check a CapCut template search and retrieve completed results",
 		Example:     `  capcut-pp-cli templates status "$CAPCUT_SEARCH_ID" --wait --json`,
-		Annotations: map[string]string{"pp:data-source": "live"},
+		Annotations: capcutLiveAnnotation(),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "templates status")
