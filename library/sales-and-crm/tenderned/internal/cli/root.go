@@ -5,6 +5,7 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -12,9 +13,9 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/spf13/cobra"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/config"
+	"github.com/spf13/cobra"
 )
 
 var version = "2026.9.1"
@@ -72,14 +73,18 @@ func Execute() error {
 				// would never reach stderr now that main.go no longer prints
 				// err. Emit the hint explicitly so the suggestion still
 				// shows up under Cobra's error line.
-				fmt.Fprintf(os.Stderr, "hint: did you mean --%s?\n", suggestion)
+				if _, writeErr := fmt.Fprintf(os.Stderr, "hint: did you mean --%s?\n", suggestion); writeErr != nil {
+					return errors.Join(err, writeErr)
+				}
 				err = fmt.Errorf("%w\nhint: did you mean --%s?", err, suggestion)
 			}
 		}
 	}
 	if err == nil && flags.deliverBuf != nil {
 		if derr := Deliver(flags.deliverSink, flags.deliverBuf.Bytes(), flags.compact); derr != nil {
-			fmt.Fprintf(os.Stderr, "warning: deliver to %s:%s failed: %v\n", flags.deliverSink.Scheme, flags.deliverSink.Target, derr)
+			if _, writeErr := fmt.Fprintf(os.Stderr, "warning: deliver to %s:%s failed: %v\n", flags.deliverSink.Scheme, flags.deliverSink.Target, derr); writeErr != nil {
+				return errors.Join(derr, writeErr)
+			}
 			return derr
 		}
 	}
@@ -261,10 +266,6 @@ func (f *rootFlags) newClient() (*client.Client, error) {
 	return c, nil
 }
 
-func (f *rootFlags) printJSON(w *cobra.Command, v any) error {
-	return printJSONFiltered(w.OutOrStdout(), v, f)
-}
-
 func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]string) error {
 	if f.asJSON {
 		return fmt.Errorf("use printJSON for JSON output")
@@ -277,7 +278,9 @@ func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]stri
 		}
 		header += h
 	}
-	fmt.Fprintln(tw, header)
+	if _, err := fmt.Fprintln(tw, header); err != nil {
+		return err
+	}
 	for _, row := range rows {
 		line := ""
 		for i, cell := range row {
@@ -286,7 +289,9 @@ func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]stri
 			}
 			line += cell
 		}
-		fmt.Fprintln(tw, line)
+		if _, err := fmt.Fprintln(tw, line); err != nil {
+			return err
+		}
 	}
 	return tw.Flush()
 }

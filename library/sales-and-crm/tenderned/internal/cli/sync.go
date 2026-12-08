@@ -6,8 +6,8 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"github.com/spf13/cobra"
 	"io"
 	"net/url"
 	"os"
@@ -16,9 +16,11 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
+
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/store"
-	"time"
+	"github.com/spf13/cobra"
 )
 
 // unresolvedPathKeyRE matches `{key}` placeholders left in a sync path
@@ -99,7 +101,7 @@ Resource scoping:
 
   # Latest-only: refresh head of each resource, no historical backfill
   tenderned-pp-cli sync --latest-only`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			userParams, err := parseSyncUserParams(paramFlags, resourceParamFlags, globalParamFlags)
 			if err != nil {
 				return usageErr(err)
@@ -119,7 +121,7 @@ Resource scoping:
 			if err != nil {
 				return fmt.Errorf("opening local database: %w", err)
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 
 			syncEventWriter := cmd.OutOrStdout()
 
@@ -167,7 +169,9 @@ Resource scoping:
 						}
 					}
 				} else if humanFriendly {
-					fmt.Fprintln(os.Stderr, "warning: --latest-only ignored because --since is set; --since takes precedence")
+					if _, err := fmt.Fprintln(os.Stderr, "warning: --latest-only ignored because --since is set; --since takes precedence"); err != nil {
+						return err
+					}
 				}
 			}
 			// effectiveLatestOnly drives the max_pages_cap_hit suppression
@@ -236,7 +240,9 @@ Resource scoping:
 			for res := range results {
 				if res.Err != nil {
 					if humanFriendly {
-						fmt.Fprintf(os.Stderr, "  %s: error: %v\n", res.Resource, res.Err)
+						if _, err := fmt.Fprintf(os.Stderr, "  %s: error: %v\n", res.Resource, res.Err); err != nil {
+							return err
+						}
 					}
 					errCount++
 					if criticalResources[res.Resource] {
@@ -244,12 +250,16 @@ Resource scoping:
 					}
 				} else if res.Warn != nil {
 					if humanFriendly {
-						fmt.Fprintf(os.Stderr, "  %s: warning: %v\n", res.Resource, res.Warn)
+						if _, err := fmt.Fprintf(os.Stderr, "  %s: warning: %v\n", res.Resource, res.Warn); err != nil {
+							return err
+						}
 					}
 					warnCount++
 				} else {
 					if humanFriendly {
-						fmt.Fprintf(os.Stderr, "  %s: %d synced (done)\n", res.Resource, res.Count)
+						if _, err := fmt.Fprintf(os.Stderr, "  %s: %d synced (done)\n", res.Resource, res.Count); err != nil {
+							return err
+						}
 					}
 					totalSynced += res.Count
 					successCount++
@@ -260,15 +270,21 @@ Resource scoping:
 			totalResources := successCount + warnCount + errCount
 			if humanFriendly {
 				if warnCount > 0 {
-					fmt.Fprintf(os.Stderr, "Sync complete: %d records across %d resources (%d warned, %.1fs)\n",
-						totalSynced, totalResources, warnCount, elapsed.Seconds())
+					if _, err := fmt.Fprintf(os.Stderr, "Sync complete: %d records across %d resources (%d warned, %.1fs)\n",
+						totalSynced, totalResources, warnCount, elapsed.Seconds()); err != nil {
+						return err
+					}
 				} else {
-					fmt.Fprintf(os.Stderr, "Sync complete: %d records across %d resources (%.1fs)\n",
-						totalSynced, totalResources, elapsed.Seconds())
+					if _, err := fmt.Fprintf(os.Stderr, "Sync complete: %d records across %d resources (%.1fs)\n",
+						totalSynced, totalResources, elapsed.Seconds()); err != nil {
+						return err
+					}
 				}
 			} else {
-				fmt.Fprintf(syncEventWriter, `{"event":"sync_summary","total_records":%d,"resources":%d,"success":%d,"warned":%d,"errored":%d,"duration_ms":%d}`+"\n",
-					totalSynced, totalResources, successCount, warnCount, errCount, elapsed.Milliseconds())
+				if _, err := fmt.Fprintf(syncEventWriter, `{"event":"sync_summary","total_records":%d,"resources":%d,"success":%d,"warned":%d,"errored":%d,"duration_ms":%d}`+"\n",
+					totalSynced, totalResources, successCount, warnCount, errCount, elapsed.Milliseconds()); err != nil {
+					return err
+				}
 			}
 
 			// Exit-code policy:
@@ -297,10 +313,14 @@ Resource scoping:
 			if errCount > 0 && !strict && criticalErrCount == 0 && successCount > 0 {
 				if !humanFriendly {
 					msg := fmt.Sprintf("%d resource(s) failed but exit code is 0 because the new default treats non-critical failures as warnings. Pass --strict to restore the old behavior, or annotate critical resources with x-critical: true. See CHANGELOG.", errCount)
-					fmt.Fprintf(syncEventWriter, `{"event":"sync_warning","reason":"exit_policy_default_changed","errored":%d,"message":"%s"}`+"\n",
-						errCount, strings.ReplaceAll(msg, `"`, `\"`))
+					if _, err := fmt.Fprintf(syncEventWriter, `{"event":"sync_warning","reason":"exit_policy_default_changed","errored":%d,"message":"%s"}`+"\n",
+						errCount, strings.ReplaceAll(msg, `"`, `\"`)); err != nil {
+						return err
+					}
 				} else {
-					fmt.Fprintf(os.Stderr, "warning: %d resource(s) failed but exit code is 0 because the new default treats non-critical failures as warnings. Pass --strict to restore the old behavior, or annotate critical resources with x-critical: true.\n", errCount)
+					if _, err := fmt.Fprintf(os.Stderr, "warning: %d resource(s) failed but exit code is 0 because the new default treats non-critical failures as warnings. Pass --strict to restore the old behavior, or annotate critical resources with x-critical: true.\n", errCount); err != nil {
+						return err
+					}
 				}
 			}
 			return nil
@@ -331,12 +351,15 @@ func syncResource(ctx context.Context, c interface {
 	RateLimit() float64
 }, db *store.Store, resource, sinceTS string, full bool, maxPages int, latestOnly bool, userParams *syncUserParams, syncEvents io.Writer) syncResult {
 	started := time.Now()
+	var totalCount int
 	if syncEvents == nil {
 		syncEvents = io.Discard
 	}
 
 	if !humanFriendly {
-		fmt.Fprintf(syncEvents, `{"event":"sync_start","resource":"%s"}`+"\n", resource)
+		if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_start","resource":"%s"}`+"\n", resource); writeErr != nil {
+			return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+		}
 	}
 
 	path, err := syncResourcePath(resource)
@@ -368,10 +391,14 @@ func syncResource(ctx context.Context, c interface {
 				Message:  fmt.Sprintf("path %s requires parent context (%s); resource skipped", path, strings.Join(missingKeys, ", ")),
 			}
 			payloadJSON, _ := json.Marshal(payload)
-			fmt.Fprintf(syncEvents, "%s\n", payloadJSON)
+			if _, writeErr := fmt.Fprintf(syncEvents, "%s\n", payloadJSON); writeErr != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+			}
 		} else {
-			fmt.Fprintf(os.Stderr, "  %s skipped (requires parent context: %s)\n",
-				resource, strings.Join(missingKeys, ", "))
+			if _, err := fmt.Fprintf(os.Stderr, "  %s skipped (requires parent context: %s)\n",
+				resource, strings.Join(missingKeys, ", ")); err != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+			}
 		}
 		return syncResult{
 			Resource: resource,
@@ -379,8 +406,6 @@ func syncResource(ctx context.Context, c interface {
 			Duration: time.Since(started),
 		}
 	}
-
-	var totalCount int
 
 	// Resume cursor from sync_state (unless --full cleared it)
 	existingCursor, lastSynced, _, _ := db.GetSyncState(resource)
@@ -400,9 +425,13 @@ func syncResource(ctx context.Context, c interface {
 	// when the user expected incremental behavior.
 	if effectiveSince != "" && sinceParam == "" {
 		if humanFriendly {
-			fmt.Fprintf(os.Stderr, "  %s: incremental sync ignored (endpoint declares no temporal filter; falling back to full pagination)\n", resource)
+			if _, err := fmt.Fprintf(os.Stderr, "  %s: incremental sync ignored (endpoint declares no temporal filter; falling back to full pagination)\n", resource); err != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+			}
 		} else {
-			fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"resource_not_incremental","message":"endpoint does not declare a temporal filter parameter; incremental sync has no effect for this resource"}`+"\n", resource)
+			if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"resource_not_incremental","message":"endpoint does not declare a temporal filter parameter; incremental sync has no effect for this resource"}`+"\n", resource); writeErr != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+			}
 		}
 		effectiveSince = ""
 	}
@@ -455,13 +484,17 @@ func syncResource(ctx context.Context, c interface {
 		if err != nil {
 			if w, ok := isSyncAccessWarning(err); ok {
 				if !humanFriendly {
-					fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","status":%d,"reason":"%s","message":"%s"}`+"\n",
-						resource, w.Status, w.Reason, strings.ReplaceAll(w.Message, `"`, `\"`))
+					if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","status":%d,"reason":"%s","message":"%s"}`+"\n",
+						resource, w.Status, w.Reason, strings.ReplaceAll(w.Message, `"`, `\"`)); writeErr != nil {
+						return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+					}
 				}
 				return syncResult{Resource: resource, Count: totalCount, Warn: fmt.Errorf("skipped %s: %s", resource, w.Reason), Duration: time.Since(started)}
 			}
 			if !humanFriendly {
-				fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err))
+				if _, writeErr := fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err)); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: errors.Join(err, writeErr), Duration: time.Since(started)}
+				}
 			}
 			return syncResult{Resource: resource, Count: totalCount, Err: fmt.Errorf("fetching %s: %w", resource, err), Duration: time.Since(started)}
 		}
@@ -474,7 +507,9 @@ func syncResource(ctx context.Context, c interface {
 		// sees a clean exit.
 		if isDryRunResponse(data) {
 			if !humanFriendly {
-				fmt.Fprintf(syncEvents, `{"event":"sync_dryrun","resource":"%s"}`+"\n", resource)
+				if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_dryrun","resource":"%s"}`+"\n", resource); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+				}
 			}
 			return syncResult{Resource: resource, Count: 0, Duration: time.Since(started)}
 		}
@@ -505,7 +540,9 @@ func syncResource(ctx context.Context, c interface {
 			// Single object response - try to store as-is
 			if err := upsertSingleObject(db, resource, data); err != nil {
 				if !humanFriendly {
-					fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err))
+					if _, writeErr := fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err)); writeErr != nil {
+						return syncResult{Resource: resource, Count: totalCount, Err: errors.Join(err, writeErr), Duration: time.Since(started)}
+					}
 				}
 				return syncResult{Resource: resource, Err: err, Duration: time.Since(started)}
 			}
@@ -527,7 +564,9 @@ func syncResource(ctx context.Context, c interface {
 		stored, extractFailures, err := upsertResourceBatch(db, resource, items)
 		if err != nil {
 			if !humanFriendly {
-				fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err))
+				if _, writeErr := fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err)); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: errors.Join(err, writeErr), Duration: time.Since(started)}
+				}
 			}
 			return syncResult{Resource: resource, Count: totalCount, Err: fmt.Errorf("upserting batch for %s: %w", resource, err), Duration: time.Since(started)}
 		}
@@ -542,9 +581,13 @@ func syncResource(ctx context.Context, c interface {
 		// pattern, or an unrecognized primary-key field name.
 		if len(items) > 0 && stored == 0 {
 			if humanFriendly {
-				fmt.Fprintf(os.Stderr, "warning: %s returned %d items but stored 0 — the local store will be empty for this resource. Likely cause: scalar item shape rather than objects with extractable IDs.\n", resource, len(items))
+				if _, err := fmt.Fprintf(os.Stderr, "warning: %s returned %d items but stored 0 — the local store will be empty for this resource. Likely cause: scalar item shape rather than objects with extractable IDs.\n", resource, len(items)); err != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+				}
 			} else {
-				fmt.Fprintf(syncEvents, `{"event":"sync_anomaly","resource":"%s","consumed":%d,"stored":0,"reason":"all_items_failed_id_extraction"}`+"\n", resource, len(items))
+				if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_anomaly","resource":"%s","consumed":%d,"stored":0,"reason":"all_items_failed_id_extraction"}`+"\n", resource, len(items)); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+				}
 			}
 			anomalyEmitted = true
 		} else if extractFailures > 0 && !anomalyEmitted {
@@ -553,9 +596,13 @@ func syncResource(ctx context.Context, c interface {
 			// sync run so users see the first occurrence of silent drops
 			// instead of waiting for total failure.
 			if humanFriendly {
-				fmt.Fprintf(os.Stderr, "\nwarning: %s had %d item(s) on this page with no extractable primary key — those rows were dropped silently. Annotate the spec with x-resource-id to fix.\n", resource, extractFailures)
+				if _, err := fmt.Fprintf(os.Stderr, "\nwarning: %s had %d item(s) on this page with no extractable primary key — those rows were dropped silently. Annotate the spec with x-resource-id to fix.\n", resource, extractFailures); err != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+				}
 			} else {
-				fmt.Fprintf(syncEvents, `{"event":"sync_anomaly","resource":"%s","consumed":%d,"stored":%d,"count":%d,"reason":"primary_key_unresolved"}`+"\n", resource, len(items), stored, extractFailures)
+				if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_anomaly","resource":"%s","consumed":%d,"stored":%d,"count":%d,"reason":"primary_key_unresolved"}`+"\n", resource, len(items), stored, extractFailures); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+				}
 			}
 			anomalyEmitted = true
 		}
@@ -567,15 +614,23 @@ func syncResource(ctx context.Context, c interface {
 		currentRate := c.RateLimit()
 		if humanFriendly {
 			if currentRate > 0 {
-				fmt.Fprintf(os.Stderr, "\r  %s: %d synced [%.1f req/s]", resource, atomic.LoadInt64(&progressCount), currentRate)
+				if _, err := fmt.Fprintf(os.Stderr, "\r  %s: %d synced [%.1f req/s]", resource, atomic.LoadInt64(&progressCount), currentRate); err != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+				}
 			} else {
-				fmt.Fprintf(os.Stderr, "\r  %s: %d synced", resource, atomic.LoadInt64(&progressCount))
+				if _, err := fmt.Fprintf(os.Stderr, "\r  %s: %d synced", resource, atomic.LoadInt64(&progressCount)); err != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+				}
 			}
 		} else {
 			if currentRate > 0 {
-				fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d,"rate_rps":%.1f}`+"\n", resource, atomic.LoadInt64(&progressCount), currentRate)
+				if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d,"rate_rps":%.1f}`+"\n", resource, atomic.LoadInt64(&progressCount), currentRate); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+				}
 			} else {
-				fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d}`+"\n", resource, atomic.LoadInt64(&progressCount))
+				if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d}`+"\n", resource, atomic.LoadInt64(&progressCount)); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+				}
 			}
 		}
 
@@ -589,9 +644,13 @@ func syncResource(ctx context.Context, c interface {
 		if maxPages > 0 && pagesFetched >= maxPages {
 			if !latestOnly {
 				if humanFriendly {
-					fmt.Fprintf(os.Stderr, "\n  %s: reached --max-pages limit (%d pages, %d items)\n", resource, maxPages, totalCount)
+					if _, err := fmt.Fprintf(os.Stderr, "\n  %s: reached --max-pages limit (%d pages, %d items)\n", resource, maxPages, totalCount); err != nil {
+						return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+					}
 				} else {
-					fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"max_pages_cap_hit","message":"reached --max-pages cap of %d; data may be truncated. Re-run with --max-pages 0 (unlimited) or higher to verify."}`+"\n", resource, maxPages)
+					if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"max_pages_cap_hit","message":"reached --max-pages cap of %d; data may be truncated. Re-run with --max-pages 0 (unlimited) or higher to verify."}`+"\n", resource, maxPages); writeErr != nil {
+						return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+					}
 				}
 			}
 			// Compute the resume position so the post-loop final SaveSyncState
@@ -623,9 +682,13 @@ func syncResource(ctx context.Context, c interface {
 		// non-empty cursor on its own.
 		if nextCursor != "" && nextCursor == lastNextCursor {
 			if humanFriendly {
-				fmt.Fprintf(os.Stderr, "\n  %s: API returned the same next cursor across two pages; aborting to prevent budget waste.\n", resource)
+				if _, err := fmt.Fprintf(os.Stderr, "\n  %s: API returned the same next cursor across two pages; aborting to prevent budget waste.\n", resource); err != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+				}
 			} else {
-				fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"stuck_pagination","message":"API returned the same next cursor across two pages for resource %s; aborting to prevent budget waste."}`+"\n", resource, resource)
+				if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_warning","resource":"%s","reason":"stuck_pagination","message":"API returned the same next cursor across two pages for resource %s; aborting to prevent budget waste."}`+"\n", resource, resource); writeErr != nil {
+					return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+				}
 			}
 			break
 		}
@@ -654,7 +717,9 @@ func syncResource(ctx context.Context, c interface {
 		// Save cursor after each page for resumability
 		if err := db.SaveSyncState(resource, nextCursor, totalCount); err != nil {
 			// Non-fatal: log and continue
-			fmt.Fprintf(os.Stderr, "\nwarning: failed to save sync state for %s: %v\n", resource, err)
+			if _, err := fmt.Fprintf(os.Stderr, "\nwarning: failed to save sync state for %s: %v\n", resource, err); err != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+			}
 		}
 
 		cursor = nextCursor
@@ -680,14 +745,20 @@ func syncResource(ctx context.Context, c interface {
 	// controlled repro.
 	if consumedTotal > 0 && totalCount == 0 && extractFailureTotal < consumedTotal {
 		if humanFriendly {
-			fmt.Fprintf(os.Stderr, "\nwarning: %s consumed %d items, extracted %d primary keys, but stored 0 rows — extraction succeeded yet nothing landed. Investigate FTS triggers / transaction rollback / encoding.\n", resource, consumedTotal, consumedTotal-extractFailureTotal)
+			if _, err := fmt.Fprintf(os.Stderr, "\nwarning: %s consumed %d items, extracted %d primary keys, but stored 0 rows — extraction succeeded yet nothing landed. Investigate FTS triggers / transaction rollback / encoding.\n", resource, consumedTotal, consumedTotal-extractFailureTotal); err != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: err, Duration: time.Since(started)}
+			}
 		} else {
-			fmt.Fprintf(syncEvents, `{"event":"sync_anomaly","resource":"%s","consumed":%d,"stored":0,"extract_failures":%d,"reason":"stored_count_zero_after_extraction"}`+"\n", resource, consumedTotal, extractFailureTotal)
+			if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_anomaly","resource":"%s","consumed":%d,"stored":0,"extract_failures":%d,"reason":"stored_count_zero_after_extraction"}`+"\n", resource, consumedTotal, extractFailureTotal); writeErr != nil {
+				return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+			}
 		}
 	}
 
 	if !humanFriendly {
-		fmt.Fprintf(syncEvents, `{"event":"sync_complete","resource":"%s","total":%d,"duration_ms":%d}`+"\n", resource, totalCount, time.Since(started).Milliseconds())
+		if _, writeErr := fmt.Fprintf(syncEvents, `{"event":"sync_complete","resource":"%s","total":%d,"duration_ms":%d}`+"\n", resource, totalCount, time.Since(started).Milliseconds()); writeErr != nil {
+			return syncResult{Resource: resource, Count: totalCount, Err: writeErr, Duration: time.Since(started)}
+		}
 	}
 
 	return syncResult{Resource: resource, Count: totalCount, Duration: time.Since(started)}
@@ -1256,37 +1327,6 @@ var dataEnvelopeKeys = []string{"data", "Data", "result", "Result"}
 var pageMetadataArrayKeys = map[string]bool{
 	"errors": true, "Errors": true,
 	"warnings": true, "Warnings": true,
-}
-
-var pageEnvelopeMetadataKeys = map[string]bool{
-	// list wrappers themselves
-	"data": true, "results": true, "items": true,
-	"Data": true, "Results": true, "Items": true,
-	// pagination cursors / tokens
-	"next_cursor": true, "nextCursor": true, "NextCursor": true,
-	"next_page_token": true, "nextPageToken": true, "NextPageToken": true,
-	"page_token": true, "pageToken": true, "PageToken": true,
-	"end_cursor": true, "endCursor": true, "EndCursor": true,
-	"start_cursor": true, "startCursor": true, "StartCursor": true,
-	"cursor": true, "Cursor": true, "after": true, "After": true, "before": true, "Before": true,
-	// has-more flags and page numbers
-	"has_more": true, "hasMore": true, "HasMore": true,
-	"has_next": true, "hasNext": true, "HasNext": true,
-	"next_page": true, "nextPage": true, "NextPage": true,
-	"previous_page": true, "previousPage": true, "PreviousPage": true,
-	"page": true, "Page": true, "page_size": true, "pageSize": true, "PageSize": true,
-	"per_page": true, "perPage": true, "PerPage": true,
-	// counts / totals
-	"total": true, "Total": true, "count": true, "Count": true, "size": true, "Size": true,
-	"total_count": true, "totalCount": true, "TotalCount": true,
-	// JSend / common status envelopes
-	"success": true, "status": true, "message": true, "error": true, "errors": true,
-	"warnings": true, "Warnings": true, "ok": true, "Ok": true,
-	// wrapper objects
-	"links": true, "meta": true, "pagination": true,
-	"response_metadata": true, "paging": true,
-	// links shape
-	"next": true, "prev": true, "previous": true, "first": true, "last": true,
 }
 
 // criticalResources is the template-time projection of per-resource Critical

@@ -4,6 +4,7 @@
 package client
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -39,9 +40,9 @@ func TestCheckRedirect_StripsCustomHeadersCrossHost(t *testing.T) {
 	cfg := &config.Config{
 		BaseURL: upstream.URL,
 		Headers: map[string]string{
-			"X-API-Key":     "secret-api-key-value",
-			"X-Auth-Token":  "secret-token-value",
-			"X-Trace-Id":    "trace-123", // non-credential; also stripped because we can't tell which is which
+			"X-API-Key":    "secret-api-key-value",
+			"X-Auth-Token": "secret-token-value",
+			"X-Trace-Id":   "trace-123", // non-credential; also stripped because we can't tell which is which
 		},
 	}
 	c := New(cfg, 5*time.Second, 0)
@@ -59,7 +60,7 @@ func TestCheckRedirect_StripsCustomHeadersCrossHost(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Do: %v", err)
 	}
-	resp.Body.Close()
+	closeTestResource(t, resp.Body)
 
 	if downstreamHeaders == nil {
 		t.Fatalf("downstream did not receive the redirected request")
@@ -110,7 +111,7 @@ func TestCheckRedirect_PreservesCustomHeadersSameHost(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Do: %v", err)
 	}
-	resp.Body.Close()
+	closeTestResource(t, resp.Body)
 
 	if got := seenAtFinal.Get("X-API-Key"); got != "same-host-keep" {
 		t.Errorf("same-host hop dropped X-API-Key; got %q, want same-host-keep", got)
@@ -118,5 +119,12 @@ func TestCheckRedirect_PreservesCustomHeadersSameHost(t *testing.T) {
 	if !strings.HasSuffix(strings.TrimRight(srv.URL, "/"), srv.URL[len("http://"):]) {
 		// Sanity: same-host case really used a same-host redirect target.
 		t.Fatalf("test wiring broken: redirect should have been same-host")
+	}
+}
+
+func closeTestResource(t *testing.T, closer io.Closer) {
+	t.Helper()
+	if err := closer.Close(); err != nil {
+		t.Errorf("closing test resource: %v", err)
 	}
 }

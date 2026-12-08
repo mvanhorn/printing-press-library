@@ -210,9 +210,13 @@ func renderWhich(cmd *cobra.Command, flags *rootFlags, matches []whichMatch) err
 		}
 		return printJSONFiltered(w, map[string]any{"matches": matches}, flags)
 	}
-	fmt.Fprintf(w, "%-24s  %-8s  %s\n", "COMMAND", "SCORE", "DESCRIPTION")
+	if _, err := fmt.Fprintf(w, "%-24s  %-8s  %s\n", "COMMAND", "SCORE", "DESCRIPTION"); err != nil {
+		return err
+	}
 	for _, m := range matches {
-		fmt.Fprintf(w, "%-24s  %-8d  %s\n", m.Entry.Command, m.Score, m.Entry.Description)
+		if _, err := fmt.Fprintf(w, "%-24s  %-8d  %s\n", m.Entry.Command, m.Score, m.Entry.Description); err != nil {
+			return err
+		}
 	}
 	return nil
 }
