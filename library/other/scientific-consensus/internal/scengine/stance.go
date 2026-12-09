@@ -75,9 +75,25 @@ var (
 	baselineNegationCues = regexp.MustCompile(`(?i)\b(?:no|not|never|neither|nor|cannot|fail(?:s|ed|ing)?|lack\w*|non-?significant\w*|insignificant\w*|\w+n['\x{2019}]t)\b`)
 
 	// negationPseudoCues look like negation but introduce, not cancel, a
-	// finding ("not only improved ...", "no longer deteriorating"). Removed from
-	// the look-back window before baselineNegationCues is applied.
-	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change)\b`)
+	// finding ("not only improved ...", "no longer deteriorating"). Each word of
+	// a match is replaced by a filler word before baselineNegationCues is
+	// applied. "whether or not" and "or not" pose a question, they negate
+	// nothing.
+	// The exemption for patient descriptions is limited to enrollment
+	// descriptions after "with" ("with no history of", "with no family history
+	// of", "with no prior", "with no previous", "with no known"): they say who
+	// was enrolled and negate no finding. A bare "no known effective treatment"
+	// or "no previous trial showed" stays a negation. The matched words are
+	// replaced by filler words in the sentence before the word window is cut,
+	// so a long description ("with no known history of severe allergies") never
+	// loses its "with" to the window edge, and the word distances stay the same,
+	// so the window never reaches an earlier unrelated "no".
+	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change|whether or not|or not|with no (?:personal |family )?history of|with no prior|with no previous|with no known)\b`)
+
+	// pseudoCueWord is one word of a negationPseudoCues match, split on spaces
+	// as baselineBack splits words. Each is replaced by the filler "x", which
+	// no cue list matches, so the word count before the cue stays the same.
+	pseudoCueWord = regexp.MustCompile(`[^ ]+`)
 
 	// negationNotYet folds "not yet" into "not" before the clause-end cut:
 	// "not yet effective" is a negation, and "yet" there starts no new clause.
@@ -152,6 +168,10 @@ const (
 	// searched for. Deliberately short: "does not increase the risk" must be
 	// caught, "no benefit was seen, but mortality increased" must not be.
 	negationLookback = 25
+
+	// baselineNegationWindowWords bounds the baseline's negation look-back in
+	// words (see baselineBack); the harm branch keeps negationLookback.
+	baselineNegationWindowWords = 5
 
 	// claimStemLen truncates content tokens so inflected forms still match
 	// ("sweeteners" -> "sweete" matches "sweetener" and "sweetened").
@@ -232,17 +252,53 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 }
 
 // baselineSupportNegated reports whether the support cue starting at byte at is
-// negated within its clause: a baselineNegationCues word in the look-back
-// window (same window as the harm branch), after pseudo-negations are removed
-// and cut at the last clause-ending word.
+// negated within its clause: a baselineNegationCues word in the word window
+// before the cue (baselineBack), taken after every word of a pseudo-negation in
+// the sentence before the cue is replaced by a filler word, which keeps the
+// word distances, then cut at the last clause-ending word and then at the last
+// comma.
 func baselineSupportNegated(hay string, at int) bool {
 	sentStart, _ := sentenceBounds(hay, at)
-	w := negationPseudoCues.ReplaceAllString(backWindow(hay, at, sentStart), " ")
+	prefix := negationPseudoCues.ReplaceAllStringFunc(hay[sentStart:at], func(m string) string {
+		return pseudoCueWord.ReplaceAllString(m, "x")
+	})
+	w := baselineBack(prefix, len(prefix), 0)
 	w = negationNotYet.ReplaceAllString(w, "not")
 	if ends := negationClauseEnd.FindAllStringIndex(w, -1); len(ends) > 0 {
 		w = w[ends[len(ends)-1][1]:]
 	}
+	// A comma ends the negation scope: "no side effects, and X improved".
+	if k := strings.LastIndexByte(w, ','); k >= 0 {
+		w = w[k+1:]
+	}
 	return baselineNegationCues.MatchString(w)
+}
+
+// baselineBack returns the words before the cue at byte at, walking back from
+// the cue and never crossing sentStart. It stops at the first word past
+// baselineNegationWindowWords and keeps that word, so the window holds up to
+// baselineNegationWindowWords+1 whole words; a word is never cut in half.
+func baselineBack(hay string, at, sentStart int) string {
+	if sentStart < 0 {
+		sentStart = 0
+	}
+	seg := hay[sentStart:at]
+	n := 0
+	i := len(seg)
+	for i > 0 {
+		j := strings.LastIndexByte(seg[:i], ' ')
+		if j < 0 {
+			return seg
+		}
+		if j < i-1 {
+			n++
+			if n > baselineNegationWindowWords {
+				return seg[j:]
+			}
+		}
+		i = j
+	}
+	return seg
 }
 
 // countBaselineNull counts null findings for the claim-agnostic baseline:

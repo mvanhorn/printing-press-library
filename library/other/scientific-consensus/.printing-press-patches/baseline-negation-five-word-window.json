@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "baseline-negation-five-word-window",
+  "applied_at": "2026-12-07",
+  "base_run_id": "20260620-165352-e55cec69",
+  "base_printing_press_version": "4.24.0",
+  "summary": "The claim-agnostic baseline counts a support cue as negated only when the negation sits a few words before it in the same sentence and clause, and phrases that only look like negation, such as a 'whether or not' question or a 'with no ...' enrollment description, negate nothing.",
+  "reason": "A character look-back missed negations a few words back, so null findings ('no evidence that the treatment reduced') read as support; a wider window without those limits let an earlier unrelated 'no', or a description of who was enrolled, turn genuine support into refuting.",
+  "files": [
+    "internal/scengine/stance.go",
+    "internal/scengine/stance_baseline_negation_window_test.go",
+    "internal/scengine/stance_baseline_negation_test.go"
+  ],
+  "validated_outcome": "go test ./... passes, and filling each pseudo-cue word before the window is cut changes none of the 306 stored works. Long 'with no ...' descriptions and an earlier unrelated 'no' ('No patients withdrew and treatment was not only effective') stay supporting; bare 'no known'/'no previous' stay refuting. Deleting the cues fails the earlier-'no' shapes, cutting the window first fails the long descriptions, and a 2-word window fails the negation shapes."
+}
