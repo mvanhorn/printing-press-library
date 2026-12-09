@@ -209,6 +209,8 @@ func newAudioGenerateCmd(flags *rootFlags) *cobra.Command {
 			}
 			if !flags.dryRun && statusCode >= 200 && statusCode < 300 && (partialFailure == nil || flags.allowPartialFailure) {
 				writeMutationResponseToStore(cmd.Context(), "audio", data, "")
+				// PATCH(yir-generate-ledger): make the submitted job visible to 'ledger'.
+				yirRecordJob(cmd.Context(), data, map[string]any{"created_by": "audio generate", "type": "audio"}, cmd.ErrOrStderr())
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				// Check if response contains an array (directly or wrapped in "data")

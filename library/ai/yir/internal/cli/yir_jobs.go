@@ -355,7 +355,8 @@ func yirJobOutcomeErr(job yirJobView) error {
 // saved paths, idempotency key) into the local store. Recording is best
 // effort: a store failure is reported on stderr and never fails the command.
 func yirRecordJob(ctx context.Context, raw json.RawMessage, local map[string]any, warn io.Writer) {
-	if cliutil.IsVerifyEnv() {
+	// YIR_NO_LOCAL_DATA=1 promises that no API data is written locally.
+	if cliutil.IsVerifyEnv() || localDataDisabled() {
 		return
 	}
 	if err := yirRecordJobErr(ctx, defaultDBPath("yir-pp-cli"), raw, local); err != nil && warn != nil {

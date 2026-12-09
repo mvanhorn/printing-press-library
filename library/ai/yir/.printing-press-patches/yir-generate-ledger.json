@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "yir-generate-ledger",
+  "applied_at": "2026-12-08",
+  "base_run_id": "20261208-184103-dda285db",
+  "base_printing_press_version": "4.36.2",
+  "summary": "images, videos, audio and 3d generate also record the submitted job in the local job ledger, so 'ledger' lists jobs created outside 'run'.",
+  "reason": "The generated generate commands store responses under their media resource names, while 'ledger' reads resource type 'job'; the gateway has no list-my-jobs endpoint.",
+  "files": [
+    "internal/cli/images_generate.go",
+    "internal/cli/videos_generate.go",
+    "internal/cli/audio_generate.go",
+    "internal/cli/3d_generate.go"
+  ],
+  "call_sites": [
+    "PATCH(yir-generate-ledger)"
+  ],
+  "validated_outcome": "go vet and go test ./... pass; yirRecordJob is the same recorder run, wait and download use.",
+  "first_applied_at": "2026-12-08"
+}

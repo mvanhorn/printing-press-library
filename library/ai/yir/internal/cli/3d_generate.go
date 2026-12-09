@@ -209,6 +209,8 @@ func newV3dGenerateCmd(flags *rootFlags) *cobra.Command {
 			}
 			if !flags.dryRun && statusCode >= 200 && statusCode < 300 && (partialFailure == nil || flags.allowPartialFailure) {
 				writeMutationResponseToStore(cmd.Context(), "3d", data, "")
+				// PATCH(yir-generate-ledger): make the submitted job visible to 'ledger'.
+				yirRecordJob(cmd.Context(), data, map[string]any{"created_by": "3d generate", "type": "3d"}, cmd.ErrOrStderr())
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				// Check if response contains an array (directly or wrapped in "data")

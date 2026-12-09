@@ -213,6 +213,8 @@ func newImagesGenerateCmd(flags *rootFlags) *cobra.Command {
 			}
 			if !flags.dryRun && statusCode >= 200 && statusCode < 300 && (partialFailure == nil || flags.allowPartialFailure) {
 				writeMutationResponseToStore(cmd.Context(), "images", data, "")
+				// PATCH(yir-generate-ledger): make the submitted job visible to 'ledger'.
+				yirRecordJob(cmd.Context(), data, map[string]any{"created_by": "images generate", "type": "image"}, cmd.ErrOrStderr())
 			}
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				// Check if response contains an array (directly or wrapped in "data")

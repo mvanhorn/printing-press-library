@@ -237,7 +237,12 @@ failed (including a job still running when --max-wait ran out).`),
 				for _, f := range files {
 					fmt.Fprintf(cmd.OutOrStdout(), "saved %s\n", f.Path)
 				}
-			} else if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "job_id", "status", "model", "final_provider", "quoted_amount", "charged_usd", "files", "error_code"); err != nil {
+				if len(files) == 0 && job.Result != nil {
+					for _, f := range job.Result.Files {
+						fmt.Fprintf(cmd.OutOrStdout(), "result %s\n", f.URL)
+					}
+				}
+			} else if err := printJSONFilteredKeep(cmd.OutOrStdout(), out, flags, "job_id", "status", "model", "final_provider", "quoted_amount", "charged_usd", "files", "result_urls", "error_code"); err != nil {
 				return err
 			}
 			return yirJobOutcomeErr(job)

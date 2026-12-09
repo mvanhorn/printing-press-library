@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -103,4 +104,14 @@ func TestYirLedgerRowsEmpty(t *testing.T) {
 func itoa(n int64) string {
 	b, _ := json.Marshal(n)
 	return strings.TrimSpace(string(b))
+}
+
+func TestYirRecordJobHonoursNoLocalData(t *testing.T) {
+	testenv.Isolate(t)
+	t.Setenv("PRINTING_PRESS_VERIFY", "")
+	t.Setenv(noLocalDataEnvVar, "1")
+	yirRecordJob(context.Background(), json.RawMessage(`{"id":"123","status":"queued","model":"m"}`), nil, nil)
+	if _, err := os.Stat(defaultDBPath("yir-pp-cli")); !os.IsNotExist(err) {
+		t.Fatalf("YIR_NO_LOCAL_DATA=1 must not create the local store; stat err = %v", err)
+	}
 }
