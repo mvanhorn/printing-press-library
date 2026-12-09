@@ -9,6 +9,12 @@
     "handle": "CleverAI-ZH",
     "name": "Stephan Stoeber"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "cleverai-zh",
   "printer": "CleverAI-ZH",
   "printer_name": "Stephan Stoeber",
