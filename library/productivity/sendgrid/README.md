@@ -7,6 +7,7 @@ Built from the official twilio/sendgrid-oai spec, sendgrid-pp-cli mirrors the fu
 Learn more at [Twilio SendGrid](https://support.sendgrid.com/hc/en-us).
 
 Created by [@natekettles](https://github.com/natekettles) (Nathan Kettles).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 
