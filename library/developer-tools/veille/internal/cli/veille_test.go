@@ -123,6 +123,20 @@ func TestDecideSignup(t *testing.T) {
 	if d, _ := decideSignup(&checkResult{Kind: "email", Skipped: "not an email address"}, nil, nil, th); d != "block" {
 		t.Fatalf("malformed email = %s, want block", d)
 	}
+	// --review-risk applies to the score of an otherwise clean email that
+	// summarize labels risky at the default 50.
+	scored := result("email", `{"disposable":false,"risk_score":60,"dns":{"mx":true}}`)
+	if d, r := decideSignup(scored, nil, nil, th); d != "review" || !strings.Contains(strings.Join(r, ","), "risk score 60") {
+		t.Fatalf("score 60 at --review-risk 50 = %s %v, want review", d, r)
+	}
+	high := signupThresholds{BlockThreat: 75, ReviewThreat: 40, ReviewRisk: 80}
+	if d, r := decideSignup(scored, nil, nil, high); d != "allow" {
+		t.Fatalf("score 60 at --review-risk 80 = %s %v, want allow", d, r)
+	}
+	role := result("email", `{"disposable":false,"risk_score":60,"role_account":true,"dns":{"mx":true}}`)
+	if d, r := decideSignup(role, nil, nil, high); d != "review" || !strings.Contains(strings.Join(r, ","), "role account") || strings.Contains(strings.Join(r, ","), "risk score") {
+		t.Fatalf("role account at --review-risk 80 = %s %v, want review for the role account only", d, r)
+	}
 }
 
 func TestNameMatch(t *testing.T) {

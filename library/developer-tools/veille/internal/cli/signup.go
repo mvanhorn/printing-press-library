@@ -54,7 +54,26 @@ func decideSignup(email, ip, phone *checkResult, t signupThresholds) (string, []
 		case "disposable", "invalid":
 			block = append(block, "email: "+why)
 		case "risky":
-			review = append(review, "email: "+why)
+			// summarize marks an email risky at the default score of 50, so
+			// apply --review-risk to the score separately from the other
+			// warning signs (role account, relay domain, typo, API verdict).
+			signs := make([]string, 0, len(email.Reasons))
+			for _, r := range email.Reasons {
+				if !strings.HasPrefix(r, "risk score ") {
+					signs = append(signs, r)
+				}
+			}
+			overScore := email.Score != nil && *email.Score >= t.ReviewRisk
+			if overScore {
+				signs = append(signs, fmt.Sprintf("risk score %d", *email.Score))
+			}
+			switch {
+			case len(signs) > 0:
+				review = append(review, "email: "+strings.Join(signs, ", "))
+			case email.Kind == "emailq" || email.Score == nil:
+				// The API itself qualified the mailbox as risky.
+				review = append(review, "email: "+why)
+			}
 		case "unknown":
 			review = append(review, "email: deliverability unknown")
 		default:
