@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-09
+
+- feat(scientific-consensus): five-word negation window for baseline stance (#2648).
+
 ## 2026.12.2 - 2026-12-08
 
 - fix(scientific-consensus): baseline stance skips negated support cues (#2645).
