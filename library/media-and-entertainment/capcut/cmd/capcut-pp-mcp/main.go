@@ -14,7 +14,7 @@ import (
 )
 
 // version is the printed MCP server's version, overridable at build time via ldflags.
-var version = "0.0.0-dev"
+var version = "2026.12.1"
 
 func main() {
 	if err := cli.BindMCPServerProfile(); err != nil {

@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-09
+
+- fix(notion): send blocks children append --position as a position object (#2651).
+
 ## 2026.10.1 - 2026-10-08
 
 - docs(notion): document data-sources query post-database in SKILL.md (#2279).

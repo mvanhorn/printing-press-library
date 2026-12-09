@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "notion",
   "cli_name": "notion-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-08T08:49:24Z",
-  "source_commit": "23ffe1396b8a9b3c2d7c66ac3029976e38504700",
+  "version": "2026.12.1",
+  "released_at": "2026-12-09T09:58:05Z",
+  "source_commit": "7ce47de91918a5237b687c248a94cf478bb96786",
   "printing_press_version": "4.0.6",
   "run_id": "20260508-225745",
   "changes": [
     {
-      "title": "docs(notion): document data-sources query post-database in SKILL.md",
-      "pr": 2279,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2279",
-      "commit": "23ffe1396b8a9b3c2d7c66ac3029976e38504700"
+      "title": "fix(notion): send blocks children append --position as a position object",
+      "pr": 2651,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2651",
+      "commit": "7ce47de91918a5237b687c248a94cf478bb96786"
     }
   ]
 }
