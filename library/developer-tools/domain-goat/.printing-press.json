@@ -9,6 +9,12 @@
     "handle": "mitch-nick",
     "name": "Mitch Nick"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "mitch-nick",
   "printer": "mitch-nick",
   "printer_name": "Mitch Nick",

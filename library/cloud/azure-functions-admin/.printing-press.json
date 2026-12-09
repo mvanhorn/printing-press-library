@@ -5,6 +5,12 @@
   "api_name": "azure-functions-admin",
   "display_name": "Azure Functions",
   "cli_name": "azure-functions-admin-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "dhilip-subramanian",
   "printer": "sdhilip200",
   "printer_name": "Dhilip Subramanian",
