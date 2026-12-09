@@ -1,0 +1,262 @@
+{
+  "api_name": "chartquery",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "chartquery-cli",
+      "url": "https://github.com/chartquery/chartquery-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 22,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "chartquery-mcp",
+      "url": "https://github.com/chartquery/chartquery-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 20,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "chartquery-python",
+      "url": "https://github.com/chartquery/chartquery-python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "chartquery-node",
+      "url": "https://github.com/chartquery/chartquery-node",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-09T12:06:15Z",
+  "novel_features": [
+    {
+      "name": "CSV to chart",
+      "command": "plot",
+      "description": "Turn a CSV or JSON file into a bar, line, pie or other chart image in one command, without writing a Chart.js config.",
+      "rationale": "Builds the chart config from file columns and records every render locally, so an identical chart is returned from disk instead of paying again.",
+      "example": "chartquery-pp-cli plot --labels Jan,Feb,Mar --data 12,15,9 --type bar --json",
+      "why_it_matters": "Reach for it when an agent has tabular data and needs a picture of it, not a hand-built chart config.",
+      "group": "Data and sources to images"
+    },
+    {
+      "name": "Incremental diagram build",
+      "command": "build",
+      "description": "Render every mermaid, d2, plantuml and graphviz source in a docs folder to SVG or PNG next to it, re-rendering only the files that changed.",
+      "rationale": "Keeps the source hash of every rendered file in the local store; no endpoint takes a folder or knows what was rendered before.",
+      "example": "chartquery-pp-cli build --source 'graph TD; Start--\u003eReview--\u003eDone' --engine mermaid --json",
+      "why_it_matters": "Use it in docs-as-code repos and CI instead of installing mermaid-cli, a JVM for PlantUML and the d2 binary.",
+      "group": "Data and sources to images"
+    },
+    {
+      "name": "Free re-render of a shared chart",
+      "command": "refill",
+      "description": "Update a shared chart with new labels, first-series data, title or size for free, through its public render link.",
+      "rationale": "Maps file columns onto the template overrides of the public chart render by id and tracks the share's expiry from the local ledger.",
+      "example": "chartquery-pp-cli refill latest --labels Mon,Tue,Wed --data 3,5,8 --json",
+      "why_it_matters": "Use it for recurring reports: the first render costs credits, updates within three days cost nothing.",
+      "group": "Shares and credits"
+    },
+    {
+      "name": "Share ledger",
+      "command": "shares",
+      "description": "See every chart, diagram, QR code, barcode or label shared through this CLI, its links, and when each one expires.",
+      "rationale": "The API has no list endpoint; every share answer this CLI receives (plot --share, chart create --share, qrcode --share, any renderer) is recorded with its links and its 3-day expiry.",
+      "example": "chartquery-pp-cli shares --expiring 24h --json",
+      "why_it_matters": "Use it before posting or re-posting a link, to know whether it is still alive.",
+      "group": "Shares and credits"
+    },
+    {
+      "name": "Credit spend breakdown",
+      "command": "spend",
+      "description": "Credits this CLI spent per endpoint, day, kind or command, credits saved by reuse, and the balance left in the current period.",
+      "rationale": "Joins the local ledger of every billable call with the live usage endpoint.",
+      "example": "chartquery-pp-cli spend --since 7d --json",
+      "why_it_matters": "Use it to explain a credit burn or to check room before a large build or batch.",
+      "group": "Shares and credits"
+    },
+    {
+      "name": "Printer command lint",
+      "command": "label lint",
+      "description": "Validate and summarize a set of ZPL, TSC or EPL printer files in one pass, with a non-zero exit when any file has errors.",
+      "rationale": "Runs validate and parse for each file and folds them into one report; the API checks one source per call.",
+      "example": "chartquery-pp-cli label lint --source '^XA^FO10,10^A0N,20,20^FDHello^FS^XZ' --language zpl --json",
+      "why_it_matters": "Use it before a print run or in CI so a broken label template never reaches a printer.",
+      "group": "Label printing"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "CSV to chart",
+      "command": "plot",
+      "description": "Turn a CSV or JSON file into a bar, line, pie or other chart image in one command, without writing a Chart.js config.",
+      "rationale": "Builds the chart config from file columns and records every render locally, so an identical chart is returned from disk instead of paying again.",
+      "example": "chartquery-pp-cli plot --labels Jan,Feb,Mar --data 12,15,9 --type bar --json",
+      "why_it_matters": "Reach for it when an agent has tabular data and needs a picture of it, not a hand-built chart config.",
+      "group": "Data and sources to images"
+    },
+    {
+      "name": "Incremental diagram build",
+      "command": "build",
+      "description": "Render every mermaid, d2, plantuml and graphviz source in a docs folder to SVG or PNG next to it, re-rendering only the files that changed.",
+      "rationale": "Keeps the source hash of every rendered file in the local store; no endpoint takes a folder or knows what was rendered before.",
+      "example": "chartquery-pp-cli build --source 'graph TD; Start--\u003eReview--\u003eDone' --engine mermaid --json",
+      "why_it_matters": "Use it in docs-as-code repos and CI instead of installing mermaid-cli, a JVM for PlantUML and the d2 binary.",
+      "group": "Data and sources to images"
+    },
+    {
+      "name": "Free re-render of a shared chart",
+      "command": "refill",
+      "description": "Update a shared chart with new labels, first-series data, title or size for free, through its public render link.",
+      "rationale": "Maps file columns onto the template overrides of the public chart render by id and tracks the share's expiry from the local ledger.",
+      "example": "chartquery-pp-cli refill latest --labels Mon,Tue,Wed --data 3,5,8 --json",
+      "why_it_matters": "Use it for recurring reports: the first render costs credits, updates within three days cost nothing.",
+      "group": "Shares and credits"
+    },
+    {
+      "name": "Share ledger",
+      "command": "shares",
+      "description": "See every chart, diagram, QR code, barcode or label shared through this CLI, its links, and when each one expires.",
+      "rationale": "The API has no list endpoint; every share answer this CLI receives (plot --share, chart create --share, qrcode --share, any renderer) is recorded with its links and its 3-day expiry.",
+      "example": "chartquery-pp-cli shares --expiring 24h --json",
+      "why_it_matters": "Use it before posting or re-posting a link, to know whether it is still alive.",
+      "group": "Shares and credits"
+    },
+    {
+      "name": "Credit spend breakdown",
+      "command": "spend",
+      "description": "Credits this CLI spent per endpoint, day, kind or command, credits saved by reuse, and the balance left in the current period.",
+      "rationale": "Joins the local ledger of every billable call with the live usage endpoint.",
+      "example": "chartquery-pp-cli spend --since 7d --json",
+      "why_it_matters": "Use it to explain a credit burn or to check room before a large build or batch.",
+      "group": "Shares and credits"
+    },
+    {
+      "name": "Printer command lint",
+      "command": "label lint",
+      "description": "Validate and summarize a set of ZPL, TSC or EPL printer files in one pass, with a non-zero exit when any file has errors.",
+      "rationale": "Runs validate and parse for each file and folds them into one report; the API checks one source per call.",
+      "example": "chartquery-pp-cli label lint --source '^XA^FO10,10^A0N,20,20^FDHello^FS^XZ' --language zpl --json",
+      "why_it_matters": "Use it before a print run or in CI so a broken label template never reaches a printer.",
+      "group": "Label printing"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "CHARTQUERY_API_KEY"
+  },
+  "narrative": {
+    "display_name": "ChartQuery",
+    "headline": "Charts, diagrams, QR codes, barcodes and thermal labels from the terminal, plus CSV-to-chart, incremental diagram builds, free share re-renders and printer-file lint that never pay twice for the same image.",
+    "value_prop": "Every ChartQuery endpoint is a command; image renderers write PNG, SVG or PDF to a file with --deliver file:\u003cpath\u003e. On top: plot turns a CSV into a chart, build renders a docs folder of mermaid/d2/plantuml/graphviz sources incrementally, refill updates a shared chart for free, shares tracks link expiry, spend explains credit use, and label lint checks printer files before a print run.",
+    "quickstart": [
+      {
+        "command": "chartquery-pp-cli doctor --dry-run",
+        "comment": "Check config and auth wiring without a network call"
+      },
+      {
+        "command": "chartquery-pp-cli usage --select credits,period",
+        "comment": "Free call: confirms the key works and shows the remaining credits"
+      },
+      {
+        "command": "chartquery-pp-cli qrcode --data https://www.chartquery.com --format png --deliver file:qr.png",
+        "comment": "A QR code to a file (3 credits)"
+      },
+      {
+        "command": "chartquery-pp-cli plot sales.csv --type bar --x month --y revenue -o revenue.png",
+        "comment": "A chart from a CSV; the same command again costs nothing"
+      },
+      {
+        "command": "chartquery-pp-cli build docs --format svg --dry-run",
+        "comment": "List the diagram sources that would be rendered and their credit cost"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 with 'Rate limit exceeded'",
+        "fix": "Slow down or lower --concurrency on batch and build; ChartQuery also uses 401 for rate limiting"
+      },
+      {
+        "symptom": "HTTP 402 Payment required",
+        "fix": "Out of credits: check chartquery-pp-cli usage and top up in the dashboard"
+      },
+      {
+        "symptom": "binary response cannot be rendered as structured output",
+        "fix": "Image commands write files: add --deliver file:out.png (or -o on plot, build, refill, request). For a share link, drop --json on generated renderers (chart create --share, qrcode --share) or use plot --share --json"
+      },
+      {
+        "symptom": "HTTP 403 on stats",
+        "fix": "Engine stats are enabled per account; contact ChartQuery support to activate them"
+      },
+      {
+        "symptom": "refill answers 410 Gone",
+        "fix": "Shares expire after three days: render again with plot --share and use the new id"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent or a script needs an image from data or source: a chart from a CSV or a Chart.js config, a diagram from mermaid/d2/plantuml/graphviz source, a styled QR code or barcode, or a thermal label preview. It also validates, parses, converts and compiles TSC/ZPL/EPL printer commands, tracks shared links and their expiry, and accounts for credits.",
+    "anti_triggers": [
+      "Interactive dashboards or BI exploration over a live database",
+      "Editing images or photos",
+      "Sending labels to a physical printer (the CLI produces printer commands, it does not print)",
+      "Decoding or scanning existing QR codes or barcodes"
+    ],
+    "recipes": [
+      {
+        "title": "Monthly revenue chart from a CSV",
+        "command": "chartquery-pp-cli plot sales.csv --type line --x month --y revenue,cost --title 'Revenue 2026' -o revenue.png",
+        "explanation": "Columns become datasets; the same file and options a second time are served from the local store for 0 credits."
+      },
+      {
+        "title": "Rebuild only the changed diagrams",
+        "command": "chartquery-pp-cli build docs --format svg",
+        "explanation": "Each .mmd, .d2, .puml or .dot file is rendered next to itself only when its source changed since the last build."
+      },
+      {
+        "title": "Update a shared chart for free",
+        "command": "chartquery-pp-cli refill cq-a1b2c3d4-e5f6-7890-abcd-ef1234567890 --labels Mon,Tue,Wed --data 12,15,9 -o today.png",
+        "explanation": "Uses the public render link of a chart shared in the last three days; no key and no credits."
+      },
+      {
+        "title": "Credits left, narrowed",
+        "command": "chartquery-pp-cli usage --agent --select credits.remaining,credits.consumed,period.end",
+        "explanation": "The usage answer carries account, key and quota blocks; --select keeps only the credit numbers."
+      },
+      {
+        "title": "Lint label files before printing",
+        "command": "chartquery-pp-cli label lint shipping.zpl returns.zpl --language zpl --json",
+        "explanation": "Validate and parse each file; the exit code is non-zero when any file has an error."
+      }
+    ],
+    "trigger_phrases": [
+      "make a chart from this CSV",
+      "render this mermaid diagram",
+      "generate a QR code",
+      "make a barcode for this SKU",
+      "validate this ZPL label",
+      "use chartquery",
+      "run chartquery"
+    ]
+  },
+  "homepage": "https://www.chartquery.com"
+}
