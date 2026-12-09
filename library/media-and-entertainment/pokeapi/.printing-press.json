@@ -9,6 +9,12 @@
     "handle": "hnshah",
     "name": "Hiten Shah"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "printer": "hnshah",
   "printer_name": "Hiten Shah",
   "spec_url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/openapi.yml",
