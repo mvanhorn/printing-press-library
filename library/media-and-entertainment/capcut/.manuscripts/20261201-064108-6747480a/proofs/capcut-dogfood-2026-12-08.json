@@ -1,0 +1,1106 @@
+{
+  "level": "full",
+  "verdict": "PASS",
+  "matrix_size": 84,
+  "passed": 84,
+  "failed": 0,
+  "skipped": 53,
+  "tests": [
+    {
+      "command": "account status",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "account status",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "account status",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "account status",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "account status",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "api",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "api",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "api",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "api",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 1,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "api",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits compare",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits compare",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits compare",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits compare",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits compare",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits estimate",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits estimate",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits estimate",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits estimate",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits estimate",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "credits estimate",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "doctor",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "doctor",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "doctor",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "doctor",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "doctor",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "doctor",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts get",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts get",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "no list companion at depth 0 for \"session-id\"; set pp:happy-args"
+    },
+    {
+      "command": "drafts get",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "no list companion at depth 0 for \"session-id\"; set pp:happy-args"
+    },
+    {
+      "command": "drafts get",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 1,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts get",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts review",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts review",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts review",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts review",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "drafts review",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"text\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "feedback",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"text\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "feedback",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"text\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "feedback",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback list",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback list",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback list",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback list",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "feedback list",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "footage manifest",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "footage manifest",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "footage manifest",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "footage manifest",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "footage manifest",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "local-data purge",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "local-data purge",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "local-data purge",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "local-data purge",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "local-data purge",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "local-data purge",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "materials find",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "materials find",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "materials find",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "materials find",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 2,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "materials find",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth resource",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth resource",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth resource",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth resource",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth resource",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth server",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth server",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth server",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth server",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "oauth server",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile delete",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile delete",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile delete",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile delete",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile delete",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile delete",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile list",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile list",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile list",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile list",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile list",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile save",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile save",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile save",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile save",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile save",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile save",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile show",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile show",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile show",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile show",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 1,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile show",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": 1,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile use",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile use",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile use",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile use",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "profile use",
+      "kind": "error_path_real",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "non-id positional \"name\" at depth 0; set pp:happy-args"
+    },
+    {
+      "command": "profile use",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "shortlist compose",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "shortlist compose",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "shortlist compose",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "shortlist compose",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "shortlist compose",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates find",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates find",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates find",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates find",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates find",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates status",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates status",
+      "kind": "happy_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "list companion failed at depth 0: exit 2; set pp:happy-args"
+    },
+    {
+      "command": "templates status",
+      "kind": "json_fidelity",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": "list companion failed at depth 0: exit 2; set pp:happy-args"
+    },
+    {
+      "command": "templates status",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 2,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "templates status",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "tools list",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "tools list",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "tools list",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "tools list",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "tools list",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "which",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "which",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "which",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "which",
+      "kind": "error_path",
+      "status": "pass",
+      "exit_code": 2,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "which",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow preflight",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow preflight",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow preflight",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow preflight",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow preflight",
+      "kind": "dry_run_json",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow status",
+      "kind": "help",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow status",
+      "kind": "happy_path",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow status",
+      "kind": "json_fidelity",
+      "status": "pass",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow status",
+      "kind": "error_path",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    },
+    {
+      "command": "workflow status",
+      "kind": "dry_run_json",
+      "status": "skip",
+      "exit_code": null,
+      "fixture_source": null,
+      "reason": null
+    }
+  ]
+}

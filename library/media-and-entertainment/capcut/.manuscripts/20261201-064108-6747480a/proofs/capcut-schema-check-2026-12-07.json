@@ -1,0 +1,117 @@
+{
+  "basis": "unauthenticated live tools/list against CapCut 2026-12-07",
+  "checks": [
+    {
+      "tool": "capcut_get_profile",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    },
+    {
+      "tool": "capcut_template_search",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      },
+      "outputSchema": {
+        "added_fields": [
+          "reminder"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    },
+    {
+      "tool": "capcut_template_search_poll_v2",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    },
+    {
+      "tool": "templates_preview_v2",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    },
+    {
+      "tool": "search_capcut_material",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id",
+          "voice_language"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      },
+      "outputSchema": {
+        "added_fields": [
+          "catalog_app_id",
+          "reminder",
+          "source"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    },
+    {
+      "tool": "get_stdraft_snapshot",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      },
+      "outputSchema": {
+        "added_fields": [
+          "reminder",
+          "session_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    },
+    {
+      "tool": "capcut_estimate_generation_credits",
+      "status": "reachable",
+      "inputSchema": {
+        "added_fields": [
+          "project_id"
+        ],
+        "removed_fields": [],
+        "new_required": [],
+        "removed_required": []
+      }
+    }
+  ]
+}
