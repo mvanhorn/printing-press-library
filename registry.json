@@ -4662,6 +4662,52 @@
       }
     },
     {
+      "name": "capcut",
+      "category": "media-and-entertainment",
+      "api": "CapCut",
+      "description": "Consulta CapCut y prepara una edición desde la terminal.",
+      "homepage": "https://www.capcut.com/mcp/chatgpt",
+      "search_terms": [
+        "capcut",
+        "capcut-pp-cli",
+        "Consulta CapCut y prepara una edición desde la terminal.",
+        "Selección de referencias",
+        "shortlist compose",
+        "Reúne plantillas y materiales en una selección deduplicada.",
+        "Inventario de clips",
+        "footage manifest",
+        "Valida nombres, extensiones y tamaños de los archivos en orden.",
+        "Revisión de borradores",
+        "drafts review",
+        "Comprueba la posición y duración de los segmentos de audio y video seleccionados en dos archivos STDraft.",
+        "Comparación de cotizaciones",
+        "credits compare",
+        "Compara costos observados con un presupuesto.",
+        "Validación de solicitudes",
+        "workflow preflight",
+        "Valida argumentos con una copia local del catálogo de esquemas de CapCut."
+      ],
+      "path": "library/media-and-entertainment/capcut",
+      "printer": "bobeglz",
+      "printer_name": "bobe",
+      "creator": {
+        "handle": "bobeglz",
+        "name": "bobe"
+      },
+      "mcp": {
+        "binary": "capcut-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 2,
+        "public_tool_count": 2,
+        "auth_type": "oauth2",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "care",
       "category": "other",
       "api": "Care",
@@ -27719,9 +27765,9 @@
       "path": "library/other/scientific-consensus",
       "release": {
         "cli_name": "scientific-consensus-pp-cli",
-        "version": "2026.12.2",
-        "released_at": "2026-12-08T09:54:30Z",
-        "source_commit": "b9fbdd09e0e612a0a52a882ed799b415a1653d85"
+        "version": "2026.12.3",
+        "released_at": "2026-12-09T09:57:12Z",
+        "source_commit": "ef6726233ef7a699a957c9a1a0047bda9cb4ba5b"
       },
       "printer": "laci141",
       "printer_name": "laci141",
@@ -36584,6 +36630,50 @@
         ],
         "mcp_ready": "full",
         "spec_format": "internal"
+      }
+    },
+    {
+      "name": "yir",
+      "category": "ai",
+      "api": "Yir",
+      "description": "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command.",
+      "homepage": "https://yir.ai",
+      "search_terms": [
+        "yir",
+        "yir-pp-cli",
+        "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command.",
+        "Gateway API key (starts with yir_sk_). Create one in the Yir Console under API Keys.",
+        "Model shop",
+        "shop",
+        "Price one prompt across up to 20 candidate models in a single live batch quote, cheapest first, with the official reference price where the catalog has one.",
+        "One-shot run",
+        "run",
+        "Quote, submit with a spending cap taken from the quote, wait for the job and save the result files, in one command.",
+        "Local job ledger",
+        "ledger",
+        "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount."
+      ],
+      "path": "library/ai/yir",
+      "printer": "GargantuaX",
+      "printer_name": "GargantuaX",
+      "creator": {
+        "handle": "GargantuaX",
+        "name": "GargantuaX"
+      },
+      "mcp": {
+        "binary": "yir-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 19,
+        "public_tool_count": 0,
+        "auth_type": "bearer_token",
+        "env_vars": [
+          "YIR_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
       }
     },
     {
