@@ -41,6 +41,7 @@ protocols = client.tvl.getProtocols()
 ```
 
 Created by [@kierandotai](https://github.com/kierandotai) (kierandotai).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

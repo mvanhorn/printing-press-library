@@ -8,6 +8,12 @@
     "handle": "aborruso",
     "name": "aborruso"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "printer": "aborruso",
   "printer_name": "aborruso",
   "spec_path": "ars-sicilia-spec.yaml",
