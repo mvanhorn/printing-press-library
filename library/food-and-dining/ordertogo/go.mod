@@ -5,7 +5,7 @@ go 1.26.6
 require (
 	github.com/pelletier/go-toml/v2 v2.2.4
 	github.com/spf13/cobra v1.9.1
-	golang.org/x/net v0.55.0
+	golang.org/x/net v0.62.0
 )
 
 replace github.com/browserutils/kooky => ./third_party/kooky
@@ -20,7 +20,7 @@ require (
 	github.com/browserutils/kooky v0.0.0
 	github.com/mark3labs/mcp-go v0.47.0
 	github.com/spf13/pflag v1.0.10
-	golang.org/x/sys v0.45.0
+	golang.org/x/sys v0.49.0
 )
 
 require (
