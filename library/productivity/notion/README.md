@@ -4,8 +4,8 @@
 
 notion-pp-cli syncs your Notion workspace into a local SQLite store and exposes commands that answer compound questions the Notion UI cannot: cross-database joins, status drift, dead links, workspace health, and who owns what across every client. Works offline and ships a full MCP server so agents can load rich project context in a single call instead of 30.
 
-Created by [@neektza](https://github.com/neektza) (Nikica Jokic). Contributors: [@Bhumika-1432006](https://github.com/Bhumika-1432006) (Bhumika Gurav).
-Contributors: [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Created by [@neektza](https://github.com/neektza) (Nikica Jokic).
+Contributors: [@tmchow](https://github.com/tmchow) (Trevin Chow), [@Bhumika-1432006](https://github.com/Bhumika-1432006) (Bhumika Gurav).
 
 ## Install
 
