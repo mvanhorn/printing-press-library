@@ -32,6 +32,7 @@ Creation/export commands added after traffic capture:
 The mutating commands call Midjourney. Use `--dry-run` first when testing payloads.
 
 Created by [@dave-agent-cerebro](https://github.com/dave-agent-cerebro) (Dave Fano).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

@@ -9,6 +9,12 @@
     "handle": "danny-shmueli",
     "name": "Danny Shmueli"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "danny-shmueli",
   "printer_name": "Danny Shmueli",
   "spec_path": "/Users/danny/dev/cloudflare-registrar-pp/openapi.yaml",

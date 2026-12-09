@@ -5,6 +5,7 @@
 Inspect users, groups, applications, flows, tokens, and providers from the terminal or from Claude. Sync once, query offline, audit with a single command.
 
 Printed by [@CarlF01](https://github.com/CarlF01) (CFinney).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 
