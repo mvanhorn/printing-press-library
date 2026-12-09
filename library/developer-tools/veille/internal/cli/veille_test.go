@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -20,6 +21,7 @@ import (
 
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/veille/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/veille/internal/cliutil/testenv"
+	"github.com/mvanhorn/printing-press-library/library/developer-tools/veille/internal/config"
 )
 
 func TestNormalizeAndInputProblem(t *testing.T) {
@@ -281,6 +283,8 @@ func mockVeille(t *testing.T, calls *map[string]*int64) *httptest.Server {
 				return
 			}
 			fmt.Fprintf(w, `{"valid":true,"vat_number":%q,"company_name":"ACME SAS","country_code":"FR"}`, q)
+		case "/v1/intelligence/domain":
+			fmt.Fprintf(w, `{"domain":%q,"risk_score":10,"ct":%q}`, q, r.URL.Query().Get("certificate_transparency"))
 		case "/v1/intelligence/ip":
 			fmt.Fprintf(w, `{"ip":%q,"threat_score":5,"asn":{"asn":15169,"org":"Google"}}`, q)
 		case "/v1/usage":
@@ -351,6 +355,70 @@ func TestBatchReusesStoredAnswers(t *testing.T) {
 	}
 }
 
+func TestBatchResumeMatchesOptions(t *testing.T) {
+	testenv.Isolate(t)
+	var calls map[string]*int64
+	srv := mockVeille(t, &calls)
+	t.Setenv("VEILLE_BASE_URL", srv.URL)
+	t.Setenv("VEILLE_API_KEY", "test-key-for-mock")
+	out := filepath.Join(t.TempDir(), "domains.jsonl")
+	domainCalls := calls["/v1/intelligence/domain"]
+
+	steps := []struct {
+		args             []string
+		resumed, checked int
+		calls            int64
+	}{
+		{nil, 0, 1, 1},
+		{nil, 1, 0, 1},
+		// Answers made without the option do not satisfy a run that asks for it.
+		{[]string{"--certificate-transparency"}, 0, 1, 2},
+		{[]string{"--certificate-transparency"}, 1, 0, 2},
+	}
+	for i, st := range steps {
+		args := append([]string{"batch", "domain", "example.com", "--out", out, "--json", "--reuse-within", "0s"}, st.args...)
+		got, err := runRoot(t, args...)
+		if err != nil {
+			t.Fatalf("step %d: %v\n%s", i, err, got)
+		}
+		var view batchView
+		if err := json.Unmarshal([]byte(got), &view); err != nil {
+			t.Fatalf("step %d output: %v\n%s", i, err, got)
+		}
+		if view.Resumed != st.resumed || view.Checked != st.checked || atomic.LoadInt64(domainCalls) != st.calls {
+			t.Fatalf("step %d = %+v, domain calls %d", i, view, atomic.LoadInt64(domainCalls))
+		}
+	}
+	b, err := os.ReadFile(out)
+	if err != nil || !strings.Contains(string(b), `"options":"certificate_transparency=true"`) {
+		t.Fatalf("--out records: %v\n%s", err, b)
+	}
+}
+
+func TestBatchKeepsAnswersWhenOutWriteFails(t *testing.T) {
+	testenv.Isolate(t)
+	var calls map[string]*int64
+	srv := mockVeille(t, &calls)
+	t.Setenv("VEILLE_BASE_URL", srv.URL)
+	t.Setenv("VEILLE_API_KEY", "test-key-for-mock")
+	orig := batchWriteLine
+	batchWriteLine = func(io.Writer, any) error { return errors.New("no space left on device") }
+	t.Cleanup(func() { batchWriteLine = orig })
+
+	out := filepath.Join(t.TempDir(), "vat.jsonl")
+	got, err := runRoot(t, "batch", "vat", "FR40303265045", "DE811569869", "--out", out, "--json", "--no-data")
+	if err == nil || !strings.Contains(err.Error(), "no space left on device") {
+		t.Fatalf("batch with a failing --out: err = %v, want the write error", err)
+	}
+	var view batchView
+	if jerr := json.Unmarshal([]byte(got), &view); jerr != nil {
+		t.Fatalf("batch output: %v\n%s", jerr, got)
+	}
+	if view.Checked != 2 || view.Unsaved != 2 || len(view.Results) != 2 || view.OutError == "" {
+		t.Fatalf("view = %+v, want both paid answers kept in the report", view)
+	}
+}
+
 func TestPreflightAndEmptyStore(t *testing.T) {
 	testenv.Isolate(t)
 	var calls map[string]*int64
@@ -399,5 +467,24 @@ func TestCapIgnoresFreeValues(t *testing.T) {
 	_ = json.Unmarshal([]byte(out), &view)
 	if view.Reused != 1 || view.NotRun != 0 {
 		t.Fatalf("batch with reuse = %+v", view)
+	}
+}
+
+func TestConfigureStoreScopeMatchesCLI(t *testing.T) {
+	testenv.Isolate(t)
+	t.Setenv("VEILLE_API_KEY", "test-key-for-scope")
+	configureDefaultDBScope("")
+	wantHash, _, _ := currentDefaultDBScope()
+	if wantHash == "" {
+		t.Fatal("the CLI scope is empty with a key set")
+	}
+	cfg, err := config.Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	setDefaultDBScopeIdentity("", "", "")
+	ConfigureStoreScope(cfg)
+	if got, _, _ := currentDefaultDBScope(); got != wantHash {
+		t.Fatalf("MCP scope = %q, CLI scope = %q", got, wantHash)
 	}
 }

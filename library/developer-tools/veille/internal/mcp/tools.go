@@ -879,6 +879,10 @@ func newMCPClientFromConfig(ctx context.Context, cfg *config.Config) (*client.Cl
 	if err != nil {
 		return nil, nil, err
 	}
+	// The recorder installed by the client hooks writes to the credential's
+	// scoped store. The CLI sets that scope in its pre-run hook, which MCP
+	// tools never reach, so set it here from the same config.
+	cli.ConfigureStoreScope(cfg)
 	if err := cli.ApplyClientHooks(c); err != nil {
 		if session != nil {
 			session.ZeroCredentials()

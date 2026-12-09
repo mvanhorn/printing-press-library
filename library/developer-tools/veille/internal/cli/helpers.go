@@ -4760,6 +4760,18 @@ func defaultDBPathInDir(dir string) string {
 	return unscoped
 }
 
+// ConfigureStoreScope sets the credential store scope from an already
+// loaded config, as the CLI pre-run hook does from --config. MCP clients
+// call it before installing the recorder so their calls land in the same
+// scoped data-<hash>.db that spend, history and batch reuse read.
+func ConfigureStoreScope(cfg *config.Config) {
+	if cfg == nil {
+		setDefaultDBScopeIdentity("", "", "")
+		return
+	}
+	setDefaultDBScopeIdentity(cfg.StoreScopeCredential(), cfg.StoreScopeLegacyCredential(), cfg.BaseURL)
+}
+
 // MCPStorePath is the SQLite file CLI sync writes, including the
 // credential-scoped data-<hash>.db name when one is active. MCP search and
 // sql must open this path; a hard-coded data.db is empty on a fresh install

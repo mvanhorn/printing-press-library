@@ -41,14 +41,28 @@ type batchView struct {
 	Estimated     int            `json:"estimated_credits"`
 	Verdicts      map[string]int `json:"verdicts"`
 	Out           string         `json:"out,omitempty"`
+	OutError      string         `json:"out_error,omitempty"`
+	Unsaved       int            `json:"unsaved,omitempty"`
 	StoppedBy     string         `json:"stopped_by,omitempty"`
 	Results       []checkResult  `json:"results,omitempty"`
 	FetchFailures []fetchFailure `json:"fetch_failures,omitempty"`
 }
 
+// batchWriteLine appends one --out record; tests replace it to simulate a
+// failed write.
+var batchWriteLine = writeJSONLine
+
+// batchRecord is one --out line: the answer plus the options that changed
+// it (optionsKey), so a resume only skips answers made with the same options.
+type batchRecord struct {
+	checkResult
+	Options string `json:"options,omitempty"`
+}
+
 // readDoneJSONL returns the inputs already answered in a previous --out
-// file of the same kind (lines with ok=true).
-func readDoneJSONL(path, kind string) map[string]bool {
+// file of the same kind and options (lines with ok=true). Lines written
+// before options were recorded count as answered without options.
+func readDoneJSONL(path, kind, options string) map[string]bool {
 	done := map[string]bool{}
 	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
@@ -59,11 +73,12 @@ func readDoneJSONL(path, kind string) map[string]bool {
 	sc.Buffer(make([]byte, 0, 64*1024), 16<<20)
 	for sc.Scan() {
 		var r struct {
-			Kind  string `json:"kind"`
-			Input string `json:"input"`
-			OK    bool   `json:"ok"`
+			Kind    string `json:"kind"`
+			Input   string `json:"input"`
+			OK      bool   `json:"ok"`
+			Options string `json:"options"`
 		}
-		if json.Unmarshal(sc.Bytes(), &r) == nil && r.OK && r.Kind == kind {
+		if json.Unmarshal(sc.Bytes(), &r) == nil && r.OK && r.Kind == kind && r.Options == options {
 			done[r.Input] = true
 		}
 	}
@@ -89,8 +104,10 @@ call. An answer stored locally within --reuse-within is reused for free.
 
 The cost is estimated first; --max-credits refuses to start above the cap
 and stops the run if spend reaches it. With --out results.jsonl every answer
-is appended as one JSON line, and a rerun with the same --out skips values
-already answered (resume). A bad key, exhausted quota, rate limit, missing
+is appended as one JSON line with the options that changed it, and a rerun
+with the same --out and options skips values already answered (resume). If
+writing --out fails, the unsaved answers stay in the report and the command
+exits with the write error. A bad key, exhausted quota, rate limit, missing
 plan feature or empty balance stops the batch.`,
 		Example: strings.Trim(`
   veille-pp-cli batch vat IE6388047V LU26375245 --json --max-credits 2
@@ -149,9 +166,10 @@ plan feature or empty balance stops the batch.`,
 			}
 			unique, _ := dedupeValues(kind.Name, values)
 			view := batchView{Kind: kind.Name, Inputs: len(values), Unique: len(unique), Verdicts: map[string]int{}, Out: flagOut, Results: make([]checkResult, 0)}
+			options := optionsKey(kind.Name, extra)
 			done := map[string]bool{}
 			if flagOut != "" {
-				done = readDoneJSONL(flagOut, kind.Name)
+				done = readDoneJSONL(flagOut, kind.Name, options)
 			}
 			todo := make([]checkJob, 0, len(unique))
 			for _, v := range unique {
@@ -183,6 +201,7 @@ plan feature or empty balance stops the batch.`,
 			}
 			run := runChecks(ctx, c, todo, fo.Concurrency, fo.cap, fo.reuse, "batch")
 			view.NotRun, view.StoppedBy = run.NotRun, run.StoppedBy
+			var outErr error
 			for i, r := range run.Results {
 				if !run.answered(i) {
 					continue
@@ -204,13 +223,20 @@ plan feature or empty balance stops the batch.`,
 					}
 					view.Verdicts[r.Verdict]++
 				}
-				if outFile != nil && r.OK {
-					if err := writeJSONLine(outFile, r); err != nil {
-						warnf(cmd.ErrOrStderr(), "writing --out: %v", err)
+				// Once a write to --out fails, every later answer stays in the
+				// report too, so a paid answer is never in neither output.
+				if outFile != nil && r.OK && outErr == nil {
+					err := batchWriteLine(outFile, batchRecord{checkResult: r, Options: options})
+					if err == nil {
+						continue
 					}
-				} else {
-					view.Results = append(view.Results, r)
+					outErr = err
+					view.OutError = err.Error()
 				}
+				if outFile != nil && r.OK {
+					view.Unsaved++
+				}
+				view.Results = append(view.Results, r)
 			}
 			var rows []map[string]any
 			if outFile == nil || wantsHumanTable(cmd.OutOrStdout(), flags) || flags.csv {
@@ -225,6 +251,9 @@ plan feature or empty balance stops the batch.`,
 			if err := run.err(); err != nil {
 				return err
 			}
+			if outErr != nil {
+				return fmt.Errorf("writing --out %s: %w (%d paid answer(s) are only in this report; a rerun with the same --out checks them again)", flagOut, outErr, view.Unsaved)
+			}
 			if view.Failed > 0 && view.Checked == 0 {
 				return allFailedErr(view.FetchFailures)
 			}
@@ -234,7 +263,7 @@ plan feature or empty balance stops the batch.`,
 	cmd.Flags().StringArrayVar(&flagFiles, "file", nil, "Read values from this file: one per line, or a CSV/TSV read through --column (repeatable; - for stdin)")
 	cmd.Flags().StringVar(&flagColumn, "column", "", "CSV column holding the values, by header name or 1-based number (default: guessed from the kind)")
 	addFanOutFlags(cmd, &fo, "7d")
-	cmd.Flags().StringVar(&flagOut, "out", "", "Append each answer as a JSON line to this file; a rerun skips values already in it")
+	cmd.Flags().StringVar(&flagOut, "out", "", "Append each answer as a JSON line to this file; a rerun with the same options skips values already in it")
 	cmd.Flags().BoolVar(&flagNoData, "no-data", false, "Leave the full API answer out of each result (verdict, score and reasons only)")
 	cmd.Flags().BoolVar(&flagCertTransparency, "certificate-transparency", false, "domain only: include certificate transparency data")
 	return cmd
