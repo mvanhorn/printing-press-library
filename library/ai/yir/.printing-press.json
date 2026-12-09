@@ -1,0 +1,84 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-09T03:28:43.690864433Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "yir",
+  "display_name": "Yir",
+  "cli_name": "yir-pp-cli",
+  "creator": {
+    "handle": "GargantuaX",
+    "name": "GargantuaX"
+  },
+  "owner": "gargantuax",
+  "printer": "GargantuaX",
+  "printer_name": "GargantuaX",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:650c9dfb54565eebc90bda79826e07f11a12df84ccbd3300cc8393c5b57442f9",
+  "run_id": "20261208-184103-dda285db",
+  "category": "ai",
+  "description": "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command.",
+  "homepage": "https://yir.ai",
+  "mcp_binary": "yir-pp-mcp",
+  "mcp_tool_count": 19,
+  "mcp_ready": "full",
+  "api_version": "1.0.0-preview",
+  "auth_type": "bearer_token",
+  "auth_preference": "BearerAuth",
+  "auth_env_vars": [
+    "YIR_API_KEY"
+  ],
+  "auth_key_url": "https://yir.ai/console/api-keys",
+  "auth_title": "Yir gateway API key",
+  "auth_description": "Gateway API key (starts with yir_sk_). Create one in the Yir Console under API Keys.",
+  "novel_features": [
+    {
+      "name": "Model shop",
+      "command": "shop",
+      "description": "Price one prompt across up to 20 candidate models in a single live batch quote, cheapest first, with the official reference price where the catalog has one."
+    },
+    {
+      "name": "One-shot run",
+      "command": "run",
+      "description": "Quote, submit with a spending cap taken from the quote, wait for the job and save the result files, in one command."
+    },
+    {
+      "name": "Local job ledger",
+      "command": "ledger",
+      "description": "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Model shop",
+      "command": "shop",
+      "description": "Price one prompt across up to 20 candidate models in a single live batch quote, cheapest first, with the official reference price where the catalog has one."
+    },
+    {
+      "name": "One-shot run",
+      "command": "run",
+      "description": "Quote, submit with a spending cap taken from the quote, wait for the job and save the result files, in one command."
+    },
+    {
+      "name": "Local job ledger",
+      "command": "ledger",
+      "description": "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 51,
+    "total": 51,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 92,
+      "grade": "A",
+      "total": 92
+    }
+  }
+}

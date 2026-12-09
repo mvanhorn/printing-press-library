@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/yir-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261208-184103-dda285db",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
