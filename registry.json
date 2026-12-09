@@ -4688,6 +4688,12 @@
         "Valida argumentos con una copia local del catálogo de esquemas de CapCut."
       ],
       "path": "library/media-and-entertainment/capcut",
+      "release": {
+        "cli_name": "capcut-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-09T09:58:05Z",
+        "source_commit": "b5b20f2c3def4bb97dd0210004364a755f407d3f"
+      },
       "printer": "bobeglz",
       "printer_name": "bobe",
       "creator": {
@@ -21016,9 +21022,9 @@
       "path": "library/productivity/notion",
       "release": {
         "cli_name": "notion-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-08T08:49:24Z",
-        "source_commit": "5466f4da6b295eef9241d8500ef8ad105e7915f5"
+        "version": "2026.12.1",
+        "released_at": "2026-12-09T09:58:05Z",
+        "source_commit": "b5b20f2c3def4bb97dd0210004364a755f407d3f"
       },
       "printer": "neektza",
       "printer_name": "Nikica Jokic",
@@ -28268,9 +28274,9 @@
       "path": "library/developer-tools/sec-edgar",
       "release": {
         "cli_name": "sec-edgar-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-07T09:52:14Z",
-        "source_commit": "9e51959f7f95728b83b375dfe547b70cb82be2ae"
+        "version": "2026.12.2",
+        "released_at": "2026-12-09T09:58:05Z",
+        "source_commit": "b5b20f2c3def4bb97dd0210004364a755f407d3f"
       },
       "printer": "ChrisDrit",
       "printer_name": "Chris Drit",
@@ -36654,6 +36660,12 @@
         "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount."
       ],
       "path": "library/ai/yir",
+      "release": {
+        "cli_name": "yir-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-09T09:58:05Z",
+        "source_commit": "b5b20f2c3def4bb97dd0210004364a755f407d3f"
+      },
       "printer": "GargantuaX",
       "printer_name": "GargantuaX",
       "creator": {
