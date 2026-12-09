@@ -12,32 +12,32 @@
   "live_happy_path_runs": [
     {
       "command": "batch",
-      "source_fingerprint": "d0355dd61de6797b6b6ec9d07d62efc11539a94c0aca2153db4f864555dd1109",
-      "ran_at": "2026-12-09T13:17:09.784174Z",
+      "source_fingerprint": "20a3935f34c2b09a6b6b2322038c0760ffa822e33f5601ed41df37c1ae2bd059",
+      "ran_at": "2026-12-09T14:50:23.959976Z",
       "reused": true
     },
     {
       "command": "build",
-      "source_fingerprint": "d0355dd61de6797b6b6ec9d07d62efc11539a94c0aca2153db4f864555dd1109",
-      "ran_at": "2026-12-09T13:17:09.784174Z",
+      "source_fingerprint": "20a3935f34c2b09a6b6b2322038c0760ffa822e33f5601ed41df37c1ae2bd059",
+      "ran_at": "2026-12-09T14:50:23.959976Z",
       "reused": true
     },
     {
       "command": "label lint",
-      "source_fingerprint": "d0355dd61de6797b6b6ec9d07d62efc11539a94c0aca2153db4f864555dd1109",
-      "ran_at": "2026-12-09T13:17:09.784174Z",
+      "source_fingerprint": "20a3935f34c2b09a6b6b2322038c0760ffa822e33f5601ed41df37c1ae2bd059",
+      "ran_at": "2026-12-09T14:50:23.959976Z",
       "reused": true
     },
     {
       "command": "plot",
-      "source_fingerprint": "d0355dd61de6797b6b6ec9d07d62efc11539a94c0aca2153db4f864555dd1109",
-      "ran_at": "2026-12-09T13:17:09.784174Z",
+      "source_fingerprint": "20a3935f34c2b09a6b6b2322038c0760ffa822e33f5601ed41df37c1ae2bd059",
+      "ran_at": "2026-12-09T14:50:23.959976Z",
       "reused": true
     },
     {
       "command": "refill",
-      "source_fingerprint": "d0355dd61de6797b6b6ec9d07d62efc11539a94c0aca2153db4f864555dd1109",
-      "ran_at": "2026-12-09T13:17:09.784174Z",
+      "source_fingerprint": "20a3935f34c2b09a6b6b2322038c0760ffa822e33f5601ed41df37c1ae2bd059",
+      "ran_at": "2026-12-09T14:50:23.959976Z",
       "reused": true
     }
   ],
@@ -45,7 +45,7 @@
     "type": "api_key",
     "api_key_available": true
   },
-  "source_fingerprint": "d0355dd61de6797b6b6ec9d07d62efc11539a94c0aca2153db4f864555dd1109",
+  "source_fingerprint": "20a3935f34c2b09a6b6b2322038c0760ffa822e33f5601ed41df37c1ae2bd059",
   "source_files": {
     "cmd/chartquery-pp-cli/main.go": "4a9fe8bbc613474a4fbaf7eace59ea259a6a88e7f6022a9e4aff863f2b267e76",
     "cmd/chartquery-pp-mcp/http_auth_test.go": "af47107fdddcb02e358d15a8f67d57288e16a03825307ad06f499cd948ebdec6",
@@ -56,8 +56,8 @@
     "internal/cli/agent_context.go": "4feeb953f7323ba18fda16ebe1a23ec1d291e253648d8cab72d3c08e95b8079e",
     "internal/cli/api_discovery.go": "a2bc9acd2a07266c1ef38381f9c1d57ce6b66aa64d3326bfe9c2a7f91648f85b",
     "internal/cli/auth.go": "55e3d11a6772e93e8112b2e916ee74ef77466758349aadcdd653e45caedbcc28",
-    "internal/cli/batch.go": "f836ad6a4afd20df86c5a9ad3b9b90ae9e0b8fe7159e7c5ad5695ad42bb327d0",
-    "internal/cli/build.go": "dc068abbfc08658448d223a229941e2b22844e95857113bff5c4212949029ed5",
+    "internal/cli/batch.go": "cd13e2b0232df9dbf47b2cbea3ac5df97d0f534924fb98e4f85421e25acd37fe",
+    "internal/cli/build.go": "b48d227cb0c5f68c4401c2586b02cb6cf56114d61cd3c93ffb728215a73b64b1",
     "internal/cli/build_test.go": "f9673ef8e1198e490542306742f445b0de67e39118b87a83402f29babca70c8e",
     "internal/cli/chart.go": "d7c600c92830b0f558a12c1c32e16892e1c858dd530a12a6cabb08745f80f8a5",
     "internal/cli/chart_ai.go": "d14f0522cfd9703037cabb57435e1b12c54e1167bc3579559e70215d91bbf1d3",
@@ -65,7 +65,8 @@
     "internal/cli/chart_render.go": "d64be1ce1b9553f93f6429669ef0baca32f64f3e9fb4a284d78ff08e614895fc",
     "internal/cli/chart_view.go": "5c918e31fb4cd1e6ae2cb02192a6eb7370adced7cc6588e92825170100fc1d02",
     "internal/cli/chartquery_core.go": "8841850f6590a368ee071130272089dba5051e63e95fb04d5ae413f8f2259ffc",
-    "internal/cli/chartquery_test.go": "0fac1ce17e60daf5975e0f88ab15fe669f4446ea5b07719d774aabdb278749f3",
+    "internal/cli/chartquery_review_test.go": "e7e59f97d4c62d2fd275792c92e03b9613eb0b3e6abaca1fe82d574941054a85",
+    "internal/cli/chartquery_test.go": "e5b41d391cf5a65d64ef957703266fa8d55d63ef203ceda87ec72c3eebb22e46",
     "internal/cli/chartquery_util.go": "2ae54ca6776127ef1e06be21b018618e6cf693ab938236c5e776f4df78ae6c39",
     "internal/cli/deliver.go": "59df0be52a96a2d0ff18b233f9f3970f97f4dfa72d1354aa9747556642374399",
     "internal/cli/deliver_download_test.go": "5998ded03cbab2678631b73918138c91ee5b68baa5a8680d08495bcef27bcdc6",
@@ -82,7 +83,7 @@
     "internal/cli/label.go": "eb11840573cf81084b0f51d9d5c53fc00e29e35e8c7fee220be5e5f4d2a108b8",
     "internal/cli/label_compile.go": "609c714aa3d001aa9f45bd776c4d93e1b84d68029f8b54156af09c2a89eef331",
     "internal/cli/label_convert.go": "dd93be762c7666c80745ccefc4772ca1a13c53e7a3305e3a6782b779a96c0f52",
-    "internal/cli/label_lint.go": "82af128b727b779dd3a540c90272053bee7e1dc2015af81fd5258fe286358b3d",
+    "internal/cli/label_lint.go": "97e4f66c9614cbca22a93bcf7eea47a341f6e503e16d8537d5b1264deaa7cdf2",
     "internal/cli/label_lint_test.go": "1da3e6405e6980430cf56a292c9b3b8cbd02b30c1fd97ca193044f58be1a59f7",
     "internal/cli/label_parse.go": "06b4e617f7ab3bc3861c127f0ff7da4dcb45cf5e1a7bb01353c1208fef397c8e",
     "internal/cli/label_preview.go": "761f0966ca910caf1c729f1fde60115b4d440f9c4d657eddfb6214bbec985e4d",
@@ -95,7 +96,7 @@
     "internal/cli/learnings_candidates_test.go": "888fe4bbfea6c59c4c608a03f02109ac8a952fff3faae2565412c958d3f3f787",
     "internal/cli/learnings_stats.go": "18cb56b68609831a2baceb48ed2bcb82bed28589baf71b6e06dfa63531a3904c",
     "internal/cli/learnings_stats_test.go": "bebae16d38b76dd5cefe86686dded6f21beda0fc589b5e656abbf826a3149077",
-    "internal/cli/local_data.go": "9451990d4bc6cd9c935451ac9cd480e91c5a8e5b685ad857bc01578d03de5f89",
+    "internal/cli/local_data.go": "185d00950c21bfcd293aa385ed0a4322cf145faecaf32758474f7d6961dd7c8a",
     "internal/cli/pagecursor.go": "16640ddb7752e792a854b6f16624eb37dffa4961cfb65a5ad3909b1ccca8a934",
     "internal/cli/platform_cli_test.go": "f002e32cd8e948d264e403a9923dfe21dc81daa9e6d2f694b87e48e723eb0b86",
     "internal/cli/platform_client.go": "a491e0be6b1d00ed7ff6c29e7b9022514871d8244bcfccc7882b4f716a23f06b",

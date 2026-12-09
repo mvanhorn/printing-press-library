@@ -292,7 +292,7 @@ func runBuildTree(cmd *cobra.Command, flags *rootFlags, o buildOptions, target s
 			rep.Skipped = append(rep.Skipped, it)
 			continue
 		}
-		if p, ok := prev[abs]; ok && !o.force && p == it.SHA {
+		if p, ok := prev[abs]; ok && !o.force && p.sha == it.SHA && p.engine == it.Engine {
 			if _, err := os.Stat(it.Output); err == nil {
 				it.Reason = "unchanged"
 				rep.Skipped = append(rep.Skipped, it)
@@ -404,19 +404,24 @@ func findDiagramSources(root, outDir string) ([]string, error) {
 	return out, nil
 }
 
-func loadBuildState(ctx context.Context, db *store.Store, format string) map[string]string {
-	out := map[string]string{}
+// buildPrev is what the last build recorded for one source and format:
+// the source hash and the engine, which together with the format make up
+// the whole render request.
+type buildPrev struct{ sha, engine string }
+
+func loadBuildState(ctx context.Context, db *store.Store, format string) map[string]buildPrev {
+	out := map[string]buildPrev{}
 	if db == nil {
 		return out
 	}
-	rows, err := db.DB().QueryContext(ctx, `SELECT source_path, COALESCE(source_sha,'') FROM cq_build WHERE format = ?`, format)
+	rows, err := db.DB().QueryContext(ctx, `SELECT source_path, COALESCE(source_sha,''), COALESCE(engine,'') FROM cq_build WHERE format = ?`, format)
 	if err != nil {
 		return out
 	}
 	for rows.Next() {
-		var p, sha string
-		if rows.Scan(&p, &sha) == nil {
-			out[p] = sha
+		var p, sha, engine string
+		if rows.Scan(&p, &sha, &engine) == nil {
+			out[p] = buildPrev{sha: sha, engine: engine}
 		}
 	}
 	if err := rows.Err(); err != nil {

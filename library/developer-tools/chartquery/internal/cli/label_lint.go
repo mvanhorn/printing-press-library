@@ -90,8 +90,10 @@ required for other files and for stdin/--source. --max-credits stops before
 the budget is exceeded; skipped files are listed.
 
 Exit codes: 0 every file is valid, 6 at least one file has errors (the
-report is still printed), 5 a file could not be checked (API error), 2 bad
-input.`,
+report is still printed), 5 a file could not be fully checked (validate or
+parse failed), the API error's own code when the run stopped early on a
+credit, key or rate-limit error (files after it are listed as skipped), 2
+bad input.`,
 		Example: strings.Trim(`
   chartquery-pp-cli label lint --source '^XA^FO10,10^A0N,20,20^FDHello^FS^XZ' --language zpl --json
   chartquery-pp-cli label lint shipping.zpl --language zpl --json
@@ -158,6 +160,7 @@ input.`,
 			defer cancel()
 			ctx = withCommand(ctx, "label lint")
 			rep := lintReport{Results: make([]lintFile, 0, len(inputs)), Skipped: make([]string, 0)}
+			var stopped error
 			for i, in := range inputs {
 				if flagMaxCredits > 0 && rep.Credits+lintCredits > flagMaxCredits {
 					for _, rest := range inputs[i:] {
@@ -177,16 +180,15 @@ input.`,
 						return cqClassify(fatal)
 					}
 					fmt.Fprintf(cmd.ErrOrStderr(), "warning: stopped: %s\n", apiErrorText(fatal))
+					stopped = fatal
 					break
 				}
 			}
 			for _, r := range rep.Results {
-				switch {
-				case r.Valid:
+				switch lintStatus(r) {
+				case "valid":
 					rep.Valid++
-				case r.Error != "" && !r.checked:
-					// The API call failed: the file was not judged, so it
-					// is not reported as invalid printer code.
+				case "failed":
 					rep.Failed++
 				default:
 					rep.Invalid++
@@ -198,6 +200,11 @@ input.`,
 			}
 			if rep.Invalid > 0 {
 				return invalidInputErr(fmt.Errorf("%d of %d printer file(s) have errors", rep.Invalid, rep.Files))
+			}
+			if stopped != nil {
+				// Files after the stop were not checked: exit non-zero
+				// after the report so the run cannot pass as clean.
+				return cqClassify(stopped)
 			}
 			if rep.Failed > 0 {
 				return apiErr(fmt.Errorf("%d of %d printer file(s) could not be checked", rep.Failed, rep.Files))
@@ -274,6 +281,22 @@ func lintOne(ctx context.Context, c *client.Client, in lintInput) (lintFile, err
 	return res, nil
 }
 
+// lintStatus judges one file: invalid when validate answered and rejected
+// it, failed when validate or parse could not run (the file was not fully
+// checked, even if validate said valid), valid otherwise.
+func lintStatus(r lintFile) string {
+	switch {
+	case r.checked && !r.Valid:
+		return "invalid"
+	case r.Error != "":
+		return "failed"
+	case r.Valid:
+		return "valid"
+	default:
+		return "failed"
+	}
+}
+
 func emitLint(cmd *cobra.Command, flags *rootFlags, rep lintReport) error {
 	if flags.quiet {
 		return nil
@@ -284,9 +307,9 @@ func emitLint(cmd *cobra.Command, flags *rootFlags, rep lintReport) error {
 	w := cmd.OutOrStdout()
 	for _, r := range rep.Results {
 		status := "ok"
-		switch {
-		case r.Valid:
-		case r.Error != "" && !r.checked:
+		switch lintStatus(r) {
+		case "valid":
+		case "failed":
 			status = "FAILED"
 		default:
 			status = "INVALID"

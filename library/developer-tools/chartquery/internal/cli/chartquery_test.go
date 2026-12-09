@@ -89,6 +89,16 @@ func (m *mockCQ) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"valid":true,"errors":0,"warnings":0,"infos":0,"issues":[]}`))
 	case r.URL.Path == "/v1/label/parse":
 		w.Header().Set("Content-Type", "application/json")
+		if strings.Contains(anyString(body["source"]), "PARSEFAIL") {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":"cannot parse"}`))
+			return
+		}
+		if strings.Contains(anyString(body["source"]), "NOCREDITS") {
+			w.WriteHeader(http.StatusPaymentRequired)
+			_, _ = w.Write([]byte(`{"error":"Not enough credits"}`))
+			return
+		}
 		_, _ = w.Write([]byte(`{"dpi":203,"commands":[],"elements":[{"type":"text","x":10,"y":10,"content":"Hello"},{"type":"text","x":10,"y":40,"content":"World"},{"type":"box","x":0,"y":0}],"warnings":[],"widthDots":320,"heightDots":240}`))
 	case strings.HasPrefix(r.URL.Path, "/v1/chart/render/"):
 		if strings.HasSuffix(r.URL.Path, "/gone") {

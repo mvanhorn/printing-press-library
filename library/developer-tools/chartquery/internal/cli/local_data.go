@@ -55,7 +55,7 @@ func newLocalDataPurgeCmd(flags *rootFlags) *cobra.Command {
 	var only []string
 	cmd := &cobra.Command{
 		Use:   "purge",
-		Short: "Delete the local store, response cache, and learn journal (dry run unless --yes)",
+		Short: "Delete the local store (with stored render images), response cache, and learn journal (dry run unless --yes)",
 		Long: `Lists what would be deleted and changes nothing unless --yes is passed.
 Config and credentials are kept. Stores written to a custom --db path are
 not touched. Stop other processes using the store first, such as an MCP server.`,
@@ -135,6 +135,16 @@ func collectLocalDataTargets(kinds map[string]bool) ([]localDataTarget, error) {
 			return nil, err
 		}
 		targets = append(targets, found...)
+		// Stored render images (renders/<sha>.<ext>) sit beside the store
+		// database; erasing the store must erase them too.
+		rendersDir := blobDir()
+		info, err := os.Lstat(rendersDir)
+		switch {
+		case err == nil && info.IsDir():
+			targets = append(targets, localDataTarget{Kind: localDataKindStore, Path: rendersDir, Bytes: localTreeBytes(rendersDir), dir: true})
+		case err != nil && !errors.Is(err, fs.ErrNotExist):
+			return nil, fmt.Errorf("inspect stored renders: %w", err)
+		}
 	}
 	if want(localDataKindCache) {
 		dir, err := cliutil.CacheDir()

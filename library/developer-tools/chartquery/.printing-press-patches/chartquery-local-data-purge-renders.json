@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "chartquery-local-data-purge-renders",
+  "applied_at": "2026-12-09",
+  "base_run_id": "20261209-125942-b08b80e5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "chartquery: local-data purge also deletes the stored render images (renders/ beside the store)",
+  "reason": "The hand-written recording transport saves every rendered image under renders/ next to the store database; the generated purge only knew the database files, the HTTP cache and the learn journal, so erased data stayed on disk.",
+  "files": ["internal/cli/local_data.go"],
+  "call_sites": ["rendersDir := blobDir()"],
+  "validated_outcome": "TestLocalDataPurgeRemovesRenders; go test ./... passes"
+}

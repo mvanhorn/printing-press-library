@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -208,6 +209,9 @@ func readBatchItems(cmd *cobra.Command, kind string, values []string, file, colu
 				for sc.Scan() {
 					values = append(values, sc.Text())
 				}
+				if err := sc.Err(); err != nil {
+					return nil, usageErr(fmt.Errorf("reading values: %w (one value is longer than 4 MiB?)", err))
+				}
 			}
 		}
 		for _, v := range values {
@@ -237,6 +241,9 @@ func readBatchItems(cmd *cobra.Command, kind string, values []string, file, colu
 		}
 		items = append(items, batchItem{Index: len(items) + 1, Input: truncate(t, 120), body: body})
 	}
+	if err := sc.Err(); err != nil {
+		return nil, usageErr(fmt.Errorf("reading JSON Lines after line %d: %w (one line is longer than 16 MiB?)", line, err))
+	}
 	return items, nil
 }
 
@@ -252,6 +259,26 @@ func batchSlug(s string) string {
 		s = strings.Trim(s[:40], "-")
 	}
 	return firstNonEmpty(s, "item")
+}
+
+// batchOutputPath names an item's image after its index, a slug of its
+// input and the start of its request hash, so two inputs with the same slug
+// (http:// and https:// variants) never share a file. A path already held
+// by a resumed item with another request is never reused.
+func batchOutputPath(outDir string, it batchItem, ext string, taken map[string]string) string {
+	h := it.Hash
+	if len(h) > 8 {
+		h = h[:8]
+	}
+	base := fmt.Sprintf("%04d-%s-%s", it.Index, batchSlug(it.Input), firstNonEmpty(h, "nohash"))
+	p := filepath.Join(outDir, base+"."+ext)
+	for n := 2; ; n++ {
+		if owner, ok := taken[p]; !ok || owner == it.Hash {
+			taken[p] = it.Hash
+			return p
+		}
+		p = filepath.Join(outDir, fmt.Sprintf("%s-%d.%s", base, n, ext))
+	}
 }
 
 func loadBatchManifest(p string) map[string]batchItem {
@@ -288,15 +315,29 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 	price := creditsForPath(path)
 	planned := 0
 	var todo []int
+	// Paths held by resumed items are reserved before any new name is given.
+	taken := map[string]string{}
+	for i := range items {
+		if p, ok := prev[items[i].Hash]; ok {
+			taken[p.Output] = items[i].Hash
+		}
+	}
+	leader := map[string]int{} // request hash -> first pending item rendering it
+	dupOf := map[int]int{}     // pending duplicate -> its leader
 	for i := range items {
 		it := &items[i]
 		if p, ok := prev[it.Hash]; ok {
 			it.Status, it.Output, it.Bytes, it.Reason = "resumed", p.Output, p.Bytes, "done in a previous run"
 			continue
 		}
+		if l, ok := leader[it.Hash]; ok {
+			// Same request as an item already queued: render once, copy after.
+			dupOf[i] = l
+			continue
+		}
 		if !noReuse {
 			if row, b, ok := findRender(ctx, db, it.Hash); ok {
-				it.Output = filepath.Join(outDir, fmt.Sprintf("%04d-%s.%s", it.Index, batchSlug(it.Input), row.Format))
+				it.Output = batchOutputPath(outDir, *it, row.Format, taken)
 				if err := writeOutputFile(it.Output, b); err != nil {
 					it.Status, it.Error = "failed", err.Error()
 					continue
@@ -312,6 +353,7 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 		}
 		planned += price
 		todo = append(todo, i)
+		leader[it.Hash] = i
 	}
 	if maxCredits > 0 && planned < price*(len(todo)+countStatus(items, "skipped")) {
 		fmt.Fprintf(cmd.ErrOrStderr(), "warning: --max-credits %d covers %d of %d new renders (%d credits each)\n", maxCredits, len(todo), len(todo)+countStatus(items, "skipped"), price)
@@ -340,7 +382,9 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 				return
 			}
 			it.Credits = price // billed: the call succeeded even if the write fails
-			it.Output = filepath.Join(outDir, fmt.Sprintf("%04d-%s.%s", it.Index, batchSlug(it.Input), ans.Ext))
+			mu.Lock()
+			it.Output = batchOutputPath(outDir, *it, ans.Ext, taken)
+			mu.Unlock()
 			if err := writeOutputFile(it.Output, ans.Bytes); err != nil {
 				it.Status, it.Error = "failed", err.Error()
 				return
@@ -353,6 +397,7 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 			}
 		}
 	}
+	copyBatchDuplicates(items, dupOf, outDir, taken)
 	rep := batchReport{Kind: kind, OutDir: outDir, Manifest: manifestPath, Total: len(items), Items: items}
 	for _, it := range items {
 		switch {
@@ -385,6 +430,39 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 		return apiErr(fmt.Errorf("%d of %d batch item(s) failed; re-run to retry them (done items resume)", rep.Failed, rep.Total))
 	}
 	return nil
+}
+
+// copyBatchDuplicates settles items whose request matched an earlier
+// pending item: they get a copy of its image (no second paid call), or
+// share its failure or skip.
+func copyBatchDuplicates(items []batchItem, dupOf map[int]int, outDir string, taken map[string]string) {
+	idx := make([]int, 0, len(dupOf))
+	for i := range dupOf {
+		idx = append(idx, i)
+	}
+	sort.Ints(idx)
+	for _, i := range idx {
+		it, l := &items[i], items[dupOf[i]]
+		switch l.Status {
+		case "done", "resumed":
+			b, err := os.ReadFile(filepath.Clean(l.Output)) // #nosec G304 -- an image this run wrote in --out-dir
+			if err != nil {
+				it.Status, it.Error = "failed", fmt.Sprintf("copying item %d: %v", l.Index, err)
+				continue
+			}
+			it.Output = batchOutputPath(outDir, *it, strings.TrimPrefix(filepath.Ext(l.Output), "."), taken)
+			if err := writeOutputFile(it.Output, b); err != nil {
+				it.Status, it.Error = "failed", err.Error()
+				continue
+			}
+			it.Status, it.Bytes, it.Reused = "done", len(b), true
+			it.Reason = fmt.Sprintf("same request as item %d", l.Index)
+		case "failed":
+			it.Status, it.Error = "failed", fmt.Sprintf("same request as item %d: %s", l.Index, l.Error)
+		default:
+			it.Status, it.Reason = "skipped", fmt.Sprintf("same request as item %d: %s", l.Index, firstNonEmpty(l.Reason, "not rendered"))
+		}
+	}
 }
 
 func countStatus(items []batchItem, status string) int {
