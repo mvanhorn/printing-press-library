@@ -1,0 +1,1341 @@
+{
+  "api_name": "yir",
+  "base_url": "https://gateway.yir.ai",
+  "description": "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "bearer_token",
+    "header": "Authorization",
+    "env_vars": [
+      "YIR_API_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "YIR_API_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ],
+    "key_url": "https://yir.ai/console/api-keys"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "3d_generate",
+      "description": "Generates one 3D model as a glb file from text, one image or several views. Texture, PBR maps, face count and topology follow parameters within the model contract; the result file reports the measured face count. Required: Idempotency-Key, input, model. Optional: Yir-Referral, billing_mode, end_user (plus 4 more). Returns the new Job.",
+      "method": "POST",
+      "path": "/v1/3d/generations",
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "type": "string",
+          "location": "header",
+          "description": "Required. Missing or blank keys are rejected with a non-retryable 400 before any resource is...",
+          "required": true
+        },
+        {
+          "name": "Yir-Referral",
+          "type": "string",
+          "location": "header",
+          "description": "Optional referral code of the partner who deployed the app sending this request, for example..."
+        },
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Optional cap on the Job's total charge in USD, with up to 6 decimal places."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "3D model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false.",
+          "required": true
+        },
+        {
+          "name": "parameters-face-limit",
+          "wire_name": "parameters.face_limit",
+          "type": "int",
+          "location": "body",
+          "description": "Target face count. Range and default come from the model contract; omit it for the model default. Some models charge extra for a custom count."
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "One model per Job."
+        },
+        {
+          "name": "parameters-pbr",
+          "wire_name": "parameters.pbr",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate PBR maps (metallic, roughness, normal) in addition to base color. Requires a texture. Some models charge extra (see the quote)."
+        },
+        {
+          "name": "parameters-texture",
+          "wire_name": "parameters.texture",
+          "type": "string",
+          "location": "body",
+          "description": "none returns an untextured mesh; standard and hd bake textures (hd is higher resolution where the model supports it)."
+        },
+        {
+          "name": "parameters-topology",
+          "wire_name": "parameters.topology",
+          "type": "string",
+          "location": "body",
+          "description": "Mesh face type; quad is a quad-dominant remesh where supported. The glb file stores triangles."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Webhook url"
+        }
+      ]
+    },
+    {
+      "name": "3d_quote",
+      "description": "Estimates the price and checks available supply for a 3D request. Creates no job and charges nothing. Required: input, model. Optional: billing_mode, end_user, max_cost (plus 3 more). Returns the new Quote.",
+      "method": "POST",
+      "path": "/v1/3d/quotes",
+      "params": [
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "3D model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false.",
+          "required": true
+        },
+        {
+          "name": "parameters-face-limit",
+          "wire_name": "parameters.face_limit",
+          "type": "int",
+          "location": "body",
+          "description": "Target face count. Range and default come from the model contract; omit it for the model default. Some models charge extra for a custom count."
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "One model per Job."
+        },
+        {
+          "name": "parameters-pbr",
+          "wire_name": "parameters.pbr",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate PBR maps (metallic, roughness, normal) in addition to base color. Requires a texture. Some models charge extra (see the quote)."
+        },
+        {
+          "name": "parameters-texture",
+          "wire_name": "parameters.texture",
+          "type": "string",
+          "location": "body",
+          "description": "none returns an untextured mesh; standard and hd bake textures (hd is higher resolution where the model supports it)."
+        },
+        {
+          "name": "parameters-topology",
+          "wire_name": "parameters.topology",
+          "type": "string",
+          "location": "body",
+          "description": "Mesh face type; quad is a quad-dominant remesh where supported. The glb file stores triangles."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+        }
+      ]
+    },
+    {
+      "name": "audio_generate",
+      "description": "Generates one song, instrumental track, sound effect or text-to-speech narration as an audio file. POST /v1/music/generations is the legacy name of this endpoint. For text-to-speech models (operation generate_speech) input.prompt is the text to read aloud in parameters.voice. The model decides the length, reported on the result file as duration_ms; prompts do not guarantee a duration or tempo. Required: Idempotency-Key, input, model. Optional: Yir-Referral, billing_mode, end_user (plus 4 more). Returns the new Job.",
+      "method": "POST",
+      "path": "/v1/audio/generations",
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "type": "string",
+          "location": "header",
+          "description": "Required. Missing or blank keys are rejected with a non-retryable 400 before any resource is...",
+          "required": true
+        },
+        {
+          "name": "Yir-Referral",
+          "type": "string",
+          "location": "header",
+          "description": "Optional referral code of the partner who deployed the app sending this request, for example..."
+        },
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Optional cap on the Job's total charge in USD, with up to 6 decimal places."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "Music model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement.",
+          "required": true
+        },
+        {
+          "name": "parameters-duration",
+          "wire_name": "parameters.duration",
+          "type": "int",
+          "location": "body",
+          "description": "Output length in seconds, only for models priced by length (ElevenLabs music and sound effects). Allowed values and the default come from the model contract; the price follows this length."
+        },
+        {
+          "name": "parameters-instrumental",
+          "wire_name": "parameters.instrumental",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate music without vocals. Omit input.lyrics and lyrics_optimizer."
+        },
+        {
+          "name": "parameters-lyrics-optimizer",
+          "wire_name": "parameters.lyrics_optimizer",
+          "type": "bool",
+          "location": "body",
+          "description": "Write the lyrics from the prompt. Omit input.lyrics. Some models add a lyrics-writing charge shown in the quote."
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "Tracks per Job. Most models make one; Suno always makes two per request."
+        },
+        {
+          "name": "parameters-voice",
+          "wire_name": "parameters.voice",
+          "type": "string",
+          "location": "body",
+          "description": "Text-to-speech models only: a preset voice ID of the model (for example a MiniMax system voice such as Chinese (Mandarin)_News_Anchor or an ElevenLabs voice ID). Omit for the model default; the voice does not change the price."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Webhook url"
+        }
+      ]
+    },
+    {
+      "name": "audio_quote",
+      "description": "Estimates the price and checks available supply for a music, sound-effect or text-to-speech request. Text-to-speech is quoted per character of input.prompt. Creates no job and charges nothing. Required: input, model. Optional: billing_mode, end_user, max_cost (plus 3 more). Returns the new Quote.",
+      "method": "POST",
+      "path": "/v1/audio/quotes",
+      "params": [
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "Music model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement.",
+          "required": true
+        },
+        {
+          "name": "parameters-duration",
+          "wire_name": "parameters.duration",
+          "type": "int",
+          "location": "body",
+          "description": "Output length in seconds, only for models priced by length (ElevenLabs music and sound effects). Allowed values and the default come from the model contract; the price follows this length."
+        },
+        {
+          "name": "parameters-instrumental",
+          "wire_name": "parameters.instrumental",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate music without vocals. Omit input.lyrics and lyrics_optimizer."
+        },
+        {
+          "name": "parameters-lyrics-optimizer",
+          "wire_name": "parameters.lyrics_optimizer",
+          "type": "bool",
+          "location": "body",
+          "description": "Write the lyrics from the prompt. Omit input.lyrics. Some models add a lyrics-writing charge shown in the quote."
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "Tracks per Job. Most models make one; Suno always makes two per request."
+        },
+        {
+          "name": "parameters-voice",
+          "wire_name": "parameters.voice",
+          "type": "string",
+          "location": "body",
+          "description": "Text-to-speech models only: a preset voice ID of the model (for example a MiniMax system voice such as Chinese (Mandarin)_News_Anchor or an ElevenLabs voice ID). Omit for the model default; the voice does not change the price."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+        }
+      ]
+    },
+    {
+      "name": "balance_get",
+      "description": "Returns the API Key owner's wallet snapshot. Amounts are USD decimal strings; available and total balances may be negative after actual-cost settlement. This is not a quote or a spending authorization.",
+      "method": "GET",
+      "path": "/v1/balance",
+      "params": []
+    },
+    {
+      "name": "files_complete",
+      "description": "Complete a file upload. Required: id. Returns the new File.",
+      "method": "POST",
+      "path": "/v1/files/{id}/complete",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "files_content",
+      "description": "Download file content. Required: id.",
+      "method": "GET",
+      "path": "/v1/files/{id}/content",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "files_create",
+      "description": "Create upload plans. Required: files. Optional: Idempotency-Key, upload_mode (default: auto). Returns array of File.",
+      "method": "POST",
+      "path": "/v1/files",
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "type": "string",
+          "location": "header",
+          "description": "Optional for input-file upload plans. Replaying the same key with identical file metadata returns the original plan; reusing a key with changed metadata is rejected. Without a key, each request creates a new plan. SDK file helpers require a caller-persisted key for recovery."
+        },
+        {
+          "name": "files",
+          "type": "array",
+          "location": "body",
+          "description": "Files",
+          "required": true
+        },
+        {
+          "name": "upload_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Upload mode"
+        }
+      ]
+    },
+    {
+      "name": "files_get",
+      "description": "Get a file. Required: id. Returns the File.",
+      "method": "GET",
+      "path": "/v1/files/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "images_generate",
+      "description": "Submit an image job. Required: Idempotency-Key, input, model, parameters. Optional: Yir-Referral, billing_mode, end_user (plus 3 more). Returns the new Job.",
+      "method": "POST",
+      "path": "/v1/images/generations",
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "type": "string",
+          "location": "header",
+          "description": "Required. Missing or blank keys are rejected with a non-retryable 400 before any resource is...",
+          "required": true
+        },
+        {
+          "name": "Yir-Referral",
+          "type": "string",
+          "location": "header",
+          "description": "Optional referral code of the partner who deployed the app sending this request, for example..."
+        },
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Optional cap on the Job's total charge in USD, with up to 6 decimal places."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "Model ID or alias listed by GET /v1/models.",
+          "required": true
+        },
+        {
+          "name": "parameters-aspect-ratio",
+          "wire_name": "parameters.aspect_ratio",
+          "type": "string",
+          "location": "body",
+          "description": "Aspect ratio"
+        },
+        {
+          "name": "parameters-max-images",
+          "wire_name": "parameters.max_images",
+          "type": "int",
+          "location": "body",
+          "description": "Layer decomposition only. Maximum number of files including the base image. Default 30."
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "Images per Job. Most models make one; Midjourney always makes four per request."
+        },
+        {
+          "name": "parameters-quality",
+          "wire_name": "parameters.quality",
+          "type": "string",
+          "location": "body",
+          "description": "Minimum image quality tier; allowed values come from the model contract. For GPT Image the tier is a routing constraint: only channels that serve it run the request, and it is never ignored or lowered. When omitted, any channel may run and quality-capable channels use medium. auto is rejected."
+        },
+        {
+          "name": "parameters-resolution",
+          "wire_name": "parameters.resolution",
+          "type": "string",
+          "location": "body",
+          "description": "Resolution"
+        },
+        {
+          "name": "parameters-size",
+          "wire_name": "parameters.size",
+          "type": "string",
+          "location": "body",
+          "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Webhook url"
+        }
+      ]
+    },
+    {
+      "name": "images_quote",
+      "description": "Estimates the price and checks available supply for an image generation request. Creates no job and charges nothing. Required: input, model, parameters. Optional: billing_mode, end_user, max_cost (plus 2 more). Returns the new Quote.",
+      "method": "POST",
+      "path": "/v1/images/quotes",
+      "params": [
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "Model ID or alias listed by GET /v1/models.",
+          "required": true
+        },
+        {
+          "name": "parameters-aspect-ratio",
+          "wire_name": "parameters.aspect_ratio",
+          "type": "string",
+          "location": "body",
+          "description": "Aspect ratio"
+        },
+        {
+          "name": "parameters-max-images",
+          "wire_name": "parameters.max_images",
+          "type": "int",
+          "location": "body",
+          "description": "Layer decomposition only. Maximum number of files including the base image. Default 30."
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "Images per Job. Most models make one; Midjourney always makes four per request."
+        },
+        {
+          "name": "parameters-quality",
+          "wire_name": "parameters.quality",
+          "type": "string",
+          "location": "body",
+          "description": "Minimum image quality tier; allowed values come from the model contract. For GPT Image the tier is a routing constraint: only channels that serve it run the request, and it is never ignored or lowered. When omitted, any channel may run and quality-capable channels use medium. auto is rejected."
+        },
+        {
+          "name": "parameters-resolution",
+          "wire_name": "parameters.resolution",
+          "type": "string",
+          "location": "body",
+          "description": "Resolution"
+        },
+        {
+          "name": "parameters-size",
+          "wire_name": "parameters.size",
+          "type": "string",
+          "location": "body",
+          "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+        }
+      ]
+    },
+    {
+      "name": "job_cancel",
+      "description": "Before any provider submission, the job becomes cancelled and nothing is charged. After a submission, Yir starts no further fallback attempts while the current attempt keeps running; every attempt the upstream billed is still charged. A job waiting to confirm an unknown attempt outcome becomes cancelled immediately; only attempts with a confirmed upstream charge are billed. Required: id. Returns the new Job.",
+      "method": "POST",
+      "path": "/v1/jobs/{id}/cancel",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "job_get",
+      "description": "A job snapshot stays readable for 90 days from creation, the same window as request log retention. After that window the endpoint answers 404 exactly as it does for an unknown job id, and the response never discloses which of the two cases applies. Required: id. Returns the Job.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "job_status",
+      "description": "Returns a minimal status projection without loading attempts, billing ledgers, or result assets. Follows the same 90-day retention window as job snapshots. With wait, the request long-polls: a terminal job returns immediately; otherwise the response is held until the status or cancellation state changes or the wait elapses, then returns the current summary. Required: id. Optional: wait (default: 0).",
+      "method": "GET",
+      "path": "/v1/jobs/{id}/status",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        },
+        {
+          "name": "wait",
+          "type": "int",
+          "location": "query",
+          "description": "Seconds to hold the request while the job is not terminal. 0 or omitted returns immediately; values above 30 are treated as 30. Keep the client request timeout longer than the wait."
+        }
+      ]
+    },
+    {
+      "name": "models_get",
+      "description": "Without query parameters returns model detail with live prices and availability and is never cached. view=contract returns the public parameter contract without querying price or supply. It carries the same content version, ETag and Cache-Control as the model list and answers If-None-Match with 304. Use the canonical creator/model ID. Previous canonical IDs remain valid resource paths and are echoed in the response. Short aliases may be used in generation and quote requests. Required: creator, model. Optional: view, If-None-Match.",
+      "method": "GET",
+      "path": "/v1/models/{creator}/{model}",
+      "params": [
+        {
+          "name": "creator",
+          "type": "string",
+          "location": "path",
+          "description": "Creator",
+          "required": true
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "path",
+          "description": "Model",
+          "required": true
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "location": "query",
+          "description": "Returns the public parameter contract; no other query parameters are accepted."
+        },
+        {
+          "name": "If-None-Match",
+          "type": "string",
+          "location": "header",
+          "description": "The ETag of the model contract response you hold (the quoted catalog version). While it still matches, the API answers 304 Not Modified without a body. Only contract responses honor it; the model detail does not."
+        }
+      ]
+    },
+    {
+      "name": "models_list",
+      "description": "Lists the public parameter contracts of supported models. By default returns model identities and localized labels. include=parameters expands operations, input constraints and parameter rules. The version identifies the complete contract and is the same for compact and expanded responses. Support does not imply current supply availability or an executable quote. No prices or channel details are returned. Caching: the response carries ETag (the quoted catalog version) and Cache-Control: private, max-age=300. Send If-None-Match with the ETag you hold to receive 304 Not Modified while the catalog is unchanged. Refetch the catalog when a request fails with YIR_INVALID_REQUEST details naming a parameter or value your copy accepts. Optional: include, view, If-None-Match.",
+      "method": "GET",
+      "path": "/v1/models",
+      "params": [
+        {
+          "name": "include",
+          "type": "string",
+          "location": "query",
+          "description": "Expand public parameter contracts. Other or repeated query parameters are rejected."
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "location": "query",
+          "description": "Return full historical public contracts, including retired identities and aliases, for request translation and replay. Use alone, without include. The default discovery list excludes retired models. This view does not authorize new jobs."
+        },
+        {
+          "name": "If-None-Match",
+          "type": "string",
+          "location": "header",
+          "description": "The ETag of the model contract response you hold (the quoted catalog version). While it still matches, the API answers 304 Not Modified without a body. Only contract responses honor it; the model detail does not."
+        }
+      ]
+    },
+    {
+      "name": "quotes_batch",
+      "description": "Quotes up to 20 image, video or audio requests against the same pricing snapshot. Each request is evaluated with the same rules as the corresponding single-request quote. An invalid request returns an error in its own result entry; pricing-data and infrastructure failures fail the entire call. This endpoint does not enumerate model specifications or infer equivalent quality across models. Required: requests.",
+      "method": "POST",
+      "path": "/v1/quotes",
+      "params": [
+        {
+          "name": "requests",
+          "type": "array",
+          "location": "body",
+          "description": "Requests",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_generate",
+      "description": "Submit a video job. Required: Idempotency-Key, input, model, parameters. Optional: Yir-Referral, billing_mode, end_user (plus 3 more). Returns the new Job.",
+      "method": "POST",
+      "path": "/v1/videos/generations",
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "type": "string",
+          "location": "header",
+          "description": "Required. Missing or blank keys are rejected with a non-retryable 400 before any resource is...",
+          "required": true
+        },
+        {
+          "name": "Yir-Referral",
+          "type": "string",
+          "location": "header",
+          "description": "Optional referral code of the partner who deployed the app sending this request, for example..."
+        },
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Optional cap on the Job's total charge in USD, with up to 6 decimal places."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "Model ID or alias listed by GET /v1/models.",
+          "required": true
+        },
+        {
+          "name": "parameters-aspect-ratio",
+          "wire_name": "parameters.aspect_ratio",
+          "type": "string",
+          "location": "body",
+          "description": "Aspect ratio"
+        },
+        {
+          "name": "parameters-duration",
+          "wire_name": "parameters.duration",
+          "type": "string",
+          "location": "body",
+          "description": "Output length in seconds, or auto when the model contract supports reference-video edits. Quote does not download URLs: unknown duration leaves amounts unavailable. Submit imports and measures URLs before admission."
+        },
+        {
+          "name": "parameters-dynamic-range",
+          "wire_name": "parameters.dynamic_range",
+          "type": "string",
+          "location": "body",
+          "description": "Video dynamic range. Defaults to SDR. HDR requires a model, resolution, and channel that declare HDR support."
+        },
+        {
+          "name": "parameters-fps",
+          "wire_name": "parameters.fps",
+          "type": "int",
+          "location": "body",
+          "description": "Optional native output frame rate. Only models and channels explicitly declaring this frame rate are eligible; unsupported values are rejected without interpolation or transcoding. Omit to preserve existing behavior."
+        },
+        {
+          "name": "parameters-generate-audio",
+          "wire_name": "parameters.generate_audio",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate audio"
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "N"
+        },
+        {
+          "name": "parameters-resolution",
+          "wire_name": "parameters.resolution",
+          "type": "string",
+          "location": "body",
+          "description": "Resolution"
+        },
+        {
+          "name": "parameters-size",
+          "wire_name": "parameters.size",
+          "type": "string",
+          "location": "body",
+          "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Webhook url"
+        }
+      ]
+    },
+    {
+      "name": "videos_quote",
+      "description": "Estimates the price and checks available supply for a video generation request. Creates no job and charges nothing. Required: input, model, parameters. Optional: billing_mode, end_user, max_cost (plus 2 more). Returns the new Quote.",
+      "method": "POST",
+      "path": "/v1/videos/quotes",
+      "params": [
+        {
+          "name": "billing_mode",
+          "type": "string",
+          "location": "body",
+          "description": "Legacy compatibility field."
+        },
+        {
+          "name": "end_user",
+          "type": "string",
+          "location": "body",
+          "description": "Optional identifier of your own end user who made this request, for platforms that serve..."
+        },
+        {
+          "name": "input",
+          "type": "string",
+          "location": "body",
+          "description": "Input",
+          "required": true
+        },
+        {
+          "name": "max_cost",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "Model ID or alias listed by GET /v1/models.",
+          "required": true
+        },
+        {
+          "name": "parameters-aspect-ratio",
+          "wire_name": "parameters.aspect_ratio",
+          "type": "string",
+          "location": "body",
+          "description": "Aspect ratio"
+        },
+        {
+          "name": "parameters-duration",
+          "wire_name": "parameters.duration",
+          "type": "string",
+          "location": "body",
+          "description": "Output length in seconds, or auto when the model contract supports reference-video edits. Quote does not download URLs: unknown duration leaves amounts unavailable. Submit imports and measures URLs before admission."
+        },
+        {
+          "name": "parameters-dynamic-range",
+          "wire_name": "parameters.dynamic_range",
+          "type": "string",
+          "location": "body",
+          "description": "Video dynamic range. Defaults to SDR. HDR requires a model, resolution, and channel that declare HDR support."
+        },
+        {
+          "name": "parameters-fps",
+          "wire_name": "parameters.fps",
+          "type": "int",
+          "location": "body",
+          "description": "Optional native output frame rate. Only models and channels explicitly declaring this frame rate are eligible; unsupported values are rejected without interpolation or transcoding. Omit to preserve existing behavior."
+        },
+        {
+          "name": "parameters-generate-audio",
+          "wire_name": "parameters.generate_audio",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate audio"
+        },
+        {
+          "name": "parameters-n",
+          "wire_name": "parameters.n",
+          "type": "int",
+          "location": "body",
+          "description": "N"
+        },
+        {
+          "name": "parameters-resolution",
+          "wire_name": "parameters.resolution",
+          "type": "string",
+          "location": "body",
+          "description": "Resolution"
+        },
+        {
+          "name": "parameters-size",
+          "wire_name": "parameters.size",
+          "type": "string",
+          "location": "body",
+          "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+        },
+        {
+          "name": "routing-accelerate",
+          "wire_name": "routing.accelerate",
+          "type": "bool",
+          "location": "body",
+          "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+        },
+        {
+          "name": "routing-fallback",
+          "wire_name": "routing.fallback",
+          "type": "bool",
+          "location": "body",
+          "description": "Fallback"
+        },
+        {
+          "name": "routing-fidelity",
+          "wire_name": "routing.fidelity",
+          "type": "string",
+          "location": "body",
+          "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+        },
+        {
+          "name": "routing-only",
+          "wire_name": "routing.only",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Only"
+        },
+        {
+          "name": "routing-preference",
+          "wire_name": "routing.preference",
+          "type": "string",
+          "location": "body",
+          "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+        },
+        {
+          "name": "routing-variants",
+          "wire_name": "routing.variants",
+          "type": "object",
+          "location": "body",
+          "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider."
+        },
+        {
+          "name": "webhook_url",
+          "type": "string",
+          "location": "body",
+          "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Model shop",
+      "command": "shop",
+      "description": "Price one prompt across up to 20 candidate models in a single live batch quote, cheapest first, with the official reference price where the catalog has one."
+    },
+    {
+      "name": "One-shot run",
+      "command": "run",
+      "description": "Quote, submit with a spending cap taken from the quote, wait for the job and save the result files, in one command."
+    },
+    {
+      "name": "Local job ledger",
+      "command": "ledger",
+      "description": "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount."
+    }
+  ]
+}

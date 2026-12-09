@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/yir-pp-cli
+/yir-pp-cli.exe
+/yir-pp-mcp
+/yir-pp-mcp.exe
+/bin/
+/build/
+/dist/

@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "yir-job-helpers",
+  "applied_at": "2026-12-08",
+  "base_run_id": "20261208-184103-dda285db",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Shared job helpers plus wait, upload and download commands: status long-poll bounded by --timeout, typed exit 5 for failed/cancelled jobs, multipart upload with signed part PUTs and an expired-plan check, result download to <job-id>-<n>.<ext> with a JSON sidecar (expired results reported as such), best-effort ledger recording.",
+  "reason": "Absorbed manifest rows 8-10 (wait, upload, download) are not generated endpoints; they compose several gateway calls. Signed upload and result URLs are fetched with the guarded plain HTTP client and never carry the gateway key.",
+  "files": [
+    "internal/cli/yir_jobs.go",
+    "internal/cli/wait.go",
+    "internal/cli/upload.go",
+    "internal/cli/download.go"
+  ],
+  "call_sites": [
+    "func yirWaitJob(",
+    "func yirRecordJob(",
+    "func yirDownloadResults(",
+    "func yirPutParts("
+  ],
+  "validated_outcome": "Live: wait returned the succeeded job (exit 0), wait on an unknown id exited 3, download re-saved the result file and sidecar.",
+  "first_applied_at": "2026-12-08"
+}
