@@ -1,7 +1,7 @@
 # Whoop CLI
 
 Created by [@gregvanhorn](https://github.com/gregvanhorn) (Greg Van Horn).
-Contributors: [@bobeglz](https://github.com/bobeglz) (Roberto González Grajeda), [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@bobeglz](https://github.com/bobeglz) (Roberto González Grajeda), [@tmchow](https://github.com/tmchow) (Trevin Chow), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

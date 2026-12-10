@@ -9,6 +9,12 @@
     "handle": "e-jung",
     "name": "Eric Jung"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "eric-jung",
   "printer": "e-jung",
   "printer_name": "Eric Jung",

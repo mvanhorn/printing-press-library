@@ -9,6 +9,12 @@
     "handle": "justinwfu",
     "name": "Justin Fu"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "category": "food-and-dining",
   "description": "Search elite roaster catalogs, creator reviews, brew logs, and cupping notes in one local coffee database.",
   "owner": "justinwfu",
