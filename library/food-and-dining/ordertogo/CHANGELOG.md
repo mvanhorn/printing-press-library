@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs (#2654).
+
 ## 2026.10.1 - 2026-10-01
 
 - Reuse a durable request ID for uncertain OrderToGo checkouts (#2127).

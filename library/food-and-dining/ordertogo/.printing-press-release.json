@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "ordertogo",
   "cli_name": "ordertogo-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-01T22:45:57Z",
-  "source_commit": "ab5416bac3b83579a5d18a9332141b2660c4ff24",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T09:57:28Z",
+  "source_commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6",
   "printing_press_version": "4.2.2",
   "run_id": "20260510-083403",
   "changes": [
     {
-      "title": "Reuse a durable request ID for uncertain OrderToGo checkouts",
-      "pr": 2127,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2127",
-      "commit": "ab5416bac3b83579a5d18a9332141b2660c4ff24"
+      "title": "fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs",
+      "pr": 2654,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2654",
+      "commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6"
     }
   ]
 }

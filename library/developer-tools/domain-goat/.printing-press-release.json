@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "domain-goat",
   "cli_name": "domain-goat-pp-cli",
-  "version": "2026.9.1",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T09:57:28Z",
+  "source_commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6",
   "printing_press_version": "4.4.0",
   "run_id": "20260512-093229",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs",
+      "pr": 2654,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2654",
+      "commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6"
     }
   ]
 }

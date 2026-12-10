@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "catasto",
   "cli_name": "catasto-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-02T00:47:37Z",
-  "source_commit": "73f09a21668320b54bcdce5ca411472e2a47a469",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T09:57:28Z",
+  "source_commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6",
   "printing_press_version": "4.27.1",
   "run_id": "20260517-193731",
   "changes": [
     {
-      "title": "fix(catasto): refresh cadastral cache without losing offline access",
-      "pr": 2186,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2186",
-      "commit": "73f09a21668320b54bcdce5ca411472e2a47a469"
+      "title": "fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs",
+      "pr": 2654,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2654",
+      "commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6"
     }
   ]
 }

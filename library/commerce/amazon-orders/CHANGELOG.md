@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs (#2654).
+
 ## 2026.10.1 - 2026-10-20
 
 - fix(amazon-orders): parse Next.js transactions page and add --since paging (#2341).

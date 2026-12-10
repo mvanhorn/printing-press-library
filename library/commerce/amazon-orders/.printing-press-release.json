@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "amazon-orders",
   "cli_name": "amazon-orders-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-20T08:52:42Z",
-  "source_commit": "206eac67a5b9a10d32b06a5342a9b24742fb122f",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T09:57:28Z",
+  "source_commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6",
   "printing_press_version": "4.2.2",
   "run_id": "20260510-105710",
   "changes": [
     {
-      "title": "fix(amazon-orders): parse Next.js transactions page and add --since paging",
-      "pr": 2341,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2341",
-      "commit": "206eac67a5b9a10d32b06a5342a9b24742fb122f"
+      "title": "fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs",
+      "pr": 2654,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2654",
+      "commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6"
     }
   ]
 }
