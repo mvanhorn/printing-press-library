@@ -499,24 +499,30 @@ func (s *Store) SearchExpenses(query string, filters map[string]string) ([]Expen
 	return s.queryExpenses(q, args...)
 }
 
-// ftsQueryTokenRE matches the runs FTS5's default tokenizer indexes, plus an
-// optional trailing "*" so prefix searches like "starb*" keep working.
-var ftsQueryTokenRE = regexp.MustCompile(`[\pL\pN_]+\*?`)
+// ftsSearchableRE reports whether a word has anything FTS5 can index.
+var ftsSearchableRE = regexp.MustCompile(`[\pL\pN]`)
 
-// ftsMatchQuery turns free text into a safe FTS5 MATCH expression: each word
-// becomes a quoted string, and the strings are ANDed. Passing user text
-// straight to MATCH lets FTS5 read punctuation as query syntax: a merchant
-// like "Chick-fil-A" fails with "no such column: fil", because "-fil" parses
-// as a column filter.
+// ftsMatchQuery turns free text into a safe FTS5 MATCH expression: each
+// whitespace-separated word becomes a quoted string (FTS5's own tokenizer
+// splits it, so accents and hyphens are handled exactly as at index time),
+// and the strings are ANDed. A trailing "*" keeps prefix search. Passing user
+// text straight to MATCH lets FTS5 read punctuation as query syntax: a
+// merchant like "Chick-fil-A" fails with "no such column: fil", because
+// "-fil" parses as a column filter.
 func ftsMatchQuery(query string) string {
-	tokens := ftsQueryTokenRE.FindAllString(query, -1)
-	quoted := make([]string, 0, len(tokens))
-	for _, token := range tokens {
-		if strings.HasSuffix(token, "*") {
-			quoted = append(quoted, `"`+strings.TrimSuffix(token, "*")+`"*`)
+	words := strings.Fields(query)
+	quoted := make([]string, 0, len(words))
+	for _, word := range words {
+		prefix := strings.HasSuffix(word, "*")
+		word = strings.TrimRight(word, "*")
+		if !ftsSearchableRE.MatchString(word) {
 			continue
 		}
-		quoted = append(quoted, `"`+token+`"`)
+		q := `"` + strings.ReplaceAll(word, `"`, `""`) + `"`
+		if prefix {
+			q += "*"
+		}
+		quoted = append(quoted, q)
 	}
 	return strings.Join(quoted, " ")
 }

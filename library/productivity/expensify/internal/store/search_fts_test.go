@@ -14,11 +14,11 @@ import (
 func TestFTSMatchQuery(t *testing.T) {
 	cases := map[string]string{
 		"coffee":         `"coffee"`,
-		"Chick-fil-A":    `"Chick" "fil" "A"`,
+		"Chick-fil-A":    `"Chick-fil-A"`,
 		"  uber   eats ": `"uber" "eats"`,
 		"starb*":         `"starb"*`,
-		`say "hi"`:       `"say" "hi"`,
-		"merchant:acme":  `"merchant" "acme"`,
+		`say "hi"`:       `"say" """hi"""`,
+		"client: acme":   `"client:" "acme"`,
 		"café":           `"café"`,
 		"-- ** ::":       "",
 	}
@@ -42,6 +42,8 @@ func TestSearchExpensesTreatsPunctuationAsText(t *testing.T) {
 		{TransactionID: "t1", Merchant: "Chick-fil-A", Date: "2026-07-01", Category: "Meals"},
 		{TransactionID: "t2", Merchant: "Starbucks", Date: "2026-07-02", Comment: "client: acme"},
 		{TransactionID: "t3", Merchant: "Uber", Date: "2026-07-03", Tag: "travel"},
+		{TransactionID: "t4", Merchant: "Cafeteria Roma", Date: "2026-07-04"},
+		{TransactionID: "t5", Merchant: "Café Nero", Date: "2026-07-05"},
 	} {
 		if err := st.UpsertExpense(e); err != nil {
 			t.Fatalf("UpsertExpense(%s): %v", e.TransactionID, err)
@@ -58,6 +60,11 @@ func TestSearchExpensesTreatsPunctuationAsText(t *testing.T) {
 		{"client: acme", []string{"t2"}},
 		{`"uber"`, []string{"t3"}},
 		{"travel", []string{"t3"}},
+		// A decomposed accent ("e" + U+0301) stays inside the word, as FTS5
+		// keeps it at index time, so it still matches "Cafeteria".
+		{"cafe" + string(rune(0x301)) + "teria", []string{"t4"}},
+		{"café", []string{"t5"}},
+		{"chick-fil", []string{"t1"}},
 		{"-- ::", nil},
 		{"nomatch", nil},
 	}
