@@ -324,9 +324,9 @@
       "path": "library/monitoring/adguard-home",
       "release": {
         "cli_name": "adguard-home-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "e-jung",
       "printer_name": "Eric Jung",
@@ -392,9 +392,9 @@
       "path": "library/devices/adminbyrequest",
       "release": {
         "cli_name": "adminbyrequest-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "joltsconsulting",
       "printer_name": "joltsconsulting",
@@ -663,9 +663,9 @@
       "path": "library/marketing/ahrefs",
       "release": {
         "cli_name": "ahrefs-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -841,9 +841,9 @@
       "path": "library/cloud/airbyte-admin",
       "release": {
         "cli_name": "airbyte-admin-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
@@ -899,9 +899,9 @@
       "path": "library/developer-tools/airflow-admin",
       "release": {
         "cli_name": "airflow-admin-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
@@ -1260,9 +1260,9 @@
       "path": "library/food-and-dining/allrecipes",
       "release": {
         "cli_name": "allrecipes-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -1386,9 +1386,9 @@
       "path": "library/commerce/amazon-ads",
       "release": {
         "cli_name": "amazon-ads-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -1564,9 +1564,9 @@
       "path": "library/commerce/amazon-seller",
       "release": {
         "cli_name": "amazon-seller-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -1686,9 +1686,9 @@
       "path": "library/other/american-reindustrialization",
       "release": {
         "cli_name": "american-reindustrialization-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -1793,9 +1793,9 @@
       "path": "library/other/anac-pl",
       "release": {
         "cli_name": "anac-pl-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-27T22:08:44Z",
-        "source_commit": "75cc8a0327a78381d55f7d47328e638e19a466af"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
@@ -2078,9 +2078,9 @@
       "path": "library/other/apartments",
       "release": {
         "cli_name": "apartments-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "rderwin",
       "printer_name": "rderwin",
@@ -2150,9 +2150,9 @@
       "path": "library/developer-tools/apify",
       "release": {
         "cli_name": "apify-pp-cli",
-        "version": "2026.10.3",
-        "released_at": "2026-10-30T08:57:11Z",
-        "source_commit": "132fd54b02b905a494f6458c99e054b4dca3238e"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "kjmagnan1s",
       "printer_name": "Kevin Magnan",
@@ -2283,9 +2283,9 @@
       "path": "library/developer-tools/apple-docs",
       "release": {
         "cli_name": "apple-docs-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "jcastillo725",
       "printer_name": "Joseph Alvin Castillo",
@@ -2339,9 +2339,9 @@
       "path": "library/developer-tools/apple-search-ads",
       "release": {
         "cli_name": "apple-search-ads-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "rk-labs-tech",
       "printer_name": "Ryan Kelley",
@@ -2454,9 +2454,9 @@
       "path": "library/media-and-entertainment/archive-is",
       "release": {
         "cli_name": "archive-is-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -2564,9 +2564,9 @@
       "path": "library/other/ars-sicilia",
       "release": {
         "cli_name": "ars-sicilia-pp-cli",
-        "version": "2026.11.2",
-        "released_at": "2026-11-08T09:54:01Z",
-        "source_commit": "442d1c1d97a91f092dcdfed9eb4bbbda198d725f"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
@@ -2606,9 +2606,9 @@
       "path": "library/media-and-entertainment/art-goat",
       "release": {
         "cli_name": "art-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "justinwfu",
       "printer_name": "justinwfu",
@@ -2945,9 +2945,9 @@
       "path": "library/auth/authentik",
       "release": {
         "cli_name": "authentik-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "CarlF01",
       "printer_name": "CFinney",
@@ -3486,9 +3486,9 @@
       "path": "library/media-and-entertainment/bandsintown",
       "release": {
         "cli_name": "bandsintown-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "4.5.2",
       "printer_name": "printing-press",
@@ -3632,9 +3632,9 @@
       "path": "library/marketing/bento",
       "release": {
         "cli_name": "bento-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "bossriceshark",
       "printer_name": "bossriceshark",
@@ -3849,9 +3849,9 @@
       "path": "library/social-and-messaging/bird",
       "release": {
         "cli_name": "bird-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "CleverAI-ZH",
       "printer_name": "Stephan Stoeber",
@@ -4450,9 +4450,9 @@
       "path": "library/marketing/botsee",
       "release": {
         "cli_name": "botsee-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "grahac",
       "printer_name": "grahac",
@@ -4559,9 +4559,9 @@
       "path": "library/productivity/breezedoc",
       "release": {
         "cli_name": "breezedoc-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -4710,9 +4710,9 @@
       "path": "library/productivity/cal-com",
       "release": {
         "cli_name": "cal-com-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -5202,9 +5202,9 @@
       "path": "library/cloud/cf-domain",
       "release": {
         "cli_name": "cf-domain-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "danny-shmueli",
       "printer_name": "Danny Shmueli",
@@ -5493,9 +5493,9 @@
       "path": "library/marketing/clarity",
       "release": {
         "cli_name": "clarity-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -5805,9 +5805,9 @@
       "path": "library/productivity/clockify",
       "release": {
         "cli_name": "clockify-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "melanson633",
       "printer_name": "melanson633",
@@ -5911,9 +5911,9 @@
       "path": "library/cloud/cloud-run-admin",
       "release": {
         "cli_name": "cloud-run-admin-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -6100,9 +6100,9 @@
       "path": "library/food-and-dining/coffee-goat",
       "release": {
         "cli_name": "coffee-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "justinwfu",
       "printer_name": "Justin Fu",
@@ -6249,9 +6249,9 @@
       "path": "library/developer-tools/company-goat",
       "release": {
         "cli_name": "company-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -6435,9 +6435,9 @@
       "path": "library/sales-and-crm/contact-goat",
       "release": {
         "cli_name": "contact-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -6985,9 +6985,9 @@
       "path": "library/commerce/craigslist",
       "release": {
         "cli_name": "craigslist-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -7287,9 +7287,9 @@
       "path": "library/marketing/customer-io",
       "release": {
         "cli_name": "customer-io-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -7428,9 +7428,9 @@
       "path": "library/marketing/dataforseo",
       "release": {
         "cli_name": "dataforseo-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "Mazzsterr",
       "printer_name": "Mazzsterr",
@@ -7484,9 +7484,9 @@
       "path": "library/other/defillama",
       "release": {
         "cli_name": "defillama-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "kierandotai",
       "printer_name": "kierandotai",
@@ -7721,9 +7721,9 @@
       "path": "library/media-and-entertainment/dice-fm",
       "release": {
         "cli_name": "dice-fm-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "vinnyp",
       "printer_name": "Vinny Pasceri",
@@ -7797,9 +7797,9 @@
       "path": "library/media-and-entertainment/digg",
       "release": {
         "cli_name": "digg-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -7856,9 +7856,9 @@
       "path": "library/cloud/digitalocean",
       "release": {
         "cli_name": "digitalocean-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -8143,9 +8143,9 @@
       "path": "library/developer-tools/docker-hub",
       "release": {
         "cli_name": "docker-hub-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -8664,9 +8664,9 @@
       "path": "library/media-and-entertainment/drudgereport",
       "release": {
         "cli_name": "drudgereport-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -8801,9 +8801,9 @@
       "path": "library/marketing/dub",
       "release": {
         "cli_name": "dub-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -8903,9 +8903,9 @@
       "path": "library/commerce/ebay",
       "release": {
         "cli_name": "ebay-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -9087,9 +9087,9 @@
       "path": "library/other/edgar",
       "release": {
         "cli_name": "edgar-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "magoo242",
       "printer_name": "magoo242",
@@ -9244,9 +9244,9 @@
       "path": "library/ai/elevenlabs",
       "release": {
         "cli_name": "elevenlabs-pp-cli",
-        "version": "2026.10.3",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -9293,9 +9293,9 @@
       "path": "library/other/elezioni-sicilia",
       "release": {
         "cli_name": "elezioni-sicilia-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
@@ -9356,9 +9356,9 @@
       "path": "library/marketing/emailoctopus",
       "release": {
         "cli_name": "emailoctopus-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -9520,9 +9520,9 @@
       "path": "library/marketing/erank",
       "release": {
         "cli_name": "erank-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "horknfbr",
       "printer_name": "horknfbr",
@@ -9622,9 +9622,9 @@
       "path": "library/productivity/etherpad",
       "release": {
         "cli_name": "etherpad-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "JohnMcLear",
       "printer_name": "John McLear",
@@ -9910,9 +9910,9 @@
       "path": "library/media-and-entertainment/eventbrite",
       "release": {
         "cli_name": "eventbrite-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "vinnyp",
       "printer_name": "Vinny Pasceri",
@@ -10420,9 +10420,9 @@
       "path": "library/productivity/fathom",
       "release": {
         "cli_name": "fathom-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "neektza",
       "printer_name": "Nikica Jokic",
@@ -10790,9 +10790,9 @@
       "path": "library/developer-tools/firecrawl",
       "release": {
         "cli_name": "firecrawl-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T08:59:22Z",
-        "source_commit": "0e90ba82bc6853faeed40490384afc052238db6c"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -10858,9 +10858,9 @@
       "path": "library/productivity/fireflies",
       "release": {
         "cli_name": "fireflies-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "neektza",
       "printer_name": "Nikica Jokic",
@@ -11262,9 +11262,9 @@
       "path": "library/food-and-dining/food52",
       "release": {
         "cli_name": "food52-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -11441,9 +11441,9 @@
       "path": "library/developer-tools/forgejo",
       "release": {
         "cli_name": "forgejo-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "jrimmer",
       "printer_name": "jrimmer",
@@ -11853,9 +11853,9 @@
       "path": "library/other/function-health",
       "release": {
         "cli_name": "function-health-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "DamienStevens",
       "printer_name": "Damien Stevens",
@@ -12201,9 +12201,9 @@
       "path": "library/other/gisis",
       "release": {
         "cli_name": "gisis-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "6myfzqx6bv-ctrl",
       "printer_name": "ivory_elephant",
@@ -12771,9 +12771,9 @@
       "path": "library/sales-and-crm/gohighlevel",
       "release": {
         "cli_name": "gohighlevel-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "jenwilliams-eng",
       "printer_name": "Jen Williams",
@@ -12936,9 +12936,9 @@
       "path": "library/marketing/google-ads",
       "release": {
         "cli_name": "google-ads-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-23T08:58:10Z",
-        "source_commit": "9d85a05caeea1114380de0b22d15db1129c9cc39"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -13054,9 +13054,9 @@
       "path": "library/marketing/google-business-profile",
       "release": {
         "cli_name": "google-business-profile-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "rajyaligar",
       "printer_name": "Raj Yaligar",
@@ -13165,9 +13165,9 @@
       "path": "library/media-and-entertainment/google-photos",
       "release": {
         "cli_name": "google-photos-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -13590,9 +13590,9 @@
       "path": "library/sales-and-crm/gorgias",
       "release": {
         "cli_name": "gorgias-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "chrisyoungcooks",
       "printer_name": "Chris Young",
@@ -13765,9 +13765,9 @@
       "path": "library/productivity/granola",
       "release": {
         "cli_name": "granola-pp-cli",
-        "version": "2026.11.1",
-        "released_at": "2026-11-27T09:54:18Z",
-        "source_commit": "128627b909ac72242b938d86d3076439f109a8e8"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "dstevens",
       "printer_name": "Damien Stevens",
@@ -13881,9 +13881,9 @@
       "path": "library/other/gravitus",
       "release": {
         "cli_name": "gravitus-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "azaaron",
       "printer_name": "mvanhorn",
@@ -14166,9 +14166,9 @@
       "path": "library/commerce/gumroad",
       "release": {
         "cli_name": "gumroad-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "bheemreddy181",
       "printer_name": "Bheem Reddy",
@@ -14290,9 +14290,9 @@
       "path": "library/media-and-entertainment/hackernews",
       "release": {
         "cli_name": "hackernews-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-30T14:37:45Z",
-        "source_commit": "5d126dc701cedcbd166def40c55d1a6e3ba68549"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -14455,9 +14455,9 @@
       "path": "library/commerce/harris-teeter",
       "release": {
         "cli_name": "harris-teeter-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "jwmoss",
       "printer_name": "Jonathan Moss",
@@ -14745,9 +14745,9 @@
       "path": "library/cloud/here-now",
       "release": {
         "cli_name": "here-now-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -16211,9 +16211,9 @@
       "path": "library/social-and-messaging/instagram",
       "release": {
         "cli_name": "instagram-pp-cli",
-        "version": "2026.9.2",
-        "released_at": "2026-09-29T08:55:27Z",
-        "source_commit": "b3b65d0c7e2952098e955b3fd741767f900658b8"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "alkhamis-80",
       "printer_name": "Mohammed Al Khamis",
@@ -16326,9 +16326,9 @@
       "path": "library/other/intervals-icu",
       "release": {
         "cli_name": "intervals-icu-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T02:58:45Z",
-        "source_commit": "ec1e58d62df419fde4ef3b260ca1a1b7fbccb6df"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "milosm",
       "printer_name": "Milos Mladenovic",
@@ -17181,9 +17181,9 @@
       "path": "library/sales-and-crm/jobber",
       "release": {
         "cli_name": "jobber-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "melanson633",
       "printer_name": "melanson633",
@@ -17843,9 +17843,9 @@
       "path": "library/marketing/kit",
       "release": {
         "cli_name": "kit-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -18850,9 +18850,9 @@
       "path": "library/commerce/loopnet",
       "release": {
         "cli_name": "loopnet-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "melanson633",
       "printer_name": "melanson633",
@@ -19088,9 +19088,9 @@
       "path": "library/marketing/mailchimp",
       "release": {
         "cli_name": "mailchimp-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -19201,9 +19201,9 @@
       "path": "library/media-and-entertainment/marginalrevolution",
       "release": {
         "cli_name": "marginalrevolution-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hinuri",
       "printer_name": "Nuri Chang",
@@ -19269,9 +19269,9 @@
       "path": "library/productivity/marianatek",
       "release": {
         "cli_name": "marianatek-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "salmonumbrella",
       "printer_name": "salmonumbrella",
@@ -19545,9 +19545,9 @@
       "path": "library/marketing/meta-ads",
       "release": {
         "cli_name": "meta-ads-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-03T10:04:45Z",
-        "source_commit": "f630541ff0cbf0a3a90b78e4b033a8994b26b06c"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
@@ -19773,9 +19773,9 @@
       "path": "library/ai/midjourney",
       "release": {
         "cli_name": "midjourney-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "dave-agent-cerebro",
       "printer_name": "Dave Fano",
@@ -20009,9 +20009,9 @@
       "path": "library/media-and-entertainment/mobalytics-lol",
       "release": {
         "cli_name": "mobalytics-lol-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "QuantumGlitch",
       "printer_name": "QuantumGlitch",
@@ -20147,9 +20147,9 @@
       "path": "library/productivity/morgen",
       "release": {
         "cli_name": "morgen-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "nickscarabosio",
       "printer_name": "Nick Scarabosio",
@@ -20334,9 +20334,9 @@
       "path": "library/media-and-entertainment/movie-goat",
       "release": {
         "cli_name": "movie-goat-pp-cli",
-        "version": "2026.9.2",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -20481,9 +20481,9 @@
       "path": "library/social-and-messaging/multimail",
       "release": {
         "cli_name": "multimail-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "H179922",
       "printer_name": "H179922",
@@ -20602,9 +20602,9 @@
       "path": "library/productivity/myfitnesspal",
       "release": {
         "cli_name": "myfitnesspal-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "nickscarabosio",
       "printer_name": "Nick Scarabosio",
@@ -20716,9 +20716,9 @@
       "path": "library/developer-tools/namecheap",
       "release": {
         "cli_name": "namecheap-pp-cli",
-        "version": "2026.10.3",
-        "released_at": "2026-10-10T19:35:36Z",
-        "source_commit": "60df41167cb02044f0d265708e375bfd8ae206c4"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -20838,9 +20838,9 @@
       "path": "library/media-and-entertainment/nasa-images",
       "release": {
         "cli_name": "nasa-images-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -21514,9 +21514,9 @@
       "path": "library/productivity/notion",
       "release": {
         "cli_name": "notion-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-09T09:58:05Z",
-        "source_commit": "b5b20f2c3def4bb97dd0210004364a755f407d3f"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "neektza",
       "printer_name": "Nikica Jokic",
@@ -21576,9 +21576,9 @@
       "path": "library/developer-tools/npm",
       "release": {
         "cli_name": "npm-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -21638,9 +21638,9 @@
       "path": "library/developer-tools/nse-india",
       "release": {
         "cli_name": "nse-india-pp-cli",
-        "version": "2026.9.3",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "lavs9",
       "printer_name": "Mayank Lavania",
@@ -21694,9 +21694,9 @@
       "path": "library/other/numista",
       "release": {
         "cli_name": "numista-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "vinnyp",
       "printer_name": "Vinny Pasceri",
@@ -21817,9 +21817,9 @@
       "path": "library/developer-tools/nvd",
       "release": {
         "cli_name": "nvd-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-07T08:58:29Z",
-        "source_commit": "0fdcc7ad49d502db6f8f22d85b51b8c8462a5035"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -21892,9 +21892,9 @@
       "path": "library/productivity/nylas",
       "release": {
         "cli_name": "nylas-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "natekettles",
       "printer_name": "Nathan Kettles",
@@ -21986,9 +21986,9 @@
       "path": "library/other/nypl-digital-collections",
       "release": {
         "cli_name": "nypl-digital-collections-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "kierandotai",
       "printer_name": "kierandotai",
@@ -22046,9 +22046,9 @@
       "path": "library/productivity/obsidian",
       "release": {
         "cli_name": "obsidian-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "DrDriftwood",
       "printer_name": "Angelo Pullen",
@@ -22150,9 +22150,9 @@
       "path": "library/commerce/offerup",
       "release": {
         "cli_name": "offerup-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -22490,9 +22490,9 @@
       "path": "library/other/open-meteo",
       "release": {
         "cli_name": "open-meteo-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -22617,9 +22617,9 @@
       "path": "library/other/openalex",
       "release": {
         "cli_name": "openalex-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hiten-shah",
       "printer_name": "Hiten Shah",
@@ -22694,9 +22694,9 @@
       "path": "library/ai/openart",
       "release": {
         "cli_name": "openart-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -22812,9 +22812,9 @@
       "path": "library/developer-tools/openfda",
       "release": {
         "cli_name": "openfda-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "H179922",
       "printer_name": "H179922",
@@ -23150,9 +23150,9 @@
       "path": "library/productivity/opensnow",
       "release": {
         "cli_name": "opensnow-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "davemorin",
       "printer_name": "Dave Morin",
@@ -23341,9 +23341,9 @@
       "path": "library/productivity/outlook-calendar",
       "release": {
         "cli_name": "outlook-calendar-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "brennaman",
       "printer_name": "Paul Brennaman",
@@ -23423,9 +23423,9 @@
       "path": "library/productivity/outlook-email",
       "release": {
         "cli_name": "outlook-email-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "brennaman",
       "printer_name": "Paul Brennaman",
@@ -23552,9 +23552,9 @@
       "path": "library/food-and-dining/pagliacci",
       "release": {
         "cli_name": "pagliacci-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -23616,9 +23616,9 @@
       "path": "library/developer-tools/pangolin",
       "release": {
         "cli_name": "pangolin-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "CarlF01",
       "printer_name": "CFinney",
@@ -24020,9 +24020,9 @@
       "path": "library/other/pcgs",
       "release": {
         "cli_name": "pcgs-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "vinnyp",
       "printer_name": "Vinny Pasceri",
@@ -24100,9 +24100,9 @@
       "path": "library/developer-tools/pdok-location",
       "release": {
         "cli_name": "pdok-location-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "markvandeven",
       "printer_name": "markvandeven",
@@ -25074,9 +25074,9 @@
       "path": "library/media-and-entertainment/podcast-goat",
       "release": {
         "cli_name": "podcast-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -25197,9 +25197,9 @@
       "path": "library/media-and-entertainment/podscan",
       "release": {
         "cli_name": "podscan-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-30T13:18:27Z",
-        "source_commit": "c26df0f65417debf1830a2b75d1d58c679db2267"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "gregvanhorn",
       "printer_name": "Greg Van Horn",
@@ -25354,9 +25354,9 @@
       "path": "library/media-and-entertainment/pokeapi",
       "release": {
         "cli_name": "pokeapi-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -25507,9 +25507,9 @@
       "path": "library/developer-tools/posthog",
       "release": {
         "cli_name": "posthog-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "riteshtiwari",
       "printer_name": "riteshtiwari",
@@ -25578,9 +25578,9 @@
       "path": "library/developer-tools/postman-explore",
       "release": {
         "cli_name": "postman-explore-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -25829,9 +25829,9 @@
       "path": "library/commerce/printify",
       "release": {
         "cli_name": "printify-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "horknfbr",
       "printer_name": "horknfbr",
@@ -25908,9 +25908,9 @@
       "path": "library/marketing/producthunt",
       "release": {
         "cli_name": "producthunt-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -26091,9 +26091,9 @@
       "path": "library/social-and-messaging/pushover",
       "release": {
         "cli_name": "pushover-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "twidtwid",
       "printer_name": "Todd Dailey",
@@ -26149,9 +26149,9 @@
       "path": "library/other/pvgis",
       "release": {
         "cli_name": "pvgis-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "robertobissanti",
       "printer_name": "Roberto Bissanti",
@@ -26201,9 +26201,9 @@
       "path": "library/developer-tools/pypi",
       "release": {
         "cli_name": "pypi-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -26947,9 +26947,9 @@
       "path": "library/other/rechtspraak",
       "release": {
         "cli_name": "rechtspraak-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "markvandeven",
       "printer_name": "markvandeven",
@@ -27004,9 +27004,9 @@
       "path": "library/food-and-dining/recipe-goat",
       "release": {
         "cli_name": "recipe-goat-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -27143,9 +27143,9 @@
       "path": "library/other/redfin",
       "release": {
         "cli_name": "redfin-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "rderwin",
       "printer_name": "rderwin",
@@ -27281,9 +27281,9 @@
       "path": "library/cloud/render",
       "release": {
         "cli_name": "render-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "giacaglia",
       "printer_name": "Giuliano Giacaglia",
@@ -27354,9 +27354,9 @@
       "path": "library/commerce/reno-goat",
       "release": {
         "cli_name": "reno-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "H179922",
       "printer_name": "H179922",
@@ -27524,9 +27524,9 @@
       "path": "library/productivity/resend",
       "release": {
         "cli_name": "resend-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "giacaglia",
       "printer_name": "Giuliano Giacaglia",
@@ -27648,9 +27648,9 @@
       "path": "library/commerce/restaurant365-odata",
       "release": {
         "cli_name": "restaurant365-odata-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
@@ -28079,9 +28079,9 @@
       "path": "library/productivity/roam",
       "release": {
         "cli_name": "roam-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "gregvanhorn",
       "printer_name": "Greg Van Horn",
@@ -28660,9 +28660,9 @@
       "path": "library/developer-tools/scrape-do",
       "release": {
         "cli_name": "scrape-do-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-07T08:58:29Z",
-        "source_commit": "0fdcc7ad49d502db6f8f22d85b51b8c8462a5035"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "Charles-Garrison",
       "printer_name": "Charles Garrison",
@@ -29022,9 +29022,9 @@
       "path": "library/developer-tools/sec-edgar",
       "release": {
         "cli_name": "sec-edgar-pp-cli",
-        "version": "2026.12.2",
-        "released_at": "2026-12-09T09:58:05Z",
-        "source_commit": "b5b20f2c3def4bb97dd0210004364a755f407d3f"
+        "version": "2026.12.3",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "ChrisDrit",
       "printer_name": "Chris Drit",
@@ -29180,9 +29180,9 @@
       "path": "library/marketing/semrush",
       "release": {
         "cli_name": "semrush-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "Charles-Garrison",
       "printer_name": "Charles Garrison",
@@ -29312,9 +29312,9 @@
       "path": "library/productivity/sendgrid",
       "release": {
         "cli_name": "sendgrid-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "natekettles",
       "printer_name": "Nathan Kettles",
@@ -29418,9 +29418,9 @@
       "path": "library/monitoring/sentry",
       "release": {
         "cli_name": "sentry-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -29549,9 +29549,9 @@
       "path": "library/sales-and-crm/servicetitan-pricebook",
       "release": {
         "cli_name": "servicetitan-pricebook-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "pierc",
       "printer_name": "Pierce",
@@ -29642,9 +29642,9 @@
       "path": "library/media-and-entertainment/setlist-fm",
       "release": {
         "cli_name": "setlist-fm-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "davemorin",
       "printer_name": "Dave Morin",
@@ -29945,9 +29945,9 @@
       "path": "library/commerce/shopify",
       "release": {
         "cli_name": "shopify-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -30086,9 +30086,9 @@
       "path": "library/commerce/shopping",
       "release": {
         "cli_name": "shopping-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "NicholasSpisak",
       "printer_name": "NicholasSpisak",
@@ -30211,9 +30211,9 @@
       "path": "library/media-and-entertainment/skool",
       "release": {
         "cli_name": "skool-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "quoxientzero",
       "printer_name": "Zain Haseeb",
@@ -30358,9 +30358,9 @@
       "path": "library/commerce/slickdeals",
       "release": {
         "cli_name": "slickdeals-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "beetz12",
       "printer_name": "David He",
@@ -30476,9 +30476,9 @@
       "path": "library/sales-and-crm/smartlead",
       "release": {
         "cli_name": "smartlead-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "bossriceshark",
       "printer_name": "bossriceshark",
@@ -31114,9 +31114,9 @@
       "path": "library/commerce/squarespace",
       "release": {
         "cli_name": "squarespace-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "zaydiscold",
       "printer_name": "Zayd",
@@ -31308,9 +31308,9 @@
       "path": "library/media-and-entertainment/steam-web",
       "release": {
         "cli_name": "steam-web-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -31378,9 +31378,9 @@
       "path": "library/productivity/strava",
       "release": {
         "cli_name": "strava-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "azaaron",
       "printer_name": "azaaron",
@@ -31539,9 +31539,9 @@
       "path": "library/media-and-entertainment/substack",
       "release": {
         "cli_name": "substack-pp-cli",
-        "version": "2026.9.2",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "chirantan",
       "printer_name": "Chirantan Rajhans",
@@ -31684,9 +31684,9 @@
       "path": "library/sales-and-crm/sumble",
       "release": {
         "cli_name": "sumble-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cpard",
       "printer_name": "Kostas Pardalis",
@@ -31875,9 +31875,9 @@
       "path": "library/developer-tools/supabase",
       "release": {
         "cli_name": "supabase-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "giacaglia",
       "printer_name": "Giuliano Giacaglia",
@@ -31930,9 +31930,9 @@
       "path": "library/productivity/superhuman",
       "release": {
         "cli_name": "superhuman-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -32697,9 +32697,9 @@
       "path": "library/productivity/techmeme",
       "release": {
         "cli_name": "techmeme-pp-cli",
-        "version": "2026.11.2",
-        "released_at": "2026-11-21T22:09:51Z",
-        "source_commit": "943efbc38232d46cdbab3082f5c4132e80a03e1c"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "davemorin",
       "printer_name": "Dave Morin",
@@ -32970,9 +32970,9 @@
       "path": "library/sales-and-crm/tenderned",
       "release": {
         "cli_name": "tenderned-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "markvandeven",
       "printer_name": "markvandeven",
@@ -33085,9 +33085,9 @@
       "path": "library/devices/tesla",
       "release": {
         "cli_name": "tesla-pp-cli",
-        "version": "2026.9.3",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -33690,9 +33690,9 @@
       "path": "library/productivity/tidycal",
       "release": {
         "cli_name": "tidycal-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T02:58:45Z",
-        "source_commit": "ec1e58d62df419fde4ef3b260ca1a1b7fbccb6df"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -34177,9 +34177,9 @@
       "path": "library/marketing/trendhunter",
       "release": {
         "cli_name": "trendhunter-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -34245,9 +34245,9 @@
       "path": "library/developer-tools/trigger-dev",
       "release": {
         "cli_name": "trigger-dev-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -34391,9 +34391,9 @@
       "path": "library/marketing/trustpilot",
       "release": {
         "cli_name": "trustpilot-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -34447,9 +34447,9 @@
       "path": "library/ai/twelvelabs",
       "release": {
         "cli_name": "twelvelabs-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -34523,9 +34523,9 @@
       "path": "library/social-and-messaging/twilio",
       "release": {
         "cli_name": "twilio-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "CleverAI-ZH",
       "printer_name": "Stephan Stoeber",
@@ -34759,9 +34759,9 @@
       "path": "library/other/ufo-goat",
       "release": {
         "cli_name": "ufo-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "davemorin",
       "printer_name": "Dave Morin",
@@ -35082,9 +35082,9 @@
       "path": "library/other/usgs-earthquakes",
       "release": {
         "cli_name": "usgs-earthquakes-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -35144,9 +35144,9 @@
       "path": "library/developer-tools/uspto-tsdr",
       "release": {
         "cli_name": "uspto-tsdr-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "H179922",
       "printer_name": "H179922",
@@ -36235,9 +36235,9 @@
       "path": "library/other/weather-goat",
       "release": {
         "cli_name": "weather-goat-pp-cli",
-        "version": "2026.9.2",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -36590,9 +36590,9 @@
       "path": "library/devices/whoop",
       "release": {
         "cli_name": "whoop-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "gregvanhorn",
       "printer_name": "Greg Van Horn",
@@ -36649,9 +36649,9 @@
       "path": "library/media-and-entertainment/wikipedia",
       "release": {
         "cli_name": "wikipedia-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -36768,9 +36768,9 @@
       "path": "library/food-and-dining/wolt",
       "release": {
         "cli_name": "wolt-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "Amit-Tabibi",
       "printer_name": "Amit",
@@ -37110,9 +37110,9 @@
       "path": "library/commerce/worten",
       "release": {
         "cli_name": "worten-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T02:58:45Z",
-        "source_commit": "ec1e58d62df419fde4ef3b260ca1a1b7fbccb6df"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "asantos00",
       "printer_name": "Alexandre Santos",
@@ -37196,9 +37196,9 @@
       "path": "library/social-and-messaging/x-twitter",
       "release": {
         "cli_name": "x-twitter-pp-cli",
-        "version": "2026.10.4",
-        "released_at": "2026-10-22T02:41:52Z",
-        "source_commit": "58c4fc0842e69a981127be6a4bdc7b716e035400"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -37427,9 +37427,9 @@
       "path": "library/commerce/yahoo-finance",
       "release": {
         "cli_name": "yahoo-finance-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -37612,9 +37612,9 @@
       "path": "library/developer-tools/yeswehack",
       "release": {
         "cli_name": "yeswehack-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -38041,9 +38041,9 @@
       "path": "library/productivity/zoho-expense",
       "release": {
         "cli_name": "zoho-expense-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "amitav13",
       "printer_name": "Amitav Khandelwal",
@@ -38131,9 +38131,9 @@
       "path": "library/productivity/zoom",
       "release": {
         "cli_name": "zoom-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:01:21Z",
+        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
       },
       "printer": "Holajack",
       "printer_name": "Jacken",
