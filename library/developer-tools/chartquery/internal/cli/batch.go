@@ -7,6 +7,7 @@ package cli
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -397,7 +398,7 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 			}
 		}
 	}
-	copyBatchDuplicates(items, dupOf, outDir, taken)
+	copyBatchDuplicates(ctx, path, items, dupOf, outDir, taken)
 	rep := batchReport{Kind: kind, OutDir: outDir, Manifest: manifestPath, Total: len(items), Items: items}
 	for _, it := range items {
 		switch {
@@ -435,7 +436,7 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 // copyBatchDuplicates settles items whose request matched an earlier
 // pending item: they get a copy of its image (no second paid call), or
 // share its failure or skip.
-func copyBatchDuplicates(items []batchItem, dupOf map[int]int, outDir string, taken map[string]string) {
+func copyBatchDuplicates(ctx context.Context, path string, items []batchItem, dupOf map[int]int, outDir string, taken map[string]string) {
 	idx := make([]int, 0, len(dupOf))
 	for i := range dupOf {
 		idx = append(idx, i)
@@ -457,6 +458,7 @@ func copyBatchDuplicates(items []batchItem, dupOf map[int]int, outDir string, ta
 			}
 			it.Status, it.Bytes, it.Reused = "done", len(b), true
 			it.Reason = fmt.Sprintf("same request as item %d", l.Index)
+			logReuse(ctx, path, "batch")
 		case "failed":
 			it.Status, it.Error = "failed", fmt.Sprintf("same request as item %d: %s", l.Index, l.Error)
 		default:
