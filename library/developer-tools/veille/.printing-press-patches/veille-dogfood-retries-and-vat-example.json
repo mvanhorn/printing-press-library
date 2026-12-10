@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "veille-dogfood-retries-and-vat-example",
+  "applied_at": "2026-12-07",
+  "base_run_id": "20261207-085713-638032fb",
+  "base_printing_press_version": "4.36.2",
+  "summary": "veille: two bounded retries under the dogfood matrix; vat vat happy path on a VAT number VIES answers",
+  "reason": "The first live matrix failed stats and vat iban with 'rate limited ... exhausted after 1 attempts' because clientMaxRetries returned 0 under PRINTING_PRESS_DOGFOOD, so Veille's per-second limit on back-to-back calls failed the row instead of waiting the sub-second Retry-After. Under dogfood the client now retries twice (verify mode still never retries). The generated vat vat example FR40303265045 currently gets HTTP 500 from Veille/VIES, so its example and pp:happy-args use IE6388047V; the API failure itself is unchanged and still exits 5.",
+  "files": [
+    "internal/client/client.go",
+    "internal/cli/vat_vat.go"
+  ],
+  "call_sites": ["if cliutil.IsDogfoodEnv() {", "--query=IE6388047V"],
+  "validated_outcome": "go vet and go test ./... pass; mock-server runs of the matrix argument sets exit 0",
+  "deferred_to_upstream": [
+    {
+      "feature": "Allow a small bounded 429 retry budget under the live dogfood matrix",
+      "reason": "APIs with per-second limits fail matrix rows on bursts that a single Retry-After wait would absorb."
+    }
+  ]
+}
