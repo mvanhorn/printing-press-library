@@ -1,0 +1,20 @@
+# Amazon URLs asin-pp-cli parses offline to read an ASIN and a marketplace.
+# The CLI never requests them; it sends the ASIN to https://www.asin.dev/api/v1.
+# Stores: the spec's marketplace enum (com, co.uk, de, fr, it, es, ca, co.jp, com.br, com.mx, in).
+https://www.amazon.com/dp/B09DFCB66S
+https://www.amazon.co.uk/dp/B09DFCB66S
+https://www.amazon.de/dp/B09DFCB66S
+https://www.amazon.fr/dp/B09DFCB66S
+https://www.amazon.it/dp/B09DFCB66S
+https://www.amazon.es/dp/B09DFCB66S
+https://www.amazon.ca/dp/B09DFCB66S
+https://www.amazon.co.jp/dp/B09DFCB66S
+https://www.amazon.com.br/dp/B09DFCB66S
+https://www.amazon.com.mx/dp/B09DFCB66S
+https://www.amazon.in/dp/B09DFCB66S
+# Short links: POST /products takes "a short link (amzn.to, a.co…)"; Amazon also issues amzn.eu, amzn.asia and amzn.com ones.
+https://amzn.to/
+https://a.co/
+https://amzn.eu/
+https://amzn.asia/
+https://amzn.com/
