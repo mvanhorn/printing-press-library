@@ -144,7 +144,7 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 		Short: "Check CLI health",
 		Example: `  lda-gov-pp-cli doctor
   lda-gov-pp-cli doctor --json
-  lda-gov-pp-cli doctor --fail-on warn`,
+  lda-gov-pp-cli doctor --fail-on error`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			report := map[string]any{}
 
@@ -176,10 +176,13 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 			if cfg != nil && cfg.BaseURL != "" {
 				c, clientErr := flags.newClient()
 				if clientErr != nil {
-					report["api"] = fmt.Sprintf("client init error: %s", clientErr)
+					report["api"] = fmt.Sprintf("error: client init: %s", clientErr)
 				} else {
-					// Step 1: Basic reachability via the configured transport.
-					reachBody, reachErr := c.Get(cmd.Context(), "/", nil)
+					// Probe a real, one-item read through the configured transport.
+					// A fresh request is necessary: cached success cannot establish
+					// current health, and the base URL may have no root endpoint.
+					const probePath = "/api/v1/filings/"
+					reachBody, reachErr := c.GetNoCache(cmd.Context(), probePath, map[string]string{"page_size": "1"})
 					var reachAPIErr *client.APIError
 					switch {
 					case reachErr == nil:
@@ -187,26 +190,25 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 						// body for a known interstitial; some bot walls return
 						// 200 with a JS challenge page.
 						if vendor := looksLikeDoctorInterstitial(reachBody); vendor != "" {
-							report["api"] = fmt.Sprintf("blocked by %s interstitial — the configured transport reached the wall. Try a different network, wait for the IP-level rate limit to clear, or check that the browser-chrome transport is bound correctly.", vendor)
+							report["api"] = fmt.Sprintf("error: blocked by %s interstitial — the configured transport reached the wall. Try a different network, wait for the IP-level rate limit to clear, or check that the browser-chrome transport is bound correctly.", vendor)
 						} else {
-							report["api"] = "reachable"
+							report["api"] = fmt.Sprintf("reachable (GET %s)", probePath)
 						}
 					case errors.As(reachErr, &reachAPIErr):
-						// Non-2xx from the server. The network reached, the
-						// server responded — that's "reachable" for our
-						// purposes. Inspect the response body for a known
-						// interstitial first; otherwise note the status.
+						// A response proves connectivity, but a rejected real
+						// endpoint is not a healthy API. Keep status and bot-wall
+						// diagnoses visible to both output modes and --fail-on.
 						status := reachAPIErr.StatusCode
 						if vendor := looksLikeDoctorInterstitial([]byte(reachAPIErr.Body)); vendor != "" {
-							report["api"] = fmt.Sprintf("blocked by %s interstitial (HTTP %d) — the configured transport reached the wall.", vendor, status)
+							report["api"] = fmt.Sprintf("error: blocked by %s interstitial (HTTP %d) — the configured transport reached the wall.", vendor, status)
 						} else {
-							report["api"] = fmt.Sprintf("reachable (HTTP %d at /)", status)
+							report["api"] = fmt.Sprintf("error: API probe GET %s returned HTTP %d", probePath, status)
 						}
 					default:
 						// Network-level failure: DNS, connection refused, TLS,
 						// transport init, etc. The transport itself didn't
 						// connect.
-						report["api"] = fmt.Sprintf("unreachable: %s", reachErr)
+						report["api"] = fmt.Sprintf("error: unreachable: %s", reachErr)
 					}
 
 					// Step 2: Validate credentials with an authenticated probe.
@@ -297,23 +299,31 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 				case strings.Contains(s, "not ") || strings.Contains(s, "skipped") || strings.Contains(s, "inferred"):
 					indicator = yellow("WARN")
 				}
-				fmt.Fprintf(w, "  %s %s: %s\n", indicator, ck.label, s)
+				if _, err := fmt.Fprintf(w, "  %s %s: %s\n", indicator, ck.label, s); err != nil {
+					return err
+				}
 			}
 			// Print info keys without status indicator
 			for _, key := range []string{"config_path", "base_url", "auth_source", "version"} {
 				if v, ok := report[key]; ok {
-					fmt.Fprintf(w, "  %s: %v\n", key, v)
+					if _, err := fmt.Fprintf(w, "  %s: %v\n", key, v); err != nil {
+						return err
+					}
 				}
 			}
 			// Print auth setup hints (indented under Auth line)
 			if docsURL, ok := report["auth_docs_url"]; ok {
-				fmt.Fprintf(w, "  See API docs: %v\n", docsURL)
+				if _, err := fmt.Fprintf(w, "  See API docs: %v\n", docsURL); err != nil {
+					return err
+				}
 			}
 			// Cache section: render after the primary health block so it
 			// sits next to version info, mirroring the JSON report layout.
 			if cacheAny, ok := report["cache"]; ok {
 				if cacheRep, ok := cacheAny.(map[string]any); ok {
-					renderCacheReport(w, cacheRep)
+					if err := renderCacheReport(w, cacheRep); err != nil {
+						return err
+					}
 				}
 			}
 			return doctorExitForFailOn(failOn, report)
@@ -333,7 +343,13 @@ func doctorExitForFailOn(failOn string, report map[string]any) error {
 	}
 	worstError := false
 	worstStale := false
-	for _, v := range report {
+	for key, v := range report {
+		// Metadata is descriptive, not a health verdict. A config path or
+		// base URL containing "error" or "missing" must not trip the gate.
+		switch key {
+		case "config_path", "base_url", "auth_source", "version":
+			continue
+		}
 		s, ok := v.(string)
 		if ok {
 			if strings.Contains(s, "error") || strings.Contains(s, "unreachable") || strings.Contains(s, "invalid") || strings.Contains(s, "missing") {
@@ -395,7 +411,16 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		report["error"] = err.Error()
 		return report
 	}
-	defer s.Close()
+	defer func() {
+		if err := s.Close(); err != nil {
+			report["status"] = "error"
+			if previous, ok := report["error"].(string); ok && previous != "" {
+				report["error"] = previous + "; closing cache: " + err.Error()
+			} else {
+				report["error"] = err.Error()
+			}
+		}
+	}()
 
 	if v, verr := s.SchemaVersion(); verr == nil {
 		report["schema_version"] = v
@@ -416,7 +441,16 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		report["hint"] = "No sync state recorded; run 'lda-gov-pp-cli sync' to populate."
 		return report
 	}
-	defer rows.Close()
+	defer func() {
+		if err := rows.Close(); err != nil {
+			report["status"] = "error"
+			if previous, ok := report["error"].(string); ok && previous != "" {
+				report["error"] = previous + "; closing cache: " + err.Error()
+			} else {
+				report["error"] = err.Error()
+			}
+		}
+	}()
 
 	var resources []map[string]any
 	fresh := true
@@ -464,7 +498,7 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 	return report
 }
 
-func renderCacheReport(w io.Writer, rep map[string]any) {
+func renderCacheReport(w io.Writer, rep map[string]any) error {
 	status, _ := rep["status"].(string)
 	indicator := green("OK")
 	switch status {
@@ -475,34 +509,53 @@ func renderCacheReport(w io.Writer, rep map[string]any) {
 	case "unknown":
 		indicator = yellow("INFO")
 	}
-	fmt.Fprintf(w, "  %s Cache: %s\n", indicator, status)
+	if _, err := fmt.Fprintf(w, "  %s Cache: %s\n", indicator, status); err != nil {
+		return err
+	}
 	if v, ok := rep["db_path"]; ok {
-		fmt.Fprintf(w, "    db_path: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    db_path: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["schema_version"]; ok {
-		fmt.Fprintf(w, "    schema_version: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    schema_version: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["db_bytes"]; ok {
-		fmt.Fprintf(w, "    db_bytes: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    db_bytes: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["stale_after"]; ok {
-		fmt.Fprintf(w, "    stale_after: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    stale_after: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if v, ok := rep["oldest_age"]; ok {
-		fmt.Fprintf(w, "    oldest_age: %v\n", v)
+		if _, err := fmt.Fprintf(w, "    oldest_age: %v\n", v); err != nil {
+			return err
+		}
 	}
 	if resourcesAny, ok := rep["resources"]; ok {
 		if resources, ok := resourcesAny.([]map[string]any); ok && len(resources) > 0 {
-			fmt.Fprintf(w, "    resources:\n")
+			if _, err := fmt.Fprintf(w, "    resources:\n"); err != nil {
+				return err
+			}
 			for _, r := range resources {
 				rtype, _ := r["type"].(string)
 				rows := r["rows"]
 				staleness, _ := r["staleness"].(string)
-				fmt.Fprintf(w, "      - %s: %v rows, %s\n", rtype, rows, staleness)
+				if _, err := fmt.Fprintf(w, "      - %s: %v rows, %s\n", rtype, rows, staleness); err != nil {
+					return err
+				}
 			}
 		}
 	}
 	if hint, ok := rep["hint"]; ok {
-		fmt.Fprintf(w, "    hint: %v\n", hint)
+		if _, err := fmt.Fprintf(w, "    hint: %v\n", hint); err != nil {
+			return err
+		}
 	}
+	return nil
 }

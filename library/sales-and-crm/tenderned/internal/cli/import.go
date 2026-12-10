@@ -6,6 +6,7 @@ package cli
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -34,7 +35,7 @@ but do not stop the import.`,
   # Import from stdin
   cat data.jsonl | tenderned-pp-cli import <resource> --input -`,
 		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -52,7 +53,7 @@ but do not stop the import.`,
 				if err != nil {
 					return fmt.Errorf("opening input file: %w", err)
 				}
-				defer f.Close()
+				defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(f)
 				reader = f
 			}
 
@@ -69,14 +70,18 @@ but do not stop the import.`,
 
 				var body map[string]any
 				if err := json.Unmarshal([]byte(line), &body); err != nil {
-					fmt.Fprintf(os.Stderr, "warning: skipping invalid JSON line: %v\n", err)
+					if _, err := fmt.Fprintf(os.Stderr, "warning: skipping invalid JSON line: %v\n", err); err != nil {
+						return err
+					}
 					failed++
 					continue
 				}
 
 				_, _, err := c.Post(cmd.Context(), path, body)
 				if err != nil {
-					fmt.Fprintf(os.Stderr, "warning: failed to import record: %v\n", err)
+					if _, err := fmt.Fprintf(os.Stderr, "warning: failed to import record: %v\n", err); err != nil {
+						return err
+					}
 					failed++
 					continue
 				}
@@ -95,7 +100,9 @@ but do not stop the import.`,
 					"skipped":   skipped,
 				}, flags)
 			}
-			fmt.Fprintf(os.Stderr, "Import complete: %d succeeded, %d failed, %d skipped\n", success, failed, skipped)
+			if _, err := fmt.Fprintf(os.Stderr, "Import complete: %d succeeded, %d failed, %d skipped\n", success, failed, skipped); err != nil {
+				return err
+			}
 			return nil
 		},
 	}

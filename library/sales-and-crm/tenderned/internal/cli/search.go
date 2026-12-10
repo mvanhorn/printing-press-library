@@ -5,11 +5,13 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 
-	"github.com/spf13/cobra"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/store"
+	"github.com/spf13/cobra"
 )
 
 // isNilOrEmpty checks whether a JSON object has nil or empty values for
@@ -57,28 +59,6 @@ func isNilOrEmpty(raw json.RawMessage) bool {
 	return true
 }
 
-// extractSearchResults unwraps API search responses by checking common envelope paths.
-func extractSearchResults(data json.RawMessage) []json.RawMessage {
-	// Try direct array first
-	var items []json.RawMessage
-	if json.Unmarshal(data, &items) == nil {
-		return items
-	}
-	// Try common wrapper paths: data, results, items
-	var wrapped map[string]json.RawMessage
-	if json.Unmarshal(data, &wrapped) == nil {
-		for _, key := range []string{"data", "results", "items", "records", "entries"} {
-			if inner, ok := wrapped[key]; ok {
-				if json.Unmarshal(inner, &items) == nil {
-					return items
-				}
-			}
-		}
-	}
-	// Return as single-item array
-	return []json.RawMessage{data}
-}
-
 func newSearchCmd(flags *rootFlags) *cobra.Command {
 	var resourceType string
 	var limit int
@@ -106,7 +86,7 @@ In local mode: searches locally synced data only.`,
   # JSON output for piping
   tenderned-pp-cli search "critical" --json --limit 20`,
 		Annotations: map[string]string{"mcp:hidden": "true"},
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			if len(args) == 0 {
 				return cmd.Help()
 			}
@@ -116,7 +96,9 @@ In local mode: searches locally synced data only.`,
 				return fmt.Errorf("this API has no search endpoint. Use --data-source local or --data-source auto to search locally synced data")
 			}
 			if flags.dataSource == "auto" {
-				fmt.Fprintf(cmd.ErrOrStderr(), "This API has no search endpoint. Searching local data.\n")
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "This API has no search endpoint. Searching local data.\n"); err != nil {
+					return err
+				}
 			}
 
 			// Local FTS search
@@ -126,11 +108,13 @@ In local mode: searches locally synced data only.`,
 
 			db, err := store.OpenWithContext(cmd.Context(), dbPath)
 			if err != nil {
-				return fmt.Errorf("opening local database: %w\nRun 'tenderned-pp-cli sync' first to populate the local database.", err)
+				return fmt.Errorf("opening local database: %w\nRun 'tenderned-pp-cli sync' first to populate the local database", err)
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 
-			maybeEmitSyncHints(cmd, db, resourceType, flags.maxAge)
+			if err := maybeEmitSyncHints(cmd, db, resourceType, flags.maxAge); err != nil {
+				return err
+			}
 
 			var results []json.RawMessage
 			switch resourceType {
@@ -217,13 +201,19 @@ func outputSearchResults(cmd *cobra.Command, flags *rootFlags, results []json.Ra
 	}
 
 	if len(results) == 0 {
-		fmt.Fprintf(cmd.ErrOrStderr(), "No results (source: %s)\n", prov.Source)
+		if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "No results (source: %s)\n", prov.Source); err != nil {
+			return err
+		}
 		return nil
 	}
 
-	printProvenance(cmd, len(results), prov)
+	if err := printProvenance(cmd, len(results), prov); err != nil {
+		return err
+	}
 	for _, r := range results {
-		fmt.Fprintln(cmd.OutOrStdout(), string(r))
+		if _, err := fmt.Fprintln(cmd.OutOrStdout(), string(r)); err != nil {
+			return err
+		}
 	}
 	return nil
 }
