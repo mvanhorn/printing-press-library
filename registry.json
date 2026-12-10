@@ -1514,9 +1514,9 @@
       "path": "library/commerce/amazon-orders",
       "release": {
         "cli_name": "amazon-orders-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "bwishan",
       "printer_name": "Brian Wishan",
@@ -2886,9 +2886,9 @@
       "path": "library/travel/atlas-obscura",
       "release": {
         "cli_name": "atlas-obscura-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -3360,9 +3360,9 @@
       "path": "library/cloud/azure-functions-admin",
       "release": {
         "cli_name": "azure-functions-admin-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
@@ -5086,9 +5086,9 @@
       "path": "library/other/catasto",
       "release": {
         "cli_name": "catasto-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "robertobissanti",
       "printer_name": "Roberto Bissanti",
@@ -5658,9 +5658,9 @@
       "path": "library/project-management/clickup",
       "release": {
         "cli_name": "clickup-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-08T08:51:28Z",
-        "source_commit": "181188b030190b52a68a26c7d8c3759603be3af4"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "kjmagnan1s",
       "printer_name": "Kevin Magnan",
@@ -6140,9 +6140,9 @@
       "path": "library/payments/coingecko",
       "release": {
         "cli_name": "coingecko-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
@@ -8210,9 +8210,9 @@
       "path": "library/developer-tools/domain-goat",
       "release": {
         "cli_name": "domain-goat-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "mitch-nick",
       "printer_name": "Mitch Nick",
@@ -8863,9 +8863,9 @@
       "path": "library/payments/e-boekhouden",
       "release": {
         "cli_name": "e-boekhouden-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T02:58:45Z",
-        "source_commit": "ec1e58d62df419fde4ef3b260ca1a1b7fbccb6df"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "markvandeven",
       "printer_name": "markvandeven",
@@ -10103,9 +10103,9 @@
       "path": "library/payments/exchangerate-api",
       "release": {
         "cli_name": "exchangerate-api-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "vinnyp",
       "printer_name": "Vinny Pasceri",
@@ -10178,9 +10178,9 @@
       "path": "library/productivity/expensify",
       "release": {
         "cli_name": "expensify-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -13299,9 +13299,9 @@
       "path": "library/marketing/google-search-console",
       "release": {
         "cli_name": "google-search-console-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-23T08:56:38Z",
-        "source_commit": "49b5fbd7b5ab37c1a0a5ea96c29af9b1acddea92"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "bossriceshark",
       "printer_name": "Matt",
@@ -15237,9 +15237,9 @@
       "path": "library/travel/hotelist",
       "release": {
         "cli_name": "hotelist-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -17084,9 +17084,9 @@
       "path": "library/project-management/jira",
       "release": {
         "cli_name": "jira-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "neektza",
       "printer_name": "Nikica Jokic",
@@ -17539,9 +17539,9 @@
       "path": "library/payments/kalshi",
       "release": {
         "cli_name": "kalshi-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -18295,9 +18295,9 @@
       "path": "library/payments/lemonsqueezy",
       "release": {
         "cli_name": "lemonsqueezy-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "jcastillo725",
       "printer_name": "Joseph Alvin Castillo",
@@ -18575,9 +18575,9 @@
       "path": "library/project-management/linear",
       "release": {
         "cli_name": "linear-pp-cli",
-        "version": "2026.11.2",
-        "released_at": "2026-11-20T09:52:35Z",
-        "source_commit": "d4a9881d7dbde1710d03af3f9abedb7f283637bd"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -19481,9 +19481,9 @@
       "path": "library/payments/mercury",
       "release": {
         "cli_name": "mercury-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -23217,9 +23217,9 @@
       "path": "library/food-and-dining/ordertogo",
       "release": {
         "cli_name": "ordertogo-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -25702,9 +25702,9 @@
       "path": "library/payments/prediction-goat",
       "release": {
         "cli_name": "prediction-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -26808,9 +26808,9 @@
       "path": "library/food-and-dining/rappi",
       "release": {
         "cli_name": "rappi-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "bobeglz",
       "printer_name": "bobe",
@@ -27771,9 +27771,9 @@
       "path": "library/payments/revenuecat",
       "release": {
         "cli_name": "revenuecat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "jcastillo725",
       "printer_name": "Joseph Alvin Castillo",
@@ -28004,9 +28004,9 @@
       "path": "library/travel/roadside-america",
       "release": {
         "cli_name": "roadside-america-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -31447,9 +31447,9 @@
       "path": "library/payments/stripe",
       "release": {
         "cli_name": "stripe-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T22:00:45Z",
-        "source_commit": "9f592e317925a38e372b1264933c7339e627717c"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "crodorg",
       "printer_name": "Chris Rodriguez",
@@ -31801,9 +31801,9 @@
       "path": "library/media-and-entertainment/suno",
       "release": {
         "cli_name": "suno-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:57:28Z",
-        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -35456,6 +35456,12 @@
         "Roll up checked IPs by network (ASN) with VPN, proxy, Tor, datacenter and abuser counts and threat scores, or print a blocklist."
       ],
       "path": "library/developer-tools/veille",
+      "release": {
+        "cli_name": "veille-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T10:02:23Z",
+        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
+      },
       "printer": "josselinlbe",
       "printer_name": "Josselin",
       "creator": {
