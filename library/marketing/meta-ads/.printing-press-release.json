@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "meta-ads",
   "cli_name": "meta-ads-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-03T10:04:45Z",
-  "source_commit": "1dc5fedc2d53ecbfcf3378697200079e2b84cda9",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "3804b4f75116b96cb4035dcdef798b3cb41049e2",
   "printing_press_version": "4.18.1",
   "run_id": "20260528-183943",
   "changes": [
     {
-      "title": "feat(meta-ads): add --fields/--limit defaults and surface creative url_tags and destination URLs",
-      "pr": 2519,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2519",
-      "commit": "1dc5fedc2d53ecbfcf3378697200079e2b84cda9"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (marketing)",
+      "pr": 2659,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2659",
+      "commit": "3804b4f75116b96cb4035dcdef798b3cb41049e2"
     }
   ]
 }

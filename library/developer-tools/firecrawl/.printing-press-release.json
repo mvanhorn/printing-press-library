@@ -2,16 +2,16 @@
   "schema_version": 1,
   "slug": "firecrawl",
   "cli_name": "firecrawl-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-23T08:59:22Z",
-  "source_commit": "5aa983ca95221146c7485d30ef479fa1e11de0cd",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "0d75409ead0c6fd42e2adcdd6cdb3db606a7a341",
   "printing_press_version": "3.6.0",
   "changes": [
     {
-      "title": "fix(firecrawl): identify firecrawl-pp-cli requests to Firecrawl",
-      "pr": 2366,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2366",
-      "commit": "5aa983ca95221146c7485d30ef479fa1e11de0cd"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (developer-tools)",
+      "pr": 2658,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2658",
+      "commit": "0d75409ead0c6fd42e2adcdd6cdb3db606a7a341"
     }
   ]
 }

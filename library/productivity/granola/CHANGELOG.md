@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (productivity) (#2663).
+
 ## 2026.11.1 - 2026-11-27
 
 - feat(granola): bump client version to 7.867.0, add backend shard routing, and expose 10 internal endpoints (#2496).

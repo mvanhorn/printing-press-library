@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "coffee-goat",
   "cli_name": "coffee-goat-pp-cli",
-  "version": "2026.9.1",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "23ba5a547ebddd80ac90f13824edc68adcd1cbaa",
   "printing_press_version": "4.8.0",
   "run_id": "20260520-110818",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (devices, food-and-dining, monitoring)",
+      "pr": 2661,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2661",
+      "commit": "23ba5a547ebddd80ac90f13824edc68adcd1cbaa"
     }
   ]
 }

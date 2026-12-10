@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "mobalytics-lol",
   "cli_name": "mobalytics-lol-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-06T08:57:51Z",
-  "source_commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "854573484be22d83b46f3db91f429be1dbeedad6",
   "printing_press_version": "4.12.0",
   "run_id": "20260523-111659",
   "changes": [
     {
-      "title": "fix(library): drop dead enetx/surf so go install works",
-      "pr": 2508,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2508",
-      "commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (media-and-entertainment)",
+      "pr": 2660,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2660",
+      "commit": "854573484be22d83b46f3db91f429be1dbeedad6"
     }
   ]
 }
