@@ -25,6 +25,7 @@ func seedQuickWinsStore(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	t.Setenv("GOOGLE_SEARCH_CONSOLE_ACCOUNT", "")
 	t.Setenv("GOOGLE_SEARCH_CONSOLE_CONFIG", filepath.Join(home, "config.toml"))
 	dbPath := filepath.Join(home, "data.db")
 	t.Setenv(storeDBPathEnv, dbPath)
