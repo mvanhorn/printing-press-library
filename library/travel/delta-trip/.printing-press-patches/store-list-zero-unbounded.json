@@ -4,11 +4,12 @@
   "applied_at": "2026-12-09",
   "base_run_id": "20260520-210157",
   "base_printing_press_version": "4.12.0",
-  "summary": "Store.List returns every row for a non-positive limit instead of silently capping at 200.",
-  "reason": "resolveLocal (`--data-source local` lists and the auto-mode fallback when the API is unreachable) and the other callers pass List(resourceType, 0) meaning all synced rows, but List turned a non-positive limit into LIMIT 200, so they stopped at the 200 most recently updated rows with no truncation signal. List now adds LIMIT only for a positive limit, the same shape cli-printing-press ships since v4.23.0 (#2757, #2762), so a reprint keeps this behaviour. Callers passing 0: resolveLocal (internal/cli/data_source.go). No variable-limit callers.",
+  "summary": "Store.List treats a non-positive limit as no LIMIT, returning every stored row of the type; only a positive limit adds LIMIT ?.",
+  "reason": "resolveLocal (--data-source local and the offline fallback), and analytics --group-by where present, call List(resourceType, 0) to read every synced row, so a List that turned a non-positive limit into LIMIT 200 silently truncated those reads at 200 rows; cli-printing-press prints this shape since v4.23.0.",
   "files": [
     "internal/store/store.go",
     "internal/store/list_zero_limit_test.go"
   ],
-  "validated_outcome": "TestListZeroLimitReturnsAllRows stores 250 rows: List(0) and List(-1) return 250 (200 before the fix) and List(50) returns 50. Full `go test ./...` passes."
+  "validated_outcome": "With 250 rows stored, List(t, 0) and List(t, -1) return 250 (200 before the fix) and List(t, 50) returns 50.",
+  "upstream_issue": "https://github.com/mvanhorn/cli-printing-press/pull/2757"
 }
