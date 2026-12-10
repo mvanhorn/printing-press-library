@@ -68,7 +68,7 @@ func (r *targetRule) apply(h historyDoc) *float64 {
 	since := time.Now().AddDate(0, 0, -r.Days)
 	prices := pricesSince(h.History, since)
 	if r.DiscountPc > 0 {
-		last, _, _ := h.lastPrice()
+		last, _ := h.lastKnownPrice()
 		if last == nil {
 			return nil
 		}

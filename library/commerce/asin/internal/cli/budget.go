@@ -33,11 +33,11 @@ type accountDoc struct {
 }
 
 type whatIf struct {
-	Scenario       string  `json:"scenario"`
-	MonthlyCredits float64 `json:"monthly_credits"`
-	Change         float64 `json:"change"`
-	RunwayDays     *int    `json:"runway_days"`
-	Note           string  `json:"note,omitempty"`
+	Scenario       string   `json:"scenario"`
+	MonthlyCredits *float64 `json:"monthly_credits"`
+	Change         *float64 `json:"change"`
+	RunwayDays     *int     `json:"runway_days"`
+	Note           string   `json:"note,omitempty"`
 }
 
 type budgetView struct {
@@ -145,11 +145,18 @@ func buildBudget(a accountDoc, products []productDoc, whatIfInterval int, remove
 		v.AlertsPerMonthBudget = &n
 	}
 	if whatIfInterval > 0 {
-		next := float64(v.ActiveProducts) * checksPerMonth(whatIfInterval)
-		w := whatIf{Scenario: fmt.Sprintf("every active product checked every %d minutes", whatIfInterval),
-			MonthlyCredits: round2(next), Change: round2(next - monthly), RunwayDays: runway(a.Credits, next)}
-		if a.FastestIntervalMinutes > 0 && whatIfInterval < a.FastestIntervalMinutes {
-			w.Note = fmt.Sprintf("this plan's fastest interval is %d minutes", a.FastestIntervalMinutes)
+		w := whatIf{Scenario: fmt.Sprintf("every active product checked every %d minutes", whatIfInterval)}
+		if len(products) == 0 && a.Products > 0 {
+			// The account total includes paused products, which an interval
+			// change leaves paused: without the local watchlist the active
+			// count, and so the estimate, is unknown.
+			w.Note = "unknown without the local watchlist: the account product count includes paused products; run 'asin-pp-cli sync --resources products' first"
+		} else {
+			next := float64(v.ActiveProducts) * checksPerMonth(whatIfInterval)
+			w.MonthlyCredits, w.Change, w.RunwayDays = f64(round2(next)), f64(round2(next-monthly)), runway(a.Credits, next)
+			if a.FastestIntervalMinutes > 0 && whatIfInterval < a.FastestIntervalMinutes {
+				w.Note = fmt.Sprintf("this plan's fastest interval is %d minutes", a.FastestIntervalMinutes)
+			}
 		}
 		v.WhatIf = append(v.WhatIf, w)
 	}
@@ -158,8 +165,8 @@ func buildBudget(a accountDoc, products []productDoc, whatIfInterval int, remove
 		if next < 0 {
 			next = 0
 		}
-		w := whatIf{Scenario: fmt.Sprintf("without %d listed product(s)", len(remove)), MonthlyCredits: round2(next),
-			Change: round2(-removed), RunwayDays: runway(a.Credits, next)}
+		w := whatIf{Scenario: fmt.Sprintf("without %d listed product(s)", len(remove)), MonthlyCredits: f64(round2(next)),
+			Change: f64(round2(-removed)), RunwayDays: runway(a.Credits, next)}
 		if removed == 0 {
 			w.Note = "none of the listed ids or ASINs is an active product in the local watchlist"
 		}
@@ -235,7 +242,11 @@ alert_credits each on top.`,
 					fmt.Fprintf(w, "free-plan requests left this month: %d of %d\n", *v.RequestsLeft, *v.RequestsLimit)
 				}
 				for _, wi := range v.WhatIf {
-					fmt.Fprintf(w, "what if %s: %.2f credits a month (%+.2f)\n", wi.Scenario, wi.MonthlyCredits, wi.Change)
+					if wi.MonthlyCredits == nil || wi.Change == nil {
+						fmt.Fprintf(w, "what if %s: unknown (%s)\n", wi.Scenario, wi.Note)
+						continue
+					}
+					fmt.Fprintf(w, "what if %s: %.2f credits a month (%+.2f)\n", wi.Scenario, *wi.MonthlyCredits, *wi.Change)
 				}
 				if v.Note != "" {
 					fmt.Fprintf(w, "note: %s\n", v.Note)

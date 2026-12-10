@@ -337,7 +337,15 @@ under the latest price. Fields already at the wanted value are not sent.`,
 				if v.Note == "" {
 					v.Note = "nothing to change"
 				}
-				return printWatchSet(cmd, flags, v)
+				if err := printWatchSet(cmd, flags, v); err != nil {
+					return err
+				}
+				// Refs that are not in the watchlist count as failed: nothing
+				// was changed for them, so the exit code must say so.
+				if v.Failed > 0 {
+					return apiErr(fmt.Errorf("%d product(s) could not be updated", v.Failed))
+				}
+				return nil
 			}
 			api, err := flags.newClient()
 			if err != nil {

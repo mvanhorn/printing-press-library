@@ -39,20 +39,23 @@ type wasCheck struct {
 }
 
 type verdictView struct {
-	ASIN           string        `json:"asin"`
-	Marketplace    string        `json:"marketplace"`
-	Currency       string        `json:"currency"`
-	Price          *float64      `json:"price"`
-	PriceAt        string        `json:"price_at,omitempty"`
-	PriceSource    string        `json:"price_source"`
-	InStock        *bool         `json:"in_stock"`
-	Verdict        string        `json:"verdict"`
-	Reason         string        `json:"reason"`
-	Windows        []windowStats `json:"windows"`
-	Was            *wasCheck     `json:"was,omitempty"`
-	HistoryDays    int           `json:"history_days"`
-	HistoryLimited bool          `json:"history_limited"`
-	Note           string        `json:"note,omitempty"`
+	ASIN        string   `json:"asin"`
+	Marketplace string   `json:"marketplace"`
+	Currency    string   `json:"currency"`
+	Price       *float64 `json:"price"`
+	PriceAt     string   `json:"price_at,omitempty"`
+	PriceSource string   `json:"price_source"`
+	InStock     *bool    `json:"in_stock"`
+	// LastKnownPrice is the newest older price when the latest read found no offer.
+	LastKnownPrice   *float64      `json:"last_known_price,omitempty"`
+	LastKnownPriceAt string        `json:"last_known_price_at,omitempty"`
+	Verdict          string        `json:"verdict"`
+	Reason           string        `json:"reason"`
+	Windows          []windowStats `json:"windows"`
+	Was              *wasCheck     `json:"was,omitempty"`
+	HistoryDays      int           `json:"history_days"`
+	HistoryLimited   bool          `json:"history_limited"`
+	Note             string        `json:"note,omitempty"`
 }
 
 // parseDaysList parses "30,90,365" into sorted, de-duplicated periods.
@@ -217,19 +220,26 @@ type historyDoc struct {
 	History        []pricePoint `json:"history"`
 }
 
-// lastPrice returns the newest priced point and the newest stock state.
+// lastPrice returns the newest history entry's price, time and stock state.
+// The price is nil when the newest read found no offer: the product is not
+// buyable now, so an older price must not stand in for it.
 func (h historyDoc) lastPrice() (*float64, string, *bool) {
-	var inStock *bool
+	if len(h.History) == 0 {
+		return nil, "", nil
+	}
+	p := h.History[len(h.History)-1]
+	return p.Price, p.CheckedAt, p.InStock
+}
+
+// lastKnownPrice returns the newest point that has a price, for comparison
+// and for discount target rules.
+func (h historyDoc) lastKnownPrice() (*float64, string) {
 	for i := len(h.History) - 1; i >= 0; i-- {
-		p := h.History[i]
-		if inStock == nil {
-			inStock = p.InStock
-		}
-		if p.Price != nil {
-			return p.Price, p.CheckedAt, inStock
+		if p := h.History[i]; p.Price != nil {
+			return p.Price, p.CheckedAt
 		}
 	}
-	return nil, "", inStock
+	return nil, ""
 }
 
 // buildVerdict turns a history answer into the verdict view.
@@ -244,6 +254,9 @@ func buildVerdict(ref productRef, raw json.RawMessage, days []int, priceOverride
 		HistoryLimited: h.HistoryLimited, PriceSource: "history",
 	}
 	v.Price, v.PriceAt, v.InStock = h.lastPrice()
+	if v.Price == nil {
+		v.LastKnownPrice, v.LastKnownPriceAt = h.lastKnownPrice()
+	}
 	if priceOverride != nil {
 		v.Price, v.PriceAt, v.PriceSource = priceOverride, "", "--price"
 	}

@@ -387,3 +387,93 @@ func TestParseSinceDays(t *testing.T) {
 		}
 	}
 }
+
+// A newest read with no offer (price null) must not inherit an older price:
+// an out-of-stock product gets no buy call, an explicit --price still wins.
+func TestVerdictNewestNullPrice(t *testing.T) {
+	now := time.Now().UTC()
+	var hist []map[string]any
+	for i, p := range []float64{40, 42, 45, 41, 39, 44, 43, 45, 38} {
+		hist = append(hist, map[string]any{"price": p, "in_stock": true, "checked_at": now.Add(time.Duration(i-10) * 24 * time.Hour).Format(time.RFC3339)})
+	}
+	hist = append(hist, map[string]any{"price": nil, "in_stock": false, "checked_at": now.Add(-time.Hour).Format(time.RFC3339)})
+	raw, _ := json.Marshal(map[string]any{"asin": "B09DFCB66S", "marketplace": "com", "currency": "USD", "history_days": 90, "history": hist})
+	ref := productRef{ASIN: "B09DFCB66S", Marketplace: "com"}
+
+	v, err := buildVerdict(ref, raw, []int{30}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Price != nil || v.Verdict != "unknown" {
+		t.Fatalf("newest null price: price=%v verdict=%q, want nil and unknown", v.Price, v.Verdict)
+	}
+	if v.InStock == nil || *v.InStock {
+		t.Errorf("in_stock = %v, want false from the newest read", v.InStock)
+	}
+	if v.LastKnownPrice == nil || *v.LastKnownPrice != 38 {
+		t.Errorf("last_known_price = %v, want 38", v.LastKnownPrice)
+	}
+	if len(v.Windows) != 1 || v.Windows[0].Points != 9 {
+		t.Errorf("older prices should still feed the windows: %+v", v.Windows)
+	}
+
+	v, err = buildVerdict(ref, raw, []int{30}, f64(38), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.PriceSource != "--price" || v.Verdict != "buy" {
+		t.Errorf("--price should still be judged: source=%q verdict=%q", v.PriceSource, v.Verdict)
+	}
+
+	// Discount target rules keep using the newest known price.
+	var h historyDoc
+	_ = json.Unmarshal(raw, &h)
+	if got := (&targetRule{DiscountPc: 10, Days: 30}).apply(h); got == nil || *got != 34.2 {
+		t.Errorf("-10%% rule = %v, want 34.2", got)
+	}
+}
+
+// watch set --apply on refs that are not in the local watchlist changes
+// nothing, so it must exit with an error.
+func TestWatchSetApplyUntrackedFails(t *testing.T) {
+	testenv.Isolate(t)
+	fake := &fakeAsin{}
+	srv := httptest.NewServer(fake.handler(t))
+	defer srv.Close()
+	t.Setenv("ASIN_BASE_URL", srv.URL)
+	t.Setenv("ASIN_API_KEY", "test-key")
+
+	out, err := runCLI(t, "watch", "set", "B09DFCB66S", "--pause", "--apply", "--json")
+	if err == nil {
+		t.Fatalf("watch set --apply with no tracked match should fail\n%s", out)
+	}
+	if len(fake.patches) != 0 {
+		t.Errorf("no PATCH expected, got %v", fake.patches)
+	}
+	if !strings.Contains(out, "not_tracked") {
+		t.Errorf("the untracked ref should still be printed:\n%s", out)
+	}
+}
+
+// Without a local watchlist the account total includes paused products, so
+// --what-if-interval has no known estimate.
+func TestBudgetWhatIfIntervalWithoutWatchlist(t *testing.T) {
+	a := accountDoc{Credits: 300, MonthlyCredits: 0, Products: 10}
+	v := buildBudget(a, nil, 1440, nil)
+	if len(v.WhatIf) != 1 {
+		t.Fatalf("what-if = %+v", v.WhatIf)
+	}
+	w := v.WhatIf[0]
+	if w.MonthlyCredits != nil || w.Change != nil || w.RunwayDays != nil || !strings.Contains(w.Note, "unknown") {
+		t.Errorf("what-if without a watchlist should be unknown, got %+v", w)
+	}
+
+	products := []productDoc{
+		{ProductID: "p1", ASIN: "B09DFCB66S", IntervalMinutes: 1440, Status: "active"},
+		{ProductID: "p2", ASIN: "B08N5WRWNW", IntervalMinutes: 60, Status: "paused"},
+	}
+	v = buildBudget(a, products, 1440, nil)
+	if w := v.WhatIf[0]; w.MonthlyCredits == nil || *w.MonthlyCredits != round2(checksPerMonth(1440)) {
+		t.Errorf("with a watchlist only the active product counts: %+v", w)
+	}
+}
