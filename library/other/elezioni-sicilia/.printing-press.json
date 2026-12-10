@@ -5,6 +5,12 @@
   "api_name": "elezioni-sicilia",
   "display_name": "Elezioni Sicilia",
   "cli_name": "elezioni-sicilia-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "aborruso",
   "printer": "aborruso",
   "printer_name": "aborruso",

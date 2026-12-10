@@ -55,7 +55,12 @@ func newAnacSearchLocalCmd(flags *rootFlags) *cobra.Command {
 			query := strings.TrimSpace(strings.Join(args, " "))
 			var rows []json.RawMessage
 			if query == "" {
-				rows, err = db.List("avvisi", limit)
+				listLimit := limit
+				if listLimit <= 0 {
+					// PATCH(store-list-zero-unbounded): List no longer caps a non-positive limit, so keep the 200 rows --limit 0 used to list.
+					listLimit = 200
+				}
+				rows, err = db.List("avvisi", listLimit)
 			} else {
 				rows, err = db.Search(query, limit)
 			}
