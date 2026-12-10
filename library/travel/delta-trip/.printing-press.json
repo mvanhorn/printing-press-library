@@ -9,6 +9,12 @@
     "handle": "paulbockewitz",
     "name": "Paul Bockewitz"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "user",
   "printer": "paulbockewitz",
   "printer_name": "Paul Bockewitz",
