@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -461,13 +462,18 @@ func (s *Store) SearchExpenses(query string, filters map[string]string) ([]Expen
 		return s.ListExpenses(filters)
 	}
 	if s.hasFTS() {
+		match := ftsMatchQuery(query)
+		if match == "" {
+			// Only punctuation: nothing FTS5 can index, so nothing can match.
+			return []Expense{}, nil
+		}
 		q := `SELECT e.transaction_id, e.report_id, e.merchant, e.amount, e.currency,
 				e.category, e.tag, e.date, e.comment, e.receipt, e.policy_id, e.created,
 				e.billable, e.reimbursable, e.raw_json
 			FROM expenses e
 			JOIN expenses_fts f ON f.transaction_id = e.transaction_id
 			WHERE expenses_fts MATCH ?`
-		args := []any{query}
+		args := []any{match}
 		if filtWhere != "" {
 			q += " AND " + filtWhere
 			args = append(args, filtArgs...)
@@ -491,6 +497,28 @@ func (s *Store) SearchExpenses(query string, filters map[string]string) ([]Expen
 	q += " ORDER BY date DESC" + limit
 	args = append(args, limitArgs...)
 	return s.queryExpenses(q, args...)
+}
+
+// ftsQueryTokenRE matches the runs FTS5's default tokenizer indexes, plus an
+// optional trailing "*" so prefix searches like "starb*" keep working.
+var ftsQueryTokenRE = regexp.MustCompile(`[\pL\pN_]+\*?`)
+
+// ftsMatchQuery turns free text into a safe FTS5 MATCH expression: each word
+// becomes a quoted string, and the strings are ANDed. Passing user text
+// straight to MATCH lets FTS5 read punctuation as query syntax: a merchant
+// like "Chick-fil-A" fails with "no such column: fil", because "-fil" parses
+// as a column filter.
+func ftsMatchQuery(query string) string {
+	tokens := ftsQueryTokenRE.FindAllString(query, -1)
+	quoted := make([]string, 0, len(tokens))
+	for _, token := range tokens {
+		if strings.HasSuffix(token, "*") {
+			quoted = append(quoted, `"`+strings.TrimSuffix(token, "*")+`"*`)
+			continue
+		}
+		quoted = append(quoted, `"`+token+`"`)
+	}
+	return strings.Join(quoted, " ")
 }
 
 // ListUnreportedSince returns expenses that have no report_id and were dated
