@@ -5,6 +5,12 @@
   "api_name": "apple-docs",
   "display_name": "Apple Developer Documentation",
   "cli_name": "apple-docs-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "joseph-alvin-castillo",
   "printer": "jcastillo725",
   "printer_name": "Joseph Alvin Castillo",

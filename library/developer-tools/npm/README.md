@@ -2,6 +2,8 @@
 
 Research npm packages by metadata, downloads, maintainers, freshness, and dependency risk.
 
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
+
 ## Install
 
 The recommended path installs both the `npm-pp-cli` binary and the `pp-npm` agent skill in one shot:

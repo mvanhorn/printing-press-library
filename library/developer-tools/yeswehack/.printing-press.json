@@ -5,6 +5,12 @@
   "api_name": "yeswehack",
   "display_name": "YesWeHack",
   "cli_name": "yeswehack-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "matt-van-horn",
   "printer": "mvanhorn",
   "printer_name": "Matt Van Horn",
