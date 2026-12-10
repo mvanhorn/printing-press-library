@@ -780,6 +780,10 @@
         {
           "handle": "bobeglz",
           "name": "bobe"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -1138,6 +1142,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ]
     },
@@ -1476,9 +1484,9 @@
       "path": "library/commerce/amazon-orders",
       "release": {
         "cli_name": "amazon-orders-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-20T08:52:42Z",
-        "source_commit": "875d7ab792c3a7759be4e165ed9c05a5c10828e7"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "bwishan",
       "printer_name": "Brian Wishan",
@@ -2806,9 +2814,9 @@
       "path": "library/travel/atlas-obscura",
       "release": {
         "cli_name": "atlas-obscura-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -3268,9 +3276,9 @@
       "path": "library/cloud/azure-functions-admin",
       "release": {
         "cli_name": "azure-functions-admin-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
@@ -4174,6 +4182,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -4954,9 +4966,9 @@
       "path": "library/other/catasto",
       "release": {
         "cli_name": "catasto-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-02T00:47:37Z",
-        "source_commit": "793fea38693b774469bd32f64837ff1c3993740f"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "robertobissanti",
       "printer_name": "Roberto Bissanti",
@@ -7402,6 +7414,12 @@
         "handle": "paulbockewitz",
         "name": "Paul Bockewitz"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "delta-trip-pp-mcp",
         "transports": [
@@ -7986,9 +8004,9 @@
       "path": "library/developer-tools/domain-goat",
       "release": {
         "cli_name": "domain-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "mitch-nick",
       "printer_name": "Mitch Nick",
@@ -14809,6 +14827,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "hotel-tonight-pp-mcp",
         "transports": [
@@ -14855,9 +14879,9 @@
       "path": "library/travel/hotelist",
       "release": {
         "cli_name": "hotelist-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -15732,6 +15756,12 @@
       },
       "printer": "pawlclawbot",
       "printer_name": "pawlclawbot",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "infotbm-pp-mcp",
         "transports": [
@@ -22643,9 +22673,9 @@
       "path": "library/food-and-dining/ordertogo",
       "release": {
         "cli_name": "ordertogo-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T22:45:57Z",
-        "source_commit": "6007326d1c500a6cfdfb4f560b54f9af26f1ed93"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -24662,6 +24692,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -26130,9 +26164,9 @@
       "path": "library/food-and-dining/rappi",
       "release": {
         "cli_name": "rappi-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "bobeglz",
       "printer_name": "bobe",
@@ -27274,9 +27308,9 @@
       "path": "library/travel/roadside-america",
       "release": {
         "cli_name": "roadside-america-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -29764,6 +29798,12 @@
         "handle": "jmbernabotto",
         "name": "jmbernabotto"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "sncf-connect-pp-mcp",
         "transports": [
@@ -30975,9 +31015,9 @@
       "path": "library/media-and-entertainment/suno",
       "release": {
         "cli_name": "suno-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:57:28Z",
+        "source_commit": "0eea93435f2227028fcbaab73c7c4cba6847449d"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -33459,6 +33499,12 @@
         "handle": "dbryson",
         "name": "David Bryson"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "tripadvisor-pp-mcp",
         "transports": [
@@ -34656,6 +34702,12 @@
         "handle": "stanrails",
         "name": "stanrails"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "visit-detroit-blog-pp-mcp",
         "transports": [
@@ -35144,6 +35196,12 @@
         "handle": "jheitzeb",
         "name": "Joe Heitzeberg"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "wanderlust-goat-pp-mcp",
         "transports": [
