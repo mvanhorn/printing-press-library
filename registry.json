@@ -334,6 +334,12 @@
         "handle": "e-jung",
         "name": "Eric Jung"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "adguard-home-pp-mcp",
         "transports": [
@@ -396,6 +402,12 @@
         "handle": "joltsconsulting",
         "name": "joltsconsulting"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "adminbyrequest-pp-mcp",
         "transports": [
@@ -762,9 +774,9 @@
       "path": "library/travel/airbnb",
       "release": {
         "cli_name": "airbnb-pp-cli",
-        "version": "2026.11.1",
-        "released_at": "2026-11-23T09:55:15Z",
-        "source_commit": "971c9175981ca2415c826b9daa37c7526e16aaf2"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -835,6 +847,12 @@
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "airbyte-admin-pp-mcp",
         "transports": [
@@ -887,6 +905,12 @@
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "airflow-admin-pp-mcp",
         "transports": [
@@ -1128,9 +1152,9 @@
       "path": "library/travel/alaska-airlines",
       "release": {
         "cli_name": "alaska-airlines-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -1246,6 +1270,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "allrecipes-pp-mcp",
         "transports": [
@@ -1498,6 +1528,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -1662,6 +1696,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "american-reindustrialization-pp-mcp",
         "transports": [
@@ -2048,6 +2088,12 @@
         "handle": "rderwin",
         "name": "rderwin"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "apartments-pp-mcp",
         "transports": [
@@ -2122,6 +2168,10 @@
         {
           "handle": "johnisanerd",
           "name": "John Cole"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -2239,6 +2289,12 @@
       },
       "printer": "jcastillo725",
       "printer_name": "Joseph Alvin Castillo",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "apple-docs-pp-mcp",
         "transports": [
@@ -2412,6 +2468,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -2513,7 +2573,13 @@
       "creator": {
         "handle": "aborruso",
         "name": "aborruso"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "art-goat",
@@ -2550,6 +2616,12 @@
         "handle": "justinwfu",
         "name": "justinwfu"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "art-goat-pp-mcp",
         "transports": [
@@ -2824,6 +2896,12 @@
         "handle": "dbryson",
         "name": "David Bryson"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "atlas-obscura-pp-mcp",
         "transports": [
@@ -2873,6 +2951,12 @@
       },
       "printer": "CarlF01",
       "printer_name": "CFinney",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "authentik-pp-mcp",
         "transports": [
@@ -3282,6 +3366,12 @@
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "azure-functions-admin-pp-mcp",
         "transports": [
@@ -3406,6 +3496,12 @@
         "handle": "4.5.2",
         "name": "printing-press"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "bandsintown-pp-mcp",
         "transports": [
@@ -3546,6 +3642,12 @@
         "handle": "bossriceshark",
         "name": "bossriceshark"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "bento-pp-mcp",
         "transports": [
@@ -3757,6 +3859,12 @@
         "handle": "CleverAI-ZH",
         "name": "Stephan Stoeber"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "bird-pp-mcp",
         "transports": [
@@ -4168,9 +4276,9 @@
       "path": "library/travel/booking-com",
       "release": {
         "cli_name": "booking-com-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
@@ -4352,6 +4460,12 @@
         "handle": "grahac",
         "name": "grahac"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "botsee-pp-mcp",
         "transports": [
@@ -4606,6 +4720,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "cal-com-pp-mcp",
         "transports": [
@@ -5092,6 +5212,12 @@
         "handle": "danny-shmueli",
         "name": "Danny Shmueli"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "cf-domain-pp-mcp",
         "transports": [
@@ -5546,6 +5672,10 @@
         {
           "handle": "ddubyah",
           "name": "Darren Wallace"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -5685,6 +5815,12 @@
         "handle": "melanson633",
         "name": "melanson633"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "clockify-pp-mcp",
         "transports": [
@@ -5973,7 +6109,13 @@
       "creator": {
         "handle": "justinwfu",
         "name": "Justin Fu"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "coingecko",
@@ -6008,6 +6150,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "coingecko-pp-mcp",
         "transports": [
@@ -6111,6 +6259,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "company-goat-pp-mcp",
         "transports": [
@@ -6291,6 +6445,12 @@
         "handle": "mvanhorn",
         "name": "Matt Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "contact-goat-pp-mcp",
         "transports": [
@@ -6835,6 +6995,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "craigslist-pp-mcp",
         "transports": [
@@ -7131,6 +7297,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "customer-io-pp-mcp",
         "transports": [
@@ -7266,6 +7438,12 @@
         "handle": "mazzsterr",
         "name": "Mazzsterr"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "dataforseo-pp-mcp",
         "transports": [
@@ -7316,6 +7494,12 @@
         "handle": "kierandotai",
         "name": "kierandotai"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "defillama-pp-mcp",
         "transports": [
@@ -7404,9 +7588,9 @@
       "path": "library/travel/delta-trip",
       "release": {
         "cli_name": "delta-trip-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "paulbockewitz",
       "printer_name": "Paul Bockewitz",
@@ -7547,6 +7731,12 @@
         "handle": "vinnyp",
         "name": "Vinny Pasceri"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "dice-fm-pp-mcp",
         "transports": [
@@ -7621,6 +7811,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -7672,6 +7866,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "digitalocean-pp-mcp",
         "transports": [
@@ -7953,6 +8153,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "docker-hub-pp-mcp",
         "transports": [
@@ -8014,6 +8220,12 @@
         "handle": "mitch-nick",
         "name": "Mitch Nick"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "domain-goat-pp-mcp",
         "transports": [
@@ -8462,6 +8674,12 @@
         "handle": "mvanhorn",
         "name": "Matt Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "drudgereport-pp-mcp",
         "transports": [
@@ -8593,6 +8811,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "dub-pp-mcp",
         "transports": [
@@ -8644,7 +8868,13 @@
         "source_commit": "ec1e58d62df419fde4ef3b260ca1a1b7fbccb6df"
       },
       "printer": "markvandeven",
-      "printer_name": "markvandeven"
+      "printer_name": "markvandeven",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "ebay",
@@ -8687,6 +8917,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -8862,7 +9096,13 @@
       "creator": {
         "handle": "magoo242",
         "name": "magoo242"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "eero",
@@ -9059,6 +9299,12 @@
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "elezioni-sicilia-pp-mcp",
         "transports": [
@@ -9120,6 +9366,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "emailoctopus-pp-mcp",
         "transports": [
@@ -9282,6 +9534,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -9376,6 +9632,12 @@
         "handle": "JohnMcLear",
         "name": "John McLear"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "etherpad-pp-mcp",
         "transports": [
@@ -9658,6 +9920,12 @@
         "handle": "vinnyp",
         "name": "Vinny Pasceri"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "eventbrite-pp-mcp",
         "transports": [
@@ -9845,6 +10113,12 @@
         "handle": "vinnyp",
         "name": "Vinny Pasceri"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "exchangerate-api-pp-mcp",
         "transports": [
@@ -9914,6 +10188,12 @@
         "handle": "mvanhorn",
         "name": "Matt Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "Bhumika-1432006",
+          "name": "Bhumika Gurav"
+        }
+      ],
       "mcp": {
         "binary": "expensify-pp-mcp",
         "transports": [
@@ -10154,6 +10434,10 @@
         {
           "handle": "montaguegabe",
           "name": "Gabe Montague"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -10516,6 +10800,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "firecrawl-pp-mcp",
         "transports": [
@@ -10582,6 +10872,10 @@
         {
           "handle": "shanegardner405-arch",
           "name": "Shane Gardner"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -10978,6 +11272,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "food52-pp-mcp",
         "transports": [
@@ -11563,6 +11863,12 @@
         "handle": "DamienStevens",
         "name": "Damien Stevens"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "function-health-pp-mcp",
         "transports": [
@@ -11905,6 +12211,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -12471,6 +12781,12 @@
         "handle": "jenwilliams-eng",
         "name": "Jen Williams"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "gohighlevel-pp-mcp",
         "transports": [
@@ -12748,6 +13064,12 @@
         "handle": "rajyaligar",
         "name": "Raj Yaligar"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "google-business-profile-pp-mcp",
         "transports": [
@@ -12995,6 +13317,10 @@
         {
           "handle": "cathrynlavery",
           "name": "Cathryn Lavery"
+        },
+        {
+          "handle": "Bhumika-1432006",
+          "name": "Bhumika Gurav"
         }
       ]
     },
@@ -13270,6 +13596,12 @@
       },
       "printer": "chrisyoungcooks",
       "printer_name": "Chris Young",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "gorgias-pp-mcp",
         "transports": [
@@ -13567,6 +13899,10 @@
         {
           "handle": "bitelvl1",
           "name": "bite"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -13840,6 +14176,12 @@
         "handle": "bheemreddy181",
         "name": "Bheem Reddy"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "gumroad-pp-mcp",
         "transports": [
@@ -13958,6 +14300,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "hackernews-pp-mcp",
         "transports": [
@@ -14121,6 +14469,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -14403,6 +14755,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "here-now-pp-mcp",
         "transports": [
@@ -14754,9 +15112,9 @@
       "path": "library/travel/hotel-goat",
       "release": {
         "cli_name": "hotel-goat-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T21:34:10Z",
-        "source_commit": "44de956ff79153b65ed84f97b84b7ff610b86469"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "kothari-nikunj",
       "printer_name": "kothari-nikunj",
@@ -14817,9 +15175,9 @@
       "path": "library/travel/hotel-tonight",
       "release": {
         "cli_name": "hotel-tonight-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "tmchow",
       "printer_name": "Trevin Chow",
@@ -14889,6 +15247,12 @@
         "handle": "dbryson",
         "name": "David Bryson"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "hotelist-pp-mcp",
         "transports": [
@@ -15750,9 +16114,9 @@
       "path": "library/travel/infotbm",
       "release": {
         "cli_name": "infotbm-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "pawlclawbot",
       "printer_name": "pawlclawbot",
@@ -15861,6 +16225,10 @@
         {
           "handle": "bobeglz",
           "name": "bobeglz"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ]
     },
@@ -15968,6 +16336,12 @@
         "handle": "milosm",
         "name": "Milos Mladenovic"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "intervals-icu-pp-mcp",
         "transports": [
@@ -16719,7 +17093,13 @@
       "creator": {
         "handle": "neektza",
         "name": "Nikica Jokic"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "jma",
@@ -16811,6 +17191,12 @@
         "handle": "melanson633",
         "name": "melanson633"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "jobber-pp-mcp",
         "transports": [
@@ -17163,6 +17549,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "kalshi-pp-mcp",
         "transports": [
@@ -17913,6 +18305,12 @@
         "handle": "jcastillo725",
         "name": "Joseph Alvin Castillo"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "lemonsqueezy-pp-mcp",
         "transports": [
@@ -18462,6 +18860,12 @@
         "handle": "melanson633",
         "name": "melanson633"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "loopnet-pp-mcp",
         "transports": [
@@ -18694,6 +19098,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "mailchimp-pp-mcp",
         "transports": [
@@ -18801,6 +19211,12 @@
         "handle": "hinuri",
         "name": "Nuri Chang"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "marginalrevolution-pp-mcp",
         "transports": [
@@ -18862,7 +19278,13 @@
       "creator": {
         "handle": "salmonumbrella",
         "name": "salmonumbrella"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "masterpark",
@@ -19137,6 +19559,10 @@
         {
           "handle": "azbirovskiy",
           "name": "azbirovskiy"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -19357,6 +19783,12 @@
         "handle": "dave-agent-cerebro",
         "name": "Dave Fano"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "midjourney-pp-mcp",
         "transports": [
@@ -19586,7 +20018,13 @@
       "creator": {
         "handle": "QuantumGlitch",
         "name": "QuantumGlitch"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "mobbin",
@@ -19719,6 +20157,10 @@
         {
           "handle": "nickscarabosio",
           "name": "Nick Scarabosio"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -19906,6 +20348,10 @@
         {
           "handle": "giuseppebisemi",
           "name": "Giuseppe Bisemi"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -20045,6 +20491,12 @@
         "handle": "H179922",
         "name": "H179922"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "multimail-pp-mcp",
         "transports": [
@@ -20164,6 +20616,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -20392,6 +20848,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "nasa-images-pp-mcp",
         "transports": [
@@ -21070,6 +21532,10 @@
         {
           "handle": "Bhumika-1432006",
           "name": "Bhumika Gurav"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -21116,6 +21582,12 @@
       },
       "printer": "hnshah",
       "printer_name": "Hiten Shah",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "npm-pp-mcp",
         "transports": [
@@ -21171,7 +21643,13 @@
         "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
       },
       "printer": "lavs9",
-      "printer_name": "Mayank Lavania"
+      "printer_name": "Mayank Lavania",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "numista",
@@ -21226,6 +21704,12 @@
         "handle": "vinnyp",
         "name": "Vinny Pasceri"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "numista-pp-mcp",
         "transports": [
@@ -21343,6 +21827,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "nvd-pp-mcp",
         "transports": [
@@ -21412,6 +21902,12 @@
         "handle": "natekettles",
         "name": "Nathan Kettles"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "nylas-pp-mcp",
         "transports": [
@@ -21496,6 +21992,12 @@
       },
       "printer": "kierandotai",
       "printer_name": "kierandotai",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "nypl-digital-collections-pp-mcp",
         "transports": [
@@ -21554,6 +22056,12 @@
         "handle": "DrDriftwood",
         "name": "Angelo Pullen"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "obsidian-pp-mcp",
         "transports": [
@@ -21652,6 +22160,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "offerup-pp-mcp",
         "transports": [
@@ -21986,6 +22500,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "open-meteo-pp-mcp",
         "transports": [
@@ -22107,6 +22627,12 @@
         "handle": "hiten-shah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "openalex-pp-mcp",
         "transports": [
@@ -22174,6 +22700,12 @@
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "openart-pp-mcp",
         "transports": [
@@ -22290,6 +22822,12 @@
         "handle": "H179922",
         "name": "H179922"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "openfda-pp-mcp",
         "transports": [
@@ -22622,6 +23160,12 @@
         "handle": "davemorin",
         "name": "Dave Morin"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "opensnow-pp-mcp",
         "transports": [
@@ -22807,6 +23351,12 @@
         "handle": "brennaman",
         "name": "Paul Brennaman"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "outlook-calendar-pp-mcp",
         "transports": [
@@ -22883,6 +23433,12 @@
         "handle": "brennaman",
         "name": "Paul Brennaman"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "outlook-email-pp-mcp",
         "transports": [
@@ -23006,6 +23562,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "pagliacci-pp-mcp",
         "transports": [
@@ -23059,7 +23621,13 @@
         "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
       },
       "printer": "CarlF01",
-      "printer_name": "CFinney"
+      "printer_name": "CFinney",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "paperclip-self-hosted",
@@ -23462,6 +24030,12 @@
         "handle": "vinnyp",
         "name": "Vinny Pasceri"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "pcgs-pp-mcp",
         "transports": [
@@ -23535,7 +24109,13 @@
       "creator": {
         "handle": "markvandeven",
         "name": "markvandeven"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "peekaboo",
@@ -24512,6 +25092,10 @@
         {
           "handle": "giuseppebisemi",
           "name": "Giuseppe Bisemi"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -24623,6 +25207,12 @@
         "handle": "gregvanhorn",
         "name": "Greg Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "podscan-pp-mcp",
         "transports": [
@@ -24678,9 +25268,9 @@
       "path": "library/travel/pointhound",
       "release": {
         "cli_name": "pointhound-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "salmonumbrella",
       "printer_name": "salmonumbrella",
@@ -24774,6 +25364,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "pokeapi-pp-mcp",
         "transports": [
@@ -24921,6 +25517,12 @@
         "handle": "riteshtiwari",
         "name": "riteshtiwari"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "posthog-pp-mcp",
         "transports": [
@@ -24986,6 +25588,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "postman-explore-pp-mcp",
         "transports": [
@@ -25100,6 +25708,12 @@
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "prediction-goat-pp-mcp",
         "transports": [
@@ -25225,6 +25839,12 @@
         "handle": "horknfbr",
         "name": "horknfbr"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "printify-pp-mcp",
         "transports": [
@@ -25298,6 +25918,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "producthunt-pp-mcp",
         "transports": [
@@ -25475,6 +26101,12 @@
         "handle": "twidtwid",
         "name": "Todd Dailey"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "pushover-pp-mcp",
         "transports": [
@@ -25527,6 +26159,12 @@
         "handle": "robertobissanti",
         "name": "Roberto Bissanti"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "pvgis-pp-mcp",
         "transports": [
@@ -25573,6 +26211,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "pypi-pp-mcp",
         "transports": [
@@ -26174,6 +26818,12 @@
         "handle": "bobeglz",
         "name": "bobe"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "rappi-pp-mcp",
         "transports": [
@@ -26302,7 +26952,13 @@
         "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
       },
       "printer": "markvandeven",
-      "printer_name": "markvandeven"
+      "printer_name": "markvandeven",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "recipe-goat",
@@ -26358,6 +27014,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "recipe-goat-pp-mcp",
         "transports": [
@@ -26495,6 +27157,10 @@
         {
           "handle": "jwmoss",
           "name": "Jonathan Moss"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -26625,6 +27291,12 @@
         "handle": "giacaglia",
         "name": "Giuliano Giacaglia"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "render-pp-mcp",
         "transports": [
@@ -26688,6 +27360,12 @@
       },
       "printer": "H179922",
       "printer_name": "H179922",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "reno-goat-pp-mcp",
         "transports": [
@@ -26856,6 +27534,12 @@
         "handle": "giacaglia",
         "name": "Giuliano Giacaglia"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "resend-pp-mcp",
         "transports": [
@@ -26970,6 +27654,12 @@
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "restaurant365-odata-pp-mcp",
         "transports": [
@@ -27091,6 +27781,12 @@
         "handle": "jcastillo725",
         "name": "Joseph Alvin Castillo"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "revenuecat-pp-mcp",
         "transports": [
@@ -27318,6 +28014,12 @@
         "handle": "dbryson",
         "name": "David Bryson"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "roadside-america-pp-mcp",
         "transports": [
@@ -27387,6 +28089,12 @@
         "handle": "gregvanhorn",
         "name": "Greg Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "roam-pp-mcp",
         "transports": [
@@ -27962,6 +28670,12 @@
         "handle": "Charles-Garrison",
         "name": "Charles Garrison"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "scrape-do-pp-mcp",
         "transports": [
@@ -28334,6 +29048,10 @@
         {
           "handle": "Bhumika-1432006",
           "name": "Bhumika Gurav"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -28472,6 +29190,12 @@
         "handle": "Charles-Garrison",
         "name": "Charles Garrison"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "semrush-pp-mcp",
         "transports": [
@@ -28598,6 +29322,12 @@
         "handle": "natekettles",
         "name": "Nathan Kettles"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "sendgrid-pp-mcp",
         "transports": [
@@ -28829,6 +29559,12 @@
         "handle": "pierc",
         "name": "Pierce"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "servicetitan-pricebook-pp-mcp",
         "transports": [
@@ -28920,6 +29656,10 @@
         {
           "handle": "mvanhorn",
           "name": "Matt Van Horn"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -29356,6 +30096,12 @@
         "handle": "NicholasSpisak",
         "name": "NicholasSpisak"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "shopping-pp-mcp",
         "transports": [
@@ -29622,6 +30368,12 @@
         "handle": "beetz12",
         "name": "David He"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "slickdeals-pp-mcp",
         "transports": [
@@ -29734,6 +30486,12 @@
         "handle": "bossriceshark",
         "name": "bossriceshark"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "smartlead-pp-mcp",
         "transports": [
@@ -29788,9 +30546,9 @@
       "path": "library/travel/sncf-connect",
       "release": {
         "cli_name": "sncf-connect-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "jmbernabotto",
       "printer_name": "jmbernabotto",
@@ -30366,6 +31124,12 @@
         "handle": "zaydiscold",
         "name": "Zayd"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "squarespace-pp-mcp",
         "transports": [
@@ -30554,6 +31318,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "steam-web-pp-mcp",
         "transports": [
@@ -30618,6 +31388,12 @@
         "handle": "azaaron",
         "name": "azaaron"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "strava-pp-mcp",
         "transports": [
@@ -30789,6 +31565,10 @@
         {
           "handle": "seunawoyele",
           "name": "Seun Awoyele"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -30910,6 +31690,12 @@
       },
       "printer": "cpard",
       "printer_name": "Kostas Pardalis",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "sumble-pp-mcp",
         "transports": [
@@ -31029,6 +31815,10 @@
         {
           "handle": "horknfbr",
           "name": "Scott Macdonald"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -31154,6 +31944,10 @@
         {
           "handle": "noahlevin",
           "name": "Noah Levin"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -31917,6 +32711,10 @@
         {
           "handle": "mvanhorn",
           "name": "Matt Van Horn"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -32182,6 +32980,12 @@
         "handle": "markvandeven",
         "name": "markvandeven"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "tenderned-pp-mcp",
         "transports": [
@@ -32295,6 +33099,10 @@
         {
           "handle": "ameshalexk",
           "name": "Amesh Alex Kuruvilla"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -33379,6 +34187,12 @@
         "handle": "mvanhorn",
         "name": "Matt Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "trendhunter-pp-mcp",
         "transports": [
@@ -33441,6 +34255,12 @@
         "handle": "mvanhorn",
         "name": "Matt Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "trigger-dev-pp-mcp",
         "transports": [
@@ -33489,9 +34309,9 @@
       "path": "library/travel/tripadvisor",
       "release": {
         "cli_name": "tripadvisor-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "dbryson",
       "printer_name": "David Bryson",
@@ -33581,6 +34401,12 @@
         "handle": "mvanhorn",
         "name": "Matt Van Horn"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "trustpilot-pp-mcp",
         "transports": [
@@ -33707,6 +34533,12 @@
         "handle": "CleverAI-ZH",
         "name": "Stephan Stoeber"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "twilio-pp-mcp",
         "transports": [
@@ -33933,6 +34765,12 @@
       },
       "printer": "davemorin",
       "printer_name": "Dave Morin",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "ufo-goat-pp-mcp",
         "transports": [
@@ -33985,9 +34823,9 @@
       "path": "library/travel/uk-train-goat",
       "release": {
         "cli_name": "uk-train-goat-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T20:52:19Z",
-        "source_commit": "fa529b453ea509dc398ac80ba988770b7b02feb7"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "ahujasachin92",
       "printer_name": "Sachin Ahuja",
@@ -34254,6 +35092,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "usgs-earthquakes-pp-mcp",
         "transports": [
@@ -34310,6 +35154,12 @@
         "handle": "H179922",
         "name": "H179922"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "uspto-tsdr-pp-mcp",
         "transports": [
@@ -34574,6 +35424,61 @@
       }
     },
     {
+      "name": "veille",
+      "category": "developer-tools",
+      "api": "Veille",
+      "description": "Email, domain, phone, IP, VAT and IBAN checks from the terminal, plus sign-up verdicts, list cleaning, supplier KYB and drift re-checks that never pay twice for the same answer.",
+      "homepage": "https://www.veille.io",
+      "search_terms": [
+        "veille",
+        "veille-pp-cli",
+        "Email, domain, phone, IP, VAT and IBAN checks from the terminal, plus sign-up verdicts, list cleaning, supplier KYB and drift re-checks that never pay twice for the same answer.",
+        "Sign-up verdict",
+        "signup",
+        "One allow, review or block verdict for a sign-up from its email, IP and optional phone, with the reasons that drove it.",
+        "Verdict-split list clean",
+        "clean",
+        "Split an email list into valid, risky, invalid, disposable and unknown files, de-duplicated by normalized email, with a credit cap.",
+        "Supplier KYB cross-check",
+        "kyb",
+        "Check the VAT number and IBAN of every supplier in a file and flag country mismatches, non-SEPA IBANs and names that differ from the VIES record.",
+        "Drift re-check",
+        "recheck",
+        "Re-verify stored values of one kind and report what changed: a VAT number that went invalid, a renamed company, a domain that turned disposable, a risk score that jumped.",
+        "Credit spend and run-out",
+        "spend",
+        "Credits spent by this CLI per endpoint or day, credits saved by reuse, and the date the balance runs out at the current pace.",
+        "Batch preflight",
+        "preflight",
+        "Price a planned list after de-duplication and reuse of stored answers, then check it against remaining credits, key quotas and, when the plan includes stats, engine health, before spending anything.",
+        "ASN abuse rollup",
+        "asn",
+        "Roll up checked IPs by network (ASN) with VPN, proxy, Tor, datacenter and abuser counts and threat scores, or print a blocklist."
+      ],
+      "path": "library/developer-tools/veille",
+      "printer": "josselinlbe",
+      "printer_name": "Josselin",
+      "creator": {
+        "handle": "josselinlbe",
+        "name": "Josselin"
+      },
+      "mcp": {
+        "binary": "veille-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 11,
+        "public_tool_count": 0,
+        "auth_type": "api_key",
+        "env_vars": [
+          "VEILLE_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "vercel-admin",
       "category": "cloud",
       "api": "Vercel",
@@ -34692,9 +35597,9 @@
       "path": "library/travel/visit-detroit-blog",
       "release": {
         "cli_name": "visit-detroit-blog-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "stanrails",
       "printer_name": "stanrails",
@@ -35186,9 +36091,9 @@
       "path": "library/travel/wanderlust-goat",
       "release": {
         "cli_name": "wanderlust-goat-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-10T09:58:32Z",
+        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
       },
       "printer": "jheitzeb",
       "printer_name": "Joe Heitzeberg",
@@ -35344,6 +36249,10 @@
         {
           "handle": "KalebCole",
           "name": "Kaleb Cole"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -35699,6 +36608,10 @@
         {
           "handle": "tmchow",
           "name": "Trevin Chow"
+        },
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
         }
       ],
       "mcp": {
@@ -35746,6 +36659,12 @@
         "handle": "hnshah",
         "name": "Hiten Shah"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "wikipedia-pp-mcp",
         "transports": [
@@ -35858,7 +36777,13 @@
       "creator": {
         "handle": "Amit-Tabibi",
         "name": "Amit"
-      }
+      },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ]
     },
     {
       "name": "woolworths",
@@ -36195,6 +37120,12 @@
         "handle": "asantos00",
         "name": "Alexandre Santos"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "worten-pp-mcp",
         "transports": [
@@ -36506,6 +37437,12 @@
         "handle": "tmchow",
         "name": "Trevin Chow"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "yahoo-finance-pp-mcp",
         "transports": [
@@ -36681,6 +37618,12 @@
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "yeswehack-pp-mcp",
         "transports": [
@@ -37108,6 +38051,12 @@
         "handle": "amitav13",
         "name": "Amitav Khandelwal"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "zoho-expense-pp-mcp",
         "transports": [
@@ -37192,6 +38141,12 @@
         "handle": "Holajack",
         "name": "Jacken"
       },
+      "contributors": [
+        {
+          "handle": "cathrynlavery",
+          "name": "Cathryn Lavery"
+        }
+      ],
       "mcp": {
         "binary": "zoom-pp-mcp",
         "transports": [
