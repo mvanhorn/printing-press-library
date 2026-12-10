@@ -22,7 +22,7 @@ func newQuickWinsCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "quick-wins <site>",
 		Short:       "Surface page-2 queries with high impressions and low CTR — page-2-to-page-1 candidates ranked by upside",
-		Long:        "Computes from the local SQLite store: queries averaging position 8-20 with at least N impressions, ranked by impressions descending. Optionally filters out rows whose CTR is already above --min-ctr (already converting). Reads only — run `sync --site <url> --last 90d` first.",
+		Long:        "Computes from the local SQLite store: queries whose impression-weighted average position over the synced window falls in --position (default 8-20), with at least N impressions, ranked by impressions descending. impressions, clicks, ctr and avg_position are each query's totals over all of its synced rows. Optionally filters out rows whose CTR is already above --min-ctr (already converting). Reads only — run `sync --site <url> --last 90d` first.",
 		Example:     "  google-search-console-pp-cli quick-wins sc-domain:example.com --position 8-20 --min-imps 100 --json",
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -46,26 +46,37 @@ func newQuickWinsCmd(flags *rootFlags) *cobra.Command {
 			defer s.Close()
 
 			db := s.DB()
+			// PATCH(quick-wins-bands-query-average-not-day-rows): total each
+			// query over all of its synced rows first, then apply --position to
+			// the query's impression-weighted average position (how Search
+			// Console aggregates position). Filtering individual day-rows by the
+			// band reported a band-only subset under the plain impressions /
+			// avg_position names and hid queries averaging better than the band.
 			query := `
-SELECT query,
-       COALESCE(SUM(impressions), 0) AS imps,
-       COALESCE(SUM(clicks), 0)      AS clicks,
-       CASE WHEN SUM(impressions) > 0
-            THEN SUM(clicks) / SUM(impressions)
-            ELSE 0 END               AS avg_ctr,
-       COALESCE(AVG(position), 0)    AS avg_position
-FROM search_analytics_rows
-WHERE site_url = ?
-  AND query != ''
-  AND position BETWEEN ? AND ?
-GROUP BY query
-HAVING SUM(impressions) >= ?`
+SELECT query, imps, clicks, avg_ctr, avg_position
+FROM (
+  SELECT query,
+         COALESCE(SUM(impressions), 0) AS imps,
+         COALESCE(SUM(clicks), 0)      AS clicks,
+         CASE WHEN SUM(impressions) > 0
+              THEN SUM(clicks) / SUM(impressions)
+              ELSE 0 END               AS avg_ctr,
+         CASE WHEN SUM(impressions) > 0
+              THEN SUM(position * impressions) / SUM(impressions)
+              ELSE COALESCE(AVG(position), 0) END AS avg_position
+  FROM search_analytics_rows
+  WHERE site_url = ?
+    AND query != ''
+  GROUP BY query
+)
+WHERE avg_position BETWEEN ? AND ?
+  AND imps >= ?`
 			argsList := []any{site, pMin, pMax, minImps}
 			if minCTR > 0 {
-				query += ` AND (SUM(clicks) / SUM(impressions)) <= ?`
+				query += ` AND avg_ctr <= ?`
 				argsList = append(argsList, minCTR)
 			}
-			query += ` ORDER BY SUM(impressions) DESC LIMIT ?`
+			query += ` ORDER BY imps DESC LIMIT ?`
 			argsList = append(argsList, topN)
 
 			rows, err := db.QueryContext(ctx, query, argsList...)
