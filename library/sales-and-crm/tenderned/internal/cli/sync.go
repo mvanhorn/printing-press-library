@@ -209,12 +209,22 @@ Resource scoping:
 			results := make(chan syncResult, len(resources))
 
 			var wg sync.WaitGroup
+			workerCtx, cancelWorkers := context.WithCancel(cmd.Context())
+			// Workers must stop before the deferred database close, including
+			// early returns caused by a broken output stream.
+			defer func() {
+				cancelWorkers()
+				wg.Wait()
+			}()
 			for i := 0; i < concurrency; i++ {
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
 					for resource := range work {
-						res := syncResource(cmd.Context(), c, db, resource, sinceTS, full, maxPages, effectiveLatestOnly, userParams, syncEventWriter)
+						if workerCtx.Err() != nil {
+							return
+						}
+						res := syncResource(workerCtx, c, db, resource, sinceTS, full, maxPages, effectiveLatestOnly, userParams, syncEventWriter)
 						results <- res
 					}
 				}()

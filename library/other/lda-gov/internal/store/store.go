@@ -1945,23 +1945,25 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 		}
 	}
 
+	// Persist usable rows before reporting optional warnings. A broken
+	// warning stream must not roll back otherwise valid records.
+	if err := tx.Commit(); err != nil {
+		return 0, extractFailures, err
+	}
+
 	// Warn when most items in a batch lack an extractable ID — this likely
 	// means the API uses a primary key field we don't recognize yet.
 	if skippedCount > 0 && len(items) > 0 && skippedCount*2 > len(items) {
 		if _, err := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType); err != nil {
-			return 0, 0, err
+			return stored, extractFailures, err
 		}
 	}
 	// Surface typed-table failures without aborting the batch. Generic rows
 	// already committed; only the typed projection failed.
 	if typedFailures > 0 {
 		if _, err := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items: typed-table upsert failed; generic resources rows preserved\n", typedFailures, len(items), resourceType); err != nil {
-			return 0, 0, err
+			return stored, extractFailures, err
 		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		return 0, extractFailures, err
 	}
 	return stored, extractFailures, nil
 }
