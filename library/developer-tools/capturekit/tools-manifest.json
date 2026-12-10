@@ -1,0 +1,549 @@
+{
+  "api_name": "capturekit",
+  "base_url": "https://api.capturekit.dev",
+  "description": "Screenshots, PDFs, page content and AI page analysis for any URL, plus visual diffs, Markdown corpora and a local history that stops you paying twice for the same capture.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "api_key",
+    "header": "x-api-key",
+    "in": "header",
+    "env_vars": [
+      "CAPTUREKIT_API_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "CAPTUREKIT_API_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "analyze_get",
+      "description": "AI analysis of a page: summary, value proposition, target audience, key features, categories, use cases, emails and phone numbers (1 credit). Required: url. Optional: custom_response, custom_prompt, proxy (plus 5 more). Returns the AnalyzeGetResponse.",
+      "method": "GET",
+      "path": "/v1/analyze",
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "location": "query",
+          "description": "URL of the web page (http or https).",
+          "required": true
+        },
+        {
+          "name": "custom_response",
+          "type": "string",
+          "location": "query",
+          "description": "Extra fields for the AI answer, as a JSON object string, e.g. {'sentiment':'sentiment','language':'language'}."
+        },
+        {
+          "name": "custom_prompt",
+          "type": "string",
+          "location": "query",
+          "description": "Your own instructions to guide the AI analysis."
+        },
+        {
+          "name": "proxy",
+          "type": "string",
+          "location": "query",
+          "description": "Proxy to route the request through (HTTP, HTTPS or SOCKS5), as http://user:pass@host:port."
+        },
+        {
+          "name": "cache",
+          "type": "bool",
+          "location": "query",
+          "description": "Serve and store the answer in the CaptureKit server cache."
+        },
+        {
+          "name": "cache_ttl",
+          "type": "int",
+          "location": "query",
+          "description": "Server cache lifetime in seconds (3600 to 2592000)."
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated response fields to return, dot notation for nested ones (e.g. data.metadata.title)."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run as a background job: the API answers 202 with a job_id to poll with capturekit-jobs or wait."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Answer HTTP 200 even on failure, with the error in the error field of the body."
+        }
+      ]
+    },
+    {
+      "name": "capture_get",
+      "description": "Capture a web page as PNG, JPEG, WebP or PDF (1 credit). The file is binary: send it to a file with --deliver file:\u003cpath\u003e or redirect stdout, or use shot for automatic naming and reuse. Required: url. Optional: format (default: png), device, full_page (default: false) (plus 28 more).",
+      "method": "GET",
+      "path": "/v1/capture",
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "location": "query",
+          "description": "URL of the web page (http or https).",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Output format of the capture."
+        },
+        {
+          "name": "device",
+          "type": "string",
+          "location": "query",
+          "description": "Device preset to emulate (viewport, user agent and scale)."
+        },
+        {
+          "name": "full_page",
+          "type": "bool",
+          "location": "query",
+          "description": "Capture the whole page instead of the visible viewport."
+        },
+        {
+          "name": "full_page_scroll",
+          "type": "bool",
+          "location": "query",
+          "description": "Scroll through the page first so lazy-loaded content appears in a full-page capture."
+        },
+        {
+          "name": "full_page_scroll_duration",
+          "type": "int",
+          "location": "query",
+          "description": "Milliseconds spent scrolling before a full-page capture."
+        },
+        {
+          "name": "viewport_width",
+          "type": "int",
+          "location": "query",
+          "description": "Browser viewport width in pixels."
+        },
+        {
+          "name": "viewport_height",
+          "type": "int",
+          "location": "query",
+          "description": "Browser viewport height in pixels."
+        },
+        {
+          "name": "scale_factor",
+          "type": "float",
+          "location": "query",
+          "description": "Device scale factor for high-resolution captures (e.g. 2)."
+        },
+        {
+          "name": "image_quality",
+          "type": "int",
+          "location": "query",
+          "description": "Image quality from 1 to 100 for jpeg and webp."
+        },
+        {
+          "name": "selector",
+          "type": "string",
+          "location": "query",
+          "description": "CSS selector of one element to capture instead of the viewport."
+        },
+        {
+          "name": "cache",
+          "type": "bool",
+          "location": "query",
+          "description": "Serve and store the answer in the CaptureKit server cache."
+        },
+        {
+          "name": "cache_ttl",
+          "type": "int",
+          "location": "query",
+          "description": "Server cache lifetime in seconds (3600 to 2592000)."
+        },
+        {
+          "name": "remove_selectors",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated CSS selectors to hide before capture (e.g. .ads,#popup)."
+        },
+        {
+          "name": "remove_cookie_banners",
+          "type": "bool",
+          "location": "query",
+          "description": "Remove cookie banners before capture."
+        },
+        {
+          "name": "remove_ads",
+          "type": "bool",
+          "location": "query",
+          "description": "Remove ads before capture."
+        },
+        {
+          "name": "block_resources",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated resource types to block while loading (e.g. image,stylesheet,font)."
+        },
+        {
+          "name": "block_urls",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated URL patterns to block while loading (e.g. analytics,tracking)."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "location": "query",
+          "description": "Seconds to wait after load before capture (0 to 10)."
+        },
+        {
+          "name": "wait_until",
+          "type": "array",
+          "location": "query",
+          "description": "Page event to wait for before capture."
+        },
+        {
+          "name": "wait_for_selector",
+          "type": "string",
+          "location": "query",
+          "description": "CSS selector to wait for before capture."
+        },
+        {
+          "name": "proxy",
+          "type": "string",
+          "location": "query",
+          "description": "Proxy to route the request through (HTTP, HTTPS or SOCKS5), as http://user:pass@host:port."
+        },
+        {
+          "name": "s3_secret_key",
+          "type": "string",
+          "location": "query",
+          "description": "S3 secret access key for direct upload (prefer the CAPTUREKIT_S3_SECRET_KEY env var)."
+        },
+        {
+          "name": "s3_access_key_id",
+          "type": "string",
+          "location": "query",
+          "description": "S3 access key ID for direct upload (or the CAPTUREKIT_S3_ACCESS_KEY_ID env var)."
+        },
+        {
+          "name": "s3_bucket",
+          "type": "string",
+          "location": "query",
+          "description": "S3 bucket that receives the capture."
+        },
+        {
+          "name": "s3_object_key",
+          "type": "string",
+          "location": "query",
+          "description": "Object key (file name) in the bucket; generated when empty."
+        },
+        {
+          "name": "s3_region",
+          "type": "string",
+          "location": "query",
+          "description": "S3 region of the bucket."
+        },
+        {
+          "name": "storage_endpoint",
+          "type": "string",
+          "location": "query",
+          "description": "S3-compatible endpoint; leave empty for AWS (e.g. https://\u003caccount\u003e.r2.cloudflarestorage.com for R2)."
+        },
+        {
+          "name": "s3_url",
+          "type": "bool",
+          "location": "query",
+          "description": "Upload to S3 and return the object URL instead of the file."
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated response fields to return, dot notation for nested ones (e.g. data.metadata.title)."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run as a background job: the API answers 202 with a job_id to poll with capturekit-jobs or wait."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Answer HTTP 200 even on failure, with the error in the error field of the body."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/pdf"
+        }
+      ]
+    },
+    {
+      "name": "capturekit-jobs_id",
+      "description": "Status, progress (0-100) and result of a job started with --is-async. Free. Terminal statuses: CompletedJob, Error, NotFound, BadRequest. Required: id. Returns the CapturekitJobsIdResponse.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Job id returned by a call made with --is-async.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "content_get",
+      "description": "Extract a page's metadata (title, description, favicon, og:image), internal, external and social links, and optionally HTML, Markdown or the sitemap (1 credit). Required: url. Optional: include_html (default: false), include_markdown (default: false), include_sitemap (default: false) (plus 15 more). Returns the ContentGetResponse.",
+      "method": "GET",
+      "path": "/v1/content",
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "location": "query",
+          "description": "URL of the web page (http or https).",
+          "required": true
+        },
+        {
+          "name": "include_html",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the raw HTML of the page."
+        },
+        {
+          "name": "include_markdown",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the page as Markdown."
+        },
+        {
+          "name": "include_sitemap",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the sitemap of the website."
+        },
+        {
+          "name": "use_defuddle",
+          "type": "bool",
+          "location": "query",
+          "description": "Clean the page with Defuddle first (drops comments, sidebars, headers and footers, keeps the main content)."
+        },
+        {
+          "name": "remove_selectors",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated CSS selectors to hide before capture (e.g. .ads,#popup)."
+        },
+        {
+          "name": "remove_cookie_banners",
+          "type": "bool",
+          "location": "query",
+          "description": "Remove cookie banners before capture."
+        },
+        {
+          "name": "remove_ads",
+          "type": "bool",
+          "location": "query",
+          "description": "Remove ads before capture."
+        },
+        {
+          "name": "block_resources",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated resource types to block while loading (e.g. image,stylesheet,font)."
+        },
+        {
+          "name": "block_urls",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated URL patterns to block while loading (e.g. analytics,tracking)."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "location": "query",
+          "description": "Seconds to wait after load before capture (0 to 10)."
+        },
+        {
+          "name": "wait_until",
+          "type": "array",
+          "location": "query",
+          "description": "Page event to wait for before capture."
+        },
+        {
+          "name": "wait_for_selector",
+          "type": "string",
+          "location": "query",
+          "description": "CSS selector to wait for before capture."
+        },
+        {
+          "name": "proxy",
+          "type": "string",
+          "location": "query",
+          "description": "Proxy to route the request through (HTTP, HTTPS or SOCKS5), as http://user:pass@host:port."
+        },
+        {
+          "name": "cache",
+          "type": "bool",
+          "location": "query",
+          "description": "Serve and store the answer in the CaptureKit server cache."
+        },
+        {
+          "name": "cache_ttl",
+          "type": "int",
+          "location": "query",
+          "description": "Server cache lifetime in seconds (3600 to 2592000)."
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated response fields to return, dot notation for nested ones (e.g. data.metadata.title)."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run as a background job: the API answers 202 with a job_id to poll with capturekit-jobs or wait."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Answer HTTP 200 even on failure, with the error in the error field of the body."
+        }
+      ]
+    },
+    {
+      "name": "stats_stats",
+      "description": "Success rate and average response time over the last hour for an engine or endpoint (not scoped to your account). Free; enabled per account, HTTP 403 means ask support to activate it. Optional: engine, path. Returns the StatsStatsResponse.",
+      "method": "GET",
+      "path": "/v1/stats",
+      "params": [
+        {
+          "name": "engine",
+          "type": "string",
+          "location": "query",
+          "description": "API family to check, for example capture. Pass engine or path (or both)."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "Endpoint to check, for example /v1/capture. With engine, use an endpoint of that API family."
+        }
+      ]
+    },
+    {
+      "name": "usage_usage",
+      "description": "Credits remaining, subscription, packs, key quotas, rate limits and renewal date. Free. Returns the UsageUsageResponse.",
+      "method": "GET",
+      "path": "/v1/usage",
+      "params": []
+    },
+    {
+      "name": "website_get-crawler",
+      "description": "Fetch a page with a plain HTTP request, no browser rendering (1 credit). Fast for HTML, metadata and link extraction. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), fields (plus 2 more).",
+      "method": "GET",
+      "path": "/v1/website/crawler",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Website URL to fetch (http or https).",
+          "required": true
+        },
+        {
+          "name": "allow_redirects",
+          "type": "bool",
+          "location": "query",
+          "description": "Follow redirects; set to false to stop at the first response."
+        },
+        {
+          "name": "return_page_source",
+          "type": "bool",
+          "location": "query",
+          "description": "Return the HTML source of the page instead of the JSON summary."
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated response fields to return, dot notation for nested ones (e.g. data.metadata.title)."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run as a background job: the API answers 202 with a job_id to poll with capturekit-jobs or wait."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Answer HTTP 200 even on failure, with the error in the error field of the body."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Visual change detection",
+      "command": "diff",
+      "description": "Re-capture a page and see whether it looks different from its last screenshot, with a pixel-difference ratio and an optional highlight image (pixels for PNG and JPEG, a hash check for WebP and PDF; the first run stores the baseline)."
+    },
+    {
+      "name": "Credit-reusing single shot",
+      "command": "shot",
+      "description": "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again."
+    },
+    {
+      "name": "Markdown corpus writer",
+      "command": "markdown",
+      "description": "Turn URLs into Markdown files with provenance front matter; unchanged pages leave their files untouched, though each URL still costs one credit."
+    },
+    {
+      "name": "Page content drift",
+      "command": "page-diff",
+      "description": "See which title, description, favicon, og:image and links changed on a page since the last fetch."
+    },
+    {
+      "name": "Device and viewport matrix",
+      "command": "matrix",
+      "description": "Screenshot one URL across several device presets and viewports at once into a dated folder with a manifest."
+    },
+    {
+      "name": "Lead rows from analyses",
+      "command": "leads",
+      "description": "Export emails and phone numbers found by earlier AI page analyses as one deduplicated row per contact, ready for a CRM. Reads the local store only; run analyze or batch analyze first."
+    },
+    {
+      "name": "Local capture timeline",
+      "command": "history",
+      "description": "List every capture, content or analyze fetch and detected change recorded for a URL or host."
+    },
+    {
+      "name": "Credit spend and runway",
+      "command": "spend",
+      "description": "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal."
+    }
+  ]
+}

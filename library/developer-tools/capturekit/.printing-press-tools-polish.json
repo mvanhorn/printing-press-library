@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T16:24:40.269654Z",
+  "cli_dir": "\u003ccli-dir\u003e/capturekit-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T16:22:46.492729Z"
+  }
+}

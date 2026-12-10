@@ -1,0 +1,131 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-10T22:24:10.58981Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "capturekit",
+  "display_name": "CaptureKit",
+  "cli_name": "capturekit-pp-cli",
+  "creator": {
+    "handle": "josselinlbe",
+    "name": "Josselin"
+  },
+  "owner": "josselinlbe",
+  "printer": "josselinlbe",
+  "printer_name": "Josselin",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:5aed859b68063b7db2c7787d6433f79543eac9efa7d9c16fc8990737b1647feb",
+  "run_id": "20261205-161709-5bf86976",
+  "category": "developer-tools",
+  "description": "Screenshots, PDFs, page content and AI page analysis for any URL, plus visual diffs, Markdown corpora and a local history that stops you paying twice for the same capture.",
+  "homepage": "https://capturekit.dev",
+  "mcp_binary": "capturekit-pp-mcp",
+  "mcp_tool_count": 7,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "api_key",
+  "auth_preference": "ApiKeyAuth",
+  "auth_env_vars": [
+    "CAPTUREKIT_API_KEY"
+  ],
+  "novel_features": [
+    {
+      "name": "Visual change detection",
+      "command": "diff",
+      "description": "Re-capture a page and see whether it looks different from its last screenshot, with a pixel-difference ratio and an optional highlight image (pixels for PNG and JPEG, a hash check for WebP and PDF; the first run stores the baseline)."
+    },
+    {
+      "name": "Credit-reusing single shot",
+      "command": "shot",
+      "description": "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again."
+    },
+    {
+      "name": "Markdown corpus writer",
+      "command": "markdown",
+      "description": "Turn URLs into Markdown files with provenance front matter; unchanged pages leave their files untouched, though each URL still costs one credit."
+    },
+    {
+      "name": "Page content drift",
+      "command": "page-diff",
+      "description": "See which title, description, favicon, og:image and links changed on a page since the last fetch."
+    },
+    {
+      "name": "Device and viewport matrix",
+      "command": "matrix",
+      "description": "Screenshot one URL across several device presets and viewports at once into a dated folder with a manifest."
+    },
+    {
+      "name": "Lead rows from analyses",
+      "command": "leads",
+      "description": "Export emails and phone numbers found by earlier AI page analyses as one deduplicated row per contact, ready for a CRM. Reads the local store only; run analyze or batch analyze first."
+    },
+    {
+      "name": "Local capture timeline",
+      "command": "history",
+      "description": "List every capture, content or analyze fetch and detected change recorded for a URL or host."
+    },
+    {
+      "name": "Credit spend and runway",
+      "command": "spend",
+      "description": "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Visual change detection",
+      "command": "diff",
+      "description": "Re-capture a page and see whether it looks different from its last screenshot, with a pixel-difference ratio and an optional highlight image (pixels for PNG and JPEG, a hash check for WebP and PDF; the first run stores the baseline)."
+    },
+    {
+      "name": "Credit-reusing single shot",
+      "command": "shot",
+      "description": "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again."
+    },
+    {
+      "name": "Markdown corpus writer",
+      "command": "markdown",
+      "description": "Turn URLs into Markdown files with provenance front matter; unchanged pages leave their files untouched, though each URL still costs one credit."
+    },
+    {
+      "name": "Page content drift",
+      "command": "page-diff",
+      "description": "See which title, description, favicon, og:image and links changed on a page since the last fetch."
+    },
+    {
+      "name": "Device and viewport matrix",
+      "command": "matrix",
+      "description": "Screenshot one URL across several device presets and viewports at once into a dated folder with a manifest."
+    },
+    {
+      "name": "Lead rows from analyses",
+      "command": "leads",
+      "description": "Export emails and phone numbers found by earlier AI page analyses as one deduplicated row per contact, ready for a CRM. Reads the local store only; run analyze or batch analyze first."
+    },
+    {
+      "name": "Local capture timeline",
+      "command": "history",
+      "description": "List every capture, content or analyze fetch and detected change recorded for a URL or host."
+    },
+    {
+      "name": "Credit spend and runway",
+      "command": "spend",
+      "description": "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 40,
+    "total": 40,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 86,
+      "grade": "A",
+      "total": 86
+    }
+  }
+}

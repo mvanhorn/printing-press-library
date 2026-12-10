@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-07",
+  "base_run_id": "20261205-161709-5bf86976",
+  "base_printing_press_version": "4.36.2",
+  "id": "capturekit-dry-run-csv-json",
+  "summary": "writeDryRun prints the JSON dry-run report when --csv is set, not only with --json.",
+  "reason": "Live dogfood dry_run_json ran 'leads --since 30d --csv --dry-run' (the runner keeps --csv from the Example and adds no --json) and got the prose line 'dry-run: would run leads; no changes made'. A dry run has no rows to write as CSV.",
+  "files": [
+    "internal/cli/helpers.go"
+  ],
+  "markers": [
+    "flags.asJSON || flags.csv"
+  ]
+}
