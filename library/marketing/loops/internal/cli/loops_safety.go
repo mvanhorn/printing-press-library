@@ -111,7 +111,9 @@ func installLoopsSafety(root *cobra.Command, flags *rootFlags) {
 				"privateValues": "redacted",
 			}
 			confirmed, _ := cmd.Flags().GetBool(strings.TrimPrefix(confirmation, "--"))
-			shouldExecute := execute || (confirmation != "--execute" && confirmed && !flags.dryRun)
+			localDryRun, _ := cmd.Flags().GetBool("dry-run")
+			dryRun := flags.dryRun || localDryRun
+			shouldExecute := execute || (confirmation != "--execute" && confirmed && !dryRun)
 			if !shouldExecute {
 				return json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]any{
 					"ok": true, "executed": false, "dry_run": true,

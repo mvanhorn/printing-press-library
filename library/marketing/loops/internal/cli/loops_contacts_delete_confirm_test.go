@@ -4,10 +4,69 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
 )
+
+func TestLoopsWorkflowNodeDeleteLocalDryRun(t *testing.T) {
+	for _, command := range []string{"delete-workflow", "delete-workflow-recursively"} {
+		t.Run(command, func(t *testing.T) {
+			for _, name := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "LOOPS_SEND_JOURNAL_DIR"} {
+				t.Setenv(name, t.TempDir())
+			}
+			var mu sync.Mutex
+			var requests []string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				mu.Lock()
+				requests = append(requests, r.Method+" "+r.URL.Path)
+				mu.Unlock()
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method == http.MethodGet && r.URL.Path == "/v1/api-key" {
+					_, _ = w.Write([]byte(`{"success":true,"teamName":"Synthetic Team"}`))
+				} else {
+					_, _ = w.Write([]byte(`{"success":true}`))
+				}
+			}))
+			defer server.Close()
+			t.Setenv("LOOPS_BASE_URL", server.URL)
+			t.Setenv("LOOPS_API_KEY", "synthetic")
+
+			stdin, err := os.CreateTemp(t.TempDir(), "stdin-*.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer stdin.Close()
+			if _, err := stdin.WriteString(`{"expectedRevisionId":"synthetic-revision"}`); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := stdin.Seek(0, 0); err != nil {
+				t.Fatal(err)
+			}
+			originalStdin := os.Stdin
+			os.Stdin = stdin
+			defer func() { os.Stdin = originalStdin }()
+
+			out, err := runLoopsCommand(t, "workflows", "nodes", command, "synthetic-workflow", "synthetic-node", "--stdin", "--dry-run", "--confirm-destructive", "--team", "Synthetic Team", "--json", "--no-cache", "--no-learn")
+			if err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if len(requests) != 0 {
+				t.Errorf("requests = %v, want none", requests)
+			}
+			var result map[string]any
+			if err := json.Unmarshal([]byte(out), &result); err != nil {
+				t.Fatalf("invalid stdout JSON: %v; output = %s", err, out)
+			}
+			if result["dry_run"] != true || result["executed"] != false || result["preview"] == nil {
+				t.Errorf("expected unexecuted dry-run preview: %s", out)
+			}
+		})
+	}
+}
 
 func TestLoopsContactsDeleteConfirmation(t *testing.T) {
 	cases := []struct {
