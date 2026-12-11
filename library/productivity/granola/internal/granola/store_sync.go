@@ -149,6 +149,10 @@ var granolaSchemaSQL = []string{
 		key TEXT PRIMARY KEY,
 		value TEXT NOT NULL
 	)`,
+	`CREATE TABLE IF NOT EXISTS document_set_watermarks (
+		document_id TEXT PRIMARY KEY,
+		set_updated_at TEXT NOT NULL
+	)`,
 
 	`CREATE VIRTUAL TABLE IF NOT EXISTS meetings_fts USING fts5(
 		title, notes_plain, content='meetings', content_rowid='rowid', tokenize='porter unicode61'
@@ -432,6 +436,19 @@ type SyncOptions struct {
 	// leaves row_source out of its ON CONFLICT SET list, so an existing row
 	// keeps the owner that created it no matter which path touches it next.
 	CatalogOwner string
+
+	// TranscriptAttempts holds staged (meeting_id -> segment_count) entries
+	// produced by HydrateTranscriptsFromAPIStaged. Writing them inside
+	// SyncFromCacheWithOptions's transaction ensures transcript_fetch_state
+	// never records an attempt whose transcript_segments failed to commit.
+	TranscriptAttempts map[string]int
+
+	// DocumentSetWatermarks holds staged (document_id -> set_updated_at) entries
+	// from /v1/get-document-set for documents fetched in this sync. Stored
+	// verbatim because /v1/get-document-set's updated_at can be newer than
+	// doc.updated_at (e.g. panel/share updates); comparing against doc.updated_at
+	// alone would re-fetch unchanged documents on every sync.
+	DocumentSetWatermarks map[string]string
 }
 
 // transcriptOwner resolves the row_source for transcript writes.
@@ -464,6 +481,11 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 	}
 	if err := EnsureSchema(ctx, db); err != nil {
 		return res, err
+	}
+	if len(opts.TranscriptAttempts) > 0 {
+		if err := EnsureTranscriptFetchState(ctx, db); err != nil {
+			return res, err
+		}
 	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -782,6 +804,71 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			return res, fmt.Errorf("upsert chat message %s: %w", mid, err)
 		}
 		res.ChatMessages++
+	}
+
+	// Transcripts fetched for existing store meetings not present in the
+	// incremental cache.Documents delta (e.g. backlog or orphan-repair fills).
+	for id, segs := range cache.Transcripts {
+		if _, inDocs := cache.Documents[id]; inDocs {
+			continue
+		}
+		if opts.Degraded && len(segs) == 0 {
+			continue
+		}
+		preserved, err := prepareSegmentRewrite(ctx, tx, id, opts.transcriptOwner(), len(segs))
+		if err != nil {
+			return res, err
+		}
+		if preserved > 0 {
+			keptTranscripts.record(id, preserved, len(segs))
+			continue
+		}
+		for i, seg := range segs {
+			startMs := badTimestamps.parse(seg.StartTimestamp, id, i, "start_timestamp")
+			endMs := badTimestamps.parse(seg.EndTimestamp, id, i, "end_timestamp")
+			_, err := tx.ExecContext(ctx, `INSERT INTO transcript_segments(meeting_id,idx,source,text,start_ts_ms,end_ts_ms,confidence,row_source) VALUES (?,?,?,?,?,?,?,?)`,
+				id, i, seg.Source, seg.Text, startMs, endMs, seg.Confidence, opts.transcriptOwner())
+			if err != nil {
+				return res, fmt.Errorf("upsert segment %s/%d: %w", id, i, err)
+			}
+			res.Segments++
+		}
+		if len(segs) > 0 {
+			if _, err := tx.ExecContext(ctx, `UPDATE meetings SET transcript_available = 1 WHERE id = ?`, id); err != nil {
+				return res, fmt.Errorf("mark transcript_available %s: %w", id, err)
+			}
+		}
+	}
+
+	// Atomically record staged transcript fetch attempts in the same
+	// transaction that committed their transcript_segments.
+	if len(opts.TranscriptAttempts) > 0 {
+		nowISO := time.Now().UTC().Format(time.RFC3339)
+		for mid, count := range opts.TranscriptAttempts {
+			_, err := tx.ExecContext(ctx,
+				`INSERT INTO transcript_fetch_state(meeting_id, fetched_at, segment_count) VALUES (?,?,?)
+				 ON CONFLICT(meeting_id) DO UPDATE SET fetched_at = excluded.fetched_at, segment_count = excluded.segment_count`,
+				mid, nowISO, count)
+			if err != nil {
+				return res, fmt.Errorf("record transcript fetch state %s: %w", mid, err)
+			}
+		}
+	}
+
+	// Atomically record /v1/get-document-set watermarks for fetched documents.
+	if len(opts.DocumentSetWatermarks) > 0 {
+		for docID, setUpdatedAt := range opts.DocumentSetWatermarks {
+			if docID == "" {
+				continue
+			}
+			_, err := tx.ExecContext(ctx,
+				`INSERT INTO document_set_watermarks(document_id, set_updated_at) VALUES (?,?)
+				 ON CONFLICT(document_id) DO UPDATE SET set_updated_at = excluded.set_updated_at`,
+				docID, setUpdatedAt)
+			if err != nil {
+				return res, fmt.Errorf("record document set watermark %s: %w", docID, err)
+			}
+		}
 	}
 
 	if err := markSuccessfulSync(ctx, tx); err != nil {
@@ -1391,6 +1478,13 @@ func apiTimeWindow(n *APINote) (string, string) {
 		}
 	}
 	return startedAt, endedAt
+}
+
+// MeetingTimeWindow returns started_at/ended_at for a doc, preferring
+// google_calendar_event.start/end when present, else falling back to
+// the first/last transcript segment timestamp, else created_at/updated_at.
+func MeetingTimeWindow(d *Document, segs []TranscriptSegment) (string, string) {
+	return meetingTimeWindow(d, segs)
 }
 
 // meetingTimeWindow returns started_at/ended_at for a doc, preferring

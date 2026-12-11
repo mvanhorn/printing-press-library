@@ -50,7 +50,24 @@ type SyncState struct {
 	// remediation paths (auth/network vs. Keychain) and should not be
 	// surfaced through a single field.
 	LastHydrateErrorMsg string `json:"last_hydrate_error_msg,omitempty"`
+	// LastAPISyncAt is when the internal API document sync last succeeded and
+	// committed to SQLite. Distinct from LastSyncAt (which also updates on
+	// decrypt-only failures) and LastCacheSyncAt (desktop cache decrypts).
+	LastAPISyncAt time.Time `json:"last_api_sync_at,omitempty"`
+	// LastAPISyncStatus records the outcome of the most recent API sync
+	// attempt ("ok" | "failed").
+	LastAPISyncStatus string `json:"last_api_sync_status,omitempty"`
+	// LastAPISyncError captures the error from the most recent failed API sync
+	// attempt (cleared on success) so doctor and downstream callers like llmail
+	// can distinguish healthy API-session mode from a failing sync.
+	LastAPISyncError string `json:"last_api_sync_error,omitempty"`
 }
+
+// APISyncStatus enum (string-typed to keep JSON stable).
+const (
+	APISyncStatusOK     = "ok"
+	APISyncStatusFailed = "failed"
+)
 
 // DecryptStatus enum (string-typed to keep the JSON stable).
 const (

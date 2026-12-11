@@ -73,12 +73,45 @@ type TranscriptFetcher interface {
 	GetDocumentTranscript(id string) ([]TranscriptSegment, error)
 }
 
+// TranscriptFetcherContext is an optional extension of TranscriptFetcher that
+// honors context cancellation. *InternalClient satisfies both.
+type TranscriptFetcherContext interface {
+	GetDocumentTranscriptContext(ctx context.Context, id string) ([]TranscriptSegment, error)
+}
+
 // EnsureTranscriptFetchState creates the bookkeeping table. Idempotent.
 func EnsureTranscriptFetchState(ctx context.Context, db *sql.DB) error {
 	if _, err := db.ExecContext(ctx, transcriptFetchStateDDL); err != nil {
 		return fmt.Errorf("transcript fetch state: %w", err)
 	}
 	return nil
+}
+
+// RepairOrphanedTranscriptFetchState deletes bookkeeping rows that claim
+// segments were fetched (segment_count > 0) when transcript_segments actually
+// holds zero rows for that meeting. Older builds committed transcript_fetch_state
+// before SyncFromCacheWithOptions ran, so a timeout or DB abort left meetings
+// permanently skipped by subsequent syncs.
+func RepairOrphanedTranscriptFetchState(ctx context.Context, db *sql.DB) (int64, error) {
+	if err := EnsureTranscriptFetchState(ctx, db); err != nil {
+		return 0, err
+	}
+	var segTable string
+	err := db.QueryRowContext(ctx, `SELECT name FROM sqlite_master WHERE type='table' AND name='transcript_segments'`).Scan(&segTable)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, fmt.Errorf("repair orphaned transcript fetch state: %w", err)
+	}
+	res, err := db.ExecContext(ctx, `DELETE FROM transcript_fetch_state
+		WHERE segment_count > 0
+		  AND NOT EXISTS (SELECT 1 FROM transcript_segments ts WHERE ts.meeting_id = transcript_fetch_state.meeting_id)`)
+	if err != nil {
+		return 0, fmt.Errorf("repair orphaned transcript fetch state: %w", err)
+	}
+	n, _ := res.RowsAffected()
+	return n, nil
 }
 
 // HydrateTranscriptsFromAPI fills cache.Transcripts for documents that have no
@@ -92,17 +125,37 @@ func EnsureTranscriptFetchState(ctx context.Context, db *sql.DB) error {
 // one unreadable document must not cost the caller every other transcript in
 // the run.
 func HydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, client TranscriptFetcher, budget int) (TranscriptHydrateResult, error) {
+	res, _, err := hydrateTranscriptsFromAPI(ctx, db, cache, client, budget, true, false)
+	return res, err
+}
+
+// HydrateTranscriptsFromAPIStaged is like HydrateTranscriptsFromAPI except it
+// returns the fetched/skipped attempt counts in a map rather than committing
+// transcript_fetch_state immediately. Callers pass that map via
+// SyncOptions.TranscriptAttempts so transcript_fetch_state commits atomically
+// with transcript_segments inside SyncFromCacheWithOptions.
+//
+// When includeStoreBacklog is true (explicit `sync`), candidates include
+// existing local meetings so newly repaired or un-backfilled meetings drain
+// cleanly; when false (per-command auto-refresh), only documents in the current
+// incremental cache.Documents delta are fetched so read commands stay fast.
+func HydrateTranscriptsFromAPIStaged(ctx context.Context, db *sql.DB, cache *Cache, client TranscriptFetcher, budget int, includeStoreBacklog bool) (TranscriptHydrateResult, map[string]int, error) {
+	return hydrateTranscriptsFromAPI(ctx, db, cache, client, budget, false, includeStoreBacklog)
+}
+
+func hydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, client TranscriptFetcher, budget int, commitImmediately, includeStoreBacklog bool) (TranscriptHydrateResult, map[string]int, error) {
 	var res TranscriptHydrateResult
+	staged := map[string]int{}
 	if cache == nil {
-		return res, fmt.Errorf("nil cache")
+		return res, staged, fmt.Errorf("nil cache")
 	}
 	if err := EnsureTranscriptFetchState(ctx, db); err != nil {
-		return res, err
+		return res, staged, err
 	}
 	if client == nil {
 		ic, err := NewInternalClient()
 		if err != nil {
-			return res, fmt.Errorf("hydrate transcripts: %w", err)
+			return res, staged, fmt.Errorf("hydrate transcripts: %w", err)
 		}
 		client = ic
 	}
@@ -112,22 +165,42 @@ func HydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, cl
 
 	attempted, err := transcriptAttemptedIDs(ctx, db)
 	if err != nil {
-		return res, err
+		return res, staged, err
 	}
 
-	candidates := transcriptCandidates(cache, attempted)
+	var candidates []string
+	if includeStoreBacklog {
+		candidates = transcriptCandidatesWithStore(ctx, db, cache, attempted)
+	} else {
+		candidates = transcriptCandidates(cache, attempted)
+	}
 	res.Remaining = len(candidates)
 	if budget > 0 && len(candidates) > budget {
 		candidates = candidates[:budget]
 	}
 
 	for _, id := range candidates {
-		segs, err := client.GetDocumentTranscript(id)
+		if err := ctx.Err(); err != nil {
+			return res, staged, fmt.Errorf("hydrate transcripts at %s: %w", id, err)
+		}
+		var (
+			segs []TranscriptSegment
+			err  error
+		)
+		if cc, ok := client.(TranscriptFetcherContext); ok {
+			segs, err = cc.GetDocumentTranscriptContext(ctx, id)
+		} else {
+			segs, err = client.GetDocumentTranscript(id)
+		}
 		if err != nil {
 			if skippableTranscriptError(err) {
 				// Record the attempt anyway. A document the API will never
 				// return a transcript for should stop being asked about.
-				_ = recordTranscriptAttempt(ctx, db, id, 0)
+				if commitImmediately {
+					_ = recordTranscriptAttempt(ctx, db, id, 0)
+				} else {
+					staged[id] = 0
+				}
 				res.Fetched++
 				res.Remaining--
 				res.Skipped = append(res.Skipped, id)
@@ -136,7 +209,7 @@ func HydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, cl
 			// A non-skippable failure is usually auth or rate limiting, which
 			// will hit every remaining document too. Stop and report what
 			// landed rather than grinding through hundreds of identical errors.
-			return res, fmt.Errorf("hydrate transcripts at %s: %w", id, err)
+			return res, staged, fmt.Errorf("hydrate transcripts at %s: %w", id, err)
 		}
 		res.Fetched++
 		res.Remaining--
@@ -145,11 +218,74 @@ func HydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, cl
 			res.WithSegments++
 			res.Segments += len(segs)
 		}
-		if err := recordTranscriptAttempt(ctx, db, id, len(segs)); err != nil {
-			return res, err
+		if commitImmediately {
+			if err := recordTranscriptAttempt(ctx, db, id, len(segs)); err != nil {
+				return res, staged, err
+			}
+		} else {
+			staged[id] = len(segs)
 		}
 	}
-	return res, nil
+	return res, staged, nil
+}
+
+// transcriptCandidatesWithStore unions cache.Documents with non-deleted local
+// meetings so incremental document sync (where cache.Documents holds only the
+// delta) still backfills transcripts for older unattempted or repaired rows.
+func transcriptCandidatesWithStore(ctx context.Context, db *sql.DB, cache *Cache, attempted map[string]bool) []string {
+	type cand struct {
+		id   string
+		sort string
+	}
+	byID := map[string]string{}
+	for id, doc := range cache.Documents {
+		if attempted[id] {
+			continue
+		}
+		if doc.DeletedAt != nil && *doc.DeletedAt != "" {
+			continue
+		}
+		key := doc.CreatedAt
+		if doc.UpdatedAt > key {
+			key = doc.UpdatedAt
+		}
+		byID[id] = key
+	}
+	if db != nil {
+		rows, err := db.QueryContext(ctx, `SELECT id, COALESCE(created_at, ''), COALESCE(updated_at, '') FROM meetings WHERE deleted_at IS NULL OR deleted_at = ''`)
+		if err == nil {
+			defer rows.Close()
+			for rows.Next() {
+				var id, created, updated string
+				if err := rows.Scan(&id, &created, &updated); err != nil || id == "" || attempted[id] {
+					continue
+				}
+				if _, exists := byID[id]; exists {
+					continue
+				}
+				key := created
+				if updated > key {
+					key = updated
+				}
+				byID[id] = key
+			}
+		}
+	}
+	out := make([]cand, 0, len(byID))
+	for id, key := range byID {
+		out = append(out, cand{id: id, sort: key})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].sort != out[j].sort {
+			return out[i].sort > out[j].sort
+		}
+		return out[i].id < out[j].id
+	})
+	ids := make([]string, 0, len(out))
+	for _, c := range out {
+		ids = append(ids, c.id)
+	}
+	return ids
 }
 
 // transcriptCandidates returns document ids with no recorded attempt, newest
