@@ -1,0 +1,492 @@
+{
+  "api_name": "ebi-ena",
+  "base_url": "https://www.ebi.ac.uk/ena/portal/api",
+  "description": "Search the European Nucleotide Archive with JSON output, FASTQ manifests and query linting, without downloading data.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "accession_types_list",
+      "description": "Get a list of accession types that can be used in the search query. Required: result.",
+      "method": "GET",
+      "path": "/accessionTypes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "Result",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "fields_returnable",
+      "description": "Get a list of fields that can be returned for a result type. Required: result. Optional: dataPortal, format (default: json).",
+      "method": "GET",
+      "path": "/returnFields",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "dataPortal",
+          "type": "string",
+          "location": "query",
+          "description": "Data portal Id"
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "Result",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "fields_searchable",
+      "description": "Get a list of searchable fields for a result type. Required: result. Optional: dataPortal, format (default: json).",
+      "method": "GET",
+      "path": "/searchFields",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "dataPortal",
+          "type": "string",
+          "location": "query",
+          "description": "Data portal Id"
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "Result",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "filereport_count",
+      "description": "Get row count for file report from warehouse search. Required: result, accession. Optional: format (default: json).",
+      "method": "GET",
+      "path": "/filereportcount",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "The result type (data set) to search against. Is mandatory.",
+          "required": true
+        },
+        {
+          "name": "accession",
+          "type": "string",
+          "location": "query",
+          "description": "Accession",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "filereport_get",
+      "description": "Get file report from warehouse search. Required: result, accession. Optional: fields, limit (default: 10), format (default: json).",
+      "method": "GET",
+      "path": "/filereport",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "The result type (data set) to search against. Is mandatory.",
+          "required": true
+        },
+        {
+          "name": "accession",
+          "type": "string",
+          "location": "query",
+          "description": "Accession",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "A list of fields (comma separated) to be returned in the result. If none supplied, the accession and ftp information for fastq,submitted and sra files will be returned."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "The maximum number of records to retrieve."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "links_get",
+      "description": "Get links. Required: accession, dataType. Optional: result, limit (default: 10), subtree (plus 2 more). Returns the StreamingResponseBody.",
+      "method": "GET",
+      "path": "/links/{dataType}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "accession",
+          "type": "string",
+          "location": "query",
+          "description": "Accession",
+          "required": true
+        },
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "The result type of links."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "The maximum number of records to retrieve."
+        },
+        {
+          "name": "subtree",
+          "type": "string",
+          "location": "query",
+          "description": "Include subtree"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        },
+        {
+          "name": "dataType",
+          "type": "string",
+          "location": "path",
+          "description": "Data type",
+          "required": true
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Offset"
+        }
+      ]
+    },
+    {
+      "name": "records_count",
+      "description": "Count rows matching search parameters. Required: result. Optional: query, includeAccessionType, excludeAccessionType (plus 8 more).",
+      "method": "GET",
+      "path": "/count",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "The result type (data set) to search against. Is mandatory.",
+          "required": true
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A set of search conditions joined by logical operators (AND, OR, NOT) and bound by double quotes. If none supplied, the full result set will be returned."
+        },
+        {
+          "name": "includeAccessionType",
+          "type": "string",
+          "location": "query",
+          "description": "The connected data type to include accessions of"
+        },
+        {
+          "name": "excludeAccessionType",
+          "type": "string",
+          "location": "query",
+          "description": "The connected data type to exclude accessions of"
+        },
+        {
+          "name": "includeAccessions",
+          "type": "string",
+          "location": "query",
+          "description": "A list of accessions for records that you would like to be included with the results of your query"
+        },
+        {
+          "name": "excludeAccessions",
+          "type": "string",
+          "location": "query",
+          "description": "A list of accessions for records that you would like to be excluded from the results of your query"
+        },
+        {
+          "name": "dataPortal",
+          "type": "string",
+          "location": "query",
+          "description": "The data portal ID. Defaults to 'ena'."
+        },
+        {
+          "name": "dccDataOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether to limit the search to only DCC records. By default, all public data is also included in the search."
+        },
+        {
+          "name": "includeMetagenomes",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether to include public metagenome data in the search. By default, these are not included. Note that any metagenome data associated with a DCC hub will always be included in a search against that DCC."
+        },
+        {
+          "name": "searchCurations",
+          "type": "bool",
+          "location": "query",
+          "description": "Search in curations."
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "location": "query",
+          "description": "The field to count values of. Only works on controlled value type fields."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "records_search",
+      "description": "Perform a warehouse search. Optional: result, query, includeAccessionType (plus 10 more).",
+      "method": "GET",
+      "path": "/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "result",
+          "type": "string",
+          "location": "query",
+          "description": "The result type (data set) to search against. Is mandatory."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A set of search conditions joined by logical operators (AND, OR, NOT) and bound by double quotes. If none supplied, the full result set will be returned."
+        },
+        {
+          "name": "includeAccessionType",
+          "type": "string",
+          "location": "query",
+          "description": "The connected data type to include accessions of"
+        },
+        {
+          "name": "excludeAccessionType",
+          "type": "string",
+          "location": "query",
+          "description": "The connected data type to exclude accessions of"
+        },
+        {
+          "name": "includeAccessions",
+          "type": "string",
+          "location": "query",
+          "description": "A list of accessions for records that you would like to be included with the results of your query"
+        },
+        {
+          "name": "excludeAccessions",
+          "type": "string",
+          "location": "query",
+          "description": "A list of accessions for records that you would like to be excluded from the results of your query"
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "A list of fields (comma separated) to be returned in the result. If none supplied, the accession and description/title of the main result object will be returned."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "The maximum number of records to retrieve."
+        },
+        {
+          "name": "dataPortal",
+          "type": "string",
+          "location": "query",
+          "description": "The data portal ID. Defaults to 'ena'."
+        },
+        {
+          "name": "dccDataOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether to limit the search to only DCC records. By default, all public data is also included in the search."
+        },
+        {
+          "name": "includeMetagenomes",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether to include public metagenome data in the search. By default, these are not included. Note that any metagenome data associated with a DCC hub will always be included in a search against that DCC."
+        },
+        {
+          "name": "searchCurations",
+          "type": "bool",
+          "location": "query",
+          "description": "Search in curations."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "relations_get",
+      "description": "Get the relations for the given record to display in the UI. Required: dataClass, accession. Optional: hopCount. Returns the D3Result.",
+      "method": "GET",
+      "path": "/relations/{dataClass}/{accession}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "dataClass",
+          "type": "string",
+          "location": "path",
+          "description": "ENA DataClass",
+          "required": true
+        },
+        {
+          "name": "accession",
+          "type": "string",
+          "location": "path",
+          "description": "ENA Accession",
+          "required": true
+        },
+        {
+          "name": "hopCount",
+          "type": "int",
+          "location": "query",
+          "description": "Number of nodes to be traversed."
+        }
+      ]
+    },
+    {
+      "name": "relations_taxon",
+      "description": "Get the relations for the given taxon to display in the UI. Required: accession. Optional: ancestorLevel, childCount. Returns the D3Result.",
+      "method": "GET",
+      "path": "/relations/taxon/{accession}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "accession",
+          "type": "int",
+          "location": "path",
+          "description": "Tax ID",
+          "required": true
+        },
+        {
+          "name": "ancestorLevel",
+          "type": "int",
+          "location": "query",
+          "description": "Number of levels traverses up the taxonomy hierarchy. 0 to bring all the ancestors"
+        },
+        {
+          "name": "childCount",
+          "type": "int",
+          "location": "query",
+          "description": "Number of children to be retrieved. Use 0 to retrieve all the the children"
+        }
+      ]
+    },
+    {
+      "name": "results_list",
+      "description": "Get a list of available result types (data sets) to search against. Optional: format (default: json).",
+      "method": "GET",
+      "path": "/results",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON."
+        }
+      ]
+    },
+    {
+      "name": "vocab_list",
+      "description": "Get a list of available values for a controlled vocabulary field. Required: field.",
+      "method": "GET",
+      "path": "/controlledVocab",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "field",
+          "type": "string",
+          "location": "query",
+          "description": "Field name",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Run FTP manifest and samplesheet",
+      "command": "runs-for",
+      "description": "Turn a study, sample, experiment or run accession into a per-file FASTQ manifest, md5 list or nf-core style samplesheet with total bytes."
+    },
+    {
+      "name": "Field and query lint",
+      "command": "fields check",
+      "description": "Check field names and ENA query terms against the live field catalog and controlled vocabularies before running a search."
+    },
+    {
+      "name": "Facet tally",
+      "command": "tally",
+      "description": "Count matches for a query broken down by every value of a facet field such as library_strategy or instrument_platform."
+    },
+    {
+      "name": "Accession resolver",
+      "command": "resolve",
+      "description": "Identify what kind of ENA, SRA or DDBJ record an accession is and fetch its core fields in one step."
+    },
+    {
+      "name": "Metadata completeness audit",
+      "command": "audit",
+      "description": "Report per-field fill rate, distinct values and missing accessions for a study's sample or run metadata."
+    }
+  ]
+}

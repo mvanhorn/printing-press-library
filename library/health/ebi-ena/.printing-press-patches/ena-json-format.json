@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "ena-json-format",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043919-956bb4b4",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Every GET to the ENA Portal API sends format=json unless the caller set a format.",
+  "reason": "ENA answers TSV by default and the generated commands only send the spec's format default when the flag is changed, so every response failed to decode as JSON.",
+  "files": [
+    "internal/client/client.go"
+  ],
+  "validated_outcome": "Live dogfood --level full: 142 passed, 0 failed."
+}
