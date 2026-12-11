@@ -282,8 +282,20 @@ func batchOutputPath(outDir string, it batchItem, ext string, taken map[string]s
 	}
 }
 
-func loadBatchManifest(p string) map[string]batchItem {
-	out := map[string]batchItem{}
+// batchResume is one item the previous run finished. exists is false when
+// its output file has since been deleted; the item still remembers the path
+// it was written to so a rerun can restore it.
+type batchResume struct {
+	item   batchItem
+	exists bool
+}
+
+// loadBatchManifest groups the previous run's finished items by request
+// hash, in manifest order, keeping each item's own output. Duplicates of one
+// request get separate files, so collapsing them to one entry per hash would
+// lose the others.
+func loadBatchManifest(p string) map[string][]batchResume {
+	out := map[string][]batchResume{}
 	b, err := os.ReadFile(filepath.Clean(p)) // #nosec G304 -- manifest.json inside the --out-dir the user chose
 	if err != nil {
 		return out
@@ -294,12 +306,29 @@ func loadBatchManifest(p string) map[string]batchItem {
 	}
 	for _, it := range m.Items {
 		if (it.Status == "done" || it.Status == "resumed") && it.Output != "" {
-			if _, err := os.Stat(it.Output); err == nil {
-				out[it.Hash] = it
-			}
+			_, statErr := os.Stat(it.Output)
+			out[it.Hash] = append(out[it.Hash], batchResume{item: it, exists: statErr == nil})
 		}
 	}
 	return out
+}
+
+// pairBatchResumes matches this run's items to the previous run's finished
+// items with the same request hash, in order. The k-th occurrence of a
+// request in this run pairs with the k-th finished occurrence in the
+// previous manifest, so each duplicate keeps its own output file.
+func pairBatchResumes(items []batchItem, prev map[string][]batchResume) map[int]batchResume {
+	paired := map[int]batchResume{}
+	next := map[string]int{}
+	for i := range items {
+		h := items[i].Hash
+		k := next[h]
+		if k < len(prev[h]) {
+			paired[i] = prev[h][k]
+			next[h] = k + 1
+		}
+	}
+	return paired
 }
 
 func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []batchItem, outDir string, workers, maxCredits int, noReuse bool) error {
@@ -318,18 +347,30 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 	var todo []int
 	// Paths held by resumed items are reserved before any new name is given.
 	taken := map[string]string{}
-	for i := range items {
-		if p, ok := prev[items[i].Hash]; ok {
-			taken[p.Output] = items[i].Hash
-		}
+	paired := pairBatchResumes(items, prev)
+	for i, p := range paired {
+		taken[p.item.Output] = items[i].Hash
 	}
+	// restoreFrom maps an item whose own previous output is missing to a
+	// surviving output of the same request, which is copied back into place.
+	restoreFrom := map[int]string{}
 	leader := map[string]int{} // request hash -> first pending item rendering it
 	dupOf := map[int]int{}     // pending duplicate -> its leader
 	for i := range items {
 		it := &items[i]
-		if p, ok := prev[it.Hash]; ok {
-			it.Status, it.Output, it.Bytes, it.Reason = "resumed", p.Output, p.Bytes, "done in a previous run"
-			continue
+		if p, ok := paired[i]; ok {
+			if p.exists {
+				it.Status, it.Output, it.Bytes, it.Reason = "resumed", p.item.Output, p.item.Bytes, "done in a previous run"
+				continue
+			}
+			if src := survivingBatchOutput(prev[it.Hash]); src != "" && p.item.Output != "" {
+				// This item's own output was deleted: put it back from a
+				// surviving copy of the same request instead of reporting
+				// success with the file missing.
+				restoreFrom[i] = src
+				it.Output = p.item.Output
+				continue
+			}
 		}
 		if l, ok := leader[it.Hash]; ok {
 			// Same request as an item already queued: render once, copy after.
@@ -399,6 +440,7 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 		}
 	}
 	copyBatchDuplicates(ctx, path, items, dupOf, outDir, taken)
+	restoreBatchOutputs(ctx, path, items, restoreFrom)
 	rep := batchReport{Kind: kind, OutDir: outDir, Manifest: manifestPath, Total: len(items), Items: items}
 	for _, it := range items {
 		switch {
@@ -431,6 +473,37 @@ func runBatch(cmd *cobra.Command, flags *rootFlags, kind, path string, items []b
 		return apiErr(fmt.Errorf("%d of %d batch item(s) failed; re-run to retry them (done items resume)", rep.Failed, rep.Total))
 	}
 	return nil
+}
+
+// survivingBatchOutput returns the output path of a previous item with the
+// same request whose file still exists, or "" when none does.
+func survivingBatchOutput(prev []batchResume) string {
+	for _, p := range prev {
+		if p.exists {
+			return p.item.Output
+		}
+	}
+	return ""
+}
+
+// restoreBatchOutputs copies a surviving image back to the output path of an
+// item whose own file was deleted since the previous run. No paid call is
+// made; the restored item counts as reused.
+func restoreBatchOutputs(ctx context.Context, path string, items []batchItem, restoreFrom map[int]string) {
+	for i, src := range restoreFrom {
+		it := &items[i]
+		b, err := os.ReadFile(filepath.Clean(src)) // #nosec G304 -- an image an earlier run wrote in --out-dir
+		if err == nil {
+			err = writeOutputFile(it.Output, b)
+		}
+		if err != nil {
+			it.Status, it.Error = "failed", fmt.Sprintf("restoring %s: %v", it.Output, err)
+			continue
+		}
+		it.Status, it.Bytes, it.Reused = "done", len(b), true
+		it.Reason = "restored from " + src
+		logReuse(ctx, path, "batch")
+	}
 }
 
 // copyBatchDuplicates settles items whose request matched an earlier

@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -134,5 +135,96 @@ func TestBuildRebuildsOnEngineChange(t *testing.T) {
 	mustRun(t, "build", src, "--engine", "d2", "--json")
 	if m.count("/v1/diagram") != 2 || anyString(m.lastBody("/v1/diagram")["diagram_type"]) != "d2" {
 		t.Fatalf("engine change not rebuilt: calls %d body %v", m.count("/v1/diagram"), m.lastBody("/v1/diagram"))
+	}
+}
+
+// A source saved with the output extension is not replaced by its render.
+func TestBuildRefusesToOverwriteItsSource(t *testing.T) {
+	m, home := setupCQ(t)
+	src := filepath.Join(home, "flow.svg")
+	source := []byte("graph TD; A-->B")
+	if err := os.WriteFile(src, source, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, _, err := runCQ(t, "build", src, "--engine", "mermaid", "--format", "svg", "--json")
+	if err == nil {
+		t.Fatalf("build over its own source succeeded:\n%s", out)
+	}
+	got, readErr := os.ReadFile(src)
+	if readErr != nil || string(got) != string(source) {
+		t.Fatalf("source %s changed (err %v): %q", src, readErr, got)
+	}
+	if m.count("/v1/diagram") != 0 {
+		t.Fatalf("refused build still called the API: %d", m.count("/v1/diagram"))
+	}
+	var rep buildReport
+	decodeJSON(t, out, &rep)
+	if len(rep.Failed) != 1 || !strings.Contains(rep.Failed[0].Error, "source file itself") {
+		t.Fatalf("report = %+v", rep)
+	}
+}
+
+// An unreadable subfolder fails the build instead of silently dropping its diagrams.
+func TestBuildReportsUnreadableFolders(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs a user that directory permissions can lock out")
+	}
+	_, home := setupCQ(t)
+	docs := filepath.Join(home, "docs")
+	locked := filepath.Join(docs, "locked")
+	if err := os.MkdirAll(locked, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(docs, "a.mmd"), []byte("graph TD; A-->B"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(locked, "b.mmd"), []byte("graph TD; B-->C"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(locked, 0o750) })
+	out, _, err := runCQ(t, "build", docs, "--json")
+	if err == nil {
+		t.Fatalf("build succeeded with an unreadable folder:\n%s", out)
+	}
+	if !strings.Contains(err.Error(), "locked") {
+		t.Fatalf("error does not name the folder: %v", err)
+	}
+}
+
+// A rerun restores a duplicate's deleted output from a surviving copy of the
+// same request instead of pointing it at the surviving file.
+func TestBatchResumeRestoresDeletedDuplicateOutput(t *testing.T) {
+	m, home := setupCQ(t)
+	outDir := filepath.Join(home, "dup")
+	var rep batchReport
+	decodeJSON(t, mustRun(t, "batch", "qrcode", "https://a.example", "https://a.example", "--concurrency", "1", "--out-dir", outDir, "--format", "png", "--json"), &rep)
+	if len(rep.Items) != 2 || rep.Items[0].Output == rep.Items[1].Output {
+		t.Fatalf("first run = %+v", rep)
+	}
+	kept, deleted := rep.Items[0].Output, rep.Items[1].Output
+	want, err := os.ReadFile(kept)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(deleted); err != nil {
+		t.Fatal(err)
+	}
+	calls := m.count("/v1/qrcode")
+	decodeJSON(t, mustRun(t, "batch", "qrcode", "https://a.example", "https://a.example", "--concurrency", "1", "--out-dir", outDir, "--format", "png", "--json"), &rep)
+	if m.count("/v1/qrcode") != calls {
+		t.Fatalf("rerun paid for a render: before %d after %d", calls, m.count("/v1/qrcode"))
+	}
+	if rep.Items[0].Output != kept || rep.Items[1].Output != deleted {
+		t.Fatalf("rerun outputs = %q, %q; want %q, %q", rep.Items[0].Output, rep.Items[1].Output, kept, deleted)
+	}
+	got, err := os.ReadFile(deleted)
+	if err != nil || string(got) != string(want) {
+		t.Fatalf("deleted duplicate %s not restored (err %v)", deleted, err)
+	}
+	if rep.Resumed != 1 || rep.Reused != 1 {
+		t.Fatalf("rerun = %+v", rep)
 	}
 }

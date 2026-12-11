@@ -287,6 +287,14 @@ func runBuildTree(cmd *cobra.Command, flags *rootFlags, o buildOptions, target s
 			continue
 		}
 		outputs[it.Output] = rel
+		if sameOutputFile(abs, it.Output) {
+			// A source saved with the output extension (for example
+			// flow.svg built with --engine mermaid --format svg) would be
+			// replaced by its own render.
+			it.Error = fmt.Sprintf("output %s is the source file itself; pass --out-dir or another --format", it.Output)
+			rep.Failed = append(rep.Failed, it)
+			continue
+		}
 		if strings.TrimSpace(it.text) == "" {
 			it.Reason = "empty source"
 			rep.Skipped = append(rep.Skipped, it)
@@ -377,13 +385,31 @@ func sortItems(items []buildItem) {
 	sort.Slice(items, func(i, j int) bool { return items[i].Source < items[j].Source })
 }
 
+// sameOutputFile reports whether output names the same file as source,
+// either by path or through a symlink or hard link.
+func sameOutputFile(source, output string) bool {
+	srcAbs, err1 := filepath.Abs(source)
+	outAbs, err2 := filepath.Abs(output)
+	if err1 != nil || err2 != nil {
+		return false
+	}
+	if filepath.Clean(srcAbs) == filepath.Clean(outAbs) {
+		return true
+	}
+	si, err1 := os.Stat(srcAbs)
+	oi, err2 := os.Stat(outAbs)
+	return err1 == nil && err2 == nil && os.SameFile(si, oi)
+}
+
 // findDiagramSources lists diagram sources under root, skipping hidden
 // folders, node_modules and the output folder.
 func findDiagramSources(root, outDir string) ([]string, error) {
 	var out []string
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			// An unreadable folder would otherwise be skipped silently and
+			// the build would report success with its diagrams missing.
+			return err
 		}
 		if d.IsDir() {
 			name := d.Name()
