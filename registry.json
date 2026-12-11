@@ -2799,6 +2799,58 @@
       }
     },
     {
+      "name": "asin",
+      "category": "commerce",
+      "api": "Asin",
+      "description": "Amazon price tracking from the terminal: good-price verdicts from free history, bulk watchlists with a credit preview, and drops ranked across everything you track.",
+      "homepage": "https://www.asin.dev",
+      "search_terms": [
+        "asin",
+        "asin-pp-cli",
+        "Amazon price tracking from the terminal: good-price verdicts from free history, bulk watchlists with a credit preview, and drops ranked across everything you track.",
+        "Good-price verdict",
+        "verdict",
+        "See where today's price sits against its 30, 90 and 365-day low, high and average, with a buy, wait or fair call.",
+        "Watchlist drop hunt",
+        "drops",
+        "Rank every tracked product by how far it dropped, how close it is to its lowest price, and whether it is below target or back in stock.",
+        "Bulk watch add",
+        "watch add",
+        "Add a list of ASINs or Amazon links in one go, skipping ones already tracked, with the credit cost shown first.",
+        "Bulk watch set",
+        "watch set",
+        "Pause, resume, retarget or change the check interval of many tracked products at once, with the monthly credit change shown first.",
+        "Credit budget",
+        "budget",
+        "Know what the watchlist costs per month, how long the credits last, and what an interval change would save.",
+        "Offer diff",
+        "offers diff",
+        "See which sellers appeared or left, whether Amazon itself sells, and how the lowest new and used prices moved since the last look."
+      ],
+      "path": "library/commerce/asin",
+      "printer": "josselinlbe",
+      "printer_name": "Josselin",
+      "creator": {
+        "handle": "josselinlbe",
+        "name": "Josselin"
+      },
+      "mcp": {
+        "binary": "asin-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 11,
+        "public_tool_count": 0,
+        "auth_type": "bearer_token",
+        "env_vars": [
+          "ASIN_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "asoview",
       "category": "travel",
       "api": "Asoview",
