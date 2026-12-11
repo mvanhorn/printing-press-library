@@ -2828,6 +2828,12 @@
         "See which sellers appeared or left, whether Amazon itself sells, and how the lowest new and used prices moved since the last look."
       ],
       "path": "library/commerce/asin",
+      "release": {
+        "cli_name": "asin-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-11T10:05:56Z",
+        "source_commit": "e319f491e31c091ccdebd4d7adc7d544a8a93d0d"
+      },
       "printer": "josselinlbe",
       "printer_name": "Josselin",
       "creator": {
