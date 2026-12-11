@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "aviationweather-204-no-content-is-empty-list",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043647-746c7694",
+  "base_printing_press_version": "4.36.2",
+  "summary": "client.do() turns an HTTP 204 with an empty body into an empty JSON list instead of an empty-body error.",
+  "reason": "AWC answers a valid query that matches no data with 204 No Content; without this every quiet station or empty bbox surfaced as an error.",
+  "files": [
+    "internal/client/client.go"
+  ],
+  "validated_outcome": "metar --ids for a station with no current report prints [] and exits 0."
+}

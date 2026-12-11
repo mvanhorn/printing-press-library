@@ -1,0 +1,584 @@
+{
+  "api_name": "aviationweather",
+  "base_url": "https://aviationweather.gov/api/data",
+  "description": "NOAA Aviation Weather Center data for pilots and agents, with preflight briefs, crosswind math and TAF windows built in.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "airmet_list",
+      "description": "Decoded domestic AIRMETs (Alaska only). See /api/data/gairmet for similar advisories over the contiguous United States. Required: format (default: json). Optional: hazard, level, date. Returns the AirmetListResponse.",
+      "method": "GET",
+      "path": "/airmet",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "hazard",
+          "type": "string",
+          "location": "query",
+          "description": "Hazard"
+        },
+        {
+          "name": "level",
+          "type": "float",
+          "location": "query",
+          "description": "Level +-3000' to search"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        }
+      ]
+    },
+    {
+      "name": "airport_list",
+      "description": "Information about airports. Required: format (default: json). Optional: ids, bbox. Returns array of AirportListItem.",
+      "method": "GET",
+      "path": "/airport",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Station ID(s)"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "areafcst_list",
+      "description": "Text Area Forecasts for the United States outside the contiguous states (Alaska). Required: region.",
+      "method": "GET",
+      "path": "/areafcst",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "region",
+          "type": "string",
+          "location": "query",
+          "description": "Date * `aknorth` - Northern half of Alaska * `akcentral` - Interior Alaska * `aksouth` - Southcentral Alaska * `aksouthwest` - Alaska Peninsula * `aksoutheast` - Eastern Gulf of Alaska * `akpanhandle` - Alaska",
+          "required": true
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "cwa_list",
+      "description": "Center Weather Advisories issued by NWS Center Weather Service Units (CWSUs). Required: format (default: json). Optional: hazard, date. Returns array of CwaListItem.",
+      "method": "GET",
+      "path": "/cwa",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hazard",
+          "type": "string",
+          "location": "query",
+          "description": "Hazard"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        }
+      ]
+    },
+    {
+      "name": "fcstdisc_list",
+      "description": "Aviation Forecast Discussions issued by NWS Weather Forecast Offices. Returns aviation section or full discussion issued within the past six hours. Optional: cwa, type.",
+      "method": "GET",
+      "path": "/fcstdisc",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "cwa",
+          "type": "string",
+          "location": "query",
+          "description": "County Warning Area (WFO)"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Type of output: * `afd` - aviation discussion * `af` - full discussion"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "feature_list",
+      "description": "Additional geographic features. Required: format (default: json). Optional: bbox.",
+      "method": "GET",
+      "path": "/feature",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "fix_list",
+      "description": "Navigational fix/waypoint info. Required: format (default: json). Optional: ids, bbox. Returns array of FixListItem.",
+      "method": "GET",
+      "path": "/fix",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Five letter fix ID(s)"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "gairmet_list",
+      "description": "Decoded G-AIRMETs for the contiguous United States. See /api/data/airmet for similar advisories over Alaska. Required: format (default: json). Optional: product, hazard, date (plus 1 more). Returns array of GairmetListItem.",
+      "method": "GET",
+      "path": "/gairmet",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Product type"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "hazard",
+          "type": "string",
+          "location": "query",
+          "description": "Hazard"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        },
+        {
+          "name": "fore",
+          "type": "float",
+          "location": "query",
+          "description": "Forecast hour from selected forecast package"
+        }
+      ]
+    },
+    {
+      "name": "metar_list",
+      "description": "Decoded aviation weather observations. Station identifiers or a bounding box is required. Required: format (default: json). Optional: ids, bbox, taf (default: false) (plus 2 more). Returns array of Metarproperties.",
+      "method": "GET",
+      "path": "/metar",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Station ID(s)"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "taf",
+          "type": "bool",
+          "location": "query",
+          "description": "Include TAF"
+        },
+        {
+          "name": "hours",
+          "type": "int",
+          "location": "query",
+          "description": "Hours back to search"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        }
+      ]
+    },
+    {
+      "name": "mis_list",
+      "description": "Meteorological Information Statements issued by NWS Center Weather Service Units (CWSU). Optional: loc, format (default: text).",
+      "method": "GET",
+      "path": "/mis",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "loc",
+          "type": "string",
+          "location": "query",
+          "description": "CWSU"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "text/plain"
+        }
+      ]
+    },
+    {
+      "name": "navaid_list",
+      "description": "Navigational aid data. Required: format (default: json). Optional: ids, bbox. Returns array of NavaidListItem.",
+      "method": "GET",
+      "path": "/navaid",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Three letter identifier"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "obstacle_list",
+      "description": "Aviation obstacle information. Required: format (default: json). Optional: bbox.",
+      "method": "GET",
+      "path": "/obstacle",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pirep_list",
+      "description": "Pilot reports issued in PIREP or AIREP format. Bounding box, or center point identifier and radial distance, required. Required: format (default: json). Optional: id, distance, bbox (plus 4 more). Returns array of PirepListItem.",
+      "method": "GET",
+      "path": "/pirep",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "Airport ID for center of search"
+        },
+        {
+          "name": "distance",
+          "type": "float",
+          "location": "query",
+          "description": "Radial distance to search"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "age",
+          "type": "float",
+          "location": "query",
+          "description": "Hours Back"
+        },
+        {
+          "name": "level",
+          "type": "float",
+          "location": "query",
+          "description": "Level +-3000' to search"
+        },
+        {
+          "name": "inten",
+          "type": "string",
+          "location": "query",
+          "description": "Minimum intensity"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        }
+      ]
+    },
+    {
+      "name": "sigmet_list",
+      "description": "Decoded SIGMETs. This includes SIGMETs issued by the United States in domestic format (i.e. convective and non-convective domestic) and international SIGMETs. Required: format (default: json). Optional: hazard, level, date. Returns array of SigmetListItem.",
+      "method": "GET",
+      "path": "/sigmet",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "hazard",
+          "type": "string",
+          "location": "query",
+          "description": "Hazard"
+        },
+        {
+          "name": "level",
+          "type": "float",
+          "location": "query",
+          "description": "Level +-3000' to search"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        }
+      ]
+    },
+    {
+      "name": "stationinfo_list",
+      "description": "Station observation location information. Required: format (default: json). Optional: ids, bbox. Returns array of StationinfoListItem.",
+      "method": "GET",
+      "path": "/stationinfo",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Station ID(s)"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "taf_list",
+      "description": "Decoded Terminal Aerodrome Forecast products. Station identifiers or a bounding box is required. Required: format (default: json). Optional: ids, bbox, metar (plus 2 more). Returns array of Tafproperties.",
+      "method": "GET",
+      "path": "/taf",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Station ID(s)"
+        },
+        {
+          "name": "bbox",
+          "type": "string",
+          "location": "query",
+          "description": "Geographic bounding box (lat0, lon0, lat1, lon1) with a maximum of three decimals"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (json or geojson)",
+          "required": true
+        },
+        {
+          "name": "metar",
+          "type": "bool",
+          "location": "query",
+          "description": "Include METAR"
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "location": "query",
+          "description": "Process time by valid (default) or issuance time"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "String (`yyyymmdd_hhmm`) or ISO 8601 Date (`yyyy-mm-ddThh:mm:ssZ`)"
+        }
+      ]
+    },
+    {
+      "name": "tcf_list",
+      "description": "Traffic Flow Management (TFM) Convective Forecast. See https://aviationweather.gov/tcf/ for more information. Optional: format (default: raw).",
+      "method": "GET",
+      "path": "/tcf",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Format"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "text/plain"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Preflight brief",
+      "command": "brief",
+      "description": "Get METAR, TAF, nearby pilot reports and the SIGMETs, G-AIRMETs and center advisories that touch your route in one call."
+    },
+    {
+      "name": "TAF ETA window",
+      "command": "taf-window",
+      "description": "See prevailing and worst-case forecast wind, visibility, ceiling and flight category for your arrival window."
+    },
+    {
+      "name": "Runway crosswind",
+      "command": "crosswind",
+      "description": "Headwind, crosswind and tailwind for every runway end from the current METAR, with gusts and a best-runway pick."
+    },
+    {
+      "name": "Flight-category scan",
+      "command": "categories",
+      "description": "Scan a state or bounding box and list IFR and LIFR stations first, with category counts."
+    },
+    {
+      "name": "Alternates finder",
+      "command": "alternates",
+      "description": "Find nearby airports with long enough runways that currently meet a flight-category minimum, nearest first."
+    },
+    {
+      "name": "METAR trend",
+      "command": "trend",
+      "description": "See how a station changed over the last hours: category transitions, pressure tendency and fog risk from a closing temperature/dewpoint spread."
+    }
+  ]
+}
