@@ -1,0 +1,237 @@
+{
+  "api_name": "wikimedia-pageviews",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "mwviews",
+      "url": "https://github.com/mediawiki-utilities/python-mwviews",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "pageviews (Pageviews Analysis)",
+      "url": "https://github.com/MusikAnimal/pageviews",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T12:43:35Z",
+  "novel_features": [
+    {
+      "name": "Article summary",
+      "command": "summary",
+      "description": "Total, daily average, median, peak day, and change vs the previous window for one article, with missing days counted as zero.",
+      "rationale": "The API omits zero days and returns 404 for empty windows, so correct totals need zero-fill plus a second call for the prior window.",
+      "example": "wikimedia-pageviews-pp-cli summary Albert_Einstein --days 30 --agent",
+      "why_it_matters": "Answer 'how popular is X on Wikipedia' with correct numbers in one call.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Trending movers",
+      "command": "trending",
+      "description": "Biggest risers, new entrants, and drop-outs in a project's top list versus the previous day, with Main_Page and Special: noise removed.",
+      "rationale": "Requires diffing two top-list snapshots and a service-specific noise filter.",
+      "example": "wikimedia-pageviews-pp-cli trending --project en.wikipedia --date 2026-12-02 --agent",
+      "why_it_matters": "Use it to find what people are suddenly reading about.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Project health report",
+      "command": "health-report",
+      "description": "Monthly pageviews, unique devices, active editors, edits, and new users for a project in one table with month-over-month change.",
+      "rationale": "Joins five differently shaped endpoints on month.",
+      "example": "wikimedia-pageviews-pp-cli health-report --project de.wikipedia --months 6 --agent",
+      "why_it_matters": "One call for a project's traffic and community health.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Spike detector",
+      "command": "spikes",
+      "description": "Days where an article's views jumped well above its trailing median, with the multiplier.",
+      "rationale": "Needs a zero-filled series and rolling-median math no endpoint provides.",
+      "example": "wikimedia-pageviews-pp-cli spikes Albert_Einstein --days 90 --threshold 3 --agent",
+      "why_it_matters": "Use it to date when attention to a topic jumped.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Traffic breakdown",
+      "command": "breakdown",
+      "description": "Desktop vs mobile and human vs automated shares for an article, with a bot-suspect flag.",
+      "rationale": "Fans out serially across access and agent splits and compares them.",
+      "example": "wikimedia-pageviews-pp-cli breakdown Albert_Einstein --days 30 --agent",
+      "why_it_matters": "Check whether a traffic spike is real readers or bots.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Top-list history",
+      "command": "top-history",
+      "description": "Days an article appeared in saved top lists, its best rank, first and last appearance, and current streak.",
+      "rationale": "Reads top-list snapshots stored locally; the API has no per-article rank history.",
+      "example": "wikimedia-pageviews-pp-cli top-history Albert_Einstein --project en.wikipedia --fetch-days 7 --agent",
+      "why_it_matters": "See how long a topic has stayed among the most read articles.",
+      "group": "Local history"
+    },
+    {
+      "name": "Attention gap",
+      "command": "attention-gap",
+      "description": "Ranks articles by views per edit to surface popular pages that get little editing.",
+      "rationale": "Joins per-article pageviews with per-page edit counts.",
+      "example": "wikimedia-pageviews-pp-cli attention-gap Albert_Einstein Marie_Curie --days 90 --agent",
+      "why_it_matters": "Helps editors pick high-traffic pages that need work.",
+      "group": "Answers, not raw series"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Article summary",
+      "command": "summary",
+      "description": "Total, daily average, median, peak day, and change vs the previous window for one article, with missing days counted as zero.",
+      "rationale": "The API omits zero days and returns 404 for empty windows, so correct totals need zero-fill plus a second call for the prior window.",
+      "example": "wikimedia-pageviews-pp-cli summary Albert_Einstein --days 30 --agent",
+      "why_it_matters": "Answer 'how popular is X on Wikipedia' with correct numbers in one call.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Trending movers",
+      "command": "trending",
+      "description": "Biggest risers, new entrants, and drop-outs in a project's top list versus the previous day, with Main_Page and Special: noise removed.",
+      "rationale": "Requires diffing two top-list snapshots and a service-specific noise filter.",
+      "example": "wikimedia-pageviews-pp-cli trending --project en.wikipedia --date 2026-12-02 --agent",
+      "why_it_matters": "Use it to find what people are suddenly reading about.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Project health report",
+      "command": "health-report",
+      "description": "Monthly pageviews, unique devices, active editors, edits, and new users for a project in one table with month-over-month change.",
+      "rationale": "Joins five differently shaped endpoints on month.",
+      "example": "wikimedia-pageviews-pp-cli health-report --project de.wikipedia --months 6 --agent",
+      "why_it_matters": "One call for a project's traffic and community health.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Spike detector",
+      "command": "spikes",
+      "description": "Days where an article's views jumped well above its trailing median, with the multiplier.",
+      "rationale": "Needs a zero-filled series and rolling-median math no endpoint provides.",
+      "example": "wikimedia-pageviews-pp-cli spikes Albert_Einstein --days 90 --threshold 3 --agent",
+      "why_it_matters": "Use it to date when attention to a topic jumped.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Traffic breakdown",
+      "command": "breakdown",
+      "description": "Desktop vs mobile and human vs automated shares for an article, with a bot-suspect flag.",
+      "rationale": "Fans out serially across access and agent splits and compares them.",
+      "example": "wikimedia-pageviews-pp-cli breakdown Albert_Einstein --days 30 --agent",
+      "why_it_matters": "Check whether a traffic spike is real readers or bots.",
+      "group": "Answers, not raw series"
+    },
+    {
+      "name": "Top-list history",
+      "command": "top-history",
+      "description": "Days an article appeared in saved top lists, its best rank, first and last appearance, and current streak.",
+      "rationale": "Reads top-list snapshots stored locally; the API has no per-article rank history.",
+      "example": "wikimedia-pageviews-pp-cli top-history Albert_Einstein --project en.wikipedia --fetch-days 7 --agent",
+      "why_it_matters": "See how long a topic has stayed among the most read articles.",
+      "group": "Local history"
+    },
+    {
+      "name": "Attention gap",
+      "command": "attention-gap",
+      "description": "Ranks articles by views per edit to surface popular pages that get little editing.",
+      "rationale": "Joins per-article pageviews with per-page edit counts.",
+      "example": "wikimedia-pageviews-pp-cli attention-gap Albert_Einstein Marie_Curie --days 90 --agent",
+      "why_it_matters": "Helps editors pick high-traffic pages that need work.",
+      "group": "Answers, not raw series"
+    }
+  ],
+  "narrative": {
+    "display_name": "Wikimedia Pageviews",
+    "headline": "Wikipedia traffic answers with correct zero handling: summaries, spikes, trending movers, and project health in one command.",
+    "value_prop": "Covers every Wikimedia Analytics (AQS) metrics endpoint with typed flags, plus summary, compare, spikes, trending, breakdown, and health-report commands that fill missing days with zero and send requests one at a time so the API does not throttle you. No key needed.",
+    "auth_narrative": "No authentication. Every request sends a descriptive User-Agent as Wikimedia requires. Requests are sent one at a time and retried with backoff on 429.",
+    "quickstart": [
+      {
+        "command": "wikimedia-pageviews-pp-cli doctor --dry-run",
+        "comment": "Check the install without touching the network"
+      },
+      {
+        "command": "wikimedia-pageviews-pp-cli summary Albert_Einstein --days 30",
+        "comment": "Headline stats for one article"
+      },
+      {
+        "command": "wikimedia-pageviews-pp-cli compare Albert_Einstein Marie_Curie --days 30",
+        "comment": "Side-by-side totals for several articles"
+      },
+      {
+        "command": "wikimedia-pageviews-pp-cli trending --project en.wikipedia --date 2026-12-02",
+        "comment": "What jumped in the top list"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 Too Many Requests",
+        "fix": "Wait a minute and retry; the CLI already backs off, so lower fan-out (fewer articles per compare)."
+      },
+      {
+        "symptom": "404 Not Found for an article or date range",
+        "fix": "AQS returns 404 for zero views or data not loaded yet; summary and compare treat it as zero. Check the title uses underscores."
+      },
+      {
+        "symptom": "Yesterday's numbers are missing",
+        "fix": "Daily data loads after the day ends and can take up to 24 hours; use an earlier --end."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent or analyst needs Wikipedia or sister-project traffic and contribution metrics: article pageviews, top articles, country data, unique devices, editors, edits, or Commons media requests.",
+    "anti_triggers": [
+      "Reading or searching article content; use the wikipedia CLI instead.",
+      "Editing Wikipedia or any write action.",
+      "Real-time (sub-hourly) traffic; AQS data lands hours after the fact."
+    ],
+    "recipes": [
+      {
+        "title": "Article stats for the last month",
+        "command": "wikimedia-pageviews-pp-cli summary Albert_Einstein --days 30 --agent",
+        "explanation": "Totals, average, peak day, and change vs the prior 30 days."
+      },
+      {
+        "title": "Only the top 3 articles from a day",
+        "command": "wikimedia-pageviews-pp-cli pageviews top en.wikipedia --year 2026 --month 11 --day 01 --agent --select items.articles.article,items.articles.views",
+        "explanation": "Narrows the large top-1000 payload to titles and views."
+      },
+      {
+        "title": "Date a spike",
+        "command": "wikimedia-pageviews-pp-cli spikes Albert_Einstein --days 90 --agent",
+        "explanation": "Lists days far above the trailing median."
+      },
+      {
+        "title": "Project health over six months",
+        "command": "wikimedia-pageviews-pp-cli health-report --project en.wikipedia --months 6 --agent",
+        "explanation": "Views, devices, editors, edits, and new users in one table."
+      }
+    ],
+    "trigger_phrases": [
+      "how many pageviews did",
+      "wikipedia traffic for",
+      "what's trending on wikipedia",
+      "top wikipedia articles",
+      "use wikimedia-pageviews",
+      "run wikimedia-pageviews"
+    ]
+  },
+  "homepage": "https://www.wikimedia.org"
+}

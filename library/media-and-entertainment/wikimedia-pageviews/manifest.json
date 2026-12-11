@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "wikimedia-pageviews-pp-mcp",
+  "display_name": "Wikimedia Pageviews",
+  "version": "0.1.0",
+  "description": "Wikipedia traffic answers with correct zero handling: summaries, spikes, trending movers, and project health in one command.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/wikimedia-pageviews-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/wikimedia-pageviews-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

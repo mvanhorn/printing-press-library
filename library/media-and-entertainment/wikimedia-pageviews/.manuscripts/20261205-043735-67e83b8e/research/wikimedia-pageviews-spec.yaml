@@ -1,0 +1,723 @@
+name: wikimedia-pageviews
+description: 'Wikimedia Analytics (AQS) traffic and contribution metrics: pageviews, top articles, unique devices, editors, edits, registered users, and Commons media requests'
+version: 0.1.0
+base_url: https://wikimedia.org/api/rest_v1
+health_check_path: /metrics/pageviews/aggregate/en.wikipedia/all-access/all-agents/daily/20261101/20261101
+required_headers:
+- name: User-Agent
+  value: wikimedia-pageviews-pp-cli/0.1.0 (printing-press)
+auth:
+  type: none
+resources:
+  pageviews:
+    description: Pageview counts per article, per project, and top lists
+    endpoints:
+      per-article:
+        method: GET
+        path: /metrics/pageviews/per-article/{project}/{access}/{agent}/{article}/{granularity}/{start}/{end}
+        description: Pageview time series for one article
+        params:
+        - &id001
+          name: project
+          type: string
+          description: Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)
+          required: true
+          positional: true
+          example: en.wikipedia
+        - name: article
+          type: string
+          description: Article title with underscores, e.g. Albert_Einstein
+          required: true
+          positional: true
+          example: Albert_Einstein
+        - &id002
+          name: access
+          type: string
+          description: Access method
+          default: all-access
+          enum:
+          - all-access
+          - desktop
+          - mobile-app
+          - mobile-web
+        - &id003
+          name: agent
+          type: string
+          description: Agent type
+          default: all-agents
+          enum:
+          - all-agents
+          - user
+          - spider
+          - automated
+          flag_name: agent-type
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: &id007
+          - daily
+          - monthly
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;article=Albert_Einstein;--start=20261101;--end=20261103
+      aggregate:
+        method: GET
+        path: /metrics/pageviews/aggregate/{project}/{access}/{agent}/{granularity}/{start}/{end}
+        description: Pageview time series for a whole project (or all-projects)
+        params:
+        - *id001
+        - *id002
+        - *id003
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum:
+          - daily
+          - monthly
+          - hourly
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--granularity=daily;--start=2026110100;--end=2026110300
+      top:
+        method: GET
+        path: /metrics/pageviews/top/{project}/{access}/{year}/{month}/{day}
+        description: Top 1000 most viewed articles for a day (or a month with --day all-days)
+        params:
+        - *id001
+        - *id002
+        - &id004
+          name: year
+          type: string
+          description: Year (YYYY)
+          required: true
+          example: '2026'
+        - &id005
+          name: month
+          type: string
+          description: Month (MM), or all-months for some top endpoints
+          required: true
+          example: '11'
+        - &id006
+          name: day
+          type: string
+          description: Day (DD), or all-days for monthly top lists
+          required: true
+          example: '01'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+      top-by-country:
+        method: GET
+        path: /metrics/pageviews/top-by-country/{project}/{access}/{year}/{month}
+        description: Countries ranked by pageviews to a project for a month (views bucketed)
+        params:
+        - *id001
+        - *id002
+        - *id004
+        - *id005
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11
+      top-per-country:
+        method: GET
+        path: /metrics/pageviews/top-per-country/{country}/{access}/{year}/{month}/{day}
+        description: Most viewed articles across all projects from one country for a day
+        params:
+        - name: country
+          type: string
+          description: ISO 3166-1 alpha-2 country code, e.g. US
+          required: true
+          positional: true
+          example: US
+        - *id002
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: country=US;--year=2026;--month=11;--day=01
+  unique-devices:
+    description: Estimated unique devices visiting a project
+    endpoints:
+      get:
+        method: GET
+        path: /metrics/unique-devices/{project}/{access_site}/{granularity}/{start}/{end}
+        description: Unique devices time series for a project
+        params:
+        - *id001
+        - &id013
+          name: access_site
+          type: string
+          description: Access site
+          default: all-sites
+          enum:
+          - all-sites
+          - desktop-site
+          - mobile-site
+          flag_name: access-site
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+  editors:
+    description: Editor counts and top editors
+    endpoints:
+      aggregate:
+        method: GET
+        path: /metrics/editors/aggregate/{project}/{editor_type}/{page_type}/{activity_level}/{granularity}/{start}/{end}
+        description: Number of editors over time
+        params:
+        - *id001
+        - &id008
+          name: editor_type
+          type: string
+          description: Editor type
+          default: all-editor-types
+          enum:
+          - all-editor-types
+          - anonymous
+          - group-bot
+          - name-bot
+          - user
+          flag_name: editor-type
+        - &id010
+          name: page_type
+          type: string
+          description: Page type
+          default: all-page-types
+          enum:
+          - all-page-types
+          - content
+          - non-content
+          flag_name: page-type
+        - &id011
+          name: activity_level
+          type: string
+          description: Activity level
+          default: all-activity-levels
+          enum:
+          - all-activity-levels
+          - 1..4-edits
+          - 5..24-edits
+          - 25..99-edits
+          - 100..-edits
+          flag_name: activity-level
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: monthly
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '2026010100'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '2026060100'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=2026010100;--end=2026060100
+      top-by-edits:
+        method: GET
+        path: /metrics/editors/top-by-edits/{project}/{editor_type}/{page_type}/{year}/{month}/{day}
+        description: Top 100 editors by edit count
+        params:
+        - *id001
+        - *id008
+        - &id009
+          name: page_type
+          type: string
+          description: Page type
+          default: content
+          enum:
+          - all-page-types
+          - content
+          - non-content
+          flag_name: page-type
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+      top-by-net-bytes-difference:
+        method: GET
+        path: /metrics/editors/top-by-net-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}
+        description: Top 100 editors by net bytes changed
+        params:
+        - *id001
+        - *id008
+        - *id009
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+      top-by-absolute-bytes-difference:
+        method: GET
+        path: /metrics/editors/top-by-absolute-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}
+        description: Top 100 editors by absolute bytes changed
+        params:
+        - *id001
+        - *id008
+        - *id009
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+  edits:
+    description: Edit counts for a project or a page
+    endpoints:
+      aggregate:
+        method: GET
+        path: /metrics/edits/aggregate/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}
+        description: Number of edits over time for a project
+        params:
+        - *id001
+        - *id008
+        - *id010
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+      per-page:
+        method: GET
+        path: /metrics/edits/per-page/{project}/{page_title}/{editor_type}/{granularity}/{start}/{end}
+        description: Number of edits over time for one page
+        params:
+        - *id001
+        - &id012
+          name: page_title
+          type: string
+          description: Page title with underscores, e.g. Albert_Einstein
+          required: true
+          positional: true
+          example: Albert_Einstein
+          flag_name: page-title
+        - *id008
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;page_title=Albert_Einstein;--start=20260101;--end=20261101;--granularity=monthly
+  edited-pages:
+    description: Counts and top lists of edited pages
+    endpoints:
+      aggregate:
+        method: GET
+        path: /metrics/edited-pages/aggregate/{project}/{editor_type}/{page_type}/{activity_level}/{granularity}/{start}/{end}
+        description: Number of edited pages over time
+        params:
+        - *id001
+        - *id008
+        - *id010
+        - *id011
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+      new:
+        method: GET
+        path: /metrics/edited-pages/new/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}
+        description: Number of newly created pages over time
+        params:
+        - *id001
+        - *id008
+        - *id010
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+      top-by-edits:
+        method: GET
+        path: /metrics/edited-pages/top-by-edits/{project}/{editor_type}/{page_type}/{year}/{month}/{day}
+        description: Top 100 pages by edit count
+        params:
+        - *id001
+        - *id008
+        - *id009
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+      top-by-net-bytes-difference:
+        method: GET
+        path: /metrics/edited-pages/top-by-net-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}
+        description: Top 100 pages by net bytes changed
+        params:
+        - *id001
+        - *id008
+        - *id009
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+      top-by-absolute-bytes-difference:
+        method: GET
+        path: /metrics/edited-pages/top-by-absolute-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}
+        description: Top 100 pages by absolute bytes changed
+        params:
+        - *id001
+        - *id008
+        - *id009
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--year=2026;--month=11;--day=01
+  bytes-difference:
+    description: Bytes added or removed by edits
+    endpoints:
+      net-aggregate:
+        method: GET
+        path: /metrics/bytes-difference/net/aggregate/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}
+        description: Net bytes changed over time for a project
+        params:
+        - *id001
+        - *id008
+        - *id010
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+      net-per-page:
+        method: GET
+        path: /metrics/bytes-difference/net/per-page/{project}/{page_title}/{editor_type}/{granularity}/{start}/{end}
+        description: Net bytes changed over time for one page
+        params:
+        - *id001
+        - *id012
+        - *id008
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;page_title=Albert_Einstein;--start=20260101;--end=20261101;--granularity=monthly
+      absolute-aggregate:
+        method: GET
+        path: /metrics/bytes-difference/absolute/aggregate/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}
+        description: Absolute bytes changed over time for a project
+        params:
+        - *id001
+        - *id008
+        - *id010
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+      absolute-per-page:
+        method: GET
+        path: /metrics/bytes-difference/absolute/per-page/{project}/{page_title}/{editor_type}/{granularity}/{start}/{end}
+        description: Absolute bytes changed over time for one page
+        params:
+        - *id001
+        - *id012
+        - *id008
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;page_title=Albert_Einstein;--start=20260101;--end=20261101;--granularity=monthly
+  registered-users:
+    description: New registered user counts
+    endpoints:
+      new:
+        method: GET
+        path: /metrics/registered-users/new/{project}/{granularity}/{start}/{end}
+        description: Number of newly registered users over time
+        params:
+        - *id001
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--start=20261101;--end=20261103
+  legacy:
+    description: Legacy pagecounts (December 2007 to August 2016)
+    endpoints:
+      pagecounts:
+        method: GET
+        path: /metrics/legacy/pagecounts/aggregate/{project}/{access_site}/{granularity}/{start}/{end}
+        description: Legacy pagecount time series for a project
+        params:
+        - *id001
+        - *id013
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: monthly
+          enum:
+          - monthly
+          - daily
+          - hourly
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '2015010100'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '2016010100'
+        response:
+          type: object
+        happy_args: project=en.wikipedia;--granularity=monthly;--start=2015010100;--end=2016010100
+  mediarequests:
+    description: Wikimedia Commons media file request counts
+    endpoints:
+      aggregate:
+        method: GET
+        path: /metrics/mediarequests/aggregate/{referer}/{media_type}/{agent}/{granularity}/{start}/{end}
+        description: Media request time series across all files
+        params:
+        - &id014
+          name: referer
+          type: string
+          description: 'Referer: all-referers, internal, external, unknown, or a project domain'
+          default: all-referers
+        - &id015
+          name: media_type
+          type: string
+          description: Media type
+          default: all-media-types
+          enum:
+          - all-media-types
+          - image
+          - video
+          - audio
+          - document
+          - other
+          flag_name: media-type
+        - *id003
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: --start=20261101;--end=20261103
+      per-file:
+        method: GET
+        path: /metrics/mediarequests/per-file/{referer}/{agent}/{file_path}/{granularity}/{start}/{end}
+        description: Media request time series for one file
+        params:
+        - name: file_path
+          type: string
+          description: URL-encoded file path, e.g. %2Fwikipedia%2Fcommons%2Fa%2Fa9%2FExample.jpg
+          required: true
+          positional: true
+          flag_name: file-path
+        - *id014
+        - *id003
+        - name: granularity
+          type: string
+          description: Time unit of the response
+          default: daily
+          enum: *id007
+        - name: start
+          type: string
+          description: First day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261101'
+        - name: end
+          type: string
+          description: Last day/hour to include (YYYYMMDD or YYYYMMDDHH)
+          required: true
+          example: '20261103'
+        response:
+          type: object
+        happy_args: file_path=/wikipedia/commons/a/a9/Example.jpg;--start=20261101;--end=20261103
+      top:
+        method: GET
+        path: /metrics/mediarequests/top/{referer}/{media_type}/{year}/{month}/{day}
+        description: Top 1000 most requested media files for a day
+        params:
+        - *id014
+        - *id015
+        - *id004
+        - *id005
+        - *id006
+        response:
+          type: object
+        happy_args: --year=2026;--month=11;--day=01
