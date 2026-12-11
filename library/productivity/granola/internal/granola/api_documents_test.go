@@ -342,3 +342,48 @@ func TestHydrateDocumentsIncrementalContext_HonorsContextCancel(t *testing.T) {
 		t.Fatalf("expected context.Canceled, got %v", err)
 	}
 }
+
+func TestHydrateDocumentsIncrementalContext_OmittedBatchDocDoesNotAdvanceWatermark(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/get-document-set":
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"documents": map[string]any{
+					"present": map[string]any{"updated_at": "2026-12-11T18:00:00Z"},
+					"omitted": map[string]any{"updated_at": "2026-12-11T17:00:00Z"},
+				},
+			})
+		case "/v1/get-documents-batch":
+			// Only return "present"; omit "omitted".
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"docs": []map[string]any{
+					{"id": "present", "title": "Present Doc", "created_at": "2026-12-11T18:00:00Z"},
+				},
+			})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	t.Setenv("GRANOLA_WORKOS_TOKEN", "test-token")
+	ResetTokenCache()
+	defer ResetTokenCache()
+	client, _ := NewInternalClient()
+	client.SetBaseURL(srv.URL)
+
+	cache := &Cache{Documents: map[string]Document{}}
+	n, watermarks, err := HydrateDocumentsIncrementalContext(context.Background(), nil, cache, client, 0)
+	if err != nil {
+		t.Fatalf("HydrateDocumentsIncrementalContext: %v", err)
+	}
+	if n != 1 {
+		t.Fatalf("n = %d, want 1", n)
+	}
+	if _, ok := watermarks["present"]; !ok {
+		t.Fatal("expected watermark for returned doc 'present'")
+	}
+	if _, ok := watermarks["omitted"]; ok {
+		t.Fatal("omitted batch doc must NOT receive a saved watermark")
+	}
+}

@@ -39,7 +39,12 @@ type SyncState struct {
 	// rows refreshed seconds ago as frozen at a months-old cache sync. Chat
 	// threads have no endpoint and stay dated by LastCacheSyncAt. Zero means no
 	// catalog refresh has succeeded on this machine.
-	LastCatalogSyncAt     time.Time `json:"last_catalog_sync_at,omitempty"`
+	LastCatalogSyncAt time.Time `json:"last_catalog_sync_at,omitempty"`
+	// LastCatalogAttemptAt records when the API catalog refresh was last
+	// attempted (whether it succeeded or partially failed) so per-command
+	// auto-refresh can throttle retries on a catalog-specific cadence without
+	// being fooled by frequent document-only syncs advancing LastAPISyncAt.
+	LastCatalogAttemptAt  time.Time `json:"last_catalog_attempt_at,omitempty"`
 	LastDecryptStatus     string    `json:"last_decrypt_status"` // "ok" | "failed" | "skipped"
 	LastDecryptErrorClass string    `json:"last_decrypt_error_class,omitempty"`
 	LastDecryptErrorMsg   string    `json:"last_decrypt_error_msg,omitempty"`

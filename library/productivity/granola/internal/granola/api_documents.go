@@ -212,22 +212,29 @@ func HydrateDocumentsIncrementalContext(ctx context.Context, db *sql.DB, cache *
 			end = len(delta)
 		}
 		ids := make([]string, 0, end-start)
+		chunkUpdatedAt := make(map[string]string, end-start)
 		for _, item := range delta[start:end] {
 			ids = append(ids, item.id)
+			chunkUpdatedAt[item.id] = item.updatedAt
 		}
 		docs, err := client.GetDocumentsBatchContext(ctx, ids)
 		if err != nil {
 			return added, stagedWatermarks, wrapHydrateDocumentError(fmt.Sprintf("hydrate documents batch %d", batchesRun), err)
 		}
 		batchesRun++
-		for _, item := range delta[start:end] {
-			stagedWatermarks[item.id] = item.updatedAt
-		}
+		// Advance watermarks ONLY for documents actually returned by the batch
+		// response; if an ID was omitted (e.g. transient access drift), leave
+		// its watermark unadvanced so later syncs can retry it.
 		for _, d := range docs {
 			if d.ID == "" {
 				continue
 			}
 			cache.Documents[d.ID] = d
+			if setUpdated, ok := chunkUpdatedAt[d.ID]; ok {
+				stagedWatermarks[d.ID] = setUpdated
+			} else if entry, ok := docSet[d.ID]; ok {
+				stagedWatermarks[d.ID] = entry.UpdatedAt
+			}
 			added++
 		}
 	}

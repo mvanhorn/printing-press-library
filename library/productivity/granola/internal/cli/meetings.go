@@ -198,7 +198,8 @@ func loadMeetingsLive(ctx context.Context, from, to time.Time, participant, quer
 
 	var matched []meetingRow
 	seen := map[string]struct{}{}
-	for page := 0; page < maxPages; page++ {
+	page := 0
+	for ; page < maxPages; page++ {
 		if err := ctx.Err(); err != nil {
 			return nil, apiErr(err)
 		}
@@ -274,6 +275,9 @@ func loadMeetingsLive(ctx context.Context, from, to time.Time, participant, quer
 		if limit > 0 && to.IsZero() && len(matched) >= offset+limit {
 			break
 		}
+	}
+	if page == maxPages {
+		return nil, apiErr(fmt.Errorf("meetings list --data-source live: hit page cap (%d pages * %d per page); narrow with --since/--last or --limit", maxPages, granola.DefaultDocumentsPageSize))
 	}
 
 	sort.Slice(matched, func(i, j int) bool {

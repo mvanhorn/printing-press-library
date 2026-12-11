@@ -191,7 +191,7 @@ func (c *InternalClient) postAttemptContext(ctx context.Context, baseURL, path s
 				c.refreshMu.Unlock()
 				return nil, fmt.Errorf("granola %s: 401 and no refresh token available: %w", path, rerr)
 			}
-			if _, err := RefreshAccessToken(refresh); err != nil {
+			if _, err := RefreshAccessTokenContext(ctx, refresh); err != nil {
 				c.refreshMu.Unlock()
 				return nil, fmt.Errorf("granola %s: refresh failed: %w", path, err)
 			}

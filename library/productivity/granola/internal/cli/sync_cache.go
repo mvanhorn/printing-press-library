@@ -264,6 +264,10 @@ func networkPhaseContext(ctx context.Context, headroom time.Duration) (context.C
 }
 
 func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, error) {
+	return runCacheSyncWithMode(ctx, transcriptBudget, false)
+}
+
+func runCacheSyncWithMode(ctx context.Context, transcriptBudget int, isAutoRefresh bool) (CacheSyncResult, error) {
 	started := time.Now()
 	degraded := false
 	var decryptErr error
@@ -309,9 +313,9 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 	// + /v1/get-documents-batch (~0.4-1s in steady state instead of 18+ pages /
 	// 27s over /v2/get-documents), falling back to /v2/get-documents if needed.
 	// Auto-refresh bounds batches to keep read commands snappy while explicit
-	// `granola-pp-cli sync` drains the full delta.
+	// `granola-pp-cli sync` drains the full delta regardless of --transcript-budget.
 	maxDocBatches := 0
-	if transcriptBudget == granola.AutoRefreshTranscriptBudget {
+	if isAutoRefresh {
 		maxDocBatches = granola.AutoRefreshMaxDocumentBatches
 	}
 	docsFetched, docWatermarks, hydrateErr := granola.HydrateDocumentsIncrementalContext(netCtx, s.DB(), c, nil, maxDocBatches)
@@ -331,13 +335,11 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 	// builds whose commit timed out.
 	//
 	// During per-command auto-refresh, only fetch transcripts for meetings in
-	// the current incremental delta (or up to AutoRefreshTranscriptBudget when
-	// there are new meetings), leaving historical backlog drains to explicit
-	// `granola-pp-cli sync` so read commands stay fast (~1-2s).
+	// the current incremental delta, leaving historical backlog drains and
+	// orphan repair to explicit `granola-pp-cli sync` so read commands stay fast.
 	var tres granola.TranscriptHydrateResult
 	var transcriptAttempts map[string]int
 	var transcriptErr error
-	isAutoRefresh := transcriptBudget == granola.AutoRefreshTranscriptBudget
 	if degraded && transcriptBudget != 0 && netCtx.Err() == nil {
 		if !isAutoRefresh {
 			_, _ = granola.RepairOrphanedTranscriptFetchState(netCtx, s.DB())
@@ -348,14 +350,15 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 	}
 
 	// PATCH(api-catalog-refresh): refresh recipes, panel templates, and folders
-	// on degraded installs. Skip redundant catalog refreshes during per-command
-	// auto-refresh when we already have a recent catalog OR API sync (avoids
-	// retrying a 500ing upstream catalog endpoint on every read command).
+	// on degraded installs. During per-command auto-refresh, throttle retries
+	// using catalog-specific timestamps (LastCatalogSyncAt / LastCatalogAttemptAt)
+	// so frequent read commands neither hammer a 500ing upstream endpoint nor
+	// indefinitely freeze the catalog.
 	var cres granola.CatalogHydrateResult
 	var catalogErr error
 	catalogRan := false
 	if degraded {
-		skipCatalog := isAutoRefresh && recentCatalogOrAPISyncExists(autoRefreshCatalogTTL)
+		skipCatalog := isAutoRefresh && recentCatalogAttemptExists(autoRefreshCatalogTTL)
 		if !skipCatalog && netCtx.Err() == nil {
 			catalogRan = true
 			cres, catalogErr = granola.HydrateCatalogFromAPIContext(netCtx, c, nil)
@@ -443,8 +446,11 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 			if decryptErr != nil {
 				state.LastDecryptErrorMsg = decryptErr.Error()
 			}
-			if catalogRan && catalogErr == nil {
-				state.LastCatalogSyncAt = now
+			if catalogRan {
+				state.LastCatalogAttemptAt = now
+				if catalogErr == nil {
+					state.LastCatalogSyncAt = now
+				}
 			}
 		}
 		if src := tokenSourceLabel(granola.CurrentTokenSource()); src != "unknown" {
@@ -472,7 +478,7 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 	return res, nil
 }
 
-func recentCatalogOrAPISyncExists(ttl time.Duration) bool {
+func recentCatalogAttemptExists(ttl time.Duration) bool {
 	if ttl <= 0 {
 		return false
 	}
@@ -483,7 +489,7 @@ func recentCatalogOrAPISyncExists(ttl time.Duration) bool {
 	if !st.LastCatalogSyncAt.IsZero() && time.Since(st.LastCatalogSyncAt) < ttl {
 		return true
 	}
-	return !st.LastAPISyncAt.IsZero() && time.Since(st.LastAPISyncAt) < ttl
+	return !st.LastCatalogAttemptAt.IsZero() && time.Since(st.LastCatalogAttemptAt) < ttl
 }
 
 // updateSyncState performs a read-modify-write of sync_state.json so failed or

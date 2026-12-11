@@ -8,6 +8,7 @@
   "reason": "On accounts with 1,800+ meetings and migrated desktop cache keys, every read command's 30s auto-refresh paged all /v2/get-documents pages without ctx cancellation (~32s), causing SyncFromCacheWithOptions to abort with context deadline exceeded while HydrateTranscriptsFromAPI had already committed transcript_fetch_state (orphaning transcripts). Meanwhile doctor evaluated cache freshness solely from abandoned public-API sync_state rows (folders, notes, notes:auto_refresh_detail) and sync_state.json had no explicit last_api_sync_at/status fields.",
   "files": [
     "internal/granola/internalapi.go",
+    "internal/granola/workos.go",
     "internal/granola/api_documents.go",
     "internal/granola/api_documents_test.go",
     "internal/granola/api_catalog.go",
@@ -15,6 +16,8 @@
     "internal/granola/api_transcripts_test.go",
     "internal/granola/store_sync.go",
     "internal/granola/syncstate.go",
+    "internal/cli/autorefresh.go",
+    "internal/cli/granola_helpers.go",
     "internal/cli/sync_cache.go",
     "internal/cli/sync_cache_catalog_test.go",
     "internal/cli/meetings.go",

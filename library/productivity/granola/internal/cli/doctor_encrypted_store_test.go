@@ -202,3 +202,70 @@ func TestDoctorCacheReportTreatsActiveDomainSyncAsFreshWithoutAPIKey(t *testing.
 		t.Fatalf("status after API sync failure = %v, want stale (report=%#v)", repFailed["status"], repFailed)
 	}
 }
+
+func TestRecentCatalogAttemptExistsIgnoresDocumentOnlyAPISync(t *testing.T) {
+	statePath := filepath.Join(t.TempDir(), "sync_state.json")
+	t.Setenv("GRANOLA_SYNC_STATE_PATH", statePath)
+
+	// Frequent document syncs advance LastAPISyncAt, but catalog has never run
+	// (or last ran > 1h ago): must NOT throttle catalog refresh.
+	now := time.Now().UTC()
+	if err := granola.WriteSyncState(granola.SyncState{
+		LastSyncAt:           now,
+		LastAPISyncAt:        now,
+		LastAPISyncStatus:    granola.APISyncStatusOK,
+		LastCatalogAttemptAt: now.Add(-2 * time.Hour),
+		LastCatalogSyncAt:    now.Add(-2 * time.Hour),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if recentCatalogAttemptExists(time.Hour) {
+		t.Fatal("recentCatalogAttemptExists must ignore recent LastAPISyncAt when catalog is >1h old")
+	}
+
+	// Once a catalog attempt runs, auto-refresh throttles within TTL.
+	if err := granola.WriteSyncState(granola.SyncState{
+		LastSyncAt:           now,
+		LastAPISyncAt:        now,
+		LastCatalogAttemptAt: now.Add(-5 * time.Minute),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !recentCatalogAttemptExists(time.Hour) {
+		t.Fatal("recentCatalogAttemptExists should throttle when LastCatalogAttemptAt is within TTL")
+	}
+}
+
+func TestBackfillDocumentsFromStorePreservesSavedMeetingTimes(t *testing.T) {
+	tmpHome := t.TempDir()
+	t.Setenv("HOME", tmpHome)
+	t.Setenv("XDG_DATA_HOME", filepath.Join(tmpHome, ".local", "share"))
+
+	ctx := context.Background()
+	s, err := openGranolaStore(ctx)
+	if err != nil {
+		t.Fatalf("openGranolaStore: %v", err)
+	}
+	if _, err := s.DB().ExecContext(ctx, `INSERT INTO meetings(
+		id, title, created_at, updated_at, started_at, ended_at, calendar_event_id, row_source
+	) VALUES ('m-cal', 'Cal Meeting', '2026-12-10T20:00:00Z', '2026-12-10T21:00:00Z', '2026-12-10T18:00:00Z', '2026-12-10T18:30:00Z', 'cal-123', 'cache')`); err != nil {
+		t.Fatalf("seed meeting: %v", err)
+	}
+	s.Close()
+
+	c := &granola.Cache{}
+	if err := backfillDocumentsFromStore(c); err != nil {
+		t.Fatalf("backfillDocumentsFromStore: %v", err)
+	}
+	doc, ok := c.Documents["m-cal"]
+	if !ok {
+		t.Fatal("missing backfilled doc m-cal")
+	}
+	gotStart, gotEnd := granola.MeetingTimeWindow(&doc, nil)
+	if gotStart != "2026-12-10T18:00:00Z" || gotEnd != "2026-12-10T18:30:00Z" {
+		t.Fatalf("backfilled meeting times = (%q, %q), want (2026-12-10T18:00:00Z, 2026-12-10T18:30:00Z)", gotStart, gotEnd)
+	}
+	if doc.GoogleCalendarEvent == nil || doc.GoogleCalendarEvent.ID != "cal-123" {
+		t.Fatalf("backfilled calendar_event_id lost: %+v", doc.GoogleCalendarEvent)
+	}
+}
