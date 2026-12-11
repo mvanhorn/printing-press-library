@@ -3,6 +3,7 @@
 package granola
 
 import (
+	"context"
 	"errors"
 	"fmt"
 )
@@ -62,6 +63,14 @@ func (r CatalogHydrateResult) Err() error {
 	return errors.Join(r.RecipesErr, r.PanelTemplatesErr, r.DocumentListsErr)
 }
 
+// CatalogFetcherContext is an optional extension of CatalogFetcher that honors
+// context cancellation. *InternalClient satisfies both.
+type CatalogFetcherContext interface {
+	GetRecipesContext(ctx context.Context) (RecipeCatalog, error)
+	GetPanelTemplatesContext(ctx context.Context) ([]PanelTemplate, error)
+	GetDocumentListsContext(ctx context.Context) ([]DocumentListMetadata, error)
+}
+
 // HydrateCatalogFromAPI fills the catalog surfaces of cache -- recipes and
 // their usage counters, panel templates, folder metadata and folder
 // membership -- from the internal API, then lets SyncFromCache's existing
@@ -73,6 +82,15 @@ func (r CatalogHydrateResult) Err() error {
 // design: a 401 on one endpoint leaves the surfaces that did answer staged and
 // the rest of the sync intact. Callers surface it as a warning.
 func HydrateCatalogFromAPI(cache *Cache, client CatalogFetcher) (CatalogHydrateResult, error) {
+	return HydrateCatalogFromAPIContext(context.Background(), cache, client)
+}
+
+// HydrateCatalogFromAPIContext is HydrateCatalogFromAPI with context
+// cancellation support.
+func HydrateCatalogFromAPIContext(ctx context.Context, cache *Cache, client CatalogFetcher) (CatalogHydrateResult, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	var res CatalogHydrateResult
 	if cache == nil {
 		return res, fmt.Errorf("nil cache")
@@ -84,16 +102,33 @@ func HydrateCatalogFromAPI(cache *Cache, client CatalogFetcher) (CatalogHydrateR
 		}
 		client = ic
 	}
-	res.RecipesErr = hydrateRecipes(cache, client, &res)
-	res.PanelTemplatesErr = hydratePanelTemplates(cache, client, &res)
-	res.DocumentListsErr = hydrateDocumentLists(cache, client, &res)
+	res.RecipesErr = hydrateRecipes(ctx, cache, client, &res)
+	if ctx.Err() != nil {
+		res.PanelTemplatesErr = fmt.Errorf("refresh panel templates: %w", ctx.Err())
+		res.DocumentListsErr = fmt.Errorf("refresh folders: %w", ctx.Err())
+		return res, res.Err()
+	}
+	res.PanelTemplatesErr = hydratePanelTemplates(ctx, cache, client, &res)
+	if ctx.Err() != nil {
+		res.DocumentListsErr = fmt.Errorf("refresh folders: %w", ctx.Err())
+		return res, res.Err()
+	}
+	res.DocumentListsErr = hydrateDocumentLists(ctx, cache, client, &res)
 	return res, res.Err()
 }
 
 // hydrateRecipes stages the three recipe buckets the cache also carries, plus
 // the usage counters.
-func hydrateRecipes(cache *Cache, client CatalogFetcher, res *CatalogHydrateResult) error {
-	cat, err := client.GetRecipes()
+func hydrateRecipes(ctx context.Context, cache *Cache, client CatalogFetcher, res *CatalogHydrateResult) error {
+	var (
+		cat RecipeCatalog
+		err error
+	)
+	if cc, ok := client.(CatalogFetcherContext); ok {
+		cat, err = cc.GetRecipesContext(ctx)
+	} else {
+		cat, err = client.GetRecipes()
+	}
 	if err != nil {
 		return fmt.Errorf("refresh recipes: %w", err)
 	}
@@ -135,8 +170,16 @@ func stampRecipes(in []Recipe, source string) []Recipe {
 // hydratePanelTemplates stages the panel templates, deriving the slug from the
 // title when the payload has none -- the same fallback LoadCache applies,
 // and the reason `panel --template <slug>` resolves at all.
-func hydratePanelTemplates(cache *Cache, client CatalogFetcher, res *CatalogHydrateResult) error {
-	templates, err := client.GetPanelTemplates()
+func hydratePanelTemplates(ctx context.Context, cache *Cache, client CatalogFetcher, res *CatalogHydrateResult) error {
+	var (
+		templates []PanelTemplate
+		err       error
+	)
+	if cc, ok := client.(CatalogFetcherContext); ok {
+		templates, err = cc.GetPanelTemplatesContext(ctx)
+	} else {
+		templates, err = client.GetPanelTemplates()
+	}
 	if err != nil {
 		return fmt.Errorf("refresh panel templates: %w", err)
 	}
@@ -152,8 +195,16 @@ func hydratePanelTemplates(cache *Cache, client CatalogFetcher, res *CatalogHydr
 
 // hydrateDocumentLists stages folder metadata and folder membership from the
 // single /v2/get-document-lists call that carries both.
-func hydrateDocumentLists(cache *Cache, client CatalogFetcher, res *CatalogHydrateResult) error {
-	lists, err := client.GetDocumentLists()
+func hydrateDocumentLists(ctx context.Context, cache *Cache, client CatalogFetcher, res *CatalogHydrateResult) error {
+	var (
+		lists []DocumentListMetadata
+		err   error
+	)
+	if cc, ok := client.(CatalogFetcherContext); ok {
+		lists, err = cc.GetDocumentListsContext(ctx)
+	} else {
+		lists, err = client.GetDocumentLists()
+	}
 	if err != nil {
 		return fmt.Errorf("refresh folders: %w", err)
 	}

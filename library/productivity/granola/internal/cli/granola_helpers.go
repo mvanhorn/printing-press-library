@@ -1004,10 +1004,12 @@ func backfillDocumentsFromStore(c *granola.Cache) error {
 	defer s.Close()
 
 	rows, err := s.DB().QueryContext(ctx, `
-		SELECT id, title, created_at, updated_at, started_at, ended_at,
-		       workspace_id, deleted_at, notes_markdown, notes_plain,
+		SELECT id, COALESCE(title, ''), COALESCE(created_at, ''), COALESCE(updated_at, ''),
+		       COALESCE(started_at, ''), COALESCE(ended_at, ''),
+		       COALESCE(workspace_id, ''), COALESCE(calendar_event_id, ''), COALESCE(deleted_at, ''),
+		       COALESCE(notes_markdown, ''), COALESCE(notes_plain, ''),
 		       COALESCE(summary_markdown, ''), COALESCE(summary_plain, ''),
-		       creation_source, valid_meeting
+		       COALESCE(creation_source, ''), valid_meeting
 		FROM meetings
 		WHERE deleted_at IS NULL OR deleted_at = ''
 	`)
@@ -1018,18 +1020,30 @@ func backfillDocumentsFromStore(c *granola.Cache) error {
 
 	for rows.Next() {
 		var d granola.Document
-		var deletedAt, startedAt, endedAt string
+		var deletedAt, startedAt, endedAt, calEventID string
 		var validMeeting int
-		_ = startedAt
-		_ = endedAt
 		if err := rows.Scan(
 			&d.ID, &d.Title, &d.CreatedAt, &d.UpdatedAt,
 			&startedAt, &endedAt,
-			&d.WorkspaceID, &deletedAt,
+			&d.WorkspaceID, &calEventID, &deletedAt,
 			&d.NotesMarkdown, &d.NotesPlain, &d.SummaryMarkdown, &d.SummaryPlain,
 			&d.CreationSource, &validMeeting,
 		); err != nil {
 			return fmt.Errorf("backfill: scan meeting: %w", err)
+		}
+		if startedAt != "" || endedAt != "" || calEventID != "" {
+			ev := &granola.GoogleCalendarEvent{ID: calEventID}
+			if startedAt != "" {
+				if raw, merr := json.Marshal(map[string]string{"dateTime": startedAt}); merr == nil {
+					ev.Start = raw
+				}
+			}
+			if endedAt != "" {
+				if raw, merr := json.Marshal(map[string]string{"dateTime": endedAt}); merr == nil {
+					ev.End = raw
+				}
+			}
+			d.GoogleCalendarEvent = ev
 		}
 		if deletedAt != "" {
 			da := deletedAt

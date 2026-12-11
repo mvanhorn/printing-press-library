@@ -4,6 +4,7 @@ package granola
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -295,14 +296,23 @@ func adoptRotated(r RefreshAccessTokenResponse) RefreshAccessTokenResponse {
 // spurious failure at a caller whose session is about to be perfectly valid.
 // Giving up returns false rather than exchanging, because spending a single-use
 // chain twice is the outcome this whole path exists to prevent.
-func awaitRotatedCLISession(seen sessionGeneration) (RefreshAccessTokenResponse, bool) {
+func awaitRotatedCLISessionContext(ctx context.Context, seen sessionGeneration) (RefreshAccessTokenResponse, bool) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	const (
 		window = 10 * time.Second
 		step   = 100 * time.Millisecond
 	)
 	deadline := time.Now().Add(window)
 	for time.Now().Before(deadline) {
-		time.Sleep(step)
+		timer := time.NewTimer(step)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return RefreshAccessTokenResponse{}, false
+		case <-timer.C:
+		}
 		if fresh, ok := rotatedCLISessionToken(seen); ok {
 			return fresh, true
 		}
@@ -628,6 +638,19 @@ var workosLimiter = cliutil.NewAdaptiveLimiter(2.0)
 // desktop-sign-out trade-off. Legacy plaintext supabase.json and
 // stored-accounts.json installs with no encrypted store still allow refresh.
 func RefreshAccessToken(refreshToken string) (RefreshAccessTokenResponse, error) {
+	return RefreshAccessTokenContext(context.Background(), refreshToken)
+}
+
+// RefreshAccessTokenContext is RefreshAccessToken with context cancellation
+// support for the rate-limit wait, cross-process rotation wait, and HTTP
+// exchange, while preserving single-use rotation safeguards.
+func RefreshAccessTokenContext(ctx context.Context, refreshToken string) (RefreshAccessTokenResponse, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return RefreshAccessTokenResponse{}, fmt.Errorf("granola refresh: %w", err)
+	}
 	// Hold tokenMu across the D6 check so a concurrent loadTokensRaw cannot
 	// flip cachedSource to a desktop-owned source between the read and
 	// the network call. Single-CLI-invocation processes don't see this race
@@ -711,8 +734,11 @@ func RefreshAccessToken(refreshToken string) (RefreshAccessTokenResponse, error)
 			// Another process holds the marker. Never exchange alongside it:
 			// the chain is single-use, so a second exchange spends the token it
 			// is rotating. Wait for it to publish, then reuse its result.
-			if fresh, ok := awaitRotatedCLISession(seen); ok {
+			if fresh, ok := awaitRotatedCLISessionContext(ctx, seen); ok {
 				return adoptRotated(fresh), nil
+			}
+			if ctx.Err() != nil {
+				return RefreshAccessTokenResponse{}, fmt.Errorf("granola refresh: %w", ctx.Err())
 			}
 			return RefreshAccessTokenResponse{}, err
 		}
@@ -745,7 +771,7 @@ func RefreshAccessToken(refreshToken string) (RefreshAccessTokenResponse, error)
 	body, _ := json.Marshal(map[string]string{
 		"refresh_token": refreshToken,
 	})
-	req, err := http.NewRequest("POST", GranolaRefreshEndpoint, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, "POST", GranolaRefreshEndpoint, bytes.NewReader(body))
 	if err != nil {
 		return RefreshAccessTokenResponse{}, err
 	}
@@ -754,7 +780,9 @@ func RefreshAccessToken(refreshToken string) (RefreshAccessTokenResponse, error)
 	req.Header.Set("User-Agent", granolaUserAgent)
 	req.Header.Set("X-Client-Version", granolaClientVersion)
 	req.Header.Set("X-Granola-Platform", granolaPlatform)
-	workosLimiter.Wait()
+	if err := workosLimiter.WaitContext(ctx); err != nil {
+		return RefreshAccessTokenResponse{}, fmt.Errorf("granola refresh: %w", err)
+	}
 	resp, err := refreshClient.Do(req)
 	if err != nil {
 		return RefreshAccessTokenResponse{}, fmt.Errorf("granola refresh: %w", err)

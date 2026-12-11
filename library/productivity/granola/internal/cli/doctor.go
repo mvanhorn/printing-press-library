@@ -206,7 +206,7 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 			// Surfaces rows + last_synced_at per resource, schema version,
 			// and a fresh/stale/unknown verdict so agents can introspect
 			// whether to trust the cached data before issuing queries.
-			report["cache"] = collectCacheReport(cmd.Context(), "")
+			report["cache"] = collectCacheReportWithOptions(cmd.Context(), "", apiKeyConfigured(flags))
 
 			// PATCH(encrypted-cache): observe the encrypted-store state by
 			// inspecting the support dir + sync state file. Never invokes
@@ -332,6 +332,10 @@ func doctorExitForFailOn(failOn string, report map[string]any) error {
 // use the runtime default. The default is deliberately conservative (6h)
 // because the alternative is no freshness story at all.
 func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]any {
+	return collectCacheReportWithOptions(ctx, staleAfterSpec, os.Getenv("GRANOLA_API_KEY") != "")
+}
+
+func collectCacheReportWithOptions(ctx context.Context, staleAfterSpec string, publicAPIConfigured bool) map[string]any {
 	report := map[string]any{}
 	dbPath := defaultDBPath("granola-pp-cli")
 	report["db_path"] = dbPath
@@ -368,45 +372,124 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		}
 	}
 
-	rows, qerr := s.DB().Query(`SELECT resource_type, COALESCE(total_count, 0), last_synced_at FROM sync_state ORDER BY resource_type`)
-	if qerr != nil {
-		// sync_state may not exist on a fresh DB that has migrated but not
-		// yet had any sync runs — treat as unknown rather than error.
-		report["status"] = "unknown"
-		report["hint"] = "No sync state recorded; run 'granola-pp-cli sync' to populate."
-		return report
+	// Read Granola's domain sync marker (granola_sync_meta.last_success_at)
+	// and meeting row count. CLI-session and cache syncs update this marker
+	// rather than the generator's public-API sync_state table.
+	var domainSyncedAt time.Time
+	var domainMarker string
+	if merr := s.DB().QueryRowContext(ctx, `SELECT value FROM granola_sync_meta WHERE key = 'last_success_at'`).Scan(&domainMarker); merr == nil {
+		for _, layout := range []string{time.RFC3339Nano, time.RFC3339} {
+			if parsed, perr := time.Parse(layout, strings.TrimSpace(domainMarker)); perr == nil {
+				domainSyncedAt = parsed.UTC()
+				break
+			}
+		}
 	}
-	defer rows.Close()
+	var meetingsCount int64
+	_ = s.DB().QueryRowContext(ctx, `SELECT COUNT(*) FROM meetings`).Scan(&meetingsCount)
 
+	var legacyResources []map[string]any
+	legacyFresh := true
+	legacyHaveAny := false
+	legacyOldest := time.Duration(0)
+	rows, qerr := s.DB().Query(`SELECT resource_type, COALESCE(total_count, 0), last_synced_at FROM sync_state ORDER BY resource_type`)
+	if qerr == nil {
+		defer rows.Close()
+		for rows.Next() {
+			var rtype string
+			var count int64
+			var lastSynced sql.NullTime
+			if err := rows.Scan(&rtype, &count, &lastSynced); err != nil {
+				continue
+			}
+			r := map[string]any{"type": rtype, "rows": count}
+			if lastSynced.Valid {
+				legacyHaveAny = true
+				r["last_synced_at"] = lastSynced.Time.UTC().Format(time.RFC3339)
+				age := time.Since(lastSynced.Time)
+				r["staleness"] = age.Round(time.Minute).String()
+				if age > staleAfter {
+					legacyFresh = false
+				}
+				if age > legacyOldest {
+					legacyOldest = age
+				}
+			} else {
+				r["staleness"] = "never"
+				legacyFresh = false
+			}
+			legacyResources = append(legacyResources, r)
+		}
+	}
+
+	// Build active resources list. When granola_sync_meta.last_success_at is
+	// recorded and GRANOLA_API_KEY is not configured, evaluate freshness from
+	// the active meetings/API-session sync instead of abandoned public-API
+	// sync_state rows (folders, notes, notes:auto_refresh_detail).
 	var resources []map[string]any
 	fresh := true
 	haveAny := false
 	oldest := time.Duration(0)
-	for rows.Next() {
-		var rtype string
-		var count int64
-		var lastSynced sql.NullTime
-		if err := rows.Scan(&rtype, &count, &lastSynced); err != nil {
-			continue
+
+	if !domainSyncedAt.IsZero() {
+		haveAny = true
+		age := time.Since(domainSyncedAt)
+		if age < 0 {
+			age = 0
 		}
-		r := map[string]any{"type": rtype, "rows": count}
-		if lastSynced.Valid {
-			haveAny = true
-			r["last_synced_at"] = lastSynced.Time.UTC().Format(time.RFC3339)
-			age := time.Since(lastSynced.Time)
-			r["staleness"] = age.Round(time.Minute).String()
-			if age > staleAfter {
-				fresh = false
-			}
-			if age > oldest {
-				oldest = age
-			}
-		} else {
-			r["staleness"] = "never"
+		resources = append(resources, map[string]any{
+			"type":           "meetings",
+			"rows":           meetingsCount,
+			"last_synced_at": domainSyncedAt.Format(time.RFC3339),
+			"staleness":      age.Round(time.Minute).String(),
+		})
+		if age > staleAfter {
 			fresh = false
 		}
-		resources = append(resources, r)
+		if age > oldest {
+			oldest = age
+		}
+		if publicAPIConfigured {
+			resources = append(resources, legacyResources...)
+			if len(legacyResources) > 0 && !legacyFresh {
+				fresh = false
+			}
+			if legacyOldest > oldest {
+				oldest = legacyOldest
+			}
+		} else if len(legacyResources) > 0 {
+			report["inactive_public_api_resources"] = legacyResources
+		}
+	} else {
+		if qerr != nil {
+			report["status"] = "unknown"
+			report["hint"] = "No sync state recorded; run 'granola-pp-cli sync' to populate."
+			return report
+		}
+		resources = legacyResources
+		fresh = legacyFresh
+		haveAny = legacyHaveAny
+		oldest = legacyOldest
 	}
+
+	// Never mask an explicit API sync failure recorded in sync_state.json as fresh.
+	var apiSyncErr string
+	if st, serr := granola.ReadSyncState(); serr == nil {
+		if !st.LastAPISyncAt.IsZero() {
+			report["last_api_sync_at"] = st.LastAPISyncAt.UTC().Format(time.RFC3339)
+		}
+		if st.LastAPISyncStatus != "" {
+			report["last_api_sync_status"] = st.LastAPISyncStatus
+		}
+		if st.LastAPISyncStatus == granola.APISyncStatusFailed {
+			fresh = false
+			apiSyncErr = st.LastAPISyncError
+			if apiSyncErr != "" {
+				report["api_sync_error"] = apiSyncErr
+			}
+		}
+	}
+
 	report["resources"] = resources
 	report["stale_after"] = staleAfter.String()
 
@@ -418,8 +501,14 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		report["status"] = "fresh"
 	default:
 		report["status"] = "stale"
-		report["oldest_age"] = oldest.Round(time.Minute).String()
-		report["hint"] = "Some resources are older than stale_after; run 'granola-pp-cli sync' to refresh."
+		if oldest > 0 {
+			report["oldest_age"] = oldest.Round(time.Minute).String()
+		}
+		if apiSyncErr != "" {
+			report["hint"] = fmt.Sprintf("Last API sync failed (%s); run 'granola-pp-cli sync' to refresh.", apiSyncErr)
+		} else {
+			report["hint"] = "Some resources are older than stale_after; run 'granola-pp-cli sync' to refresh."
+		}
 	}
 	return report
 }

@@ -5,6 +5,7 @@ package granola
 import (
 	"bytes"
 	"compress/gzip"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -31,11 +32,11 @@ const (
 
 // granolaUserAgent identifies the CLI to the internal API. Granola returns
 // "Unsupported client" without a recognizable User-Agent; the form
-// "Granola/<ver> (<os>; <client-name>)" passes the gate (bumped to 7.867.0
+// "Granola/<ver> (<os>; <client-name>)" passes the gate (bumped to 7.934.1
 // from live Granola desktop bundle inspection).
-const granolaClientVersion = "7.867.0"
+const granolaClientVersion = "7.934.1"
 const granolaPlatform = "darwin"
-const granolaUserAgent = "Granola/7.867.0 (macOS; granola-pp-cli)"
+const granolaUserAgent = "Granola/7.934.1 (macOS; granola-pp-cli)"
 
 // InternalClient is the typed wrapper for Granola's internal API. It is
 // auto-discovering: NewInternalClient reads the token from the Granola
@@ -80,7 +81,11 @@ func (c *InternalClient) SetBaseURL(u string) {
 // refresh-on-401, and the canonical Granola headers. Returns the raw
 // decompressed body bytes.
 func (c *InternalClient) post(path string, body any) ([]byte, error) {
-	return c.postTo(InternalBaseURL, path, body, nil)
+	return c.postContext(context.Background(), path, body)
+}
+
+func (c *InternalClient) postContext(ctx context.Context, path string, body any) ([]byte, error) {
+	return c.postToContext(ctx, InternalBaseURL, path, body, nil)
 }
 
 // postTo sends a JSON POST to a specific Granola backend shard host with
@@ -88,14 +93,24 @@ func (c *InternalClient) post(path string, body any) ([]byte, error) {
 // overridden the client base URL (such as in tests), all shard calls route to
 // that override instead of the live host.
 func (c *InternalClient) postTo(shardBaseURL, path string, body any, extraHeaders map[string]string) ([]byte, error) {
+	return c.postToContext(context.Background(), shardBaseURL, path, body, extraHeaders)
+}
+
+func (c *InternalClient) postToContext(ctx context.Context, shardBaseURL, path string, body any, extraHeaders map[string]string) ([]byte, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	base := shardBaseURL
 	if c.baseURL != "" && c.baseURL != InternalBaseURL {
 		base = c.baseURL
 	}
-	return c.postAttempt(base, path, body, extraHeaders, false)
+	return c.postAttemptContext(ctx, base, path, body, extraHeaders, false)
 }
 
-func (c *InternalClient) postAttempt(baseURL, path string, body any, extraHeaders map[string]string, isRetry bool) ([]byte, error) {
+func (c *InternalClient) postAttemptContext(ctx context.Context, baseURL, path string, body any, extraHeaders map[string]string, isRetry bool) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("granola %s: %w", path, err)
+	}
 	access, _, err := LoadAccessToken()
 	if err != nil {
 		return nil, err
@@ -105,7 +120,7 @@ func (c *InternalClient) postAttempt(baseURL, path string, body any, extraHeader
 	if err != nil {
 		return nil, fmt.Errorf("marshal request body: %w", err)
 	}
-	req, err := http.NewRequest("POST", baseURL+path, bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(ctx, "POST", baseURL+path, bytes.NewReader(payload))
 	if err != nil {
 		return nil, err
 	}
@@ -122,10 +137,12 @@ func (c *InternalClient) postAttempt(baseURL, path string, body any, extraHeader
 		}
 	}
 
-	// Pace requests via the AdaptiveLimiter. Granola's internal API has no
-	// published rate limit; the limiter starts at defaultInternalAPIRateLimit
-	// req/s and self-adjusts on observed 429s.
-	c.limiter.Wait()
+	// Pace requests via the AdaptiveLimiter while respecting ctx cancellation.
+	// Granola's internal API has no published rate limit; the limiter starts at
+	// defaultInternalAPIRateLimit req/s and self-adjusts on observed 429s.
+	if err := c.limiter.WaitContext(ctx); err != nil {
+		return nil, fmt.Errorf("granola %s: %w", path, err)
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -174,13 +191,13 @@ func (c *InternalClient) postAttempt(baseURL, path string, body any, extraHeader
 				c.refreshMu.Unlock()
 				return nil, fmt.Errorf("granola %s: 401 and no refresh token available: %w", path, rerr)
 			}
-			if _, err := RefreshAccessToken(refresh); err != nil {
+			if _, err := RefreshAccessTokenContext(ctx, refresh); err != nil {
 				c.refreshMu.Unlock()
 				return nil, fmt.Errorf("granola %s: refresh failed: %w", path, err)
 			}
 		}
 		c.refreshMu.Unlock()
-		return c.postAttempt(baseURL, path, body, extraHeaders, true)
+		return c.postAttemptContext(ctx, baseURL, path, body, extraHeaders, true)
 	}
 
 	if resp.StatusCode >= 400 {
@@ -265,6 +282,29 @@ func (c *InternalClient) GetDocuments(limit, offset int, includePanel bool) ([]D
 	return env.Docs, nil
 }
 
+// DocumentSetEntry is one entry in the /v1/get-document-set map.
+type DocumentSetEntry struct {
+	UpdatedAt string `json:"updated_at,omitempty"`
+	Owner     bool   `json:"owner,omitempty"`
+}
+
+// GetDocumentSetContext calls POST /v1/get-document-set and returns the
+// lightweight map of document ID -> metadata (including updated_at) for the
+// whole account in one round trip.
+func (c *InternalClient) GetDocumentSetContext(ctx context.Context) (map[string]DocumentSetEntry, error) {
+	raw, err := c.postContext(ctx, "/v1/get-document-set", map[string]any{})
+	if err != nil {
+		return nil, err
+	}
+	var env struct {
+		Documents map[string]DocumentSetEntry `json:"documents"`
+	}
+	if err := json.Unmarshal(raw, &env); err == nil && env.Documents != nil {
+		return env.Documents, nil
+	}
+	return nil, shapeError("/v1/get-document-set", raw)
+}
+
 // GetDocumentsPage calls /v2/get-documents and returns the full
 // response envelope including pagination flags (HasMore, NextCursor).
 // Callers that page through the endpoint should prefer this method so
@@ -273,11 +313,16 @@ func (c *InternalClient) GetDocuments(limit, offset int, includePanel bool) ([]D
 // and wrapped {docs:[]}) are handled; bare-array responses surface as
 // HasMore=false because the bare shape carries no pagination metadata.
 func (c *InternalClient) GetDocumentsPage(limit, offset int, includePanel bool) (GetDocumentsResponse, error) {
+	return c.GetDocumentsPageContext(context.Background(), limit, offset, includePanel)
+}
+
+// GetDocumentsPageContext is GetDocumentsPage with context cancellation support.
+func (c *InternalClient) GetDocumentsPageContext(ctx context.Context, limit, offset int, includePanel bool) (GetDocumentsResponse, error) {
 	if limit <= 0 {
 		limit = 100
 	}
 	body := GetDocumentsRequest{Limit: limit, Offset: offset, IncludeLastViewedPanel: includePanel}
-	raw, err := c.post("/v2/get-documents", body)
+	raw, err := c.postContext(ctx, "/v2/get-documents", body)
 	if err != nil {
 		return GetDocumentsResponse{}, err
 	}
@@ -294,8 +339,13 @@ func (c *InternalClient) GetDocumentsPage(limit, offset int, includePanel bool) 
 
 // GetDocumentsBatch calls /v1/get-documents-batch with the given ids.
 func (c *InternalClient) GetDocumentsBatch(ids []string) ([]Document, error) {
+	return c.GetDocumentsBatchContext(context.Background(), ids)
+}
+
+// GetDocumentsBatchContext is GetDocumentsBatch with context cancellation support.
+func (c *InternalClient) GetDocumentsBatchContext(ctx context.Context, ids []string) ([]Document, error) {
 	body := map[string]any{"document_ids": ids}
-	raw, err := c.post("/v1/get-documents-batch", body)
+	raw, err := c.postContext(ctx, "/v1/get-documents-batch", body)
 	if err != nil {
 		return nil, err
 	}
@@ -314,8 +364,13 @@ func (c *InternalClient) GetDocumentsBatch(ids []string) ([]Document, error) {
 
 // GetDocumentTranscript fetches the transcript for one doc.
 func (c *InternalClient) GetDocumentTranscript(id string) ([]TranscriptSegment, error) {
+	return c.GetDocumentTranscriptContext(context.Background(), id)
+}
+
+// GetDocumentTranscriptContext is GetDocumentTranscript with context cancellation support.
+func (c *InternalClient) GetDocumentTranscriptContext(ctx context.Context, id string) ([]TranscriptSegment, error) {
 	body := map[string]string{"document_id": id}
-	raw, err := c.post("/v1/get-document-transcript", body)
+	raw, err := c.postContext(ctx, "/v1/get-document-transcript", body)
 	if err != nil {
 		return nil, err
 	}
@@ -444,12 +499,17 @@ func (c *InternalClient) GetWorkspaces() ([]Workspace, error) {
 // the real remedy never reached the user. Only a 404 means "this surface is
 // not here"; every other 4xx is about the caller, not the path.
 func (c *InternalClient) GetDocumentLists() ([]DocumentListMetadata, error) {
-	raw, err := c.post(documentListsEndpoint, map[string]any{})
+	return c.GetDocumentListsContext(context.Background())
+}
+
+// GetDocumentListsContext is GetDocumentLists with context cancellation support.
+func (c *InternalClient) GetDocumentListsContext(ctx context.Context) ([]DocumentListMetadata, error) {
+	raw, err := c.postContext(ctx, documentListsEndpoint, map[string]any{})
 	if err != nil {
 		if !strings.Contains(err.Error(), documentListsNotImplemented) {
 			return nil, err
 		}
-		raw, err = c.post(documentListsLegacyEndpoint, map[string]any{})
+		raw, err = c.postContext(ctx, documentListsLegacyEndpoint, map[string]any{})
 		if err != nil {
 			return nil, err
 		}
@@ -495,7 +555,12 @@ type RecipeCatalog struct {
 // GetRecipes calls /v1/get-recipes. One call returns the whole catalog, so
 // unlike transcripts there is nothing to page or budget.
 func (c *InternalClient) GetRecipes() (RecipeCatalog, error) {
-	raw, err := c.post(recipesEndpoint, map[string]any{})
+	return c.GetRecipesContext(context.Background())
+}
+
+// GetRecipesContext is GetRecipes with context cancellation support.
+func (c *InternalClient) GetRecipesContext(ctx context.Context) (RecipeCatalog, error) {
+	raw, err := c.postContext(ctx, recipesEndpoint, map[string]any{})
 	if err != nil {
 		return RecipeCatalog{}, err
 	}
@@ -589,7 +654,12 @@ func parseRecipesUsage(raw json.RawMessage) map[string]RecipeUsage {
 // bare list; the envelope shapes are accepted too because every other
 // collection endpoint on this API has shipped both at some point.
 func (c *InternalClient) GetPanelTemplates() ([]PanelTemplate, error) {
-	raw, err := c.post(panelTemplatesEndpoint, map[string]any{})
+	return c.GetPanelTemplatesContext(context.Background())
+}
+
+// GetPanelTemplatesContext is GetPanelTemplates with context cancellation support.
+func (c *InternalClient) GetPanelTemplatesContext(ctx context.Context) ([]PanelTemplate, error) {
+	raw, err := c.postContext(ctx, panelTemplatesEndpoint, map[string]any{})
 	if err != nil {
 		return nil, err
 	}

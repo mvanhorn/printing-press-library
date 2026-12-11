@@ -34,7 +34,7 @@ func TestCatalogHydrateOnlyRunsOnTheDegradedPath(t *testing.T) {
 			return false
 		}
 		sel, ok := call.Fun.(*ast.SelectorExpr)
-		return ok && sel.Sel.Name == "HydrateCatalogFromAPI"
+		return ok && (sel.Sel.Name == "HydrateCatalogFromAPI" || sel.Sel.Name == "HydrateCatalogFromAPIContext")
 	})
 	if len(guards) != 1 {
 		t.Fatalf("%s calls HydrateCatalogFromAPI %d times, want exactly 1", syncCacheFile, len(guards))
