@@ -1,0 +1,270 @@
+{
+  "api_name": "swiss-transport",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "fahrplan",
+      "url": "https://github.com/the-compiler/fahrplan",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "sbb-tui",
+      "url": "https://github.com/necrom4/sbb-tui",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "public-transport-cli (spt_cli)",
+      "url": "https://github.com/sacovo/public-transport-cli",
+      "language": "Rust",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "opentransport-client",
+      "url": "https://github.com/minderjan/opentransport-client",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "transprt",
+      "url": "https://github.com/ghn/transprt",
+      "language": "Ruby",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:48:23Z",
+  "novel_features": [
+    {
+      "name": "Plan and price",
+      "command": "price",
+      "description": "Get the next connections between two stations with the full and half-fare ticket price in both classes, in one call.",
+      "rationale": "Chains the connection search into the national fare service, which no other tool does.",
+      "example": "swiss-transport-pp-cli price Bern Basel --count 2 --agent",
+      "why_it_matters": "Reach for this when a user asks what a trip costs; it avoids hand-passing a connection object into the fare endpoint.",
+      "group": "Cross-endpoint answers"
+    },
+    {
+      "name": "Next departures A to B",
+      "command": "next",
+      "description": "See the next few connections between two stations as one compact row each, with platform, delay, changes and crowding.",
+      "rationale": "Flattens nested connection sections into rows sized for agents and status bars.",
+      "example": "swiss-transport-pp-cli next Winterthur \"Zürich HB\" --count 3 --agent",
+      "why_it_matters": "Use this for 'when is the next train' questions; output is a few small rows, not a deep JSON tree.",
+      "group": "Commuter answers"
+    },
+    {
+      "name": "Transfer slack",
+      "command": "transfers",
+      "description": "See how many minutes you have at each change, with real-time delays applied, and which changes are tight or already missed.",
+      "rationale": "Computes per-change slack from section times and prognosis; the API exposes no such field.",
+      "example": "swiss-transport-pp-cli transfers Lausanne Zermatt --min-slack 4 --agent",
+      "why_it_matters": "Use this when a user asks whether they will make a connection.",
+      "group": "Commuter answers"
+    },
+    {
+      "name": "Station delay summary",
+      "command": "delays",
+      "description": "Count on-time, late and cancelled departures at a station, with median and worst delays.",
+      "rationale": "Aggregates the full board including cancelled journeys into a few numbers.",
+      "example": "swiss-transport-pp-cli delays \"Zürich HB\" --limit 40 --agent",
+      "why_it_matters": "Use this to answer 'is the network messed up right now' for a station without reading every departure.",
+      "group": "Commuter answers"
+    },
+    {
+      "name": "Follow a train",
+      "command": "follow",
+      "description": "See where a specific train is now: last stop passed, next stop, current delay and remaining stops.",
+      "rationale": "Compares the trip's stop list and real-time times with the clock.",
+      "example": "swiss-transport-pp-cli follow 707 --agent",
+      "why_it_matters": "Use this for 'where is IR 707' or 'is my train running' questions.",
+      "group": "Cross-endpoint answers"
+    },
+    {
+      "name": "Where to stand",
+      "command": "coach",
+      "description": "Find which platform sector to wait at for 1st class, bicycles, family, restaurant or wheelchair coaches on your next train.",
+      "rationale": "Joins the connection, its trip id and the train formation at your boarding stop.",
+      "example": "swiss-transport-pp-cli coach Bern Interlaken --want bicycle --agent",
+      "why_it_matters": "Use this when a user needs to know where on the platform to stand.",
+      "group": "Cross-endpoint answers"
+    },
+    {
+      "name": "Last connection home",
+      "command": "last",
+      "description": "Find the last connection of the day between two stations.",
+      "rationale": "Pages through late-evening results across the service-day boundary.",
+      "example": "swiss-transport-pp-cli last \"Zürich HB\" Winterthur --agent",
+      "why_it_matters": "Use this for 'what is the last train tonight' questions.",
+      "group": "Commuter answers"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Plan and price",
+      "command": "price",
+      "description": "Get the next connections between two stations with the full and half-fare ticket price in both classes, in one call.",
+      "rationale": "Chains the connection search into the national fare service, which no other tool does.",
+      "example": "swiss-transport-pp-cli price Bern Basel --count 2 --agent",
+      "why_it_matters": "Reach for this when a user asks what a trip costs; it avoids hand-passing a connection object into the fare endpoint.",
+      "group": "Cross-endpoint answers"
+    },
+    {
+      "name": "Next departures A to B",
+      "command": "next",
+      "description": "See the next few connections between two stations as one compact row each, with platform, delay, changes and crowding.",
+      "rationale": "Flattens nested connection sections into rows sized for agents and status bars.",
+      "example": "swiss-transport-pp-cli next Winterthur \"Zürich HB\" --count 3 --agent",
+      "why_it_matters": "Use this for 'when is the next train' questions; output is a few small rows, not a deep JSON tree.",
+      "group": "Commuter answers"
+    },
+    {
+      "name": "Transfer slack",
+      "command": "transfers",
+      "description": "See how many minutes you have at each change, with real-time delays applied, and which changes are tight or already missed.",
+      "rationale": "Computes per-change slack from section times and prognosis; the API exposes no such field.",
+      "example": "swiss-transport-pp-cli transfers Lausanne Zermatt --min-slack 4 --agent",
+      "why_it_matters": "Use this when a user asks whether they will make a connection.",
+      "group": "Commuter answers"
+    },
+    {
+      "name": "Station delay summary",
+      "command": "delays",
+      "description": "Count on-time, late and cancelled departures at a station, with median and worst delays.",
+      "rationale": "Aggregates the full board including cancelled journeys into a few numbers.",
+      "example": "swiss-transport-pp-cli delays \"Zürich HB\" --limit 40 --agent",
+      "why_it_matters": "Use this to answer 'is the network messed up right now' for a station without reading every departure.",
+      "group": "Commuter answers"
+    },
+    {
+      "name": "Follow a train",
+      "command": "follow",
+      "description": "See where a specific train is now: last stop passed, next stop, current delay and remaining stops.",
+      "rationale": "Compares the trip's stop list and real-time times with the clock.",
+      "example": "swiss-transport-pp-cli follow 707 --agent",
+      "why_it_matters": "Use this for 'where is IR 707' or 'is my train running' questions.",
+      "group": "Cross-endpoint answers"
+    },
+    {
+      "name": "Where to stand",
+      "command": "coach",
+      "description": "Find which platform sector to wait at for 1st class, bicycles, family, restaurant or wheelchair coaches on your next train.",
+      "rationale": "Joins the connection, its trip id and the train formation at your boarding stop.",
+      "example": "swiss-transport-pp-cli coach Bern Interlaken --want bicycle --agent",
+      "why_it_matters": "Use this when a user needs to know where on the platform to stand.",
+      "group": "Cross-endpoint answers"
+    },
+    {
+      "name": "Last connection home",
+      "command": "last",
+      "description": "Find the last connection of the day between two stations.",
+      "rationale": "Pages through late-evening results across the service-day boundary.",
+      "example": "swiss-transport-pp-cli last \"Zürich HB\" Winterthur --agent",
+      "why_it_matters": "Use this for 'what is the last train tonight' questions.",
+      "group": "Commuter answers"
+    }
+  ],
+  "narrative": {
+    "display_name": "Swiss public transport (transport.opendata.ch)",
+    "headline": "Swiss trains, trams, buses and boats from the terminal: connections, departure boards, delays, prices and where to stand on the platform.",
+    "value_prop": "Covers every transport.opendata.ch endpoint, including trip, formation and fare. Adds answers that take several calls by hand: price for plan-and-price, transfers for change slack, delays for a station summary, follow for a live train position and coach for the platform sector.",
+    "quickstart": [
+      {
+        "command": "swiss-transport-pp-cli doctor --dry-run",
+        "comment": "Confirms the CLI is installed; no key is needed."
+      },
+      {
+        "command": "swiss-transport-pp-cli locations --query Basel",
+        "comment": "Find a station and its id."
+      },
+      {
+        "command": "swiss-transport-pp-cli next Bern Basel --count 3",
+        "comment": "Next connections with platform and delay."
+      },
+      {
+        "command": "swiss-transport-pp-cli delays \"Zürich HB\"",
+        "comment": "How disrupted a station is right now."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "fare returns no price or HTTP 503",
+        "fix": "The fare service quota is spent for the minute or day; retry later, the connection itself is still valid."
+      },
+      {
+        "symptom": "coach says formation status pending",
+        "fix": "Formations publish about three hours before departure; rerun closer to departure or pass a later train."
+      },
+      {
+        "symptom": "Requests get slow or throttled",
+        "fix": "Avoid polling the same query every few seconds; real-time data refreshes about every 30 seconds."
+      }
+    ],
+    "when_to_use": "Use this CLI for any Swiss public transport question: finding stations, planning a journey, reading a departure board, checking delays, following a train, pricing a point-to-point ticket, or finding where a coach type stops on the platform. It needs no key.",
+    "anti_triggers": [
+      "Buying or booking tickets (the API only prices, it cannot sell)",
+      "Journeys entirely outside Switzerland",
+      "Saver tickets, regional passes or children's fares (not covered by the fare service)"
+    ],
+    "recipes": [
+      {
+        "title": "Price the next trains",
+        "command": "swiss-transport-pp-cli price Bern Basel --count 2 --agent",
+        "explanation": "Connections with 1st and 2nd class full and half-fare prices."
+      },
+      {
+        "title": "Narrow a connection search",
+        "command": "swiss-transport-pp-cli connections --from Lausanne --to Genève --limit 2 --agent --select connections.from.departure,connections.to.arrival,connections.duration",
+        "explanation": "Keeps only departure, arrival and duration from the deeply nested connection objects."
+      },
+      {
+        "title": "Will I make my change?",
+        "command": "swiss-transport-pp-cli transfers Lausanne Zermatt --agent",
+        "explanation": "Minutes of slack at each change, flagged when tight."
+      },
+      {
+        "title": "Where to wait with a bike",
+        "command": "swiss-transport-pp-cli coach Bern Interlaken --want bicycle",
+        "explanation": "Platform and sector of the bicycle coach on the next train."
+      }
+    ],
+    "trigger_phrases": [
+      "next train from Bern to Basel",
+      "SBB departures Zürich HB",
+      "how much is the train to Geneva",
+      "is my Swiss train delayed",
+      "where does the bike coach stop",
+      "use swiss-transport",
+      "run swiss-transport-pp-cli"
+    ]
+  },
+  "homepage": "https://transport.opendata.ch"
+}
