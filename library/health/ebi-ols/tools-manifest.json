@@ -1,0 +1,801 @@
+{
+  "api_name": "ebi-ols",
+  "base_url": "https://www.ebi.ac.uk/ols4/api",
+  "description": "Look up any biomedical ontology term by CURIE or IRI, walk its hierarchy, and pull its cross-references without hand-encoding IRIs.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "individuals_get",
+      "description": "Get an individual by IRI. Required: onto, iri. Returns the Property.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/individuals/{iri}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Individual IRI",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "individuals_list",
+      "description": "List individuals in an ontology. Required: onto. Optional: page, size (default: 20). Returns array of Property.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/individuals",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "ontologies_get",
+      "description": "Get one ontology's metadata (title, version, term counts, load status). Required: onto. Returns the Ontology.",
+      "method": "GET",
+      "path": "/ontologies/{onto}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ontologies_list",
+      "description": "List ontologies loaded in OLS. Optional: page, size (default: 20), lang. Returns array of Ontology.",
+      "method": "GET",
+      "path": "/ontologies",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "location": "query",
+          "description": "Language code, e.g. en"
+        }
+      ]
+    },
+    {
+      "name": "properties_get",
+      "description": "Get a property by IRI. Required: onto, iri. Returns the Property.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/properties/{iri}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Property IRI, e.g. http://purl.obolibrary.org/obo/BFO_0000050",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "properties_list",
+      "description": "List properties in an ontology. Required: onto. Optional: page, size (default: 20). Returns array of Property.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/properties",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "stats_get",
+      "description": "Index-wide counts (ontologies, classes, properties, individuals) and last load time. Returns the Stats.",
+      "method": "GET",
+      "path": "/v2/stats",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "terms_ancestors",
+      "description": "All is-a ancestors of a term. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/ancestors",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_children",
+      "description": "Direct is-a children of a term. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/children",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_defining",
+      "description": "Find a term in its defining ontology only (by IRI, CURIE or short form). Optional: iri, obo_id, short_form (plus 2 more). Returns array of Term.",
+      "method": "GET",
+      "path": "/terms/findByIdAndIsDefiningOntology",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "query",
+          "description": "Term IRI"
+        },
+        {
+          "name": "obo_id",
+          "type": "string",
+          "location": "query",
+          "description": "CURIE, e.g. MONDO:0005148"
+        },
+        {
+          "name": "short_form",
+          "type": "string",
+          "location": "query",
+          "description": "Short form"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_descendants",
+      "description": "All is-a descendants of a term. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/descendants",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_find",
+      "description": "Find a term by IRI, CURIE or short form across every ontology that contains it. Optional: iri, obo_id, short_form (plus 2 more). Returns array of Term.",
+      "method": "GET",
+      "path": "/terms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "query",
+          "description": "Term IRI"
+        },
+        {
+          "name": "obo_id",
+          "type": "string",
+          "location": "query",
+          "description": "CURIE, e.g. HP:0001250"
+        },
+        {
+          "name": "short_form",
+          "type": "string",
+          "location": "query",
+          "description": "Short form, e.g. HP_0001250"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_get",
+      "description": "Get a term by IRI within an ontology. Required: onto, iri. Returns the Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "terms_hierarchical-ancestors",
+      "description": "Ancestors including part_of and other hierarchical relations. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/hierarchicalAncestors",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_hierarchical-children",
+      "description": "Children including part_of and other hierarchical relations. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/hierarchicalChildren",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_hierarchical-descendants",
+      "description": "Descendants including part_of and other hierarchical relations. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/hierarchicalDescendants",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_hierarchical-parents",
+      "description": "Parents including part_of and other hierarchical relations. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/hierarchicalParents",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_list",
+      "description": "List terms in an ontology, or filter by --iri, --obo-id or --short-form. Required: onto. Optional: iri, obo_id, short_form (plus 2 more). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by term IRI"
+        },
+        {
+          "name": "obo_id",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by CURIE, e.g. GO:0008150"
+        },
+        {
+          "name": "short_form",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by short form, e.g. GO_0008150"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_parents",
+      "description": "Direct is-a parents of a term. Required: onto, iri. Optional: page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/{iri}/parents",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "iri",
+          "type": "string",
+          "location": "path",
+          "description": "Term IRI, e.g. http://purl.obolibrary.org/obo/GO_0008150. The CLI double URL-encodes it for...",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_roots",
+      "description": "Root terms of an ontology. Required: onto. Optional: include-obsoletes, page, size (default: 20). Returns array of Term.",
+      "method": "GET",
+      "path": "/ontologies/{onto}/terms/roots",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "onto",
+          "type": "string",
+          "location": "path",
+          "description": "Ontology ID, e.g. go, hp, mondo, efo, chebi",
+          "required": true
+        },
+        {
+          "name": "include-obsoletes",
+          "wire_name": "includeObsoletes",
+          "type": "bool",
+          "location": "query",
+          "description": "Include obsolete roots"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Zero-based page number"
+        },
+        {
+          "name": "size",
+          "type": "int",
+          "location": "query",
+          "description": "Page size (max 500)"
+        }
+      ]
+    },
+    {
+      "name": "terms_search",
+      "description": "Full-text search for terms across ontologies (Solr). Required: q. Optional: ontology, type, exact (plus 7 more). Returns array of SearchDoc.",
+      "method": "GET",
+      "path": "/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "ontology",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology IDs to restrict to, e.g. hp,mondo"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Entity type filter"
+        },
+        {
+          "name": "exact",
+          "type": "bool",
+          "location": "query",
+          "description": "Exact label/synonym match only"
+        },
+        {
+          "name": "obsoletes",
+          "type": "bool",
+          "location": "query",
+          "description": "Include obsolete terms"
+        },
+        {
+          "name": "local",
+          "type": "bool",
+          "location": "query",
+          "description": "Only terms defined in the ontology (not imported)"
+        },
+        {
+          "name": "children-of",
+          "wire_name": "childrenOf",
+          "type": "string",
+          "location": "query",
+          "description": "Restrict to descendants (is-a) of this IRI"
+        },
+        {
+          "name": "all-children-of",
+          "wire_name": "allChildrenOf",
+          "type": "string",
+          "location": "query",
+          "description": "Restrict to hierarchical descendants of this IRI"
+        },
+        {
+          "name": "query-fields",
+          "wire_name": "queryFields",
+          "type": "string",
+          "location": "query",
+          "description": "Fields to match, e.g. label,synonym"
+        },
+        {
+          "name": "rows",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results"
+        },
+        {
+          "name": "start",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset"
+        }
+      ]
+    },
+    {
+      "name": "terms_select",
+      "description": "Fast typeahead term lookup returning label, CURIE and IRI. Required: q. Optional: ontology, type, rows (default: 10). Returns array of SearchDoc.",
+      "method": "GET",
+      "path": "/select",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Partial text",
+          "required": true
+        },
+        {
+          "name": "ontology",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology IDs"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Entity type filter"
+        },
+        {
+          "name": "rows",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results"
+        }
+      ]
+    },
+    {
+      "name": "terms_suggest",
+      "description": "Autocomplete suggestions for a partial term label. Required: q. Optional: ontology, rows (default: 10). Returns array of Suggestion.",
+      "method": "GET",
+      "path": "/suggest",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Partial text",
+          "required": true
+        },
+        {
+          "name": "ontology",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology IDs"
+        },
+        {
+          "name": "rows",
+          "type": "int",
+          "location": "query",
+          "description": "Number of suggestions"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Batch term resolver",
+      "command": "resolve",
+      "description": "Turn CURIEs, IRIs or exact labels into canonical defining-ontology terms, with obsolete status and replacement."
+    },
+    {
+      "name": "Lineage path view",
+      "command": "lineage",
+      "description": "See every path from a term up to its ontology roots, not just a flat ancestor list."
+    },
+    {
+      "name": "Unified xrefs view",
+      "command": "xrefs",
+      "description": "Get one normalized, de-duplicated list of a term's cross-references, filterable by prefix."
+    },
+    {
+      "name": "Cross-ontology map",
+      "command": "map",
+      "description": "Translate a term into a named target ontology and see how the match was found."
+    },
+    {
+      "name": "Subsumption check",
+      "command": "is-a",
+      "description": "Check whether terms fall under a category, with the path that proves it and a failing exit code when one does not."
+    },
+    {
+      "name": "Common ancestor",
+      "command": "common-ancestor",
+      "description": "Find the most specific ancestor two or more terms share."
+    }
+  ]
+}

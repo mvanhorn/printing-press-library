@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/ebi-ols-pp-cli
+/ebi-ols-pp-cli.exe
+/ebi-ols-pp-mcp
+/ebi-ols-pp-mcp.exe
+/bin/
+/build/
+/dist/
