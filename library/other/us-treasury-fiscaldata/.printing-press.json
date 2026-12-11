@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T10:12:35.471391Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "us-treasury-fiscaldata",
+  "display_name": "U.S. Treasury Fiscal Data",
+  "cli_name": "us-treasury-fiscaldata-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:054800aa0f3b0a8ec90df7ff1645b105eb9b480fca9efd32b24f0900360748e6",
+  "run_id": "20261205-011314-d82c883a",
+  "category": "other",
+  "description": "Every U.S. Treasury Fiscal Data table as a command, plus answers like debt change, debt-limit headroom and FX as-of rates.",
+  "homepage": "https://fiscaldata.treasury.gov/",
+  "mcp_binary": "us-treasury-fiscaldata-pp-mcp",
+  "mcp_tool_count": 186,
+  "mcp_public_tool_count": 186,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Debt change between dates",
+      "command": "debt change",
+      "description": "Total public debt on one or two dates, with weekends and holidays snapped to the latest published record on or before each date, plus the dollar and percent change."
+    },
+    {
+      "name": "FX rate as of a date",
+      "command": "fx rate",
+      "description": "The Treasury reporting exchange rate in effect for a currency on any date, optionally converting an amount to dollars."
+    },
+    {
+      "name": "Debt-limit headroom",
+      "command": "debt limit",
+      "description": "The statutory debt limit, the debt subject to it, and the remaining headroom from the Daily Treasury Statement."
+    },
+    {
+      "name": "Fiscal year-to-date deficit",
+      "command": "deficit ytd",
+      "description": "Fiscal year-to-date receipts, outlays and deficit next to the same months of the prior fiscal year."
+    },
+    {
+      "name": "TGA cash balance",
+      "command": "cash balance",
+      "description": "Treasury General Account closing balance by day with the day-over-day change."
+    },
+    {
+      "name": "Table field dictionary",
+      "command": "catalog fields",
+      "description": "Field names, labels, data types and definitions for any table, looked up by API path or command name."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Debt change between dates",
+      "command": "debt change",
+      "description": "Total public debt on one or two dates, with weekends and holidays snapped to the latest published record on or before each date, plus the dollar and percent change."
+    },
+    {
+      "name": "FX rate as of a date",
+      "command": "fx rate",
+      "description": "The Treasury reporting exchange rate in effect for a currency on any date, optionally converting an amount to dollars."
+    },
+    {
+      "name": "Debt-limit headroom",
+      "command": "debt limit",
+      "description": "The statutory debt limit, the debt subject to it, and the remaining headroom from the Daily Treasury Statement."
+    },
+    {
+      "name": "Fiscal year-to-date deficit",
+      "command": "deficit ytd",
+      "description": "Fiscal year-to-date receipts, outlays and deficit next to the same months of the prior fiscal year."
+    },
+    {
+      "name": "TGA cash balance",
+      "command": "cash balance",
+      "description": "Treasury General Account closing balance by day with the day-over-day change."
+    },
+    {
+      "name": "Table field dictionary",
+      "command": "catalog fields",
+      "description": "Field names, labels, data types and definitions for any table, looked up by API path or command name."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 89,
+    "total": 89,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 97,
+      "grade": "A",
+      "total": 97
+    }
+  }
+}
