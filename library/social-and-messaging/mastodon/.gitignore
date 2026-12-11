@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/mastodon-pp-cli
+/mastodon-pp-cli.exe
+/mastodon-pp-mcp
+/mastodon-pp-mcp.exe
+/bin/
+/build/
+/dist/
