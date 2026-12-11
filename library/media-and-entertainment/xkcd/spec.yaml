@@ -1,0 +1,91 @@
+name: xkcd
+description: "xkcd webcomic JSON interface: latest comic, comic by number, and comic metadata (title, alt text, transcript, image URL, date)."
+version: "0.1.0"
+category: media-and-entertainment
+base_url: "https://xkcd.com"
+health_check_path: "/info.0.json"
+auth:
+  type: none
+learn:
+  ticker_patterns:
+    - "^[0-9]{1,5}$"
+  synonyms:
+    "newest": "latest"
+    "current": "latest"
+    "title text": "alt text"
+    "hover text": "alt text"
+  entity_lookup_seeds:
+    comic:
+      - canonical: Standards
+        aliases: ["927", competing standards, "14 competing standards"]
+      - canonical: Password Strength
+        aliases: ["936", correct horse battery staple]
+      - canonical: Exploits of a Mom
+        aliases: ["327", bobby tables, little bobby tables]
+      - canonical: Dependency
+        aliases: ["2347", nebraska, random person in nebraska]
+      - canonical: Compiling
+        aliases: ["303", my code's compiling]
+resources:
+  comics:
+    description: "Fetch xkcd comics from the official JSON interface"
+    endpoints:
+      latest:
+        method: GET
+        path: "/info.0.json"
+        description: "Get the current (latest) comic"
+        example: "  xkcd-pp-cli comics latest"
+        response:
+          type: object
+          item: Comic
+      get:
+        method: GET
+        path: "/{num}/info.0.json"
+        description: "Get a comic by number (comic 404 intentionally does not exist)"
+        example: "  xkcd-pp-cli comics get 614"
+        happy_args: "num=614"
+        params:
+          - name: num
+            type: int
+            required: true
+            positional: true
+            description: "Comic number, e.g. 614"
+        response:
+          type: object
+          item: Comic
+types:
+  Comic:
+    fields:
+      - name: num
+        type: int
+        description: "Comic number"
+      - name: title
+        type: string
+        description: "Comic title"
+      - name: safe_title
+        type: string
+        description: "Title without markup"
+      - name: alt
+        type: string
+        description: "Alt (title/hover) text"
+      - name: transcript
+        type: string
+        description: "Transcript (often empty for newer comics)"
+      - name: img
+        type: string
+        description: "Image URL"
+      - name: link
+        type: string
+        description: "Optional link (interactive or special comics)"
+      - name: news
+        type: string
+        description: "Optional news blurb"
+      - name: year
+        type: string
+        description: "Publication year"
+      - name: month
+        type: string
+        description: "Publication month (1-12, no zero padding)"
+      - name: day
+        type: string
+        description: "Publication day (no zero padding)"
