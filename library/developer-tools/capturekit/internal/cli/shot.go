@@ -36,7 +36,7 @@ func newNovelShotCmd(flags *rootFlags) *cobra.Command {
 		Use:   "shot [url]",
 		Short: "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again.",
 		Long: `Save a screenshot or PDF of one URL to a file named after the page and options
-(capturekit-dev_pricing_iphone-14-pro.png), or to --output. When the local
+(capturekit-dev_pricing-<hash>_iphone-14-pro.png), or to --output. When the local
 history holds a capture of the same URL with the same options younger than
 --reuse-within, its bytes are copied for free; otherwise one capture is made
 (1 credit) and kept for later reuse, diff and history.

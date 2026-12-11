@@ -39,15 +39,15 @@ type markdownView struct {
 	FetchFailures []fetchFailure `json:"fetch_failures,omitempty"`
 }
 
-// markdownPath maps a URL to <dir>/<host>/<path>.md ("index" for the root).
+// markdownPath maps a URL to <dir>/<host>/<path>-<hash>.md ("index" for the
+// root); hash is the first 8 hex characters of the canonical URL's SHA-256.
 func markdownPath(dir, pageURL string) string {
 	u, _ := url.Parse(canonicalURL(pageURL))
-	host, name := "page", "index"
+	host := "page"
 	if u != nil {
 		host = firstNonEmpty(slugify(strings.TrimPrefix(u.Hostname(), "www."), 80), "page")
-		name = urlPathSlug(u, 120, name)
 	}
-	return filepath.Join(dir, host, name+".md")
+	return filepath.Join(dir, host, urlPathSlug(pageURL, u, 120, "index")+".md")
 }
 
 // yamlString quotes a value for YAML front matter (JSON strings are valid YAML).
@@ -108,7 +108,7 @@ func newNovelMarkdownCmd(flags *rootFlags) *cobra.Command {
 		Use:   "markdown [url...]",
 		Short: "Turn URLs into Markdown files with provenance front matter; unchanged pages keep their files (each URL still costs 1 credit).",
 		Long: `Fetch each URL's main content as Markdown (content with include_markdown and
-Defuddle cleanup, 1 credit per URL) and write <dir>/<host>/<path>.md with
+Defuddle cleanup, 1 credit per URL) and write <dir>/<host>/<path>-<hash>.md with
 YAML front matter: url, title, description, fetched_at, source and
 content_sha256. A file whose content hash is unchanged is not rewritten, so
 indexers can skip it; --force rewrites anyway. URLs come from the
@@ -234,7 +234,7 @@ link changes; use 'page-diff' instead.`,
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&flagDir, "dir", "corpus", "Folder that receives <host>/<path>.md files")
+	cmd.Flags().StringVar(&flagDir, "dir", "corpus", "Folder that receives <host>/<path>-<hash>.md files")
 	cmd.Flags().StringVar(&flagFile, "file", "", "File with one URL per line (# comments allowed)")
 	cmd.Flags().BoolVar(&flagForce, "force", false, "Rewrite files even when the content hash is unchanged")
 	return cmd

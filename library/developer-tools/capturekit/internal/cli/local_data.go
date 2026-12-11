@@ -135,6 +135,16 @@ func collectLocalDataTargets(kinds map[string]bool) ([]localDataTarget, error) {
 			return nil, err
 		}
 		targets = append(targets, found...)
+		// Stored capture bytes (captures/<sha[:2]>/<sha>.<ext>) sit beside the
+		// store database; erasing the store must erase them too.
+		capturesDir := blobDir()
+		info, err := os.Lstat(capturesDir)
+		switch {
+		case err == nil && info.IsDir():
+			targets = append(targets, localDataTarget{Kind: localDataKindStore, Path: capturesDir, Bytes: localTreeBytes(capturesDir), dir: true})
+		case err != nil && !errors.Is(err, fs.ErrNotExist):
+			return nil, fmt.Errorf("inspect stored captures: %w", err)
+		}
 	}
 	if want(localDataKindCache) {
 		dir, err := cliutil.CacheDir()

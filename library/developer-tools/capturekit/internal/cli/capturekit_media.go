@@ -35,6 +35,8 @@ import (
 
 // optionNoise are params that do not change the captured pixels: the target
 // URL itself, delivery (S3), server cache, projection and transport flags.
+// The proxy is listed so its raw value (often with credentials) is never
+// stored; withProxyID puts a private hash of it back into the identity.
 var optionNoise = map[string]bool{
 	"url": true, "fields": true, "is_async": true, "soft_fail": true, "cache": true, "cache_ttl": true,
 	"proxy": true, "s3_secret_key": true, "s3_access_key_id": true, "s3_bucket": true, "s3_object_key": true,
@@ -70,7 +72,49 @@ func canonicalCaptureOptions(params map[string]string) map[string]string {
 		}
 		out[k] = v
 	}
-	return out
+	return withProxyID(out, params)
+}
+
+// proxyIDKey holds a private hash of the proxy in a capture's or document's
+// identity: a page fetched through another proxy (another country, another
+// price) is another result, but the proxy URL and its credentials are never
+// stored.
+const proxyIDKey = "proxy_id"
+
+// proxyID returns the identity hash of a proxy value, "" for none.
+func proxyID(v string) string {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return ""
+	}
+	return sha256Hex([]byte("capturekit-pp-cli proxy\x00" + v))[:16]
+}
+
+// withProxyID adds proxy_id to opts when params name a proxy, or when the
+// running command was given --proxy (the hook keeps that value out of the
+// request params). It returns opts.
+func withProxyID(opts, params map[string]string) map[string]string {
+	v := ""
+	for k, pv := range params {
+		if strings.EqualFold(strings.TrimSpace(k), "proxy") && strings.TrimSpace(pv) != "" {
+			v = pv
+		}
+	}
+	if v == "" {
+		stashMu.Lock()
+		v = stashedParams["proxy"]
+		stashMu.Unlock()
+	}
+	if id := proxyID(v); id != "" {
+		opts[proxyIDKey] = id
+	}
+	return opts
+}
+
+// identityParams are the stored, comparable params of a call: cleanParams
+// (no secrets) plus proxy_id.
+func identityParams(params map[string]string) map[string]string {
+	return withProxyID(cleanParams(params), params)
 }
 
 // captureOptionsHash identifies a capture by its canonical URL and options.
@@ -330,7 +374,7 @@ func saveDocument(ctx context.Context, db *store.Store, kind string, params map[
 	canon, _ := json.Marshal(m["data"])
 	pageURL := canonicalURL(params["url"])
 	opts := map[string]string{}
-	for k, v := range cleanParams(params) {
+	for k, v := range identityParams(params) {
 		if k != "url" && !optionNoise[k] {
 			opts[k] = v
 		}
@@ -402,22 +446,16 @@ func recordChange(ctx context.Context, db *store.Store, kind, pageURL string, pr
 
 var slugUnsafe = regexp.MustCompile(`[^a-z0-9]+`)
 
-// plainPath matches URL paths that slugify maps one-to-one: lowercase
-// segments of letters and digits, no empty segment and no trailing slash.
-var plainPath = regexp.MustCompile(`^(/[a-z0-9]+)+$`)
-
-// urlPathSlug turns a URL's path into a file-name part. When the slug could
-// collide with another URL's (a query string, folded characters, a cut), a
-// short hash of the path and query keeps the names apart.
-func urlPathSlug(u *url.URL, max int, fallback string) string {
-	slug := firstNonEmpty(slugify(u.Path, max), fallback)
-	if u.RawQuery == "" && (u.Path == "" || u.Path == "/") {
-		return fallback
+// urlPathSlug turns a URL's path into a file-name part followed by a short
+// hash of the whole canonical URL, so URLs whose host, path or query fold to
+// the same slug (a.b.example and a-b.example, ?id=1 and ?id=2) never share a
+// file name.
+func urlPathSlug(pageURL string, u *url.URL, max int, fallback string) string {
+	slug := fallback
+	if u != nil {
+		slug = firstNonEmpty(slugify(u.Path, max), fallback)
 	}
-	if u.RawQuery == "" && plainPath.MatchString(u.Path) && slug != fallback && len(slugify(u.Path, 0)) <= max {
-		return slug
-	}
-	return slug + "-" + sha256Hex([]byte(u.EscapedPath() + "?" + u.RawQuery))[:8]
+	return slug + "-" + sha256Hex([]byte(canonicalURL(pageURL)))[:8]
 }
 
 // slugify keeps lowercase letters and digits, joined by single dashes.
@@ -429,16 +467,17 @@ func slugify(s string, max int) string {
 	return s
 }
 
-// captureFileName builds "<host>_<path>_<variant>.<ext>", for example
-// capturekit-dev_pricing_iphone-14-pro.png. variant is the device, a
-// WIDTHxHEIGHT viewport or "desktop"; "-full" marks full-page captures.
+// captureFileName builds "<host>_<path>-<hash>_<variant>.<ext>", for example
+// capturekit-dev_pricing-1a2b3c4d_iphone-14-pro.png; hash is the first 8
+// hex characters of the SHA-256 of the canonical URL. variant is the device,
+// a WIDTHxHEIGHT viewport or "desktop"; "-full" marks full-page captures.
 func captureFileName(pageURL string, opts map[string]string, ext string) string {
 	u, _ := url.Parse(canonicalURL(pageURL))
-	hostPart, pathPart := "site", "home"
+	hostPart := "site"
 	if u != nil {
 		hostPart = firstNonEmpty(slugify(strings.TrimPrefix(u.Hostname(), "www."), 60), hostPart)
-		pathPart = urlPathSlug(u, 60, pathPart)
 	}
+	pathPart := urlPathSlug(pageURL, u, 60, "home")
 	variant := "desktop"
 	switch {
 	case opts["device"] != "":

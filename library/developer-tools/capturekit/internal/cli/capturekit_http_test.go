@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"image/color"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -25,6 +26,7 @@ type mockCK struct {
 	mu       sync.Mutex
 	hits     map[string]int
 	queries  []string
+	bodies   []string
 	png      []byte
 	title    string
 	external []any
@@ -34,6 +36,10 @@ func (m *mockCK) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	m.mu.Lock()
 	m.hits[r.URL.Path]++
 	m.queries = append(m.queries, r.URL.RawQuery)
+	if r.Body != nil {
+		b, _ := io.ReadAll(r.Body)
+		m.bodies = append(m.bodies, string(b))
+	}
 	png, title, ext := m.png, m.title, m.external
 	m.mu.Unlock()
 	switch r.URL.Path {

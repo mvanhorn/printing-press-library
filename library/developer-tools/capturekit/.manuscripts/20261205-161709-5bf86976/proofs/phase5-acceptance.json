@@ -12,32 +12,32 @@
   "live_happy_path_runs": [
     {
       "command": "diff",
-      "source_fingerprint": "d01fbd32f179dbe3a2e3a2f11357d2130a7423c37b29e23592881f3d7ec6b3d3",
-      "ran_at": "2026-12-10T22:20:06.108091Z",
+      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
+      "ran_at": "2026-12-11T12:18:07.438786Z",
       "reused": true
     },
     {
       "command": "markdown",
-      "source_fingerprint": "d01fbd32f179dbe3a2e3a2f11357d2130a7423c37b29e23592881f3d7ec6b3d3",
-      "ran_at": "2026-12-10T22:20:06.108091Z",
+      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
+      "ran_at": "2026-12-11T12:18:07.438786Z",
       "reused": true
     },
     {
       "command": "matrix",
-      "source_fingerprint": "d01fbd32f179dbe3a2e3a2f11357d2130a7423c37b29e23592881f3d7ec6b3d3",
-      "ran_at": "2026-12-10T22:20:06.108091Z",
+      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
+      "ran_at": "2026-12-11T12:18:07.438786Z",
       "reused": true
     },
     {
       "command": "page-diff",
-      "source_fingerprint": "d01fbd32f179dbe3a2e3a2f11357d2130a7423c37b29e23592881f3d7ec6b3d3",
-      "ran_at": "2026-12-10T22:20:06.108091Z",
+      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
+      "ran_at": "2026-12-11T12:18:07.438786Z",
       "reused": true
     },
     {
       "command": "shot",
-      "source_fingerprint": "d01fbd32f179dbe3a2e3a2f11357d2130a7423c37b29e23592881f3d7ec6b3d3",
-      "ran_at": "2026-12-10T22:20:06.108091Z",
+      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
+      "ran_at": "2026-12-11T12:18:07.438786Z",
       "reused": true
     }
   ],
@@ -45,7 +45,7 @@
     "type": "api_key",
     "api_key_available": true
   },
-  "source_fingerprint": "d01fbd32f179dbe3a2e3a2f11357d2130a7423c37b29e23592881f3d7ec6b3d3",
+  "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
   "source_files": {
     "cmd/capturekit-pp-cli/main.go": "8cc2c2190f4f0f9de8c40ba5804edb1563fad556c14691794b7ac29c94a1c087",
     "cmd/capturekit-pp-mcp/http_auth_test.go": "af47107fdddcb02e358d15a8f67d57288e16a03825307ad06f499cd948ebdec6",
@@ -56,12 +56,12 @@
     "internal/cli/agent_context.go": "4a20d89c18cc604a121fd9dcd509184f190f1258126c5948535cfc043a520407",
     "internal/cli/analyze_5xx_test.go": "6c3dfbc0d51deefffec78db16380bac661bee823527cc4517d717538cfcc284c",
     "internal/cli/auth.go": "b6510ad8a1f07e10579d6788091fef1e895182bd0b8f813debf95b1bdf1d69bb",
-    "internal/cli/batch.go": "1b609a10e7585dd05b2daf4cea7c2b5e40529b88c350e1857fe83718f6af6eb8",
-    "internal/cli/capturekit_core.go": "56037a6407cae3104991fa9e9004c499156de1bcae590c17aa45988f19bd4a43",
+    "internal/cli/batch.go": "df368f538daa2367f1422c09f824b903bcc9af901d4f59faf027725bda56f80f",
+    "internal/cli/capturekit_core.go": "f6a13308353cb5079cc64f6ea7056917840cc519a5f9686b07ca2077a153e738",
     "internal/cli/capturekit_flags.go": "4083b33836ecdb7d751b94604df9a78f041e6153055a7ecfbb5c772f0a0db19d",
-    "internal/cli/capturekit_http_test.go": "e14373754b46cfafb553a8f93591c186604a21b752384f4d91bbe3dd1dad095c",
-    "internal/cli/capturekit_logic_test.go": "5679df2677e99fae9a32bfb70ca87f2a4cfcb1b2c0c3f7a3f9c07ab310e3c287",
-    "internal/cli/capturekit_media.go": "f86162abc4cfff33a3b55a5956c87540725f7fcd2674c594b433594f87a10b48",
+    "internal/cli/capturekit_http_test.go": "725907d8cd82dcd115298ddbab81764b0ef6365821e7d1762c429d3da3a9da02",
+    "internal/cli/capturekit_logic_test.go": "b1ab4227188df6c5772233c698f5380ca31b0ff967954964a22af1b081111c0d",
+    "internal/cli/capturekit_media.go": "3d85a1525b75a10749dfe6897ed68b3b6142b280ce1baa75f220dc534a9b3482",
     "internal/cli/capturekit_util.go": "8bee3d449055707bb968eb9f58c311443244e979a3536a5e9dd37d72330635e0",
     "internal/cli/channel_workflow.go": "43e74c0f7e34581c45deae88348ac60fe7c42da0085f02db094d5b065202091c",
     "internal/cli/data_source.go": "df434fcddd0e91c5d8bd52b447d16170faa69c5b27606f004c8bd9512c85f655",
@@ -84,8 +84,8 @@
     "internal/cli/learnings_candidates_test.go": "c0885ad1501deb135adc8682ea161ef78950eb0d4b98458848ce18c9019bb895",
     "internal/cli/learnings_stats.go": "6dbf712ee3b225a32795c16b8ec00178a1d61da34c62536f0a4c25b525396b6e",
     "internal/cli/learnings_stats_test.go": "2ce23687975344508707e49a8e9b3fb42fed69eb00fc1e2975fad6fbd0aa3e3a",
-    "internal/cli/local_data.go": "5e264375c14f68d32f1b2c6eaff48f4403efc7ff703eae87f5f831035301c2bf",
-    "internal/cli/markdown.go": "72ecf95d175d996501172bb45a21baac39c31920a5f9cfee185596ab59a41b8a",
+    "internal/cli/local_data.go": "c63f7e72fe34a86bfd2cb93f87a6af17a86dae9620655f2f9632365c8acca509",
+    "internal/cli/markdown.go": "0c5060b307dc5f83157ad28901ad7695c021cc9daf786fbca8495ab8e63b9f3f",
     "internal/cli/markdown_test.go": "3b4623dcf8f3c72f3b764ea1b8d944121ec8df3d61773e391e63ac6e716097f0",
     "internal/cli/matrix.go": "d7c416b3b5ea53a0b6d2d21eea0f1e38d28e7365091077881d76fe35b83813bc",
     "internal/cli/matrix_test.go": "419fccf476da849f0823093bd76dc01dcbed6b0377c0de06714561f1ee2c75f1",
@@ -108,9 +108,10 @@
     "internal/cli/promoted_usage.go": "5adc845c8233bb2965ed53377f0bc3474adbc6f2bef43045609c4477c1ac6340",
     "internal/cli/promoted_website.go": "67f77090b45122220a64947a01a0bda3bf594a6fcfbca2bc2eb1a5c1fc91dcdf",
     "internal/cli/request.go": "9d4e17060d7f7eb343d8b1084fab18b25fbc286391ba683ae359a10b718d8023",
+    "internal/cli/review_fixes_test.go": "a9cae3344a2630750835ffd4e8bc660629be27feebc7f4c6885202b34eb807ae",
     "internal/cli/root.go": "7b50f57f7fdb56d0a87c6f0217765618b92e41a8dc526664090ed45540938575",
     "internal/cli/root_test.go": "1d02baff603572f04a38c4b9b802b735b947c0c00094d69addc09bb2c696a0ed",
-    "internal/cli/shot.go": "1eccac45b544de7dc81b1f1102920f24158adf1924aef5c1443c95a9a04d43c2",
+    "internal/cli/shot.go": "15cf389d5a1e4b58c74a3605ec49dcc58bda4a4515842186f04b1bb7df51c801",
     "internal/cli/shot_test.go": "6c356168d89e85776e5e6d9affc76b648086a1b6db2c0ac2309d301c42855ad7",
     "internal/cli/spend.go": "0399cf4c04cef3e0f75fe8d07299e294d0c722519cecfa99638f5c37a4bfa4c9",
     "internal/cli/spend_test.go": "23fbdf080e87bac72e3f9f4f9af57cc4f425ef2a92bdfce98ebfba31de99483c",

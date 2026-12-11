@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "capturekit-local-data-purge-captures",
+  "applied_at": "2026-12-11",
+  "base_run_id": "20261205-161709-5bf86976",
+  "base_printing_press_version": "4.36.2",
+  "summary": "capturekit: local-data purge also deletes the stored capture bytes (captures/ beside the store)",
+  "reason": "The hand-written recording transport saves every screenshot and PDF under captures/ next to the store database; the generated purge only knew the database files, the HTTP cache and the learn journal, so erased captures stayed on disk.",
+  "files": ["internal/cli/local_data.go"],
+  "markers": ["capturesDir := blobDir()"],
+  "validated_outcome": "TestLocalDataPurgeRemovesCaptures; go test ./... passes"
+}

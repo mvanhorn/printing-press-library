@@ -4,6 +4,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -80,11 +81,12 @@ func TestCaptureFileName(t *testing.T) {
 		ext  string
 		want string
 	}{
-		{"https://capturekit.dev", map[string]string{}, "png", "capturekit-dev_home_desktop.png"},
-		{"https://www.capturekit.dev/pricing", map[string]string{"device": "iphone_14_pro"}, "png", "capturekit-dev_pricing_iphone-14-pro.png"},
-		{"https://capturekit.dev/blog/a", map[string]string{"viewport_width": "1440", "viewport_height": "900", "full_page": "true"}, "pdf", "capturekit-dev_blog-a_1440x900-full.pdf"},
+		{"https://capturekit.dev", map[string]string{}, "png", "capturekit-dev_home-%s_desktop.png"},
+		{"https://www.capturekit.dev/pricing", map[string]string{"device": "iphone_14_pro"}, "png", "capturekit-dev_pricing-%s_iphone-14-pro.png"},
+		{"https://capturekit.dev/blog/a", map[string]string{"viewport_width": "1440", "viewport_height": "900", "full_page": "true"}, "pdf", "capturekit-dev_blog-a-%s_1440x900-full.pdf"},
 	}
 	for _, c := range cases {
+		c.want = fmt.Sprintf(c.want, sha256Hex([]byte(canonicalURL(c.url)))[:8])
 		if got := captureFileName(c.url, c.opts, c.ext); got != c.want {
 			t.Errorf("captureFileName(%s) = %q, want %q", c.url, got, c.want)
 		}

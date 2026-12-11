@@ -554,10 +554,80 @@ func firstValues(q url.Values) map[string]string {
 	return out
 }
 
+// maxRecordedRequestBody bounds the POST body read to learn a call's
+// parameters; a larger body is sent untouched and only the query is recorded.
+const maxRecordedRequestBody = 1 << 20
+
+// requestBodyParams returns the top-level fields of a JSON object POST body
+// as params, without consuming the body: it reads a copy from GetBody, or
+// buffers the body and returns a request whose body replays it unchanged.
+func requestBodyParams(req *http.Request) (map[string]string, *http.Request) {
+	if req.Method != http.MethodPost || req.Body == nil || req.Body == http.NoBody {
+		return nil, req
+	}
+	var raw []byte
+	if req.GetBody != nil {
+		rc, err := req.GetBody()
+		if err != nil {
+			return nil, req
+		}
+		raw, err = io.ReadAll(io.LimitReader(rc, maxRecordedRequestBody+1))
+		_ = rc.Close()
+		if err != nil {
+			return nil, req
+		}
+	} else {
+		orig := req.Body
+		b, err := io.ReadAll(io.LimitReader(orig, maxRecordedRequestBody+1))
+		req = req.Clone(req.Context())
+		req.Body = readCloser{Reader: io.MultiReader(bytes.NewReader(b), orig), Closer: orig}
+		if err != nil {
+			return nil, req
+		}
+		raw = b
+	}
+	if len(raw) > maxRecordedRequestBody {
+		return nil, req
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var m map[string]any
+	if dec.Decode(&m) != nil || m == nil {
+		return nil, req
+	}
+	out := map[string]string{}
+	for k, v := range m {
+		switch t := v.(type) {
+		case nil:
+		case string:
+			out[k] = t
+		case bool:
+			out[k] = strconv.FormatBool(t)
+		case json.Number:
+			out[k] = t.String()
+		case []any:
+			parts := make([]string, 0, len(t))
+			for _, e := range t {
+				parts = append(parts, fmt.Sprint(e))
+			}
+			out[k] = strings.Join(parts, ",")
+		default:
+			if b, err := json.Marshal(t); err == nil {
+				out[k] = string(b)
+			}
+		}
+	}
+	return out, req
+}
+
 func (r *ckRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	p := req.URL.Path
 	if !strings.HasPrefix(p, "/v1/") {
 		return r.base.RoundTrip(req)
+	}
+	var bodyParams map[string]string
+	if !ckLocalDisabled() && (creditsForPath(p) > 0) {
+		bodyParams, req = requestBodyParams(req)
 	}
 	resp, err := r.base.RoundTrip(prepareOutgoing(req))
 	isJob := strings.HasPrefix(p, "/v1/jobs/")
@@ -565,7 +635,14 @@ func (r *ckRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	if ckLocalDisabled() || (credits == 0 && !isJob) {
 		return resp, err
 	}
-	params := firstValues(req.URL.Query())
+	// A POST call's parameters are in its JSON body; query values win.
+	params := bodyParams
+	if params == nil {
+		params = map[string]string{}
+	}
+	for k, v := range firstValues(req.URL.Query()) {
+		params[k] = v
+	}
 	command, _ := req.Context().Value(commandKey{}).(string)
 	if command == "" {
 		command = commandFromPath(p)
@@ -629,7 +706,8 @@ func (r *ckRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 		row.Error = bodyErr
 	default:
 		row.Credits = credits
-		if complete && req.Method == http.MethodGet && params["is_async"] != "true" {
+		if complete && (req.Method == http.MethodGet || req.Method == http.MethodPost) &&
+			params["is_async"] != "true" && params["url"] != "" {
 			r.recordArtifact(req.Context(), p, params, row.ContentType, body, command)
 		}
 	}

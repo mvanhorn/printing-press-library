@@ -96,7 +96,7 @@ func findReusableDocument(ctx context.Context, db *store.Store, kind, pageURL st
 	if err != nil {
 		return docRow{}, false
 	}
-	want := cleanParams(opts)
+	want := identityParams(opts)
 	delete(want, "url")
 	since := tsBefore(maxAge)
 	for _, d := range docs {
@@ -166,7 +166,7 @@ the same API parameter to every call (format=pdf, device=ipad,
 include_markdown=true...).
 
 capture writes one file per URL into --dir (required) with names like
-capturekit-dev_pricing_ipad.png; content and analyze print each answer, and
+capturekit-dev_pricing-<hash>_ipad.png; content and analyze print each answer, and
 also write <name>.content.json files when --dir is set. With --dir, a
 manifest.json records every result, so rerunning the same batch skips URLs
 already done. An identical capture or answer stored locally within
@@ -255,7 +255,7 @@ rate limit or empty balance stops the batch.`,
 				manifestPath = filepath.Join(flagDir, "manifest.json")
 				view.Manifest = manifestPath
 				var same bool
-				prior, same = readBatchManifest(manifestPath, path, cleanParams(fixed))
+				prior, same = readBatchManifest(manifestPath, path, identityParams(fixed))
 				if !same {
 					if _, statErr := os.Stat(manifestPath); statErr == nil {
 						warnf(cmd.ErrOrStderr(), "%s was written for another endpoint or --param set; nothing is resumed and it will be replaced", manifestPath)
@@ -455,7 +455,7 @@ rate limit or empty balance stops the batch.`,
 						items = append(items, prior[u])
 					}
 				}
-				raw, _ := json.MarshalIndent(batchManifest{Endpoint: path, Params: cleanParams(fixed), UpdatedAt: nowTS(), Items: items}, "", "  ")
+				raw, _ := json.MarshalIndent(batchManifest{Endpoint: path, Params: identityParams(fixed), UpdatedAt: nowTS(), Items: items}, "", "  ")
 				if err := writeOutputFile(manifestPath, raw); err != nil {
 					warnf(cmd.ErrOrStderr(), "%v", err)
 				}
