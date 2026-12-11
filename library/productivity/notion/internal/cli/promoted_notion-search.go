@@ -13,7 +13,7 @@ import (
 
 func newNotionSearchPromotedCmd(flags *rootFlags) *cobra.Command {
 	var bodyFilter string
-	var bodyPageSize float64
+	var bodyPageSize int
 	var bodyQuery string
 	var bodySort string
 	var bodyStartCursor string
@@ -43,7 +43,7 @@ func newNotionSearchPromotedCmd(flags *rootFlags) *cobra.Command {
 				}
 				body["filter"] = parsedFilter
 			}
-			if bodyPageSize != 0.0 {
+			if bodyPageSize != 0 {
 				body["page_size"] = bodyPageSize
 			}
 			if bodyQuery != "" {
@@ -113,7 +113,7 @@ func newNotionSearchPromotedCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&bodyFilter, "filter", "", "Filter")
-	cmd.Flags().Float64Var(&bodyPageSize, "page-size", 0.0, "Page size")
+	cmd.Flags().IntVar(&bodyPageSize, "page-size", 0, "Page size")
 	cmd.Flags().StringVar(&bodyQuery, "query", "", "Query")
 	cmd.Flags().StringVar(&bodySort, "sort", "", "Sort")
 	cmd.Flags().StringVar(&bodyStartCursor, "start-cursor", "", "Start cursor")
