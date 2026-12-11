@@ -1,0 +1,222 @@
+{
+  "api_name": "socrata-discovery",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "sodapy",
+      "url": "https://github.com/afeld/sodapy",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "RSocrata",
+      "url": "https://github.com/Chicago/RSocrata",
+      "language": "R",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T12:55:00Z",
+  "novel_features": [
+    {
+      "name": "Portal grouping",
+      "command": "portals",
+      "description": "See which city, state and federal portals publish a topic, with a count, the most-viewed asset and the latest update for each portal.",
+      "rationale": "The API returns a flat ranked list; grouping hundreds of paged hits by portal happens client-side.",
+      "example": "socrata-discovery-pp-cli portals \"building permits\" --only dataset --agent",
+      "why_it_matters": "Reach for this when the question is which cities or agencies publish something, not which single dataset is best.",
+      "group": "Cross-portal discovery"
+    },
+    {
+      "name": "Column search",
+      "command": "columns",
+      "description": "Find datasets that contain every column you name, with the matching field names and types, grouped by portal.",
+      "rationale": "The API filters on one column name; intersecting several and extracting matched types needs client-side work.",
+      "example": "socrata-discovery-pp-cli columns latitude longitude --domains data.cityofchicago.org --agent",
+      "why_it_matters": "Use it to find joinable or mappable datasets before writing SODA queries.",
+      "group": "Cross-portal discovery"
+    },
+    {
+      "name": "Portal overview",
+      "command": "overview",
+      "description": "One summary per portal: asset types, top categories and tags, most-viewed and most recently updated datasets, and the share of stale datasets.",
+      "rationale": "Combines facets, counts and several sorted searches into a single view no endpoint offers.",
+      "example": "socrata-discovery-pp-cli overview data.cityofchicago.org data.ny.gov --agent",
+      "why_it_matters": "Use it to size up or compare portals in one call instead of four.",
+      "group": "Portal health"
+    },
+    {
+      "name": "Freshness audit",
+      "command": "stale",
+      "description": "List datasets whose data has not been updated within a cutoff, ranked by how much they are still viewed.",
+      "rationale": "Pages the catalog oldest-first and computes data age client-side; the API has no staleness filter.",
+      "example": "socrata-discovery-pp-cli stale --domain data.cityofchicago.org --older-than 365d --agent",
+      "why_it_matters": "Use it before trusting a dataset, or to find a portal's abandoned but still popular data.",
+      "group": "Portal health"
+    },
+    {
+      "name": "Joinability check",
+      "command": "joinable",
+      "description": "Check whether two or more known datasets share column names, and flag shared columns whose types differ.",
+      "rationale": "Fetches the datasets in one call and intersects their schemas client-side.",
+      "example": "socrata-discovery-pp-cli joinable ijzp-q8t2 x2n5-8w5q --agent",
+      "why_it_matters": "Use it before joining datasets so the join key and type are known up front.",
+      "group": "Schema work"
+    },
+    {
+      "name": "View lineage",
+      "command": "lineage",
+      "description": "Resolve a filtered view or chart to its parent dataset and list the views derived from a dataset.",
+      "rationale": "Chains id lookup, parent resolution and a parent_ids query into one tree.",
+      "example": "socrata-discovery-pp-cli lineage ijzp-q8t2 --agent",
+      "why_it_matters": "Use it so SODA queries target the canonical dataset, not a filtered view.",
+      "group": "Schema work"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Portal grouping",
+      "command": "portals",
+      "description": "See which city, state and federal portals publish a topic, with a count, the most-viewed asset and the latest update for each portal.",
+      "rationale": "The API returns a flat ranked list; grouping hundreds of paged hits by portal happens client-side.",
+      "example": "socrata-discovery-pp-cli portals \"building permits\" --only dataset --agent",
+      "why_it_matters": "Reach for this when the question is which cities or agencies publish something, not which single dataset is best.",
+      "group": "Cross-portal discovery"
+    },
+    {
+      "name": "Column search",
+      "command": "columns",
+      "description": "Find datasets that contain every column you name, with the matching field names and types, grouped by portal.",
+      "rationale": "The API filters on one column name; intersecting several and extracting matched types needs client-side work.",
+      "example": "socrata-discovery-pp-cli columns latitude longitude --domains data.cityofchicago.org --agent",
+      "why_it_matters": "Use it to find joinable or mappable datasets before writing SODA queries.",
+      "group": "Cross-portal discovery"
+    },
+    {
+      "name": "Portal overview",
+      "command": "overview",
+      "description": "One summary per portal: asset types, top categories and tags, most-viewed and most recently updated datasets, and the share of stale datasets.",
+      "rationale": "Combines facets, counts and several sorted searches into a single view no endpoint offers.",
+      "example": "socrata-discovery-pp-cli overview data.cityofchicago.org data.ny.gov --agent",
+      "why_it_matters": "Use it to size up or compare portals in one call instead of four.",
+      "group": "Portal health"
+    },
+    {
+      "name": "Freshness audit",
+      "command": "stale",
+      "description": "List datasets whose data has not been updated within a cutoff, ranked by how much they are still viewed.",
+      "rationale": "Pages the catalog oldest-first and computes data age client-side; the API has no staleness filter.",
+      "example": "socrata-discovery-pp-cli stale --domain data.cityofchicago.org --older-than 365d --agent",
+      "why_it_matters": "Use it before trusting a dataset, or to find a portal's abandoned but still popular data.",
+      "group": "Portal health"
+    },
+    {
+      "name": "Joinability check",
+      "command": "joinable",
+      "description": "Check whether two or more known datasets share column names, and flag shared columns whose types differ.",
+      "rationale": "Fetches the datasets in one call and intersects their schemas client-side.",
+      "example": "socrata-discovery-pp-cli joinable ijzp-q8t2 x2n5-8w5q --agent",
+      "why_it_matters": "Use it before joining datasets so the join key and type are known up front.",
+      "group": "Schema work"
+    },
+    {
+      "name": "View lineage",
+      "command": "lineage",
+      "description": "Resolve a filtered view or chart to its parent dataset and list the views derived from a dataset.",
+      "rationale": "Chains id lookup, parent resolution and a parent_ids query into one tree.",
+      "example": "socrata-discovery-pp-cli lineage ijzp-q8t2 --agent",
+      "why_it_matters": "Use it so SODA queries target the canonical dataset, not a filtered view.",
+      "group": "Schema work"
+    }
+  ],
+  "narrative": {
+    "display_name": "Socrata Discovery",
+    "headline": "Find open data across every Socrata city, state and federal portal, grouped by portal, checked for freshness and ready to join.",
+    "value_prop": "Search the cross-portal Socrata catalog with every filter, then go further: `portals` groups a topic by publisher, `columns` finds datasets that share join keys, `stale` and `overview` show which data is still maintained, and `lineage` resolves filtered views to their source. No key, read-only.",
+    "quickstart": [
+      {
+        "command": "socrata-discovery-pp-cli doctor --dry-run",
+        "comment": "Confirm the CLI is installed; no key is needed"
+      },
+      {
+        "command": "socrata-discovery-pp-cli assets list --q \"building permits\" --only dataset --limit 5",
+        "comment": "Search every portal's catalog"
+      },
+      {
+        "command": "socrata-discovery-pp-cli portals \"building permits\" --only dataset",
+        "comment": "See which portals publish it"
+      },
+      {
+        "command": "socrata-discovery-pp-cli assets get --ids ijzp-q8t2",
+        "comment": "Read one dataset's columns, owner and freshness"
+      },
+      {
+        "command": "socrata-discovery-pp-cli overview data.cityofchicago.org",
+        "comment": "Summarize a portal"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Sum of offset and limit cannot exceed 10000",
+        "fix": "Lower --offset, or use --all on assets list, which switches to scroll_id deep paging"
+      },
+      {
+        "symptom": "No results for a European portal",
+        "fix": "Set SOCRATA_DISCOVERY_BASE_URL=https://api.eu.socrata.com/api/catalog"
+      },
+      {
+        "symptom": "--categories or --tags returns nothing",
+        "fix": "Add --search-context \u003cportal domain\u003e; custom categories and tags are scoped to a portal"
+      }
+    ],
+    "when_to_use": "Use this CLI to find where open government data lives before querying it: which portals publish a topic, what a 4x4 dataset id contains, whether it is maintained, and which datasets share columns. It covers every public Socrata portal's catalog metadata.",
+    "anti_triggers": [
+      "Querying the rows of a dataset (SODA/SoQL queries); use a SODA client or a portal-specific CLI",
+      "Publishing or editing datasets",
+      "CKAN portals such as data.gov's CKAN catalog"
+    ],
+    "recipes": [
+      {
+        "title": "Which cities publish eviction data",
+        "command": "socrata-discovery-pp-cli portals eviction --only dataset --agent",
+        "explanation": "Groups matching datasets by portal with the most-viewed one per portal."
+      },
+      {
+        "title": "Compact search results",
+        "command": "socrata-discovery-pp-cli assets list --q crime --domains data.cityofchicago.org --agent --select resource.id,resource.name,resource.data_updated_at",
+        "explanation": "Narrows the large nested catalog payload to id, name and data freshness."
+      },
+      {
+        "title": "Datasets with coordinates",
+        "command": "socrata-discovery-pp-cli columns latitude longitude --domains data.cityofchicago.org --agent",
+        "explanation": "Finds mappable datasets on one portal."
+      },
+      {
+        "title": "Abandoned but popular",
+        "command": "socrata-discovery-pp-cli stale --domain data.cityofchicago.org --older-than 730d --agent",
+        "explanation": "Datasets untouched for two years, ranked by recent views."
+      }
+    ],
+    "trigger_phrases": [
+      "find open data about",
+      "which cities publish",
+      "socrata dataset",
+      "search open data portals",
+      "use socrata-discovery",
+      "run socrata-discovery"
+    ]
+  },
+  "homepage": "https://dev.socrata.com"
+}

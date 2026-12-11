@@ -1,0 +1,55 @@
+version: 2
+project_name: socrata-discovery-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: socrata-discovery-pp-cli
+    main: ./cmd/socrata-discovery-pp-cli
+    binary: socrata-discovery-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/other/socrata-discovery/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: socrata-discovery-pp-mcp
+    main: ./cmd/socrata-discovery-pp-mcp
+    binary: socrata-discovery-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: socrata-discovery-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Find open data across every Socrata city, state and federal portal, grouped by portal, checked for freshness and ready to join."
+    install: |
+      bin.install "socrata-discovery-pp-cli"
+      bin.install "socrata-discovery-pp-mcp"
