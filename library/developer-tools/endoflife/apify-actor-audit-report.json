@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/endoflife-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-043849-fa0450d6",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

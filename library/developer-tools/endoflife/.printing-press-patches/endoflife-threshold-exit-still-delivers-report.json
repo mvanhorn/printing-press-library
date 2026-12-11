@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "endoflife-threshold-exit-still-delivers-report",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043849-fa0450d6",
+  "base_printing_press_version": "4.36.2",
+  "summary": "A command that completes its report but exits 1 because a CI threshold was met (stack check --fail-on) still ships --deliver output; real failures still skip delivery.",
+  "reason": "Execute delivered only on a nil error, so stack check --deliver file:audit.json saved nothing exactly when the audit found end-of-life versions.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/cli/eol_output.go",
+    "internal/cli/stack_check.go"
+  ],
+  "markers": [
+    "isThresholdExit(err)"
+  ],
+  "validated_outcome": "stack check python@3.9 --deliver file:audit.json exits 1 and writes the full report."
+}
