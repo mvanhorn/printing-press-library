@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "lda-gov-fts-warning-after-commit",
+  "applied_at": "2026-12-11",
+  "base_run_id": "20260614-204724-5aa6a87d",
+  "base_printing_press_version": "4.24.0",
+  "summary": "FTS warning-output failures inside the batch transaction are collected and reported after commit; sync counts rows that were committed before a warning-output failure",
+  "reason": "Review on #2669: an FTS index warning whose stderr write failed was returned before tx.Commit and rolled back usable rows, and syncResource dropped the stored count that UpsertBatch returns alongside a post-commit warning error.",
+  "files": [
+    "internal/store/store.go",
+    "internal/store/warning_errors_test.go",
+    "internal/cli/sync.go",
+    "internal/cli/io_errors_test.go"
+  ],
+  "validated_outcome": "TestUpsertBatchFTSWarningFailurePreservesRows, TestUpsertFTSWarningFailurePreservesRow, TestSyncKeepsStoredCountWhenWarningOutputFails; go build, go vet and go test ./... pass"
+}

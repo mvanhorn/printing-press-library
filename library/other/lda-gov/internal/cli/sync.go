@@ -593,6 +593,9 @@ func syncResource(ctx context.Context, c interface {
 		// probe when extraction succeeded but rows still didn't land.
 		stored, extractFailures, err := upsertResourceBatch(db, resource, items)
 		if err != nil {
+			// UpsertBatch reports a warning-output failure after it has
+			// committed, and returns the rows it stored. Count them.
+			totalCount += stored
 			if !humanFriendly {
 				if _, writeErr := fmt.Fprintln(syncEvents, syncErrorJSON(resource, "", err)); writeErr != nil {
 					return syncResult{Resource: resource, Count: totalCount, Err: errors.Join(err, writeErr), Duration: time.Since(started)}
@@ -1411,10 +1414,10 @@ func upsertResourceBatch(db *store.Store, resource string, items []json.RawMessa
 	var stored, extractFailures int
 	for _, target := range order {
 		targetStored, targetExtractFailures, err := db.UpsertBatch(target, grouped[target])
+		stored += targetStored
 		if err != nil {
 			return stored, extractFailures + targetExtractFailures, err
 		}
-		stored += targetStored
 		extractFailures += targetExtractFailures
 	}
 	return stored, extractFailures, nil

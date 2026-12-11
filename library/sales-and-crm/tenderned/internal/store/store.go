@@ -609,23 +609,27 @@ func isSQLiteBusy(err error) bool {
 		strings.Contains(msg, "database table is locked")
 }
 
-func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, data json.RawMessage) error {
-	_, err := tx.Exec(
+// upsertGenericResourceTx writes one generic resources row and its search
+// index entry. warningErr collects failures to write an optional FTS warning
+// to stderr. Those are reported only after the transaction commits, so a
+// broken warning stream never rolls back usable rows.
+func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, data json.RawMessage) (warningErr error, err error) {
+	_, err = tx.Exec(
 		`INSERT INTO resources (id, resource_type, data, synced_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?)
 		 ON CONFLICT(resource_type, id) DO UPDATE SET data = excluded.data, synced_at = excluded.synced_at, updated_at = excluded.updated_at`,
 		id, resourceType, string(data), time.Now().UTC().Format(time.RFC3339), time.Now().UTC().Format(time.RFC3339),
 	)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	ftsRowid := ftsRowID(resourceType, id)
 	// Use explicit rowid for FTS5 compatibility with modernc.org/sqlite.
 	// Standard DELETE WHERE column=? may not work on FTS5 virtual tables.
 	if _, err = tx.Exec(`DELETE FROM resources_fts WHERE rowid = ?`, ftsRowid); err != nil {
-		if _, err := fmt.Fprintf(os.Stderr, "warning: FTS index cleanup failed: %v\n", err); err != nil {
-			return err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: FTS index cleanup failed: %v\n", err); werr != nil {
+			warningErr = errors.Join(warningErr, werr)
 		}
 	}
 
@@ -635,12 +639,12 @@ func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, dat
 		ftsRowid, id, resourceType, string(data),
 	); err != nil {
 		// FTS insert failure is non-fatal
-		if _, err := fmt.Fprintf(os.Stderr, "warning: FTS index update failed: %v\n", err); err != nil {
-			return err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: FTS index update failed: %v\n", err); werr != nil {
+			warningErr = errors.Join(warningErr, werr)
 		}
 	}
 
-	return nil
+	return warningErr, nil
 }
 
 func (s *Store) Upsert(resourceType, id string, data json.RawMessage) (cleanupResult0 error) {
@@ -656,11 +660,15 @@ func (s *Store) Upsert(resourceType, id string, data json.RawMessage) (cleanupRe
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, resourceType, id, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, resourceType, id, data)
+	if err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // Propagates sql.ErrNoRows on a miss so callers can distinguish absence from
@@ -908,6 +916,7 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 	}(tx)
 
 	var stored, skippedCount, extractFailures int
+	var ftsWarnings error
 	for _, item := range items {
 		obj, err := DecodeJSONObject(item)
 		if err != nil {
@@ -925,7 +934,9 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 			continue
 		}
 
-		if err := s.upsertGenericResourceTx(tx, resourceType, id, item); err != nil {
+		warningErr, err := s.upsertGenericResourceTx(tx, resourceType, id, item)
+		ftsWarnings = errors.Join(ftsWarnings, warningErr)
+		if err != nil {
 			// A non-nil error aborts this transaction through the deferred
 			// rollback, so no earlier in-memory progress was committed.
 			return 0, extractFailures, fmt.Errorf("upserting %s/%s: %w", resourceType, id, err)
@@ -942,11 +953,11 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 	// Warn when most items in a batch lack an extractable ID — this likely
 	// means the API uses a primary key field we don't recognize yet.
 	if skippedCount > 0 && len(items) > 0 && skippedCount*2 > len(items) {
-		if _, err := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType); err != nil {
-			return stored, extractFailures, err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType); werr != nil {
+			ftsWarnings = errors.Join(ftsWarnings, werr)
 		}
 	}
-	return stored, extractFailures, nil
+	return stored, extractFailures, ftsWarnings
 }
 
 func (s *Store) SaveSyncState(resourceType, cursor string, count int) error {

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -95,5 +96,42 @@ func TestSyncHintsOutputFailure(t *testing.T) {
 	cmd.SetErr(writer)
 	if hintIfUnsynced(cmd, db, "notices") {
 		t.Fatal("failed hint must not count as emitted")
+	}
+}
+
+type staticSyncClient struct{ body string }
+
+func (c staticSyncClient) Get(context.Context, string, map[string]string) (json.RawMessage, error) {
+	return json.RawMessage(c.body), nil
+}
+func (staticSyncClient) RateLimit() float64 { return 0 }
+
+func TestSyncKeepsStoredCountWhenWarningOutputFails(t *testing.T) {
+	db, err := store.Open(filepath.Join(t.TempDir(), "data.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeTestResource(t, db)
+	old := humanFriendly
+	humanFriendly = true
+	defer func() { humanFriendly = old }()
+	broken, err := os.CreateTemp(t.TempDir(), "closed-stderr")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := broken.Close(); err != nil {
+		t.Fatal(err)
+	}
+	previous := os.Stderr
+	os.Stderr = broken
+	defer func() { os.Stderr = previous }()
+	body := `[{"id":"kept"},{},{}]`
+	result := syncResource(context.Background(), staticSyncClient{body: body}, db, "notices", "", false, 1, false, nil, io.Discard)
+	os.Stderr = previous
+	if !errors.Is(result.Err, os.ErrClosed) {
+		t.Fatalf("expected the warning-output failure, got %v", result.Err)
+	}
+	if result.Count != 1 {
+		t.Fatalf("sync dropped the committed row from its count: count=%d", result.Count)
 	}
 }

@@ -910,23 +910,27 @@ func isSQLiteBusy(err error) bool {
 		strings.Contains(msg, "database table is locked")
 }
 
-func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, data json.RawMessage) error {
-	_, err := tx.Exec(
+// upsertGenericResourceTx writes one generic resources row and its search
+// index entry. warningErr collects failures to write an optional FTS warning
+// to stderr. Those are reported only after the transaction commits, so a
+// broken warning stream never rolls back usable rows.
+func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, data json.RawMessage) (warningErr error, err error) {
+	_, err = tx.Exec(
 		`INSERT INTO resources (id, resource_type, data, synced_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?)
 		 ON CONFLICT(resource_type, id) DO UPDATE SET data = excluded.data, synced_at = excluded.synced_at, updated_at = excluded.updated_at`,
 		id, resourceType, string(data), time.Now().UTC().Format(time.RFC3339), time.Now().UTC().Format(time.RFC3339),
 	)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	ftsRowid := ftsRowID(resourceType, id)
 	// Use explicit rowid for FTS5 compatibility with modernc.org/sqlite.
 	// Standard DELETE WHERE column=? may not work on FTS5 virtual tables.
 	if _, err = tx.Exec(`DELETE FROM resources_fts WHERE rowid = ?`, ftsRowid); err != nil {
-		if _, err := fmt.Fprintf(os.Stderr, "warning: FTS index cleanup failed: %v\n", err); err != nil {
-			return err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: FTS index cleanup failed: %v\n", err); werr != nil {
+			warningErr = errors.Join(warningErr, werr)
 		}
 	}
 
@@ -936,12 +940,12 @@ func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, dat
 		ftsRowid, id, resourceType, searchableResourceContent(data),
 	); err != nil {
 		// FTS insert failure is non-fatal
-		if _, err := fmt.Fprintf(os.Stderr, "warning: FTS index update failed: %v\n", err); err != nil {
-			return err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: FTS index update failed: %v\n", err); werr != nil {
+			warningErr = errors.Join(warningErr, werr)
 		}
 	}
 
-	return nil
+	return warningErr, nil
 }
 
 func (s *Store) Upsert(resourceType, id string, data json.RawMessage) (cleanupResult0 error) {
@@ -957,11 +961,15 @@ func (s *Store) Upsert(resourceType, id string, data json.RawMessage) (cleanupRe
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, resourceType, id, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, resourceType, id, data)
+	if err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // Propagates sql.ErrNoRows on a miss so callers can distinguish absence from
@@ -1315,14 +1323,18 @@ func (s *Store) UpsertClients(data json.RawMessage) (cleanupResult0 error) {
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "clients", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "clients", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertClientsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertConstantsTx writes the per-resource domain-table portion of a
@@ -1372,14 +1384,18 @@ func (s *Store) UpsertConstants(data json.RawMessage) (cleanupResult0 error) {
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "constants", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "constants", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertConstantsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertContributionsTx writes the per-resource domain-table portion of a
@@ -1450,14 +1466,18 @@ func (s *Store) UpsertContributions(data json.RawMessage) (cleanupResult0 error)
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "contributions", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "contributions", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertContributionsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertFilingsTx writes the per-resource domain-table portion of a
@@ -1529,14 +1549,18 @@ func (s *Store) UpsertFilings(data json.RawMessage) (cleanupResult0 error) {
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "filings", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "filings", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertFilingsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertLobbyistsTx writes the per-resource domain-table portion of a
@@ -1592,14 +1616,18 @@ func (s *Store) UpsertLobbyists(data json.RawMessage) (cleanupResult0 error) {
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "lobbyists", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "lobbyists", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertLobbyistsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertRegistrantsTx writes the per-resource domain-table portion of a
@@ -1666,14 +1694,18 @@ func (s *Store) UpsertRegistrants(data json.RawMessage) (cleanupResult0 error) {
 		}
 	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "registrants", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "registrants", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertRegistrantsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // resourceIDFieldOverrides projects per-resource IDField (set by the profiler
@@ -1884,6 +1916,7 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 	}(tx)
 
 	var stored, skippedCount, extractFailures, typedFailures int
+	var ftsWarnings error
 	for i, item := range items {
 		obj, err := DecodeJSONObject(item)
 		if err != nil {
@@ -1902,7 +1935,9 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 		}
 		storageID := resourceStorageID(resourceType, id, obj)
 
-		if err := s.upsertGenericResourceTx(tx, resourceType, storageID, item); err != nil {
+		warningErr, err := s.upsertGenericResourceTx(tx, resourceType, storageID, item)
+		ftsWarnings = errors.Join(ftsWarnings, warningErr)
+		if err != nil {
 			// A non-nil error aborts this transaction through the deferred
 			// rollback, so no earlier in-memory progress was committed.
 			return 0, extractFailures, fmt.Errorf("upserting %s/%s: %w", resourceType, storageID, err)
@@ -1954,18 +1989,18 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (clean
 	// Warn when most items in a batch lack an extractable ID — this likely
 	// means the API uses a primary key field we don't recognize yet.
 	if skippedCount > 0 && len(items) > 0 && skippedCount*2 > len(items) {
-		if _, err := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType); err != nil {
-			return stored, extractFailures, err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType); werr != nil {
+			ftsWarnings = errors.Join(ftsWarnings, werr)
 		}
 	}
 	// Surface typed-table failures without aborting the batch. Generic rows
 	// already committed; only the typed projection failed.
 	if typedFailures > 0 {
-		if _, err := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items: typed-table upsert failed; generic resources rows preserved\n", typedFailures, len(items), resourceType); err != nil {
-			return stored, extractFailures, err
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items: typed-table upsert failed; generic resources rows preserved\n", typedFailures, len(items), resourceType); werr != nil {
+			ftsWarnings = errors.Join(ftsWarnings, werr)
 		}
 	}
-	return stored, extractFailures, nil
+	return stored, extractFailures, ftsWarnings
 }
 
 // SearchRegistrants searches the registrants_fts index with optional filters.
