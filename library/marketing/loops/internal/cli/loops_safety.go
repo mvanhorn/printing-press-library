@@ -110,7 +110,9 @@ func installLoopsSafety(root *cobra.Command, flags *rootFlags) {
 				"teamSelected": strings.TrimSpace(team) != "", "requires": confirmation,
 				"privateValues": "redacted",
 			}
-			if !execute {
+			confirmed, _ := cmd.Flags().GetBool(strings.TrimPrefix(confirmation, "--"))
+			shouldExecute := execute || (confirmation != "--execute" && confirmed && !flags.dryRun)
+			if !shouldExecute {
 				return json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]any{
 					"ok": true, "executed": false, "dry_run": true,
 					"action": cmd.CommandPath(), "preview": view,
@@ -125,7 +127,7 @@ func installLoopsSafety(root *cobra.Command, flags *rootFlags) {
 				}
 			}
 			if strings.TrimSpace(team) == "" {
-				return errors.New("--team is required before any Loops mutation")
+				return errors.New("--team is required before any Loops mutation; no request sent")
 			}
 			switch confirmation {
 			case "--confirm-send":

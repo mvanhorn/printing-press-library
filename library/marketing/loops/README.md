@@ -48,7 +48,7 @@ The raw API commands provide broader access to lists, segments, campaign metrics
 
 ## Changes and sends
 
-Every API mutation previews only the method, endpoint template, effect, and provided flag names. It makes **no API call** until `--execute` is supplied. `--execute` prints the same redacted preview to stderr, then verifies the selected team live. `--agent` and `--yes` do not bypass these gates.
+Every API mutation previews only the method, endpoint template, effect, and provided flag names. Execution requires `--execute` or the command's own confirmation flag; `--team` is still required. Execution prints the same redacted preview to stderr, then verifies the selected team live. `--dry-run` keeps confirmation-only commands in preview mode. `--agent` and `--yes` do not bypass these gates.
 
 | Action | Required intent |
 | --- | --- |
