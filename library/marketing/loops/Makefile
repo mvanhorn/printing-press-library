@@ -1,4 +1,4 @@
-.PHONY: build test lint install clean
+.PHONY: build test test-live-contacts lint install clean
 
 BIN_EXT := $(if $(filter windows,$(shell go env GOOS)),.exe,)
 
@@ -7,6 +7,9 @@ build:
 
 test:
 	go test ./...
+
+test-live-contacts:
+	LOOPS_LIVE_CONTACT_LIFECYCLE=1 go test ./internal/cli -run TestLoopsContactLifecycleLive -count=1 -v
 
 lint:
 	golangci-lint run

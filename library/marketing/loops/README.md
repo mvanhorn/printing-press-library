@@ -80,6 +80,19 @@ Go tests use synthetic data and mock HTTP servers. They cover credential handlin
 
 Sources: [Loops API introduction](https://loops.so/docs/api-reference/intro), [official OpenAPI](https://app.loops.so/openapi.json), [official CLI](https://loops.so/docs/cli).
 
+### Live contact lifecycle test
+
+Creates and deletes three disposable, unsubscribed `pp-test-loops-*@example.com` contacts
+using default, `--agent`, and `--json` output. Cleanup runs even on failure;
+the test refuses to create or delete a contact if preflight finds it already exists.
+Requires `LOOPS_API_KEY`, `LOOPS_TEAM` (exact team name), and `LOOPS_LIVE_CONTACT_LIFECYCLE=1`.
+Optional `LOOPS_BASE_URL` overrides `https://app.loops.so/api`.
+From this directory, run (the target sets the opt-in variable):
+
+```sh
+make test-live-contacts
+```
+
 ## Quick Start
 
 ```bash
