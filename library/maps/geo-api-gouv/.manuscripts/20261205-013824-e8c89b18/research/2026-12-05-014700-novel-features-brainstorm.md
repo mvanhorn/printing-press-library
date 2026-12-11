@@ -1,0 +1,1 @@
+(subagent output: customer model 4 personas; 16 candidates; 6 survivors resolve/postcode-check/audit-codes/near/rank/rollup; killed: resolve-batch, where, breadcrumb, compare, neighbors, changes, postcodes --shared, coverage, density, near-geojson. Full text in agent a822667d275739b10 transcript.)
