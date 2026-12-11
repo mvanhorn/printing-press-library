@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/asin-pp-cli
+/asin-pp-cli.exe
+/asin-pp-mcp
+/asin-pp-mcp.exe
+/bin/
+/build/
+/dist/
