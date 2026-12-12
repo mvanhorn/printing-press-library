@@ -7,7 +7,21 @@ TenderNed is the Dutch national public procurement platform run by PIANOo / Mini
 This CLI covers the unauthenticated TNS publication webservice (search/list/filter publications, document download, contracting-authority directory, RSS feed) and the Basic-auth eForms XML endpoint. Data is CC-0 public domain.
 
 Created by [@markvandeven](https://github.com/markvandeven) (markvandeven).
-Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery), [@febsi29](https://github.com/febsi29) (jyun-ming).
+
+## Health checks
+
+The doctor makes a fresh read of one publication from the API. It reports failed
+access, missing endpoints and known bot challenges as API errors; a response from
+the host alone does not establish that the service is usable. A successful probe
+does not verify every endpoint or permission.
+
+By default, doctor reports health without failing the command. To make API errors
+fail an automated check:
+
+```bash
+tenderned-pp-cli doctor --json --fail-on error
+```
 
 ## Install
 

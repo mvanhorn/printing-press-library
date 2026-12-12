@@ -33,7 +33,7 @@ func seedLDANovelRecord(t *testing.T, dbPath, resource, id, raw string) {
 	if err != nil {
 		t.Fatalf("open test store for seed: %v", err)
 	}
-	defer db.Close()
+	defer closeTestResource(t, db)
 	if err := db.Upsert(resource, id, json.RawMessage(raw)); err != nil {
 		t.Fatalf("seed %s/%s: %v", resource, id, err)
 	}
@@ -45,7 +45,7 @@ func seedLDANovelSyncState(t *testing.T, dbPath, resource string) {
 	if err != nil {
 		t.Fatalf("open test store for sync state: %v", err)
 	}
-	defer db.Close()
+	defer closeTestResource(t, db)
 	if _, err := db.DB().Exec(
 		`INSERT INTO sync_state(resource_type, last_synced_at, total_count) VALUES (?, ?, ?)`,
 		resource, time.Now(), 1,

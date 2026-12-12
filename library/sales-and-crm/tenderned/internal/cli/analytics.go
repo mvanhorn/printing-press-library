@@ -5,12 +5,13 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"sort"
 
-	"github.com/spf13/cobra"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/store"
+	"github.com/spf13/cobra"
 )
 
 func newAnalyticsCmd(flags *rootFlags) *cobra.Command {
@@ -33,7 +34,7 @@ Data must be synced first with the sync command.`,
 
   # Top 10 most frequent values
   tenderned-pp-cli analytics --type messages --group-by channel_id --limit 10 --json`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			out := cmd.OutOrStdout()
 			if dbPath == "" {
 				dbPath = defaultDBPath("tenderned-pp-cli")
@@ -41,11 +42,13 @@ Data must be synced first with the sync command.`,
 
 			db, err := store.OpenWithContext(cmd.Context(), dbPath)
 			if err != nil {
-				return fmt.Errorf("opening local database: %w\nRun 'tenderned-pp-cli sync' first.", err)
+				return fmt.Errorf("opening local database: %w\nRun 'tenderned-pp-cli sync' first", err)
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 
-			maybeEmitSyncHints(cmd, db, resourceType, flags.maxAge)
+			if err := maybeEmitSyncHints(cmd, db, resourceType, flags.maxAge); err != nil {
+				return err
+			}
 
 			if resourceType == "" {
 				// Show summary of all resource types
@@ -58,10 +61,16 @@ Data must be synced first with the sync command.`,
 					enc.SetIndent("", "  ")
 					return enc.Encode(status)
 				}
-				fmt.Fprintln(out, "Resource Type\tCount")
-				fmt.Fprintln(out, "-------------\t-----")
+				if _, err := fmt.Fprintln(out, "Resource Type\tCount"); err != nil {
+					return err
+				}
+				if _, err := fmt.Fprintln(out, "-------------\t-----"); err != nil {
+					return err
+				}
 				for rt, count := range status {
-					fmt.Fprintf(out, "%s\t%d\n", rt, count)
+					if _, err := fmt.Fprintf(out, "%s\t%d\n", rt, count); err != nil {
+						return err
+					}
 				}
 				return nil
 			}
@@ -82,7 +91,9 @@ Data must be synced first with the sync command.`,
 				return enc.Encode(result)
 			}
 
-			fmt.Fprintf(out, "%s: %d records\n", resourceType, count)
+			if _, err := fmt.Fprintf(out, "%s: %d records\n", resourceType, count); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
@@ -130,10 +141,16 @@ func runGroupBy(out io.Writer, db *store.Store, resourceType, field string, limi
 		return enc.Encode(sorted)
 	}
 
-	fmt.Fprintf(out, "%s\tCount\n", field)
-	fmt.Fprintln(out, "---\t-----")
+	if _, err := fmt.Fprintf(out, "%s\tCount\n", field); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(out, "---\t-----"); err != nil {
+		return err
+	}
 	for _, kv := range sorted {
-		fmt.Fprintf(out, "%s\t%d\n", kv.Key, kv.Count)
+		if _, err := fmt.Fprintf(out, "%s\t%d\n", kv.Key, kv.Count); err != nil {
+			return err
+		}
 	}
 	return nil
 }
