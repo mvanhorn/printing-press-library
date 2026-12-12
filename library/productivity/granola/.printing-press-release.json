@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "granola",
   "cli_name": "granola-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-10T10:01:21Z",
-  "source_commit": "a396b2410c7509e74d9f3bbc005d288d6d73c5a4",
+  "version": "2026.12.2",
+  "released_at": "2026-12-11T19:55:05Z",
+  "source_commit": "43f94d49f3e8b769a04fd55a3f69ad2eb87a564c",
   "printing_press_version": "4.4.0",
   "run_id": "20260511-211333",
   "changes": [
     {
-      "title": "fix(cli): return every row from Store.List for a non-positive limit (productivity)",
-      "pr": 2663,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2663",
-      "commit": "a396b2410c7509e74d9f3bbc005d288d6d73c5a4"
+      "title": "fix(granola): incremental delta API sync, atomic transcript state, --data-source live, and doctor cache health",
+      "pr": 2675,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2675",
+      "commit": "43f94d49f3e8b769a04fd55a3f69ad2eb87a564c"
     }
   ]
 }
