@@ -18290,9 +18290,9 @@
       "path": "library/other/lda-gov",
       "release": {
         "cli_name": "lda-gov-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-12T10:04:40Z",
+        "source_commit": "492ebb41feb2d171d586d69ed55fca996f672232"
       },
       "printer": "mherzog4",
       "printer_name": "Mherzog4",
@@ -33034,9 +33034,9 @@
       "path": "library/sales-and-crm/tenderned",
       "release": {
         "cli_name": "tenderned-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.2",
+        "released_at": "2026-12-12T10:04:40Z",
+        "source_commit": "492ebb41feb2d171d586d69ed55fca996f672232"
       },
       "printer": "markvandeven",
       "printer_name": "markvandeven",
