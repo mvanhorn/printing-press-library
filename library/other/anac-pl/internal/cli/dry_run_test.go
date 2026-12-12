@@ -5,6 +5,10 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -53,5 +57,81 @@ func TestDryRunStampaSempreUnAnteprimaJSON(t *testing.T) {
 				t.Fatalf("anteprima incompleta: %q", out.String())
 			}
 		})
+	}
+}
+
+// eseguiCLI lancia la CLI con stdout su un buffer, come fa --deliver.
+func eseguiCLI(t *testing.T, args ...string) (string, error) {
+	t.Helper()
+	var flags rootFlags
+	cmd := newRootCmd(&flags)
+	cmd.SilenceErrors = true
+	var out, stderr bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&stderr)
+	cmd.SetArgs(args)
+	err := cmd.Execute()
+	return out.String(), err
+}
+
+// Un'anteprima non deve cambiare nulla su disco ne' inviare nulla: i comandi
+// che scrivono profili, feedback o file di export si fermano prima.
+func TestDryRunNonScriveNulla(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+
+	if _, err := eseguiCLI(t, "profile", "save", "tenuto", "--json"); err != nil {
+		t.Fatalf("profile save: %v", err)
+	}
+	if _, err := eseguiCLI(t, "profile", "delete", "tenuto", "--yes", "--dry-run"); err != nil {
+		t.Fatalf("profile delete --dry-run: %v", err)
+	}
+	if _, err := eseguiCLI(t, "profile", "save", "nuovo", "--json", "--dry-run"); err != nil {
+		t.Fatalf("profile save --dry-run: %v", err)
+	}
+	dati, err := os.ReadFile(filepath.Join(home, ".anac-pl-pp-cli", "profiles.json"))
+	if err != nil {
+		t.Fatalf("profili: %v", err)
+	}
+	if !strings.Contains(string(dati), `"tenuto"`) || strings.Contains(string(dati), `"nuovo"`) {
+		t.Fatalf("un'anteprima ha cambiato i profili: %s", dati)
+	}
+
+	if _, err := eseguiCLI(t, "feedback", "solo una prova", "--dry-run"); err != nil {
+		t.Fatalf("feedback --dry-run: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".local", "share", "anac-pl-pp-cli", "feedback.jsonl")); !os.IsNotExist(err) {
+		t.Fatalf("feedback --dry-run ha scritto il file (stat err %v)", err)
+	}
+
+	dest := filepath.Join(home, "export.jsonl")
+	if err := os.WriteFile(dest, []byte("contenuto\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eseguiCLI(t, "export", "news", "--output", dest, "--dry-run"); err != nil {
+		t.Fatalf("export --dry-run: %v", err)
+	}
+	if dati, _ := os.ReadFile(dest); string(dati) != "contenuto\n" {
+		t.Fatalf("export --dry-run ha toccato il file: %q", dati)
+	}
+}
+
+// tail --follow=false scrive l'evento su cmd.OutOrStdout(), cioe' dove
+// --deliver lo raccoglie, e non direttamente su os.Stdout.
+func TestTailFollowFalseScriveSuOutOrStdout(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"content":[]}`))
+	}))
+	defer srv.Close()
+	t.Setenv("ANAC_PL_BASE_URL", srv.URL)
+
+	out, err := eseguiCLI(t, "tail", "news", "--follow=false")
+	if err != nil {
+		t.Fatalf("tail: %v", err)
+	}
+	if !strings.Contains(out, `"event":"data"`) {
+		t.Fatalf("l'evento non e' arrivato su cmd.OutOrStdout(): %q", out)
 	}
 }

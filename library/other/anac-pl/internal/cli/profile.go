@@ -182,6 +182,9 @@ present (other than --profile and --config).`,
 			if strings.ContainsAny(name, `/\: `) {
 				return fmt.Errorf("profile name %q contains reserved characters", name)
 			}
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, fmt.Sprintf("would save profile %q", name))
+			}
 			values := map[string]string{}
 			// Walk inherited + local flags, capture only those the user set.
 			skip := map[string]bool{"profile": true, "config": true, "help": true, "description": true}
@@ -320,6 +323,9 @@ func newProfileDeleteCmd(flags *rootFlags) *cobra.Command {
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, fmt.Sprintf("would delete profile %q", name))
+			}
 			s, err := loadProfileStore()
 			if err != nil {
 				return err

@@ -70,7 +70,7 @@ native streaming instead of polling.`,
 			ticker := time.NewTicker(interval)
 			defer ticker.Stop()
 
-			enc := json.NewEncoder(os.Stdout)
+			enc := json.NewEncoder(cmd.OutOrStdout())
 
 			// --follow=false: one poll, then exit. The initial fetch's error is
 			// the command's result, since there is no next poll to recover.
