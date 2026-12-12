@@ -1,6 +1,8 @@
 // generate-registry walks library/<category>/<slug>/ and emits the
-// top-level registry.json from each CLI's .printing-press.json,
-// manifest.json, and .goreleaser.yaml. Existing registry.json values are
+// top-level registry.json from each CLI's .printing-press.json, with the
+// .goreleaser.yaml description as a fallback, .printing-press-release.json
+// for the release block, and cmd/<mcp_binary>/main.go for MCP transport
+// detection. The desktop MCPB manifest.json is not read. Existing registry.json values are
 // preserved as legacy curated catalog copy unless a CLI explicitly opts into
 // source-authored catalog copy with .printing-press.json catalog_description.
 //
@@ -347,8 +349,9 @@ func loadExistingEntries(path string) map[string]RegistryEntry {
 
 // buildEntries walks libraryDir for <category>/<slug>/ pairs and builds
 // one RegistryEntry per CLI. Errors out only on filesystem/JSON parsing
-// failures; missing optional files (manifest.json, .goreleaser.yaml)
-// degrade gracefully so partial CLIs still register.
+// failures; missing optional files (.goreleaser.yaml,
+// .printing-press-release.json) degrade gracefully so partial CLIs still
+// register.
 func buildEntries(root string, existing map[string]RegistryEntry, releaseCommits map[string]string) ([]RegistryEntry, error) {
 	categories, err := os.ReadDir(root)
 	if err != nil {

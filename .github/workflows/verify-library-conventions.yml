@@ -200,7 +200,7 @@ jobs:
           done <<< "$violations"
           echo
           echo "::error::Edit the source instead:"
-          echo "::error::  - registry.json source: library/<cat>/<slug>/.printing-press.json + manifest.json"
+          echo "::error::  - registry.json source: library/<cat>/<slug>/.printing-press.json (plus the .goreleaser.yaml description fallback)"
           echo "::error::  - cli-skills/pp-<slug>/SKILL.md source: library/<cat>/<slug>/SKILL.md"
           exit 1
 
