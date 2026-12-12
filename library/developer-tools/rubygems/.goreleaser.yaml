@@ -1,0 +1,55 @@
+version: 2
+project_name: rubygems-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: rubygems-pp-cli
+    main: ./cmd/rubygems-pp-cli
+    binary: rubygems-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/developer-tools/rubygems/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: rubygems-pp-mcp
+    main: ./cmd/rubygems-pp-mcp
+    binary: rubygems-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: rubygems-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Every public RubyGems.org read in one keyless CLI, plus gem health, version diffs, lockfile audits and dependent ranking."
+    install: |
+      bin.install "rubygems-pp-cli"
+      bin.install "rubygems-pp-mcp"

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "rubygems-mcp-child-cli-pacer",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-024630-b8d1fd77",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Mirrored CLI child processes spawned by the MCP server pace every outbound HTTP request through the parent MCP server's shared rate limiter over an authenticated loopback endpoint.",
+  "reason": "Each mirrored CLI call (such as blast-radius or lockfile check) spawns a separate process whose default 10 req/s limiter would otherwise combine concurrently to exceed RubyGems.org's 10 req/s host budget.",
+  "files": [
+    "internal/client/client.go",
+    "internal/client/pacer.go",
+    "internal/mcp/tools.go",
+    "internal/mcp/rubygems_mcp.go",
+    "internal/mcp/cobratree/shellout.go"
+  ],
+  "markers": [
+    "startMCPPacerServer",
+    "SetChildPacerEnvProvider",
+    "newRemotePacerFromEnv"
+  ],
+  "validated_outcome": "TestSharedMCPPacerCoordinatesTypedAndChildClients, TestCobratreeChildReceivesSharedPacerEnv, TestValidateLoopbackPacerURL, TestRemotePacerFailsClosedOnInvalidConfig."
+}
