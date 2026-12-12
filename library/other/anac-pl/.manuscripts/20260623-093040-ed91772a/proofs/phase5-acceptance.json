@@ -23,7 +23,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "de339cb53f34f2a66fff66f8e5ac9790d599e3a451323e1f28c02f387b302892",
+  "source_fingerprint": "f6b790dd3bc34424a85f7b0fe713c2e36f2c36799bbdaf159c2e61e1910ae794",
   "source_files": {
     "cmd/anac-pl-pp-cli/main.go": "b5bf990c0ff24e0fe302f38f4ef9106d7c3d869f7db047456f6f3f7640880747",
     "cmd/anac-pl-pp-mcp/main.go": "5e4bed3005d9966f9fb903ed31d52de23472ee6958d7b2ce3049da56080669b9",
@@ -54,7 +54,7 @@
     "internal/cli/data_source.go": "a736faf09c861d39342f7e5dea9a600c2d13294515249b41b7568771bc2c9486",
     "internal/cli/deliver.go": "fa43845292087e46b3465b7ce0c659383b425bbe716663bfa112b1d4414bf3f0",
     "internal/cli/doctor.go": "a271802fe05b26fc4bfdcb18dfac87c9bf76ca6f42acf03dcb4c89a440db0e8f",
-    "internal/cli/dry_run_test.go": "a15a7000f20a84b601741126b0ee86f8666de5b60a31f6f5f96d052e7e623560",
+    "internal/cli/dry_run_test.go": "81087d70c6b474d6c63ba6a2626b331a4031185c48ae813d122fe9efb1e9ed48",
     "internal/cli/export.go": "8317c8dc18d0cf28f30dd34bd42ff81b2b950741b6e6af3c93e62d672881a9b3",
     "internal/cli/feedback.go": "a7df6ce2d197d9c191424b1bed633b3e4db6a5fd810023e53e4c5a3b73bc27b1",
     "internal/cli/helpers.go": "27fbd848f98104a64d2b4c9a6a6a0228d7317bbdab3cdb98bb843bdcc0d2a75b",
@@ -73,7 +73,7 @@
     "internal/cli/sync.go": "0fee9d25e2af961dcea0ec68963d3e2a5cf88e6c3a859e1bffc58e67a8cdc4b8",
     "internal/cli/sync_hint.go": "4cee56020fb0499ae720e86d84b39114f02c2777fe238a396e54aad3b0fa6f31",
     "internal/cli/sync_hint_test.go": "09215778ee9b40049e30a2d0df5a832a619bf92c2e61fe1cfe26573999d5b7b9",
-    "internal/cli/tail.go": "d33a65ad07d209476ede276992b251b68032dde6a8e47d31a9994901e96330fc",
+    "internal/cli/tail.go": "72d0d35a76e18f6a34f302c83fae72395e654e090047657c1f8d55e328310618",
     "internal/cli/tipologie_list.go": "854406218bc72591d4fbdcd1783be75354a1d49f04d7422959f3174d1a1a7702",
     "internal/cli/tipologie_schede.go": "be109fe9cbfcca125dc70da95e2b29b3cd6ca742f9d350612b0cb7f08cc988fa",
     "internal/cli/which.go": "dd9bc2a670c35e47e0b7e498aae9805be824663c52920a101c7c217cceeb0ff6",

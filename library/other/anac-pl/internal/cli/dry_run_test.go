@@ -135,3 +135,18 @@ func TestTailFollowFalseScriveSuOutOrStdout(t *testing.T) {
 		t.Fatalf("l'evento non e' arrivato su cmd.OutOrStdout(): %q", out)
 	}
 }
+
+// Un tail che segue non finisce mai: con --deliver su file l'output
+// crescerebbe in memoria senza limite, quindi la combinazione e' rifiutata
+// prima di qualunque richiesta.
+func TestTailCheSegueRifiutaDeliver(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	_, err := eseguiCLI(t, "tail", "news", "--deliver", "file:"+filepath.Join(home, "news.ndjson"))
+	if err == nil || !strings.Contains(err.Error(), "--follow=false") {
+		t.Fatalf("atteso rifiuto che nomina --follow=false, avuto %v", err)
+	}
+	if ExitCode(err) != 2 {
+		t.Fatalf("atteso exit 2, avuto %d", ExitCode(err))
+	}
+}

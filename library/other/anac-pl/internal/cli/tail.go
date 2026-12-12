@@ -53,7 +53,13 @@ native streaming instead of polling.`,
 				}, flags)
 			}
 			if resource == "" {
-				return fmt.Errorf("resource name required (e.g., 'tail messages')")
+				return fmt.Errorf("resource name required (e.g., 'tail news')")
+			}
+			// --deliver to a file or webhook buffers the whole output and sends it
+			// when the command ends; a following tail never ends, so the buffer
+			// would only grow. Delivery needs a single poll.
+			if follow && flags.deliverBuf != nil {
+				return usageErr(fmt.Errorf("--deliver %s needs --follow=false: a following tail never ends, so its output would only grow in memory; pipe stdout instead", flags.deliverSpec))
 			}
 
 			c, err := flags.newClient()
