@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (ai, auth, cloud) (#2656).
+
 ## 2026.12.1 - 2026-12-06
 
 - fix(library): drop dead enetx/surf so go install works (#2508).

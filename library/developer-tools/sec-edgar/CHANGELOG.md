@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (developer-tools) (#2658).
+
 ## 2026.12.2 - 2026-12-09
 
 - fix(sec-edgar): default facts get/frame --taxonomy to us-gaap (#2652).

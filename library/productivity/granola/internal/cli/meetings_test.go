@@ -3,6 +3,11 @@
 package cli
 
 import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
 	"testing"
 
 	"github.com/mvanhorn/printing-press-library/library/productivity/granola/internal/granola"
@@ -16,5 +21,81 @@ func TestFlattenDocKeepsPrivateNotesAndSummarySeparate(t *testing.T) {
 	})
 	if out["notes_markdown"] != "## Private" || out["summary_markdown"] != "## Generated" {
 		t.Fatalf("flattened document = %#v", out)
+	}
+}
+
+func TestMeetingsListDataSourceLiveFiltersAndBypassesSQLite(t *testing.T) {
+	// Point HOME & XDG_DATA_HOME at an empty temp dir with NO SQLite data.db so any
+	// accidental fall-through to local SQLite would fail immediately.
+	tmpHome := t.TempDir()
+	t.Setenv("HOME", tmpHome)
+	t.Setenv("XDG_DATA_HOME", filepath.Join(tmpHome, ".local", "share"))
+	t.Setenv("GRANOLA_WORKOS_TOKEN", "test-token")
+	granola.ResetTokenCache()
+	t.Cleanup(granola.ResetTokenCache)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/v2/get-documents" {
+			http.Error(w, "unexpected path", http.StatusNotFound)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"docs": []map[string]any{
+				{
+					"id":         "live-dec11",
+					"title":      "Yieldmo / Esper Labs Intro",
+					"created_at": "2026-12-11T18:00:00Z",
+					"updated_at": "2026-12-11T18:30:00Z",
+					"people": map[string]any{
+						"attendees": []map[string]any{{"email": "alex@yieldmo.example", "name": "Alex"}},
+					},
+				},
+				{
+					"id":         "live-dec08",
+					"title":      "Older Call",
+					"created_at": "2026-12-08T18:00:00Z",
+					"updated_at": "2026-12-08T18:30:00Z",
+					"people": map[string]any{
+						"attendees": []map[string]any{{"email": "bob@other.example", "name": "Bob"}},
+					},
+				},
+			},
+		})
+	}))
+	defer srv.Close()
+
+	origFactory := newMeetingsLiveClient
+	newMeetingsLiveClient = func() (*granola.InternalClient, error) {
+		ic, err := granola.NewInternalClient()
+		if err != nil {
+			return nil, err
+		}
+		ic.SetBaseURL(srv.URL)
+		return ic, nil
+	}
+	t.Cleanup(func() { newMeetingsLiveClient = origFactory })
+
+	var flags rootFlags
+	root := newRootCmd(&flags)
+	var buf bytes.Buffer
+	root.SetOut(&buf)
+	root.SetErr(&buf)
+	root.SetArgs([]string{
+		"meetings", "list",
+		"--data-source", "live",
+		"--no-refresh",
+		"--since", "2026-12-10",
+		"--participant", "yieldmo.example",
+		"--json",
+	})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("meetings list --data-source live: %v", err)
+	}
+	var got []meetingRow
+	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
+		t.Fatalf("unmarshal output %q: %v", buf.String(), err)
+	}
+	if len(got) != 1 || got[0].ID != "live-dec11" {
+		t.Fatalf("got %+v, want single live-dec11 row", got)
 	}
 }

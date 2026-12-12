@@ -23,7 +23,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var version = "2026.9.1"
+var version = "2026.12.1"
 
 var quotaPrintOnly bool
 var quotaPrintOnlyJSON bool

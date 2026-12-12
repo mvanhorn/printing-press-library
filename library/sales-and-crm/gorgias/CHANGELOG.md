@@ -5,6 +5,10 @@ follows [Keep a Changelog](https://keepachangelog.com/) with one section
 per released tag. Each entry summarizes what a user would notice on
 upgrade.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (sales-and-crm, social-and-messaging) (#2665).
+
 ## 2026.9.1 - 2026-09-11
 
 - fix: fail closed on ambiguous fleet write retries (#1978).

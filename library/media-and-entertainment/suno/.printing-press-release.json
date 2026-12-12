@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "suno",
   "cli_name": "suno-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-10T09:57:28Z",
-  "source_commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:02:23Z",
+  "source_commit": "0d484548cbca96edfcc9e1768b7857c0022c2945",
   "printing_press_version": "4.14.0",
   "run_id": "20260528-222057",
   "changes": [
     {
-      "title": "fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs",
-      "pr": 2654,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2654",
-      "commit": "5d8ef8d2b7e1414c30b7fd18e8c4c4b178f8b9d6"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (10 CLIs on the govulncheck dep floors)",
+      "pr": 2666,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2666",
+      "commit": "0d484548cbca96edfcc9e1768b7857c0022c2945"
     }
   ]
 }

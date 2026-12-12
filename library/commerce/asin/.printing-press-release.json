@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "asin",
+  "cli_name": "asin-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-11T10:05:56Z",
+  "source_commit": "fa1e30775410bd0db1005fe6d1fefe31573ba0e2",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261209-125941-c57d81cc",
+  "changes": [
+    {
+      "title": "feat(asin): add asin",
+      "pr": 2671,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2671",
+      "commit": "fa1e30775410bd0db1005fe6d1fefe31573ba0e2"
+    }
+  ]
+}
