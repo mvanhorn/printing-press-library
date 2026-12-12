@@ -18961,9 +18961,9 @@
       "path": "library/marketing/loops",
       "release": {
         "cli_name": "loops-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-09T20:16:39Z",
-        "source_commit": "c78f9b84181327aa060c5885d429d42411f8c2e4"
+        "version": "2026.12.1",
+        "released_at": "2026-12-12T10:02:52Z",
+        "source_commit": "b6f0a54ce83ccc008270f0c18cbc39d1fc7e31f2"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
