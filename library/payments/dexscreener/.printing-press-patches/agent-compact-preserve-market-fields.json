@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023514-d58b6d76",
+  "base_printing_press_version": "4.36.2",
+  "id": "agent-compact-preserve-market-fields",
+  "summary": "Compact --agent output on endpoint commands retains DEX Screener pool, token, order, and meta market fields.",
+  "reason": "Generated documented-field maps only list generic gravity names and disable compactListFields's frequency fallback, stripping pairAddress, baseToken, quoteToken, priceUsd, liquidity, tokenAddress, paymentTimestamp, and meta metrics from --agent responses.",
+  "files": [
+    "internal/cli/promoted_tokens.go",
+    "internal/cli/promoted_token-pairs.go",
+    "internal/cli/metas_get.go",
+    "internal/cli/metas_list-trending.go",
+    "internal/cli/token_boosts_list-latest.go",
+    "internal/cli/token_boosts_list-top.go",
+    "internal/cli/promoted_community-takeovers.go",
+    "internal/cli/promoted_ads.go",
+    "internal/cli/promoted_orders.go"
+  ],
+  "validated_outcome": "TestAgentCompactPreservesEndpointMarketFields"
+}
