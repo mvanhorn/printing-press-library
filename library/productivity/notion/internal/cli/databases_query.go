@@ -74,11 +74,17 @@ func newDatabasesQueryCmd(flags *rootFlags) *cobra.Command {
 			}
 			// PATCH(notion-page-size-flags-are-int): --page-size is the flag name
 			// every other paginated command uses; --limit stays as a hidden alias
-			// so existing scripts keep working.
-			if cmd.Flags().Changed("limit") {
-				if cmd.Flags().Changed("page-size") && legacyLimit != limit {
-					return usageErr(fmt.Errorf("--limit is an alias for --page-size; pass only one (got --page-size %d and --limit %d)", limit, legacyLimit))
-				}
+			// so existing scripts and saved profiles keep working. A flag typed
+			// on the command line beats a profile value; a profile value for
+			// either name applies when neither flag was typed.
+			pageSizeSet := cmd.Flags().Changed("page-size")
+			limitSet := cmd.Flags().Changed("limit")
+			switch {
+			case pageSizeSet && limitSet && legacyLimit != limit:
+				return usageErr(fmt.Errorf("--limit is an alias for --page-size; pass only one (got --page-size %d and --limit %d)", limit, legacyLimit))
+			case limitSet && !pageSizeSet:
+				limit = legacyLimit
+			case !pageSizeSet && !limitSet && limit == 0:
 				limit = legacyLimit
 			}
 			if limit > 0 {

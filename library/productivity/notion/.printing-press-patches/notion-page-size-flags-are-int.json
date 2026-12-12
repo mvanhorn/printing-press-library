@@ -4,7 +4,7 @@
   "applied_at": "2026-12-11",
   "base_run_id": "20260508-225745",
   "base_printing_press_version": "4.0.6",
-  "summary": "Every paginated command exposes Notion's page_size as an int --page-size flag; databases query uses --page-size too and keeps --limit only as a hidden alias.",
+  "summary": "Every paginated command exposes Notion's page_size as an int --page-size flag; databases query uses --page-size too and keeps --limit as a hidden alias that saved profiles can still set, with a flag typed on the command line winning over a profile value.",
   "reason": "Notion's page_size is an integer everywhere, but some generated commands typed it as float (so 2.5 was sent to the API) and the hand-written databases query named it --limit, so the same setting had two names and two types across the CLI.",
   "files": [
     "internal/cli/blocks_children_get-block.go",

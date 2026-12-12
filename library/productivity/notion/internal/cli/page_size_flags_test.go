@@ -3,7 +3,8 @@
 // PATCH(notion-page-size-flags-are-int): regression guard for #860.
 // Notion's page_size is an integer on every endpoint, so --page-size is an
 // int flag everywhere, and databases query accepts --page-size like the rest
-// of the CLI while keeping --limit as a hidden alias.
+// of the CLI while keeping --limit as a hidden alias (saved profiles that use
+// either name keep working; a flag typed on the command line wins).
 
 package cli
 
@@ -13,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -72,15 +74,20 @@ func TestDatabasesQueryPageSizeAndLimitAlias(t *testing.T) {
 	const dbID = "21ef2ab1-3bb8-80d3-86e2-fa66a1a7938a"
 	cases := []struct {
 		name      string
+		profile   map[string]string // saved profile applied with --profile saved
 		args      []string
 		want      any // page_size in the body; nil means absent
 		wantError bool
 	}{
-		{"page-size", []string{"--page-size", "10"}, float64(10), false},
-		{"legacy limit", []string{"--limit", "7"}, float64(7), false},
-		{"both, same value", []string{"--page-size", "5", "--limit", "5"}, float64(5), false},
-		{"neither", nil, nil, false},
-		{"both, different values", []string{"--page-size", "5", "--limit", "9"}, nil, true},
+		{"page-size", nil, []string{"--page-size", "10"}, float64(10), false},
+		{"legacy limit", nil, []string{"--limit", "7"}, float64(7), false},
+		{"both, same value", nil, []string{"--page-size", "5", "--limit", "5"}, float64(5), false},
+		{"neither", nil, nil, nil, false},
+		{"both, different values", nil, []string{"--page-size", "5", "--limit", "9"}, nil, true},
+		{"profile limit", map[string]string{"limit": "7"}, nil, float64(7), false},
+		{"profile page-size", map[string]string{"page-size": "8"}, nil, float64(8), false},
+		{"explicit page-size beats profile limit", map[string]string{"limit": "7"}, []string{"--page-size", "3"}, float64(3), false},
+		{"explicit limit beats profile page-size", map[string]string{"page-size": "8"}, []string{"--limit", "4"}, float64(4), false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -89,6 +96,23 @@ func TestDatabasesQueryPageSizeAndLimitAlias(t *testing.T) {
 			t.Setenv("USERPROFILE", home)
 			t.Setenv("NOTION_CONFIG", filepath.Join(home, "config.toml"))
 			t.Setenv("NOTION_TOKEN", "test-token")
+			args := []string{"--json", "databases", "query", dbID}
+			if tc.profile != nil {
+				store, err := json.Marshal(map[string]any{"profiles": map[string]any{
+					"saved": map[string]any{"name": "saved", "values": tc.profile},
+				}})
+				if err != nil {
+					t.Fatal(err)
+				}
+				dir := filepath.Join(home, ".notion-pp-cli")
+				if err := os.MkdirAll(dir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "profiles.json"), store, 0o600); err != nil {
+					t.Fatal(err)
+				}
+				args = append(args, "--profile", "saved")
+			}
 
 			bodies := make(chan map[string]any, 4)
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -110,7 +134,7 @@ func TestDatabasesQueryPageSizeAndLimitAlias(t *testing.T) {
 			var out, errOut bytes.Buffer
 			root.SetOut(&out)
 			root.SetErr(&errOut)
-			root.SetArgs(append([]string{"--json", "databases", "query", dbID}, tc.args...))
+			root.SetArgs(append(args, tc.args...))
 			err := root.Execute()
 
 			if tc.wantError {
