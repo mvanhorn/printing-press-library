@@ -256,6 +256,9 @@ func newProfileListCmd(flags *rootFlags) *cobra.Command {
 		Example: `  anac-pl-pp-cli profile list
   anac-pl-pp-cli profile list --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would list saved profiles")
+			}
 			s, err := loadProfileStore()
 			if err != nil {
 				return err

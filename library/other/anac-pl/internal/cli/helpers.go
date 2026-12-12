@@ -116,7 +116,7 @@ func rateLimitErr(err error) error { return &cliError{code: 7, err: err} }
 //	        return cmd.Help()
 //	    }
 //	    if dryRunOK(flags) {
-//	        return nil
+//	        return emitDryRunAzione(cmd, "would ...")
 //	    }
 //	    // ... real work ...
 //	}
@@ -124,6 +124,19 @@ func rateLimitErr(err error) error { return &cliError{code: 7, err: err} }
 // See SKILL.md "Phase 3: Build The GOAT" for the full pattern.
 func dryRunOK(flags *rootFlags) bool {
 	return flags != nil && flags.dryRun
+}
+
+// emitDryRunAzione chiude il ramo --dry-run di un comando stampando
+// {dry_run, action, note}. Il contratto di --dry-run vuole `dry_run: true` e
+// un `action` non vuoto con qualunque formato di output (anche --csv), e il
+// collaudo live della press boccia chi stampa testo o esce muto: zero byte non
+// sono un documento.
+func emitDryRunAzione(cmd *cobra.Command, nota string) error {
+	return json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]any{
+		"dry_run": true,
+		"action":  strings.TrimPrefix(cmd.CommandPath(), cmd.Root().Name()+" "),
+		"note":    nota,
+	})
 }
 
 // parentNoSubcommandRunE returns a RunE that handles parents invoked without a

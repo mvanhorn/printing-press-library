@@ -167,8 +167,7 @@ Per quelli usa 'cerca' (il cui filtro CPV però non è selettivo).
 				return usageErr(err)
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would search avvisi via ricerca avanzata (live)")
-				return nil
+				return emitDryRunAzione(cmd, "would search avvisi via ricerca avanzata (live)")
 			}
 			if size <= 0 {
 				size = 20

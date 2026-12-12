@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "id": "dry-run-json-contract",
+  "applied_at": "2026-12-12",
+  "base_run_id": "20260623-093040-ed91772a",
+  "base_printing_press_version": "4.17.0",
+  "summary": "Every --dry-run prints a JSON object with `dry_run: true` and a non-empty `action` (helper `emitDryRunAzione`), including commands that printed a text line or ignored the flag; `tail --follow=false` does one poll and exits, and the tail examples use real resources.",
+  "reason": "The press 4.36.2 live matrix requires `dry_run: true` and an `action` from every --dry-run (dry_run_json and json_fidelity checks) and runs the first Example as happy path: 15 commands printed `would ...` text or ignored --dry-run, and the first tail example passed no resource, while --follow was declared but never read.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/cli/affidamenti.go",
+    "internal/cli/cerca.go",
+    "internal/cli/cerca_avanzata.go",
+    "internal/cli/cig.go",
+    "internal/cli/cpv.go",
+    "internal/cli/search_local_anac.go",
+    "internal/cli/tipologie_list.go",
+    "internal/cli/tipologie_schede.go",
+    "internal/cli/feedback.go",
+    "internal/cli/profile.go",
+    "internal/cli/doctor.go",
+    "internal/cli/which.go",
+    "internal/cli/sync.go",
+    "internal/cli/channel_workflow.go",
+    "internal/cli/tail.go",
+    "internal/cli/dry_run_test.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Live dogfood with press 4.36.2: 16/87 failed before, 87/87 passed after (marker status pass, hollow features export/search-local/sync as in the published entry). TestDryRunStampaSempreUnAnteprimaJSON replays the 15 failing argument sets; `tail news --follow=false` exits 0 after one event."
+}

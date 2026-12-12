@@ -188,6 +188,9 @@ func newFeedbackListCmd(flags *rootFlags) *cobra.Command {
   anac-pl-pp-cli feedback list --limit 5
   anac-pl-pp-cli feedback list --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would list feedback entries")
+			}
 			p, err := feedbackFilePath()
 			if err != nil {
 				return err

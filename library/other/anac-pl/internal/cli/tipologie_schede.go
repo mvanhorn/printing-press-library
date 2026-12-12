@@ -30,8 +30,7 @@ il numero template: vedi 'tipologie list'.
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would describe scheda codes")
-				return nil
+				return emitDryRunAzione(cmd, "would describe scheda codes")
 			}
 			var out []schede.Scheda
 			if len(args) == 0 {
