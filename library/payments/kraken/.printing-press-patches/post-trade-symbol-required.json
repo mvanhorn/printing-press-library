@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "post-trade-symbol-required",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022031-6cb35a62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Require --symbol on public get-post-trade and give it a working example and happy-args fixture.",
+  "reason": "The OpenAPI spec marks symbol optional, but the live PostTrade endpoint rejects unfiltered requests with EGeneral:Invalid arguments.",
+  "files": [
+    "internal/cli/public_get-post-trade.go"
+  ],
+  "validated_outcome": "Bare call exits 2 with a usage hint; --symbol BTC/USD --count 50 returns live trades; live dogfood rows pass."
+}
