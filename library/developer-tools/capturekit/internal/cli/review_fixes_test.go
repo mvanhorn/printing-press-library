@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -91,6 +92,78 @@ func TestProxyIsPartOfCaptureIdentity(t *testing.T) {
 	b, _ := os.ReadFile(filepath.Join(dir, "manifest.json"))
 	if strings.Contains(string(b), "proxy.example") || strings.Contains(string(b), "pw1") {
 		t.Fatalf("proxy written to the manifest:\n%s", b)
+	}
+}
+
+// diff reuses the options of the URL's last capture but never its proxy_id:
+// after a capture through a proxy, a diff without capture flags (diff sends
+// no proxy) is refused before any call, the stored proxy captures can still
+// be compared locally, and capture flags start a proxy-free baseline that a
+// later batch through the proxy does not reuse.
+func TestDiffKeepsProxyIdentity(t *testing.T) {
+	u := "https://capturekit.dev/pricing"
+	if p := optionsToParams(u, map[string]string{"format": "png", proxyIDKey: "0123456789abcdef"}); p[proxyIDKey] != "" || p["format"] != "png" {
+		t.Fatalf("optionsToParams kept proxy_id: %v", p)
+	}
+	m, home := setupCK(t)
+	dir := filepath.Join(home, "shots")
+	proxy := "http://user:pw1@fr.proxy.example:8080"
+	batch := func() batchView {
+		t.Helper()
+		stdout, stderr, err := runCK(t, "batch", "capture", u, "--dir", dir, "--param", "proxy="+proxy, "--json")
+		if err != nil {
+			t.Fatalf("batch: %v %s", err, stderr)
+		}
+		var v batchView
+		decodeOut(t, stdout, &v)
+		return v
+	}
+	batch()
+	if m.count("/v1/capture") != 1 {
+		t.Fatalf("batch calls: %d", m.count("/v1/capture"))
+	}
+	countCaptures := func() int {
+		var n int
+		_ = ckStore(context.Background()).DB().QueryRow(`SELECT COUNT(*) FROM ck_captures`).Scan(&n)
+		return n
+	}
+	before := countCaptures()
+
+	_, _, err := runCK(t, "diff", u, "--json")
+	var ce *cliError
+	if !errors.As(err, &ce) || ce.code != 2 || !strings.Contains(err.Error(), "proxy") {
+		t.Fatalf("diff after a proxy capture must refuse with a usage error, got %v", err)
+	}
+	if m.count("/v1/capture") != 1 || countCaptures() != before {
+		t.Fatalf("refused diff still captured: calls %d, captures %d -> %d", m.count("/v1/capture"), before, countCaptures())
+	}
+
+	stdout, stderr, err := runCK(t, "diff", u, "--data-source", "local", "--json")
+	if err != nil {
+		t.Fatalf("local diff: %v %s", err, stderr)
+	}
+	var local diffResult
+	decodeOut(t, stdout, &local)
+	if local.Options[proxyIDKey] != proxyID(proxy) || !local.Baseline || m.count("/v1/capture") != 1 {
+		t.Fatalf("local diff must look at the proxy captures without a call: %+v", local)
+	}
+
+	stdout, stderr, err = runCK(t, "diff", u, "--device", "ipad", "--json")
+	if err != nil {
+		t.Fatalf("diff with capture flags: %v %s", err, stderr)
+	}
+	var plain diffResult
+	decodeOut(t, stdout, &plain)
+	if plain.Options[proxyIDKey] != "" || !plain.Baseline || m.count("/v1/capture") != 2 {
+		t.Fatalf("diff with flags must capture without proxy identity: %+v (calls %d)", plain, m.count("/v1/capture"))
+	}
+	if v := batch(); v.Resumed != 1 || v.Reused != 0 || m.count("/v1/capture") != 2 {
+		t.Fatalf("batch through the proxy must resume its own capture only: %+v (calls %d)", v, m.count("/v1/capture"))
+	}
+	var leaked int
+	_ = ckStore(context.Background()).DB().QueryRow(`SELECT COUNT(*) FROM ck_captures WHERE options_json LIKE '%proxy.example%' OR options_json LIKE '%pw1%'`).Scan(&leaked)
+	if leaked != 0 {
+		t.Fatalf("proxy stored locally in %d capture(s)", leaked)
 	}
 }
 

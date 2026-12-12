@@ -12,32 +12,32 @@
   "live_happy_path_runs": [
     {
       "command": "diff",
-      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
-      "ran_at": "2026-12-11T12:18:07.438786Z",
+      "source_fingerprint": "1567e7d2b28a63efcdb2a38d3652c5618f4a97c8f512aa0f4841f133cb384a31",
+      "ran_at": "2026-12-12T18:34:57.782312Z",
       "reused": true
     },
     {
       "command": "markdown",
-      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
-      "ran_at": "2026-12-11T12:18:07.438786Z",
+      "source_fingerprint": "1567e7d2b28a63efcdb2a38d3652c5618f4a97c8f512aa0f4841f133cb384a31",
+      "ran_at": "2026-12-12T18:34:57.782312Z",
       "reused": true
     },
     {
       "command": "matrix",
-      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
-      "ran_at": "2026-12-11T12:18:07.438786Z",
+      "source_fingerprint": "1567e7d2b28a63efcdb2a38d3652c5618f4a97c8f512aa0f4841f133cb384a31",
+      "ran_at": "2026-12-12T18:34:57.782312Z",
       "reused": true
     },
     {
       "command": "page-diff",
-      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
-      "ran_at": "2026-12-11T12:18:07.438786Z",
+      "source_fingerprint": "1567e7d2b28a63efcdb2a38d3652c5618f4a97c8f512aa0f4841f133cb384a31",
+      "ran_at": "2026-12-12T18:34:57.782312Z",
       "reused": true
     },
     {
       "command": "shot",
-      "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
-      "ran_at": "2026-12-11T12:18:07.438786Z",
+      "source_fingerprint": "1567e7d2b28a63efcdb2a38d3652c5618f4a97c8f512aa0f4841f133cb384a31",
+      "ran_at": "2026-12-12T18:34:57.782312Z",
       "reused": true
     }
   ],
@@ -45,7 +45,7 @@
     "type": "api_key",
     "api_key_available": true
   },
-  "source_fingerprint": "e7926ee4d05e93e7f73ed1e4f909c3973afca5c784ed9cca210356ac15a85de1",
+  "source_fingerprint": "1567e7d2b28a63efcdb2a38d3652c5618f4a97c8f512aa0f4841f133cb384a31",
   "source_files": {
     "cmd/capturekit-pp-cli/main.go": "8cc2c2190f4f0f9de8c40ba5804edb1563fad556c14691794b7ac29c94a1c087",
     "cmd/capturekit-pp-mcp/http_auth_test.go": "af47107fdddcb02e358d15a8f67d57288e16a03825307ad06f499cd948ebdec6",
@@ -58,7 +58,7 @@
     "internal/cli/auth.go": "b6510ad8a1f07e10579d6788091fef1e895182bd0b8f813debf95b1bdf1d69bb",
     "internal/cli/batch.go": "df368f538daa2367f1422c09f824b903bcc9af901d4f59faf027725bda56f80f",
     "internal/cli/capturekit_core.go": "f6a13308353cb5079cc64f6ea7056917840cc519a5f9686b07ca2077a153e738",
-    "internal/cli/capturekit_flags.go": "4083b33836ecdb7d751b94604df9a78f041e6153055a7ecfbb5c772f0a0db19d",
+    "internal/cli/capturekit_flags.go": "5e7281661ceff29411cfd2f6127164ea71895aed020a2d5132b51bb2b2083472",
     "internal/cli/capturekit_http_test.go": "725907d8cd82dcd115298ddbab81764b0ef6365821e7d1762c429d3da3a9da02",
     "internal/cli/capturekit_logic_test.go": "b1ab4227188df6c5772233c698f5380ca31b0ff967954964a22af1b081111c0d",
     "internal/cli/capturekit_media.go": "3d85a1525b75a10749dfe6897ed68b3b6142b280ce1baa75f220dc534a9b3482",
@@ -69,7 +69,7 @@
     "internal/cli/deliver_download_test.go": "5998ded03cbab2678631b73918138c91ee5b68baa5a8680d08495bcef27bcdc6",
     "internal/cli/deliver_spacefast.go": "07c6db839af43320c2189802738ee43a8fc119aa821b5ccfd1f9fb1ee4e6f429",
     "internal/cli/deliver_spacefast_test.go": "e64ebb8c0c2905fd1f394e4bacf9167223e1c47d72747da24a67bbf584ad2d25",
-    "internal/cli/diff.go": "d193582d15e7b6f4550d1cb76562c916ef1384e1a7cd859a6de1d53940f6ab5d",
+    "internal/cli/diff.go": "e1a242930bbb4eb5bed9b697b745dd15c42d40cb7b465790d70ca510d2beefa7",
     "internal/cli/diff_test.go": "3778e67c444a0974994cd89191c57f9d12e502f8e2529562dc7c71a045c83292",
     "internal/cli/doctor.go": "ab27dcd6d870347172ed6139867c1accee83400a10fdf6fb5ff8ce8e8a7bab17",
     "internal/cli/feedback.go": "4f934cb64896f5decd0ad204e8a0312db97bebfba6682e484882f0f32e296b66",
@@ -108,7 +108,7 @@
     "internal/cli/promoted_usage.go": "5adc845c8233bb2965ed53377f0bc3474adbc6f2bef43045609c4477c1ac6340",
     "internal/cli/promoted_website.go": "67f77090b45122220a64947a01a0bda3bf594a6fcfbca2bc2eb1a5c1fc91dcdf",
     "internal/cli/request.go": "9d4e17060d7f7eb343d8b1084fab18b25fbc286391ba683ae359a10b718d8023",
-    "internal/cli/review_fixes_test.go": "a9cae3344a2630750835ffd4e8bc660629be27feebc7f4c6885202b34eb807ae",
+    "internal/cli/review_fixes_test.go": "cfea526ac601dd0024920197869c56a96849704463c9a96fc8f2b7bea654ea0e",
     "internal/cli/root.go": "7b50f57f7fdb56d0a87c6f0217765618b92e41a8dc526664090ed45540938575",
     "internal/cli/root_test.go": "1d02baff603572f04a38c4b9b802b735b947c0c00094d69addc09bb2c696a0ed",
     "internal/cli/shot.go": "15cf389d5a1e4b58c74a3605ec49dcc58bda4a4515842186f04b1bb7df51c801",

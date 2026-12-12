@@ -164,9 +164,14 @@ func (s *captureFlagSet) params(cmd *cobra.Command, pageURL string) (map[string]
 }
 
 // optionsToParams turns stored canonical options back into API params.
+// proxy_id is local identity, not an API param: it is left out, since the
+// proxy it stands for is never stored and cannot be sent again from it.
 func optionsToParams(pageURL string, opts map[string]string) map[string]string {
 	p := map[string]string{"url": pageURL}
 	for k, v := range opts {
+		if k == proxyIDKey {
+			continue
+		}
 		p[k] = v
 	}
 	return p

@@ -128,16 +128,30 @@ capture (free). Exit code 6 with --fail-on-change when a change is found.`,
 			res := diffResult{URL: pageURL, Threshold: flagThreshold}
 			// Options: the flags when given, else those of the URL's last capture.
 			var params map[string]string
+			lastProxyID := ""
 			if opts.changed(cmd) {
 				if params, err = opts.params(cmd, pageURL); err != nil {
 					return err
 				}
 			} else if last, err := recentCaptures(ctx, db, pageURL, "", 1); err == nil && len(last) == 1 {
 				params = optionsToParams(pageURL, last[0].Options)
+				lastProxyID = last[0].Options[proxyIDKey]
 			} else {
 				params = map[string]string{"url": pageURL}
 			}
 			copts := canonicalCaptureOptions(params)
+			// The last capture went through a proxy this run does not use: a new
+			// capture would fetch another view of the page and file it under the
+			// old proxy's identity. Comparing the stored captures is fine (no
+			// request); capturing again is refused.
+			if lastProxyID != "" && copts[proxyIDKey] != lastProxyID {
+				if flags.dataSource != "local" {
+					return usageErr(fmt.Errorf("the last capture of %s was made through a proxy, and diff does not send one: "+
+						"compare the stored proxy captures with --data-source local, or pass capture flags (such as --full-page or --device ipad) "+
+						"to diff the page without a proxy as a separate baseline", pageURL))
+				}
+				copts[proxyIDKey] = lastProxyID
+			}
 			hash := captureOptionsHash(pageURL, copts)
 			res.Options = copts
 			if flags.dataSource == "local" {
