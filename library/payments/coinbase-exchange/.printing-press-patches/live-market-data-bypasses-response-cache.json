@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "live-market-data-bypasses-response-cache",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034640-7be148d5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "GETs for tickers, stats, books, trades, candles, volume summary and server time skip the 5-minute on-disk response cache in both read and write-back paths.",
+  "reason": "Market data changes every second; a cached ticker or order book served for up to 5 minutes is silently wrong.",
+  "files": [
+    "internal/client/client.go",
+    "internal/client/livepaths.go",
+    "internal/client/livepaths_test.go"
+  ],
+  "call_sites": [
+    "isLiveMarketDataPath("
+  ]
+}
