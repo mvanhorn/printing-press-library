@@ -1,0 +1,2305 @@
+{
+  "api_name": "gitlab",
+  "base_url": "https://gitlab.com/api/v4",
+  "description": "Read any public GitLab project without a token: issues, merge requests, releases, CI and code, on gitlab.com or your own host.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "groups_list",
+      "description": "Lists public groups. Anonymous requests return only public groups. Optional: archived, visibility, search (plus 4 more). Returns array of ApientitiesGroup.",
+      "method": "GET",
+      "path": "/groups",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "archived",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only archived groups or projects. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519587) in GitLab 18.2."
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "location": "query",
+          "description": "Return groups with the specified visibility."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return the list of authorized groups matching the search criteria. Matches group names and paths. When listing subgroups or descendant groups, only short paths are searched, not full paths."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "groups_projects_list-group",
+      "description": "Lists all projects in a specified group accessible to the authenticated user. Unauthenticated requests return only public projects with a limited subset of attributes. Required: id. Optional: archived, visibility, search (plus 5 more). Returns array of ApientitiesProject.",
+      "method": "GET",
+      "path": "/groups/{id}/projects",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the group.",
+          "required": true
+        },
+        {
+          "name": "archived",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only archived groups or projects."
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects with the specified visibility."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return the list of authorized projects matching the search criteria."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field. With `similarity`, results are ordered by similarity to `search` and `sort` is ignored. Without `search`, `similarity` orders results by `name`."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "simple",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only limited fields for each project. Without authentication, only limited fields are returned regardless of this setting."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "groups_subgroups_list",
+      "description": "Lists the visible direct subgroups of a specified group. Required: id. Optional: archived, visibility, search (plus 4 more). Returns array of ApientitiesGroup.",
+      "method": "GET",
+      "path": "/groups/{id}/subgroups",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the group.",
+          "required": true
+        },
+        {
+          "name": "archived",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only archived groups or projects. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519587) in GitLab 18.2."
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "location": "query",
+          "description": "Return groups with the specified visibility."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return the list of authorized groups matching the search criteria. Matches group names and paths. When listing subgroups or descendant groups, only short paths are searched, not full paths."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_get",
+      "description": "Retrieves details on a specified project. This endpoint can be accessed without authentication if the project is publicly accessible. Required: id. Optional: license (default: false). Returns the ApientitiesProjectsWithAccessAndCatalogSetting.",
+      "method": "GET",
+      "path": "/projects/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "license",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, includes the project license data in the response."
+        }
+      ]
+    },
+    {
+      "name": "projects_list",
+      "description": "Lists public projects. Filter with --search, --topic, --order-by. Optional: order_by (default: created_at), sort (default: desc), archived (plus 10 more). Returns array of ApientitiesProjectWithAccess.",
+      "method": "GET",
+      "path": "/projects",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects ordered by field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "archived",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only archived projects."
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects with the specified visibility."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return a list of projects with a `path`, `name`, or `description` matching the search..."
+        },
+        {
+          "name": "with_programming_language",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects that use the given programming language."
+        },
+        {
+          "name": "topic",
+          "type": "array",
+          "location": "query",
+          "description": "Comma-separated list of topics. Return projects having all topics."
+        },
+        {
+          "name": "topic_id",
+          "type": "int",
+          "location": "query",
+          "description": "Filter projects by the given topic ID."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects last updated on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects last updated on or after the specified time."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "simple",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only limited fields for each project."
+        }
+      ]
+    },
+    {
+      "name": "projects_events_list",
+      "description": "Lists all visible events for a specified project. When a push exceeds the Push event activities limit, a single bulk push event is returned instead of individual commit events. Bulk push events have limited commit details: `commit_count` is `0`, `ref_count` shows the number of refs pushed, and individual commit attributes are `null`. Required: id. Optional: action, target_type, before (plus 4 more). Returns array of ApientitiesEvent.",
+      "method": "GET",
+      "path": "/projects/{id}/events",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "location": "query",
+          "description": "Filter events by the specified [action type](https://docs.gitlab.com/user/profile/contributions_calendar/#user-contribution-events)."
+        },
+        {
+          "name": "target_type",
+          "type": "string",
+          "location": "query",
+          "description": "Filter events by target type."
+        },
+        {
+          "name": "before",
+          "type": "string",
+          "location": "query",
+          "description": "Return events created before the specified date."
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Return events created after the specified date."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order by creation date."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_forks_list",
+      "description": "Lists all forks of a project that are accessible to the authenticated user. Required: id. Optional: order_by (default: created_at), sort (default: desc), archived (plus 10 more). Returns array of ApientitiesProject.",
+      "method": "GET",
+      "path": "/projects/{id}/forks",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects ordered by field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "archived",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only archived projects."
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects with the specified visibility."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return a list of projects with a `path`, `name`, or `description` matching the search..."
+        },
+        {
+          "name": "with_programming_language",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects that use the given programming language."
+        },
+        {
+          "name": "topic",
+          "type": "array",
+          "location": "query",
+          "description": "Comma-separated list of topics. Return projects having all topics."
+        },
+        {
+          "name": "topic_id",
+          "type": "int",
+          "location": "query",
+          "description": "Filter projects by the given topic ID."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects last updated on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects last updated on or after the specified time."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "simple",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only limited fields for each project."
+        }
+      ]
+    },
+    {
+      "name": "projects_issues_get",
+      "description": "Retrieves a specified issue for a project. If the project is private or the issue is confidential, you need to provide credentials to authorize. In most cases, you should authenticate with a personal access token. Required: id, issue_iid. Returns the ApientitiesIssueDetails.",
+      "method": "GET",
+      "path": "/projects/{id}/issues/{issue_iid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "issue_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the issue.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_issues_list",
+      "description": "Lists all issues for a specified project. If the project is private, you need to provide credentials to authorize. In most cases, you should authenticate with a personal access token. Supports offset-based and keyset-based pagination. Keyset-based pagination is recommended for consecutive pages of results, and is available only when `order_by` is `created_at`, `due_date`, `relative_position`, `title`, or `updated_at`. Required: id. Optional: state (default: all), closed_by_id, order_by (default: created_at) (plus 21 more). Returns array of ApientitiesIssue.",
+      "method": "GET",
+      "path": "/projects/{id}/issues",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "location": "query",
+          "description": "Filter issues by state."
+        },
+        {
+          "name": "closed_by_id",
+          "type": "int",
+          "location": "query",
+          "description": "Return issues closed by the user with the given ID."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "due_date",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues that have no due date, are overdue, or whose due date is this week, this month, or between two weeks ago and next month."
+        },
+        {
+          "name": "issue_type",
+          "type": "string",
+          "location": "query",
+          "description": "The type of the issue. Accepts: issue, incident, test_case, requirement, task, ticket"
+        },
+        {
+          "name": "labels",
+          "type": "array",
+          "location": "query",
+          "description": "Comma-separated list of label names. Issues must have all labels to be returned. `None` lists all issues with no labels. `Any` lists all issues with at least one label. `No+Label` (deprecated) lists all issues with no labels. Predefined names are case-insensitive."
+        },
+        {
+          "name": "milestone",
+          "type": "string",
+          "location": "query",
+          "description": "Milestone title. `None` lists all issues with no milestone. `Any` lists all issues that have an assigned milestone. Support for `None` and `Any` is [planned for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/336044). Use the `milestone_id` attribute instead. Mutually exclusive with `milestone_id`."
+        },
+        {
+          "name": "milestone_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues assigned to milestones with a given timebox value. `None` lists all issues with no milestone. `Any` lists all issues that have an assigned milestone. `Upcoming` lists all issues assigned to milestones due in the future. `Started` lists all issues assigned to open, started milestones. The logic for `Upcoming` and `Started` differs from the logic used in the [GraphQL API](https://docs.gitlab.com/user/project/milestones/#special-milestone-filters). Mutually exclusive with `milestone`."
+        },
+        {
+          "name": "iids",
+          "type": "array",
+          "location": "query",
+          "description": "Return only the issues having the given `iid`."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Search issues against their `title` and `description`."
+        },
+        {
+          "name": "in",
+          "type": "string",
+          "location": "query",
+          "description": "Modify the scope of the `search` attribute to `title`, `description`, or `title,description`."
+        },
+        {
+          "name": "author_id",
+          "type": "int",
+          "location": "query",
+          "description": "Return issues created by the given user ID. Combine with `scope=all` or `scope=assigned_to_me`. Mutually exclusive with `author_username`."
+        },
+        {
+          "name": "author_username",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues created by the given `username`. Mutually exclusive with `author_id`."
+        },
+        {
+          "name": "assignee_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues assigned to the given user `id`. `None` returns unassigned issues and `Any` returns issues with an assignee. Mutually exclusive with `assignee_username`."
+        },
+        {
+          "name": "assignee_username",
+          "type": "array",
+          "location": "query",
+          "description": "Return issues assigned to the given username. In GitLab Community Edition, only a single value is accepted. Otherwise, an invalid parameter error is returned. When multiple usernames are given, only issues assigned to all of them are returned. Mutually exclusive with `assignee_id`."
+        },
+        {
+          "name": "created_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues created on or after the specified time."
+        },
+        {
+          "name": "created_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues created on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues updated on or after the specified time."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues updated on or before the specified time."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues for the given scope. Default is `all`."
+        },
+        {
+          "name": "confidential",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only confidential issues. If `false`, returns only public issues."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_issues_list-related-merge-requests",
+      "description": "Lists all merge requests that are related to a specified issue. If the project is private or the issue is confidential, you need to provide credentials to authorize. In most cases, you should authenticate with a personal access token. Required: id, issue_iid. Returns array of ApientitiesMergeRequestBasic.",
+      "method": "GET",
+      "path": "/projects/{id}/issues/{issue_iid}/related_merge_requests",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "issue_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the issue.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_issues-statistics_get",
+      "description": "Retrieves statistics for issues in a specified project. Required: id. Optional: labels, milestone, milestone_id (plus 13 more).",
+      "method": "GET",
+      "path": "/projects/{id}/issues_statistics",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "array",
+          "location": "query",
+          "description": "Comma-separated list of label names. Issues must have all labels to be returned. `None` lists all issues with no labels. `Any` lists all issues with at least one label. `No+Label` (deprecated) lists all issues with no labels. Predefined names are case-insensitive."
+        },
+        {
+          "name": "milestone",
+          "type": "string",
+          "location": "query",
+          "description": "Milestone title. `None` lists all issues with no milestone. `Any` lists all issues that have an assigned milestone. Support for `None` and `Any` is [planned for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/336044). Use the `milestone_id` attribute instead. Mutually exclusive with `milestone_id`."
+        },
+        {
+          "name": "milestone_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues assigned to milestones with a given timebox value. `None` lists all issues with no milestone. `Any` lists all issues that have an assigned milestone. `Upcoming` lists all issues assigned to milestones due in the future. `Started` lists all issues assigned to open, started milestones. The logic for `Upcoming` and `Started` differs from the logic used in the [GraphQL API](https://docs.gitlab.com/user/project/milestones/#special-milestone-filters). Mutually exclusive with `milestone`."
+        },
+        {
+          "name": "iids",
+          "type": "array",
+          "location": "query",
+          "description": "Return only the issues having the given `iid`."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Search issues against their `title` and `description`."
+        },
+        {
+          "name": "in",
+          "type": "string",
+          "location": "query",
+          "description": "Modify the scope of the `search` attribute to `title`, `description`, or `title,description`."
+        },
+        {
+          "name": "author_id",
+          "type": "int",
+          "location": "query",
+          "description": "Return issues created by the given user ID. Combine with `scope=all` or `scope=assigned_to_me`. Mutually exclusive with `author_username`."
+        },
+        {
+          "name": "author_username",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues created by the given `username`. Mutually exclusive with `author_id`."
+        },
+        {
+          "name": "assignee_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues assigned to the given user `id`. `None` returns unassigned issues and `Any` returns issues with an assignee. Mutually exclusive with `assignee_username`."
+        },
+        {
+          "name": "assignee_username",
+          "type": "array",
+          "location": "query",
+          "description": "Return issues assigned to the given username. In GitLab Community Edition, only a single value is accepted. Otherwise, an invalid parameter error is returned. When multiple usernames are given, only issues assigned to all of them are returned. Mutually exclusive with `assignee_id`."
+        },
+        {
+          "name": "created_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues created on or after the specified time."
+        },
+        {
+          "name": "created_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues created on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues updated on or after the specified time."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues updated on or before the specified time."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Return issues for the given scope. Default is `all`."
+        },
+        {
+          "name": "confidential",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only confidential issues. If `false`, returns only public issues."
+        }
+      ]
+    },
+    {
+      "name": "projects_languages_get",
+      "description": "Retrieves information about all programming languages used in a specified project. Returns each language with its usage percentage. Required: id.",
+      "method": "GET",
+      "path": "/projects/{id}/languages",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_get",
+      "description": "Retrieves a merge request for a specified project. Required: id, merge_request_iid. Optional: render_html, include_diverged_commits_count, include_rebase_in_progress. Returns the ApientitiesMergeRequest.",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests/{merge_request_iid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "merge_request_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the merge request.",
+          "required": true
+        },
+        {
+          "name": "render_html",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, the response includes rendered HTML for title and description."
+        },
+        {
+          "name": "include_diverged_commits_count",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, the response includes the commits behind the target branch."
+        },
+        {
+          "name": "include_rebase_in_progress",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, the response includes whether a rebase operation is in progress."
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_get-approvals",
+      "description": "Retrieves the approval state for a specified merge request. In the response, `approved_by` contains information about all approvers of the merge request, regardless of whether those approvals satisfy any approval rule. In GitLab Community Edition, the response contains only `approved`, `approved_by`, `user_can_approve`, and `user_has_approved`, and `approved` is `true` only when at least one approval exists. Otherwise, `approved` is `true` when the approval rules are satisfied, including when no approval rules apply and `approved_by` is empty. Required: id, merge_request_iid. Returns the ApientitiesMergeRequestApprovals.",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests/{merge_request_iid}/approvals",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "merge_request_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the merge request.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_list",
+      "description": "Lists all project merge requests. Required: id. Optional: author_id, author_username, assignee_id (plus 24 more). Returns array of ApientitiesMergeRequestBasic.",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "author_id",
+          "type": "int",
+          "location": "query",
+          "description": "Returns merge requests created by the given user `id`. Combine with `scope=all` or `scope=assigned_to_me`. Mutually exclusive with `author_username`."
+        },
+        {
+          "name": "author_username",
+          "type": "string",
+          "location": "query",
+          "description": "Returns merge requests created by the given `username`. Mutually exclusive with `author_id`."
+        },
+        {
+          "name": "assignee_id",
+          "type": "string",
+          "location": "query",
+          "description": "Returns merge requests assigned to the given user `id`. `None` returns unassigned merge requests. `Any` returns merge requests with an assignee. Mutually exclusive with `assignee_username`."
+        },
+        {
+          "name": "assignee_username",
+          "type": "array",
+          "location": "query",
+          "description": "Returns merge requests assigned to the given usernames. Instances without a license accept only one username. Mutually exclusive with `assignee_id`."
+        },
+        {
+          "name": "labels",
+          "type": "array",
+          "location": "query",
+          "description": "Returns merge requests matching a comma-separated list of labels. `None` lists all merge requests with no labels. `Any` lists all merge requests with at least one label. Predefined names are case-insensitive."
+        },
+        {
+          "name": "milestone",
+          "type": "string",
+          "location": "query",
+          "description": "Returns merge requests for a specific milestone. `None` returns merge requests with no milestone. `Any` returns merge requests that have an assigned milestone."
+        },
+        {
+          "name": "state",
+          "type": "string",
+          "location": "query",
+          "description": "Filter merge requests by state. Filtering by `locked` usually returns no results, because the `locked` state is short-lived."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Returns merge requests ordered by `created_at`, `label_priority`, `milestone_due`, `popularity`, `priority`, `title`, `updated_at` or `merged_at` fields. Introduced in GitLab 14.8. `merged_at` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147052) in GitLab 17.2."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "with_merge_status_recheck",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, this projection requests (but does not guarantee) an asynchronous recalculation of the `merge_status` field. GitLab ignores this attribute when it is requested by users without the Developer, Maintainer, or Owner role."
+        },
+        {
+          "name": "created_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests created on or after the specified time."
+        },
+        {
+          "name": "created_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests created on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests updated on or after the specified time."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests updated on or before the specified time."
+        },
+        {
+          "name": "merged_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests merged on or after the specified time."
+        },
+        {
+          "name": "merged_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests merged on or before the specified time."
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "location": "query",
+          "description": "If `simple`, returns the `iid`, URL, title, description, and basic state of merge request."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests for the given scope. `reviews_for_me` returns merge requests where the current user is assigned as a reviewer. Default is `all`."
+        },
+        {
+          "name": "source_branch",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests with the given source branch."
+        },
+        {
+          "name": "source_project_id",
+          "type": "int",
+          "location": "query",
+          "description": "Return merge requests with the given source project ID."
+        },
+        {
+          "name": "target_branch",
+          "type": "string",
+          "location": "query",
+          "description": "Return merge requests with the given target branch."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Search merge requests against their `title` and `description`. Combine with the `in` attribute."
+        },
+        {
+          "name": "in",
+          "type": "string",
+          "location": "query",
+          "description": "Modify the scope of the `search` attribute to `title`, `description`, or `title,description`."
+        },
+        {
+          "name": "draft",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only draft merge requests. If `false`, returns only non-draft merge requests. Mutually exclusive with `wip`."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "iids",
+          "type": "array",
+          "location": "query",
+          "description": "Return merge requests matching the provided internal IDs."
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_list-commits",
+      "description": "Retrieves commits for a specified merge request. Required: id, merge_request_iid. Optional: page (default: 1), per_page (default: 20). Returns array of ApientitiesCommit.",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests/{merge_request_iid}/commits",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "merge_request_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the merge request.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_list-diffs",
+      "description": "Lists all merge request diffs. This endpoint is subject to merge request diff limits. Merge requests that exceed the diff limits return limited results. Requests count toward the merge request diff read rate limit. By default, the limit is 300 requests every minute for each user or IP address, set by the `merge_requests_read_diffs_limit` application setting. Exceeding the limit returns `429 Too Many Requests`. The rate limit is behind a feature flag named `merge_requests_read_diffs_rate_limit_enforce`, disabled by default. Required: id, merge_request_iid. Optional: page (default: 1), per_page (default: 20), unidiff (default: false).",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests/{merge_request_iid}/diffs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "merge_request_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the merge request.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "unidiff",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, presents diffs in the [unified diff](https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html) format."
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_list-participants",
+      "description": "Retrieves participants for a specified merge request. Required: id, merge_request_iid. Returns array of ApientitiesUserBasic.",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests/{merge_request_iid}/participants",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "merge_request_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the merge request.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_merge-requests_list-pipelines",
+      "description": "Lists all merge request pipelines. Required: id, merge_request_iid. Returns array of ApientitiesCiPipelineBasic.",
+      "method": "GET",
+      "path": "/projects/{id}/merge_requests/{merge_request_iid}/pipelines",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "merge_request_iid",
+          "type": "int",
+          "location": "path",
+          "description": "Internal ID of the merge request.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_pipelines_get",
+      "description": "Retrieves a specified pipeline from a project. You can also get a child pipeline. Required: id, pipeline_id. Returns the ApientitiesCiPipelineWithMetadata.",
+      "method": "GET",
+      "path": "/projects/{id}/pipelines/{pipeline_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "pipeline_id",
+          "type": "int",
+          "location": "path",
+          "description": "ID of the pipeline.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_pipelines_get-latest",
+      "description": "Retrieves the latest pipeline for the most recent commit on a specified ref in a project. If no pipeline exists for the commit, a `403` status code is returned. Use the `page` and `per_page` pagination parameters to control the pagination of results. Required: id. Optional: ref. Returns the ApientitiesCiPipelineWithMetadata.",
+      "method": "GET",
+      "path": "/projects/{id}/pipelines/latest",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "location": "query",
+          "description": "Branch or tag to check for the latest pipeline. If omitted, uses the default branch."
+        }
+      ]
+    },
+    {
+      "name": "projects_pipelines_get-test-report-summary",
+      "description": "Retrieves a test report summary for a pipeline. Required: id, pipeline_id. Returns array of TestSuiteSummaryEntity.",
+      "method": "GET",
+      "path": "/projects/{id}/pipelines/{pipeline_id}/test_report_summary",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "pipeline_id",
+          "type": "int",
+          "location": "path",
+          "description": "ID of the pipeline.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_pipelines_list",
+      "description": "Lists all pipelines in a project. By default, child pipelines are not included in the results. To return child pipelines, set `source` to `parent_pipeline`. Child pipelines are also returned when requested by `iids` or `ids`. Required: id. Optional: page (default: 1), per_page (default: 20), scope (plus 15 more). Returns array of ApientitiesCiPipelineBasic.",
+      "method": "GET",
+      "path": "/projects/{id}/pipelines",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines in the specified scope. `branches` and `tags` return only the latest pipeline for each branch or tag."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines with the specified status."
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines for the specified branch or tag."
+        },
+        {
+          "name": "sha",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines for the specified commit SHA."
+        },
+        {
+          "name": "yaml_errors",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only pipelines with invalid configurations."
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines triggered by the specified username."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines updated on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines updated on or after the specified time."
+        },
+        {
+          "name": "created_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines created before the specified time."
+        },
+        {
+          "name": "created_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines created after the specified time."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "location": "query",
+          "description": "The source of pipelines"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "Return pipelines with the specified name."
+        },
+        {
+          "name": "iids",
+          "type": "array",
+          "location": "query",
+          "description": "Return pipelines with the specified IIDs. Child pipelines are included when requested by IID."
+        },
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "query",
+          "description": "Return pipelines with the specified IDs. Child pipelines are included when requested by ID."
+        }
+      ]
+    },
+    {
+      "name": "projects_pipelines_list-jobs",
+      "description": "Lists all jobs for a specified pipeline, including a child pipeline. Retried jobs are not included by default. Jobs are sorted by ID in descending order. Required: id, pipeline_id. Optional: include_retried (default: false), scope, page (default: 1) (plus 1 more). Returns array of ApientitiesCiJob.",
+      "method": "GET",
+      "path": "/projects/{id}/pipelines/{pipeline_id}/jobs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "pipeline_id",
+          "type": "int",
+          "location": "path",
+          "description": "ID of the pipeline. In a CI/CD job, the `CI_PIPELINE_ID` predefined variable holds this value.",
+          "required": true
+        },
+        {
+          "name": "include_retried",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, includes retried jobs in the response."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Scope of jobs to show. Accepts a single job status or an array of job statuses. If omitted, returns all jobs."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_releases_get",
+      "description": "Retrieves a release with a specified tag name. Required: id, tag_name. Optional: include_html_description. Returns the ApientitiesRelease.",
+      "method": "GET",
+      "path": "/projects/{id}/releases/{tag_name}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "tag_name",
+          "type": "string",
+          "location": "path",
+          "description": "Git tag the release is associated with.",
+          "required": true
+        },
+        {
+          "name": "include_html_description",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, the response includes HTML-rendered Markdown of the release description."
+        }
+      ]
+    },
+    {
+      "name": "projects_releases_list",
+      "description": "Lists all releases for a specified project. Sorted by `released_at`. Required: id. Optional: page (default: 1), per_page (default: 20), order_by (default: released_at) (plus 4 more). Returns array of ApientitiesRelease.",
+      "method": "GET",
+      "path": "/projects/{id}/releases",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "include_html_description",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, the response includes HTML-rendered Markdown of the release description."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return releases updated on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return releases updated on or after the specified time."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_compare",
+      "description": "Compares branches, tags, or commits. Retrieves the differences between two branches, tags, or commits in a specified project. This endpoint can be accessed without authentication if the repository is publicly accessible. For unauthenticated requests, the `commits` array contains at most the 100 most recent commits in the range. Authenticate to retrieve all commits. This commit limit is behind a feature flag named `compare_api_anonymous_commits_limit`, disabled by default. When `compare_timeout` is `true`, the comparison exceeded size limits: the `commits` array is still complete, but the `diffs` array might be incomplete, and individual diff objects might have empty `diff` strings. If computing the diff times out in Gitaly, the endpoint returns `503 Service Unavailable` with a `Retry-After` header. Requests for the same comparison return `503` without recomputing the diff until the `Retry-After` period has passed. This behavior is behind a feature flag named `compare_api_diff_timeout_cache`, disabled by default. This endpoint is rate-limited for each authenticated user, and for each IP address for unauthenticated requests. On GitLab Self-Managed and GitLab Dedicated, an administrator can change these limits in the application settings. On GitLab.com, each user can make 5,000 requests every minute, and unauthenticated requests are limited to 100 requests every minute for each IP address. On GitLab Self-Managed and GitLab Dedicated, the limits are off by default. These rate limits are behind a feature flag named `compare_api_rate_limit`, disabled by default. On GitLab.com, requests also count toward the general limit of 2,000 requests every minute for each user, which applies whether or not the flag is enabled. Required: id, from, to. Optional: from_project_id, straight (default: false), unidiff (default: false).",
+      "method": "GET",
+      "path": "/projects/{id}/repository/compare",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "location": "query",
+          "description": "Ref to compare from. Accepts a commit SHA, branch name, or tag name.",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "query",
+          "description": "Ref to compare to. Accepts a commit SHA, branch name, or tag name.",
+          "required": true
+        },
+        {
+          "name": "from_project_id",
+          "type": "int",
+          "location": "query",
+          "description": "ID of the project to compare from."
+        },
+        {
+          "name": "straight",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, comparison method is direct comparison between `from` and `to` (`from`..`to`). If `false`, compares using merge base (`from`...`to`)."
+        },
+        {
+          "name": "unidiff",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, presents diffs in the [unified diff](https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html) format."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_get-branch",
+      "description": "Retrieves a specified project repository branch. This endpoint can be accessed without authentication if the repository is publicly accessible. Required: id, branch. Returns the ApientitiesBranch.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/branches/{branch}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "branch",
+          "type": "string",
+          "location": "path",
+          "description": "URL-encoded name of the branch.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_get-commit",
+      "description": "Retrieves a specified commit identified by the commit hash or name of a branch or tag. Required: id, sha. Optional: stats (default: true). Returns the ApientitiesCommitDetail.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/commits/{sha}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "sha",
+          "type": "string",
+          "location": "path",
+          "description": "Commit SHA or name of a repository branch or tag.",
+          "required": true
+        },
+        {
+          "name": "stats",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, includes commit statistics in the response."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_get-file",
+      "description": "Retrieves information about a specified file in a repository. This includes information like the name, size, and the file contents. File content is Base64 encoded. You can access this endpoint without authentication if the repository is publicly accessible. For blobs larger than 10 MB, this endpoint has a rate limit of 5 requests every minute for each project. For text files not stored as valid UTF-8 in Git, `content` is converted to UTF-8 before Base64 encoding. In that case, `size` is the raw blob size, which might differ from the length of the decoded content, and `content_sha256` is the hash of the converted content, not the raw blob. To retrieve the exact bytes stored in Git, use the raw file endpoint. Required: id, file_path, ref.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/files/{file_path}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "file_path",
+          "type": "string",
+          "location": "path",
+          "description": "URL-encoded full path to the file, for example `lib%2Fclass%2Erb`.",
+          "required": true
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "location": "query",
+          "description": "Commit SHA or name of a repository branch or tag. Use `HEAD` to use the default branch.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_get-raw-file",
+      "description": "Retrieves the raw file contents for a specified file in a repository. To get only the file metadata, use the `HEAD` method on the file endpoint. Required: id, file_path. Optional: ref.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/files/{file_path}/raw",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "file_path",
+          "type": "string",
+          "location": "path",
+          "description": "URL-encoded full path to the file, for example `lib%2Fclass%2Erb`.",
+          "required": true
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "location": "query",
+          "description": "Commit SHA or name of a repository branch or tag. Default is the `HEAD` of the project."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/octet-stream"
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_get-tag",
+      "description": "Retrieves a repository tag with a specified name. This endpoint can be accessed without authentication if the repository is publicly accessible. Required: id, tag_name. Returns the ApientitiesTag.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/tags/{tag_name}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "tag_name",
+          "type": "string",
+          "location": "path",
+          "description": "Name of the tag.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_list-branches",
+      "description": "Lists all repository branches from a specified project, sorted alphabetically by name. Search by name, or use regular expressions to find specific branch patterns. Returns detailed information about the branch, including its protection status, merge status, and commit details. This endpoint can be accessed without authentication if the repository is publicly accessible. Required: id. Optional: page (default: 1), per_page (default: 20), search (plus 3 more).",
+      "method": "GET",
+      "path": "/projects/{id}/repository/branches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return branches containing the search string. Use `^term` to find branches that begin with `term`, and `term$` to find branches that end with `term`."
+        },
+        {
+          "name": "regex",
+          "type": "string",
+          "location": "query",
+          "description": "Return branches with names matching an [RE2](https://github.com/google/re2/wiki/Syntax) regular expression. Cannot be used together with `search`."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field and direction."
+        },
+        {
+          "name": "page_token",
+          "type": "string",
+          "location": "query",
+          "description": "Token for the next page of results, from the `Link` header of the previous response. Do not create or edit this token. Used for keyset pagination."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_list-commit-refs",
+      "description": "Lists all references (from branches or tags) a commit is pushed to. The pagination parameters `page` and `per_page` can be used to restrict the list of references. Required: id, sha. Optional: type (default: all), page (default: 1), per_page (default: 20). Returns array of ApientitiesBasicRef.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/commits/{sha}/refs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "sha",
+          "type": "string",
+          "location": "path",
+          "description": "Commit SHA.",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Type of references to return for the commit."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_list-commits",
+      "description": "Lists all commits for a specified project repository. Requests that use the `with_stats` or `all` parameter are rate-limited for each user, or for each IP address for unauthenticated requests. A request with `with_stats` counts as the number of commits returned, and a request that uses `all` counts as `3` more. The default limit is 5,000 every minute, set by the `project_repository_commits_api_limit` application setting. A limit of `0` disables it. This rate limit is behind a feature flag named `rate_limit_project_repository_commits_api`, disabled by default. Required: id. Optional: ref_name, since, until (plus 12 more). Returns array of ApientitiesCommit.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/commits",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "ref_name",
+          "type": "string",
+          "location": "query",
+          "description": "Name of a repository branch, tag, or revision range. Uses the default branch if not given."
+        },
+        {
+          "name": "since",
+          "type": "string",
+          "location": "query",
+          "description": "Only commits after or on this date are returned."
+        },
+        {
+          "name": "until",
+          "type": "string",
+          "location": "query",
+          "description": "Only commits before or on this date are returned."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "File path relative to the repository."
+        },
+        {
+          "name": "follow",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, follows file renames when filtering commits by `path` and returns commits for the file even if it was renamed. If `false`, returns only commits where the file existed at its current path. Used only when `path` specifies a single file. Default is `true`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/225733) in GitLab 18.10."
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "location": "query",
+          "description": "Filter commits by commit author."
+        },
+        {
+          "name": "all",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, retrieves every commit from the repository and ignores the `ref_name` parameter."
+        },
+        {
+          "name": "with_stats",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, includes statistics for each commit in the response."
+        },
+        {
+          "name": "first_parent",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, follows only the first parent commit upon seeing a merge commit."
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "Order in which to list commits, either reverse chronological or [topological](https://git-scm.com/docs/git-log#Documentation/git-log.txt---topo-order)."
+        },
+        {
+          "name": "trailers",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, parses and includes [Git trailers](https://git-scm.com/docs/git-interpret-trailers) for every commit."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "pagination",
+          "type": "string",
+          "location": "query",
+          "description": "Specify the pagination method."
+        },
+        {
+          "name": "page_token",
+          "type": "string",
+          "location": "query",
+          "description": "Record from which to start the keyset pagination."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_list-contributors",
+      "description": "Retrieves a list of contributors to a specified repository. This endpoint can be accessed without authentication if the repository is publicly accessible. The commit count does not include merge commits. Required: id. Optional: page (default: 1), per_page (default: 20), ref (plus 2 more). Returns array of ApientitiesContributor.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/contributors",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "location": "query",
+          "description": "Name of a repository branch or tag. If omitted, uses the default branch. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156852) in GitLab 17.4."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_list-tags",
+      "description": "Lists all repository tags from a project, sorted by update date and time in descending order. This endpoint can be accessed without authentication if the repository is publicly accessible. Required: id. Optional: sort (default: desc), order_by (default: updated), search (plus 3 more). Returns array of ApientitiesTag.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/tags",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field. Sorting by version uses the semantic version number."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return only tags matching the search criteria. Use `^term` to find tags that begin with `term`, and `term$` to find tags that end with `term`. No other regular expressions are supported."
+        },
+        {
+          "name": "page_token",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the tag to start the pagination from. Used for keyset pagination."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "projects_repository_list-tree",
+      "description": "Lists all repository files and directories in a specified project. This endpoint can be accessed without authentication if the repository is publicly accessible. This command provides essentially the same features as the `git ls-tree` command. Use `with_last_commit` to include the last commit that changed each entry. `with_last_commit` cannot be combined with `recursive`. Required: id. Optional: ref, path, recursive (default: false) (plus 5 more). Returns array of ApientitiesTreeObject.",
+      "method": "GET",
+      "path": "/projects/{id}/repository/tree",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or URL-encoded path of the project.",
+          "required": true
+        },
+        {
+          "name": "ref",
+          "type": "string",
+          "location": "query",
+          "description": "Name of a repository branch or tag. If omitted, uses the default branch."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "Path inside the repository, used to get the contents of subdirectories."
+        },
+        {
+          "name": "recursive",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns a recursive tree."
+        },
+        {
+          "name": "with_last_commit",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, includes the last commit for each tree entry. Cannot be combined with `recursive`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/234455) in GitLab 19.3."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "pagination",
+          "type": "string",
+          "location": "query",
+          "description": "Pagination method. `keyset` uses the [keyset-based pagination method](https://docs.gitlab.com/api/rest/#keyset-based-pagination). `none` is valid only if `recursive` is `true`."
+        },
+        {
+          "name": "page_token",
+          "type": "string",
+          "location": "query",
+          "description": "Tree record ID at which to fetch the next page. Used only with keyset pagination."
+        }
+      ]
+    },
+    {
+      "name": "topics_list",
+      "description": "Lists project topics sorted by the number of associated projects. Optional: search, organization_id, page (default: 1) (plus 1 more). Returns array of ApientitiesProjectsTopic.",
+      "method": "GET",
+      "path": "/topics",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Search topics against their `name`."
+        },
+        {
+          "name": "organization_id",
+          "type": "int",
+          "location": "query",
+          "description": "Filter topics by organization ID."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "users_list",
+      "description": "Look up public users, typically with --username. Anonymous callers must filter by username or search. Optional: username, public_email, search (plus 6 more). Returns array of ApientitiesUserBasic.",
+      "method": "GET",
+      "path": "/users",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "query",
+          "description": "Return a single user with the specified username. The match is case-insensitive."
+        },
+        {
+          "name": "public_email",
+          "type": "string",
+          "location": "query",
+          "description": "Return a single user with the specified public email."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Search for users by name, username, or public email. Administrators can also search private email addresses. Email matches must be exact. Name and username matches are fuzzy."
+        },
+        {
+          "name": "created_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return users created on or after the specified time."
+        },
+        {
+          "name": "created_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return users created on or before the specified time."
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results by the specified field. Default is `id`."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order. Default is `desc`."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        }
+      ]
+    },
+    {
+      "name": "users_events_list-user",
+      "description": "Retrieves the contribution events for a specified user. Does not return events associated with epics or merge requests. Returns bulk push events with limited commit details. A token used to authenticate must have the `read_user` or `api` scope. Required: id. Optional: page (default: 1), per_page (default: 20), action (plus 4 more).",
+      "method": "GET",
+      "path": "/users/{id}/events",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or username of the user.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "location": "query",
+          "description": "Filter events by the specified [action type](https://docs.gitlab.com/user/profile/contributions_calendar/#user-contribution-events)."
+        },
+        {
+          "name": "target_type",
+          "type": "string",
+          "location": "query",
+          "description": "Filter events by target type."
+        },
+        {
+          "name": "before",
+          "type": "string",
+          "location": "query",
+          "description": "Return events created before the specified date."
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Return events created after the specified date."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order by creation date."
+        }
+      ]
+    },
+    {
+      "name": "users_projects_list-user",
+      "description": "Lists all personal projects for a specified user. Does not return group or subgroup projects. If the user profile is private, returns only an empty list. Unauthenticated requests return only public projects. Offset-based pagination returns up to 50,000 projects. Use keyset-based pagination to list more. Required: user_id. Optional: order_by (default: created_at), sort (default: desc), archived (plus 10 more).",
+      "method": "GET",
+      "path": "/users/{user_id}/projects",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "user_id",
+          "type": "string",
+          "location": "path",
+          "description": "ID or username of the user.",
+          "required": true
+        },
+        {
+          "name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects ordered by field."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort results in ascending or descending order."
+        },
+        {
+          "name": "archived",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only archived projects."
+        },
+        {
+          "name": "visibility",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects with the specified visibility."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Return a list of projects with a `path`, `name`, or `description` matching the search..."
+        },
+        {
+          "name": "with_programming_language",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects that use the given programming language."
+        },
+        {
+          "name": "topic",
+          "type": "array",
+          "location": "query",
+          "description": "Comma-separated list of topics. Return projects having all topics."
+        },
+        {
+          "name": "topic_id",
+          "type": "int",
+          "location": "query",
+          "description": "Filter projects by the given topic ID."
+        },
+        {
+          "name": "updated_before",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects last updated on or before the specified time."
+        },
+        {
+          "name": "updated_after",
+          "type": "string",
+          "location": "query",
+          "description": "Return projects last updated on or after the specified time."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of results to retrieve."
+        },
+        {
+          "name": "per_page",
+          "type": "int",
+          "location": "query",
+          "description": "Number of items to list per page."
+        },
+        {
+          "name": "simple",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, returns only limited fields for each project."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Release diff",
+      "command": "releases diff",
+      "description": "See what changed between two tags: commit count, authors, files grouped by directory, build-file touches flagged, and release notes in range."
+    },
+    {
+      "name": "Project brief",
+      "command": "projects brief",
+      "description": "One-screen summary of a project: stars, forks, languages, latest release or tag, default-branch CI status, open issue and MR counts."
+    },
+    {
+      "name": "CI health",
+      "command": "pipelines health",
+      "description": "Pass rate, median duration, flaky same-SHA pairs and top failing jobs over the last N pipelines on a ref, or whether one commit was green."
+    },
+    {
+      "name": "MR digest",
+      "command": "merge-requests digest",
+      "description": "One combined record for a merge request: metadata, commits, per-file diff stats, approvals, participants, latest pipeline and related issues."
+    },
+    {
+      "name": "Fixed-in",
+      "command": "issues fixed-in",
+      "description": "Find the earliest tag that contains the fix for an issue, or report that the fix is merged but unreleased."
+    },
+    {
+      "name": "Upstream check",
+      "command": "upstream check",
+      "description": "Sweep a list of GitLab projects and report which ones published a new tag since the last check (or within a --since window)."
+    },
+    {
+      "name": "Group pulse",
+      "command": "groups pulse",
+      "description": "Per-project open issues, open MRs, last activity and days since last tag for every project in a group, sorted by staleness."
+    }
+  ]
+}

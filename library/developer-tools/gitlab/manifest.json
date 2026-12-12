@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "gitlab-pp-mcp",
+  "display_name": "GitLab",
+  "version": "4.36.2",
+  "description": "Read any public GitLab project without a token: issues, merge requests, releases, CI and code, on gitlab.com or your own host.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/gitlab-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/gitlab-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
