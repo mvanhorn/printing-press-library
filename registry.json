@@ -18300,6 +18300,12 @@
         "handle": "mherzog4",
         "name": "Mherzog4"
       },
+      "contributors": [
+        {
+          "handle": "febsi29",
+          "name": "jyun-ming"
+        }
+      ],
       "mcp": {
         "binary": "lda-gov-pp-mcp",
         "transports": [
@@ -21572,9 +21578,9 @@
       "path": "library/productivity/notion",
       "release": {
         "cli_name": "notion-pp-cli",
-        "version": "2026.12.2",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.3",
+        "released_at": "2026-12-12T10:03:52Z",
+        "source_commit": "660fa0db27c91771d6ffede04116e040766501c4"
       },
       "printer": "neektza",
       "printer_name": "Nikica Jokic",
@@ -33042,6 +33048,10 @@
         {
           "handle": "cathrynlavery",
           "name": "Cathryn Lavery"
+        },
+        {
+          "handle": "febsi29",
+          "name": "jyun-ming"
         }
       ],
       "mcp": {
