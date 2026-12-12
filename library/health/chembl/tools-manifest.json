@@ -1,0 +1,2562 @@
+{
+  "api_name": "chembl",
+  "base_url": "https://www.ebi.ac.uk/chembl/api/data",
+  "description": "Core ChEMBL read endpoints plus compound and target dossiers that join molecules, bioactivities, mechanisms and indications in one call.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "mcp": {
+    "endpoint_tools": "hidden",
+    "orchestration": "code"
+  },
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [
+    {
+      "name": "Accept",
+      "value": "application/json"
+    }
+  ],
+  "tools": [
+    {
+      "name": "activity_get",
+      "description": "Get one record by ID. Required: activity_id. Optional: fields.",
+      "method": "GET",
+      "path": "/activity/{activity_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "activity_id",
+          "type": "string",
+          "location": "path",
+          "description": "Activity ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "activity_list",
+      "description": "List bioactivity measurements (IC50, Ki, EC50, Kd, pChEMBL) linking molecules, targets, assays and documents. Optional: molecule, target, assay (plus 9 more). Returns array.",
+      "method": "GET",
+      "path": "/activity",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "target",
+          "wire_name": "target_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Target ChEMBL ID"
+        },
+        {
+          "name": "assay",
+          "wire_name": "assay_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Assay ChEMBL ID"
+        },
+        {
+          "name": "document",
+          "wire_name": "document_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Document ChEMBL ID"
+        },
+        {
+          "name": "standard-type",
+          "wire_name": "standard_type",
+          "type": "string",
+          "location": "query",
+          "description": "Standardised activity type (IC50, Ki, EC50, Kd, Potency, ...)"
+        },
+        {
+          "name": "min-pchembl",
+          "wire_name": "pchembl_value__gte",
+          "type": "float",
+          "location": "query",
+          "description": "Minimum pChEMBL value (-log10 molar potency; 6 = 1 uM, 9 = 1 nM)"
+        },
+        {
+          "name": "assay-type",
+          "wire_name": "assay_type",
+          "type": "string",
+          "location": "query",
+          "description": "Assay type: B binding, F functional, A ADME, T toxicity, P physicochemical"
+        },
+        {
+          "name": "organism",
+          "wire_name": "target_organism",
+          "type": "string",
+          "location": "query",
+          "description": "Target organism, exact (e.g. Homo sapiens)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending (e.g. -pchembl_value)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "activity_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/activity/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "activity_set",
+      "description": "Fetch several records in one call (IDs separated by ;). Required: ids. Optional: fields. Returns array.",
+      "method": "GET",
+      "path": "/activity/set/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "assay_get",
+      "description": "Get one record by ID. Required: assay_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/assay/{assay_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "assay_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Assay ChEMBL ID (e.g. CHEMBL615117)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "assay_list",
+      "description": "List assays: description, type, target, organism, cell line and source document. Optional: target, document, assay-type (plus 6 more). Returns array.",
+      "method": "GET",
+      "path": "/assay",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "target",
+          "wire_name": "target_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Target ChEMBL ID"
+        },
+        {
+          "name": "document",
+          "wire_name": "document_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Document ChEMBL ID"
+        },
+        {
+          "name": "assay-type",
+          "wire_name": "assay_type",
+          "type": "string",
+          "location": "query",
+          "description": "Assay type: B, F, A, T, P, U"
+        },
+        {
+          "name": "description-contains",
+          "wire_name": "description__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Assay description contains"
+        },
+        {
+          "name": "organism",
+          "wire_name": "assay_organism__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Assay organism contains"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "assay_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/assay/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "assay_set",
+      "description": "Fetch several records in one call (IDs separated by ;). Required: ids. Optional: fields. Returns array.",
+      "method": "GET",
+      "path": "/assay/set/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "assay-class_get",
+      "description": "Get one record by ID. Required: assay_class_id. Optional: fields.",
+      "method": "GET",
+      "path": "/assay_class/{assay_class_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "assay_class_id",
+          "type": "string",
+          "location": "path",
+          "description": "Assay class ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "assay-class_list",
+      "description": "List bAO assay classification. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/assay_class",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "atc-class_get",
+      "description": "Get one record by ID. Required: level5. Optional: fields.",
+      "method": "GET",
+      "path": "/atc_class/{level5}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "level5",
+          "type": "string",
+          "location": "path",
+          "description": "ATC level-5 code (e.g. N02BA01)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "atc-class_list",
+      "description": "List wHO ATC classification hierarchy. Optional: level1, level3, who-name (plus 4 more). Returns array.",
+      "method": "GET",
+      "path": "/atc_class",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "level1",
+          "type": "string",
+          "location": "query",
+          "description": "ATC level-1 code (e.g. N)"
+        },
+        {
+          "name": "level3",
+          "type": "string",
+          "location": "query",
+          "description": "ATC level-3 code (e.g. N02B)"
+        },
+        {
+          "name": "who-name",
+          "wire_name": "who_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "WHO name contains"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "binding-site_get",
+      "description": "Get one record by ID. Required: site_id. Optional: fields.",
+      "method": "GET",
+      "path": "/binding_site/{site_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "location": "path",
+          "description": "Binding site ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "binding-site_list",
+      "description": "List drug binding sites on targets. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/binding_site",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "biotherapeutic_get",
+      "description": "Get one record by ID. Required: molecule_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/biotherapeutic/{molecule_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Biotherapeutic molecule ChEMBL ID",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "biotherapeutic_list",
+      "description": "List biotherapeutic sequences and HELM notation. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/biotherapeutic",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "cell-line_get",
+      "description": "Get one record by ID. Required: cell_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/cell_line/{cell_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "cell_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Cell line ChEMBL ID (e.g. CHEMBL3307241)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "cell-line_list",
+      "description": "List cell lines used in assays. Optional: name-contains, limit (default: 20), offset (plus 2 more). Returns array.",
+      "method": "GET",
+      "path": "/cell_line",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name-contains",
+          "wire_name": "cell_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Cell line name contains"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "compound-record_get",
+      "description": "Get one record by ID. Required: record_id. Optional: fields.",
+      "method": "GET",
+      "path": "/compound_record/{record_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "record_id",
+          "type": "string",
+          "location": "path",
+          "description": "Compound record ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "compound-record_list",
+      "description": "List how each compound was recorded in a source document. Optional: molecule, document, limit (default: 20) (plus 3 more). Returns array.",
+      "method": "GET",
+      "path": "/compound_record",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "document",
+          "wire_name": "document_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Document ChEMBL ID"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "document_get",
+      "description": "Get one record by ID. Required: document_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/document/{document_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "document_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Document ChEMBL ID (e.g. CHEMBL1134302)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "document_list",
+      "description": "List source publications, patents and datasets. Optional: since-year, journal, doi (plus 5 more). Returns array.",
+      "method": "GET",
+      "path": "/document",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "since-year",
+          "wire_name": "year__gte",
+          "type": "int",
+          "location": "query",
+          "description": "Publication year on or after"
+        },
+        {
+          "name": "journal",
+          "wire_name": "journal__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Journal name contains"
+        },
+        {
+          "name": "doi",
+          "type": "string",
+          "location": "query",
+          "description": "DOI exact match"
+        },
+        {
+          "name": "pubmed-id",
+          "wire_name": "pubmed_id",
+          "type": "int",
+          "location": "query",
+          "description": "PubMed ID"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "document_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/document/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "drug_get",
+      "description": "Get one record by ID. Required: molecule_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/drug/{molecule_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Drug molecule ChEMBL ID (e.g. CHEMBL25)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "drug_list",
+      "description": "List approved and clinical drugs with ATC classes, applicants, synonyms and research codes. Optional: max-phase, approved-since, name-contains (plus 5 more). Returns array.",
+      "method": "GET",
+      "path": "/drug",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "max-phase",
+          "wire_name": "max_phase",
+          "type": "string",
+          "location": "query",
+          "description": "Highest development phase (4 = approved)"
+        },
+        {
+          "name": "approved-since",
+          "wire_name": "first_approval__gte",
+          "type": "int",
+          "location": "query",
+          "description": "First approval year on or after"
+        },
+        {
+          "name": "name-contains",
+          "wire_name": "pref_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Preferred name contains"
+        },
+        {
+          "name": "usan-stem",
+          "wire_name": "usan_stem__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "USAN stem contains (e.g. -tinib)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "drug_set",
+      "description": "Fetch several records in one call (IDs separated by ;). Required: ids. Optional: fields. Returns array.",
+      "method": "GET",
+      "path": "/drug/set/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "drug-indication_get",
+      "description": "Get one record by ID. Required: drugind_id. Optional: fields.",
+      "method": "GET",
+      "path": "/drug_indication/{drugind_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "drugind_id",
+          "type": "string",
+          "location": "path",
+          "description": "Drug indication record ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "drug-indication_list",
+      "description": "List therapeutic indications (EFO and MeSH) per drug with highest phase for that indication. Optional: molecule, efo-term, mesh-heading (plus 5 more). Returns array.",
+      "method": "GET",
+      "path": "/drug_indication",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "efo-term",
+          "wire_name": "efo_term__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "EFO disease term contains"
+        },
+        {
+          "name": "mesh-heading",
+          "wire_name": "mesh_heading__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "MeSH heading contains"
+        },
+        {
+          "name": "phase",
+          "wire_name": "max_phase_for_ind",
+          "type": "string",
+          "location": "query",
+          "description": "Highest phase for this indication (4 = approved)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "drug-warning_get",
+      "description": "Get one record by ID. Required: warning_id. Optional: fields.",
+      "method": "GET",
+      "path": "/drug_warning/{warning_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "warning_id",
+          "type": "string",
+          "location": "path",
+          "description": "Drug warning record ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "drug-warning_list",
+      "description": "List safety warnings: withdrawals and boxed warnings by class and country. Optional: molecule, parent-molecule, warning-class (plus 5 more). Returns array.",
+      "method": "GET",
+      "path": "/drug_warning",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "parent-molecule",
+          "wire_name": "parent_molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Parent molecule ChEMBL ID"
+        },
+        {
+          "name": "warning-class",
+          "wire_name": "warning_class__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Warning class contains (e.g. hepatotoxicity)"
+        },
+        {
+          "name": "warning-type",
+          "wire_name": "warning_type",
+          "type": "string",
+          "location": "query",
+          "description": "Warning type (Black Box Warning, Withdrawn)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "go-slim_get",
+      "description": "Get one record by ID. Required: go_id. Optional: fields.",
+      "method": "GET",
+      "path": "/go_slim/{go_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "go_id",
+          "type": "string",
+          "location": "path",
+          "description": "GO term ID (e.g. GO:0005575)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "go-slim_list",
+      "description": "List gene Ontology slim terms mapped to targets. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/go_slim",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "lookup_get",
+      "description": "Get one record by ID. Required: chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/chembl_id_lookup/{chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Any ChEMBL ID (e.g. CHEMBL25)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "lookup_list",
+      "description": "List resolve any ChEMBL ID to its entity type and resource URL. Optional: entity-type, limit (default: 20), offset (plus 2 more). Returns array.",
+      "method": "GET",
+      "path": "/chembl_id_lookup",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "entity-type",
+          "wire_name": "entity_type",
+          "type": "string",
+          "location": "query",
+          "description": "Entity type (COMPOUND, TARGET, ASSAY, DOCUMENT, CELL, TISSUE)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "lookup_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/chembl_id_lookup/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "mechanism_get",
+      "description": "Get one record by ID. Required: mec_id. Optional: fields.",
+      "method": "GET",
+      "path": "/mechanism/{mec_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "mec_id",
+          "type": "string",
+          "location": "path",
+          "description": "Mechanism record ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "mechanism_list",
+      "description": "List curated mechanisms of action for drugs: action type and target. Optional: molecule, target, action-type (plus 5 more). Returns array.",
+      "method": "GET",
+      "path": "/mechanism",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "target",
+          "wire_name": "target_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Target ChEMBL ID"
+        },
+        {
+          "name": "action-type",
+          "wire_name": "action_type",
+          "type": "string",
+          "location": "query",
+          "description": "Action type (INHIBITOR, AGONIST, ANTAGONIST, ...)"
+        },
+        {
+          "name": "mechanism-contains",
+          "wire_name": "mechanism_of_action__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Mechanism of action text contains"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "metabolism_get",
+      "description": "Get one record by ID. Required: met_id. Optional: fields.",
+      "method": "GET",
+      "path": "/metabolism/{met_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "met_id",
+          "type": "string",
+          "location": "path",
+          "description": "Metabolism record ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "metabolism_list",
+      "description": "List drug metabolism: substrate to metabolite conversions and enzymes. Optional: drug, substrate, enzyme (plus 4 more). Returns array.",
+      "method": "GET",
+      "path": "/metabolism",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "drug",
+          "wire_name": "drug_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Drug ChEMBL ID"
+        },
+        {
+          "name": "substrate",
+          "wire_name": "substrate_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Substrate ChEMBL ID"
+        },
+        {
+          "name": "enzyme",
+          "wire_name": "enzyme_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Enzyme name contains (e.g. CYP3A4)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "molecule_get",
+      "description": "Get one record by ID. Required: molecule_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/molecule/{molecule_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Molecule ChEMBL ID (e.g. CHEMBL25) or standard InChIKey",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "molecule_list",
+      "description": "List small molecules and biotherapeutics: structures, properties, max phase, approvals. Optional: name-contains, synonym, max-phase (plus 12 more). Returns array.",
+      "method": "GET",
+      "path": "/molecule",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name-contains",
+          "wire_name": "pref_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Preferred name contains (case-insensitive)"
+        },
+        {
+          "name": "synonym",
+          "wire_name": "molecule_synonyms__molecule_synonym__iexact",
+          "type": "string",
+          "location": "query",
+          "description": "Exact synonym or trade name (case-insensitive)"
+        },
+        {
+          "name": "max-phase",
+          "wire_name": "max_phase",
+          "type": "string",
+          "location": "query",
+          "description": "Highest development phase (4 = approved, 3, 2, 1, 0.5, -1 unknown)"
+        },
+        {
+          "name": "approved-since",
+          "wire_name": "first_approval__gte",
+          "type": "int",
+          "location": "query",
+          "description": "First approval year on or after"
+        },
+        {
+          "name": "molecule-type",
+          "wire_name": "molecule_type",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule type (Small molecule, Protein, Antibody, Oligonucleotide, ...)"
+        },
+        {
+          "name": "max-mw",
+          "wire_name": "molecule_properties__mw_freebase__lte",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum parent molecular weight (Da)"
+        },
+        {
+          "name": "max-ro5-violations",
+          "wire_name": "molecule_properties__num_ro5_violations__lte",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum Lipinski rule-of-five violations"
+        },
+        {
+          "name": "max-alogp",
+          "wire_name": "molecule_properties__alogp__lte",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum calculated logP"
+        },
+        {
+          "name": "inchi-key",
+          "wire_name": "molecule_structures__standard_inchi_key",
+          "type": "string",
+          "location": "query",
+          "description": "Standard InChIKey exact match"
+        },
+        {
+          "name": "therapeutic",
+          "wire_name": "therapeutic_flag",
+          "type": "bool",
+          "location": "query",
+          "description": "Only molecules with a therapeutic application"
+        },
+        {
+          "name": "atc-code",
+          "wire_name": "atc_classifications__level5",
+          "type": "string",
+          "location": "query",
+          "description": "ATC level-5 code (e.g. N02BA01)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "molecule_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/molecule/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "molecule_set",
+      "description": "Fetch several records in one call (IDs separated by ;). Required: ids. Optional: fields. Returns array.",
+      "method": "GET",
+      "path": "/molecule/set/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "molecule-form_list",
+      "description": "List salt and parent forms of molecules. Optional: molecule, parent, limit (default: 20) (plus 3 more). Returns array.",
+      "method": "GET",
+      "path": "/molecule_form",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "parent",
+          "wire_name": "parent_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Parent molecule ChEMBL ID"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "organism_get",
+      "description": "Get one record by ID. Required: oc_id. Optional: fields.",
+      "method": "GET",
+      "path": "/organism/{oc_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "oc_id",
+          "type": "string",
+          "location": "path",
+          "description": "ChEMBL organism class ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "organism_list",
+      "description": "List organism taxonomy used for targets. Optional: l3, tax-id, limit (default: 20) (plus 3 more). Returns array.",
+      "method": "GET",
+      "path": "/organism",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "l3",
+          "wire_name": "l3__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Level-3 taxonomy contains"
+        },
+        {
+          "name": "tax-id",
+          "wire_name": "tax_id",
+          "type": "int",
+          "location": "query",
+          "description": "NCBI taxonomy ID (e.g. 9606)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "protein-class_get",
+      "description": "Get one record by ID. Required: protein_class_id. Optional: fields.",
+      "method": "GET",
+      "path": "/protein_classification/{protein_class_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "protein_class_id",
+          "type": "string",
+          "location": "path",
+          "description": "Protein class ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "protein-class_list",
+      "description": "List protein family classification tree (kinase, GPCR, ion channel, ...). Optional: l2, limit (default: 20), offset (plus 2 more). Returns array.",
+      "method": "GET",
+      "path": "/protein_classification",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "l2",
+          "wire_name": "l2__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Level-2 class contains (e.g. Kinase)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "protein-class_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/protein_classification/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "release_get",
+      "description": "Get one record by ID. Required: chembl_release_id. Optional: fields.",
+      "method": "GET",
+      "path": "/chembl_release/{chembl_release_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "chembl_release_id",
+          "type": "string",
+          "location": "path",
+          "description": "Release ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "release_list",
+      "description": "List chEMBL release history. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/chembl_release",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "similarity_get",
+      "description": "Tanimoto similarity search from a SMILES string. Required: smiles, similarity. Optional: limit (default: 20), offset, fields. Returns array of Molecule.",
+      "method": "GET",
+      "path": "/similarity/{smiles}/{similarity}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "smiles",
+          "type": "string",
+          "location": "path",
+          "description": "SMILES string",
+          "required": true
+        },
+        {
+          "name": "similarity",
+          "type": "int",
+          "location": "path",
+          "description": "Minimum Tanimoto similarity percent (40-100)",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "source_get",
+      "description": "Get one record by ID. Required: src_id. Optional: fields.",
+      "method": "GET",
+      "path": "/source/{src_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "src_id",
+          "type": "string",
+          "location": "path",
+          "description": "Data source ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "source_list",
+      "description": "List data sources that deposit into ChEMBL. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/source",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "status_get",
+      "description": "Current ChEMBL release, release date and entity counts.",
+      "method": "GET",
+      "path": "/status",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "structural-alert_get",
+      "description": "Get one record by ID. Required: cpd_str_alert_id. Optional: fields.",
+      "method": "GET",
+      "path": "/compound_structural_alert/{cpd_str_alert_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "cpd_str_alert_id",
+          "type": "string",
+          "location": "path",
+          "description": "Compound structural alert ID",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "structural-alert_list",
+      "description": "List structural alerts (PAINS, toxicophores) matched by compounds. Optional: molecule, limit (default: 20), offset (plus 2 more). Returns array.",
+      "method": "GET",
+      "path": "/compound_structural_alert",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "molecule",
+          "wire_name": "molecule_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Molecule ChEMBL ID"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "substructure_get",
+      "description": "Substructure search from a SMILES string. Required: smiles. Optional: limit (default: 20), offset, fields. Returns array of Molecule.",
+      "method": "GET",
+      "path": "/substructure/{smiles}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "smiles",
+          "type": "string",
+          "location": "path",
+          "description": "SMILES or SMARTS-like substructure",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "target_get",
+      "description": "Get one record by ID. Required: target_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/target/{target_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "target_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Target ChEMBL ID (e.g. CHEMBL203)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "target_list",
+      "description": "List protein targets, complexes, families, organisms and cell-line targets. Optional: name-contains, accession, gene (plus 6 more). Returns array.",
+      "method": "GET",
+      "path": "/target",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name-contains",
+          "wire_name": "pref_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Preferred name contains (case-insensitive)"
+        },
+        {
+          "name": "accession",
+          "wire_name": "target_components__accession",
+          "type": "string",
+          "location": "query",
+          "description": "UniProt accession of a target component (e.g. P00533)"
+        },
+        {
+          "name": "gene",
+          "wire_name": "target_synonym__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Gene symbol or synonym contains (case-insensitive)"
+        },
+        {
+          "name": "organism",
+          "wire_name": "organism__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Organism name contains (e.g. Homo sapiens)"
+        },
+        {
+          "name": "target-type",
+          "wire_name": "target_type",
+          "type": "string",
+          "location": "query",
+          "description": "Target type (SINGLE PROTEIN, PROTEIN COMPLEX, PROTEIN FAMILY, ORGANISM, CELL-LINE, ...)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "target_search",
+      "description": "Free-text search. Required: query. Optional: limit (default: 20), offset, fields. Returns array.",
+      "method": "GET",
+      "path": "/target/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "path",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        }
+      ]
+    },
+    {
+      "name": "target_set",
+      "description": "Fetch several records in one call (IDs separated by ;). Required: ids. Optional: fields. Returns array.",
+      "method": "GET",
+      "path": "/target/set/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Semicolon-separated IDs, e.g. CHEMBL25;CHEMBL2",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "target-component_get",
+      "description": "Get one record by ID. Required: component_id. Optional: fields.",
+      "method": "GET",
+      "path": "/target_component/{component_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "component_id",
+          "type": "string",
+          "location": "path",
+          "description": "Target component ID (integer)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "target-component_list",
+      "description": "List protein/nucleic acid components of targets with sequences and accessions. Optional: accession, limit (default: 20), offset (plus 2 more). Returns array.",
+      "method": "GET",
+      "path": "/target_component",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "accession",
+          "type": "string",
+          "location": "query",
+          "description": "UniProt accession"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "target-relation_list",
+      "description": "List relationships between targets (subset of, overlaps with, ...). Optional: target, relationship, limit (default: 20) (plus 3 more). Returns array.",
+      "method": "GET",
+      "path": "/target_relation",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "target",
+          "wire_name": "target_chembl_id",
+          "type": "string",
+          "location": "query",
+          "description": "Target ChEMBL ID"
+        },
+        {
+          "name": "relationship",
+          "type": "string",
+          "location": "query",
+          "description": "Relationship (SUBSET OF, SUPERSET OF, OVERLAPS WITH, EQUIVALENT TO)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "tissue_get",
+      "description": "Get one record by ID. Required: tissue_chembl_id. Optional: fields.",
+      "method": "GET",
+      "path": "/tissue/{tissue_chembl_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "tissue_chembl_id",
+          "type": "string",
+          "location": "path",
+          "description": "Tissue ChEMBL ID (e.g. CHEMBL3638178)",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "tissue_list",
+      "description": "List tissues used in assays. Optional: name-contains, limit (default: 20), offset (plus 2 more). Returns array.",
+      "method": "GET",
+      "path": "/tissue",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name-contains",
+          "wire_name": "pref_name__icontains",
+          "type": "string",
+          "location": "query",
+          "description": "Tissue name contains"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    },
+    {
+      "name": "xref-source_get",
+      "description": "Get one record by ID. Required: xref_src_db. Optional: fields.",
+      "method": "GET",
+      "path": "/xref_source/{xref_src_db}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "xref_src_db",
+          "type": "string",
+          "location": "path",
+          "description": "Cross-reference source name",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return"
+        }
+      ]
+    },
+    {
+      "name": "xref-source_list",
+      "description": "List external cross-reference databases. Optional: limit (default: 20), offset, fields (plus 1 more). Returns array.",
+      "method": "GET",
+      "path": "/xref_source",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Rows per page (max 1000)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        },
+        {
+          "name": "fields",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated fields to return (server-side projection)"
+        },
+        {
+          "name": "order-by",
+          "wire_name": "order_by",
+          "type": "string",
+          "location": "query",
+          "description": "Sort field, prefix - for descending"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Compound dossier",
+      "command": "molecule profile",
+      "description": "One call returns a compound's properties, approval status, mechanisms, indications, safety warnings and its most potent targets."
+    },
+    {
+      "name": "Per-target activity rollup",
+      "command": "molecule targets",
+      "description": "See every protein target a compound is active on, one row per target ranked by median pChEMBL with replicated measurements first."
+    },
+    {
+      "name": "Potent ligands for a target",
+      "command": "target ligands",
+      "description": "Find the most potent measured compounds for a target, deduplicated per molecule with names and phase."
+    },
+    {
+      "name": "Universal ID resolver",
+      "command": "lookup resolve",
+      "description": "Turn a drug name, gene symbol, UniProt accession, InChIKey or ChEMBL ID into the right ChEMBL ID."
+    },
+    {
+      "name": "Drugs acting on a target",
+      "command": "target drugs",
+      "description": "List approved and clinical drugs with a curated mechanism on a target, with phase and first approval year."
+    },
+    {
+      "name": "Drugs for an indication",
+      "command": "drug for-indication",
+      "description": "List drugs for a disease, one row per drug, with their mechanism and highest phase for that indication."
+    }
+  ]
+}
