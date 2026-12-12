@@ -1,0 +1,1306 @@
+{
+  "api_name": "chartquery",
+  "base_url": "https://api.chartquery.com",
+  "description": "Charts, diagrams, QR codes, barcodes and thermal labels from the terminal, plus CSV-to-chart, incremental diagram builds, free share re-renders and printer-file lint that never pay twice for the same image.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "api_key",
+    "header": "x-api-key",
+    "in": "header",
+    "env_vars": [
+      "CHARTQUERY_API_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "CHARTQUERY_API_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "barcode_barcode",
+      "description": "Generate a barcode. POST data. Default type is code128. Example: {'data':'ORDER-1042','type':'code128','format':'png'} **Credit cost:** 3 credits per call. Required: data. Optional: is_async (default: false), soft_fail (default: false), aria_label (plus 23 more).",
+      "method": "POST",
+      "path": "/v1/barcode",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "aria_label",
+          "type": "string",
+          "location": "body",
+          "description": "SVG aria-label."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "location": "body",
+          "description": "Background color."
+        },
+        {
+          "name": "bar_gap",
+          "type": "float",
+          "location": "body",
+          "description": "Extra spacing between bars."
+        },
+        {
+          "name": "bar_width",
+          "type": "float",
+          "location": "body",
+          "description": "Module width multiplier."
+        },
+        {
+          "name": "bearer_bars",
+          "type": "bool",
+          "location": "body",
+          "description": "Add bearer bars. Required for ITF-14."
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "location": "body",
+          "description": "Bar color."
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "location": "body",
+          "description": "Value to encode in the barcode, for example ORDER-1042. Required.",
+          "required": true
+        },
+        {
+          "name": "desc",
+          "type": "string",
+          "location": "body",
+          "description": "SVG description."
+        },
+        {
+          "name": "font_family",
+          "type": "string",
+          "location": "body",
+          "description": "Text label font family."
+        },
+        {
+          "name": "font_size",
+          "type": "float",
+          "location": "body",
+          "description": "Text label font size."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "body",
+          "description": "svg is for download or infinite scale."
+        },
+        {
+          "name": "height",
+          "type": "float",
+          "location": "body",
+          "description": "Label height in the same unit. Example: 30 for 30mm. Omit for receipt / continuous mode."
+        },
+        {
+          "name": "margin",
+          "type": "float",
+          "location": "body",
+          "description": "Uniform margin. Overridden by per-side margins."
+        },
+        {
+          "name": "margin_bottom",
+          "type": "float",
+          "location": "body",
+          "description": "Bottom margin."
+        },
+        {
+          "name": "margin_left",
+          "type": "float",
+          "location": "body",
+          "description": "Left margin."
+        },
+        {
+          "name": "margin_right",
+          "type": "float",
+          "location": "body",
+          "description": "Right margin."
+        },
+        {
+          "name": "margin_top",
+          "type": "float",
+          "location": "body",
+          "description": "Top margin."
+        },
+        {
+          "name": "rotation",
+          "type": "float",
+          "location": "body",
+          "description": "Rotation in degrees."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        },
+        {
+          "name": "show_text",
+          "type": "bool",
+          "location": "body",
+          "description": "Show human-readable text."
+        },
+        {
+          "name": "text_align",
+          "type": "string",
+          "location": "body",
+          "description": "Text alignment. Default center."
+        },
+        {
+          "name": "text_position",
+          "type": "string",
+          "location": "body",
+          "description": "Text position. Default bottom."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "location": "body",
+          "description": "SVG title."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Barcode format. Default code128. Example: code128 or ean13."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "location": "body",
+          "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+        }
+      ]
+    },
+    {
+      "name": "chart_ai",
+      "description": "Generate a chart from a prompt. POST prompt (5-1000 chars). Optional raw_data and title. Example: {'prompt':'Bar chart of Q1 revenue: Jan 12, Feb 15, Mar 9','format':'png'} **Credit cost:** 10 credits per call. Required: prompt. Optional: is_async (default: false), soft_fail (default: false), background (plus 11 more).",
+      "method": "POST",
+      "path": "/v1/chart/ai",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "location": "body",
+          "description": "Background color."
+        },
+        {
+          "name": "datasets",
+          "type": "array",
+          "location": "body",
+          "description": "Structured Chart.js datasets. Used as-is by the model."
+        },
+        {
+          "name": "device_pixel_ratio",
+          "type": "float",
+          "location": "body",
+          "description": "Device pixel ratio, 0.5-4."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "body",
+          "description": "svg is for download or infinite scale."
+        },
+        {
+          "name": "height",
+          "type": "float",
+          "location": "body",
+          "description": "Output height in pixels, 50-4000."
+        },
+        {
+          "name": "labels",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Structured X-axis labels. Used as-is by the model."
+        },
+        {
+          "name": "legend",
+          "type": "string",
+          "location": "body",
+          "description": "Legend position, or false to hide."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "location": "body",
+          "description": "Describe the chart in plain language (5-1000 chars). Example: Bar chart of Q1 revenue: Jan 12, Feb 15, Mar 9.",
+          "required": true
+        },
+        {
+          "name": "raw_data",
+          "type": "object",
+          "location": "body",
+          "description": "Unstructured data: string (max 10000), array (max 500), or object."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "location": "body",
+          "description": "Override the generated subtitle."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "location": "body",
+          "description": "Override the generated title."
+        },
+        {
+          "name": "width",
+          "type": "float",
+          "location": "body",
+          "description": "Output width in pixels, 50-4000."
+        }
+      ]
+    },
+    {
+      "name": "chart_create",
+      "description": "Render a Chart.js image. POST type and data with datasets. Do not wrap the config in query. Example: {'type':'bar','title':'Q1 revenue','format':'png','data':{'labels':['Jan','Feb','Mar'],'datasets':[{'label':'Revenue','data':[12,15,9]}]}} **Credit cost:** 5 credits per call. Required: data, type (default: area). Optional: is_async (default: false), soft_fail (default: false), background (plus 11 more).",
+      "method": "POST",
+      "path": "/v1/chart",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "background",
+          "type": "string",
+          "location": "body",
+          "description": "Background color."
+        },
+        {
+          "name": "data-datasets",
+          "wire_name": "data.datasets",
+          "type": "array",
+          "location": "body",
+          "description": "Datasets",
+          "required": true
+        },
+        {
+          "name": "data-labels",
+          "wire_name": "data.labels",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Labels"
+        },
+        {
+          "name": "device_pixel_ratio",
+          "type": "float",
+          "location": "body",
+          "description": "Device pixel ratio, 0.5-4."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "body",
+          "description": "svg is for download or infinite scale."
+        },
+        {
+          "name": "height",
+          "type": "float",
+          "location": "body",
+          "description": "Output height in pixels, 50-4000."
+        },
+        {
+          "name": "legend",
+          "type": "string",
+          "location": "body",
+          "description": "Legend position, or false to hide."
+        },
+        {
+          "name": "options",
+          "type": "object",
+          "location": "body",
+          "description": "Raw Chart.js options. Merged on top of defaults."
+        },
+        {
+          "name": "scales",
+          "type": "object",
+          "location": "body",
+          "description": "Chart.js scales keyed by axis id (y, y2, x, …)."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "location": "body",
+          "description": "Chart subtitle."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "location": "body",
+          "description": "Chart title."
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "body",
+          "description": "Chart.js type. Required. Example: bar, line, pie. This is not a diagram type.",
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "location": "body",
+          "description": "Chart.js v4 version pin. Alias on GET: v."
+        },
+        {
+          "name": "width",
+          "type": "float",
+          "location": "body",
+          "description": "Output width in pixels, 50-4000."
+        }
+      ]
+    },
+    {
+      "name": "chart_render",
+      "description": "Render a previously saved chart by ID. Public, no API key required. Supports URL overrides for templates (?data1=, ?labels=, ?title=…). Required: id. Optional: title, labels, data1 (plus 5 more). (public)",
+      "method": "GET",
+      "path": "/v1/chart/render/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "title",
+          "type": "string",
+          "location": "query",
+          "description": "Override the chart title."
+        },
+        {
+          "name": "labels",
+          "type": "string",
+          "location": "query",
+          "description": "Override X-axis labels. Comma-separated."
+        },
+        {
+          "name": "data1",
+          "type": "string",
+          "location": "query",
+          "description": "Override first dataset values. Comma-separated numbers. Use data2, data3… for additional datasets."
+        },
+        {
+          "name": "width",
+          "type": "string",
+          "location": "query",
+          "description": "Override output width in pixels (50–4000)."
+        },
+        {
+          "name": "height",
+          "type": "string",
+          "location": "query",
+          "description": "Override output height in pixels (50–4000)."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Override output format."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The chart ID returned in the X-Chart-Render-URL header when saving a chart. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "chart_view",
+      "description": "View a previously saved chart as an interactive HTML page. Public, no API key required. Iframe-embeddable. Required: id. Optional: share (default: false), is_async (default: false), soft_fail (default: false). (public)",
+      "method": "GET",
+      "path": "/v1/chart/view/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "query",
+          "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url,..."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The chart ID returned in the X-Chart-View-URL header when saving a chart. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "chartquery-jobs_id",
+      "description": "Poll the status, progress (0–100) and result of a job started with `is_async=true`. Polling is free. Poll until `status` is terminal: `CompletedJob`, `Error`, `NotFound` or `BadRequest`. Required: id. Returns the ChartqueryJobsIdResponse.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The `job_id` returned by an endpoint called with `is_async=true`.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "diagram_ai",
+      "description": "Generate a diagram from a prompt. POST prompt (5-1000 chars). Optional diagram_type (mermaid, d2, plantuml, graphviz). Example: {'prompt':'Flowchart: start, review, done','diagram_type':'mermaid','output_format':'png'} **Credit cost:** 10 credits per call. Required: prompt. Optional: is_async (default: false), soft_fail (default: false), diagram_type (plus 2 more).",
+      "method": "POST",
+      "path": "/v1/diagram/ai",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "diagram_type",
+          "type": "string",
+          "location": "body",
+          "description": "Preferred diagram language. Optional. Example: mermaid, d2, plantuml, graphviz."
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "location": "body",
+          "description": "POST field is output_format, not format."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "location": "body",
+          "description": "Describe the diagram in plain language (5-1000 chars). Example: Flowchart start, review, done.",
+          "required": true
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        }
+      ]
+    },
+    {
+      "name": "diagram_create",
+      "description": "Render a diagram. POST diagram_type and diagram_source. Do not send type, query, or format. Example: {'diagram_type':'mermaid','diagram_source':'graph TD; Start--\u003eReview--\u003eDone','output_format':'png'} **Credit cost:** 5 credits per call. Required: diagram_source, diagram_type (default: blockdiag). Optional: is_async (default: false), soft_fail (default: false), output_format (default: svg) (plus 1 more).",
+      "method": "POST",
+      "path": "/v1/diagram",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "diagram_source",
+          "type": "string",
+          "location": "body",
+          "description": "Diagram source code. POST field is diagram_source, not query. Example: graph TD; A--\u003eB",
+          "required": true
+        },
+        {
+          "name": "diagram_type",
+          "type": "string",
+          "location": "body",
+          "description": "Diagram language. POST field is diagram_type, not type. Example: mermaid.",
+          "required": true
+        },
+        {
+          "name": "output_format",
+          "type": "string",
+          "location": "body",
+          "description": "POST field is output_format, not format."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        }
+      ]
+    },
+    {
+      "name": "diagram_render",
+      "description": "Render a previously saved diagram by ID. Public, no API key required. Supports ?format= and ?query= overrides. Required: id. Optional: format (default: svg), query, share (default: false) (plus 2 more). (public)",
+      "method": "GET",
+      "path": "/v1/diagram/render/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Override output format."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Override the diagram source code (URL-encoded)."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "query",
+          "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url,..."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The diagram ID returned in the X-Diagram-Render-URL header when saving a diagram. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "diagram_view",
+      "description": "View a previously saved diagram as an HTML page. Public, no API key required. Iframe-embeddable with inline SVG rendering. Required: id. Optional: share (default: false), is_async (default: false), soft_fail (default: false). (public)",
+      "method": "GET",
+      "path": "/v1/diagram/view/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "query",
+          "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url,..."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The diagram ID returned in the X-Diagram-View-URL header when saving a diagram. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "label_compile",
+      "description": "Compile a label to printer commands (tsc, zpl, epl, …). POST width, language, and elements. Text uses content and size (1-10), not text or fontSize. No barcode element. Example: {'width':40,'height':30,'unit':'mm','language':'zpl','elements':[{'type':'text','content':'ACME','x':10,'y':10,'size':2},{'type':'text','content':'SKU: BOX-12','x':10,'y':35,'size':2}]} **Credit cost:** 3 credits per call. Required: elements, language (default: tsc), width. Optional: is_async (default: false), soft_fail (default: false), copies (plus 8 more).",
+      "method": "POST",
+      "path": "/v1/label/compile",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "copies",
+          "type": "float",
+          "location": "body",
+          "description": "Number of copies. Minimum 1."
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "location": "body",
+          "description": "Print darkness, 0-15."
+        },
+        {
+          "name": "direction",
+          "type": "float",
+          "location": "body",
+          "description": "Print direction. 0 = normal, 1 = reversed."
+        },
+        {
+          "name": "dpi",
+          "type": "float",
+          "location": "body",
+          "description": "Printer DPI. Default 203."
+        },
+        {
+          "name": "elements",
+          "type": "array",
+          "location": "body",
+          "description": "Required array. Text items need type=text, content, and size (1-10 magnification). Do not use text, fontSize, or type=barcode. Positions x/y are in dots. Example item: {'type':'text','content':'Order: 1042','x':10,'y':10,'size':2}.",
+          "required": true
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "location": "body",
+          "description": "Gap between labels in mm. Ignored for receipts."
+        },
+        {
+          "name": "height",
+          "type": "float",
+          "location": "body",
+          "description": "Label height in the same unit. Example: 30. Omit for receipt / continuous mode."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "location": "body",
+          "description": "Required printer language. Example: zpl or tsc. Do not omit.",
+          "required": true
+        },
+        {
+          "name": "printer",
+          "type": "string",
+          "location": "body",
+          "description": "Printer profile id (tsc-te210, zebra-zd420, …)."
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "location": "body",
+          "description": "Print speed, 1-18."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "location": "body",
+          "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+        },
+        {
+          "name": "width",
+          "type": "float",
+          "location": "body",
+          "description": "Label width. Required. Default unit is mm. Example: 40. Do not send query instead of width.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "label_convert",
+      "description": "Convert printer commands from one language to another. POST source, from, and to. from is the source language (tsc, zpl, epl, …). to is the target (tsc, zpl, escpos, …). **Credit cost:** 5 credits per call. Required: from (default: tsc), source, to (default: tsc). Optional: is_async (default: false), soft_fail (default: false), copies (plus 3 more). Returns the new LabelConvertResponse.",
+      "method": "POST",
+      "path": "/v1/label/convert",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "copies",
+          "type": "float",
+          "location": "body",
+          "description": "Override copies. Minimum 1."
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "location": "body",
+          "description": "Override print darkness, 0-15."
+        },
+        {
+          "name": "dpi",
+          "type": "float",
+          "location": "body",
+          "description": "Override DPI on the converted output."
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "location": "body",
+          "description": "Source language.",
+          "required": true
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "location": "body",
+          "description": "Raw printer commands to convert. Also send from and to.",
+          "required": true
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "location": "body",
+          "description": "Override print speed, 1-18."
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "body",
+          "description": "Target language.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "label_parse",
+      "description": "Parse printer commands into structured elements. POST source and language (tsc, zpl, epl, …). **Credit cost:** 1 credit per call. Required: language (default: tsc), source. Optional: is_async (default: false), soft_fail (default: false). Returns the new LabelParseResponse.",
+      "method": "POST",
+      "path": "/v1/label/parse",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "location": "body",
+          "description": "Language of the source commands. Example: tsc or zpl.",
+          "required": true
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "location": "body",
+          "description": "Raw printer commands to parse. Also send language.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "label_preview",
+      "description": "Preview a thermal label. POST a JSON object with width and elements. Do not send query. Text items use content and size (1-10 magnification), not text or fontSize. No barcode element; use /v1/barcode. Example: {'width':40,'height':30,'unit':'mm','language':'tsc','format':'png','elements':[{'type':'text','content':'Order: 1042','x':10,'y':10,'size':2},{'type':'text','content':'SKU: BOX-12','x':10,'y':35,'size':2}]} **Credit cost:** 3 credits per call. Required: elements, width. Optional: is_async (default: false), soft_fail (default: false), copies (plus 11 more).",
+      "method": "POST",
+      "path": "/v1/label",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "copies",
+          "type": "float",
+          "location": "body",
+          "description": "Number of copies. Minimum 1."
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "location": "body",
+          "description": "Print darkness, 0-15."
+        },
+        {
+          "name": "direction",
+          "type": "float",
+          "location": "body",
+          "description": "Print direction. 0 = normal, 1 = reversed."
+        },
+        {
+          "name": "dpi",
+          "type": "float",
+          "location": "body",
+          "description": "Printer DPI. Default 203."
+        },
+        {
+          "name": "elements",
+          "type": "array",
+          "location": "body",
+          "description": "Required array. Text items need type=text, content, and size (1-10 magnification). Do not use text, fontSize, or type=barcode. Positions x/y are in dots. Example item: {'type':'text','content':'Order: 1042','x':10,'y':10,'size':2}.",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "body",
+          "description": "svg is for download or infinite scale."
+        },
+        {
+          "name": "gap",
+          "type": "float",
+          "location": "body",
+          "description": "Gap between labels in mm. Ignored for receipts."
+        },
+        {
+          "name": "height",
+          "type": "float",
+          "location": "body",
+          "description": "Label height in the same unit. Example: 30. Omit for receipt / continuous mode."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "location": "body",
+          "description": "Printer language for preview. Default tsc. Example: tsc or zpl."
+        },
+        {
+          "name": "printer",
+          "type": "string",
+          "location": "body",
+          "description": "Printer profile id (tsc-te210, zebra-zd420, …)."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        },
+        {
+          "name": "speed",
+          "type": "float",
+          "location": "body",
+          "description": "Print speed, 1-18."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "location": "body",
+          "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+        },
+        {
+          "name": "width",
+          "type": "float",
+          "location": "body",
+          "description": "Label width. Required. Default unit is mm. Example: 40. Do not send query instead of width.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "label_render",
+      "description": "Render a previously saved label by ID. Public, no API key required. Supports ?format= override. Required: id. Optional: format (default: svg), is_async (default: false), soft_fail (default: false). (public)",
+      "method": "GET",
+      "path": "/v1/label/render/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Override output format."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "label_validate",
+      "description": "Validate printer commands. POST source (the raw commands) and language (tsc, zpl, epl, …). **Credit cost:** 1 credit per call. Required: language (default: tsc), source. Optional: is_async (default: false), soft_fail (default: false). Returns the new LabelValidateResponse.",
+      "method": "POST",
+      "path": "/v1/label/validate",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "location": "body",
+          "description": "Language of the source commands. Example: tsc or zpl.",
+          "required": true
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "location": "body",
+          "description": "Raw printer commands to validate. Also send language.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "label_view",
+      "description": "View a previously saved label as an HTML page. Public, no API key required. Iframe-embeddable with inline SVG rendering. Required: id. Optional: is_async (default: false), soft_fail (default: false). (public)",
+      "method": "GET",
+      "path": "/v1/label/view/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "qrcode_qrcode",
+      "description": "Generate a QR code. POST data (URL, text, vCard, WiFi). Example: {'data':'https://example.com','format':'png'} **Credit cost:** 3 credits per call. Required: data. Optional: is_async (default: false), soft_fail (default: false), aria_label (plus 18 more).",
+      "method": "POST",
+      "path": "/v1/qrcode",
+      "params": [
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        },
+        {
+          "name": "aria_label",
+          "type": "string",
+          "location": "body",
+          "description": "SVG aria-label."
+        },
+        {
+          "name": "background",
+          "type": "object",
+          "location": "body",
+          "description": "Background color or gradient."
+        },
+        {
+          "name": "color",
+          "type": "object",
+          "location": "body",
+          "description": "Module color: hex string or { type, rotation, stops } gradient."
+        },
+        {
+          "name": "corners-bottom-left",
+          "wire_name": "corners.bottom_left",
+          "type": "object",
+          "location": "body",
+          "description": "Bottom left"
+        },
+        {
+          "name": "corners-top-left",
+          "wire_name": "corners.top_left",
+          "type": "object",
+          "location": "body",
+          "description": "Top left"
+        },
+        {
+          "name": "corners-top-right",
+          "wire_name": "corners.top_right",
+          "type": "object",
+          "location": "body",
+          "description": "Top right"
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "location": "body",
+          "description": "Content to encode in the QR code: a URL, text, vCard or WiFi string. Required.",
+          "required": true
+        },
+        {
+          "name": "desc",
+          "type": "string",
+          "location": "body",
+          "description": "SVG description."
+        },
+        {
+          "name": "dot_size",
+          "type": "float",
+          "location": "body",
+          "description": "Module size ratio, 0.1-1."
+        },
+        {
+          "name": "dot_type",
+          "type": "string",
+          "location": "body",
+          "description": "Module shape. Default square."
+        },
+        {
+          "name": "ec_level",
+          "type": "string",
+          "location": "body",
+          "description": "Error correction. Use H with a logo."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "body",
+          "description": "svg is for download or infinite scale."
+        },
+        {
+          "name": "margin",
+          "type": "float",
+          "location": "body",
+          "description": "Quiet zone in modules."
+        },
+        {
+          "name": "mask",
+          "type": "float",
+          "location": "body",
+          "description": "Mask pattern 0-7. Omit for auto."
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "location": "body",
+          "description": "Encoding mode. Default auto."
+        },
+        {
+          "name": "shape",
+          "type": "string",
+          "location": "body",
+          "description": "Overall QR shape. Default square."
+        },
+        {
+          "name": "share",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, persist the result and return share URLs instead of an image."
+        },
+        {
+          "name": "size",
+          "type": "float",
+          "location": "body",
+          "description": "Output size. Default 200 when unit is px."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "location": "body",
+          "description": "SVG title."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "location": "body",
+          "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+        },
+        {
+          "name": "version",
+          "type": "float",
+          "location": "body",
+          "description": "QR version 1-40. Omit for auto."
+        },
+        {
+          "name": "xml_declaration",
+          "type": "bool",
+          "location": "body",
+          "description": "Prepend an XML declaration to SVG output."
+        }
+      ]
+    },
+    {
+      "name": "stats_stats",
+      "description": "Infrastructure health for an engine or endpoint over the last hour. Not scoped to your account or tenant. Enabled per account: HTTP 403 means contact support to activate it. Optional: engine, path. Returns the StatsStatsResponse.",
+      "method": "GET",
+      "path": "/v1/stats",
+      "params": [
+        {
+          "name": "engine",
+          "type": "string",
+          "location": "query",
+          "description": "API family to check, for example `chart`. Provide at least `engine` or `path`."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "Specific endpoint to check, for example `/v1/chart`. If you also pass `engine`, use an endpoint from that API."
+        }
+      ]
+    },
+    {
+      "name": "usage_usage",
+      "description": "Return this account's ChartQuery usage and credit balance. No body. Requires an API key. Returns the UsageUsageResponse.",
+      "method": "GET",
+      "path": "/v1/usage",
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "CSV to chart",
+      "command": "plot",
+      "description": "Turn a CSV or JSON file into a bar, line, pie or other chart image in one command, without writing a Chart.js config."
+    },
+    {
+      "name": "Incremental diagram build",
+      "command": "build",
+      "description": "Render every mermaid, d2, plantuml and graphviz source in a docs folder to SVG or PNG next to it, re-rendering only the files that changed."
+    },
+    {
+      "name": "Free re-render of a shared chart",
+      "command": "refill",
+      "description": "Update a shared chart with new labels, first-series data, title or size for free, through its public render link."
+    },
+    {
+      "name": "Share ledger",
+      "command": "shares",
+      "description": "See every chart, diagram, QR code, barcode or label shared through this CLI, its links, and when each one expires."
+    },
+    {
+      "name": "Credit spend breakdown",
+      "command": "spend",
+      "description": "Credits this CLI spent per endpoint, day, kind or command, credits saved by reuse, and the balance left in the current period."
+    },
+    {
+      "name": "Printer command lint",
+      "command": "label lint",
+      "description": "Validate and summarize a set of ZPL, TSC or EPL printer files in one pass, with a non-zero exit when any file has errors."
+    }
+  ]
+}

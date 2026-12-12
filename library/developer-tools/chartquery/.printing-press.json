@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-09T13:18:06.656395Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "chartquery",
+  "display_name": "ChartQuery",
+  "cli_name": "chartquery-pp-cli",
+  "creator": {
+    "handle": "josselinlbe",
+    "name": "Josselin"
+  },
+  "owner": "josselinlbe",
+  "printer": "josselinlbe",
+  "printer_name": "Josselin",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:eec159a3aeb806a87a472878a561124f7a9453c6e5b3e9999b4834f655df5c80",
+  "run_id": "20261209-125942-b08b80e5",
+  "category": "developer-tools",
+  "description": "Charts, diagrams, QR codes, barcodes and thermal labels from the terminal, plus CSV-to-chart, incremental diagram builds, free share re-renders and printer-file lint that never pay twice for the same image.",
+  "homepage": "https://www.chartquery.com",
+  "mcp_binary": "chartquery-pp-mcp",
+  "mcp_tool_count": 20,
+  "mcp_public_tool_count": 6,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "api_key",
+  "auth_preference": "ApiKeyAuth",
+  "auth_env_vars": [
+    "CHARTQUERY_API_KEY"
+  ],
+  "novel_features": [
+    {
+      "name": "CSV to chart",
+      "command": "plot",
+      "description": "Turn a CSV or JSON file into a bar, line, pie or other chart image in one command, without writing a Chart.js config."
+    },
+    {
+      "name": "Incremental diagram build",
+      "command": "build",
+      "description": "Render every mermaid, d2, plantuml and graphviz source in a docs folder to SVG or PNG next to it, re-rendering only the files that changed."
+    },
+    {
+      "name": "Free re-render of a shared chart",
+      "command": "refill",
+      "description": "Update a shared chart with new labels, first-series data, title or size for free, through its public render link."
+    },
+    {
+      "name": "Share ledger",
+      "command": "shares",
+      "description": "See every chart, diagram, QR code, barcode or label shared through this CLI, its links, and when each one expires."
+    },
+    {
+      "name": "Credit spend breakdown",
+      "command": "spend",
+      "description": "Credits this CLI spent per endpoint, day, kind or command, credits saved by reuse, and the balance left in the current period."
+    },
+    {
+      "name": "Printer command lint",
+      "command": "label lint",
+      "description": "Validate and summarize a set of ZPL, TSC or EPL printer files in one pass, with a non-zero exit when any file has errors."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "CSV to chart",
+      "command": "plot",
+      "description": "Turn a CSV or JSON file into a bar, line, pie or other chart image in one command, without writing a Chart.js config."
+    },
+    {
+      "name": "Incremental diagram build",
+      "command": "build",
+      "description": "Render every mermaid, d2, plantuml and graphviz source in a docs folder to SVG or PNG next to it, re-rendering only the files that changed."
+    },
+    {
+      "name": "Free re-render of a shared chart",
+      "command": "refill",
+      "description": "Update a shared chart with new labels, first-series data, title or size for free, through its public render link."
+    },
+    {
+      "name": "Share ledger",
+      "command": "shares",
+      "description": "See every chart, diagram, QR code, barcode or label shared through this CLI, its links, and when each one expires."
+    },
+    {
+      "name": "Credit spend breakdown",
+      "command": "spend",
+      "description": "Credits this CLI spent per endpoint, day, kind or command, credits saved by reuse, and the balance left in the current period."
+    },
+    {
+      "name": "Printer command lint",
+      "command": "label lint",
+      "description": "Validate and summarize a set of ZPL, TSC or EPL printer files in one pass, with a non-zero exit when any file has errors."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 44,
+    "total": 44,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 87,
+      "grade": "A",
+      "total": 87
+    }
+  }
+}
