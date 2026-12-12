@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "tenderned",
   "cli_name": "tenderned-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-10T10:01:21Z",
-  "source_commit": "c303a8ba45cb08a20f131bceaba37001bf340bf6",
+  "version": "2026.12.2",
+  "released_at": "2026-12-12T10:04:40Z",
+  "source_commit": "1daa0efcdfbad6679d00edcdf65c73df0f2bc008",
   "printing_press_version": "4.18.1",
   "run_id": "20260527-084934",
   "changes": [
     {
-      "title": "fix(cli): return every row from Store.List for a non-positive limit (sales-and-crm, social-and-messaging)",
-      "pr": 2665,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2665",
-      "commit": "c303a8ba45cb08a20f131bceaba37001bf340bf6"
+      "title": "fix(cli): probe real API health and handle I/O failures",
+      "pr": 2669,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2669",
+      "commit": "1daa0efcdfbad6679d00edcdf65c73df0f2bc008"
     }
   ]
 }
