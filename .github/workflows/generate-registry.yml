@@ -1,7 +1,8 @@
 name: Regenerate registry.json and README catalog
 
-# Regenerates registry.json from each CLI's .printing-press.json +
-# manifest.json whenever a library/** change lands on main. Also
+# Regenerates registry.json from each CLI's .printing-press.json (plus the
+# .goreleaser.yaml description fallback) whenever one of the paths below
+# changes on main. Also
 # regenerates the README catalog table and count callout (sentinel
 # regions) from the same entries slice, and commits both with
 # [skip ci].
@@ -18,6 +19,11 @@ name: Regenerate registry.json and README catalog
 # reflect into README on the next regen. Including README.md catches
 # the case where someone hand-edits the catalog sentinel region; the
 # regen overwrites it back to truth.
+#
+# library/**/manifest.json is the desktop MCPB bundle manifest. The
+# generator does not read it; it stays in the trigger list only so a
+# bundle-manifest change still reruns the regen, which commits nothing
+# unless another source changed.
 #
 # Source of truth: tools/generate-registry/main.go. See its package doc
 # for the field derivation rules.

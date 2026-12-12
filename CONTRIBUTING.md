@@ -35,9 +35,9 @@ If you prefer to submit manually:
    - The full CLI source code
    - `.printing-press.json` manifest
    - `SKILL.md` and `.goreleaser.yaml`
-   - `manifest.json` (only if the CLI ships an MCP server)
+   - `manifest.json` (only if the CLI ships an MCP server; this is the desktop MCPB bundle manifest used by `build-mcpb.yml`, not a `registry.json` input)
    - `.manuscripts/` directory with research and proof artifacts
-5. **Do not edit `registry.json` or `cli-skills/pp-*/SKILL.md` in the PR.** They are generated artifacts, regenerated after merge by `generate-registry.yml` and `generate-skills.yml`, and the generated-artifact guard in CI fails any PR that modifies them. Instead, make sure the source files under `library/<category>/<slug>/` are present: `registry.json` is generated from `.printing-press.json` + `.goreleaser.yaml` (plus `manifest.json` if the CLI ships an MCP server), and `cli-skills/pp-<slug>/SKILL.md` is mirrored from `library/<category>/<slug>/SKILL.md`.
+5. **Do not edit `registry.json` or `cli-skills/pp-*/SKILL.md` in the PR.** They are generated artifacts, regenerated after merge by `generate-registry.yml` and `generate-skills.yml`, and the generated-artifact guard in CI fails any PR that modifies them. Instead, make sure the source files under `library/<category>/<slug>/` are present: `registry.json` is generated from `.printing-press.json` (identity, catalog copy such as `catalog_description`, and MCP metadata), with `.goreleaser.yaml` as a description fallback and `.printing-press-release.json` for the release block, and `cli-skills/pp-<slug>/SKILL.md` is mirrored from `library/<category>/<slug>/SKILL.md`.
 6. Open a PR
 
 ### Quality Expectations

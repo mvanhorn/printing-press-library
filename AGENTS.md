@@ -403,14 +403,14 @@ Two files in this repo are **generated outputs**, regenerated post-merge by CI w
 
 | File | Source of truth | Generator | Workflow trigger |
 |---|---|---|---|
-| `registry.json` | `library/**/.printing-press.json` + `manifest.json` + `.goreleaser.yaml` | `tools/generate-registry/main.go` | `library/**` or generator changes on main |
+| `registry.json` | `library/**/.printing-press.json` (plus `.goreleaser.yaml` description fallback, `.printing-press-release.json` release block, and `cmd/<mcp_binary>/main.go` for MCP transport detection) | `tools/generate-registry/main.go` | `library/**` or generator changes on main |
 | `cli-skills/pp-<slug>/SKILL.md` | `library/<category>/<slug>/SKILL.md` | `tools/generate-skills/main.go` | `library/**/SKILL.md`, `library/**/README.md`, `library/**/.printing-press.json`, `registry.json`, or generator changes on main |
 
 **The single rule:** never commit changes to `registry.json` or `cli-skills/pp-*/SKILL.md` in a PR — fork or same-repo, agent or human. Both files are regenerated post-merge by `generate-registry.yml` and `generate-skills.yml` (committed back to `main` as a `[skip ci]` bot commit). PR commits that touch them are silently overwritten on the next regen and produce merge conflicts in the interim.
 
 The `Fail on changes to generated artifacts` step in `verify-library-conventions.yml` **hard-fails** any PR whose diff against base touches `registry.json` or `cli-skills/pp-*/SKILL.md`. The fix is the same regardless of how the change got there: drop the file from the diff (`git restore --staged <file> && git checkout -- <file>`, or `git reset` the offending commit). Source-of-truth edits go in:
 
-- **`registry.json`** → edit `library/<cat>/<slug>/.printing-press.json` + `manifest.json` + `.goreleaser.yaml`. The post-merge regen produces the registry entry.
+- **`registry.json`** → edit `library/<cat>/<slug>/.printing-press.json` (for example `catalog_description` or the MCP fields), or the `.goreleaser.yaml` description for CLIs that rely on that fallback. The post-merge regen produces the registry entry; check the result locally with `go run ./tools/generate-registry/main.go --print`. `manifest.json` is the desktop MCPB bundle manifest (used by `build-mcpb.yml`, checked by `verify-manifests.yml`) and does not feed `registry.json`.
 - **`cli-skills/pp-<slug>/SKILL.md`** → edit `library/<cat>/<slug>/SKILL.md`. The mirror is verbatim-regenerated from it.
 
 `cli-skills/AGENTS.md` and other non-`pp-*/SKILL.md` files under `cli-skills/` are hand-maintained docs; the rule applies only to the generated mirrors. See [cli-skills/AGENTS.md](cli-skills/AGENTS.md) for the directory-local version of this rule.
