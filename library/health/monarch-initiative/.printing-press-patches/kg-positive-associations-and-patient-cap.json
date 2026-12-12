@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "kg-positive-associations-and-patient-cap",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035516-4d1f8680",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Positive association summaries filter negated and Excluded-frequency rows, merge duplicate phenotypes by strongest HPO frequency before sorting or capping, and surface patient-side truncation in explain-match.",
+  "reason": "Monarch association tables include negated assertions, HP:0040285 Excluded rows, multi-source duplicate phenotypes with different frequency qualifiers, and diseases exceeding compare/fetch caps; without filtering, strongest-frequency merging, and bilateral truncation reporting, absent features look present and omitted patient features look missing.",
+  "files": [
+    "internal/cli/monarch_kg.go",
+    "internal/cli/dossier.go",
+    "internal/cli/explain_match.go",
+    "internal/cli/differential.go",
+    "internal/cli/gene_panel.go",
+    "internal/cli/crosswalk.go",
+    "internal/cli/dossier_test.go",
+    "internal/cli/explain_match_test.go",
+    "internal/cli/differential_test.go",
+    "internal/cli/gene_panel_test.go",
+    "internal/cli/crosswalk_test.go"
+  ],
+  "validated_outcome": "Fake-server behavior tests verify negated/Excluded filtering in dossier/differential/gene-panel, strongest-frequency merge before the 200-term cap in explain-match, and patient-side truncation reporting and warnings."
+}
