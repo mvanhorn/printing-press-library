@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "lobsters-pp-mcp",
+  "display_name": "Lobsters",
+  "version": "0.1.0",
+  "description": "Read Lobsters hot and new stories, tags and threaded comment discussions from the terminal, with a local store that remembers what you already saw.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/lobsters-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/lobsters-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
