@@ -48,7 +48,7 @@ The raw API commands provide broader access to lists, segments, campaign metrics
 
 ## Changes and sends
 
-Every API mutation previews only the method, endpoint template, effect, and provided flag names. It makes **no API call** until `--execute` is supplied. `--execute` prints the same redacted preview to stderr, then verifies the selected team live. `--agent` and `--yes` do not bypass these gates.
+Every API mutation previews only the method, endpoint template, effect, and provided flag names. Execution requires `--execute` or the command's own confirmation flag; `--team` is still required. Execution prints the same redacted preview to stderr, then verifies the selected team live. `--dry-run` keeps confirmation-only commands in preview mode. `--agent` and `--yes` do not bypass these gates.
 
 | Action | Required intent |
 | --- | --- |
@@ -79,6 +79,19 @@ Bulk `import` previews by default and can write non-send resources with `--execu
 Go tests use synthetic data and mock HTTP servers. They cover credential handling, team selection, JSON previews and redaction, pagination, rate limiting, duplicate sends, confirmation, uncertain results, and API errors. Read-only team verification and lifecycle auditing have also passed against a live account without recording account details. A controlled send remains unverified and requires separate explicit approval.
 
 Sources: [Loops API introduction](https://loops.so/docs/api-reference/intro), [official OpenAPI](https://app.loops.so/openapi.json), [official CLI](https://loops.so/docs/cli).
+
+### Live contact lifecycle test
+
+Creates and deletes three disposable, unsubscribed `pp-test-loops-*@example.com` contacts
+using default, `--agent`, and `--json` output. Cleanup runs even on failure;
+the test refuses to create or delete a contact if preflight finds it already exists.
+Requires `LOOPS_API_KEY`, `LOOPS_TEAM` (exact team name), and `LOOPS_LIVE_CONTACT_LIFECYCLE=1`.
+Optional `LOOPS_BASE_URL` overrides `https://app.loops.so/api`.
+From this directory, run (the target sets the opt-in variable):
+
+```sh
+make test-live-contacts
+```
 
 ## Quick Start
 

@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "loops-confirmation-flag-approves-execution",
+  "applied_at": "2026-12-11",
+  "base_run_id": "20261002-173515",
+  "base_printing_press_version": "4.33.0",
+  "summary": "Let a mutation's own confirmation flag approve execution without --execute, while preserving explicit dry runs and all mutation guards.",
+  "reason": "Confirmed mutations silently returned successful previews without making a request. Keep this published CLI repair across reprints: only the confirmation required by loopsEffect may imply execution, either persistent or command-local --dry-run prevents that implication, and team, send idempotency, and client-side team verification remain required.",
+  "files": [
+    "internal/cli/loops_safety.go",
+    "internal/cli/loops_contacts_delete_confirm_test.go",
+    "README.md"
+  ]
+}
