@@ -182,6 +182,9 @@ present (other than --profile and --config).`,
 			if strings.ContainsAny(name, `/\: `) {
 				return fmt.Errorf("profile name %q contains reserved characters", name)
 			}
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			values := map[string]string{}
 			// Walk inherited + local flags, capture only those the user set.
 			skip := map[string]bool{"profile": true, "config": true, "help": true, "description": true}
@@ -259,6 +262,9 @@ func newProfileListCmd(flags *rootFlags) *cobra.Command {
 		Example: `  giustizia-amministrativa-pp-cli profile list
   giustizia-amministrativa-pp-cli profile list --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			s, err := loadProfileStore()
 			if err != nil {
 				return err
@@ -323,6 +329,9 @@ func newProfileDeleteCmd(flags *rootFlags) *cobra.Command {
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			s, err := loadProfileStore()
 			if err != nil {
 				return err

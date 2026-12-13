@@ -1098,6 +1098,16 @@ func (s *Store) UpsertProvvedimenti(data json.RawMessage) error {
 			id = v
 		} else if v, ok := obj["idprovv"].(string); ok && v != "" {
 			id = v
+		} else {
+			// No ECLI and no idprovv (the portal stopped publishing it in
+			// December 2026): the document coordinates, the same key
+			// gaclient.Provvedimento.Key and provID use.
+			schema, _ := obj["schema"].(string)
+			nrg, _ := obj["nrg"].(string)
+			nomeFile, _ := obj["nome_file"].(string)
+			if schema != "" || nrg != "" || nomeFile != "" {
+				id = schema + "|" + nrg + "|" + nomeFile
+			}
 		}
 	}
 	if id == "" {
