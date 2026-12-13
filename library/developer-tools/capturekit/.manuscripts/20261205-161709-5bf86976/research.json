@@ -1,0 +1,309 @@
+{
+  "api_name": "capturekit",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "capturekit-cli",
+      "url": "https://github.com/capturekitdev/capturekit-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 7,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "capturekit-mcp",
+      "url": "https://github.com/capturekitdev/capturekit-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 7,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "capturekit-python",
+      "url": "https://github.com/capturekitdev/capturekit-python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "capturekit-node",
+      "url": "https://github.com/capturekitdev/capturekit-node",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "shot-scraper",
+      "url": "https://github.com/simonw/shot-scraper",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T15:24:00Z",
+  "novel_features": [
+    {
+      "name": "Visual change detection",
+      "command": "diff",
+      "description": "Re-capture a page and see whether it looks different from its last screenshot, with a pixel-difference ratio and an optional highlight image (pixels for PNG and JPEG, a hash check for WebP and PDF; the first run stores the baseline).",
+      "rationale": "The API keeps no history; the previous capture, its options and its file only exist in the local store.",
+      "example": "capturekit-pp-cli diff https://capturekit.dev --threshold 0.01 --json",
+      "why_it_matters": "Reach for it when an agent must answer 'did this page change visually' without comparing images by eye.",
+      "group": "Change detection"
+    },
+    {
+      "name": "Credit-reusing single shot",
+      "command": "shot",
+      "description": "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again.",
+      "rationale": "Reuse needs the local record of every capture keyed by URL and options hash.",
+      "example": "capturekit-pp-cli shot https://capturekit.dev --device iphone_14_pro --reuse-within 24h --json",
+      "why_it_matters": "The default way for an agent to get one screenshot on disk with predictable naming and no duplicate spend.",
+      "group": "Capture without waste"
+    },
+    {
+      "name": "Markdown corpus writer",
+      "command": "markdown",
+      "description": "Turn URLs into Markdown files with provenance front matter; unchanged pages leave their files untouched, though each URL still costs one credit.",
+      "rationale": "Skipping unchanged pages compares against hashes kept in the local store.",
+      "example": "capturekit-pp-cli markdown https://capturekit.dev --dir corpus --json",
+      "why_it_matters": "Use it to feed web pages into an LLM or RAG pipeline as clean files instead of JSON blobs.",
+      "group": "Page data for pipelines"
+    },
+    {
+      "name": "Page content drift",
+      "command": "page-diff",
+      "description": "See which title, description, favicon, og:image and links changed on a page since the last fetch.",
+      "rationale": "The diff runs against the last content document stored locally; the API only returns the present state.",
+      "example": "capturekit-pp-cli page-diff https://capturekit.dev --json",
+      "why_it_matters": "Answers 'what changed on this competitor page since last week' in one structured call.",
+      "group": "Change detection"
+    },
+    {
+      "name": "Device and viewport matrix",
+      "command": "matrix",
+      "description": "Screenshot one URL across several device presets and viewports at once into a dated folder with a manifest.",
+      "rationale": "Bounded fan-out plus reuse of identical captures from the local store.",
+      "example": "capturekit-pp-cli matrix https://capturekit.dev --devices iphone_14_pro,ipad --viewports 1280x800 --json",
+      "why_it_matters": "One command for responsive QA evidence across phones, tablets and desktop sizes.",
+      "group": "Capture without waste"
+    },
+    {
+      "name": "Lead rows from analyses",
+      "command": "leads",
+      "description": "Export emails and phone numbers found by earlier AI page analyses as one deduplicated row per contact, ready for a CRM. Reads the local store only; run analyze or batch analyze first.",
+      "rationale": "Flattens and deduplicates analyze documents kept in the local store across domains.",
+      "example": "capturekit-pp-cli leads --since 30d --csv",
+      "why_it_matters": "Turns a batch of analyze calls into CRM-ready rows without hand-flattening nested arrays.",
+      "group": "Page data for pipelines"
+    },
+    {
+      "name": "Local capture timeline",
+      "command": "history",
+      "description": "List every capture, content or analyze fetch and detected change recorded for a URL or host.",
+      "rationale": "The API has no list endpoints; the timeline only exists in the local store.",
+      "example": "capturekit-pp-cli history capturekit.dev --json",
+      "why_it_matters": "Lets an agent check what it already has before spending credits again.",
+      "group": "Change detection"
+    },
+    {
+      "name": "Credit spend and runway",
+      "command": "spend",
+      "description": "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal.",
+      "rationale": "Joins a local ledger of billable calls with live usage; the API only reports totals.",
+      "example": "capturekit-pp-cli spend --by endpoint --json",
+      "why_it_matters": "Check before a large batch whether the credits will last.",
+      "group": "Capture without waste"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Visual change detection",
+      "command": "diff",
+      "description": "Re-capture a page and see whether it looks different from its last screenshot, with a pixel-difference ratio and an optional highlight image (pixels for PNG and JPEG, a hash check for WebP and PDF; the first run stores the baseline).",
+      "rationale": "The API keeps no history; the previous capture, its options and its file only exist in the local store.",
+      "example": "capturekit-pp-cli diff https://capturekit.dev --threshold 0.01 --json",
+      "why_it_matters": "Reach for it when an agent must answer 'did this page change visually' without comparing images by eye.",
+      "group": "Change detection"
+    },
+    {
+      "name": "Credit-reusing single shot",
+      "command": "shot",
+      "description": "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again.",
+      "rationale": "Reuse needs the local record of every capture keyed by URL and options hash.",
+      "example": "capturekit-pp-cli shot https://capturekit.dev --device iphone_14_pro --reuse-within 24h --json",
+      "why_it_matters": "The default way for an agent to get one screenshot on disk with predictable naming and no duplicate spend.",
+      "group": "Capture without waste"
+    },
+    {
+      "name": "Markdown corpus writer",
+      "command": "markdown",
+      "description": "Turn URLs into Markdown files with provenance front matter; unchanged pages leave their files untouched, though each URL still costs one credit.",
+      "rationale": "Skipping unchanged pages compares against hashes kept in the local store.",
+      "example": "capturekit-pp-cli markdown https://capturekit.dev --dir corpus --json",
+      "why_it_matters": "Use it to feed web pages into an LLM or RAG pipeline as clean files instead of JSON blobs.",
+      "group": "Page data for pipelines"
+    },
+    {
+      "name": "Page content drift",
+      "command": "page-diff",
+      "description": "See which title, description, favicon, og:image and links changed on a page since the last fetch.",
+      "rationale": "The diff runs against the last content document stored locally; the API only returns the present state.",
+      "example": "capturekit-pp-cli page-diff https://capturekit.dev --json",
+      "why_it_matters": "Answers 'what changed on this competitor page since last week' in one structured call.",
+      "group": "Change detection"
+    },
+    {
+      "name": "Device and viewport matrix",
+      "command": "matrix",
+      "description": "Screenshot one URL across several device presets and viewports at once into a dated folder with a manifest.",
+      "rationale": "Bounded fan-out plus reuse of identical captures from the local store.",
+      "example": "capturekit-pp-cli matrix https://capturekit.dev --devices iphone_14_pro,ipad --viewports 1280x800 --json",
+      "why_it_matters": "One command for responsive QA evidence across phones, tablets and desktop sizes.",
+      "group": "Capture without waste"
+    },
+    {
+      "name": "Lead rows from analyses",
+      "command": "leads",
+      "description": "Export emails and phone numbers found by earlier AI page analyses as one deduplicated row per contact, ready for a CRM. Reads the local store only; run analyze or batch analyze first.",
+      "rationale": "Flattens and deduplicates analyze documents kept in the local store across domains.",
+      "example": "capturekit-pp-cli leads --since 30d --csv",
+      "why_it_matters": "Turns a batch of analyze calls into CRM-ready rows without hand-flattening nested arrays.",
+      "group": "Page data for pipelines"
+    },
+    {
+      "name": "Local capture timeline",
+      "command": "history",
+      "description": "List every capture, content or analyze fetch and detected change recorded for a URL or host.",
+      "rationale": "The API has no list endpoints; the timeline only exists in the local store.",
+      "example": "capturekit-pp-cli history capturekit.dev --json",
+      "why_it_matters": "Lets an agent check what it already has before spending credits again.",
+      "group": "Change detection"
+    },
+    {
+      "name": "Credit spend and runway",
+      "command": "spend",
+      "description": "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal.",
+      "rationale": "Joins a local ledger of billable calls with live usage; the API only reports totals.",
+      "example": "capturekit-pp-cli spend --by endpoint --json",
+      "why_it_matters": "Check before a large batch whether the credits will last.",
+      "group": "Capture without waste"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "CAPTUREKIT_API_KEY"
+  },
+  "narrative": {
+    "display_name": "CaptureKit",
+    "headline": "Screenshots, PDFs, page content and AI page analysis for any URL, plus visual diffs, Markdown corpora and a local history that stops you paying twice for the same capture.",
+    "value_prop": "Every CaptureKit endpoint as a typed command: capture (PNG, JPEG, WebP, PDF with device presets, full page, element selectors, ad and cookie-banner removal), content, analyze and website (a plain HTTP fetch of one page). On top: shot and matrix reuse identical captures, diff and page-diff tell you what changed since the last run, markdown writes LLM-ready files, and batch, leads and spend handle URL lists and credits.",
+    "quickstart": [
+      {
+        "command": "capturekit-pp-cli doctor",
+        "comment": "Check the install, config and key without spending credits"
+      },
+      {
+        "command": "capturekit-pp-cli usage --select credits,remaining,renewal_date",
+        "comment": "Free call: confirms the key works and shows the remaining credits"
+      },
+      {
+        "command": "capturekit-pp-cli shot https://capturekit.dev --device iphone_14_pro",
+        "comment": "One-credit screenshot saved to a named file; repeat runs reuse it"
+      },
+      {
+        "command": "capturekit-pp-cli content --url https://capturekit.dev --select data.metadata.title,data.links.external",
+        "comment": "Page metadata and links, narrowed to what you need"
+      },
+      {
+        "command": "capturekit-pp-cli diff https://capturekit.dev",
+        "comment": "Re-capture later and see whether the page changed"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 with 'Rate limit exceeded'",
+        "fix": "Slow down or lower --concurrency on batch and matrix; 401 also covers rate limiting on CaptureKit"
+      },
+      {
+        "symptom": "HTTP 402 Payment required",
+        "fix": "Out of credits: check capturekit-pp-cli usage and top up in the dashboard"
+      },
+      {
+        "symptom": "HTTP 403 on stats",
+        "fix": "The stats endpoint is enabled per account; contact CaptureKit support to activate it"
+      },
+      {
+        "symptom": "Capture times out on a slow page",
+        "fix": "Pass --is-async and then capturekit-pp-cli wait \u003cjob_id\u003e, or raise --timeout"
+      },
+      {
+        "symptom": "Screenshot shows a cookie banner or ads",
+        "fix": "Add --remove-cookie-banners --remove-ads, or --remove-selectors '.banner,#popup'"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs a screenshot or PDF of a public web page on disk, structured page metadata and links, clean Markdown of a page, or an AI summary of a website, without running a local browser. It also fits recurring checks: visual or content changes since the last run, responsive captures across devices, and lead enrichment over a list of domains.",
+    "anti_triggers": [
+      "Pages behind a login or that need clicks and form input before capture",
+      "Crawling a whole site link by link",
+      "Screenshots of the local desktop or native app windows",
+      "Pixel-perfect visual regression baselines that need a local browser under your control"
+    ],
+    "recipes": [
+      {
+        "title": "Full-page PDF of an article",
+        "command": "capturekit-pp-cli shot https://capturekit.dev/blog --format pdf --full-page",
+        "explanation": "One credit, or free when an identical capture from the last 24h is on disk; the file name is derived from the URL and options."
+      },
+      {
+        "title": "Narrow a page analysis to what matters",
+        "command": "capturekit-pp-cli analyze --url https://capturekit.dev --agent --select data.summary,data.categories,data.emails",
+        "explanation": "The analysis returns many fields; --select keeps the context small."
+      },
+      {
+        "title": "Responsive QA set",
+        "command": "capturekit-pp-cli matrix https://capturekit.dev --devices iphone_14_pro,ipad,pixel_7_pro",
+        "explanation": "Three device captures in one dated folder with a manifest."
+      },
+      {
+        "title": "Did the page change?",
+        "command": "capturekit-pp-cli page-diff https://capturekit.dev --json",
+        "explanation": "Lists changed metadata and added or removed links since the last fetch."
+      },
+      {
+        "title": "Markdown for a RAG corpus",
+        "command": "capturekit-pp-cli markdown https://capturekit.dev https://capturekit.dev/pricing --dir corpus",
+        "explanation": "One .md per URL with front matter; unchanged pages are not rewritten."
+      }
+    ],
+    "trigger_phrases": [
+      "screenshot this website",
+      "capture a full page PDF of",
+      "what changed on this page",
+      "convert this page to markdown",
+      "analyze this website",
+      "use capturekit",
+      "run capturekit"
+    ]
+  },
+  "homepage": "https://capturekit.dev"
+}

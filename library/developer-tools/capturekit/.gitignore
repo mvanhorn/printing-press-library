@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/capturekit-pp-cli
+/capturekit-pp-cli.exe
+/capturekit-pp-mcp
+/capturekit-pp-mcp.exe
+/bin/
+/build/
+/dist/
