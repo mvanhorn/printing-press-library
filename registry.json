@@ -1793,9 +1793,9 @@
       "path": "library/other/anac-pl",
       "release": {
         "cli_name": "anac-pl-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.2",
+        "released_at": "2026-12-13T09:49:05Z",
+        "source_commit": "b2fdff97c6ec033ddd651874095520a273dde7bb"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
@@ -12568,9 +12568,9 @@
       "path": "library/productivity/giustizia-amministrativa",
       "release": {
         "cli_name": "giustizia-amministrativa-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-13T09:49:05Z",
+        "source_commit": "b2fdff97c6ec033ddd651874095520a273dde7bb"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
