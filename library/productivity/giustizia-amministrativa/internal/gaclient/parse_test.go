@@ -1,6 +1,10 @@
 package gaclient
 
 import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
@@ -233,5 +237,66 @@ func TestParseResultsCardDicembre2026(t *testing.T) {
 	}
 	if ParseTotal(string(b)) != 1516 {
 		t.Errorf("totale = %d", ParseTotal(string(b)))
+	}
+}
+
+func TestHandshakePartenzaDalNuovoIndirizzoConRiserva(t *testing.T) {
+	form := `<script>Liferay.authToken = 'tok1';</script><form class="form-provvedimenti" method="post" ` +
+		`action="https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri?p_p_id=decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw&p_p_lifecycle=1&_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw_jakarta.portlet.action=search"></form>`
+	cases := []struct {
+		name           string
+		nuovo, vecchio func(w http.ResponseWriter)
+		wantHits       []string
+		wantErr        bool
+	}{
+		{"nuovo indirizzo funzionante: il vecchio non si tocca",
+			func(w http.ResponseWriter) { fmt.Fprint(w, form) }, nil,
+			[]string{pagePath}, false},
+		{"nuovo in 404: si ripiega sul vecchio",
+			func(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) },
+			func(w http.ResponseWriter) { fmt.Fprint(w, form) },
+			[]string{pagePath, formPath}, false},
+		{"nuovo senza form: si ripiega sul vecchio",
+			func(w http.ResponseWriter) { fmt.Fprint(w, `<html>restyling</html>`) },
+			func(w http.ResponseWriter) { fmt.Fprint(w, form) },
+			[]string{pagePath, formPath}, false},
+		{"nessuno dei due: errore che nomina entrambi",
+			func(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) },
+			func(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) },
+			[]string{pagePath, formPath}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var hits []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				hits = append(hits, r.URL.Path)
+				switch {
+				case r.URL.Path == pagePath && tc.nuovo != nil:
+					tc.nuovo(w)
+				case r.URL.Path == formPath && tc.vecchio != nil:
+					tc.vecchio(w)
+				default:
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			defer srv.Close()
+			c := &Client{http: srv.Client(), base: srv.URL}
+			err := c.handshake(context.Background())
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("errore = %v", err)
+			}
+			if strings.Join(hits, ",") != strings.Join(tc.wantHits, ",") {
+				t.Errorf("percorsi letti = %v, attesi %v", hits, tc.wantHits)
+			}
+			if tc.wantErr {
+				if !strings.Contains(err.Error(), pagePath) || !strings.Contains(err.Error(), formPath) {
+					t.Errorf("l'errore non nomina entrambi gli indirizzi: %v", err)
+				}
+				return
+			}
+			if c.token() != "tok1" || c.portlet != "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw" {
+				t.Errorf("sessione letta male: token %q portlet %q", c.token(), c.portlet)
+			}
+		})
 	}
 }

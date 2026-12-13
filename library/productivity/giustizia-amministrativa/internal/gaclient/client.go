@@ -23,14 +23,15 @@ import (
 const (
 	// BaseURL is the portal host serving the search form/action.
 	BaseURL = "https://www.giustizia-amministrativa.it"
-	// formPath is the "Decisioni e Pareri" search page (the handshake target).
-	// It is a short alias the portal redirects to the real page; the client
-	// follows the redirect and takes the real path from the form's action.
-	formPath = "/web/guest/dcsnprr"
-	// pagePath is the real page path, used only as fallback when the
-	// handshake could not read the action: a redirect drops the query string,
-	// so a portlet URL built on formPath reaches the page without its params.
+	// pagePath is the "Decisioni e Pareri" search page, the first handshake
+	// target and the base of portlet URLs when the action could not be read.
 	pagePath = "/it/web/guest/decisione-e-pareri"
+	// formPath is the page's old short alias, which the portal still
+	// redirects to pagePath. The handshake falls back to it when pagePath
+	// does not serve the search form, so a page move survives as long as the
+	// alias follows it. Never a base for portlet URLs: the redirect drops the
+	// query string.
+	formPath = "/web/guest/dcsnprr"
 	// portletPrefix is the Liferay namespace of the search portlet instance.
 	portletPrefix = "_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw"
 	// portletID is the matching p_p_id value.
@@ -61,6 +62,10 @@ type Client struct {
 	http    *http.Client
 	limiter *cliutil.AdaptiveLimiter
 	ua      string
+
+	// base overrides BaseURL for the handshake; tests point it at a fake
+	// portal. Empty means BaseURL.
+	base string
 
 	mu sync.Mutex
 	// pAuth is the CSRF token, action the search form's own action URL and
@@ -174,25 +179,57 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 
 // handshake fetches the form page to obtain the p_auth token and affinity
 // cookies (stored in the jar). Safe to call repeatedly; refreshes the token.
+//
+// It reads the page at pagePath first and falls back to the formPath alias
+// when that page does not serve the search form, so either one moving on the
+// portal side leaves the other to find it.
 func (c *Client) handshake(ctx context.Context) error {
-	body, status, err := c.get(ctx, BaseURL+formPath)
-	if err != nil {
-		return fmt.Errorf("handshake: %w", err)
+	base := c.base
+	if base == "" {
+		base = BaseURL
 	}
-	if status != http.StatusOK {
-		return fmt.Errorf("handshake: HTTP %d", status)
+	var reasons []string
+	// A page with the token but no readable form still works through the
+	// fallback constants: kept in case no page offers both.
+	tokenOnly, tokenOnlyPortlet := "", ""
+	for _, path := range []string{pagePath, formPath} {
+		body, status, err := c.get(ctx, base+path)
+		if err != nil {
+			return fmt.Errorf("handshake: %w", err)
+		}
+		if status != http.StatusOK {
+			reasons = append(reasons, fmt.Sprintf("%s: HTTP %d", path, status))
+			continue
+		}
+		action, portlet := parseForm(body)
+		tok := parseToken(body, action)
+		if tok == "" {
+			reasons = append(reasons, fmt.Sprintf("%s: token CSRF non trovato (né p_auth né Liferay.authToken)", path))
+			continue
+		}
+		if action == "" {
+			reasons = append(reasons, fmt.Sprintf("%s: form di ricerca non trovato", path))
+			if tokenOnly == "" {
+				tokenOnly, tokenOnlyPortlet = tok, portlet
+			}
+			continue
+		}
+		c.setSession(tok, action, portlet)
+		return nil
 	}
-	action, portlet := parseForm(body)
-	tok := parseToken(body, action)
-	if tok == "" {
-		return fmt.Errorf("handshake: token CSRF non trovato nella pagina del form (né p_auth né Liferay.authToken)")
+	if tokenOnly != "" {
+		c.setSession(tokenOnly, "", tokenOnlyPortlet)
+		return nil
 	}
+	return fmt.Errorf("handshake: %s", strings.Join(reasons, "; "))
+}
+
+func (c *Client) setSession(tok, action, portlet string) {
 	c.mu.Lock()
+	defer c.mu.Unlock()
 	c.pAuth = tok
 	c.action = action
 	c.portlet = portlet
-	c.mu.Unlock()
-	return nil
 }
 
 // parseForm reads from the search page the two things that identify the
@@ -639,6 +676,12 @@ func yearRange(from, to int) (int, int) {
 	}
 	return from, to
 }
+
+// Key is the stable identity of a provvedimento, the same one de-duplication
+// uses: ECLI, else idprovv, else the document coordinates. Since December 2026
+// the portal no longer publishes idprovv, so a card without an ECLI is
+// identified by its coordinates alone.
+func (p Provvedimento) Key() string { return dedupKey(p) }
 
 // dedupKey identifies a provvedimento for de-duplication: ECLI, else idprovv,
 // else the document coordinates (schema|nrg|nome_file). It never returns "" for

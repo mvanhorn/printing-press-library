@@ -16,6 +16,7 @@ func TestDryRunJSONContratto(t *testing.T) {
 		{"doctor"},
 		{"feedback", "list"},
 		{"feedback", "testo di prova"},
+		{"feedback", "--stdin"},
 		{"profile", "list"},
 		{"profile", "delete", "inesistente"},
 		{"search", "appalto"},
@@ -25,6 +26,9 @@ func TestDryRunJSONContratto(t *testing.T) {
 		root := newRootCmd(&rootFlags{})
 		root.SetOut(&out)
 		root.SetErr(&bytes.Buffer{})
+		// A reader that never ends: a dry run that waited for stdin would
+		// hang here instead of returning.
+		root.SetIn(bloccante{})
 		root.SetArgs(append(args, "--json", "--dry-run"))
 		if err := root.Execute(); err != nil {
 			t.Errorf("%v: errore %v", args, err)
@@ -43,3 +47,8 @@ func TestDryRunJSONContratto(t *testing.T) {
 		}
 	}
 }
+
+// bloccante is a stdin that never delivers data nor EOF.
+type bloccante struct{}
+
+func (bloccante) Read([]byte) (int, error) { select {} }

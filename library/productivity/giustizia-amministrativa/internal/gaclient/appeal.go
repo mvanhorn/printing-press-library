@@ -17,9 +17,10 @@ import (
 func (c *Client) appealResourceURL() string {
 	ns := c.portletNS()
 	portlet := strings.TrimPrefix(ns, "_")
-	// The page URL, not formPath: formPath is an alias the portal redirects,
-	// and the redirect drops the query string, so the resource request would
-	// land on the HTML page instead of the JSON endpoint.
+	// The page URL read by the handshake, never the formPath alias: the
+	// alias redirects, and the redirect drops the query string, so the
+	// resource request would land on the HTML page instead of the JSON
+	// endpoint.
 	return c.pageURL() +
 		"?p_p_id=" + portlet +
 		"&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view" +

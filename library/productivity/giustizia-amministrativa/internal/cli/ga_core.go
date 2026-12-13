@@ -57,12 +57,13 @@ func openGAStore(ctx context.Context) (*store.Store, error) {
 	return store.OpenWithContext(ctx, gaStorePath())
 }
 
-// provID is the stable store key for a provvedimento (ECLI, else idprovv).
+// provID is the stable store key for a provvedimento: ECLI, else idprovv,
+// else the document coordinates (gaclient.Provvedimento.Key). Without the
+// last fallback a card without an ECLI had an empty key: the store dropped
+// it, watch run saw every such card as the same one, and corpus build wrote
+// them all to the same file.
 func provID(p gaclient.Provvedimento) string {
-	if p.Ecli != "" {
-		return p.Ecli
-	}
-	return p.Idprovv
+	return p.Key()
 }
 
 // persistProvvedimenti upserts rows into the local store, preserving any

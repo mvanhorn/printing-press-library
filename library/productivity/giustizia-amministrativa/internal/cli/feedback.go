@@ -109,6 +109,10 @@ Write what surprised you or tripped you up, not a bug report. The
 loop is: agent notices friction -> one invocation -> captured -> the
 maintainer sees it.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// Before stdin: a dry run must not wait for input it will not use.
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			var text string
 			if useStdin {
 				data, err := io.ReadAll(cmd.InOrStdin())
@@ -122,9 +126,6 @@ maintainer sees it.`,
 			text = strings.TrimSpace(text)
 			if text == "" {
 				return fmt.Errorf("feedback text is empty (pass arguments or --stdin)")
-			}
-			if dryRunOK(flags) {
-				return emitSkip(cmd, flags)
 			}
 			truncated := false
 			if len(text) > feedbackMaxTextLen {

@@ -8,6 +8,8 @@ Dietro l'handshake c'erano altri due guasti. La pagina dei risultati e' stata ri
 
 Ora il percorso, l'istanza e il token si leggono dalla pagina; il parser legge le card nuove (schema e nrg dal link al documento); se il portale dichiara risultati e non se ne legge nessuno la ricerca esce con errore invece di tacere; `idprovv` non e' piu' pubblicato e quello gia' salvato nello store viene conservato. `doctor` fa una ricerca di prova e segnala FAIL se fallisce. Patch: `giustizia-amministrativa-liferay-dicembre-2026`.
 
+Publish nel catalogo: PR mvanhorn/printing-press-library#2681. Prima il sorgente e' stato riallineato al catalogo (#1978, #2484, ledger 2026.9.1), poi Go 1.26.12 e `golang.org/x/net` v0.64.0 per govulncheck, tre record di patch ripuliti da file inesistenti (gate `patches` della press 4.36.2), e il contratto `--dry-run --json` (`action` non vuoto) che bocciava 14 test del dogfood live: ora 60/60.
+
 ## 2026-08-22 — quattro interventi sul client del portale
 
 Confronto con un'altra implementazione della stessa fonte (`mcp-legal-it`, elencata ora nei
