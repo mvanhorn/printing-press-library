@@ -4904,6 +4904,64 @@
       }
     },
     {
+      "name": "capturekit",
+      "category": "developer-tools",
+      "api": "CaptureKit",
+      "description": "Screenshots, PDFs, page content and AI page analysis for any URL, plus visual diffs, Markdown corpora and a local history that stops you paying twice for the same capture.",
+      "homepage": "https://capturekit.dev",
+      "search_terms": [
+        "capturekit",
+        "capturekit-pp-cli",
+        "Screenshots, PDFs, page content and AI page analysis for any URL, plus visual diffs, Markdown corpora and a local history that stops you paying twice for the same capture.",
+        "Visual change detection",
+        "diff",
+        "Re-capture a page and see whether it looks different from its last screenshot, with a pixel-difference ratio and an optional highlight image (pixels for PNG and JPEG, a hash check for WebP and PDF; the first run stores the baseline).",
+        "Credit-reusing single shot",
+        "shot",
+        "Save a screenshot or PDF of one URL to a well-named file, reusing an identical recent capture instead of paying again.",
+        "Markdown corpus writer",
+        "markdown",
+        "Turn URLs into Markdown files with provenance front matter; unchanged pages leave their files untouched, though each URL still costs one credit.",
+        "Page content drift",
+        "page-diff",
+        "See which title, description, favicon, og:image and links changed on a page since the last fetch.",
+        "Device and viewport matrix",
+        "matrix",
+        "Screenshot one URL across several device presets and viewports at once into a dated folder with a manifest.",
+        "Lead rows from analyses",
+        "leads",
+        "Export emails and phone numbers found by earlier AI page analyses as one deduplicated row per contact, ready for a CRM. Reads the local store only; run analyze or batch analyze first.",
+        "Local capture timeline",
+        "history",
+        "List every capture, content or analyze fetch and detected change recorded for a URL or host.",
+        "Credit spend and runway",
+        "spend",
+        "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal."
+      ],
+      "path": "library/developer-tools/capturekit",
+      "printer": "josselinlbe",
+      "printer_name": "Josselin",
+      "creator": {
+        "handle": "josselinlbe",
+        "name": "Josselin"
+      },
+      "mcp": {
+        "binary": "capturekit-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 7,
+        "public_tool_count": 0,
+        "auth_type": "api_key",
+        "env_vars": [
+          "CAPTUREKIT_API_KEY"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "care",
       "category": "other",
       "api": "Care",
