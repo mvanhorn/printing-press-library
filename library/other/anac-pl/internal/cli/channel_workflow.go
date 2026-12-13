@@ -40,6 +40,9 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
   # Full re-archive (ignore previous sync state)
   anac-pl-pp-cli workflow archive --full`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would archive avvisi and news into the local store")
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err

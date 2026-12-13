@@ -33,8 +33,7 @@ func newAnacSearchLocalCmd(flags *rootFlags) *cobra.Command {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would search the local store")
-				return nil
+				return emitDryRunAzione(cmd, "would search the local store")
 			}
 			if dbPath == "" {
 				dbPath = defaultDBPath("anac-pl-pp-cli")
