@@ -4939,6 +4939,12 @@
         "See credits this CLI spent by endpoint, day or domain and whether the account balance lasts until renewal."
       ],
       "path": "library/developer-tools/capturekit",
+      "release": {
+        "cli_name": "capturekit-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-13T09:48:11Z",
+        "source_commit": "1e09fb30a426fd2f755d4804f9aab561a267875d"
+      },
       "printer": "josselinlbe",
       "printer_name": "Josselin",
       "creator": {
