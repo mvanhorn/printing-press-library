@@ -10,7 +10,7 @@
     "internal/cli/grep.go",
     "internal/mcp/cobratree/shellout.go",
     "internal/mcp/tools.go",
-    "(corpus build --out assoluto)"
+    "internal/cli/corpus_build.go"
   ],
   "validated_outcome": "grep -e 'clausola sociale' --agent: 308.166 byte prima, 8.196 dopo (38x), con occorrenze ed estratti al posto dei testi integrali. Il tetto di 250 KB e' scelto sopra i 60 KB dei tool tipizzati perche' una singola sentenza arriva a ~90 KB e non va tagliata, e ben sotto il limite dell'host perche' un risultato vicino a 1 MB passerebbe il trasporto ma saturerebbe il contesto. go build/vet/test verdi. Con --out relativo ./rel-test da /tmp/gafix/relwd il risultato riporta out=/tmp/gafix/relwd/rel-test (assoluto)."
 }

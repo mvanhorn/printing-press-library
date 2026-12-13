@@ -1,5 +1,13 @@
 # LOG
 
+## 2026-12-13 — il portale aggiorna Liferay: ricerca rotta, rimessa in piedi
+
+Ogni `search` falliva con `handshake: token p_auth non trovato`. Il portale ha spostato la pagina dietro un redirect (`/web/guest/dcsnprr` → `/it/web/guest/decisione-e-pareri`), cambiato istanza della portlet (`XKc17mrB8J10` → `dcmw`), sostituito `javax.portlet.action` con `jakarta.portlet.action` e tolto `p_auth` dall'action: il token sta solo in `authToken` nel JavaScript. I nomi dei campi e i valori delle select sono invariati. GET con `p_auth` nell'URL, GET senza token e POST con i campi nel corpo danno lo stesso risultato: la CLI resta in GET.
+
+Dietro l'handshake c'erano altri due guasti. La pagina dei risultati e' stata rifatta (card `service-card`, senza `data-idprovv`/`data-sede`/`data-nrg`): il parser leggeva zero righe e la CLI avrebbe risposto "nessun risultato". Il redirect perde la query string, quindi la verifica appello costruita sul vecchio percorso riceveva HTML invece di JSON.
+
+Ora il percorso, l'istanza e il token si leggono dalla pagina; il parser legge le card nuove (schema e nrg dal link al documento); se il portale dichiara risultati e non se ne legge nessuno la ricerca esce con errore invece di tacere; `idprovv` non e' piu' pubblicato e quello gia' salvato nello store viene conservato. `doctor` fa una ricerca di prova e segnala FAIL se fallisce. Patch: `giustizia-amministrativa-liferay-dicembre-2026`.
+
 ## 2026-08-22 — quattro interventi sul client del portale
 
 Confronto con un'altra implementazione della stessa fonte (`mcp-legal-it`, elencata ora nei

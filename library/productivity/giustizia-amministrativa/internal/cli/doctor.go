@@ -17,6 +17,7 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/internal/cliutil"
 	"github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/internal/config"
+	"github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/internal/gaclient"
 	"github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/internal/store"
 )
 
@@ -146,6 +147,9 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
   giustizia-amministrativa-pp-cli doctor --json
   giustizia-amministrativa-pp-cli doctor --fail-on warn`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			report := map[string]any{}
 
 			// Check config
@@ -231,6 +235,15 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 			} else if cfg != nil && cfg.BaseURL == "" {
 				report["api"] = "not configured (set base_url in config file)"
 			}
+			// The reachability probe above only fetches the page: in December
+			// 2026 it answered OK while every search failed in the
+			// handshake. A real search for a known ruling exercises handshake,
+			// token, action and result parsing together.
+			if cliutil.IsVerifyEnv() && !cliutil.IsVerifyLiveHTTPEnv() {
+				report["search"] = "skipped (verify mode, no live HTTP)"
+			} else {
+				report["search"] = doctorSearchProbe(cmd.Context())
+			}
 			// Cache health: only reported when this CLI has a local store.
 			// Surfaces rows + last_synced_at per resource, schema version,
 			// and a fresh/stale/unknown verdict so agents can introspect
@@ -270,6 +283,7 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 				{"verify_mode", "Verify Mode"},
 				{"api", "API"},
 				{"credentials", "Credentials"},
+				{"search", "Search"},
 			}
 			for _, ck := range checkKeys {
 				v, ok := report[ck.key]
@@ -325,6 +339,22 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "Exit non-zero when a health level is reached: stale, error. Default is never.")
 	return cmd
+}
+
+// doctorSearchProbe runs one search for a ruling known to exist (Consiglio
+// di Stato, n. 9470/2024) and reports whether it came back. Any failure
+// reads as "error: ...", which renders FAIL and trips --fail-on error.
+func doctorSearchProbe(ctx context.Context) string {
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	res, err := gaclient.New().Search(ctx, gaclient.SearchOptions{Sede: "consiglio-di-stato", Numero: 9470, Anno: 2024, Limit: 1})
+	if err != nil {
+		return fmt.Sprintf("error: ricerca di prova fallita: %s", err)
+	}
+	if len(res.Items) == 0 {
+		return "error: la ricerca di prova (Consiglio di Stato 9470/2024) non ha restituito risultati"
+	}
+	return "ok (ricerca di prova: " + res.Items[0].Ecli + ")"
 }
 
 // doctorExitForFailOn returns a non-nil error when the report's worst

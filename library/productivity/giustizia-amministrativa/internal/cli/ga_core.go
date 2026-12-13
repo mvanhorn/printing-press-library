@@ -32,15 +32,19 @@ func gaSkip(flags *rootFlags) bool {
 //
 // Con --json un'uscita muta non e' una risposta: chi legge riceve zero byte
 // dove si aspetta un documento, e non puo' distinguere "non ho eseguito perche'
-// me l'hai chiesto" da "sono andato in errore senza dirlo". Il verificatore la
-// tratta infatti come JSON non valido. Senza --json il silenzio va bene: il
-// comando non ha fatto nulla e non ha nulla da mostrare.
+// me l'hai chiesto" da "sono andato in errore senza dirlo". Il contratto di
+// --dry-run --json vuole anche un `action` non vuoto, che nomina il comando
+// saltato. Senza --json il silenzio va bene: il comando non ha fatto nulla e
+// non ha nulla da mostrare.
 func emitSkip(cmd *cobra.Command, flags *rootFlags) error {
 	if flags == nil || !flags.asJSON {
 		return nil
 	}
-	_, err := fmt.Fprintln(cmd.OutOrStdout(), `{"dry_run":true,"eseguito":false}`)
-	return err
+	return json.NewEncoder(cmd.OutOrStdout()).Encode(map[string]any{
+		"dry_run":  true,
+		"eseguito": false,
+		"action":   strings.TrimPrefix(cmd.CommandPath(), cmd.Root().Name()+" "),
+	})
 }
 
 // gaStorePath returns the local SQLite path for this CLI.
@@ -73,7 +77,9 @@ func persistProvvedimenti(st *store.Store, items []gaclient.Provvedimento) {
 		if id == "" {
 			continue
 		}
-		if p.FullText == "" || p.Meta == nil {
+		// The portal stopped publishing idprovv in December 2026: keep the one
+		// a previous search stored, or a re-search would erase it.
+		if p.FullText == "" || p.Meta == nil || p.Idprovv == "" {
 			if existing, err := st.Get("provvedimenti", id); err == nil && len(existing) > 0 {
 				var prev gaclient.Provvedimento
 				if json.Unmarshal(existing, &prev) == nil {
@@ -82,6 +88,9 @@ func persistProvvedimenti(st *store.Store, items []gaclient.Provvedimento) {
 					}
 					if p.Meta == nil && prev.Meta != nil {
 						p.Meta = prev.Meta
+					}
+					if p.Idprovv == "" {
+						p.Idprovv = prev.Idprovv
 					}
 				}
 			}

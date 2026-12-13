@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "giustizia-amministrativa-dry-run-json-contract",
+  "applied_at": "2026-12-13",
+  "base_run_id": "20260621-094103",
+  "base_printing_press_version": "4.24.0",
+  "summary": "Ogni --dry-run --json stampa un oggetto con `dry_run: true` e un `action` non vuoto (il percorso del comando) e non fa lavoro: emitSkip aggiunge `action`, sync lo aggiunge al proprio oggetto, e doctor, feedback, feedback list, profile save, profile list e profile delete hanno un ramo dry-run che si ferma prima di leggere o scrivere. Test TestDryRunJSONContratto.",
+  "reason": "La matrice del dogfood live della press 4.36.2 controlla il contratto di --dry-run --json (dry_run true e action non vuoto) e bocciava 14 comandi su 60, tutti preesistenti: emitSkip non dava `action`, doctor sotto --dry-run eseguiva i controlli veri (ora anche una ricerca dal vivo), feedback list e profile list stampavano il loro elenco. feedback, profile save e profile delete sotto --dry-run scrivevano davvero.",
+  "files": [
+    "internal/cli/ga_core.go",
+    "internal/cli/sync.go",
+    "internal/cli/doctor.go",
+    "internal/cli/feedback.go",
+    "internal/cli/profile.go",
+    "internal/cli/dry_run_test.go"
+  ],
+  "validated_outcome": "TestDryRunJSONContratto verde su doctor, feedback, feedback list, profile list, profile delete, search e sync; dogfood live --level full della press 4.36.2 senza fallimenti dry_run_json e json_fidelity."
+}

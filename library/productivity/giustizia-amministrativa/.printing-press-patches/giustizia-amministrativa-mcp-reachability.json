@@ -9,7 +9,6 @@
   "files": [
     "internal/cli/get.go",
     "internal/cli/provvedimenti_get.go",
-    "internal/cli/import.go",
     "internal/mcp/tools.go"
   ],
   "validated_outcome": "go build/vet/test verdi; verificato via JSON-RPC stdio contro il binario ricompilato: `get` con {id: ECLI} e con {args: ECLI} restituiscono lo stesso testo integrale, tools/list scende a 13 tool senza `import`, `context` espone typed_endpoint_tools e i campi tool/cli_command."

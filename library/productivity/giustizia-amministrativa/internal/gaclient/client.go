@@ -24,11 +24,17 @@ const (
 	// BaseURL is the portal host serving the search form/action.
 	BaseURL = "https://www.giustizia-amministrativa.it"
 	// formPath is the "Decisioni e Pareri" search page (the handshake target).
+	// It is a short alias the portal redirects to the real page; the client
+	// follows the redirect and takes the real path from the form's action.
 	formPath = "/web/guest/dcsnprr"
+	// pagePath is the real page path, used only as fallback when the
+	// handshake could not read the action: a redirect drops the query string,
+	// so a portlet URL built on formPath reaches the page without its params.
+	pagePath = "/it/web/guest/decisione-e-pareri"
 	// portletPrefix is the Liferay namespace of the search portlet instance.
-	portletPrefix = "_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
+	portletPrefix = "_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw"
 	// portletID is the matching p_p_id value.
-	portletID = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
+	portletID = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw"
 
 	defaultUA       = "github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/0.1.0 (+https://github.com/aborruso)"
 	defaultPageSize = 10
@@ -38,9 +44,14 @@ const (
 
 var (
 	rePAuth = regexp.MustCompile(`p_auth=([A-Za-z0-9]+)`)
-	// The search form declares its own action, carrying p_p_id, p_p_lifecycle
-	// and p_auth together, and its id carries the portlet namespace.
-	reFormAction = regexp.MustCompile(`action="(https://[^"]*javax\.portlet\.action=search[^"]*)"`)
+	// Since the Liferay upgrade of December 2026 the action no longer carries
+	// p_auth: the CSRF token is only in the inline JavaScript, as
+	// Liferay.authToken = '...' or authToken: '...'.
+	reAuthToken = regexp.MustCompile(`authToken\s*[:=]\s*['"]([A-Za-z0-9]+)['"]`)
+	// The search form declares its own action, carrying p_p_id and
+	// p_p_lifecycle together. The action parameter is javax.portlet.action
+	// before the upgrade and jakarta.portlet.action after it.
+	reFormAction = regexp.MustCompile(`action="(https://[^"]*\.portlet\.action=search[^"]*)"`)
 	rePortletID  = regexp.MustCompile(`p_p_id=(decisioni_pareri_web[A-Za-z0-9_]*)`)
 )
 
@@ -171,13 +182,13 @@ func (c *Client) handshake(ctx context.Context) error {
 	if status != http.StatusOK {
 		return fmt.Errorf("handshake: HTTP %d", status)
 	}
-	m := rePAuth.FindSubmatch(body)
-	if m == nil {
-		return fmt.Errorf("handshake: token p_auth non trovato nella pagina del form")
-	}
 	action, portlet := parseForm(body)
+	tok := parseToken(body, action)
+	if tok == "" {
+		return fmt.Errorf("handshake: token CSRF non trovato nella pagina del form (né p_auth né Liferay.authToken)")
+	}
 	c.mu.Lock()
-	c.pAuth = string(m[1])
+	c.pAuth = tok
 	c.action = action
 	c.portlet = portlet
 	c.mu.Unlock()
@@ -198,10 +209,34 @@ func parseForm(body []byte) (action, portlet string) {
 		// handshake that looked successful.
 		action = strings.ReplaceAll(string(m[1]), "&amp;", "&")
 	}
-	if m := rePortletID.FindSubmatch(body); m != nil {
-		portlet = string(m[1])
+	// The portlet id comes from the action first: the page hosts other
+	// instances of the same portlet (dpfq, yqap), and the first p_p_id in the
+	// page is the search one only by the order of the markup.
+	if u, err := url.Parse(action); err == nil && action != "" {
+		portlet = u.Query().Get("p_p_id")
+	}
+	if portlet == "" {
+		if m := rePortletID.FindSubmatch(body); m != nil {
+			portlet = string(m[1])
+		}
 	}
 	return action, portlet
+}
+
+// parseToken reads the CSRF token: from the action when the portal still
+// writes it there, otherwise from the page, where after the Liferay upgrade
+// it only appears in the inline JavaScript as authToken.
+func parseToken(body []byte, action string) string {
+	if m := rePAuth.FindStringSubmatch(action); m != nil {
+		return m[1]
+	}
+	if m := rePAuth.FindSubmatch(body); m != nil {
+		return string(m[1])
+	}
+	if m := reAuthToken.FindSubmatch(body); m != nil {
+		return string(m[1])
+	}
+	return ""
 }
 
 // portletNS returns the namespace prefixing every form field of the portlet
@@ -223,6 +258,18 @@ func (c *Client) searchAction() string {
 	return c.action
 }
 
+// pageURL returns the search page URL without query: the action's own when
+// the handshake read it, so a page move on the portal side is followed.
+func (c *Client) pageURL() string {
+	if action := c.searchAction(); action != "" {
+		if u, err := url.Parse(action); err == nil {
+			u.RawQuery = ""
+			return u.String()
+		}
+	}
+	return BaseURL + pagePath
+}
+
 func (c *Client) token() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -234,7 +281,7 @@ func (c *Client) token() string {
 // portlet id, the lifecycle and the token are the page's own; the constants
 // serve only as fallback.
 func (c *Client) buildSearchURL(opts SearchOptions, cur int) string {
-	base := BaseURL + formPath
+	base := BaseURL + pagePath
 	ns := c.portletNS()
 	v := url.Values{}
 	if action := c.searchAction(); action != "" {
@@ -249,7 +296,7 @@ func (c *Client) buildSearchURL(opts SearchOptions, cur int) string {
 		v.Set("p_p_lifecycle", "1")
 		v.Set("p_p_state", "normal")
 		v.Set("p_p_mode", "view")
-		v.Set(ns+"_javax.portlet.action", "search")
+		v.Set(ns+"_jakarta.portlet.action", "search")
 	}
 	v.Set("p_auth", c.token())
 
@@ -729,6 +776,12 @@ func (c *Client) searchOnce(ctx context.Context, opts SearchOptions) (*SearchRes
 			res.Total = ParseTotal(text)
 		}
 		items := ParseResults(text)
+		if page == 1 && res.Total > 0 && len(items) == 0 {
+			// The portal says there are results and none could be read: the
+			// result markup changed. Without this the caller would read "no
+			// results", as happened after the Liferay upgrade of December 2026.
+			return nil, fmt.Errorf("ricerca: il portale dichiara %d risultati ma nessuno è stato letto (markup dei risultati non riconosciuto)", res.Total)
+		}
 		if len(items) == 0 {
 			break
 		}

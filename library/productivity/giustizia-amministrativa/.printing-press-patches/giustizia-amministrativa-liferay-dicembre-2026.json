@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "giustizia-amministrativa-liferay-dicembre-2026",
+  "applied_at": "2026-12-13",
+  "base_run_id": "20260621-094103",
+  "base_printing_press_version": "4.24.0",
+  "summary": "Adeguamento all'aggiornamento Liferay del portale. Handshake: il token CSRF si legge da p_auth nell'action, poi dalla pagina, poi da authToken nel JavaScript inline; la regex dell'action accetta javax e jakarta; l'id della portlet si prende dal p_p_id dell'action; il percorso della pagina si prende dall'action e serve anche alla verifica appello; costanti di fallback aggiornate (pagina /it/web/guest/decisione-e-pareri, istanza dcmw, jakarta). Parser: nuove card service-card, con schema e nrg letti dal link al documento e snippet dalla classe mdp-provvedimento-card__snippet; il vecchio ramo article.ricerca--item resta. searchOnce restituisce un errore quando il portale dichiara risultati e non se ne legge nessuno. persistProvvedimenti conserva l'idprovv gia' salvato, che il portale non pubblica piu'. doctor fa una ricerca di prova (CdS 9470/2024) e la segnala FAIL se fallisce; la salta in verify mode senza HTTP dal vivo.",
+  "reason": "Il 13/12/2026 ogni ricerca falliva con 'token p_auth non trovato': il portale ha spostato la pagina dietro un redirect, cambiato istanza della portlet, sostituito javax con jakarta e tolto p_auth dall'action. Dietro l'handshake c'erano altri due guasti: la pagina dei risultati e' stata rifatta (zero righe lette, quindi 'nessun risultato') e il redirect perde la query string, per cui la verifica appello riceveva la pagina HTML invece del JSON. doctor rispondeva OK perche' scaricava solo la pagina.",
+  "files": [
+    "internal/gaclient/client.go",
+    "internal/gaclient/appeal.go",
+    "internal/gaclient/parse.go",
+    "internal/gaclient/parse_test.go",
+    "internal/gaclient/testdata/risultati-2026-12.html",
+    "internal/cli/ga_core.go",
+    "internal/cli/doctor.go"
+  ],
+  "validated_outcome": "Su store vuoto: search --sede consiglio-di-stato --numero 9470 --anno 2024 -> ECLI:IT:CDS:2024:9470SENT (Sez. 4); --numero 7973 --anno 2025 -> ECLI:IT:CDS:2025:7973SENT (Sez. 3); --tipo plenaria --numero 10 --anno 2020 -> ECLI:IT:CDS:2020:10APLE; get per ECLI restituisce il testo con data_deposito 25/11/2024, 10/10/2025, 02/04/2020. --testo 'silenzio assenso' --anno 2019 --limit 15 arriva a pagina 2 (15 risultati, 13 righe dopo il raggruppamento dei gemelli), tutti del 2019. appeal-chain --testo 'project financing' --sede roma: 18 righe, 2 appellate. doctor: Search OK. Test TestHandshakeDopoAggiornamentoLiferay e TestParseResultsCardDicembre2026 (tre card reali, senza token)."
+}
