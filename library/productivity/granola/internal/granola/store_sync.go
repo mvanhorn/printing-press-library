@@ -578,6 +578,10 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 		// guarantee. ON CONFLICT DO UPDATE merges, and row_source is
 		// deliberately absent from the SET list so the creating path keeps
 		// ownership.
+		creator := ""
+		if doc.People != nil && doc.People.Creator != nil {
+			creator = strings.ToLower(strings.TrimSpace(doc.People.Creator.Email))
+		}
 		_, err := tx.ExecContext(ctx, `INSERT INTO meetings(
 			id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 			calendar_event_id, deleted_at, notes_markdown, notes_plain,
@@ -598,12 +602,16 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			transcript_available = MAX(excluded.transcript_available, meetings.transcript_available),
 			recipes_applied      = COALESCE(NULLIF(excluded.recipes_applied, ''), meetings.recipes_applied),
 			creation_source      = COALESCE(NULLIF(excluded.creation_source, ''), meetings.creation_source),
-			recording_json       = excluded.recording_json,
+			recording_json       = CASE
+                WHEN excluded.recording_json IS NULL AND excluded.updated_at = meetings.updated_at
+                AND COALESCE(excluded.deleted_at,'') = '' AND json_valid(meetings.recording_json)
+                AND (meetings.recording_json = 'null' OR json_extract(meetings.recording_json,'$.recorder_email') = ?)
+                THEN meetings.recording_json ELSE excluded.recording_json END,
 			valid_meeting        = MAX(excluded.valid_meeting, meetings.valid_meeting)`,
 			id, doc.Title, doc.CreatedAt, doc.UpdatedAt, startedAt, endedAt,
 			doc.WorkspaceID, calEvent, deletedAt, doc.NotesMarkdown, doc.NotesPlain,
 			transcriptAvail, string(recipesJSON), doc.CreationSource, valid,
-			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts),
+			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts), creator,
 		)
 		if err != nil {
 			return res, fmt.Errorf("upsert meeting %s: %w", id, err)

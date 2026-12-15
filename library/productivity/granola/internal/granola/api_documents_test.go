@@ -266,6 +266,18 @@ func TestRecordingBackfillRechecksUnchangedMeetingOnce(t *testing.T) {
 	if n, _, err := HydrateDocumentsIncrementalContext(ctx, db, &Cache{}, client, 1); err != nil || n != 0 {
 		t.Fatalf("repeated fetch: %d %v", n, err)
 	}
+	// A legacy full-list response can include an unchanged document again.
+	c.Transcripts = nil
+	res, attempts, err := HydrateTranscriptsFromAPIStaged(ctx, db, c, fake, 1, false)
+	if err != nil || res.Fetched != 0 {
+		t.Fatalf("unchanged transcript fetched again: %v %v", res, err)
+	}
+	if _, err := SyncFromCacheWithOptions(ctx, db, c, SyncOptions{Degraded: true, TranscriptAttempts: attempts}); err != nil {
+		t.Fatal(err)
+	}
+	if queryString(t, db, "SELECT json_extract(recording_json,'$.recorder_email') FROM meetings WHERE id='call'") != "recorder@example.test" {
+		t.Fatal("unchanged recorder lost")
+	}
 }
 
 func TestHydrateDocumentsIncrementalContext_DeltaAndNewestFirst(t *testing.T) {
