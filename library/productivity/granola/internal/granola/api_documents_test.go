@@ -212,10 +212,11 @@ func TestRecordingBackfillRechecksUnchangedMeetingOnce(t *testing.T) {
 	ctx := context.Background()
 	db := openTestDB(t)
 	stamp := time.Now().UTC().Add(-time.Hour).Format(time.RFC3339)
+	created := time.Now().UTC().Add(-20 * 24 * time.Hour).Format(time.RFC3339)
 	if _, err := db.Exec("ALTER TABLE meetings DROP COLUMN recording_json"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec("INSERT INTO meetings(id,created_at,updated_at) VALUES ('call',?,?)", stamp, stamp); err != nil {
+	if _, err := db.Exec("INSERT INTO meetings(id,created_at,started_at,updated_at) VALUES ('call',?,?,?)", created, stamp, stamp); err != nil {
 		t.Fatal(err)
 	}
 	if err := EnsureSchema(ctx, db); err != nil {
@@ -235,7 +236,8 @@ func TestRecordingBackfillRechecksUnchangedMeetingOnce(t *testing.T) {
 		case "/v1/get-document-set":
 			_ = json.NewEncoder(w).Encode(map[string]any{"documents": map[string]any{"call": map[string]string{"updated_at": stamp}}})
 		case "/v1/get-documents-batch":
-			doc := Document{ID: "call", CreatedAt: stamp, UpdatedAt: stamp, People: &DocPeople{Creator: &DocPerson{Email: "recorder@example.test"}}}
+			start, _ := json.Marshal(map[string]string{"dateTime": stamp})
+			doc := Document{ID: "call", CreatedAt: created, UpdatedAt: stamp, GoogleCalendarEvent: &GoogleCalendarEvent{Start: start}, People: &DocPeople{Creator: &DocPerson{Email: "recorder@example.test"}}}
 			_ = json.NewEncoder(w).Encode(map[string]any{"docs": []Document{doc}})
 		default:
 			http.NotFound(w, r)

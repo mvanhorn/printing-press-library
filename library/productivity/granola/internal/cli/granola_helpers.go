@@ -1050,6 +1050,7 @@ func backfillDocumentsFromStore(c *granola.Cache) error {
 			d.DeletedAt = &da
 		}
 		d.ValidMeeting = validMeeting != 0
+		d.FromStore = true
 		c.Documents[d.ID] = d
 	}
 	return rows.Err()

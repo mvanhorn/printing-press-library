@@ -173,15 +173,20 @@ func hydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, cl
 	// the existing budget, never infer microphone identity from stored text.
 	if !commitImmediately && len(cache.Documents) > 0 {
 		versions := loadLocalMeetingUpdatedAt(ctx, db)
+		// The store already selected pending meetings by start time. A
+		// note can predate the call by weeks, even on an unchanged revision.
 		for _, id := range pendingRecordings(ctx, db) {
-			delete(versions, id)
+			if doc, ok := cache.Documents[id]; ok && doc.recordingCreator() != "" {
+				delete(attempted, id)
+			}
 		}
 		for id, doc := range cache.Documents {
 			if versions[id] == doc.UpdatedAt {
 				continue
 			}
-			created, err := time.Parse(time.RFC3339, doc.CreatedAt)
-			if doc.People != nil && doc.People.Creator != nil && err == nil && time.Since(created) <= 7*24*time.Hour {
+			start, _ := meetingTimeWindow(&doc, cache.TranscriptByID(id))
+			started, err := ParseISO(start)
+			if doc.recordingCreator() != "" && err == nil && time.Since(started) <= 7*24*time.Hour {
 				delete(attempted, id)
 			}
 		}

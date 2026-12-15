@@ -483,12 +483,34 @@ type Recording struct {
 	Microphone    bool   `json:"microphone"`
 }
 
-func (doc Document) Recording(segments []TranscriptSegment) *Recording {
+// Reject a decline before considering either fresh audio or saved evidence.
+func (doc Document) recordingCreator() string {
 	if doc.ID == "" || doc.UpdatedAt == "" || doc.People == nil || doc.People.Creator == nil ||
 		(doc.DeletedAt != nil && *doc.DeletedAt != "") {
-		return nil
+		return ""
 	}
 	email := strings.ToLower(strings.TrimSpace(doc.People.Creator.Email))
+	declined := func(status string) bool { return strings.EqualFold(strings.TrimSpace(status), "declined") }
+	if declined(doc.People.Creator.ResponseStatus) {
+		return ""
+	}
+	for _, a := range doc.People.Attendees {
+		if strings.EqualFold(strings.TrimSpace(a.Email), email) && declined(a.ResponseStatus) {
+			return ""
+		}
+	}
+	if doc.GoogleCalendarEvent != nil {
+		for _, a := range doc.GoogleCalendarEvent.Attendees {
+			if strings.EqualFold(strings.TrimSpace(a.Email), email) && (declined(a.ResponseStatus) || declined(a.GoogleResponseStatus)) {
+				return ""
+			}
+		}
+	}
+	return email
+}
+
+func (doc Document) Recording(segments []TranscriptSegment) *Recording {
+	email := doc.recordingCreator()
 	if email == "" {
 		return nil
 	}
@@ -511,7 +533,7 @@ func (doc Document) Recording(segments []TranscriptSegment) *Recording {
 // SQL NULL means hydration is pending. JSON null means a completed lookup
 // found no usable evidence, so an unchanged meeting needs no further fetch.
 func recordingJSON(id string, doc Document, segments []TranscriptSegment, opts SyncOptions) any {
-	if id != doc.ID || doc.People == nil || doc.People.Creator == nil {
+	if id != doc.ID || doc.recordingCreator() == "" {
 		return "null"
 	}
 	if _, attempted := opts.TranscriptAttempts[id]; opts.Degraded && !attempted && len(segments) == 0 {
@@ -578,10 +600,9 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 		// guarantee. ON CONFLICT DO UPDATE merges, and row_source is
 		// deliberately absent from the SET list so the creating path keeps
 		// ownership.
-		creator := ""
-		if doc.People != nil && doc.People.Creator != nil {
-			creator = strings.ToLower(strings.TrimSpace(doc.People.Creator.Email))
-		}
+		// A store backfill has no new evidence. Only keep what was already
+		// stored for this exact revision, including a pending SQL NULL.
+		rebuilt := doc.FromStore && id == doc.ID && doc.People == nil
 		_, err := tx.ExecContext(ctx, `INSERT INTO meetings(
 			id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 			calendar_event_id, deleted_at, notes_markdown, notes_plain,
@@ -603,6 +624,8 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			recipes_applied      = COALESCE(NULLIF(excluded.recipes_applied, ''), meetings.recipes_applied),
 			creation_source      = COALESCE(NULLIF(excluded.creation_source, ''), meetings.creation_source),
 			recording_json       = CASE
+                WHEN ? AND excluded.updated_at = meetings.updated_at AND COALESCE(excluded.deleted_at,'') = ''
+                THEN meetings.recording_json
                 WHEN excluded.recording_json IS NULL AND excluded.updated_at = meetings.updated_at
                 AND COALESCE(excluded.deleted_at,'') = '' AND json_valid(meetings.recording_json)
                 AND (meetings.recording_json = 'null' OR json_extract(meetings.recording_json,'$.recorder_email') = ?)
@@ -611,7 +634,7 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			id, doc.Title, doc.CreatedAt, doc.UpdatedAt, startedAt, endedAt,
 			doc.WorkspaceID, calEvent, deletedAt, doc.NotesMarkdown, doc.NotesPlain,
 			transcriptAvail, string(recipesJSON), doc.CreationSource, valid,
-			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts), creator,
+			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts), rebuilt, doc.recordingCreator(),
 		)
 		if err != nil {
 			return res, fmt.Errorf("upsert meeting %s: %w", id, err)

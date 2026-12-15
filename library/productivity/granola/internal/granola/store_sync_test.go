@@ -294,6 +294,35 @@ func TestEnsureSchemaSerializesConcurrentFirstOpen(t *testing.T) {
 	}
 }
 
+func TestCalendarDeclineInvalidatesRecordingOnDegradedSync(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	for _, key := range []string{"response_status", "responseStatus"} {
+		var event GoogleCalendarEvent
+		if err := json.Unmarshal([]byte(fmt.Sprintf(`{"attendees":[{"email":"OWNER@example.test","%s":"declined"}]}`, key)), &event); err != nil {
+			t.Fatal(err)
+		}
+		doc := Document{ID: "a", UpdatedAt: "v1", People: &DocPeople{Creator: &DocPerson{Email: "owner@example.test"}}}
+		c := &Cache{Documents: map[string]Document{"a": doc}, Transcripts: map[string][]TranscriptSegment{"a": {{DocumentID: "a", Source: "microphone"}}}}
+		syncDoc := func() {
+			if _, err := SyncFromCacheWithOptions(ctx, db, c, SyncOptions{Degraded: true}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		syncDoc()
+		doc.GoogleCalendarEvent = &event
+		c.Documents["a"] = doc
+		c.Transcripts = nil
+		syncDoc()
+		if queryString(t, db, "SELECT recording_json FROM meetings WHERE id='a'") != "null" {
+			t.Errorf("%s: decline did not clear prior recording", key)
+		}
+		if doc.Recording([]TranscriptSegment{{DocumentID: "a", Source: "microphone"}}) != nil {
+			t.Errorf("%s: decline lost with microphone", key)
+		}
+	}
+}
+
 func TestRecordingRequiresCreatorAndSameDocumentMicrophone(t *testing.T) {
 	ctx := context.Background()
 	db := openRawDB(t)

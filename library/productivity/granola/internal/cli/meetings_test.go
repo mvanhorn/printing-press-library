@@ -41,6 +41,23 @@ func TestMeetingsListRecorderIsSeparateFromInvitees(t *testing.T) {
 	if rows[0].Recording == nil || rows[0].Recording.RecorderEmail != "recorder@example.test" || len(rows[0].Attendees) != 1 || rows[0].Attendees[0] != "guest@partner.test" {
 		t.Fatalf("row: %+v", rows[0])
 	}
+	rebuilt := &granola.Cache{}
+	if err := backfillDocumentsFromStore(rebuilt); err != nil {
+		t.Fatal(err)
+	}
+	s, err = openGranolaStore(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = granola.SyncFromCache(ctx, s.DB(), rebuilt)
+	s.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err = loadMeetings(ctx, time.Time{}, time.Time{}, "", "", false, 0, 0)
+	if err != nil || len(rows) != 1 || rows[0].Recording == nil || rows[0].Recording.RecorderEmail != "recorder@example.test" {
+		t.Fatalf("unchanged reconstructed document lost recorder: %v %v", rows, err)
+	}
 }
 
 func TestFlattenDocKeepsPrivateNotesAndSummarySeparate(t *testing.T) {
