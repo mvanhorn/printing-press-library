@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-15
+
+- fix(granola): distinguish the recorder from invitees in meeting lists (#2685).
+
 ## 2026.12.2 - 2026-12-11
 
 - fix(granola): incremental delta API sync, atomic transcript state, --data-source live, and doctor cache health (#2675).
