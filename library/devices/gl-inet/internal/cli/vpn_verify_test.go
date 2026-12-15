@@ -2,7 +2,14 @@
 
 package cli
 
-import "testing"
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/url"
+	"strings"
+	"testing"
+)
 
 func TestEvaluateVPNVerify(t *testing.T) {
 	cases := []struct {
@@ -143,5 +150,86 @@ func TestParseIP2LocationEgress(t *testing.T) {
 				t.Errorf("source = %q", got.Source)
 			}
 		})
+	}
+}
+
+func TestFetchEgressIP2LocationOmitsAPIKey(t *testing.T) {
+	// A canceled context fails inside http.Client before any dial. The client
+	// still returns a *url.Error whose text contains the full request URL.
+	keys := []struct {
+		name string
+		key  string
+	}{
+		{name: "literal key", key: "not-a-real-key"},
+		{name: "query-escaped key", key: "not/a+real key"},
+	}
+	for _, tc := range keys {
+		t.Run(tc.name, func(t *testing.T) {
+			key := tc.key
+			t.Setenv("IP2LOCATION_API_KEY", key)
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			got := fetchEgressIP2Location(ctx)
+			if got.Error == "" {
+				t.Fatal("expected a lookup error")
+			}
+			if !strings.Contains(got.Error, "context canceled") {
+				t.Fatalf("error = %q, want the context failure", got.Error)
+			}
+			assertIP2LocationKeyAbsent(t, got.Error, key)
+			raw, err := json.Marshal(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertIP2LocationKeyAbsent(t, string(raw), key)
+		})
+	}
+}
+
+func TestRedactEgressErrorOmitsAPIKey(t *testing.T) {
+	const key = "not/a+real key"
+	escaped := url.QueryEscape(key)
+	endpoint := "https://api.ip2location.io/?key=" + escaped
+	cases := []struct {
+		name string
+		err  error
+	}{
+		{
+			name: "dns failure",
+			err: &url.Error{
+				Op:  "Get",
+				URL: endpoint,
+				Err: errors.New("dial tcp: lookup api.ip2location.io: no such host"),
+			},
+		},
+		{
+			name: "tls failure",
+			err: &url.Error{
+				Op:  "Get",
+				URL: endpoint,
+				Err: errors.New("tls: failed to verify certificate"),
+			},
+		},
+		{
+			name: "plain error echoes both forms",
+			err:  errors.New("ip2location.io: rejected " + key + " (" + escaped + ")"),
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := redactEgressError(tc.err, key)
+			if got == "" {
+				t.Fatal("redacted error is empty")
+			}
+			assertIP2LocationKeyAbsent(t, got, key)
+		})
+	}
+}
+
+func assertIP2LocationKeyAbsent(t *testing.T, msg, key string) {
+	t.Helper()
+	if strings.Contains(msg, key) || strings.Contains(msg, url.QueryEscape(key)) || strings.Contains(msg, "key=") {
+		t.Fatalf("API key leaked in %q", msg)
 	}
 }

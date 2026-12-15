@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -519,15 +520,48 @@ func fetchEgressIfconfig(ctx context.Context) egressSource {
 func fetchEgressIP2Location(ctx context.Context) egressSource {
 	s := egressSource{Source: "ip2location.io"}
 	endpoint := "https://api.ip2location.io/"
-	if key := strings.TrimSpace(os.Getenv("IP2LOCATION_API_KEY")); key != "" {
+	key := strings.TrimSpace(os.Getenv("IP2LOCATION_API_KEY"))
+	if key != "" {
 		endpoint += "?key=" + url.QueryEscape(key)
 	}
 	var raw json.RawMessage
 	if err := getEgressJSON(ctx, endpoint, &raw); err != nil {
-		s.Error = err.Error()
+		s.Error = redactEgressError(err, key)
 		return s
 	}
-	return parseIP2LocationEgress(raw, s)
+	parsed := parseIP2LocationEgress(raw, s)
+	parsed.Error = redactSecret(parsed.Error, key)
+	return parsed
+}
+
+// redactEgressError returns err's text with secret removed. http.Client
+// reports timeouts, DNS failures, and TLS failures as *url.Error values whose
+// message includes the request URL, so a keyed lookup would otherwise copy
+// ?key= into the verify report.
+func redactEgressError(err error, secret string) string {
+	msg := err.Error()
+	var uerr *url.Error
+	if errors.As(err, &uerr) && uerr.URL != "" {
+		if u, parseErr := url.Parse(uerr.URL); parseErr == nil {
+			stripped := *u
+			stripped.RawQuery = ""
+			stripped.ForceQuery = false
+			stripped.Fragment = ""
+			msg = strings.ReplaceAll(msg, uerr.URL, stripped.String())
+		}
+	}
+	return redactSecret(msg, secret)
+}
+
+// redactSecret removes secret and its query-escaped form from msg.
+func redactSecret(msg, secret string) string {
+	if secret == "" || msg == "" {
+		return msg
+	}
+	if esc := url.QueryEscape(secret); esc != secret {
+		msg = strings.ReplaceAll(msg, esc, "REDACTED")
+	}
+	return strings.ReplaceAll(msg, secret, "REDACTED")
 }
 
 func parseIP2LocationEgress(body []byte, s egressSource) egressSource {

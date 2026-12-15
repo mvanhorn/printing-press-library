@@ -4,6 +4,9 @@
 
 Save a known-good 'home' config, adjust it at a hotel or abroad, then revert in one command with snapshot save/apply/diff. Get online at a new venue and fix the 'my foreign network is invisible' regulatory-domain problem instantly. Every command probes your exact model and firmware first, so it adapts instead of assuming — and it all runs locally over the router's own API, no GoodCloud.
 
+Created by [@paulbockewitz](https://github.com/paulbockewitz) (Paul Bockewitz).
+Contributors: [@kim-ip2location](https://github.com/kim-ip2location) (Kim Loong).
+
 ## Install
 
 The recommended path installs both the `gl-inet-pp-cli` binary and the `pp-gl-inet` agent skill (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents supported by the upstream [`skills`](https://github.com/vercel-labs/skills) CLI) in one shot:
