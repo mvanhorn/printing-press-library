@@ -162,6 +162,12 @@ func HydrateDocumentsIncrementalContext(ctx context.Context, db *sql.DB, cache *
 
 	localUpdated := loadLocalMeetingUpdatedAt(ctx, db)
 	watermarks := loadDocumentSetWatermarks(ctx, db)
+	// Existing stores have attendee and transcript rows but no creator.
+	// Rehydrate just the active window through the ordinary bounded delta.
+	for _, id := range pendingRecordings(ctx, db) {
+		delete(watermarks, id)
+		delete(localUpdated, id)
+	}
 
 	type deltaDoc struct {
 		id        string
@@ -239,6 +245,26 @@ func HydrateDocumentsIncrementalContext(ctx context.Context, db *sql.DB, cache *
 		}
 	}
 	return added, stagedWatermarks, nil
+}
+
+func pendingRecordings(ctx context.Context, db *sql.DB) []string {
+	if db == nil {
+		return nil
+	}
+	rows, err := db.QueryContext(ctx, `SELECT id FROM meetings WHERE recording_json IS NULL
+        AND COALESCE(deleted_at,'')='' AND datetime(COALESCE(NULLIF(started_at,''),created_at)) >= datetime('now','-7 days')`)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if rows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 func loadDocumentSetWatermarks(ctx context.Context, db *sql.DB) map[string]string {

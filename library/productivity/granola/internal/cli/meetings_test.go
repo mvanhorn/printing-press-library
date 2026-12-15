@@ -4,14 +4,61 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/productivity/granola/internal/granola"
 )
+
+func TestMeetingsListRecorderIsSeparateFromInvitees(t *testing.T) {
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	ctx := context.Background()
+	s, err := openGranolaStore(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := granola.Document{ID: "call", UpdatedAt: "v1", People: &granola.DocPeople{
+		Creator:   &granola.DocPerson{Email: "recorder@example.test"},
+		Attendees: []granola.DocPerson{{Email: "guest@partner.test"}},
+	}}
+	cache := &granola.Cache{Documents: map[string]granola.Document{"call": doc},
+		Transcripts: map[string][]granola.TranscriptSegment{"call": {{DocumentID: "call", Source: "microphone"}}}}
+	_, err = granola.SyncFromCache(ctx, s.DB(), cache)
+	s.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := loadMeetings(ctx, time.Time{}, time.Time{}, "", "", false, 0, 0)
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("rows=%v err=%v", rows, err)
+	}
+	if rows[0].Recording == nil || rows[0].Recording.RecorderEmail != "recorder@example.test" || len(rows[0].Attendees) != 1 || rows[0].Attendees[0] != "guest@partner.test" {
+		t.Fatalf("row: %+v", rows[0])
+	}
+	rebuilt := &granola.Cache{}
+	if err := backfillDocumentsFromStore(rebuilt); err != nil {
+		t.Fatal(err)
+	}
+	s, err = openGranolaStore(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = granola.SyncFromCache(ctx, s.DB(), rebuilt)
+	s.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err = loadMeetings(ctx, time.Time{}, time.Time{}, "", "", false, 0, 0)
+	if err != nil || len(rows) != 1 || rows[0].Recording == nil || rows[0].Recording.RecorderEmail != "recorder@example.test" {
+		t.Fatalf("unchanged reconstructed document lost recorder: %v %v", rows, err)
+	}
+}
 
 func TestFlattenDocKeepsPrivateNotesAndSummarySeparate(t *testing.T) {
 	out := flattenDocForJSON(nil, &granola.Document{

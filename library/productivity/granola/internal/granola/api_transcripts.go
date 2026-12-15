@@ -168,6 +168,30 @@ func hydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, cl
 		return res, staged, err
 	}
 
+	// A completed transcript fetch from an older build or revision does
+	// not identify the recorder. Recheck hydrated recent creators under
+	// the existing budget, never infer microphone identity from stored text.
+	if !commitImmediately && len(cache.Documents) > 0 {
+		versions := loadLocalMeetingUpdatedAt(ctx, db)
+		// The store already selected pending meetings by start time. A
+		// note can predate the call by weeks, even on an unchanged revision.
+		for _, id := range pendingRecordings(ctx, db) {
+			if doc, ok := cache.Documents[id]; ok && doc.recordingCreator() != "" {
+				delete(attempted, id)
+			}
+		}
+		for id, doc := range cache.Documents {
+			if versions[id] == doc.UpdatedAt {
+				continue
+			}
+			start, _ := meetingTimeWindow(&doc, cache.TranscriptByID(id))
+			started, err := ParseISO(start)
+			if doc.recordingCreator() != "" && err == nil && time.Since(started) <= 7*24*time.Hour {
+				delete(attempted, id)
+			}
+		}
+	}
+
 	var candidates []string
 	if includeStoreBacklog {
 		candidates = transcriptCandidatesWithStore(ctx, db, cache, attempted)

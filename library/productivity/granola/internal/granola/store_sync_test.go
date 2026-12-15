@@ -5,6 +5,7 @@ package granola
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"sort"
@@ -290,6 +291,72 @@ func TestEnsureSchemaSerializesConcurrentFirstOpen(t *testing.T) {
 		if err != nil {
 			t.Fatalf("concurrent EnsureSchema: %v", err)
 		}
+	}
+}
+
+func TestCalendarDeclineInvalidatesRecordingOnDegradedSync(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	for _, key := range []string{"response_status", "responseStatus"} {
+		var event GoogleCalendarEvent
+		if err := json.Unmarshal([]byte(fmt.Sprintf(`{"attendees":[{"email":"OWNER@example.test","%s":"declined"}]}`, key)), &event); err != nil {
+			t.Fatal(err)
+		}
+		doc := Document{ID: "a", UpdatedAt: "v1", People: &DocPeople{Creator: &DocPerson{Email: "owner@example.test"}}}
+		c := &Cache{Documents: map[string]Document{"a": doc}, Transcripts: map[string][]TranscriptSegment{"a": {{DocumentID: "a", Source: "microphone"}}}}
+		syncDoc := func() {
+			if _, err := SyncFromCacheWithOptions(ctx, db, c, SyncOptions{Degraded: true}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		syncDoc()
+		doc.GoogleCalendarEvent = &event
+		c.Documents["a"] = doc
+		c.Transcripts = nil
+		syncDoc()
+		if queryString(t, db, "SELECT recording_json FROM meetings WHERE id='a'") != "null" {
+			t.Errorf("%s: decline did not clear prior recording", key)
+		}
+		if doc.Recording([]TranscriptSegment{{DocumentID: "a", Source: "microphone"}}) != nil {
+			t.Errorf("%s: decline lost with microphone", key)
+		}
+	}
+}
+
+func TestRecordingRequiresCreatorAndSameDocumentMicrophone(t *testing.T) {
+	ctx := context.Background()
+	db := openRawDB(t)
+	doc := Document{ID: "a", UserID: "owner", UpdatedAt: "v1", People: &DocPeople{Creator: &DocPerson{Email: " Owner@Example.test "}}}
+	mic := TranscriptSegment{Source: "microphone", DocumentID: "a"}
+	syncDoc := func(segs ...TranscriptSegment) map[string]any {
+		t.Helper()
+		c := &Cache{Documents: map[string]Document{"a": doc}, Transcripts: map[string][]TranscriptSegment{"a": segs}}
+		if _, err := SyncFromCache(ctx, db, c); err != nil {
+			t.Fatal(err)
+		}
+		var proof map[string]any
+		if err := json.Unmarshal([]byte(queryString(t, db, "SELECT recording_json FROM meetings WHERE id='a'")), &proof); err != nil {
+			t.Fatal(err)
+		}
+		return proof
+	}
+	if p := syncDoc(mic); p["recorder_email"] != "owner@example.test" || p["microphone"] != true || p["document_id"] != "a" || p["updated_at"] != "v1" {
+		t.Fatalf("wrong evidence: %v", p)
+	}
+	doc.UpdatedAt = "v2"
+	doc.People.Creator.Email = "team@example.test"
+	if p := syncDoc(mic); p["recorder_email"] != "team@example.test" || p["updated_at"] != "v2" {
+		t.Fatal("stale identity")
+	}
+	other := "someone-else"
+	if syncDoc(mic, TranscriptSegment{Source: "microphone", DocumentID: "a", TranscriberUserID: &other}) != nil ||
+		syncDoc(TranscriptSegment{Source: "microphone", DocumentID: "b"}) != nil ||
+		syncDoc(TranscriptSegment{Source: "system", DocumentID: "a"}) != nil || syncDoc() != nil {
+		t.Fatal("unverified audio")
+	}
+	doc.People = nil
+	if syncDoc(mic) != nil {
+		t.Fatal("missing creator")
 	}
 }
 

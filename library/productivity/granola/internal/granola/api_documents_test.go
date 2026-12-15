@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func TestHydrateDocumentsFromAPI_NilCache(t *testing.T) {
@@ -204,6 +205,80 @@ func TestHydrateDocumentsFromAPI_RefreshRefusedSurfacesAsTypedError(t *testing.T
 	}
 	if !errors.Is(err, ErrRefreshRefused) {
 		t.Logf("note: error chain does not include ErrRefreshRefused, got %v - acceptable if InternalClient surfaces 401 distinctly", err)
+	}
+}
+
+func TestRecordingBackfillRechecksUnchangedMeetingOnce(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	stamp := time.Now().UTC().Add(-time.Hour).Format(time.RFC3339)
+	created := time.Now().UTC().Add(-20 * 24 * time.Hour).Format(time.RFC3339)
+	if _, err := db.Exec("ALTER TABLE meetings DROP COLUMN recording_json"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("INSERT INTO meetings(id,created_at,started_at,updated_at) VALUES ('call',?,?,?)", created, stamp, stamp); err != nil {
+		t.Fatal(err)
+	}
+	if err := EnsureSchema(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	if err := EnsureTranscriptFetchState(ctx, db); err != nil {
+		t.Fatal(err)
+	}
+	if err := recordTranscriptAttempt(ctx, db, "call", 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("INSERT INTO document_set_watermarks(document_id,set_updated_at) VALUES ('call',?)", stamp); err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/get-document-set":
+			_ = json.NewEncoder(w).Encode(map[string]any{"documents": map[string]any{"call": map[string]string{"updated_at": stamp}}})
+		case "/v1/get-documents-batch":
+			start, _ := json.Marshal(map[string]string{"dateTime": stamp})
+			doc := Document{ID: "call", CreatedAt: created, UpdatedAt: stamp, GoogleCalendarEvent: &GoogleCalendarEvent{Start: start}, People: &DocPeople{Creator: &DocPerson{Email: "recorder@example.test"}}}
+			_ = json.NewEncoder(w).Encode(map[string]any{"docs": []Document{doc}})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("GRANOLA_WORKOS_TOKEN", "test-token")
+	ResetTokenCache()
+	defer ResetTokenCache()
+	client, _ := NewInternalClient()
+	client.SetBaseURL(srv.URL)
+	c := &Cache{}
+	n, wm, err := HydrateDocumentsIncrementalContext(ctx, db, c, client, 1)
+	if err != nil || n != 1 {
+		t.Fatalf("expected backfill: %d %v", n, err)
+	}
+	fake := newFakeTranscriptClient(map[string][]TranscriptSegment{"call": {{Source: "microphone", DocumentID: "call"}}})
+	_, attempts, err := HydrateTranscriptsFromAPIStaged(ctx, db, c, fake, 1, false)
+	if err != nil || attempts["call"] != 1 {
+		t.Fatalf("expected fresh transcript: %v %v", attempts, err)
+	}
+	if _, err := SyncFromCacheWithOptions(ctx, db, c, SyncOptions{Degraded: true, TranscriptAttempts: attempts, DocumentSetWatermarks: wm}); err != nil {
+		t.Fatal(err)
+	}
+	if queryString(t, db, "SELECT json_extract(recording_json,'$.recorder_email') FROM meetings WHERE id='call'") != "recorder@example.test" {
+		t.Fatal("missing recorder")
+	}
+	if n, _, err := HydrateDocumentsIncrementalContext(ctx, db, &Cache{}, client, 1); err != nil || n != 0 {
+		t.Fatalf("repeated fetch: %d %v", n, err)
+	}
+	// A legacy full-list response can include an unchanged document again.
+	c.Transcripts = nil
+	res, attempts, err := HydrateTranscriptsFromAPIStaged(ctx, db, c, fake, 1, false)
+	if err != nil || res.Fetched != 0 {
+		t.Fatalf("unchanged transcript fetched again: %v %v", res, err)
+	}
+	if _, err := SyncFromCacheWithOptions(ctx, db, c, SyncOptions{Degraded: true, TranscriptAttempts: attempts}); err != nil {
+		t.Fatal(err)
+	}
+	if queryString(t, db, "SELECT json_extract(recording_json,'$.recorder_email') FROM meetings WHERE id='call'") != "recorder@example.test" {
+		t.Fatal("unchanged recorder lost")
 	}
 }
 

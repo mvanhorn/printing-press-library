@@ -75,6 +75,8 @@ func ResolveCachePath() (path string, encrypted bool) {
 // json.RawMessage so callers can either decode it themselves or hand it
 // straight to the TipTap renderer in tiptap.go.
 type Document struct {
+	// FromStore marks a partial reconstruction without creator or audio metadata.
+	FromStore             bool                 `json:"-"`
 	ID                    string               `json:"id"`
 	CreatedAt             string               `json:"created_at,omitempty"`
 	UpdatedAt             string               `json:"updated_at,omitempty"`
@@ -143,9 +145,10 @@ type MeetingMetadata struct {
 
 // CalendarInvitee is one attendee on the calendar event.
 type CalendarInvitee struct {
-	Name           string `json:"name,omitempty"`
-	Email          string `json:"email,omitempty"`
-	ResponseStatus string `json:"response_status,omitempty"`
+	Name                 string `json:"name,omitempty"`
+	Email                string `json:"email,omitempty"`
+	ResponseStatus       string `json:"response_status,omitempty"`
+	GoogleResponseStatus string `json:"responseStatus,omitempty"`
 }
 
 // GoogleCalendarEvent is the raw calendar event attached to a doc.
