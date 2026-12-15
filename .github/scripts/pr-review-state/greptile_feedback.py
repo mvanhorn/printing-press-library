@@ -14,6 +14,7 @@ import subprocess
 import sys
 from typing import Any
 
+from dispatched_gate import missing_gate_status
 
 DEFAULT_REPO = "mvanhorn/printing-press-library"
 ACTIONABLE_MARKERS = (
@@ -60,7 +61,7 @@ def pull_request_from_response(data: dict[str, Any], repo: str, pr_number: int) 
     return pr
 
 
-def fetch_review_threads(repo: str, pr_number: int) -> tuple[str, str, list[dict[str, Any]]]:
+def fetch_review_threads(repo: str, pr_number: int) -> tuple[str, str, str, list[dict[str, Any]]]:
     owner, name = split_repo(repo)
     query = """
 query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
@@ -68,6 +69,7 @@ query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
     pullRequest(number: $number) {
       url
       headRefOid
+      baseRefOid
       reviewThreads(first: 100, after: $cursor) {
         nodes {
           id
@@ -121,7 +123,7 @@ query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
         threads.extend(page["nodes"])
         page_info = page["pageInfo"]
         if not page_info["hasNextPage"]:
-            return pr_url, head_sha, threads
+            return pr_url, head_sha, pr["baseRefOid"], threads
         cursor = page_info["endCursor"]
 
 
@@ -178,11 +180,12 @@ query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
 
 
 def fetch_pr(repo: str, pr_number: int) -> dict[str, Any]:
-    pr_url, head_sha, threads = fetch_review_threads(repo, pr_number)
+    pr_url, head_sha, base_sha, threads = fetch_review_threads(repo, pr_number)
     comments = fetch_comments(repo, pr_number)
     return {
         "url": pr_url,
         "headRefOid": head_sha,
+        "baseRefOid": base_sha,
         "reviewThreads": {"nodes": threads},
         "comments": {"nodes": comments},
     }
@@ -256,6 +259,8 @@ def main() -> int:
     markers = [marker for marker in ACTIONABLE_MARKERS if marker in latest_body]
     greptile_review = check_bucket(checks, "Greptile Review")
     greptile_gate = check_bucket(checks, "Greptile policy gate")
+    if greptile_gate == "missing":
+        greptile_gate = missing_gate_status(args.repo, args.pr_number, head, pr["baseRefOid"])
 
     print(f"PR: {pr['url']}")
     print(f"Head SHA: {head}")
