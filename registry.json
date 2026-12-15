@@ -12659,6 +12659,12 @@
         "handle": "paulbockewitz",
         "name": "Paul Bockewitz"
       },
+      "contributors": [
+        {
+          "handle": "kim-ip2location",
+          "name": "Kim Loong"
+        }
+      ],
       "mcp": {
         "binary": "gl-inet-pp-mcp",
         "transports": [
