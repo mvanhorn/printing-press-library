@@ -35,18 +35,19 @@ require an authenticated live call.`,
 }
 
 type meetingRow struct {
-	ID                  string   `json:"id"`
-	Title               string   `json:"title"`
-	StartedAt           string   `json:"started_at,omitempty"`
-	EndedAt             string   `json:"ended_at,omitempty"`
-	CreatedAt           string   `json:"created_at,omitempty"`
-	UpdatedAt           string   `json:"updated_at,omitempty"`
-	WorkspaceID         string   `json:"workspace_id,omitempty"`
-	TranscriptAvailable bool     `json:"transcript_available"`
-	Attendees           []string `json:"attendees,omitempty"`
-	DeletedAt           string   `json:"deleted_at,omitempty"`
-	CalendarEventID     string   `json:"calendar_event_id,omitempty"`
-	CreationSource      string   `json:"creation_source,omitempty"`
+	ID                  string             `json:"id"`
+	Title               string             `json:"title"`
+	StartedAt           string             `json:"started_at,omitempty"`
+	EndedAt             string             `json:"ended_at,omitempty"`
+	CreatedAt           string             `json:"created_at,omitempty"`
+	UpdatedAt           string             `json:"updated_at,omitempty"`
+	Recording           *granola.Recording `json:"recording"`
+	WorkspaceID         string             `json:"workspace_id,omitempty"`
+	TranscriptAvailable bool               `json:"transcript_available"`
+	Attendees           []string           `json:"attendees,omitempty"`
+	DeletedAt           string             `json:"deleted_at,omitempty"`
+	CalendarEventID     string             `json:"calendar_event_id,omitempty"`
+	CreationSource      string             `json:"creation_source,omitempty"`
 }
 
 func newMeetingsListCmd(flags *rootFlags) *cobra.Command {
@@ -145,7 +146,7 @@ func loadMeetings(ctx context.Context, from, to time.Time, participant, query st
 		whereParts = append(whereParts, "(title LIKE ? OR notes_plain LIKE ?)")
 		args = append(args, "%"+query+"%", "%"+query+"%")
 	}
-	q := `SELECT id, title, started_at, ended_at, created_at, updated_at, workspace_id, transcript_available, COALESCE(deleted_at,''), COALESCE(calendar_event_id,''), COALESCE(creation_source,'') FROM meetings`
+	q := `SELECT id, title, started_at, ended_at, created_at, updated_at, workspace_id, transcript_available, COALESCE(deleted_at,''), COALESCE(calendar_event_id,''), COALESCE(creation_source,''), COALESCE(recording_json,'null') FROM meetings`
 	if len(whereParts) > 0 {
 		q += " WHERE " + strings.Join(whereParts, " AND ")
 	}
@@ -164,16 +165,24 @@ func loadMeetings(ctx context.Context, from, to time.Time, participant, query st
 	for rows.Next() {
 		var r meetingRow
 		var transcribed int
-		if err := rows.Scan(&r.ID, &r.Title, &r.StartedAt, &r.EndedAt, &r.CreatedAt, &r.UpdatedAt, &r.WorkspaceID, &transcribed, &r.DeletedAt, &r.CalendarEventID, &r.CreationSource); err != nil {
+		var recording string
+		if err := rows.Scan(&r.ID, &r.Title, &r.StartedAt, &r.EndedAt, &r.CreatedAt, &r.UpdatedAt, &r.WorkspaceID, &transcribed, &r.DeletedAt, &r.CalendarEventID, &r.CreationSource, &recording); err != nil {
 			return nil, err
 		}
 		r.TranscriptAvailable = transcribed == 1
+		if err := json.Unmarshal([]byte(recording), &r.Recording); err != nil ||
+			(r.Recording != nil && (r.Recording.DocumentID != r.ID || r.Recording.UpdatedAt != r.UpdatedAt || r.DeletedAt != "")) {
+			r.Recording = nil
+		}
 		// Attendees (one extra query — fine for paged result sizes).
-		ar, err := s.DB().QueryContext(ctx, `SELECT email FROM attendees WHERE meeting_id = ? ORDER BY email ASC`, r.ID)
+		ar, err := s.DB().QueryContext(ctx, `SELECT email, COALESCE(response_status,'') FROM attendees WHERE meeting_id = ? ORDER BY email ASC`, r.ID)
 		if err == nil {
 			for ar.Next() {
-				var e string
-				if err := ar.Scan(&e); err == nil && e != "" {
+				var e, response string
+				if err := ar.Scan(&e, &response); err == nil && e != "" {
+					if r.Recording != nil && strings.EqualFold(e, r.Recording.RecorderEmail) && strings.EqualFold(response, "declined") {
+						r.Recording = nil
+					}
 					r.Attendees = append(r.Attendees, e)
 				}
 			}

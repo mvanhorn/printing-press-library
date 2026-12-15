@@ -168,6 +168,18 @@ func hydrateTranscriptsFromAPI(ctx context.Context, db *sql.DB, cache *Cache, cl
 		return res, staged, err
 	}
 
+	// A completed transcript fetch from an older build or revision does
+	// not identify the recorder. Recheck hydrated recent creators under
+	// the existing budget, never infer microphone identity from stored text.
+	if !commitImmediately {
+		for id, doc := range cache.Documents {
+			created, err := time.Parse(time.RFC3339, doc.CreatedAt)
+			if doc.People != nil && doc.People.Creator != nil && err == nil && time.Since(created) <= 7*24*time.Hour {
+				delete(attempted, id)
+			}
+		}
+	}
+
 	var candidates []string
 	if includeStoreBacklog {
 		candidates = transcriptCandidatesWithStore(ctx, db, cache, attempted)

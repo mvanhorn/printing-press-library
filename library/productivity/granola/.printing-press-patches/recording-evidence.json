@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "recording-evidence",
+  "applied_at": "2026-12-15",
+  "base_run_id": "20260511-211333",
+  "base_printing_press_version": "4.4.0",
+  "summary": "Keep the recording creator separate from invitees and expose revision-bound evidence only with matching microphone segments, backfilling recent records through bounded incremental sync.",
+  "reason": "Shared documents can omit the recorder from the attendee list. A calendar organizer, note owner or microphone label alone cannot identify who recorded a call.",
+  "files": [
+    "internal/cli/meetings.go",
+    "internal/cli/meetings_test.go",
+    "internal/granola/api_documents.go",
+    "internal/granola/api_documents_test.go",
+    "internal/granola/api_transcripts.go",
+    "internal/granola/store_sync.go",
+    "internal/granola/store_sync_test.go"
+  ]
+}
