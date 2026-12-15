@@ -11,6 +11,7 @@ import (
 )
 
 var (
+	stayRe   = regexp.MustCompile(`(?i)^for\s+([1-9][0-9]*)\s+nights?$`)
 	moneyRe  = regexp.MustCompile(`[$£€]\s*([0-9][0-9,]*(?:\.[0-9]{2})?)`)
 	roomIDRe = regexp.MustCompile(`/rooms/([0-9A-Za-z_-]+)`)
 	// PATCH: Recover Airbnb review counts from localized rating strings.
@@ -48,6 +49,13 @@ func listingFromSearch(lmap, priceQuote map[string]any) Listing {
 		PrimaryLine:        stringList(firstByKey(lmap, "primaryLine")),
 		SecondaryLine:      stringList(firstByKey(lmap, "secondaryLine")),
 	}
+	l.City = clean(str(lmap["eyebrowLocation"]))
+	if l.Coordinate == nil {
+		l.Coordinate = coordFromMap(asMap(pathValue(lmap, "demandStayListing", "location", "coordinate")))
+	}
+	if l.Name == "" {
+		l.Name = clean(str(pathValue(lmap, "nameLocalized", "localizedStringWithTranslationPreference")))
+	}
 	if l.Title == "" {
 		l.Title = l.Name
 	}
@@ -75,8 +83,8 @@ func listingFromSearch(lmap, priceQuote map[string]any) Listing {
 			l.PriceTotal = l.SecondaryPrice.Amount
 		}
 		if l.PrimaryPrice != nil {
-			l.PriceBreakdown.PerNight = l.PrimaryPrice.Amount
-			l.PerNightPrice = l.PrimaryPrice.Amount
+			setPrimaryPrice(l.PriceBreakdown, l.PrimaryPrice)
+			applyPriceBreakdown(&l, l.PriceBreakdown)
 		}
 	}
 	enrichCounts(&l, lmap)
@@ -187,6 +195,9 @@ func listingFromPDPSections(root any, listingID string) *Listing {
 			}
 		}
 	}
+	if node := asMap(asMap(root)["node"]); str(node["__typename"]) == "DemandStayListing" {
+		l.readStayNode(node)
+	}
 	return l
 }
 
@@ -234,6 +245,26 @@ func titleBrand(s string) string {
 	return ""
 }
 
+func setPrimaryPrice(pb *PriceBreakdown, line *PriceLine) {
+	for _, value := range []string{line.DiscountedPrice, line.Price} {
+		if fields := strings.Fields(value); len(fields) > 1 {
+			code := fields[len(fields)-1]
+			if len(code) == 3 && strings.Trim(code, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") == "" {
+				pb.Currency = code
+				break
+			}
+		}
+	}
+	if match := stayRe.FindStringSubmatch(strings.Join(strings.Fields(line.Qualifier), " ")); match != nil {
+		if nights, err := strconv.Atoi(match[1]); err == nil {
+			pb.Total = line.Amount
+			pb.PerNight = line.Amount / float64(nights)
+			return
+		}
+	}
+	pb.PerNight = line.Amount
+}
+
 func airbnbPriceBreakdown(v any) *PriceBreakdown {
 	m := asMap(v)
 	if len(m) == 0 {
@@ -241,7 +272,7 @@ func airbnbPriceBreakdown(v any) *PriceBreakdown {
 	}
 	pb := &PriceBreakdown{Currency: "USD", Fees: map[string]float64{}, Raw: v}
 	if primary := priceLine(asMap(m["primaryLine"])); primary != nil {
-		pb.PerNight = primary.Amount
+		setPrimaryPrice(pb, primary)
 	}
 	if secondary := priceLine(asMap(m["secondaryLine"])); secondary != nil {
 		pb.Total = secondary.Amount
