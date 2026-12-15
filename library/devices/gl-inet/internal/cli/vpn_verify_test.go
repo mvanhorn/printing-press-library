@@ -100,3 +100,48 @@ func TestStatusLooksConnected(t *testing.T) {
 		t.Error("expected not-connected for status=disconnected")
 	}
 }
+
+func TestParseIP2LocationEgress(t *testing.T) {
+	cases := []struct {
+		name        string
+		body        string
+		wantIP      string
+		wantCountry string
+		wantOrg     string
+		wantErr     bool
+	}{
+		{
+			// Live keyless answer for the caller's own address.
+			name:        "keyless answer",
+			body:        `{"ip":"8.8.8.8","country_code":"US","country_name":"United States of America","region_name":"California","city_name":"Mountain View","latitude":37.38605,"longitude":-122.08385,"zip_code":"94043","time_zone":"-08:00","asn":"15169","as":"Google LLC","is_proxy":false}`,
+			wantIP:      "8.8.8.8",
+			wantCountry: "US",
+			wantOrg:     "Google LLC",
+		},
+		{
+			name:    "error object is no answer",
+			body:    `{"error":{"error_code":10001,"error_message":"Invalid IP address."}}`,
+			wantErr: true,
+		},
+		{
+			name:    "missing ip is no answer",
+			body:    `{"country_code":"US"}`,
+			wantErr: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := parseIP2LocationEgress([]byte(tc.body), egressSource{Source: "ip2location.io"})
+			if (got.Error != "") != tc.wantErr {
+				t.Fatalf("error = %q, wantErr %v", got.Error, tc.wantErr)
+			}
+			if got.IP != tc.wantIP || got.Country != tc.wantCountry || got.Org != tc.wantOrg {
+				t.Errorf("got ip=%q country=%q org=%q, want ip=%q country=%q org=%q",
+					got.IP, got.Country, got.Org, tc.wantIP, tc.wantCountry, tc.wantOrg)
+			}
+			if got.Source != "ip2location.io" {
+				t.Errorf("source = %q", got.Source)
+			}
+		})
+	}
+}
