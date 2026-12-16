@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-16
+
+- fix(airbnb): paginate listing searches and restore stay prices and room details (#2684).
+
 ## 2026.12.1 - 2026-12-10
 
 - fix(cli): return every row from Store.List for a non-positive limit (travel) (#2655).

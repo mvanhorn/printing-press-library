@@ -2,16 +2,16 @@
   "schema_version": 1,
   "slug": "airbnb",
   "cli_name": "airbnb-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-10T09:58:32Z",
-  "source_commit": "7d290b59151786e387b71bbe1297b2d62f9bffed",
+  "version": "2026.12.2",
+  "released_at": "2026-12-16T09:56:06Z",
+  "source_commit": "a624b84971d150e68a6c43bcc0af91110bd72b7e",
   "printing_press_version": "3.6.1",
   "changes": [
     {
-      "title": "fix(cli): return every row from Store.List for a non-positive limit (travel)",
-      "pr": 2655,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2655",
-      "commit": "7d290b59151786e387b71bbe1297b2d62f9bffed"
+      "title": "fix(airbnb): paginate listing searches and restore stay prices and room details",
+      "pr": 2684,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2684",
+      "commit": "a624b84971d150e68a6c43bcc0af91110bd72b7e"
     }
   ]
 }
