@@ -774,9 +774,9 @@
       "path": "library/travel/airbnb",
       "release": {
         "cli_name": "airbnb-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T09:58:32Z",
-        "source_commit": "233bf3bdab3abc6120b63e87b30faa25ee96c461"
+        "version": "2026.12.2",
+        "released_at": "2026-12-16T09:56:06Z",
+        "source_commit": "1a9f98da46425173f7667a86a4e8c058c5461d0b"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
