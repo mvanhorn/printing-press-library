@@ -1,6 +1,9 @@
 package airbnb
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Current room pages store listing content on node. The presentation
 // sections can still be present but contain only layout and type names.
@@ -47,12 +50,14 @@ func (l *Listing) readStayNode(node map[string]any) {
 		room := clean(str(asMap(stop)["name"]))
 		for _, item := range asSlice(asMap(stop)["items"]) {
 			uri := str(pathValue(item, "image", "uri"))
-			if uri == "" || seen[uri] {
+			if uri == "" {
 				continue
 			}
-			seen[uri] = true
-			l.Photos = append(l.Photos, uri)
-			if room != "" {
+			if !seen[uri] {
+				seen[uri] = true
+				l.Photos = append(l.Photos, uri)
+			}
+			if room != "" && !slices.Contains(l.PhotosByRoom[room], uri) {
 				l.PhotosByRoom[room] = append(l.PhotosByRoom[room], uri)
 			}
 		}
