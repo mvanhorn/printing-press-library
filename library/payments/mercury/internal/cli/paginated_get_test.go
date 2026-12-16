@@ -114,6 +114,17 @@ func TestPaginatedGet(t *testing.T) {
 			fetchAll:     true,
 		},
 		{
+			name: "Mercury cursor cycle",
+			responses: []string{
+				`{"transactions":[1],"page":{"nextPage":"A"}}`,
+				`{"transactions":[2],"page":{"nextPage":"B"}}`,
+				`{"transactions":[3],"page":{"nextPage":"A"}}`,
+			},
+			wantRequests: []map[string]string{nil, {"start_after": "A"}, {"start_after": "B"}},
+			wantBody:     `[1,2,3]`,
+			fetchAll:     true,
+		},
+		{
 			name:         "backward pagination stops after one page",
 			responses:    []string{firstPage},
 			wantRequests: []map[string]string{{"end_before": "c"}},

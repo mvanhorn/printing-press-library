@@ -339,6 +339,55 @@ func TestSpendValidation(t *testing.T) {
 	}
 }
 
+func TestSpendCreateRetryKeyOnError(t *testing.T) {
+	for _, test := range []struct {
+		name, key string
+	}{
+		{name: "generated key"},
+		{name: "explicit key", key: "create-replay"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			requestKey := make(chan string, 1)
+			flags := driftTestFlags(t, func(w http.ResponseWriter, r *http.Request) {
+				select {
+				case requestKey <- r.Header.Get("Idempotency-Key"):
+				default:
+					t.Error("unexpected additional request")
+				}
+				w.WriteHeader(http.StatusInternalServerError)
+			})
+			cmd := newReimbursementsCreateCmd(flags)
+			args := []string{"--amount", "12.5", "--currency", "USD", "--date-paid-for", "2026-12-16", "--merchant-name", "Market"}
+			if test.key != "" {
+				args = append(args, "--idempotency-key", test.key)
+			}
+			cmd.SetArgs(args)
+			cmd.SetOut(io.Discard)
+			var stderr bytes.Buffer
+			cmd.SetErr(&stderr)
+			if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "HTTP 500") {
+				t.Fatalf("error = %v, want HTTP 500", err)
+			}
+			var key string
+			select {
+			case key = <-requestKey:
+			default:
+				t.Fatal("server did not receive the request")
+			}
+			if test.key != "" {
+				if key != test.key || strings.Contains(stderr.String(), "idempotency key:") {
+					t.Errorf("Idempotency-Key = %q, want %q with no retry notice, stderr = %q", key, test.key, stderr.String())
+				}
+				return
+			}
+			want := "idempotency key: " + key + " (pass --idempotency-key " + key + " to retry safely)\n"
+			if !strings.HasPrefix(key, "pp-") || !strings.Contains(stderr.String(), want) {
+				t.Errorf("Idempotency-Key = %q, stderr = %q, want generated key and notice %q", key, stderr.String(), want)
+			}
+		})
+	}
+}
+
 func TestSpendDryRun(t *testing.T) {
 	for _, test := range []struct {
 		name    string
@@ -370,6 +419,9 @@ func TestSpendDryRun(t *testing.T) {
 			}
 			if err := json.Unmarshal(out.Bytes(), &envelope); err != nil || !envelope.DryRun || envelope.Status != 0 || envelope.Success || envelope.IdempotencyKey == "" {
 				t.Fatalf("invalid dry-run envelope: %s (%v)", &out, err)
+			}
+			if strings.Contains(stderr.String(), "idempotency key:") {
+				t.Errorf("dry run printed a retry notice: %s", &stderr)
 			}
 			if test.name == "update" && !strings.Contains(stderr.String(), "Unspecified fields are filled from the current reimbursement on a live run.") {
 				t.Errorf("missing update explanation: %s", &stderr)

@@ -328,6 +328,9 @@ func newSpendWriteCmd(cmd *cobra.Command, flags *rootFlags, resource, method, pa
 		key := idempotencyKey
 		if key == "" {
 			key = "pp-" + randomHex(16)
+			if !flags.dryRun && !cmd.Flags().Changed("idempotency-key") {
+				fmt.Fprintf(cmd.ErrOrStderr(), "idempotency key: %s (pass --idempotency-key %s to retry safely)\n", key, key)
+			}
 		}
 		headers := map[string]string{"Idempotency-Key": key}
 		send := c.PostWithHeaders

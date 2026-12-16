@@ -372,9 +372,11 @@ func paginatedGet(c interface {
 						NextPage string `json:"nextPage"`
 					}
 					if json.Unmarshal(obj["page"], &paging) == nil && paging.NextPage != "" {
-						if paging.NextPage == clean["start_after"] {
+						if seenCursors[paging.NextPage] || paging.NextPage == clean["start_after"] {
 							break
 						}
+						seenCursors[clean["start_after"]] = true
+						seenCursors[paging.NextPage] = true
 						clean["start_after"] = paging.NextPage
 						// Mercury rejects start_at when start_after is present.
 						delete(clean, "start_at")
