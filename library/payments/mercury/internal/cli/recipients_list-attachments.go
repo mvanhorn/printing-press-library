@@ -43,7 +43,7 @@ func newRecipientsListAttachmentsCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			path := "/recipients/attachments"
-			data, prov, err := resolvePaginatedRead(cmd.Context(), c, flags, "recipients", path, map[string]string{
+			data, prov, err := resolvePaginatedRead(cmd.Context(), c, flags, "recipient-attachments", path, map[string]string{
 				"limit":       fmt.Sprintf("%v", flagLimit),
 				"start_after": fmt.Sprintf("%v", flagStartAfter),
 				"end_before":  fmt.Sprintf("%v", flagEndBefore),

@@ -44,7 +44,7 @@ func newArListCustomersCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			path := "/ar/customers"
-			data, prov, err := resolvePaginatedRead(cmd.Context(), c, flags, "ar", path, map[string]string{
+			data, prov, err := resolvePaginatedRead(cmd.Context(), c, flags, "customers", path, map[string]string{
 				"limit":       fmt.Sprintf("%v", flagLimit),
 				"start_after": fmt.Sprintf("%v", flagStartAfter),
 				"end_before":  fmt.Sprintf("%v", flagEndBefore),

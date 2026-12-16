@@ -14,5 +14,8 @@ func newTransactionAttachmentsCmd(flags *rootFlags) *cobra.Command {
 	}
 
 	cmd.AddCommand(newTransactionAttachmentsUploadTransactionCmd(flags))
+	// MCP exposes the new commands as shell-out tools because they have no typed endpoints.
+	cmd.AddCommand(newTransactionAttachmentsUploadUrlCmd(flags))
+	cmd.AddCommand(newTransactionAttachmentsAttachCmd(flags))
 	return cmd
 }
