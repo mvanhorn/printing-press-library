@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "monarch-money",
   "cli_name": "monarch-money-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-04T09:55:57Z",
-  "source_commit": "87b7fee7419a7e28ac2178b317ca7c4612eb7dd2",
+  "version": "2026.12.2",
+  "released_at": "2026-12-17T09:52:30Z",
+  "source_commit": "05256d48df2658689ffc84b7fe652baee1bb0110",
   "printing_press_version": "4.2.1",
   "run_id": "manual-plan-20260509",
   "changes": [
     {
-      "title": "feat(monarch-money): add budget, category, and savings goal writes",
-      "pr": 2522,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2522",
-      "commit": "87b7fee7419a7e28ac2178b317ca7c4612eb7dd2"
+      "title": "feat(monarch-money): add savings goal creation and contributions",
+      "pr": 2688,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2688",
+      "commit": "05256d48df2658689ffc84b7fe652baee1bb0110"
     }
   ]
 }
