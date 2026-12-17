@@ -151,7 +151,7 @@ Tested against `n8n-pp-cli 2026.10.2` (OpenAPI `1.1.1` / n8n `2.44.4` spec; comm
 
 Never pipe `n8n-pp-cli` directly into a JSON parser before checking its exit code:
 
-- **Command or request failure (non-zero exit):** Stop immediately and read stderr; do not invoke the parser. Exit codes are `2` (usage, unknown flag, or unmatched `--select`), `3` (404 not found), `4` (401/403 auth), `5` (API/transport error), `7` (429 rate limit), and `10` (config error). Usage/flag errors write nothing to stdout, whereas API errors under `--json`/`--agent` write `{"code": <n>, "error": "..."}` to stdout while still exiting non-zero.
+- **Command or request failure (non-zero exit):** Stop immediately and read stderr; do not invoke the parser. Exit codes are `2` (usage, unknown flag, or unmatched `--select`), `3` (404 not found), `4` (401/403 auth), `5` (API/transport error), `7` (429 rate limit), and `10` (config error). Flag-parsing errors write nothing to stdout, whereas missing-argument errors under `--json`/`--agent`, unmatched `--select` filters, and API errors can still write JSON to stdout (`{"code": <n>, "error": "..."}`, a usage error object, or the unfiltered response) while exiting non-zero — ignore stdout after any non-zero exit.
 - **Valid empty result (exit `0`):** The JSON provenance envelope parses cleanly and its expected container is empty (for example, `"results": []` for list endpoints).
 - **Parse error or unexpected JSON shape (exit `0`, parser fails):** Stdout is not valid JSON or does not match the expected `.results` type/fields.
 
