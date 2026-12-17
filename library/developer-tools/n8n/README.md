@@ -143,6 +143,144 @@ n8n-pp-cli executions failures --since 24h
 
 ```
 
+## Read-Only Troubleshooting Quickstart
+
+Tested against `n8n-pp-cli 2026.10.2` (OpenAPI `1.1.1` / n8n `2.44.4` spec; commands and flags also verified on `2026.10.1`). Examples below use fictional IDs against `https://n8n.example.com` and are strictly read-only: do not automatically rerun executions or write back to n8n during triage.
+
+### Check exit status before parsing stdout
+
+Never pipe `n8n-pp-cli` directly into a JSON parser before checking its exit code:
+
+- **Command or request failure (non-zero exit):** Stop immediately and read stderr; do not invoke the parser. Exit codes are `2` (usage, unknown flag, or unmatched `--select`), `3` (404 not found), `4` (401/403 auth), `5` (API/transport error), `7` (429 rate limit), and `10` (config error). Flag-parsing errors write nothing to stdout, whereas missing-argument errors under `--json`/`--agent`, unmatched `--select` filters, and API errors can still write JSON to stdout (`{"code": <n>, "error": "..."}`, a usage error object, or the unfiltered response) while exiting non-zero — ignore stdout after any non-zero exit.
+- **Valid empty result (exit `0`):** The JSON provenance envelope parses cleanly and its expected container is empty (for example, `"results": []` for list endpoints).
+- **Parse error or unexpected JSON shape (exit `0`, parser fails):** Stdout is not valid JSON or does not match the expected `.results` type/fields.
+
+Collection commands unwrap the n8n API's `data` array into `.results`, so `--select` targets item fields directly (for example, `id,name`, not `data.id`).
+
+### 1. List a few data-table rows
+
+The row-listing subcommand is `list-data-table` (alias `get`), not `list`. Use `--json --no-input --no-color` to keep custom columns on wide tables (`--agent` enables `--compact`, which trims wide rows to `id`, `createdAt`, and `updatedAt` unless you also pass `--select`).
+
+Expected JSON shape (`results` is `[]` when the table is empty):
+
+```json
+{
+  "meta": { "source": "live" },
+  "results": [
+    {
+      "id": 1,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "updatedAt": "2026-01-15T10:05:00.000Z",
+      "slug": "welcome-guide",
+      "status": "published"
+    }
+  ]
+}
+```
+
+```bash
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+n8n-pp-cli data-tables rows list-data-table dtDemo0000000001 --limit 5 --json --no-input --no-color >"$tmp" || exit "$?"
+
+jq -er '
+  if (.results | type) != "array" then
+    error("unexpected JSON shape: expected .results array")
+  elif (.results | length) == 0 then
+    "empty: 0 rows"
+  else
+    .results
+  end
+' "$tmp"
+```
+
+### 2. Inspect workflow metadata without unnecessary payload
+
+Pass `--exclude-pinned-data true` and `--select` to omit pinned test payloads, node parameters, and connection graphs. To find a workflow ID first without heavy payloads, run `n8n-pp-cli workflows list --limit 5 --exclude-pinned-data true --data-source live --agent --select id,name,active,updatedAt`.
+
+Expected JSON shape (`nodes` is `[]` on a workflow with no nodes):
+
+```json
+{
+  "meta": { "source": "live" },
+  "results": {
+    "id": "wfDemo0000000001",
+    "name": "Example Sync Workflow",
+    "active": true,
+    "updatedAt": "2026-01-15T09:30:00.000Z",
+    "nodes": [
+      { "name": "Schedule Trigger", "type": "n8n-nodes-base.scheduleTrigger" }
+    ]
+  }
+}
+```
+
+```bash
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+n8n-pp-cli workflows get wfDemo0000000001 --exclude-pinned-data true --data-source live --agent --select id,name,active,updatedAt,nodes.name,nodes.type >"$tmp" || exit "$?"
+
+jq -er '
+  if (.results | type) != "object" or (.results.id | type) != "string" or (.results.name | type) != "string" then
+    error("unexpected JSON shape: expected workflow object in .results")
+  elif ((.results.nodes // []) | length) == 0 then
+    {id: .results.id, name: .results.name, active: .results.active, updatedAt: .results.updatedAt, nodeCount: 0}
+  else
+    {id: .results.id, name: .results.name, active: .results.active, updatedAt: .results.updatedAt, nodes: .results.nodes}
+  end
+' "$tmp"
+```
+
+### 3. Inspect a single failed execution
+
+To locate the most recent failed execution ID without triggering retries, run `n8n-pp-cli executions list --status error --limit 1 --data-source live --agent --select id,workflowId,status,startedAt,stoppedAt` (`results` is `[]` when none match). Then inspect that single execution with `--include-data true` and `--select` to return only summary fields and the failing node/message rather than full node `runData`.
+
+Expected JSON shape (`data.resultData` may be `{}` if no structured error object was recorded):
+
+```json
+{
+  "meta": { "source": "live" },
+  "results": {
+    "id": "9001",
+    "workflowId": "wfDemo0000000001",
+    "status": "error",
+    "startedAt": "2026-01-15T12:00:00.000Z",
+    "stoppedAt": "2026-01-15T12:00:03.000Z",
+    "data": {
+      "resultData": {
+        "lastNodeExecuted": "Fetch Rows",
+        "error": { "message": "The service received too many requests from you" }
+      }
+    }
+  }
+}
+```
+
+```bash
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+n8n-pp-cli executions get 9001 --include-data true --data-source live --agent --select id,workflowId,status,startedAt,stoppedAt,data.resultData.lastNodeExecuted,data.resultData.error.message >"$tmp" || exit "$?"
+
+jq -er '
+  if (.results | type) != "object" or (.results.id == null) or (.results.status | type) != "string" then
+    error("unexpected JSON shape: expected execution object in .results")
+  else
+    {
+      id: .results.id,
+      workflowId: .results.workflowId,
+      status: .results.status,
+      startedAt: .results.startedAt,
+      stoppedAt: .results.stoppedAt,
+      lastNodeExecuted: (.results.data.resultData.lastNodeExecuted // null),
+      errorMessage: (.results.data.resultData.error.message // null)
+    }
+  end
+' "$tmp"
+```
+
 ## Unique Features
 
 ### Operations triage
