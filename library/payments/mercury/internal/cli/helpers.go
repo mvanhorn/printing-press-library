@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -300,9 +301,13 @@ func paginatedGet(c interface {
 	if !fetchAll {
 		return c.GetWithHeaders(path, clean, headers)
 	}
+	if clean["end_before"] != "" {
+		fmt.Fprintln(os.Stderr, "warning: --all does not follow pages when --end-before is set")
+	}
 
 	// Fetch all pages
-	var allItems []json.RawMessage
+	allItems := []json.RawMessage{}
+	seenCursors := map[string]bool{clean[cursorParam]: true}
 	page := 0
 	for {
 		page++
@@ -329,11 +334,28 @@ func paginatedGet(c interface {
 				for _, field := range []string{"data", "items", "results", "messages", "members", "values"} {
 					if arr, ok := obj[field]; ok {
 						var nested []json.RawMessage
-						if json.Unmarshal(arr, &nested) == nil {
-							allItems = append(allItems, nested...)
+						if json.Unmarshal(arr, &nested) == nil && nested != nil {
+							items = nested
 							break
 						}
 					}
+				}
+				if items == nil {
+					for _, raw := range obj {
+						var candidate []json.RawMessage
+						if json.Unmarshal(raw, &candidate) != nil || candidate == nil {
+							continue
+						}
+						if items != nil {
+							items = nil
+							break
+						}
+						items = candidate
+					}
+				}
+				allItems = append(allItems, items...)
+				if clean["end_before"] != "" {
+					break
 				}
 
 				// Check for next cursor
@@ -344,6 +366,58 @@ func paginatedGet(c interface {
 							clean[cursorParam] = token
 							continue
 						}
+					}
+				} else {
+					var paging struct {
+						NextPage string `json:"nextPage"`
+					}
+					if json.Unmarshal(obj["page"], &paging) == nil && paging.NextPage != "" {
+						if seenCursors[paging.NextPage] || paging.NextPage == clean["start_after"] {
+							break
+						}
+						seenCursors[clean["start_after"]] = true
+						seenCursors[paging.NextPage] = true
+						clean["start_after"] = paging.NextPage
+						// Mercury rejects start_at when start_after is present.
+						delete(clean, "start_at")
+						continue
+					}
+				}
+
+				// Mercury's numeric total counts only the rows on the current page.
+				total := obj["total"]
+				if cursorParam == "offset" && len(total) > 0 && (total[0] == '-' || (total[0] >= '0' && total[0] <= '9')) {
+					if limit, err := strconv.Atoi(clean["limit"]); len(items) == 0 || (err == nil && limit > 0 && len(items) < limit) {
+						break
+					}
+					var offset int64
+					if current := clean["offset"]; current != "" {
+						offset, err = strconv.ParseInt(current, 10, 64)
+					}
+					nextOffset := offset + int64(len(items))
+					if err != nil || offset < 0 || nextOffset <= offset {
+						break
+					}
+					clean["offset"] = strconv.FormatInt(nextOffset, 10)
+					continue
+				}
+
+				if cursorParam != "" {
+					raw := obj[cursorParam]
+					var token string
+					if json.Unmarshal(raw, &token) != nil {
+						var number json.Number
+						if json.Unmarshal(raw, &number) == nil {
+							token = number.String()
+						}
+					}
+					if token != "" {
+						if seenCursors[token] || token == clean[cursorParam] {
+							break
+						}
+						seenCursors[token] = true
+						clean[cursorParam] = token
+						continue
 					}
 				}
 
