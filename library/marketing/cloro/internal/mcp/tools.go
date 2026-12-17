@@ -196,7 +196,7 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("google_google",
-			mcplib.WithDescription("Extract structured data from Google Search including organic results, People Also Ask, related searches, and optional AI Overview. Optional: country, device (default: desktop), gl (plus 7 more). Returns the new GoogleMonitorResponse."),
+			mcplib.WithDescription("Extract structured data from Google Search including organic results, People Also Ask, related searches, and optional AI Overview. Optional: country, device (default: desktop), gl (plus 8 more). Returns the new GoogleMonitorResponse."),
 			mcplib.WithString("country", mcplib.Description("ISO 3166-1 alpha-2 country code for localized search results. See [List of countries](https://cloro.")),
 			mcplib.WithString("device", mcplib.Description("Device the search is run from. (default: desktop)")),
 			mcplib.WithString("gl", mcplib.Description("Alternative to `country`, using Google's own parameter name for the result geography.")),
@@ -204,8 +204,10 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithBoolean("include-aioverview", mcplib.Description("Include the Google AI Overview in result.aioverview. Paid add-on: +2 credits.")),
 			mcplib.WithBoolean("include-html", mcplib.Description("Include raw HTML response from Google search (default: false)")),
 			mcplib.WithBoolean("include-paa-aioverview", mcplib.Description("Hydrate AI-Overview-type People Also Ask items with markdown content and sources. (default: false)")),
+			// PATCH(google-infinite-scroll-is-hand-wired-until-the-spec-lists-it): body field infiniteScroll.
+			mcplib.WithBoolean("infiniteScroll", mcplib.Description("Phones only (device mobile, ios or android). Loads pages 2 to pages below page 1 and returns them as one page. This is the only way to get results past page 3. (default: false)")),
 			mcplib.WithString("location", mcplib.Description("Google canonical location name for geo-targeted results, in comma-separated format: 'City,Region,Country' (see https")),
-			mcplib.WithNumber("pages", mcplib.Description("Number of search results pages to scrape (1-10). (default: 1)")),
+			mcplib.WithNumber("pages", mcplib.Description("Number of search results pages to scrape: 1-3, or up to 10 with infiniteScroll on a phone. (default: 1)")),
 			mcplib.WithString("query", mcplib.Description("The search query to execute on Google. Required unless you supply 'url' instead, the two are mutually exclusive.")),
 			mcplib.WithString("url", mcplib.Description("A complete Google web search URL to run instead of building the request from 'query' and the targeting fields.")),
 			mcplib.WithString("uule", mcplib.Description("Pre-encoded Google UULE string for precise geo-targeting.")),
@@ -214,7 +216,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("POST", "/v1/monitor/google", true, false, map[string]string{client.ReplaySafeHeader: "false"}, mcpPageConfig{}, []mcpParamBinding{{PublicName: "country", WireName: "country", Location: "body"}, {PublicName: "device", WireName: "device", Location: "body"}, {PublicName: "gl", WireName: "gl", Location: "body"}, {PublicName: "hl", WireName: "hl", Location: "body"}, {PublicName: "include-aioverview", WireName: "aioverview", Location: "body", BodyPath: []string{"include", "aioverview"}}, {PublicName: "include-html", WireName: "html", Location: "body", BodyPath: []string{"include", "html"}}, {PublicName: "include-paa-aioverview", WireName: "paaAioverview", Location: "body", BodyPath: []string{"include", "paaAioverview"}}, {PublicName: "location", WireName: "location", Location: "body"}, {PublicName: "pages", WireName: "pages", Location: "body"}, {PublicName: "query", WireName: "query", Location: "body"}, {PublicName: "url", WireName: "url", Location: "body"}, {PublicName: "uule", WireName: "uule", Location: "body"}}, []string{}),
+		makeAPIHandler("POST", "/v1/monitor/google", true, false, map[string]string{client.ReplaySafeHeader: "false"}, mcpPageConfig{}, []mcpParamBinding{{PublicName: "country", WireName: "country", Location: "body"}, {PublicName: "device", WireName: "device", Location: "body"}, {PublicName: "gl", WireName: "gl", Location: "body"}, {PublicName: "hl", WireName: "hl", Location: "body"}, {PublicName: "include-aioverview", WireName: "aioverview", Location: "body", BodyPath: []string{"include", "aioverview"}}, {PublicName: "include-html", WireName: "html", Location: "body", BodyPath: []string{"include", "html"}}, {PublicName: "include-paa-aioverview", WireName: "paaAioverview", Location: "body", BodyPath: []string{"include", "paaAioverview"}}, {PublicName: "infiniteScroll", WireName: "infiniteScroll", Location: "body"}, {PublicName: "location", WireName: "location", Location: "body"}, {PublicName: "pages", WireName: "pages", Location: "body"}, {PublicName: "query", WireName: "query", Location: "body"}, {PublicName: "url", WireName: "url", Location: "body"}, {PublicName: "uule", WireName: "uule", Location: "body"}}, []string{}),
 	)
 	s.AddTool(
 		mcplib.NewTool("goto_goto",
