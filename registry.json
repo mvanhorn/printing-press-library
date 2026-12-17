@@ -5981,9 +5981,9 @@
       "path": "library/marketing/cloro",
       "release": {
         "cli_name": "cloro-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-05T09:57:27Z",
-        "source_commit": "86e3e06947c9276c716d218214265e157b643804"
+        "version": "2026.12.2",
+        "released_at": "2026-12-17T09:53:23Z",
+        "source_commit": "2ec70b7e069ed668fedbd3c27641eba47d8f0a42"
       },
       "printer": "rbatista191",
       "printer_name": "Ricardo Batista",
@@ -19619,9 +19619,9 @@
       "path": "library/payments/mercury",
       "release": {
         "cli_name": "mercury-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:02:23Z",
-        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
+        "version": "2026.12.2",
+        "released_at": "2026-12-17T09:53:23Z",
+        "source_commit": "2ec70b7e069ed668fedbd3c27641eba47d8f0a42"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -20805,9 +20805,9 @@
       "path": "library/developer-tools/n8n",
       "release": {
         "cli_name": "n8n-pp-cli",
-        "version": "2026.10.2",
-        "released_at": "2026-10-23T14:24:31Z",
-        "source_commit": "986b1df61eb325952a0a9fe0fed98c8bdd64e740"
+        "version": "2026.12.1",
+        "released_at": "2026-12-17T09:53:23Z",
+        "source_commit": "2ec70b7e069ed668fedbd3c27641eba47d8f0a42"
       },
       "printer": "ElizabethcStone",
       "printer_name": "Mini",
