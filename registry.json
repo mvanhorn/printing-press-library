@@ -20251,9 +20251,9 @@
       "path": "library/payments/monarch-money",
       "release": {
         "cli_name": "monarch-money-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-04T09:55:57Z",
-        "source_commit": "58959eaf3ba6eee997697312bdcda1ee0f7d89a2"
+        "version": "2026.12.2",
+        "released_at": "2026-12-17T09:52:30Z",
+        "source_commit": "99cc261bf61d77d110b834ecd95e1e68bb285466"
       },
       "printer": "count",
       "printer_name": "Count",
