@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "cloro",
   "cli_name": "cloro-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-05T09:57:27Z",
-  "source_commit": "100acf4035d00e69bf76e4074627e543b97da0dd",
+  "version": "2026.12.2",
+  "released_at": "2026-12-17T09:53:23Z",
+  "source_commit": "ee1b1e87de5297efb5e3dc9019e4f7118c24d2ca",
   "printing_press_version": "4.35.2",
   "run_id": "20261106-060011-eac342d0",
   "changes": [
     {
-      "title": "docs(cloro): free plan has up to 3,000 free credits a month",
-      "pr": 2529,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2529",
-      "commit": "100acf4035d00e69bf76e4074627e543b97da0dd"
+      "title": "fix(cloro): add --infinite-scroll to google; pages is 1-3 without it",
+      "pr": 2689,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2689",
+      "commit": "ee1b1e87de5297efb5e3dc9019e4f7118c24d2ca"
     }
   ]
 }
