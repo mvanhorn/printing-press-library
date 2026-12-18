@@ -565,7 +565,7 @@
     "/v1/monitor/google/product": {
       "post": {
         "summary": "Get a Google shopping card product",
-        "description": "Return the product panel that a Google Search shopping card or a Google AI Mode product opens: merchant offers, description, specifications, reviews, images and related products. Send the `productResultToken` from a Google Search `result.shoppingCards` card, or from a Google AI Mode `result.shoppingCards` or `result.inlineProducts` entry.\n\nCosts 1 credit, plus the 2-credit sync surcharge, and only when the request succeeds. A token expires five minutes after the scrape that issued it. If you send the request async, set a high `priority`, so that the token does not expire in the queue.",
+        "description": "Return the product panel that a Google Search shopping card or a Google AI Mode product opens: merchant offers, description, specifications, reviews, images and related products. Send the `productResultToken` from a Google Search `result.shoppingCards` card, or from a Google AI Mode `result.shoppingCards` or `result.inlineProducts` entry.\n\nCosts 1 credit, and only when the request succeeds. A token expires five minutes after the scrape that issued it. If you send the request async, set a high `priority`, so that the token does not expire in the queue.",
         "operationId": "product",
         "requestBody": {
           "description": "The token from a Google Search shopping card",
@@ -740,7 +740,7 @@
     "/v1/monitor/google/goto": {
       "post": {
         "summary": "Resolve a Google redirect link",
-        "description": "Resolve one Google redirect link to its destination URL. Send the `redirectLink` that ships beside a link on a [Google Search](https://cloro.dev/docs/api-reference/endpoint/monitor-google?utm_source=printing-press-library&utm_medium=byok), [Google News](https://cloro.dev/docs/api-reference/endpoint/monitor-google-news?utm_source=printing-press-library&utm_medium=byok), or [AI Mode](https://cloro.dev/docs/api-reference/endpoint/monitor-aimode?utm_source=printing-press-library&utm_medium=byok) response, and the response gives you the URL it points to.\n\nCosts 1 credit per request, with no sync surcharge, and only when the call returns the destination. Each request resolves one link. If the link does not resolve, the call returns `502`, and you can retry it later.",
+        "description": "Resolve one Google redirect link to its destination URL. Send the `redirectLink` that ships beside a link on a [Google Search](https://cloro.dev/docs/api-reference/endpoint/monitor-google?utm_source=printing-press-library&utm_medium=byok), [Google News](https://cloro.dev/docs/api-reference/endpoint/monitor-google-news?utm_source=printing-press-library&utm_medium=byok), or [AI Mode](https://cloro.dev/docs/api-reference/endpoint/monitor-aimode?utm_source=printing-press-library&utm_medium=byok) response, and the response gives you the URL it points to.\n\nCosts 0.1 credits per request, and only when the call returns the destination. Each request resolves one link. If the link does not resolve, the call returns `502`, and you can retry it later.",
         "operationId": "goto",
         "requestBody": {
           "description": "The Google redirect link to resolve",
