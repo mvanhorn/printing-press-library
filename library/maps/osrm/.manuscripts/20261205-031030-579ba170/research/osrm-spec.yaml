@@ -1,0 +1,134 @@
+name: osrm
+description: "OSRM (Open Source Routing Machine) HTTP API v5: driving routes, distance/duration matrices, nearest-road snapping, map matching and round trips over OpenStreetMap data"
+version: "0.1.0"
+category: maps
+# learn no-entities escape: stateless coordinate-computation API; inputs are numeric lon,lat pairs and a handful of fixed profiles, no aliasable entity vocabulary
+base_url: "https://router.project-osrm.org"
+health_check_path: "/nearest/v1/driving/13.388860,52.517037"
+required_headers:
+  - name: User-Agent
+    value: "osrm-pp-cli/0.1.0"
+auth:
+  type: none
+resources:
+  route:
+    description: "Fastest route between coordinates in the given order, with distance (m), duration (s), legs and optional turn-by-turn steps"
+    endpoints:
+      get:
+        method: GET
+        path: "/route/v1/{profile}/{coordinates}"
+        description: "Find the fastest route through two or more lon,lat coordinates"
+        happy_args: 'profile=driving;coordinates=13.388860,52.517037\;13.397634,52.529407;--overview=false'
+        params:
+          - {name: profile, type: string, required: true, positional: true, description: "Routing profile served by the server (the public demo serves driving only; self-hosted servers often add bike, foot)"}
+          - {name: coordinates, type: string, required: true, positional: true, description: "Semicolon-separated lon,lat pairs, e.g. 13.388860,52.517037;13.397634,52.529407, or polyline(...) / polyline6(...)"}
+          - {name: alternatives, type: string, description: "Search for alternative routes: true, false, or a number of alternatives"}
+          - {name: steps, type: bool, description: "Return turn-by-turn steps for each leg"}
+          - {name: annotations, type: string, description: "Per-coordinate metadata: true, false, or comma list of nodes,distance,duration,datasources,weight,speed"}
+          - {name: geometries, type: string, enum: [polyline, polyline6, geojson], description: "Geometry format"}
+          - {name: overview, type: string, enum: [simplified, full, "false"], description: "Overview geometry detail"}
+          - {name: continue_straight, type: string, enum: [default, "true", "false"], description: "Force going straight at waypoints"}
+          - {name: waypoints, type: string, description: "Semicolon-separated indices of input coordinates treated as waypoints"}
+          - &bearings {name: bearings, type: string, description: "Per-coordinate {bearing},{range} separated by semicolons"}
+          - &radiuses {name: radiuses, type: string, description: "Per-coordinate search radius in meters (or unlimited), separated by semicolons"}
+          - &generate_hints {name: generate_hints, type: string, enum: ["true", "false"], description: "Add hints to the response for reuse in later requests"}
+          - &hints {name: hints, type: string, description: "Per-coordinate base64 hints from a previous response, separated by semicolons"}
+          - &approaches {name: approaches, type: string, description: "Per-coordinate approach (curb or unrestricted), separated by semicolons"}
+          - &exclude {name: exclude, type: string, description: "Comma-separated road classes to avoid, e.g. motorway,toll,ferry"}
+          - &snapping {name: snapping, type: string, enum: [default, any], description: "Snapping mode"}
+          - &skip_waypoints {name: skip_waypoints, type: bool, description: "Omit waypoints from the response"}
+  table:
+    description: "Duration and distance matrix between all pairs of coordinates (or chosen sources/destinations)"
+    endpoints:
+      get:
+        method: GET
+        path: "/table/v1/{profile}/{coordinates}"
+        description: "Compute a duration (s) and/or distance (m) matrix"
+        happy_args: 'profile=driving;coordinates=13.388860,52.517037\;13.397634,52.529407\;13.428555,52.523219;--annotations=duration,distance'
+        params:
+          - {name: profile, type: string, required: true, positional: true, description: "Routing profile (demo server: driving)"}
+          - {name: coordinates, type: string, required: true, positional: true, description: "Semicolon-separated lon,lat pairs"}
+          - {name: sources, type: string, description: "Semicolon-separated indices used as sources, or all"}
+          - {name: destinations, type: string, description: "Semicolon-separated indices used as destinations, or all"}
+          - {name: annotations, type: string, description: "duration, distance, or duration,distance"}
+          - {name: fallback_speed, type: float, description: "Crow-fly speed (m/s) used when no route is found"}
+          - {name: fallback_coordinate, type: string, enum: [input, snapped], description: "Coordinate used for fallback distance"}
+          - {name: scale_factor, type: float, description: "Scale durations by this factor (requires duration annotation)"}
+          - *bearings
+          - *radiuses
+          - *generate_hints
+          - *hints
+          - *approaches
+          - *exclude
+          - *snapping
+          - *skip_waypoints
+  nearest:
+    description: "Snap a coordinate to the nearest road segments"
+    endpoints:
+      get:
+        method: GET
+        path: "/nearest/v1/{profile}/{coordinates}"
+        description: "Snap one lon,lat coordinate to the street network and return the nearest matches"
+        happy_args: 'profile=driving;coordinates=13.388860,52.517037;--number=3'
+        params:
+          - {name: profile, type: string, required: true, positional: true, description: "Routing profile (demo server: driving)"}
+          - {name: coordinates, type: string, required: true, positional: true, description: "A single lon,lat pair"}
+          - {name: number, type: int, description: "Number of nearest segments to return (default 1)"}
+          - *bearings
+          - *radiuses
+          - *generate_hints
+          - *hints
+          - *approaches
+          - *exclude
+          - *snapping
+  match:
+    description: "Map-match a noisy GPS trace onto the road network"
+    endpoints:
+      get:
+        method: GET
+        path: "/match/v1/{profile}/{coordinates}"
+        description: "Match GPS points to the most plausible route"
+        happy_args: 'profile=driving;coordinates=13.388798,52.517033\;13.390240,52.517229\;13.391700,52.517400\;13.393100,52.517580;--overview=false'
+        params:
+          - {name: profile, type: string, required: true, positional: true, description: "Routing profile (demo server: driving)"}
+          - {name: coordinates, type: string, required: true, positional: true, description: "Semicolon-separated lon,lat trace points in time order"}
+          - {name: steps, type: bool, description: "Return turn-by-turn steps"}
+          - {name: geometries, type: string, enum: [polyline, polyline6, geojson], description: "Geometry format"}
+          - {name: annotations, type: string, description: "true, false, or comma list of nodes,distance,duration,datasources,weight,speed"}
+          - {name: overview, type: string, enum: [simplified, full, "false"], description: "Overview geometry detail"}
+          - {name: timestamps, type: string, description: "Semicolon-separated UNIX timestamps, one per coordinate"}
+          - {name: gaps, type: string, enum: [split, ignore], description: "Split the trace at large gaps or ignore them"}
+          - {name: tidy, type: bool, description: "Remove noisy duplicate points before matching"}
+          - {name: waypoints, type: string, description: "Semicolon-separated indices treated as waypoints"}
+          - *bearings
+          - *radiuses
+          - *generate_hints
+          - *hints
+          - *approaches
+          - *exclude
+          - *snapping
+  trip:
+    description: "Solve the traveling salesman problem: best visiting order for the coordinates"
+    endpoints:
+      get:
+        method: GET
+        path: "/trip/v1/{profile}/{coordinates}"
+        description: "Find the fastest round trip or open trip visiting all coordinates"
+        happy_args: 'profile=driving;coordinates=13.388860,52.517037\;13.397634,52.529407\;13.428555,52.523219;--overview=false'
+        params:
+          - {name: profile, type: string, required: true, positional: true, description: "Routing profile (demo server: driving)"}
+          - {name: coordinates, type: string, required: true, positional: true, description: "Semicolon-separated lon,lat pairs"}
+          - {name: roundtrip, type: string, enum: ["true", "false"], description: "Return to the first location"}
+          - {name: source, type: string, enum: [any, first], description: "Start at any or the first coordinate"}
+          - {name: destination, type: string, enum: [any, last], description: "End at any or the last coordinate"}
+          - {name: steps, type: bool, description: "Return turn-by-turn steps"}
+          - {name: annotations, type: string, description: "true, false, or comma list of nodes,distance,duration,datasources,weight,speed"}
+          - {name: geometries, type: string, enum: [polyline, polyline6, geojson], description: "Geometry format"}
+          - {name: overview, type: string, enum: [simplified, full, "false"], description: "Overview geometry detail"}
+          - *bearings
+          - *radiuses
+          - *generate_hints
+          - *hints
+          - *approaches
+          - *exclude
+          - *snapping
