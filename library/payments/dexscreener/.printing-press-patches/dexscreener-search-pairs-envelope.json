@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023514-d58b6d76",
+  "base_printing_press_version": "4.36.2",
+  "id": "dexscreener-search-pairs-envelope",
+  "summary": "Live search unwraps the `pairs` array from the DEX Screener search envelope.",
+  "reason": "The generated search had no response path, so a live search returned the whole {schemaVersion, pairs} wrapper as a single result.",
+  "files": [
+    "internal/cli/search.go"
+  ],
+  "validated_outcome": "TestSearchExtractsPairsEnvelope",
+  "markers": [
+    "dexSearchResponsePaths"
+  ]
+}

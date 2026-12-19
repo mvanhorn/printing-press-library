@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T11:39:05.025276Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "dexscreener",
+  "display_name": "DEX Screener",
+  "cli_name": "dexscreener-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:d59fb39eddf8a6525a7a51d8da0164c80f4acae8dde4984765effa14fa9fc8ac",
+  "run_id": "20261205-023514-d58b6d76",
+  "category": "payments",
+  "description": "DEX Screener pairs, tokens, boosts and takeovers from the terminal, with best-pool pricing, red-flag checks and local snapshot history.",
+  "homepage": "https://dexscreener.com",
+  "mcp_binary": "dexscreener-pp-mcp",
+  "mcp_tool_count": 13,
+  "mcp_public_tool_count": 13,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Canonical pool resolver",
+      "command": "best-pool",
+      "description": "Find the deepest pool for a token and see how far other pools' prices drift from it."
+    },
+    {
+      "name": "Multi-token price board",
+      "command": "price",
+      "description": "Price a list of tokens in one table; up to 10 tokens are priced from their deepest pool."
+    },
+    {
+      "name": "Filtered live pair screener",
+      "command": "screen",
+      "description": "Search pairs and keep only those above liquidity, volume, age or buy-ratio thresholds."
+    },
+    {
+      "name": "Promoted-launch radar",
+      "command": "fresh",
+      "description": "See boosted, profiled, takeover and advertised tokens with their liquidity, age and momentum."
+    },
+    {
+      "name": "Token due-diligence sheet",
+      "command": "vet",
+      "description": "Get red flags and paid-promotion history for one token in one command."
+    },
+    {
+      "name": "Snapshot history with diff",
+      "command": "snapshot",
+      "description": "Record pair state locally and see what changed since the last snapshot."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Canonical pool resolver",
+      "command": "best-pool",
+      "description": "Find the deepest pool for a token and see how far other pools' prices drift from it."
+    },
+    {
+      "name": "Multi-token price board",
+      "command": "price",
+      "description": "Price a list of tokens in one table; up to 10 tokens are priced from their deepest pool."
+    },
+    {
+      "name": "Filtered live pair screener",
+      "command": "screen",
+      "description": "Search pairs and keep only those above liquidity, volume, age or buy-ratio thresholds."
+    },
+    {
+      "name": "Promoted-launch radar",
+      "command": "fresh",
+      "description": "See boosted, profiled, takeover and advertised tokens with their liquidity, age and momentum."
+    },
+    {
+      "name": "Token due-diligence sheet",
+      "command": "vet",
+      "description": "Get red flags and paid-promotion history for one token in one command."
+    },
+    {
+      "name": "Snapshot history with diff",
+      "command": "snapshot",
+      "description": "Record pair state locally and see what changed since the last snapshot."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 43,
+    "total": 43,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 95,
+      "grade": "A",
+      "total": 95
+    }
+  }
+}

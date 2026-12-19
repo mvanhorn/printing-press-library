@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/dexscreener-pp-cli
+/dexscreener-pp-cli.exe
+/dexscreener-pp-mcp
+/dexscreener-pp-mcp.exe
+/bin/
+/build/
+/dist/

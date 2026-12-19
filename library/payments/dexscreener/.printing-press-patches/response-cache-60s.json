@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023514-d58b6d76",
+  "base_printing_press_version": "4.36.2",
+  "id": "response-cache-60s",
+  "summary": "Generated GET response cache lives for 60 seconds instead of 5 minutes.",
+  "reason": "DEX Screener prices move every block and the API itself serves cache-control max-age 60; a 5 minute cache would hand agents stale prices.",
+  "files": [
+    "internal/client/client.go"
+  ],
+  "validated_outcome": "go test ./internal/client/"
+}
