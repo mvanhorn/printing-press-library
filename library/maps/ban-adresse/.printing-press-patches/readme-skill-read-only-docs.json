@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021435-18a73db1",
+  "base_printing_press_version": "4.36.2",
+  "id": "readme-skill-read-only-docs",
+  "summary": "README/SKILL narrative corrected for a keyless, read-only geocoding API: config path, troubleshooting, exit code 1 for --strict, deliver sinks, no offline-store or create-retry claims.",
+  "reason": "Generated boilerplate described CRUD and offline-sync behavior this API does not have.",
+  "files": [
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "phase 15 audit and verify-skill"
+}
