@@ -1,0 +1,226 @@
+name: lobsters
+description: "Read Lobsters (lobste.rs) stories, tags, comment threads and users from the public JSON feeds"
+version: "0.1.0"
+category: developer-tools
+base_url: "https://lobste.rs"
+http_transport: standard
+health_check_path: "/hottest.json"
+required_headers:
+  - name: User-Agent
+    value: "lobsters-pp-cli (+https://github.com/mvanhorn/printing-press-library)"
+auth:
+  type: none
+# learn no-entities escape: Lobsters entities are tags, story short_ids and usernames, which agents type verbatim; there is no alias vocabulary to seed.
+cache:
+  enabled: true
+  stale_after: 1h
+resources:
+  stories:
+    description: "Lobsters story feeds and single stories with comments"
+    endpoints:
+      list:
+        method: GET
+        path: "/newest.json"
+        syncable: true
+        id_field: short_id
+        description: "Newest stories (first page); this is the feed 'sync' stores locally for search and trends"
+        response:
+          type: array
+          item: Story
+      hottest:
+        method: GET
+        path: "/page/{page}.json"
+        description: "Front page stories ranked by hotness (25 per page)"
+        params:
+          - name: page
+            type: int
+            default: 1
+            description: "Page number (1-based)"
+        response:
+          type: array
+          item: Story
+      newest:
+        method: GET
+        path: "/newest/page/{page}.json"
+        description: "Most recently submitted stories (25 per page)"
+        params:
+          - name: page
+            type: int
+            default: 1
+            description: "Page number (1-based)"
+        response:
+          type: array
+          item: Story
+      active:
+        method: GET
+        path: "/active/page/{page}.json"
+        description: "Stories with the most recent comment activity (25 per page)"
+        params:
+          - name: page
+            type: int
+            default: 1
+            description: "Page number (1-based)"
+        response:
+          type: array
+          item: Story
+      get:
+        method: GET
+        path: "/s/{short_id}.json"
+        description: "One story with its full flat comment list (depth and parent_comment on each comment)"
+        happy_args: "short_id=xibh7v"
+        params:
+          - name: short_id
+            type: string
+            required: true
+            positional: true
+            description: "Story short id, e.g. xibh7v (from short_id or the /s/<id> URL)"
+        response:
+          type: object
+          item: StoryDetail
+  tags:
+    description: "Lobsters tags and per-tag story feeds"
+    endpoints:
+      list:
+        method: GET
+        path: "/tags.json"
+        id_field: tag
+        description: "Every tag with its description, category and media flag"
+        response:
+          type: array
+          item: Tag
+      stories:
+        method: GET
+        path: "/t/{tag}/page/{page}.json"
+        description: "Stories for one tag or a comma-separated list of tags (e.g. go,rust)"
+        happy_args: "tag=go"
+        params:
+          - name: tag
+            type: string
+            required: true
+            positional: true
+            description: "Tag name, or comma-separated tags such as go,rust"
+          - name: page
+            type: int
+            default: 1
+            description: "Page number (1-based)"
+        response:
+          type: array
+          item: Story
+  categories:
+    description: "Stories grouped by tag category"
+    endpoints:
+      stories:
+        method: GET
+        path: "/categories/{category}.json"
+        description: "Recent stories for a tag category such as languages, os, practices or tools"
+        happy_args: "category=languages"
+        params:
+          - name: category
+            type: string
+            required: true
+            positional: true
+            description: "Tag category (see the category field in 'tags list')"
+        response:
+          type: array
+          item: Story
+  domains:
+    description: "Stories by linked domain"
+    endpoints:
+      stories:
+        method: GET
+        path: "/domains/{domain}/page/{page}.json"
+        description: "Stories that link to a domain, e.g. github.com"
+        happy_args: "domain=github.com"
+        params:
+          - name: domain
+            type: string
+            required: true
+            positional: true
+            description: "Domain name such as github.com"
+          - name: page
+            type: int
+            default: 1
+            description: "Page number (1-based)"
+        response:
+          type: array
+          item: Story
+  users:
+    description: "Lobsters user profiles and submissions"
+    endpoints:
+      get:
+        method: GET
+        path: "/~{username}.json"
+        description: "User profile: karma, account age, inviter, about text"
+        happy_args: "username=jcs"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "Lobsters username"
+        response:
+          type: object
+          item: User
+      stories:
+        method: GET
+        path: "/~{username}/stories/page/{page}.json"
+        description: "Stories submitted by a user (25 per page)"
+        happy_args: "username=jcs"
+        params:
+          - name: username
+            type: string
+            required: true
+            positional: true
+            description: "Lobsters username"
+          - name: page
+            type: int
+            default: 1
+            description: "Page number (1-based)"
+        response:
+          type: array
+          item: Story
+types:
+  Story:
+    fields:
+      - {name: short_id, type: string}
+      - {name: created_at, type: string}
+      - {name: title, type: string}
+      - {name: url, type: string}
+      - {name: score, type: int}
+      - {name: flags, type: int}
+      - {name: comment_count, type: int}
+      - {name: description_plain, type: string}
+      - {name: submitter_user, type: string}
+      - {name: user_is_author, type: bool}
+      - {name: tags, type: array}
+      - {name: short_id_url, type: string}
+      - {name: comments_url, type: string}
+  StoryDetail:
+    fields:
+      - {name: short_id, type: string}
+      - {name: created_at, type: string}
+      - {name: title, type: string}
+      - {name: url, type: string}
+      - {name: score, type: int}
+      - {name: comment_count, type: int}
+      - {name: submitter_user, type: string}
+      - {name: tags, type: array}
+      - {name: comments, type: array}
+  Tag:
+    fields:
+      - {name: tag, type: string}
+      - {name: description, type: string}
+      - {name: category, type: string}
+      - {name: active, type: bool}
+      - {name: is_media, type: bool}
+      - {name: privileged, type: bool}
+  User:
+    fields:
+      - {name: username, type: string}
+      - {name: created_at, type: string}
+      - {name: karma, type: int}
+      - {name: is_admin, type: bool}
+      - {name: is_moderator, type: bool}
+      - {name: about, type: string}
+      - {name: invited_by_user, type: string}
+      - {name: github_username, type: string}

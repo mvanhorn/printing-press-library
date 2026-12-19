@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "lobsters-local-read-route-ids",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001514-4b426e66",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Local single-resource reads strip Lobsters route decoration (.json suffix, ~ user prefix) before the store lookup, and feed page paths report that pages are not stored instead of looking up an ID like '2.json'.",
+  "reason": "The generated resolveLocal used the raw last path segment as the ID, so 'stories get <short_id> --data-source local' (and auto fallback) missed stories saved under their bare short_id.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/lobsters_local_ids.go",
+    "internal/cli/lobsters_local_ids_test.go"
+  ],
+  "markers": [
+    "localResourceIDFromPath(path)"
+  ]
+}
