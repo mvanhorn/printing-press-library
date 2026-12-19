@@ -1,0 +1,224 @@
+{
+  "api_name": "endoflife",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "norwegianblue",
+      "url": "https://github.com/hugovk/norwegianblue",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "endoflife-mcp",
+      "url": "https://github.com/brianprost/endoflife-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mcp-server-endoflife",
+      "url": "https://github.com/ducthinh993/mcp-server-endoflife",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T12:42:18Z",
+  "novel_features": [
+    {
+      "name": "Stack check",
+      "command": "stack check",
+      "description": "Check a whole list of product@version pairs for end-of-life risk in one call, with CI-friendly exit codes.",
+      "rationale": "Batches version-to-cycle matching and patch-lag checks over every release in the full dataset, which no single endpoint does.",
+      "example": "endoflife-pp-cli stack check python@3.12 nodejs@22 postgresql@16 --warn-days 90 --agent",
+      "why_it_matters": "Reach for this when asked whether the versions a project runs are still supported.",
+      "group": "Portfolio EOL risk"
+    },
+    {
+      "name": "Upcoming EOL radar",
+      "command": "upcoming",
+      "description": "List every release cycle reaching end-of-life (or end of active or extended support) in the next N days.",
+      "rationale": "Runs a date-window query across all products and releases in the full dataset, joined to category and tags.",
+      "example": "endoflife-pp-cli upcoming --days 180 --category database --agent",
+      "why_it_matters": "Use for 'what goes EOL soon' questions across many products at once.",
+      "group": "Portfolio EOL risk"
+    },
+    {
+      "name": "Upgrade path",
+      "command": "upgrade-path",
+      "description": "Rank the newer supported cycles of a product by remaining support runway, preferring LTS.",
+      "rationale": "Computes remaining support days per cycle from release dates, which the API returns only as raw rows.",
+      "example": "endoflife-pp-cli upgrade-path nodejs@18 --lts-only --agent",
+      "why_it_matters": "Use when asked which version to upgrade to.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Compare cycles",
+      "command": "compare",
+      "description": "Show support windows side by side for cycles of one product or across products.",
+      "rationale": "Joins release rows from the full dataset across products and computes total and remaining support days.",
+      "example": "endoflife-pp-cli compare postgresql@13 postgresql@16 mysql@8.0 --agent",
+      "why_it_matters": "Use to contrast support windows rather than reading separate release tables.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Identifier resolve",
+      "command": "resolve",
+      "description": "Turn a purl, CPE or repology id into the endoflife.date product, release cycle and support status.",
+      "rationale": "Chains the identifiers index, the product, and its releases in one step.",
+      "example": "endoflife-pp-cli resolve pkg:npm/react@17.0.2 --agent",
+      "why_it_matters": "Use when the input comes from an SBOM or package URL rather than a product name.",
+      "group": "Portfolio EOL risk"
+    },
+    {
+      "name": "Fresh releases",
+      "command": "fresh",
+      "description": "List new release cycles and patch releases from the last N days across every product.",
+      "rationale": "Scans release and latest-patch dates across the whole dataset.",
+      "example": "endoflife-pp-cli fresh --days 14 --category lang --agent",
+      "why_it_matters": "Use for 'what shipped recently' questions across many products.",
+      "group": "Upgrade planning"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Stack check",
+      "command": "stack check",
+      "description": "Check a whole list of product@version pairs for end-of-life risk in one call, with CI-friendly exit codes.",
+      "rationale": "Batches version-to-cycle matching and patch-lag checks over every release in the full dataset, which no single endpoint does.",
+      "example": "endoflife-pp-cli stack check python@3.12 nodejs@22 postgresql@16 --warn-days 90 --agent",
+      "why_it_matters": "Reach for this when asked whether the versions a project runs are still supported.",
+      "group": "Portfolio EOL risk"
+    },
+    {
+      "name": "Upcoming EOL radar",
+      "command": "upcoming",
+      "description": "List every release cycle reaching end-of-life (or end of active or extended support) in the next N days.",
+      "rationale": "Runs a date-window query across all products and releases in the full dataset, joined to category and tags.",
+      "example": "endoflife-pp-cli upcoming --days 180 --category database --agent",
+      "why_it_matters": "Use for 'what goes EOL soon' questions across many products at once.",
+      "group": "Portfolio EOL risk"
+    },
+    {
+      "name": "Upgrade path",
+      "command": "upgrade-path",
+      "description": "Rank the newer supported cycles of a product by remaining support runway, preferring LTS.",
+      "rationale": "Computes remaining support days per cycle from release dates, which the API returns only as raw rows.",
+      "example": "endoflife-pp-cli upgrade-path nodejs@18 --lts-only --agent",
+      "why_it_matters": "Use when asked which version to upgrade to.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Compare cycles",
+      "command": "compare",
+      "description": "Show support windows side by side for cycles of one product or across products.",
+      "rationale": "Joins release rows from the full dataset across products and computes total and remaining support days.",
+      "example": "endoflife-pp-cli compare postgresql@13 postgresql@16 mysql@8.0 --agent",
+      "why_it_matters": "Use to contrast support windows rather than reading separate release tables.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Identifier resolve",
+      "command": "resolve",
+      "description": "Turn a purl, CPE or repology id into the endoflife.date product, release cycle and support status.",
+      "rationale": "Chains the identifiers index, the product, and its releases in one step.",
+      "example": "endoflife-pp-cli resolve pkg:npm/react@17.0.2 --agent",
+      "why_it_matters": "Use when the input comes from an SBOM or package URL rather than a product name.",
+      "group": "Portfolio EOL risk"
+    },
+    {
+      "name": "Fresh releases",
+      "command": "fresh",
+      "description": "List new release cycles and patch releases from the last N days across every product.",
+      "rationale": "Scans release and latest-patch dates across the whole dataset.",
+      "example": "endoflife-pp-cli fresh --days 14 --category lang --agent",
+      "why_it_matters": "Use for 'what shipped recently' questions across many products.",
+      "group": "Upgrade planning"
+    }
+  ],
+  "narrative": {
+    "display_name": "endoflife.date",
+    "headline": "End-of-life dates for hundreds of products, plus stack-wide EOL checks, an upcoming-EOL radar and upgrade planning from one full-dataset request.",
+    "value_prop": "Every endoflife.date endpoint as a command, plus portfolio commands that answer from a single download of the full dataset. Check a whole stack with stack check, see what goes EOL soon with upcoming, and pick a target version with upgrade-path.",
+    "quickstart": [
+      {
+        "command": "endoflife-pp-cli doctor --dry-run",
+        "comment": "Confirm the CLI is installed; no key is needed."
+      },
+      {
+        "command": "endoflife-pp-cli products product python --agent --select result.releases.name,result.releases.eolFrom,result.releases.isMaintained",
+        "comment": "Look up one product's release cycles."
+      },
+      {
+        "command": "endoflife-pp-cli stack check python@3.9 nodejs@18 postgresql@13",
+        "comment": "Check the versions you run for EOL risk."
+      },
+      {
+        "command": "endoflife-pp-cli upcoming --days 180",
+        "comment": "See everything reaching end-of-life in the next six months."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Portfolio commands show slightly old data right after an upstream update",
+        "fix": "Responses are cached for 5 minutes; add --no-cache to fetch the dataset again."
+      },
+      {
+        "symptom": "stack check reports a product as unknown",
+        "fix": "Use the endoflife.date product slug from endoflife-pp-cli products products, e.g. nodejs not node."
+      }
+    ],
+    "when_to_use": "Use this CLI to answer whether software versions are still supported, when they reach end-of-life, and what to upgrade to. It fits CI gates, fleet audits, SBOM reviews and upgrade planning across languages, frameworks, operating systems and databases.",
+    "anti_triggers": [
+      "Do not use it for vulnerability or CVE data; endoflife.date tracks support lifecycles only.",
+      "Do not use it to install or upgrade software."
+    ],
+    "recipes": [
+      {
+        "title": "Gate CI on EOL runtimes",
+        "command": "endoflife-pp-cli stack check python@3.11 nodejs@20 --warn-days 90 --fail-on warn",
+        "explanation": "Exits 1 when any pair is past end-of-life or within 90 days of it; drop --fail-on warn to fail only on end-of-life."
+      },
+      {
+        "title": "Narrow a product to its support dates",
+        "command": "endoflife-pp-cli products product nodejs --agent --select result.releases.name,result.releases.eolFrom,result.releases.isLts",
+        "explanation": "Keeps only cycle names, EOL dates and LTS flags from a large response."
+      },
+      {
+        "title": "Database EOL radar",
+        "command": "endoflife-pp-cli upcoming --days 365 --category database",
+        "explanation": "Lists every database cycle reaching end-of-life within a year."
+      },
+      {
+        "title": "Pick an upgrade target",
+        "command": "endoflife-pp-cli upgrade-path postgresql@13",
+        "explanation": "Ranks newer supported PostgreSQL cycles by remaining runway."
+      }
+    ],
+    "trigger_phrases": [
+      "is python 3.9 end of life",
+      "what goes EOL in the next 6 months",
+      "check my stack for end-of-life versions",
+      "which nodejs version should I upgrade to",
+      "use endoflife",
+      "run endoflife-pp-cli"
+    ]
+  },
+  "homepage": "https://endoflife.date"
+}
