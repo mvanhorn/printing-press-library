@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "citybikes-pp-mcp",
+  "display_name": "CityBikes",
+  "version": "0.1.0",
+  "description": "Live bike and dock availability for bike-share networks worldwide, with nearest-station ranking, trip checks, and local history.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/citybikes-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/citybikes-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

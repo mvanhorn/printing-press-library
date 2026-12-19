@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "citybikes-stations-is-a-top-level-live-command",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022423-4538d4ee",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The absorbed 'stations <network_id>' command is hand-written and must stay registered on the root command next to 'networks'.",
+  "reason": "The spec only emits networks list/get; flat, filterable station rows for one network are the main workflow, and a regen drops the root.go AddCommand line.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/cli/stations.go"
+  ],
+  "validated_outcome": "stations bicing returns 548 live stations; shipcheck and live dogfood pass."
+}

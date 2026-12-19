@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "citybikes-catalog-requires-complete-sync",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022423-4538d4ee",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Local network-catalog shortcuts in networks find, nearest, trip, and history must require a completed sync_state entry for networks instead of treating any saved row as the full catalog.",
+  "reason": "Single-network lookups like networks get divvy write one row through writeThroughCache without syncing the worldwide catalog; treating that row as complete hides all other cities and misroutes coordinate lookups.",
+  "files": [
+    "internal/cli/citybikes_core.go"
+  ],
+  "validated_outcome": "After networks get divvy writes a single row, networks find, nearest, trip, and history fall back to live /v2/networks until a complete networks sync is recorded; --data-source local rejects incomplete stores."
+}
