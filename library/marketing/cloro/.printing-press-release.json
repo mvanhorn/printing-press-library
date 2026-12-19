@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "cloro",
   "cli_name": "cloro-pp-cli",
-  "version": "2026.12.2",
-  "released_at": "2026-12-17T09:53:23Z",
-  "source_commit": "ee1b1e87de5297efb5e3dc9019e4f7118c24d2ca",
+  "version": "2026.12.3",
+  "released_at": "2026-12-19T09:57:11Z",
+  "source_commit": "c2f29262bab3cade8cdf8efddb71e51541006543",
   "printing_press_version": "4.35.2",
   "run_id": "20261106-060011-eac342d0",
   "changes": [
     {
-      "title": "fix(cloro): add --infinite-scroll to google; pages is 1-3 without it",
-      "pr": 2689,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2689",
-      "commit": "ee1b1e87de5297efb5e3dc9019e4f7118c24d2ca"
+      "title": "fix(cloro): remove the 2-credit sync surcharge from the costs",
+      "pr": 2692,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2692",
+      "commit": "c2f29262bab3cade8cdf8efddb71e51541006543"
     }
   ]
 }
