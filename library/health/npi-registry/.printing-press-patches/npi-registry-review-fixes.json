@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "npi-registry-review-fixes",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004315-3ea06e57",
+  "base_printing_press_version": "4.36.2",
+  "summary": "check_a_roster_file MCP recipe takes --npis instead of a server-side path; providers get resolves local and fallback reads by NPI.",
+  "reason": "The recipe lifter turned the --npis example into a required 'domain' positional that reached os.Open as the server account, and the generic single-record local reader keyed on the last path segment ('api') instead of the number query parameter.",
+  "files": [
+    "internal/mcp/intents.go",
+    "internal/mcp/recipe_intents_test.go",
+    "internal/cli/providers_get.go"
+  ],
+  "call_sites": [
+    "appendRecipeStringFlag(args, \"npis\"",
+    "resolveProviderGet("
+  ],
+  "validated_outcome": "go test ./...; providers get --data-source local returns a record saved by a live read or a roster snapshot; the MCP recipe never forwards a path."
+}
