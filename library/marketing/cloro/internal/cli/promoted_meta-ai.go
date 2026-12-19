@@ -23,7 +23,7 @@ func newMetaAiPromotedCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "meta-ai",
 		Short:       "Extract structured data from Meta AI: answer text, cited sources and citation pills",
-		Long:        "Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills.\n\nThe prompt can have a maximum of 10,000 characters. Logged out, Meta AI ends some \"best X\" product prompts without an answer; those requests fail, and a retry does not help. Costs 4 credits, plus 2 for a sync request and 2 for a US state.",
+		Long:        "Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills.\n\nThe prompt can have a maximum of 10,000 characters. Logged out, Meta AI ends some \"best X\" product prompts without an answer; those requests fail, and a retry does not help. Costs 4 credits, plus 2 for a US state.",
 		Example:     "  cloro-pp-cli meta-ai --prompt \"which crm do small agencies use most\" --country US",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "meta-ai.meta_ai", "pp:method": "POST", "pp:path": "/v1/monitor/meta-ai", "mcp:read-only": "true", "pp:requires-input": "true"},
