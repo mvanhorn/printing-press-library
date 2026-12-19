@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "themealdb-auto-refresh-paths",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001558-6ee71b35",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Limit auto-refresh covered command paths to areas, categories and ingredients.",
+  "reason": "The generated map listed command paths that do not exist in this CLI.",
+  "files": [
+    "internal/cli/auto_refresh.go"
+  ],
+  "call_sites": [
+    "themealdb-pp-cli areas"
+  ]
+}
