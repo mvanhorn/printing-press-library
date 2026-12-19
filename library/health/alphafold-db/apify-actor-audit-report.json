@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/alphafold-db-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-004255-527ab6d7",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
