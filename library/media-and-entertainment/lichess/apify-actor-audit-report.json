@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/lichess-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-011303-3d7640de",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

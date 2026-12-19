@@ -1,0 +1,2 @@
+# Phase 4.95 local code review
+Direct review of hand-written files (lichess_games.go, scout.go, openings.go, form.go, versus.go, now.go, arena_recap.go, client NDJSON patch). All use flags.newClient (generated transport, rate limiter, 429 policy) and boundCtx; no sibling HTTP client; no filesystem or secrets access; path params escaped with url.PathEscape; partial failures surfaced via fetch_failures/stderr; NDJSON decode rejects malformed lines instead of dropping them. No findings requiring change.
