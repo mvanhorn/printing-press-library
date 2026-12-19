@@ -163,6 +163,7 @@ var cliAuthorByAPIName = map[string]string{
 	"kalshi":          "Trevin Chow",
 	"klaviyo":         "Cathryn Lavery",
 	"linear":          "Matt Van Horn",
+	"mastodon":        "Matt Van Horn",
 	"mercury":         "Cathryn Lavery",
 	"movie-goat":      "Trevin Chow",
 	"nvd":             "Hiten Shah",

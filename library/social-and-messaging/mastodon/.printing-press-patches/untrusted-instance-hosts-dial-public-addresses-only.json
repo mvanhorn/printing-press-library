@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014434-469901dd",
+  "base_printing_press_version": "4.36.2",
+  "id": "untrusted-instance-hosts-dial-public-addresses-only",
+  "summary": "Clients built for user- or URL-supplied instance hosts resolve the name at dial time, refuse private, loopback, link-local and metadata addresses, and dial the vetted IP (also for redirects).",
+  "reason": "Literal-IP checks let hostnames that resolve internally (or rebind) reach internal services through thread, spread and other --instance commands.",
+  "files": [
+    "internal/client/public_dial.go",
+    "internal/cli/mastodon_novel.go"
+  ]
+}

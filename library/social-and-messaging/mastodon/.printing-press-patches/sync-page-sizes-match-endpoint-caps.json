@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014434-469901dd",
+  "base_printing_press_version": "4.36.2",
+  "id": "sync-page-sizes-match-endpoint-caps",
+  "summary": "Sync requests directory 80, trending statuses 40, trending tags and links 20 per page.",
+  "reason": "A page size above the server cap made every page look short, so offset paging stopped after page one.",
+  "files": [
+    "internal/cli/sync.go"
+  ]
+}
