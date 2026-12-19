@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "lemmy-pp-mcp",
+  "display_name": "Lemmy",
+  "version": "0.1.0",
+  "description": "Read the Lemmy fediverse from your terminal: whole comment threads, community and instance comparisons, modlog and federation rollups, no account needed.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/lemmy-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/lemmy-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
