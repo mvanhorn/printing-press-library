@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "kraken-error-envelope",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022031-6cb35a62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Unwrap Kraken {error,result} envelopes in the client and turn a non-empty error array into a typed APIError so commands exit non-zero.",
+  "reason": "Kraken reports every API error (unknown pair, rate limit, service unavailable) as HTTP 200 with an error array; without this the CLI printed errors as successful output with exit 0.",
+  "files": [
+    "internal/client/client.go",
+    "internal/client/kraken_envelope.go",
+    "internal/client/kraken_envelope_test.go"
+  ],
+  "validated_outcome": "book depth NOPE exits 5 with EQuery:Unknown asset pair; EGeneral:Too many requests maps to exit 7."
+}
