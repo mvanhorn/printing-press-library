@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/monarch-initiative-pp-cli
+/monarch-initiative-pp-cli.exe
+/monarch-initiative-pp-mcp
+/monarch-initiative-pp-mcp.exe
+/bin/
+/build/
+/dist/
