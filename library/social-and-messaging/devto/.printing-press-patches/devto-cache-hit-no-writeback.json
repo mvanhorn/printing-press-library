@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "devto-cache-hit-no-writeback",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014927-2fccc496",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Auto reads skip the store write-through when any page came from the response cache.",
+  "reason": "Re-saving a cached body stamped an older snapshot with a new synced_at, so it could replace a fresher synced row and mislead unanswered/digest.",
+  "files": [
+    "internal/client/client.go",
+    "internal/cli/data_source.go"
+  ],
+  "markers": [
+    "PATCH(devto-cache-hit-no-writeback)"
+  ],
+  "validated_outcome": "TestCacheHitIsNotWrittenBackToStore; TestCacheHitRecorder"
+}
