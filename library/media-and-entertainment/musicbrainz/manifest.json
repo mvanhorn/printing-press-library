@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "musicbrainz-pp-mcp",
+  "display_name": "MusicBrainz",
+  "version": "0.1.0",
+  "description": "The open music graph for agents: search, discographies, tracklists, credits and identifier resolution, with the 1 req/s rule built in.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/musicbrainz-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/musicbrainz-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

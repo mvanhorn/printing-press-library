@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/musicbrainz-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-001541-8868c511",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
