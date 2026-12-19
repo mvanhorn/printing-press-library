@@ -143,6 +143,7 @@ var cliAuthorByAPIName = map[string]string{
 	"amazon-seller":   "Cathryn Lavery",
 	"apartments":      "rderwin",
 	"archive-is":      "Matt Van Horn",
+	"binance":         "Matt Van Horn",
 	"cal-com":         "Trevin Chow",
 	"coingecko":       "Hiten Shah",
 	"company-goat":    "Trevin Chow",
