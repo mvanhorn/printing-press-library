@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "socrata-discovery-pp-mcp",
+  "display_name": "Socrata Discovery",
+  "version": "0.1.0",
+  "description": "Find open data across every Socrata city, state and federal portal, grouped by portal, checked for freshness and ready to join.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/socrata-discovery-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/socrata-discovery-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "socrata-assets-get-local-ids",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043655-3948b457",
+  "base_printing_press_version": "4.36.2",
+  "summary": "assets get --data-source local (and the network-error fallback) looks up the requested 4x4 ids in the synced store; live reads use the live strategy. In auto mode successful live reads are written through to the local store.",
+  "reason": "The generic local resolver keys a non-list read on the last path segment, which for the single /v1 catalog endpoint is the literal id v1, so offline lookups never matched.",
+  "files": [
+    "internal/cli/assets_get.go",
+    "internal/cli/assets_local.go"
+  ],
+  "validated_outcome": "Unit test TestLookupStoredAssetsUsesRequestedIDs on 2026-12-05. TestReadStoredAssetsAfterAutoSave; live: an auto read of ijzp-q8t2 was then served offline with source local."
+}
