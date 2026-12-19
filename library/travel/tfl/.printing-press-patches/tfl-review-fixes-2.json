@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "tfl-review-fixes-2",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001934-67f4aa02",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Client never caches arrivals/status/disruption/crowding/occupancy/bike-dock responses; reliability opens the store read-only and never creates the snapshot table; an explicit --db skips default-store learn/playbook init; changed compares and saves under BEGIN IMMEDIATE and discards observations older than the latest stored sample.",
+  "reason": "Greptile review on PR 2603: generated live commands served cached arrivals/status, reliability migrated the store, changed --db touched the default store, overlapping changed runs could reverse a change.",
+  "files": [
+    "internal/client/client.go",
+    "internal/cli/reliability.go",
+    "internal/cli/changed.go",
+    "internal/cli/root.go",
+    "internal/store/tfl_migrations.go"
+  ],
+  "validated_outcome": "go test ./... passes, including fake-server cache-bypass, read-only reliability, custom --db isolation and overlapping-changed tests."
+}

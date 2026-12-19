@@ -1,0 +1,241 @@
+
+=== verify ===
+Runtime Verification: <runstate>/slot-03-0eab609a/runs/20261205-001934-67f4aa02/working/tfl-pp-cli/tfl-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:export           static       PASS   PASS     PASS     3/3
+accident-stats                 read         PASS   PASS     FAIL     2/3
+agent-context                  write        PASS   PASS     PASS     3/3
+air-quality                    write        PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+auth                           local        PASS   PASS     PASS     3/3
+bike-point                     read         PASS   PASS     PASS     3/3
+bikes                          read         PASS   PASS     PASS     3/3
+cabwise                        write        PASS   PASS     FAIL     2/3
+changed                        write        PASS   PASS     FAIL     2/3
+commute                        read         PASS   PASS     PASS     3/3
+disrupted                      write        PASS   PASS     FAIL     2/3
+doctor                         local        PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+journey                        read         PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+line                           read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+mode                           read         PASS   FAIL     FAIL     1/3
+next                           read         PASS   PASS     FAIL     2/3
+occupancy                      read         PASS   PASS     PASS     3/3
+place                          read         PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+reliability                    write        PASS   PASS     PASS     3/3
+road                           read         PASS   PASS     PASS     3/3
+search                         data-layer   PASS   PASS     PASS     3/3
+site-search                    read         PASS   PASS     PASS     3/3
+stop-point                     read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+travel-times                   read         PASS   PASS     PASS     3/3
+vehicle                        read         PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS bike-point get
+  PASS journey results
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS line arrivals line
+  PASS line disruption line
+  PASS line disruption-by-mode
+  PASS line get
+  PASS line get-by-mode
+  PASS line item-route line-line-by-ids
+  PASS line item-route line-sequence
+  PASS line route-by-mode
+  PASS line search
+  PASS line status line
+  PASS line status line-by-ids
+  PASS line status-by-mode
+  PASS line status-by-severity
+  PASS line stop-points line
+  PASS line timetable line
+  PASS line timetable line-to
+  PASS mode arrivals mode
+  PASS occupancy get
+  PASS occupancy get-bike-points-occupancies
+  PASS occupancy get-charge-connector-status
+  PASS place at place-get
+  PASS place get
+  PASS place get-by-type
+  PASS place get-streets-by-post-code
+  PASS place overlay place-get
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS road disruption road
+  PASS road disruption-by-id
+  PASS road get-ids
+  PASS road status road
+  PASS stop-point arrival-departures stop-point
+  PASS stop-point arrivals stop-point
+  PASS stop-point can-reach-on-line stop-point-reachable-from
+  PASS stop-point car-parks stop-point-get-by-id
+  PASS stop-point crowding stop-point
+  PASS stop-point direction-to stop-point-direction
+  PASS stop-point disruption stop-point
+  PASS stop-point disruption-by-mode
+  PASS stop-point get
+  PASS stop-point get-by-mode
+  PASS stop-point get-by-sms
+  PASS stop-point get-by-type
+  PASS stop-point get-by-type-with-pagination
+  PASS stop-point place-types get
+  PASS stop-point route stop-point
+  PASS stop-point search
+  PASS stop-point taxi-ranks stop-point-get-by-ids
+  PASS travel-times get-compare-overlay
+  PASS travel-times get-overlay
+  PASS vehicle arrivals vehicle-get
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources bike-point]
+Pass Rate: 99% (97/98 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 7 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-03-0eab609a/runs/20261205-001934-67f4aa02/working/tfl-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/slot-03-0eab609a/runs/20261205-001934-67f4aa02/research/tfl-openapi.derived.json overridden by bundled <runstate>/slot-03-0eab609a/runs/20261205-001934-67f4aa02/working/tfl-pp-cli/spec.json
+Dogfood Report: tfl-pp-cli
+================================
+
+Path Validity:     3/3 valid (PASS)
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     PARTIAL
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: uses generic Search only or direct SQL
+  Domain tables: 4
+
+Examples:          3/4 commands have examples (PASS)
+  - line route line-sequence: missing example
+
+Novel Features:    6/6 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: tfl-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== tfl-pp-cli ===
+  ✘ 8 error(s), 0 likely false-positive(s)
+    [positional-args] tfl-pp-cli next: got 1 positional args; Use: "next [stop name or id]" expects 0–0
+      evidence: SKILL.md: oxford circus
+    [positional-args] tfl-pp-cli bikes near: got 1 positional args; Use: "near [lat,lon or place name]" expects 0–0
+      evidence: SKILL.md: 51.5072,-0.1276
+    [positional-args] tfl-pp-cli next: got 1 positional args; Use: "next [stop name or id]" expects 0–0
+      evidence: SKILL.md: kings cross
+    [positional-args] tfl-pp-cli next: got 1 positional args; Use: "next [stop name or id]" expects 0–0
+      evidence: README.md: oxford circus
+    [positional-args] tfl-pp-cli bikes near: got 1 positional args; Use: "near [lat,lon or place name]" expects 0–0
+      evidence: README.md: 51.5072,-0.1276
+    [positional-args] tfl-pp-cli next: got 1 positional args; Use: "next [stop name or id]" expects 0–0
+      evidence: README.md: oxford circus
+    [positional-args] tfl-pp-cli bikes near: got 1 positional args; Use: "near [lat,lon or place name]" expects 0–0
+      evidence: README.md: 51.5072,-0.1276
+    [positional-args] tfl-pp-cli next: got 1 positional args; Use: "next [stop name or id]" expects 0–0
+      evidence: README.md: kings cross
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: tfl
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       10/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          8/10
+  MCP Desc Quality     N/A
+  MCP Token Efficiency N/A
+  MCP Remote Transport 10/10
+  MCP Tool Design      10/10
+  MCP Surface Strategy 10/10
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              10/10
+  Vision               9/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           8/10
+  Data Pipeline Integrity 7/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 92/100 - Grade A
+  Denominator: infrastructure 180, domain 50
+  Note: omitted from denominator: mcp_description_quality, mcp_token_efficiency, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: pass
+  Passed: 6/6  (100% pass rate, 0 skipped)
+
+Gaps:
+  - MCP: 84 tools (0 public, 84 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         26.158s
+  validate-narrative  PASS    0         976ms
+  dogfood           PASS    0         19.509s
+  workflow-verify   PASS    0         70ms
+  apify-audit       PASS    0         195ms
+  verify-skill      FAIL    1         14.445s
+  scorecard         PASS    0         51.795s
+
+Verdict: FAIL (1/7 legs failed)
