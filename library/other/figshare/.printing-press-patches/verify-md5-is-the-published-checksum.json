@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034800-61a5d77f",
+  "base_printing_press_version": "4.36.2",
+  "id": "verify-md5-is-the-published-checksum",
+  "summary": "verify hashes local files with MD5 because Figshare publishes computed_md5/supplied_md5; gosec suppressions are narrow and documented.",
+  "reason": "Switching to a stronger hash would make every file report mismatch against Figshare's checksums.",
+  "files": [
+    "internal/cli/verify.go"
+  ]
+}

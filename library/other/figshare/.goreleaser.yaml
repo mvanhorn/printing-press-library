@@ -1,0 +1,55 @@
+version: 2
+project_name: figshare-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: figshare-pp-cli
+    main: ./cmd/figshare-pp-cli
+    binary: figshare-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/other/figshare/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: figshare-pp-mcp
+    main: ./cmd/figshare-pp-mcp
+    binary: figshare-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: figshare-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Search Figshare's public research outputs, resolve DOIs, and audit files, versions and licenses without an account."
+    install: |
+      bin.install "figshare-pp-cli"
+      bin.install "figshare-pp-mcp"
