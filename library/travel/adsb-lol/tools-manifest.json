@@ -1,0 +1,265 @@
+{
+  "api_name": "adsb-lol",
+  "base_url": "https://api.adsb.lol",
+  "description": "Keyless live aircraft tracking from the adsb.lol network, plus emergency sweeps, airport views and trace forensics.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "aircraft_callsign",
+      "description": "Aircraft with specific callsign (JBU1942). Required: callsign. Returns the V2ResponseModel.",
+      "method": "GET",
+      "path": "/v2/callsign/{callsign}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "callsign",
+          "type": "string",
+          "location": "path",
+          "description": "Callsign",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "aircraft_closest",
+      "description": "Returns the closest aircraft to a point described by the latitude and longitude within a radius up to 250nm. Required: lat, lon, radius.",
+      "method": "GET",
+      "path": "/v2/closest/{lat}/{lon}/{radius}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "path",
+          "description": "Lat",
+          "required": true
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "path",
+          "description": "Lon",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "int",
+          "location": "path",
+          "description": "Radius",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "aircraft_hex",
+      "description": "Aircraft with specific transponder hex code (4CA87C). Required: icao_hex. Returns the V2ResponseModel.",
+      "method": "GET",
+      "path": "/v2/hex/{icao_hex}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "icao_hex",
+          "type": "string",
+          "location": "path",
+          "description": "Icao hex",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "aircraft_point",
+      "description": "Returns aircraft located in a circle described by the latitude and longitude of its center and its radius. Required: lat, lon, radius.",
+      "method": "GET",
+      "path": "/v2/point/{lat}/{lon}/{radius}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "path",
+          "description": "Lat",
+          "required": true
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "path",
+          "description": "Lon",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "int",
+          "location": "path",
+          "description": "Radius",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "aircraft_reg",
+      "description": "Returns aircraft filtered by aircraft registration code. Required: registration.",
+      "method": "GET",
+      "path": "/v2/reg/{registration}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "registration",
+          "type": "string",
+          "location": "path",
+          "description": "Registration",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "aircraft_squawk",
+      "description": "Returns aircraft filtered by 'squawk' transponder code. Required: squawk.",
+      "method": "GET",
+      "path": "/v2/sqk/{squawk}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "squawk",
+          "type": "string",
+          "location": "path",
+          "description": "Squawk",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "aircraft_type",
+      "description": "Returns aircraft filtered by aircraft type designator code. Required: aircraft_type.",
+      "method": "GET",
+      "path": "/v2/type/{aircraft_type}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "aircraft_type",
+          "type": "string",
+          "location": "path",
+          "description": "Aircraft type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "airport_get",
+      "description": "Data by https://github.com/vradarserver/standing-data/. Required: icao.",
+      "method": "GET",
+      "path": "/api/0/airport/{icao}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "icao",
+          "type": "string",
+          "location": "path",
+          "description": "Icao",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "ladd_list",
+      "description": "Aircraft on LADD (Limiting Aircraft Data Displayed). Returns the V2ResponseModel.",
+      "method": "GET",
+      "path": "/v2/ladd",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "military_list",
+      "description": "Returns all military registered aircraft.",
+      "method": "GET",
+      "path": "/v2/mil",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "network_stats",
+      "description": "Information about your receiver and global stats.",
+      "method": "GET",
+      "path": "/0/me",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "pia_list",
+      "description": "Aircraft with PIA addresses (Privacy ICAO Address). Returns the V2ResponseModel.",
+      "method": "GET",
+      "path": "/v2/pia",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "trace_full",
+      "description": "The complete stored trace for one aircraft, exactly as readsb writes it. Every point the aircraft reported for the day is returned; use this for replay and analysis rather than for live positions. `icao_hex` is the 24-bit ICAO address in 6 hex digits. Responds `404` when no trace was recorded for that address. Required: icao_hex. Returns the TraceResponse.",
+      "method": "GET",
+      "path": "/1/trace/full/{icao_hex}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "icao_hex",
+          "type": "string",
+          "location": "path",
+          "description": "Icao hex",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "trace_recent",
+      "description": "The tail of one aircraft's trace: the most recent points only, in the same readsb trace format as `/1/trace/full/{icao_hex}`. Cheaper than the full trace when you only need the current flight. `icao_hex` is the 24-bit ICAO address in 6 hex digits. Responds `404` when no trace was recorded for that address. Required: icao_hex. Returns the TraceResponse.",
+      "method": "GET",
+      "path": "/1/trace/recent/{icao_hex}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "icao_hex",
+          "type": "string",
+          "location": "path",
+          "description": "Icao hex",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Emergency scan",
+      "command": "emergencies",
+      "description": "See every aircraft squawking 7500, 7600 or 7700 worldwide in one answer, with what each code means."
+    },
+    {
+      "name": "Aircraft near an airport",
+      "command": "near-airport",
+      "description": "List traffic around an airport by ICAO code, with distance from the field and airborne or ground state."
+    },
+    {
+      "name": "Notable traffic near a point",
+      "command": "notable",
+      "description": "Find military, privacy-flagged, emergency or chosen-type aircraft near a location."
+    },
+    {
+      "name": "Aircraft whois",
+      "command": "whois",
+      "description": "One aircraft's live state plus a readable summary of its recent track, from a hex, registration or callsign."
+    },
+    {
+      "name": "Flight legs",
+      "command": "flight-legs",
+      "description": "Break an aircraft's full-day trace into separate flights with times, endpoints, max altitude and distance."
+    },
+    {
+      "name": "Seen log",
+      "command": "seen",
+      "description": "Review which military, LADD and PIA airframes your synced snapshots recorded, and when each was last recorded."
+    }
+  ]
+}

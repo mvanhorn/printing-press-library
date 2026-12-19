@@ -1,0 +1,4 @@
+{"descriptions": {
+  "military_list": "List every aircraft adsb.lol currently flags as military, worldwide, with position, altitude, callsign, registration and type. Live data, one metered request. Use for military traffic sweeps; for one aircraft use aircraft_hex.",
+  "network_stats": "Return adsb.lol network statistics: aircraft currently tracked, feeder counts and message rates. Live data, one metered request. Use to check coverage or API health before a sweep."
+}}

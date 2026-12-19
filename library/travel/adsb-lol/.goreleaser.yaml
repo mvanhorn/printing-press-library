@@ -1,0 +1,55 @@
+version: 2
+project_name: adsb-lol-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: adsb-lol-pp-cli
+    main: ./cmd/adsb-lol-pp-cli
+    binary: adsb-lol-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/travel/adsb-lol/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: adsb-lol-pp-mcp
+    main: ./cmd/adsb-lol-pp-mcp
+    binary: adsb-lol-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: adsb-lol-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Keyless live aircraft tracking from the adsb.lol network, plus emergency sweeps, airport views and trace forensics."
+    install: |
+      bin.install "adsb-lol-pp-cli"
+      bin.install "adsb-lol-pp-mcp"
