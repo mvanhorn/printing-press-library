@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "normalized-envelope-keys-are-metadata",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-015454-8423bd55",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The normalized envelope keys table, returned and total_capped are treated as list-envelope metadata, not resource fields.",
+  "reason": "Without them the write-through cache saw the envelope as a malformed record and printed a cache warning on every search.",
+  "files": [
+    "internal/cli/data_source.go"
+  ],
+  "call_sites": [
+    "listEnvelopeMetadataKeys"
+  ]
+}

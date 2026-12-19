@@ -1,0 +1,127 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T10:56:24.34715Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "nlm-clinical-tables",
+  "display_name": "NLM Clinical Tables",
+  "cli_name": "nlm-clinical-tables-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:7560fd08f1edc29861c6d41c0561093f872d667d26981003b2d733d9d85955b1",
+  "run_id": "20261205-015454-8423bd55",
+  "category": "health",
+  "description": "Free text to ICD-10, LOINC, RxTerms, HPO and more, with named fields instead of positional arrays.",
+  "homepage": "https://clinicaltables.nlm.nih.gov/",
+  "mcp_binary": "nlm-clinical-tables-pp-mcp",
+  "mcp_tool_count": 28,
+  "mcp_public_tool_count": 28,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Cross-table find",
+      "command": "find",
+      "description": "Search one phrase across ICD-10-CM, ICD-11, conditions, HPO, LOINC, and RxTerms at once, with hits grouped by table."
+    },
+    {
+      "name": "Batch resolve",
+      "command": "resolve",
+      "description": "Name and validate one or many codes from args, stdin, or a CSV column, flagging unknown codes."
+    },
+    {
+      "name": "Code-system identify",
+      "command": "identify",
+      "description": "Tell which code system a bare code belongs to and what it means."
+    },
+    {
+      "name": "LOINC question expand",
+      "command": "loinc expand",
+      "description": "Go from a question phrase or LOINC number to the code plus its answer list in one step."
+    },
+    {
+      "name": "RxTerms expand",
+      "command": "rxterms expand",
+      "description": "Get one row per strength and form with its RXCUI for a drug name."
+    },
+    {
+      "name": "Table registry",
+      "command": "tables",
+      "description": "List every table with its API version, code field, default display and search fields, and extra fields."
+    },
+    {
+      "name": "Value-set builder",
+      "command": "codeset",
+      "description": "Pull a complete, deduplicated list of codes under a prefix or matching terms, with a warning when results are truncated."
+    },
+    {
+      "name": "ICD-9 to ICD-10 crosswalk",
+      "command": "crosswalk",
+      "description": "Map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Cross-table find",
+      "command": "find",
+      "description": "Search one phrase across ICD-10-CM, ICD-11, conditions, HPO, LOINC, and RxTerms at once, with hits grouped by table."
+    },
+    {
+      "name": "Batch resolve",
+      "command": "resolve",
+      "description": "Name and validate one or many codes from args, stdin, or a CSV column, flagging unknown codes."
+    },
+    {
+      "name": "Code-system identify",
+      "command": "identify",
+      "description": "Tell which code system a bare code belongs to and what it means."
+    },
+    {
+      "name": "LOINC question expand",
+      "command": "loinc expand",
+      "description": "Go from a question phrase or LOINC number to the code plus its answer list in one step."
+    },
+    {
+      "name": "RxTerms expand",
+      "command": "rxterms expand",
+      "description": "Get one row per strength and form with its RXCUI for a drug name."
+    },
+    {
+      "name": "Table registry",
+      "command": "tables",
+      "description": "List every table with its API version, code field, default display and search fields, and extra fields."
+    },
+    {
+      "name": "Value-set builder",
+      "command": "codeset",
+      "description": "Pull a complete, deduplicated list of codes under a prefix or matching terms, with a warning when results are truncated."
+    },
+    {
+      "name": "ICD-9 to ICD-10 crosswalk",
+      "command": "crosswalk",
+      "description": "Map a legacy ICD-9 code or consumer condition name to suggested ICD-10-CM codes."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 60,
+    "total": 60,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 95,
+      "grade": "A",
+      "total": 95
+    }
+  }
+}
