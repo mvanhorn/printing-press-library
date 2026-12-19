@@ -5981,9 +5981,9 @@
       "path": "library/marketing/cloro",
       "release": {
         "cli_name": "cloro-pp-cli",
-        "version": "2026.12.2",
-        "released_at": "2026-12-17T09:53:23Z",
-        "source_commit": "2ec70b7e069ed668fedbd3c27641eba47d8f0a42"
+        "version": "2026.12.3",
+        "released_at": "2026-12-19T09:57:11Z",
+        "source_commit": "aa8e67a0efe89e59456b2a51809485594bf54405"
       },
       "printer": "rbatista191",
       "printer_name": "Ricardo Batista",
