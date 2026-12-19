@@ -1,0 +1,1670 @@
+{
+  "api_name": "noaa-tides",
+  "base_url": "https://api.tidesandcurrents.noaa.gov",
+  "description": "NOAA tide predictions, water levels, currents and weather sensor data from the terminal, plus tide windows, slack water, surge and flood checks the API does not compute.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "data_air-gap",
+      "description": "Air gap (bridge clearance to water surface) at bridge stations. Required: station. Optional: product (default: air_gap), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_air-pressure",
+      "description": "Barometric pressure at the station. Required: station. Optional: product (default: air_pressure), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_air-temperature",
+      "description": "Air temperature at the station (6-minute, or hourly with --interval h). Required: station. Optional: product (default: air_temperature), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_conductivity",
+      "description": "Water conductivity at the station. Required: station. Optional: product (default: conductivity), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_currents",
+      "description": "Observed currents at a currents station (6-minute; max 31 days per request). Required: station. Optional: product (default: currents), begin_date, end_date (plus 9 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "bin",
+          "type": "int",
+          "location": "query",
+          "description": "Current meter depth bin number (see stations bins); defaults to the station's primary bin"
+        },
+        {
+          "name": "vel_type",
+          "type": "string",
+          "location": "query",
+          "description": "Currents predictions velocity type: default (major axis) or speed_dir"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_currents-predictions",
+      "description": "Tidal current predictions; --interval max_slack for max flood/ebb and slack times. Required: station. Optional: product (default: currents_predictions), begin_date, end_date (plus 9 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "bin",
+          "type": "int",
+          "location": "query",
+          "description": "Current meter depth bin number (see stations bins); defaults to the station's primary bin"
+        },
+        {
+          "name": "vel_type",
+          "type": "string",
+          "location": "query",
+          "description": "Currents predictions velocity type: default (major axis) or speed_dir"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_daily-mean",
+      "description": "Verified daily mean water level, Great Lakes stations only (use --time-zone lst). Required: station. Optional: product (default: daily_mean), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_high-low",
+      "description": "Verified observed high and low water levels (max 1 year per request). Required: station. Optional: product (default: high_low), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_hourly-height",
+      "description": "Verified hourly water heights (max 1 year per request). Required: station. Optional: product (default: hourly_height), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_humidity",
+      "description": "Relative humidity at the station. Required: station. Optional: product (default: humidity), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_monthly-mean",
+      "description": "Verified monthly mean water level (max 200 years per request). Required: station. Optional: product (default: monthly_mean), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_one-minute-water-level",
+      "description": "Preliminary 1-minute water levels (max 4 days per request). Required: station. Optional: product (default: one_minute_water_level), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_predictions",
+      "description": "Tide predictions; --interval hilo for high/low times (10 years max), h or minutes (1 year max). Required: station. Optional: product (default: predictions), begin_date, end_date (plus 8 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_salinity",
+      "description": "Salinity and specific gravity at the station. Required: station. Optional: product (default: salinity), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_visibility",
+      "description": "Visibility at the station. Required: station. Optional: product (default: visibility), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_water-level",
+      "description": "Preliminary or verified 6-minute water levels (max 31 days per request; longer ranges are split). Required: station. Optional: product (default: water_level), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "datum",
+          "type": "string",
+          "location": "query",
+          "description": "Vertical datum for water level values (required by NOAA for water level products)"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_water-temperature",
+      "description": "Water temperature at the station. Required: station. Optional: product (default: water_temperature), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "data_wind",
+      "description": "Wind speed, direction and gusts at the station. Required: station. Optional: product (default: wind), begin_date, end_date (plus 7 more). Returns array of Reading.",
+      "method": "GET",
+      "path": "/api/prod/datagetter",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID (7-digit water level/met station like 9414290, or currents station like SFB1201)",
+          "required": true
+        },
+        {
+          "name": "product",
+          "type": "string",
+          "location": "query",
+          "description": "Data product (fixed for this command)"
+        },
+        {
+          "name": "begin_date",
+          "type": "string",
+          "location": "query",
+          "description": "Start date: yyyyMMdd, yyyyMMdd HH:mm, or MM/dd/yyyy. Use with --end-date or --range"
+        },
+        {
+          "name": "end_date",
+          "type": "string",
+          "location": "query",
+          "description": "End date (same formats as --begin-date). Long ranges are split under NOAA's per-request limit"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "Relative date instead of a range: today, latest (last value), recent (last 72 hours)"
+        },
+        {
+          "name": "range",
+          "type": "int",
+          "location": "query",
+          "description": "Hours of data: alone = last N hours; with --begin-date or --end-date = N hours after/before it"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "english (feet, knots, F) or metric (meters, cm/s, C)"
+        },
+        {
+          "name": "time_zone",
+          "type": "string",
+          "location": "query",
+          "description": "gmt, lst (local standard time) or lst_ldt (local standard/daylight time)"
+        },
+        {
+          "name": "interval",
+          "type": "string",
+          "location": "query",
+          "description": "Data interval (see NOAA docs; predictions: hilo/h/minutes, currents predictions:..."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "Response format (JSON)"
+        },
+        {
+          "name": "application",
+          "type": "string",
+          "location": "query",
+          "description": "Application identifier NOAA asks callers to send"
+        }
+      ]
+    },
+    {
+      "name": "stations_benchmarks",
+      "description": "Survey benchmarks near the station. Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/benchmarks.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stations_bins",
+      "description": "Current meter depth bins for a currents station. Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/bins.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stations_datums",
+      "description": "Tidal datums (MHHW, MLLW, NAVD88, ...) for the station. Required: station. Optional: units. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/datums.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "Units for heights"
+        }
+      ]
+    },
+    {
+      "name": "stations_details",
+      "description": "Station details: established date, NOAA chart, time meridian, time zone. Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/details.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stations_floodlevels",
+      "description": "NWS minor/moderate/major flood thresholds for the station. Required: station. Optional: units. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/floodlevels.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "Units for heights"
+        }
+      ]
+    },
+    {
+      "name": "stations_get",
+      "description": "Get one station record; --expand adds details,sensors,products,datums,floodlevels,harcon,benchmarks,nearby,notices,disclaimers. Required: station. Optional: expand, units. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        },
+        {
+          "name": "expand",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated sub-resources to inline: details,sensors,products,datums,floodlevels,harcon,benchmarks,nearby,notices,disclaimers"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "Units for heights"
+        }
+      ]
+    },
+    {
+      "name": "stations_harcon",
+      "description": "Harmonic constituents (amplitude, phase, speed) used for tide predictions. Required: station. Optional: units. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/harcon.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "Units for heights"
+        }
+      ]
+    },
+    {
+      "name": "stations_list",
+      "description": "List stations, optionally filtered by type (waterlevels, tidepredictions, currentpredictions, met, ...). Optional: type, units. Returns array of Station.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Station type filter"
+        },
+        {
+          "name": "units",
+          "type": "string",
+          "location": "query",
+          "description": "Units for numeric metadata"
+        }
+      ]
+    },
+    {
+      "name": "stations_nearby",
+      "description": "Stations near this station (server-side nearby list). Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/nearby.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stations_products",
+      "description": "Data products and web pages available for the station. Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/products.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stations_sensors",
+      "description": "Sensors installed at the station and their status. Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/sensors.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stations_tidepredoffsets",
+      "description": "Tide prediction offsets for a subordinate tide station. Required: station. Returns the Meta.",
+      "method": "GET",
+      "path": "/mdapi/prod/webapi/stations/{station}/tidepredoffsets.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "station",
+          "type": "string",
+          "location": "path",
+          "description": "Station ID, e.g. 9414290",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Nearest-place tide answer",
+      "command": "tides near",
+      "description": "Get the next highs and lows at the closest tide station to a coordinate, with station name and distance."
+    },
+    {
+      "name": "Tide threshold windows",
+      "command": "tides window",
+      "description": "List the time windows when predicted water is below (or above) a height, with start, end, duration and extreme."
+    },
+    {
+      "name": "Slack-water windows",
+      "command": "currents slack",
+      "description": "Find slack-water windows at a current station and what flood or ebb follows."
+    },
+    {
+      "name": "Surge residual",
+      "command": "surge",
+      "description": "Observed minus predicted water level over any date range, with peak residual and when it happened."
+    },
+    {
+      "name": "Conditions snapshot",
+      "command": "conditions",
+      "description": "Latest water level, prediction, residual, wind, air and water temperature, and pressure at a station in one object."
+    },
+    {
+      "name": "Flood outlook",
+      "command": "flood outlook",
+      "description": "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds."
+    }
+  ]
+}
