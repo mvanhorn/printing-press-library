@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "quickgo-pagination-total",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021704-83581d00",
+  "base_printing_press_version": "4.36.2",
+  "summary": "reportedCollectionTotal reads QuickGO numberOfHits (pageInfo gives an exact last-page count or a ceiling), and the --all walker stops once the reported total or the last pageInfo page is reached.",
+  "reason": "QuickGO reports totals as numberOfHits and pageInfo{total=pages}. --all stopped after page 1, and on exact page-size multiples it requested a phantom page that QuickGO rejects with HTTP 400.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/cli/quickgo_regression_test.go"
+  ],
+  "markers": [
+    "\"numberOfHits\"",
+    "collectionWalkComplete"
+  ],
+  "validated_outcome": "Unit tests for mid page, last page and exact multiple; live go search --all at limits 88/100/176 returns 352/352 and annotation search --all returns 1043/1043; last pages report has_more false."
+}
