@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "apple-search-ads",
   "cli_name": "apple-search-ads-pp-cli",
-  "version": "2026.10.2",
-  "released_at": "2026-10-02T01:57:00Z",
-  "source_commit": "d616ff03c10cc0d57096472bdd5b3c6c37df433c",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "0d75409ead0c6fd42e2adcdd6cdb3db606a7a341",
   "printing_press_version": "4.19.0",
   "run_id": "20260529-060535",
   "changes": [
     {
-      "title": "fix(apple-search-ads): secure HTTP MCP and nested path IDs",
-      "pr": 2214,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2214",
-      "commit": "d616ff03c10cc0d57096472bdd5b3c6c37df433c"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (developer-tools)",
+      "pr": 2658,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2658",
+      "commit": "0d75409ead0c6fd42e2adcdd6cdb3db606a7a341"
     }
   ]
 }

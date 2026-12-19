@@ -31,15 +31,15 @@ func TestOpenReadOnly_AgainstDeleteJournalDB(t *testing.T) {
 		t.Fatalf("seeding writer: %v", err)
 	}
 	if _, err := writer.ExecContext(context.Background(), "CREATE TABLE smoke (id INTEGER PRIMARY KEY)"); err != nil {
-		writer.Close()
+		closeTestResource(t, writer)
 		t.Fatalf("seeding table: %v", err)
 	}
 	var jm string
 	if err := writer.QueryRowContext(context.Background(), "PRAGMA journal_mode").Scan(&jm); err != nil {
-		writer.Close()
+		closeTestResource(t, writer)
 		t.Fatalf("reading journal_mode after seed: %v", err)
 	}
-	writer.Close()
+	closeTestResource(t, writer)
 	if jm != "delete" {
 		t.Fatalf("test wiring: expected seeded DB to be in DELETE journal mode, got %q", jm)
 	}
@@ -48,7 +48,7 @@ func TestOpenReadOnly_AgainstDeleteJournalDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("OpenReadOnly against DELETE-journal DB: %v", err)
 	}
-	defer store.Close()
+	defer closeTestResource(t, store)
 
 	// Exercise the connection — driver pragmas apply at first-use time, so
 	// a failure to silently drop journal_mode(WAL) would surface here.

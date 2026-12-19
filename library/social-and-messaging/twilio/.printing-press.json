@@ -9,6 +9,12 @@
     "handle": "CleverAI-ZH",
     "name": "Stephan Stoeber"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "user",
   "spec_path": "https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json",
   "spec_format": "openapi3",

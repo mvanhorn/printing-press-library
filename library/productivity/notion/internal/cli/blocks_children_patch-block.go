@@ -32,6 +32,17 @@ func newBlocksChildrenPatchBlockCmd(flags *rootFlags) *cobra.Command {
 					return fmt.Errorf("required flag \"%s\" not set", "children")
 				}
 			}
+			// PATCH(children-append-position-object): Notion expects "position"
+			// as an object, so --position is parsed up front and applied to both
+			// the flag-built and the --stdin body.
+			var position map[string]any
+			if cmd.Flags().Changed("position") {
+				parsed, err := parseAppendPosition(bodyPosition)
+				if err != nil {
+					return usageErr(err)
+				}
+				position = parsed
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -59,9 +70,12 @@ func newBlocksChildrenPatchBlockCmd(flags *rootFlags) *cobra.Command {
 					}
 					body["children"] = parsedChildren
 				}
-				if bodyPosition != "" {
-					body["position"] = bodyPosition
+			}
+			if position != nil {
+				if body == nil {
+					body = map[string]any{}
 				}
+				body["position"] = position
 			}
 			data, statusCode, err := c.Patch(path, body)
 			if err != nil {
@@ -131,7 +145,7 @@ func newBlocksChildrenPatchBlockCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&bodyChildren, "children", "", "Children")
-	cmd.Flags().StringVar(&bodyPosition, "position", "", "Position")
+	cmd.Flags().StringVar(&bodyPosition, "position", "", "Where to insert: a block ID (insert after it), start, end, or a JSON position object")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	return cmd

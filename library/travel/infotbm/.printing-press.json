@@ -5,6 +5,12 @@
   "api_name": "infotbm",
   "display_name": "TBM Bordeaux",
   "cli_name": "infotbm-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "user",
   "printer": "pawlclawbot",
   "spec_path": "infotbm-spec.yaml",

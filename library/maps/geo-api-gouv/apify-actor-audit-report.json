@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/geo-api-gouv-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-013824-e8c89b18",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

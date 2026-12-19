@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "yir-pp-cli"
+display_name = "Yir"
+description = "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/yir-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+YIR_API_KEY = true

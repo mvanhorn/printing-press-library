@@ -1,0 +1,230 @@
+{
+  "api_name": "asin",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "Asin Node CLI (@asindev/cli)",
+      "url": "https://github.com/asindotdev/asin-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 13,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "Asin MCP server",
+      "url": "https://github.com/asindotdev/asin-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 11,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-09T12:24:15Z",
+  "novel_features": [
+    {
+      "name": "Good-price verdict",
+      "command": "verdict",
+      "description": "See where today's price sits against its 30, 90 and 365-day low, high and average, with a buy, wait or fair call.",
+      "rationale": "Computes windows and percentiles from the free price history instead of showing raw points.",
+      "example": "asin-pp-cli verdict B09DFCB66S --marketplace com --agent",
+      "why_it_matters": "Reach for it when asked whether a product is a good price right now; it costs no credit.",
+      "group": "Price judgment"
+    },
+    {
+      "name": "Watchlist drop hunt",
+      "command": "drops",
+      "description": "Rank every tracked product by how far it dropped, how close it is to its lowest price, and whether it is below target or back in stock.",
+      "rationale": "Joins the synced watchlist with stored price points, which no single API filter can combine.",
+      "example": "asin-pp-cli drops --near-low 5 --agent",
+      "why_it_matters": "Use it for 'what should I buy this week' across the whole watchlist without spending requests.",
+      "group": "Price judgment"
+    },
+    {
+      "name": "Bulk watch add",
+      "command": "watch add",
+      "description": "Add a list of ASINs or Amazon links in one go, skipping ones already tracked, with the credit cost shown first.",
+      "rationale": "Dedups against the local watchlist, derives targets from free history and caps spending with --max-credits.",
+      "example": "asin-pp-cli watch add B09DFCB66S B08N5WRWNW --target-rule p10:90d --max-credits 2",
+      "why_it_matters": "Use it when a user hands over several products to watch; it previews unless --apply, never re-adds a tracked product, and caps spending with --max-credits.",
+      "group": "Watchlist in bulk"
+    },
+    {
+      "name": "Bulk watch set",
+      "command": "watch set",
+      "description": "Pause, resume, retarget or change the check interval of many tracked products at once, with the monthly credit change shown first.",
+      "rationale": "Selects products from the local store and shows the monthly credit change before patching.",
+      "example": "asin-pp-cli watch set --where paused --resume",
+      "why_it_matters": "Use it for bulk watchlist changes instead of one update call per product; it previews unless --apply and reads the selection from the synced local watchlist.",
+      "group": "Watchlist in bulk"
+    },
+    {
+      "name": "Credit budget",
+      "command": "budget",
+      "description": "Know what the watchlist costs per month, how long the credits last, and what an interval change would save.",
+      "rationale": "Combines the account document with each tracked product's interval; burn and runway appear in no API response.",
+      "example": "asin-pp-cli budget --what-if-interval 1440 --agent",
+      "why_it_matters": "Use it before adding products or tightening intervals, and when asked about cost or credits.",
+      "group": "Cost control"
+    },
+    {
+      "name": "Offer diff",
+      "command": "offers diff",
+      "description": "See which sellers appeared or left, whether Amazon itself sells, and how the lowest new and used prices moved since the last look.",
+      "rationale": "Keeps every offers snapshot locally and compares the free last-known offers with the previous one.",
+      "example": "asin-pp-cli offers diff B09DFCB66S --marketplace com --agent",
+      "why_it_matters": "Use it for Buy Box and competitor monitoring; it only spends a credit with --fetch.",
+      "group": "Cost control"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Good-price verdict",
+      "command": "verdict",
+      "description": "See where today's price sits against its 30, 90 and 365-day low, high and average, with a buy, wait or fair call.",
+      "rationale": "Computes windows and percentiles from the free price history instead of showing raw points.",
+      "example": "asin-pp-cli verdict B09DFCB66S --marketplace com --agent",
+      "why_it_matters": "Reach for it when asked whether a product is a good price right now; it costs no credit.",
+      "group": "Price judgment"
+    },
+    {
+      "name": "Watchlist drop hunt",
+      "command": "drops",
+      "description": "Rank every tracked product by how far it dropped, how close it is to its lowest price, and whether it is below target or back in stock.",
+      "rationale": "Joins the synced watchlist with stored price points, which no single API filter can combine.",
+      "example": "asin-pp-cli drops --near-low 5 --agent",
+      "why_it_matters": "Use it for 'what should I buy this week' across the whole watchlist without spending requests.",
+      "group": "Price judgment"
+    },
+    {
+      "name": "Bulk watch add",
+      "command": "watch add",
+      "description": "Add a list of ASINs or Amazon links in one go, skipping ones already tracked, with the credit cost shown first.",
+      "rationale": "Dedups against the local watchlist, derives targets from free history and caps spending with --max-credits.",
+      "example": "asin-pp-cli watch add B09DFCB66S B08N5WRWNW --target-rule p10:90d --max-credits 2",
+      "why_it_matters": "Use it when a user hands over several products to watch; it previews unless --apply, never re-adds a tracked product, and caps spending with --max-credits.",
+      "group": "Watchlist in bulk"
+    },
+    {
+      "name": "Bulk watch set",
+      "command": "watch set",
+      "description": "Pause, resume, retarget or change the check interval of many tracked products at once, with the monthly credit change shown first.",
+      "rationale": "Selects products from the local store and shows the monthly credit change before patching.",
+      "example": "asin-pp-cli watch set --where paused --resume",
+      "why_it_matters": "Use it for bulk watchlist changes instead of one update call per product; it previews unless --apply and reads the selection from the synced local watchlist.",
+      "group": "Watchlist in bulk"
+    },
+    {
+      "name": "Credit budget",
+      "command": "budget",
+      "description": "Know what the watchlist costs per month, how long the credits last, and what an interval change would save.",
+      "rationale": "Combines the account document with each tracked product's interval; burn and runway appear in no API response.",
+      "example": "asin-pp-cli budget --what-if-interval 1440 --agent",
+      "why_it_matters": "Use it before adding products or tightening intervals, and when asked about cost or credits.",
+      "group": "Cost control"
+    },
+    {
+      "name": "Offer diff",
+      "command": "offers diff",
+      "description": "See which sellers appeared or left, whether Amazon itself sells, and how the lowest new and used prices moved since the last look.",
+      "rationale": "Keeps every offers snapshot locally and compares the free last-known offers with the previous one.",
+      "example": "asin-pp-cli offers diff B09DFCB66S --marketplace com --agent",
+      "why_it_matters": "Use it for Buy Box and competitor monitoring; it only spends a credit with --fetch.",
+      "group": "Cost control"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "ASIN_API_KEY"
+  },
+  "narrative": {
+    "display_name": "Asin",
+    "headline": "Amazon price tracking from the terminal: good-price verdicts from free history, bulk watchlists with a credit preview, and drops ranked across everything you track.",
+    "value_prop": "Every Asin endpoint as a command, plus verdict to judge a price against its real history, drops to rank the watchlist, watch add and watch set for bulk changes with a cost preview, budget for monthly burn and runway, and offers diff for seller changes. Prices, offers and the watchlist are kept in a local SQLite store for offline search.",
+    "quickstart": [
+      {
+        "command": "asin-pp-cli doctor",
+        "comment": "Check the install and that ASIN_API_KEY is set"
+      },
+      {
+        "command": "asin-pp-cli account",
+        "comment": "Plan, credits and free-plan requests left; this call is never counted"
+      },
+      {
+        "command": "asin-pp-cli amazon --query 'wireless earbuds' --select asin,title,price",
+        "comment": "Find the ASIN of a product (free, 30 searches an hour)"
+      },
+      {
+        "command": "asin-pp-cli verdict B09DFCB66S --marketplace com",
+        "comment": "Is today's price good? Uses the free price history"
+      },
+      {
+        "command": "asin-pp-cli budget",
+        "comment": "What the watchlist costs per month and how long the credits last"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 unauthorized",
+        "fix": "export ASIN_API_KEY=asin_... (create the key at https://www.asin.dev/app)"
+      },
+      {
+        "symptom": "HTTP 429 on search or history",
+        "fix": "Search allows 30 calls an hour and history 600; wait, or read stored data with asin-pp-cli drops"
+      },
+      {
+        "symptom": "Free plan request limit reached",
+        "fix": "Run asin-pp-cli account (not counted) to see api_requests_reset_at, or add a credit pack"
+      },
+      {
+        "symptom": "Product added but price is empty",
+        "fix": "The first check runs in the background: asin-pp-cli wait \u003cproduct-id\u003e"
+      }
+    ],
+    "when_to_use": "Use this CLI when a task involves Amazon prices: judging whether a price is good, watching products for drops or restocks, checking who sells a product and at what price, or managing an Asin watchlist and its credit cost. It suits agents because judgments come from free history and every paid call can be previewed.",
+    "anti_triggers": [
+      "Buying or checking out on Amazon",
+      "Amazon seller account operations (inventory, orders, listings): use an Amazon Seller tool",
+      "Scraping full product pages or reviews"
+    ],
+    "recipes": [
+      {
+        "title": "Is this a good price?",
+        "command": "asin-pp-cli verdict B09DFCB66S --marketplace com --days 30,90,365",
+        "explanation": "Low, high, average and percentile per window from the free history, with a buy/wait/fair call."
+      },
+      {
+        "title": "Best drops this week",
+        "command": "asin-pp-cli drops --near-low 5 --sort drop --agent --select asin,title,price,drop_pct",
+        "explanation": "Synced watchlist (run 'asin-pp-cli sync --resources products' first) ranked by drop, narrowed to the fields an agent needs."
+      },
+      {
+        "title": "Add several products safely",
+        "command": "asin-pp-cli watch add B09DFCB66S B08N5WRWNW --target-rule p10:90d --max-credits 2",
+        "explanation": "Previews which products are new or already tracked and the credit cost without spending anything; targets are read from the free history on --apply."
+      },
+      {
+        "title": "What changed in the offers",
+        "command": "asin-pp-cli offers diff B09DFCB66S --marketplace com",
+        "explanation": "Sellers added or gone, Amazon in or out, and lowest-price moves since the previous stored snapshot, free; the first run only stores a snapshot."
+      }
+    ],
+    "trigger_phrases": [
+      "is this a good price on amazon",
+      "track this amazon product",
+      "amazon price drops on my watchlist",
+      "who sells this asin",
+      "how many asin credits left",
+      "use asin",
+      "run asin"
+    ]
+  },
+  "homepage": "https://www.asin.dev"
+}

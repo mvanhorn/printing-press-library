@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -34,18 +35,19 @@ require an authenticated live call.`,
 }
 
 type meetingRow struct {
-	ID                  string   `json:"id"`
-	Title               string   `json:"title"`
-	StartedAt           string   `json:"started_at,omitempty"`
-	EndedAt             string   `json:"ended_at,omitempty"`
-	CreatedAt           string   `json:"created_at,omitempty"`
-	UpdatedAt           string   `json:"updated_at,omitempty"`
-	WorkspaceID         string   `json:"workspace_id,omitempty"`
-	TranscriptAvailable bool     `json:"transcript_available"`
-	Attendees           []string `json:"attendees,omitempty"`
-	DeletedAt           string   `json:"deleted_at,omitempty"`
-	CalendarEventID     string   `json:"calendar_event_id,omitempty"`
-	CreationSource      string   `json:"creation_source,omitempty"`
+	ID                  string             `json:"id"`
+	Title               string             `json:"title"`
+	StartedAt           string             `json:"started_at,omitempty"`
+	EndedAt             string             `json:"ended_at,omitempty"`
+	CreatedAt           string             `json:"created_at,omitempty"`
+	UpdatedAt           string             `json:"updated_at,omitempty"`
+	Recording           *granola.Recording `json:"recording"`
+	WorkspaceID         string             `json:"workspace_id,omitempty"`
+	TranscriptAvailable bool               `json:"transcript_available"`
+	Attendees           []string           `json:"attendees,omitempty"`
+	DeletedAt           string             `json:"deleted_at,omitempty"`
+	CalendarEventID     string             `json:"calendar_event_id,omitempty"`
+	CreationSource      string             `json:"creation_source,omitempty"`
 }
 
 func newMeetingsListCmd(flags *rootFlags) *cobra.Command {
@@ -81,7 +83,12 @@ Filters compose: --last 7d, --since DATE, --until DATE, --participant EMAIL,
 			if err != nil {
 				return usageErr(err)
 			}
-			rows, err := loadMeetings(cmd.Context(), from, to, participant, query, deleted, limit, offset)
+			var rows []meetingRow
+			if flags.dataSource == "live" {
+				rows, err = loadMeetingsLive(cmd.Context(), from, to, participant, query, deleted, limit, offset)
+			} else {
+				rows, err = loadMeetings(cmd.Context(), from, to, participant, query, deleted, limit, offset)
+			}
 			if err != nil {
 				return err
 			}
@@ -139,7 +146,7 @@ func loadMeetings(ctx context.Context, from, to time.Time, participant, query st
 		whereParts = append(whereParts, "(title LIKE ? OR notes_plain LIKE ?)")
 		args = append(args, "%"+query+"%", "%"+query+"%")
 	}
-	q := `SELECT id, title, started_at, ended_at, created_at, updated_at, workspace_id, transcript_available, COALESCE(deleted_at,''), COALESCE(calendar_event_id,''), COALESCE(creation_source,'') FROM meetings`
+	q := `SELECT id, title, started_at, ended_at, created_at, updated_at, workspace_id, transcript_available, COALESCE(deleted_at,''), COALESCE(calendar_event_id,''), COALESCE(creation_source,''), COALESCE(recording_json,'null') FROM meetings`
 	if len(whereParts) > 0 {
 		q += " WHERE " + strings.Join(whereParts, " AND ")
 	}
@@ -158,16 +165,24 @@ func loadMeetings(ctx context.Context, from, to time.Time, participant, query st
 	for rows.Next() {
 		var r meetingRow
 		var transcribed int
-		if err := rows.Scan(&r.ID, &r.Title, &r.StartedAt, &r.EndedAt, &r.CreatedAt, &r.UpdatedAt, &r.WorkspaceID, &transcribed, &r.DeletedAt, &r.CalendarEventID, &r.CreationSource); err != nil {
+		var recording string
+		if err := rows.Scan(&r.ID, &r.Title, &r.StartedAt, &r.EndedAt, &r.CreatedAt, &r.UpdatedAt, &r.WorkspaceID, &transcribed, &r.DeletedAt, &r.CalendarEventID, &r.CreationSource, &recording); err != nil {
 			return nil, err
 		}
 		r.TranscriptAvailable = transcribed == 1
+		if err := json.Unmarshal([]byte(recording), &r.Recording); err != nil ||
+			(r.Recording != nil && (r.Recording.DocumentID != r.ID || r.Recording.UpdatedAt != r.UpdatedAt || r.DeletedAt != "")) {
+			r.Recording = nil
+		}
 		// Attendees (one extra query — fine for paged result sizes).
-		ar, err := s.DB().QueryContext(ctx, `SELECT email FROM attendees WHERE meeting_id = ? ORDER BY email ASC`, r.ID)
+		ar, err := s.DB().QueryContext(ctx, `SELECT email, COALESCE(response_status,'') FROM attendees WHERE meeting_id = ? ORDER BY email ASC`, r.ID)
 		if err == nil {
 			for ar.Next() {
-				var e string
-				if err := ar.Scan(&e); err == nil && e != "" {
+				var e, response string
+				if err := ar.Scan(&e, &response); err == nil && e != "" {
+					if r.Recording != nil && strings.EqualFold(e, r.Recording.RecorderEmail) && strings.EqualFold(response, "declined") {
+						r.Recording = nil
+					}
 					r.Attendees = append(r.Attendees, e)
 				}
 			}
@@ -176,6 +191,186 @@ func loadMeetings(ctx context.Context, from, to time.Time, participant, query st
 		out = append(out, r)
 	}
 	return out, rows.Err()
+}
+
+// newMeetingsLiveClient is a test seam for --data-source live on meetings list.
+var newMeetingsLiveClient = granola.NewInternalClient
+
+func loadMeetingsLive(ctx context.Context, from, to time.Time, participant, query string, includeDeleted bool, limit, offset int) ([]meetingRow, error) {
+	ic, err := newMeetingsLiveClient()
+	if err != nil {
+		return nil, authErr(err)
+	}
+	const maxPages = 50
+	partLow := strings.ToLower(strings.TrimSpace(participant))
+	queryLow := strings.ToLower(strings.TrimSpace(query))
+
+	var matched []meetingRow
+	seen := map[string]struct{}{}
+	page := 0
+	for ; page < maxPages; page++ {
+		if err := ctx.Err(); err != nil {
+			return nil, apiErr(err)
+		}
+		env, err := ic.GetDocumentsPageContext(ctx, granola.DefaultDocumentsPageSize, page*granola.DefaultDocumentsPageSize, false)
+		if err != nil {
+			return nil, apiErr(err)
+		}
+		if len(env.Docs) == 0 {
+			break
+		}
+		allBeforeFrom := !from.IsZero()
+		for _, doc := range env.Docs {
+			if doc.ID == "" {
+				continue
+			}
+			if _, dup := seen[doc.ID]; dup {
+				continue
+			}
+			seen[doc.ID] = struct{}{}
+			startedAt, endedAt := granola.MeetingTimeWindow(&doc, nil)
+			ts := parseMeetingTime(startedAt)
+			if ts.IsZero() {
+				ts = parseMeetingTime(doc.CreatedAt)
+			}
+			if !from.IsZero() && (ts.IsZero() || !ts.Before(from)) {
+				allBeforeFrom = false
+			}
+			deletedAt := ""
+			if doc.DeletedAt != nil {
+				deletedAt = *doc.DeletedAt
+			}
+			if !includeDeleted && deletedAt != "" {
+				continue
+			}
+			if !from.IsZero() && (ts.IsZero() || ts.Before(from)) {
+				continue
+			}
+			if !to.IsZero() && (ts.IsZero() || ts.After(to)) {
+				continue
+			}
+			emails := collectDocAttendeeEmails(&doc)
+			if partLow != "" && !matchesDocParticipant(&doc, emails, partLow) {
+				continue
+			}
+			if queryLow != "" && !strings.Contains(strings.ToLower(doc.Title), queryLow) && !strings.Contains(strings.ToLower(doc.NotesPlain), queryLow) {
+				continue
+			}
+			calID := ""
+			if doc.GoogleCalendarEvent != nil {
+				calID = doc.GoogleCalendarEvent.ID
+			}
+			matched = append(matched, meetingRow{
+				ID:                  doc.ID,
+				Title:               doc.Title,
+				StartedAt:           startedAt,
+				EndedAt:             endedAt,
+				CreatedAt:           doc.CreatedAt,
+				UpdatedAt:           doc.UpdatedAt,
+				WorkspaceID:         doc.WorkspaceID,
+				TranscriptAvailable: doc.Transcribe,
+				Attendees:           emails,
+				DeletedAt:           deletedAt,
+				CalendarEventID:     calID,
+				CreationSource:      doc.CreationSource,
+			})
+		}
+		if len(env.Docs) < granola.DefaultDocumentsPageSize {
+			break
+		}
+		if allBeforeFrom {
+			break
+		}
+		if limit > 0 && to.IsZero() && len(matched) >= offset+limit {
+			break
+		}
+	}
+	if page == maxPages {
+		return nil, apiErr(fmt.Errorf("meetings list --data-source live: hit page cap (%d pages * %d per page); narrow with --since/--last or --limit", maxPages, granola.DefaultDocumentsPageSize))
+	}
+
+	sort.Slice(matched, func(i, j int) bool {
+		ti := parseMeetingTime(matched[i].StartedAt)
+		tj := parseMeetingTime(matched[j].StartedAt)
+		if !ti.Equal(tj) {
+			return ti.After(tj)
+		}
+		return matched[i].ID < matched[j].ID
+	})
+	if offset > 0 {
+		if offset >= len(matched) {
+			return []meetingRow{}, nil
+		}
+		matched = matched[offset:]
+	}
+	if limit > 0 && len(matched) > limit {
+		matched = matched[:limit]
+	}
+	return matched, nil
+}
+
+func parseMeetingTime(raw string) time.Time {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return time.Time{}
+	}
+	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, "2006-01-02"} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t.UTC()
+		}
+	}
+	return time.Time{}
+}
+
+func collectDocAttendeeEmails(doc *granola.Document) []string {
+	seen := map[string]struct{}{}
+	var out []string
+	add := func(email string) {
+		e := strings.ToLower(strings.TrimSpace(email))
+		if e == "" {
+			return
+		}
+		if _, ok := seen[e]; ok {
+			return
+		}
+		seen[e] = struct{}{}
+		out = append(out, e)
+	}
+	if doc.People != nil {
+		for _, p := range doc.People.Attendees {
+			add(p.Email)
+		}
+	}
+	if doc.GoogleCalendarEvent != nil {
+		for _, p := range doc.GoogleCalendarEvent.Attendees {
+			add(p.Email)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func matchesDocParticipant(doc *granola.Document, emails []string, needle string) bool {
+	for _, e := range emails {
+		if strings.Contains(e, needle) {
+			return true
+		}
+	}
+	if doc.People != nil {
+		for _, p := range doc.People.Attendees {
+			if strings.Contains(strings.ToLower(p.Name), needle) {
+				return true
+			}
+		}
+	}
+	if doc.GoogleCalendarEvent != nil {
+		for _, p := range doc.GoogleCalendarEvent.Attendees {
+			if strings.Contains(strings.ToLower(p.Name), needle) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func newMeetingsGetCmd(flags *rootFlags) *cobra.Command {

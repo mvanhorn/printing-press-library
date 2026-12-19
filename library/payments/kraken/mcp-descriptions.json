@@ -1,5 +1,0 @@
-{
-  "descriptions": {
-    "public_get-server-time": "Get Kraken's current server time. No parameters, no auth. Returns unixtime (seconds) and rfc1123 strings. Use it to check API reachability and to measure local clock skew before sending time-sensitive requests such as a since cursor."
-  }
-}

@@ -4,7 +4,9 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -24,13 +26,15 @@ func newNovelLobbyistsCoveredPositionsCmd(flags *rootFlags) *cobra.Command {
   lda-gov-pp-cli lobbyists covered-positions --client Boeing --limit 25 --agent
   lda-gov-pp-cli lobbyists covered-positions --position senate --db ./lda.db --csv`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true"},
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			// pp:data-source local
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would list covered positions from local filings")
+				if _, err := fmt.Fprintln(cmd.OutOrStdout(), "would list covered positions from local filings"); err != nil {
+					return err
+				}
 				return nil
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
@@ -42,7 +46,7 @@ func newNovelLobbyistsCoveredPositionsCmd(flags *rootFlags) *cobra.Command {
 			if db == nil {
 				return writeLDARows(cmd, flags, []map[string]any{}, []string{"lobbyist", "covered_position", "client", "registrant"})
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 			records, err := listLDARecords(db, "filings", 0)
 			if err != nil {
 				return fmt.Errorf("loading filings: %w", err)

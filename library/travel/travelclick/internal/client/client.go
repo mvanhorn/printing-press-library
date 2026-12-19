@@ -12,8 +12,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	enetxhttp "github.com/enetx/http"
-	"github.com/enetx/surf"
 	"html"
 	"io"
 	"math"
@@ -211,41 +209,7 @@ func isPathPlaceholderName(name string) bool {
 const maxIdleConnsPerHost = 32
 
 func newHTTPClient(timeout time.Duration, jar http.CookieJar, skipTLSVerify bool) *http.Client {
-	builder := surf.NewClient().
-		Builder().
-		Impersonate().
-		Chrome().
-		Timeout(timeout)
-	if !skipTLSVerify {
-		builder = builder.SecureTLS()
-	}
-	builder = builder.ForceHTTP2()
-	if jar == nil {
-		builder = builder.Session()
-	}
-	surfClient := builder.Build().Unwrap()
-	// Surf's underlying *http.Transport sets ResponseHeaderTimeout to
-	// its package default (10s in surf v1.x), which caps how long we
-	// wait for the FIRST response byte independent of the overall
-	// client Timeout. Slow-streaming endpoints (RAG queries, LLM
-	// completions, server-side rendering) routinely take longer than
-	// that to emit headers; without this override the user-facing
-	// --timeout flag has no effect on transport-layer cutoffs and
-	// requests fail with "net/http: timeout awaiting response headers"
-	// at the package default regardless of --timeout. Override so the
-	// transport-layer ceiling tracks the user's intent.
-	// surf's GetTransport returns *enetxhttp.Transport (surf's HTTP fork
-	// used for browser-impersonate features), NOT *net/http.Transport,
-	// so the assertion targets the enetx package's Transport type.
-	if t, ok := surfClient.GetTransport().(*enetxhttp.Transport); ok {
-		t.ResponseHeaderTimeout = timeout
-	}
-	httpClient := surfClient.Std()
-	httpClient.Timeout = timeout
-	if jar != nil {
-		httpClient.Jar = jar
-	}
-	return httpClient
+	return newChromeHTTPClient(timeout, jar, skipTLSVerify)
 }
 
 // RateLimitAuto is the default --rate-limit value: a negative sentinel meaning

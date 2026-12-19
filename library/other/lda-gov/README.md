@@ -7,6 +7,21 @@ Search the official Lobbying Disclosure Act API, sync public filings into SQLite
 Learn more at [LDA.gov](https://www.senate.gov/legislative/opr.htm).
 
 Created by [@mherzog4](https://github.com/mherzog4) (Mherzog4).
+Contributors: [@febsi29](https://github.com/febsi29) (jyun-ming).
+
+## Health checks
+
+The doctor makes a fresh read of one filing from the API. It reports failed
+access, missing endpoints and known bot challenges as API errors; a response from
+the host alone does not establish that the service is usable. A successful probe
+does not verify every endpoint or permission.
+
+By default, doctor reports health without failing the command. To make API errors
+fail an automated check:
+
+```bash
+lda-gov-pp-cli doctor --json --fail-on error
+```
 
 ## Install
 

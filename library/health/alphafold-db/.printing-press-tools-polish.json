@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T09:34:44.151082Z",
-  "cli_dir": "\u003ccli-dir\u003e/alphafold-db-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 10,
-    "captured": "2026-12-05T09:30:06.73461Z"
-  }
-}

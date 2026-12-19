@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/rubygems-pp-cli
-/rubygems-pp-cli.exe
-/rubygems-pp-mcp
-/rubygems-pp-mcp.exe
-/bin/
-/build/
-/dist/

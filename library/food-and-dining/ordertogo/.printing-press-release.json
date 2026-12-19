@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "ordertogo",
   "cli_name": "ordertogo-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-01T22:45:57Z",
-  "source_commit": "ab5416bac3b83579a5d18a9332141b2660c4ff24",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:02:23Z",
+  "source_commit": "0d484548cbca96edfcc9e1768b7857c0022c2945",
   "printing_press_version": "4.2.2",
   "run_id": "20260510-083403",
   "changes": [
     {
-      "title": "Reuse a durable request ID for uncertain OrderToGo checkouts",
-      "pr": 2127,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2127",
-      "commit": "ab5416bac3b83579a5d18a9332141b2660c4ff24"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (10 CLIs on the govulncheck dep floors)",
+      "pr": 2666,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2666",
+      "commit": "0d484548cbca96edfcc9e1768b7857c0022c2945"
     }
   ]
 }

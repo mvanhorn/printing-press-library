@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "capcut",
+  "cli_name": "capcut-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-09T09:58:05Z",
+  "source_commit": "ef043c570c17ff97c58e5e9eddbe3f0666888069",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261201-064108-6747480a",
+  "changes": [
+    {
+      "title": "feat(capcut): add capcut",
+      "pr": 2649,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2649",
+      "commit": "ef043c570c17ff97c58e5e9eddbe3f0666888069"
+    }
+  ]
+}

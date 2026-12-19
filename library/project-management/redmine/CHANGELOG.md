@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-06
+
+- fix(library): drop dead enetx/surf so go install works (#2508).
+
 ## 2026.10.1 - 2026-10-07
 
 - fix(redmine): replace REDMINE_URL with REDMINE_BASE_URL in docs and spec (#2276).

@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/tfl-pp-cli
-/tfl-pp-cli.exe
-/tfl-pp-mcp
-/tfl-pp-mcp.exe
-/bin/
-/build/
-/dist/

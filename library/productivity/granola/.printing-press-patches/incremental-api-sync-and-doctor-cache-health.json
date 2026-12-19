@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "id": "incremental-api-sync-and-doctor-cache-health",
+  "applied_at": "2026-12-11",
+  "base_run_id": "20260511-211333",
+  "base_printing_press_version": "4.4.0",
+  "summary": "Replace full-account auto-refresh paging with /v1/get-document-set delta hydration, propagate context cancellation with commit headroom, commit transcript_fetch_state atomically with orphan self-healing, honor --data-source live in meetings list, and report CLI-session API sync freshness cleanly in sync_state.json and doctor.",
+  "reason": "On accounts with 1,800+ meetings and migrated desktop cache keys, every read command's 30s auto-refresh paged all /v2/get-documents pages without ctx cancellation (~32s), causing SyncFromCacheWithOptions to abort with context deadline exceeded while HydrateTranscriptsFromAPI had already committed transcript_fetch_state (orphaning transcripts). Meanwhile doctor evaluated cache freshness solely from abandoned public-API sync_state rows (folders, notes, notes:auto_refresh_detail) and sync_state.json had no explicit last_api_sync_at/status fields.",
+  "files": [
+    "internal/granola/internalapi.go",
+    "internal/granola/workos.go",
+    "internal/granola/api_documents.go",
+    "internal/granola/api_documents_test.go",
+    "internal/granola/api_catalog.go",
+    "internal/granola/api_transcripts.go",
+    "internal/granola/api_transcripts_test.go",
+    "internal/granola/store_sync.go",
+    "internal/granola/syncstate.go",
+    "internal/cli/autorefresh.go",
+    "internal/cli/granola_helpers.go",
+    "internal/cli/sync_cache.go",
+    "internal/cli/sync_cache_catalog_test.go",
+    "internal/cli/meetings.go",
+    "internal/cli/meetings_test.go",
+    "internal/cli/doctor.go",
+    "internal/cli/doctor_encrypted_store.go",
+    "internal/cli/doctor_encrypted_store_test.go"
+  ],
+  "validated_outcome": "go vet and full go test ./... pass; live verification against Granola desktop 7.934.1 APIs confirmed /v1/get-document-set + /v1/get-documents-batch delta sync drops auto-refresh from 32s timeout to ~1-2s, recovers missing meetings and orphaned transcripts, and doctor reports fresh cache status with explicit API sync telemetry."
+}

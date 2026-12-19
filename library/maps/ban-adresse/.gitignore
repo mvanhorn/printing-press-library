@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/ban-adresse-pp-cli
-/ban-adresse-pp-cli.exe
-/ban-adresse-pp-mcp
-/ban-adresse-pp-mcp.exe
-/bin/
-/build/
-/dist/

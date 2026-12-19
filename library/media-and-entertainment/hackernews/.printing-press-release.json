@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "hackernews",
   "cli_name": "hackernews-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-30T14:37:45Z",
-  "source_commit": "fcf1e73bcde1ee907cfe778243c984fa2a456d7a",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "854573484be22d83b46f3db91f429be1dbeedad6",
   "printing_press_version": "3.9.0",
   "run_id": "20260504-190931",
   "changes": [
     {
-      "title": "fix(hackernews): fetch full story items during sync",
-      "pr": 2410,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2410",
-      "commit": "fcf1e73bcde1ee907cfe778243c984fa2a456d7a"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (media-and-entertainment)",
+      "pr": 2660,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2660",
+      "commit": "854573484be22d83b46f3db91f429be1dbeedad6"
     }
   ]
 }

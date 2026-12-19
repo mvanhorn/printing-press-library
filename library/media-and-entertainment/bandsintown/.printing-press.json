@@ -9,6 +9,12 @@
     "handle": "4.5.2",
     "name": "printing-press"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "user",
   "printer": "4.5.2",
   "printer_name": "printing-press",

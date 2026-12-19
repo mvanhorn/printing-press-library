@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T09:17:54.464483Z",
-  "cli_dir": "\u003ccli-dir\u003e/npi-registry-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 10,
-    "captured": "2026-12-05T09:14:32.445176Z"
-  }
-}

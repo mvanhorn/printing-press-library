@@ -1,0 +1,8 @@
+{
+  "descriptions": {
+    "usage_usage": "Read the credit balance and usage of the Veille account behind the API key. No parameters. Returns credits given, consumed and remaining with percent used, subscription and pack totals, the billing period and renewal date, the key's alias, quotas and per-second/per-minute rate limits, and the account name. Call it before a large batch to check that the remaining credits cover the run.",
+    "stats_stats": "Read infrastructure health for one Veille API family or endpoint over the last hour. Takes engine (for example vat), path (for example /v1/vat) or both; the API needs at least one. Returns health, success_rate, avg_response_time_ms and the window. Not scoped to your account; HTTP 403 means the feature is not enabled on the account and support must activate it.",
+    "veille-jobs_id": "Poll a background job started with is_async=true on any Veille check. Required: id (the job_id from the 202 answer). Polling costs no credits. Returns status, progress (0-100), endpoint, timestamps, duration_ms and, once status is terminal (CompletedJob, Error, NotFound or BadRequest), the check's result.",
+    "vat_rates": "Get the day's ECB exchange rates for a base currency. Optional: base (ISO 4217 code, default EUR) and symbols (comma-separated targets such as USD,GBP,JPY); fields, is_async and soft_fail work as on the other checks. Returns base, the ECB date and a rates map of currency code to rate. Costs 1 credit per call."
+  }
+}

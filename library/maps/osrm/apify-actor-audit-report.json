@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/osrm-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-031030-579ba170",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

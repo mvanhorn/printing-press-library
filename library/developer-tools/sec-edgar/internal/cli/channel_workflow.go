@@ -39,7 +39,7 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 
   # Full re-archive (ignore previous sync state)
   sec-edgar-pp-cli workflow archive --full`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (resultErr error) {
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -53,7 +53,7 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 			if err != nil {
 				return fmt.Errorf("opening store: %w", err)
 			}
-			defer s.Close()
+			defer closeInto(s, &resultErr)
 
 			resources := []string{}
 			totalSynced := 0
@@ -67,7 +67,9 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 					}
 				}
 
-				fmt.Fprintf(cmd.ErrOrStderr(), "Syncing %s...\n", resource)
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "Syncing %s...\n", resource); err != nil {
+					return err
+				}
 
 				params := map[string]string{"limit": "100"}
 				if cursor != "" {
@@ -78,14 +80,18 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 				for {
 					data, fetchErr := c.Get("/"+resource, params)
 					if fetchErr != nil {
-						fmt.Fprintf(cmd.ErrOrStderr(), "  warning: %s: %v\n", resource, fetchErr)
+						if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  warning: %s: %v\n", resource, fetchErr); err != nil {
+							return err
+						}
 						break
 					}
 					var items []json.RawMessage
 					if err := json.Unmarshal(data, &items); err != nil {
 						// Might be a single object, not array
 						if err := s.Upsert(resource, resource+"-singleton", data); err != nil {
-							fmt.Fprintf(cmd.ErrOrStderr(), "  warning: store %s: %v\n", resource, err)
+							if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  warning: store %s: %v\n", resource, err); err != nil {
+								return err
+							}
 						}
 						count++
 						break
@@ -97,13 +103,17 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 						var obj struct {
 							ID string `json:"id"`
 						}
-						json.Unmarshal(item, &obj)
+						if err := json.Unmarshal(item, &obj); err != nil {
+							return fmt.Errorf("decoding archived %s item: %w", resource, err)
+						}
 						id := obj.ID
 						if id == "" {
 							id = fmt.Sprintf("%s-%d", resource, count)
 						}
 						if err := s.Upsert(resource, id, item); err != nil {
-							fmt.Fprintf(cmd.ErrOrStderr(), "  warning: store %s/%s: %v\n", resource, id, err)
+							if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  warning: store %s/%s: %v\n", resource, id, err); err != nil {
+								return err
+							}
 						}
 						cursor = id
 						count++
@@ -115,10 +125,14 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 				}
 
 				if count > 0 {
-					s.SaveSyncState(resource, cursor, count)
+					if err := s.SaveSyncState(resource, cursor, count); err != nil {
+						return fmt.Errorf("saving %s sync state: %w", resource, err)
+					}
 				}
 				totalSynced += count
-				fmt.Fprintf(cmd.ErrOrStderr(), "  %s: %d items\n", resource, count)
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  %s: %d items\n", resource, count); err != nil {
+					return err
+				}
 			}
 
 			if flags.asJSON {
@@ -132,7 +146,9 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 				})
 			}
 
-			fmt.Fprintf(cmd.OutOrStdout(), "Archived %d items across %d resources to %s\n", totalSynced, len(resources), dbPath)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Archived %d items across %d resources to %s\n", totalSynced, len(resources), dbPath); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
@@ -155,7 +171,7 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 
   # Show status as JSON
   sec-edgar-pp-cli workflow status --json`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (resultErr error) {
 			if dbPath == "" {
 				dbPath = defaultDBPath("sec-edgar-pp-cli")
 			}
@@ -163,7 +179,7 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("opening store: %w", err)
 			}
-			defer s.Close()
+			defer closeInto(s, &resultErr)
 
 			status, err := s.Status()
 			if err != nil {
@@ -177,18 +193,28 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			if len(status) == 0 {
-				fmt.Fprintln(cmd.OutOrStdout(), "No archived data. Run 'workflow archive' to sync.")
+				if _, err := fmt.Fprintln(cmd.OutOrStdout(), "No archived data. Run 'workflow archive' to sync."); err != nil {
+					return err
+				}
 				return nil
 			}
 
-			fmt.Fprintln(cmd.OutOrStdout(), "Archive Status:")
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "Archive Status:"); err != nil {
+				return err
+			}
 			total := 0
 			for resource, count := range status {
-				fmt.Fprintf(cmd.OutOrStdout(), "  %-30s %d items\n", resource, count)
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  %-30s %d items\n", resource, count); err != nil {
+					return err
+				}
 				total += count
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "\n  Total: %d items\n", total)
-			fmt.Fprintf(cmd.OutOrStdout(), "  Store: %s\n", dbPath)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n  Total: %d items\n", total); err != nil {
+				return err
+			}
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Store: %s\n", dbPath); err != nil {
+				return err
+			}
 			return nil
 		},
 	}

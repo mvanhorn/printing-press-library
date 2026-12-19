@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/veille-pp-cli
+/veille-pp-cli.exe
+/veille-pp-mcp
+/veille-pp-mcp.exe
+/bin/
+/build/
+/dist/

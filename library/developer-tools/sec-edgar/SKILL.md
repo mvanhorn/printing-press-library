@@ -130,13 +130,20 @@ These capabilities aren't available in any other tool for this API.
 
 **facts** — XBRL financial facts (data.sec.gov)
 
-- `sec-edgar-pp-cli facts company` — Get all XBRL facts for a company across every reporting period
+- `sec-edgar-pp-cli facts company [cik]` — Get all XBRL facts for a company across every reporting period; accepts the positional CIK or `--cik`
 - `sec-edgar-pp-cli facts frame` — Get one XBRL concept value reported by every public filer for one period (cross-company slice)
 - `sec-edgar-pp-cli facts get` — Get a single XBRL concept time series for one company (one tag across all of its filings)
 
 **submissions** — Filer (company) filing history
 
-- `sec-edgar-pp-cli submissions <cik>` — Get full submissions history for a filer by 10-digit zero-padded CIK
+- `sec-edgar-pp-cli submissions [cik]` — Get full submissions history for a filer; accepts the positional CIK or `--cik`
+
+Both commands normalize numeric CIKs to ten digits and accept a `CIK` prefix. If both forms are supplied, they must identify the same company. Empty, invalid, conflicting, or excess inputs return a usage error before making an API request.
+
+```bash
+sec-edgar-pp-cli facts company --cik 320193 --json
+sec-edgar-pp-cli submissions --cik 0000320193 --json
+```
 
 
 ### Finding the right command

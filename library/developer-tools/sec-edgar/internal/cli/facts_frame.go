@@ -23,7 +23,9 @@ func newFactsFrameCmd(flags *rootFlags) *cobra.Command {
 		Example:     "  sec-edgar-pp-cli facts frame --taxonomy us-gaap --tag Revenues --unit USD --period CY2024Q1",
 		Annotations: map[string]string{"pp:endpoint": "facts.frame", "pp:method": "GET", "pp:path": "/api/xbrl/frames/{taxonomy}/{tag}/{unit}/{period}.json", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if !cmd.Flags().Changed("taxonomy") && !flags.dryRun {
+			// --taxonomy defaults to us-gaap (matching cross-section); only an
+			// explicitly empty value is rejected.
+			if flagTaxonomy == "" && !flags.dryRun {
 				return fmt.Errorf("required flag \"%s\" not set", "taxonomy")
 			}
 			if !cmd.Flags().Changed("tag") && !flags.dryRun {
@@ -88,7 +90,7 @@ func newFactsFrameCmd(flags *rootFlags) *cobra.Command {
 			return printOutputWithFlags(cmd.OutOrStdout(), data, flags)
 		},
 	}
-	cmd.Flags().StringVar(&flagTaxonomy, "taxonomy", "", "Taxonomy: us-gaap, dei, ifrs-full, srt")
+	cmd.Flags().StringVar(&flagTaxonomy, "taxonomy", "us-gaap", "Taxonomy: us-gaap, dei, ifrs-full, srt")
 	cmd.Flags().StringVar(&flagTag, "tag", "", "XBRL element name")
 	cmd.Flags().StringVar(&flagUnit, "unit", "", "Unit of measure: USD, USD/shares, shares, pure, etc.")
 	cmd.Flags().StringVar(&flagPeriod, "period", "", "Period code: CY2024Q1I (instantaneous), CY2024Q1 (quarterly average), CY2024 (annual)")

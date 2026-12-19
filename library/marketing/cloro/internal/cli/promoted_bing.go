@@ -22,7 +22,7 @@ func newBingPromotedCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "bing",
 		Short:       "Extract structured data from Bing Search: organic results and optional AI Overview",
-		Long:        "Extract structured data from Bing Search: organic results and optional AI Overview.\n\nThe query can have a maximum of 3,500 characters after URL encoding, so fewer characters for non-Latin scripts. The country picks Bing's market. Costs 3 credits, plus 2 for a sync request and 2 for the AI Overview.",
+		Long:        "Extract structured data from Bing Search: organic results and optional AI Overview.\n\nThe query can have a maximum of 3,500 characters after URL encoding, so fewer characters for non-Latin scripts. The country picks Bing's market. Costs 3 credits, plus 2 for the AI Overview.",
 		Example:     "  cloro-pp-cli bing --query \"best running shoes for flat feet\" --country US",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "bing.bing", "pp:method": "POST", "pp:path": "/v1/monitor/bing", "mcp:read-only": "true", "pp:requires-input": "true"},

@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "instagram",
   "cli_name": "instagram-pp-cli",
-  "version": "2026.9.2",
-  "released_at": "2026-09-29T08:55:27Z",
-  "source_commit": "fb7b3da2f0c1a3b15f1d8fb61f291c9b0d9b0f99",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "c303a8ba45cb08a20f131bceaba37001bf340bf6",
   "printing_press_version": "4.20.1",
   "run_id": "20260606-183021",
   "changes": [
     {
-      "title": "fix(instagram): follow Graph cursors for media list --all",
-      "pr": 2079,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2079",
-      "commit": "fb7b3da2f0c1a3b15f1d8fb61f291c9b0d9b0f99"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (sales-and-crm, social-and-messaging)",
+      "pr": 2665,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2665",
+      "commit": "c303a8ba45cb08a20f131bceaba37001bf340bf6"
     }
   ]
 }

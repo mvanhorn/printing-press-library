@@ -1,7 +1,6 @@
 package navitime
 
 import (
-	"github.com/enetx/surf"
 	"net/http"
 	"time"
 )
@@ -9,12 +8,7 @@ import (
 // NewHTTPClient supplies the verified Firefox transport without cookies/auth.
 // Callers set their own redirect policy; the provider refuses redirects.
 func NewHTTPClient(timeout time.Duration) (*http.Client, error) {
-	c, err := surf.NewClient().Builder().Impersonate().Firefox().Timeout(timeout).Build().Result()
-	if err != nil {
-		return nil, err
-	}
-	std := c.Std()
-	std.Timeout = timeout
+	std := newFirefoxHTTPClient(timeout, nil, false)
 	std.Jar = nil
 	return std, nil
 }

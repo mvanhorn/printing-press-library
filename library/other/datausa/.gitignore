@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/datausa-pp-cli
-/datausa-pp-cli.exe
-/datausa-pp-mcp
-/datausa-pp-mcp.exe
-/bin/
-/build/
-/dist/

@@ -53,7 +53,7 @@ func newChannelsMessagesListCmd(flags *rootFlags) *cobra.Command {
 				"before": formatCLIParamValue(flagBefore),
 				"after":  formatCLIParamValue(flagAfter),
 				"limit":  formatCLIParamValue(flagLimit),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "before", paginationTypeSnowflake, "limit", 100, "id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

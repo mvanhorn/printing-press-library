@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "id": "spend-reimbursements-receipts-and-page-cursor-pagination",
+  "applied_at": "2026-12-16",
+  "base_run_id": "20260506-161557",
+  "base_printing_press_version": "3.10.0",
+  "summary": "Mercury list endpoints page three ways and --all must follow each: {<resource>: [...], page: {nextPage}} via start_after, account transactions via offset (their 'total' is the page's row count, not the overall count), and treasury transactions via a numeric cursor. Reimbursements, receipts and transaction attachment upload-URL endpoints are hand-added; their review-state writes and --stdin stay off MCP.",
+  "reason": "The generic pager only read fixed keys like data/items, so every Mercury --all returned 0 rows after one page. Extracting the rows also made write-through cache them, so lists that shared a resource key (recipient attachments, AR customers and invoice attachments) need their own namespaces. The /spend and /attachments endpoints postdate the archived spec, reimbursement update replaces every field (so update must read then overlay), and self-approval in a single-admin org would let an MCP agent pay itself.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/cli/paginated_get_test.go",
+    "internal/cli/reimbursements.go",
+    "internal/cli/receipts.go",
+    "internal/cli/transaction_attachments.go",
+    "internal/cli/transaction_attachments_upload-url.go",
+    "internal/cli/spend_commands_test.go",
+    "internal/cli/root.go",
+    "SKILL.md",
+    "README.md",
+    "internal/cli/recipients_list-attachments.go",
+    "internal/cli/ar_list-customers.go",
+    "internal/cli/ar_get-customer.go",
+    "internal/cli/ar_get-attachment.go",
+    "internal/cli/ar_list-invoice-attachments.go",
+    "internal/cli/cache_namespace_test.go",
+    "internal/mcp/cobratree/typemap.go",
+    "internal/mcp/cobratree/typemap_test.go"
+  ],
+  "validated_outcome": "Live: transactions, accounts and account transactions --all returned 0 rows on the base build and now return the same rows as the unpaged call, unique across pages at a small --limit (offset paging on account transactions included); a pp-test reimbursement was created, updated, canceled and read back."
+}

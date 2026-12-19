@@ -20,6 +20,7 @@ func newDatabasesQueryCmd(flags *rootFlags) *cobra.Command {
 	var filterJSON string
 	var sortJSON string
 	var limit int
+	var legacyLimit int
 	var startCursor string
 
 	cmd := &cobra.Command{
@@ -30,7 +31,7 @@ func newDatabasesQueryCmd(flags *rootFlags) *cobra.Command {
   notion-pp-cli databases query 21ef2ab1-3bb8-80d3-86e2-fa66a1a7938a
   notion-pp-cli databases query 21ef2ab1-3bb8-80d3-86e2-fa66a1a7938a --json
   notion-pp-cli databases query 21ef2ab1-3bb8-80d3-86e2-fa66a1a7938a --sort '[{"timestamp":"last_edited_time","direction":"descending"}]'
-  notion-pp-cli databases query 21ef2ab1-3bb8-80d3-86e2-fa66a1a7938a --limit 10 --json --select results`, "\n"),
+  notion-pp-cli databases query 21ef2ab1-3bb8-80d3-86e2-fa66a1a7938a --page-size 10 --json --select results`, "\n"),
 		Annotations: map[string]string{
 			"mcp:read-only": "true",
 		},
@@ -70,6 +71,21 @@ func newDatabasesQueryCmd(flags *rootFlags) *cobra.Command {
 					return fmt.Errorf("invalid --sort JSON: %w", err)
 				}
 				body["sorts"] = s
+			}
+			// PATCH(notion-page-size-flags-are-int): --page-size is the flag name
+			// every other paginated command uses; --limit stays as a hidden alias
+			// so existing scripts and saved profiles keep working. A flag typed
+			// on the command line beats a profile value; a profile value for
+			// either name applies when neither flag was typed.
+			pageSizeSet := cmd.Flags().Changed("page-size")
+			limitSet := cmd.Flags().Changed("limit")
+			switch {
+			case pageSizeSet && limitSet && legacyLimit != limit:
+				return usageErr(fmt.Errorf("--limit is an alias for --page-size; pass only one (got --page-size %d and --limit %d)", limit, legacyLimit))
+			case limitSet && !pageSizeSet:
+				limit = legacyLimit
+			case !pageSizeSet && !limitSet && limit == 0:
+				limit = legacyLimit
 			}
 			if limit > 0 {
 				body["page_size"] = limit
@@ -146,7 +162,9 @@ func newDatabasesQueryCmd(flags *rootFlags) *cobra.Command {
 
 	cmd.Flags().StringVar(&filterJSON, "filter", "", "Filter as JSON (Notion filter object)")
 	cmd.Flags().StringVar(&sortJSON, "sort", "", "Sorts as JSON array (e.g. '[{\"timestamp\":\"last_edited_time\",\"direction\":\"descending\"}]')")
-	cmd.Flags().IntVar(&limit, "limit", 0, "Max records to return (default: Notion's page size of 100)")
+	cmd.Flags().IntVar(&limit, "page-size", 0, "Records per page (default: Notion's page size of 100)")
+	cmd.Flags().IntVar(&legacyLimit, "limit", 0, "Alias for --page-size")
+	_ = cmd.Flags().MarkHidden("limit")
 	cmd.Flags().StringVar(&startCursor, "start-cursor", "", "Pagination cursor from a previous response")
 
 	return cmd

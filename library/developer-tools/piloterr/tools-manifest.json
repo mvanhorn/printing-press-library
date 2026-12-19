@@ -1,0 +1,2065 @@
+{
+  "api_name": "piloterr",
+  "base_url": "https://api.piloterr.com",
+  "description": "Piloterr's web scraping API from the terminal, plus crawl escalation, one-command domain enrichment, credit estimates and a local cache that stops you paying twice.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "mcp": {
+    "endpoint_tools": "hidden",
+    "orchestration": "code"
+  },
+  "auth": {
+    "type": "api_key",
+    "header": "x-api-key",
+    "in": "header",
+    "env_vars": [
+      "PILOTERR_API_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "PILOTERR_API_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "amazon_product",
+      "description": "Efficiently extract product details from Amazon for dynamic retail insights, including price, stock, features, and seller data. **Credit cost:** 1 credit per call. Required: query. Optional: domain (default: com), is_async (default: false), soft_fail (default: false). Returns the AmazonProductResponse.",
+      "method": "GET",
+      "path": "/v2/amazon/product",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Amazon product ASIN (Amazon Standard Identification Number) to retrieve full product details for. **Example:** B0EXAMPLE1 **Notes:** - **The ASIN is a 10-character alphanumeric code** found in the Amazon product URL (e.g. `amazon.com/dp/B0EXAMPLE1`). - Each ASIN is unique to a specific product and marketplace.",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Amazon domain extension to query. Controls which Amazon marketplace is targeted. - `com`: Amazon United States (default) - `fr`: Amazon France - `de`: Amazon Germany - `co.uk`: Amazon United Kingdom - `it`: Amazon Italy - `es`: Amazon Spain - `ca`: Amazon Canada - `co.jp`: Amazon Japan - `com.br`: Amazon Brazil - `com.mx`: Amazon Mexico - `in`: Amazon India"
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "amazon_product-offer",
+      "description": "Efficiently extract details of third-party seller offers for any Amazon product across multiple marketplaces. **Credit cost:** 1 credit per call. Required: query. Optional: domain (default: com), page (default: 1), is_async (default: false) (plus 1 more). Returns array of AmazonProductOfferItem.",
+      "method": "GET",
+      "path": "/v2/amazon/product/offer",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Amazon product ASIN (Amazon Standard Identification Number) to retrieve third-party seller offers for. **Example:** B0EXAMPLE1 **Notes:** - **The ASIN is a 10-character alphanumeric code** visible in the product URL on Amazon (e.g. `amazon.com/dp/B0EXAMPLE1`). - Only products with active third-party offers will return results: products sold exclusively by Amazon may return an empty list.",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Amazon domain extension to query. Controls which Amazon marketplace is targeted. - `com`: Amazon United States (default) - `fr`: Amazon France - `de`: Amazon Germany - `co.uk`: Amazon United Kingdom - `it`: Amazon Italy - `es`: Amazon Spain - `ca`: Amazon Canada - `co.jp`: Amazon Japan - `com.br`: Amazon Brazil - `com.mx`: Amazon Mexico - `in`: Amazon India"
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number for paginated offer results. **Note:** Use this parameter to paginate through multiple pages of offers when a product has many third-party sellers."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "amazon_search",
+      "description": "Efficiently scrape Amazon search results for real-time product data and insights across multiple Amazon marketplaces. **Credit cost:** 1 credit per call. Required: query. Optional: domain (default: com), page (default: 1), is_async (default: false) (plus 1 more). Returns array of AmazonSearchItem.",
+      "method": "GET",
+      "path": "/v2/amazon/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Keyword or phrase to search for products on Amazon. **Example:** playstation 5 **Notes:** - Searches are performed against the marketplace set by the `domain` parameter. - Results include both organic and sponsored (ad) listings. - Combine with `page` to retrieve more results beyond the first page.",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Amazon domain extension to query. Controls which Amazon marketplace is searched. - `com`: Amazon United States (default) - `fr`: Amazon France - `de`: Amazon Germany - `co.uk`: Amazon United Kingdom - `it`: Amazon Italy - `es`: Amazon Spain - `ca`: Amazon Canada - `co.jp`: Amazon Japan - `com.br`: Amazon Brazil - `com.mx`: Amazon Mexico - `in`: Amazon India"
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number for paginated search results. Each page returns up to 60 results."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "bing_search",
+      "description": "Scrape real-time Bing search results with full control over location, language, and pagination. **Credit cost:** 1 credit per call. Required: query. Optional: page, num, location (plus 6 more). Returns the BingSearchResponse.",
+      "method": "GET",
+      "path": "/v2/bing/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The search query to execute on Bing. Supports all Bing advanced search operators. **Examples:** - `openai`: standard keyword search - `site:github.com python scraper`: restrict results to a specific domain - `intitle:'openai'`: match the page title - `inurl:blog python`: match part of the URL **Example:** openai",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number of results to retrieve. Used for pagination. - `1`: First page (default) - `2`: Second page - `3`: Third page, etc."
+        },
+        {
+          "name": "num",
+          "type": "float",
+          "location": "query",
+          "description": "Number of results per page. **Minimum:** `10`, **Maximum:** `50`. **Note:** This parameter is only a suggestion and might not reflect the actual number of results returned."
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "location": "query",
+          "description": "City or region from which the search should originate. If multiple locations match, the most popular one is selected. **Note:** Cannot be used together with `lat`/`lon`. It is recommended to specify location at the city level. **Example:** Austin"
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "GPS latitude coordinate for the search origin. **Example:** 48.8566"
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "GPS longitude coordinate for the search origin. **Example:** 2.3522"
+        },
+        {
+          "name": "mkt",
+          "type": "string",
+          "location": "query",
+          "description": "Market code combining language and country, in the form `\u003clanguage\u003e-\u003ccountry\u003e`. Defines where the results come from. - `en-US`: English, United States (default) - `fr-FR`: French, France - `de-DE`: German, Germany - `es-ES`: Spanish, Spain **Note:** Cannot be used together with `cc`."
+        },
+        {
+          "name": "cc",
+          "type": "string",
+          "location": "query",
+          "description": "Two-letter ISO 3166-1 country code defining the country to search from. - `us`: United States - `de`: Germany - `gb`: United Kingdom - `fr`: France **Note:** Cannot be used together with `mkt`."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "company_company",
+      "description": "Retrieve comprehensive company data including financials, technologies, social profiles, and location by domain name. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the CompanyCompanyResponse.",
+      "method": "GET",
+      "path": "/v2/company",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The domain name of the company to look up. Accepts multiple formats: - `gucci.com`: bare domain name - `https://gucci.com`: full URL format - `www.gucci.com`: www-prefixed domain **Note:** Using a unique domain name ensures accuracy and avoids ambiguity that may arise from common company names or spelling variations. **Example:** gucci.com",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "crunchbase_company-info",
+      "description": "Convert URLs into detailed Crunchbase profiles for immediate company insights. **Credit cost:** 2 credits per call. Optional: domain, is_async (default: false), soft_fail (default: false). Returns the CrunchbaseCompanyInfoResponse.",
+      "method": "GET",
+      "path": "/v2/crunchbase/company/info",
+      "params": [
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Perform a reverse lookup by domain name to find the associated Crunchbase company profile. **Accepted formats:** - `piloterr.com`: Plain domain name - `https://piloterr.com`: Full URL with protocol **Note:** Mutually exclusive with `query`: use one or the other, never both. **Example:** piloterr.com"
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "crunchbase_funding-rounds",
+      "description": "Monitor funding history and financial milestones of companies with Crunchbase data. **Credit cost:** 2 credits per call. Optional: days_since_announcement (default: 1), investment_type, investor_identifiers (plus 3 more). Returns array of CrunchbaseFundingRoundsItem.",
+      "method": "GET",
+      "path": "/v2/crunchbase/funding_rounds",
+      "params": [
+        {
+          "name": "days_since_announcement",
+          "type": "float",
+          "location": "query",
+          "description": "Filter funding rounds announced within the last N days. **Note:** The response returns a maximum of **15 results per request**. If `total` exceeds 15, combine with `investment_type` filters to paginate across rounds. **Example:** 30"
+        },
+        {
+          "name": "investment_type",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by funding round type. Accepted values: - `pre_seed`, `seed`, `series_a`, `series_b`, `series_c`, `series_d`, `series_e`, `series_f`, `series_g`, `series_h`, `series_i`, `series_j`, `series_unknown`, `angel`, `private_equity`, `debt_financing`, `convertible_note`, `grant`, `corporate_round`, `equity_crowdfunding`, `product_crowdfunding`, `secondary_market`, `post_ipo_equity`, `post_ipo_debt`, `post_ipo_secondary`, `non_equity_assistance`, `initial_coin_offering`, `undisclosed` **Example:** seed"
+        },
+        {
+          "name": "investor_identifiers",
+          "type": "string",
+          "location": "query",
+          "description": "Filter rounds by a specific investor using their Crunchbase UUID. **How to find an investor UUID:** Use the `crunchbase/company/info` or `crunchbase/people/info` endpoints to retrieve the `uuid` of the target investor. **Example:** df14597c-3e51-8d58-9c15-fb3de3a34a54"
+        },
+        {
+          "name": "funded_organization_identifier",
+          "type": "string",
+          "location": "query",
+          "description": "Filter rounds by a specific funded organization using their Crunchbase UUID. **How to find an organization UUID:** Use the `crunchbase/company/info` endpoint and read the `uuid` field from the response. **Example:** cf2c678c-b81a-80c3-10d1-9c5e76448e51"
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "crunchbase_people-info",
+      "description": "Retrieve detailed Crunchbase profiles for individuals including career history, investments, and board positions. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the CrunchbasePeopleInfoResponse.",
+      "method": "GET",
+      "path": "/v2/crunchbase/people/info",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search for a person by their name, Crunchbase permalink, or full Crunchbase profile URL. - `alex-martin`: Search by permalink slug - `https://www.crunchbase.com/person/alex-martin`: Full Crunchbase person URL - `Jordan Lee`: Search by full name **Example:** alex-martin",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "domain_whois",
+      "description": "Retrieve WHOIS registration data for any domain, including registration dates, registrar details, name servers, and contact information. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the DomainWhoisResponse.",
+      "method": "GET",
+      "path": "/v2/domain/whois",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A domain name for which you want to retrieve WHOIS registration information. **Example:** piloterr.com The API returns full WHOIS data including domain registration dates, registrar details, name servers, and contact information (where not redacted for privacy). **Note:** Privacy protection (GDPR redaction) may hide registrant details for many domains.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "duckduckgo_search",
+      "description": "Query DuckDuckGo via API and retrieve structured organic results with region and language. **Credit cost:** 1 credit per call. Required: query. Optional: page (default: 1), gl, hl (plus 2 more). Returns the DuckduckgoSearchResponse.",
+      "method": "GET",
+      "path": "/v2/duckduckgo/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search query sent to DuckDuckGo Search.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number. Page 1 is the first page of results."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country code, for example us, fr, gb, de, jp."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language code, for example en, fr, de, ja, zh."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "ebay_product",
+      "description": "eBay Product API: one listing on a supported eBay site, by URL or item id (3 credits). **Credit cost:** 3 credits per call. Required: query. Optional: return_page_source, is_async (default: false), soft_fail (default: false). Returns the EbayProductResponse.",
+      "method": "GET",
+      "path": "/v2/ebay/product",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Item id, or an item URL on a supported eBay site. **Example (item id):** 257758922911 **Example (item URL):** https://www.ebay.de/itm/257758922911 **Notes:** - A bare id is loaded on `www.ebay.com`. - A keyword or a `/sch` URL returns 400. - `ebay.be` and the placeholder id `123456` return 400.",
+          "required": true
+        },
+        {
+          "name": "return_page_source",
+          "type": "bool",
+          "location": "query",
+          "description": "When true, return raw HTML."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "ebay_search",
+      "description": "eBay Search API: search listings on supported eBay sites. Returns price, seller, and pagination (3 credits). **Credit cost:** 3 credits per call. Required: query. Optional: page, return_page_source, is_async (default: false) (plus 1 more).",
+      "method": "GET",
+      "path": "/v2/ebay/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Keyword on www.ebay.com, or a search URL on a supported eBay site. **Example (keyword):** laptop **Example (search URL):** https://www.ebay.fr/sch/i.html?_nkw=ordinateur **Notes:** - A keyword always searches `www.ebay.com`. - A URL must start with `/sch`. An `/itm/` URL returns 400. - `ebay.be` and any other host return 400.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number, sent as _pgn. Default 1 for a keyword. On a URL, the page already in the URL is kept when this is empty. Below 1 returns 400."
+        },
+        {
+          "name": "return_page_source",
+          "type": "bool",
+          "location": "query",
+          "description": "When true, return raw HTML."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "glassdoor_company-info",
+      "description": "Get one Glassdoor company profile by URL or employer id (2 credits). **Credit cost:** 2 credits per call. Required: query. Optional: domain (default: fr), is_async (default: false), soft_fail (default: false). Returns the GlassdoorCompanyInfoResponse.",
+      "method": "GET",
+      "path": "/v2/glassdoor/company/info",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Company URL or employer id.nn**Example:**nn 1692882",
+          "required": true
+        },
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Glassdoor TLD when query is not a full URL."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_images",
+      "description": "Google Images Scraper API – bringing the power of visual search to your fingertips. **Credit cost:** 1 credit per call. Required: query. Optional: google_domain (default: google.com), gl (default: us), hl (default: en) (plus 6 more). Returns the GoogleImagesResponse.",
+      "method": "GET",
+      "path": "/v2/google/images",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The image search query to execute on Google Images. **Example:** mountain landscape",
+          "required": true
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number for pagination. Images are returned in batches of 100 per page. - `1`: First 100 images (default) - `2`: Next 100 images - `3`: Next 100 images, etc. **Note:** To retrieve additional images, increment this parameter with the same query."
+        },
+        {
+          "name": "safe",
+          "type": "string",
+          "location": "query",
+          "description": "Adult content filter. `active` enables Google SafeSearch; `off` disables it. Omit to use..."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_jobs",
+      "description": "Extract job listings from Google Careers for enhanced recruitment and market analysis. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of GoogleJobsItem.",
+      "method": "GET",
+      "path": "/v2/google/jobs",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Job search term or keyword for querying Google job listings.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_maps",
+      "description": "Extract comprehensive company data from Google Maps for enhanced business insights. **Credit cost:** 3 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the GoogleMapsResponse.",
+      "method": "GET",
+      "path": "/v2/google/maps",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Business name or keyword to search for relevant data.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_news",
+      "description": "Extract real-time news articles from Google News with advanced filtering by topic, location, language, and pagination. **Status:** Maintenance **Credit cost:** 1 credit per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 8 more). Returns the GoogleNewsResponse.",
+      "method": "GET",
+      "path": "/v2/google/news",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The news search query to execute on Google News. Supports standard Google search operators. **Examples:** - `artificial intelligence`: news about AI - `site:techcrunch.com startup`: news from a specific domain - `'climate change' 2024`: exact phrase search **Example:** artificial intelligence news",
+          "required": true
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "location": "query",
+          "description": "City or region from which the news search should originate. Simulates a search performed from the specified location. **Examples:** ``` New York, NY ``` ``` Paris, France ``` ``` Tokyo, Japan ```"
+        },
+        {
+          "name": "uule",
+          "type": "string",
+          "location": "query",
+          "description": "Google-encoded location string for precise geographic targeting. Use this instead of `location` when you need exact control."
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number of news results to retrieve. - `1`: First page (default) - `2`: Second page, etc."
+        },
+        {
+          "name": "num",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum number of results to return per page. - `10`: Default - `40`: 40 results - `100`: 100 results"
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_search",
+      "description": "Scrape real-time Google search results with organic listings, knowledge graph, related searches, and advanced filters. **Credit cost:** 1 credit per call. Required: query. Optional: tbs, location, uule (plus 10 more). Returns the GoogleSearchResponse.",
+      "method": "GET",
+      "path": "/v2/google/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The search query to execute on Google. Supports all standard Google search operators. **Examples:** - `best electric cars 2024`: standard keyword search - `site:linkedin.com Bill Gates`: restrict results to a specific domain - `intitle:'growth hacking' startup`: match the page title - `inurl:blog python tutorial`: match part of the URL **Example:** best electric cars 2024",
+          "required": true
+        },
+        {
+          "name": "tbs",
+          "type": "string",
+          "location": "query",
+          "description": "Advanced time-range and filter string for Google Search. Used to restrict results by recency. - `qdr:h`: Last hour - `qdr:d`: Last day - `qdr:w`: Last week - `qdr:m`: Last month - `qdr:y`: Last year **Example:** qdr:w"
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "location": "query",
+          "description": "City or region from which the search should originate. Simulates a real user's search from the specified location. **Examples:** ``` New York, NY ``` ``` Paris, France ``` ``` Tokyo, Japan ```"
+        },
+        {
+          "name": "uule",
+          "type": "string",
+          "location": "query",
+          "description": "Google-encoded location string for precise geographic targeting."
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number of search results to retrieve. - `1`: First page (default) - `2`: Second page, etc."
+        },
+        {
+          "name": "num",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum number of results to return per page (e.g. `10`, `40`, `100`). **Note:** This parameter is deprecated and may not reliably affect the number of results returned."
+        },
+        {
+          "name": "safe",
+          "type": "string",
+          "location": "query",
+          "description": "Adult content filter. `active` enables Google SafeSearch; `off` disables it. Omit to use..."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_search-ai",
+      "description": "Scrape real-time Google AI Mode answers: text_blocks, references, and shopping_results. **Credit cost:** 3 credits per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 6 more). Returns the GoogleSearchAiResponse.",
+      "method": "GET",
+      "path": "/v2/google/search/ai",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The question or search query to send to Google AI Mode. Natural-language questions work best; advanced operators are also accepted. **Examples:** - `what is mozilla firefox`: factual overview - `best espresso machine 2026`: comparison-style answer - `site:mozilla.org firefox privacy`: restrict cited sources **Example:** what is mozilla firefox",
+          "required": true
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "location": "query",
+          "description": "City or region from which the AI Mode search should originate. Simulates a real user searching from that location. **Examples:** ``` New York, NY ``` ``` Paris, France ``` ``` Tokyo, Japan ```"
+        },
+        {
+          "name": "uule",
+          "type": "string",
+          "location": "query",
+          "description": "Google-encoded location string for precise geographic targeting. Mutually exclusive with `location`."
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_search-autocomplete",
+      "description": "Retrieve real-time Google Search autocomplete suggestions for any query, with support for language and country localization. **Credit cost:** 1 credit per call. Required: query. Optional: cp (default: 0), google_domain (default: google.com), gl (default: us) (plus 5 more). Returns the GoogleSearchAutocompleteResponse.",
+      "method": "GET",
+      "path": "/v2/google/search/autocomplete",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The partial or complete search query for which you want to retrieve autocomplete suggestions from Google. **Example:** coffee",
+          "required": true
+        },
+        {
+          "name": "cp",
+          "type": "float",
+          "location": "query",
+          "description": "Cursor position in the query string where autocomplete suggestions should be generated. Determines which part of the query is being completed. - `0`: Suggestions based on the full query (default) - `5`: Suggestions based on the first 5 characters of the query"
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_shopping",
+      "description": "Search Google Shopping and retrieve structured product listings with prices, ratings, merchants, and product IDs. **Credit cost:** 1 credit per call. Required: query. Optional: page (default: 1), location, uule (plus 8 more). Returns the GoogleShoppingResponse.",
+      "method": "GET",
+      "path": "/v2/google/shopping",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Product search query on Google Shopping. Use a product name, brand, or category. **Examples:** - `playstation 5`: consoles and bundles - `sony wh-1000xm5`: a specific model - `iphone 16`: latest iPhone listings **Example:** playstation 5",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number of Shopping results. Each page returns about 20 products. There is no `num` parameter. - `1`: First page (default) - `2`: Second page, etc."
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "location": "query",
+          "description": "City or region used to localize Shopping results. Simulates a search from that location and generates the UULE parameter automatically. **Examples:** ``` New York, United States ``` ``` Paris, France ``` ``` Berlin, Germany ```"
+        },
+        {
+          "name": "uule",
+          "type": "string",
+          "location": "query",
+          "description": "Google-encoded location string (UULE) for precise geo-targeting. Use `location` instead if you do not already have an encoded value."
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "safe",
+          "type": "string",
+          "location": "query",
+          "description": "Adult content filter. `active` enables Google SafeSearch; `off` disables it. Omit to use..."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "google_videos",
+      "description": "Scrape video results from Google Videos search including YouTube, Reddit, and other video platforms, with location and language support. **Credit cost:** 1 credit per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 9 more). Returns the GoogleVideosResponse.",
+      "method": "GET",
+      "path": "/v2/google/videos",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The video search query to execute on Google Videos. Supports standard Google search operators. **Examples:** - `paris travel guide`: travel videos about Paris - `machine learning tutorial`: educational ML videos - `site:youtube.com cooking beginner`: restrict to YouTube results **Example:** paris travel guide",
+          "required": true
+        },
+        {
+          "name": "location",
+          "type": "string",
+          "location": "query",
+          "description": "City or region from which the video search should originate. **Examples:** ``` New York, NY ``` ``` Paris, France ```"
+        },
+        {
+          "name": "uule",
+          "type": "string",
+          "location": "query",
+          "description": "Google-encoded location string for precise geographic targeting."
+        },
+        {
+          "name": "google_domain",
+          "type": "string",
+          "location": "query",
+          "description": "Google domain to use for the search."
+        },
+        {
+          "name": "gl",
+          "type": "string",
+          "location": "query",
+          "description": "Country to use for the Google search."
+        },
+        {
+          "name": "hl",
+          "type": "string",
+          "location": "query",
+          "description": "Language to use for the Google search."
+        },
+        {
+          "name": "cr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more countries."
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "location": "query",
+          "description": "Limit results to one or more languages."
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number of video results to retrieve. - `1`: First page (default) - `2`: Second page, etc."
+        },
+        {
+          "name": "num",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum number of video results to return per page. - `10`: Default - `40`: 40 results - `100`: 100 results"
+        },
+        {
+          "name": "safe",
+          "type": "string",
+          "location": "query",
+          "description": "Adult content filter. `active` enables Google SafeSearch; `off` disables it. Omit to use..."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "linkedin_company-info",
+      "description": "LinkedIn Company Info API. Fetch firmographics by LinkedIn slug, URL, company ID, or reverse domain lookup (`guideflow.com`). Industry, headcount, HQ, posts, and more. **Credit cost:** 1 credit per call. Optional: domain, is_async (default: false), soft_fail (default: false). Returns the LinkedinCompanyInfoResponse.",
+      "method": "GET",
+      "path": "/v2/linkedin/company/info",
+      "params": [
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "query",
+          "description": "Company website domain for **reverse lookup** when you do not have the LinkedIn URL. **Accepted formats:** - `guideflow.com`: bare domain (preferred) - `https://www.guideflow.com`: full URL (domain is extracted) **Example:** guideflow.com **Notes:** - Resolves the domain to a LinkedIn company slug via indexed company data. - Mutually exclusive with `query`. - Ideal for enriching CRM records that only store `website` or `domain`."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "linkedin_job-info",
+      "description": "Dive into LinkedIn job data and trends for in-depth labor market insights. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinJobInfoResponse.",
+      "method": "GET",
+      "path": "/v2/linkedin/job/info",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The LinkedIn job posting to retrieve. Accepts a numeric job ID or a full job posting URL. **Accepted formats:** - `4390885746`: LinkedIn numeric job ID - `https://www.linkedin.com/jobs/view/4390885746`: full job URL **Example:** https://www.linkedin.com/jobs/view/4390885746 **Notes:** - **Expired listings:** Jobs that have been closed or removed will return a not-found error. - **Private jobs:** Some employer-direct postings may be restricted.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "linkedin_job-search",
+      "description": "Experience advanced job data extraction from LinkedIn, enhancing your recruitment strategy. **Credit cost:** 1 credit per call. Optional: keyword, experience_level, job_type (plus 8 more). Returns array of LinkedinJobSearchItem.",
+      "method": "GET",
+      "path": "/v2/linkedin/job/search",
+      "params": [
+        {
+          "name": "keyword",
+          "type": "string",
+          "location": "query",
+          "description": "Job title or keyword to search for. **Example:** Software Engineer Leave empty to return all jobs matching the other filters."
+        },
+        {
+          "name": "experience_level",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by seniority level. **Accepted values:** - `internship`: Internship positions - `entry_level`: Entry-level roles - `associate`: Associate-level roles - `mid_senior`: Mid to senior-level roles - `director`: Director-level and above"
+        },
+        {
+          "name": "job_type",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by employment type. **Accepted values:** - `full_time`: Full-time positions - `part_time`: Part-time positions - `contract`: Contract roles - `temporary`: Temporary roles - `internship`: Internships - `volunteer`: Volunteer positions"
+        },
+        {
+          "name": "when",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by posting date recency. **Accepted values:** - `day`: Posted in the last 24 hours - `week`: Posted in the last 7 days - `month`: Posted in the last 30 days"
+        },
+        {
+          "name": "flexibility",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by work arrangement. **Accepted values:** - `remote`: Fully remote positions - `flexible`: Hybrid or flexible arrangements - `on_site`: On-site only positions"
+        },
+        {
+          "name": "distance",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum radius in miles from the target location (requires `geo_id`). **Accepted values:** `5`, `10`, `25`, `50`, `100`"
+        },
+        {
+          "name": "geo_id",
+          "type": "string",
+          "location": "query",
+          "description": "LinkedIn geo ID for the target location. Default is `92000000` (worldwide). **Example values:** - `92000000`: Worldwide - `105073465`: France - `103644278`: United States Use the LinkedIn Job Suggest endpoint with `location=true` to find geo IDs for any location."
+        },
+        {
+          "name": "company_id",
+          "type": "string",
+          "location": "query",
+          "description": "LinkedIn numeric company ID to filter results to jobs posted by a specific company. **Example:** - `33246798`: TikTok Use the LinkedIn Company Info endpoint to retrieve a company's ID."
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number for paginating through results. Default is `1`. Each page returns up to 25 job listings."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "linkedin_post-info",
+      "description": "Simplify LinkedIn post retrieval with our efficient API for enhanced content analysis. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinPostInfoResponse.",
+      "method": "GET",
+      "path": "/v2/linkedin/post/info",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The LinkedIn post to retrieve. Accepts a numeric post ID or a full post URL. **Accepted formats:** - `7027826235833520128`: LinkedIn numeric post ID - `https://www.linkedin.com/posts/tanyalindsay_...-activity-7027826235833520128-m0GW`: full post URL **Example:** https://www.linkedin.com/posts/tanyalindsay_we-have-been-building-a-web3-gaming-platform-activity-7027826235833520128-m0GW **Notes:** - **Deleted posts:** Returns a not-found error if the post has been removed. - **Comments:** Up to the first batch of comments are returned. Deep comment threads may be truncated.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "linkedin_profile-info",
+      "description": "Streamline recruitment and business development by extracting valuable LinkedIn profile insights. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinProfileInfoResponse.",
+      "method": "GET",
+      "path": "/v2/linkedin/profile/info",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The LinkedIn profile to retrieve. Accepts a username, full profile URL, or numeric member ID. **Accepted formats:** - `example-user`: LinkedIn username/public identifier - `https://www.linkedin.com/in/example-user`: full profile URL - `ACoAAA8BYqEBmLJMezmvqCLszS5NiJtJz7L9N9M`: encoded member ID **Example:** https://www.linkedin.com/in/example-user **Notes:** - **Private profiles:** Some fields may be empty if the profile visibility is restricted. - **Deleted accounts:** Returns a not-found error if the account no longer exists.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "piloterr-jobs_id",
+      "description": "Poll the status, progress (0–100) and result of a job started with `is_async=true`. Polling is free. Poll until `status` is terminal: `CompletedJob`, `Error`, `NotFound` or `BadRequest`. Required: id. Returns the PiloterrJobsIdResponse.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The `job_id` returned by an endpoint called with `is_async=true`.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "realtor_property",
+      "description": "Extract full property details from a Realtor.com listing URL, including price, specs, photos, agents, features, and location data. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the RealtorPropertyResponse.",
+      "method": "GET",
+      "path": "/v2/realtor/property",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full Realtor.com property detail URL. **Example:** https://www.realtor.com/realestateandhomes-detail/1492-E-57th-St_Brooklyn_NY_11234_M46117-61190 **Notes:** - Only Realtor.com `/realestateandhomes-detail/` URLs are accepted. - Copy the listing URL from search results or from realtor.com.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "redfin_property",
+      "description": "Read one for-sale Redfin home. Pass the url from search, which already includes the market id. The response is a flat listing, the same fields as one search result. **Credit cost:** 1 credit per call. Required: query. Optional: region_id, region_type, return_page_source (default: false) (plus 2 more). Returns the RedfinPropertyResponse.",
+      "method": "GET",
+      "path": "/v2/redfin/property",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Redfin home link. Use the url returned by search. **Example:** https://www.redfin.com/WA/Seattle/1120-8th-Ave-98101/unit-1603/home/14602?region_id=16163\u0026region_type=6 **JSON:** one flat object with the same fields as a search result. property_id is the home in that url. A city, neighborhood, or county link returns 400.",
+          "required": true
+        },
+        {
+          "name": "region_id",
+          "type": "float",
+          "location": "query",
+          "description": "Market id. Required only when the home link does not already include region_id. **Examples:** 16163 Seattle, 56947 Capitol Hill, 118 King County. **JSON:** selects which for-sale feed is scanned. It does not rename fields. Omit it when query is the url from search."
+        },
+        {
+          "name": "region_type",
+          "type": "float",
+          "location": "query",
+          "description": "Required with region_id when the home link has no region_type. **Allowed:** 6 city, 1 neighborhood, 5 county. **JSON:** must match the market from search. A mismatch can return 404 because the home is not in that feed."
+        },
+        {
+          "name": "return_page_source",
+          "type": "bool",
+          "location": "query",
+          "description": "Optional. Default false. false returns the flat listing. true returns {'result': '\u003cgis json\u003e'}."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "stats_stats",
+      "description": "Infrastructure health for an engine or endpoint over the last hour. Not scoped to your account or tenant. Enabled per account: HTTP 403 means contact support to activate it. Optional: engine, path. Returns the StatsStatsResponse.",
+      "method": "GET",
+      "path": "/v2/stats",
+      "params": [
+        {
+          "name": "engine",
+          "type": "string",
+          "location": "query",
+          "description": "API family to check, for example `website`. Provide at least `engine` or `path`."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "Specific endpoint to check, for example `/v2/website/crawler`. If you also pass `engine`, use an endpoint from that API."
+        }
+      ]
+    },
+    {
+      "name": "trustpilot_company-info",
+      "description": "Retrieve Trustpilot company profile data, including trust score, star rating, categories, contact info, and review response behavior. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the TrustpilotCompanyInfoResponse.",
+      "method": "GET",
+      "path": "/v2/trustpilot/company/info",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A Trustpilot company URL or domain name. **Examples:** https://www.trustpilot.com/review/nordvpn.com Both the full Trustpilot review URL and the company domain are accepted.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "usage_usage",
+      "description": "Retrieve real-time usage statistics and credit balance for your Piloterr account. Returns the UsageUsageResponse.",
+      "method": "GET",
+      "path": "/v2/usage",
+      "params": []
+    },
+    {
+      "name": "walmart_product",
+      "description": "Extract full Walmart product page (PDP) data from a /ip/ URL: pricing, ratings, images, fulfillment, specs, badges, and availability via browser rendering. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the WalmartProductResponse.",
+      "method": "GET",
+      "path": "/v2/walmart/product",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full Walmart product page URL. **Example:** https://www.walmart.com/ip/Fresh-Rockit-Crisp-Sweet-Miniature-Apples-3lb-Tub/309762096 **Notes:** - The URL must point to a Walmart product detail page containing `/ip/` in the path. - The numeric ID at the end of the URL is the Walmart `us_item_id`. - Copy the full URL from walmart.com (including query params if present). - Walmart PDP data is loaded via JavaScript; this endpoint uses browser rendering.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "walmart_search",
+      "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of WalmartSearchItem.",
+      "method": "GET",
+      "path": "/v2/walmart/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full Walmart search results URL. **Example (keyword search):** https://www.walmart.com/search?q=apples **Example (page 2):** https://www.walmart.com/search?q=apples\u0026page=2 **Notes:** - Copy the full URL from walmart.com after running a search. - Supports keyword queries (`q=`), pagination (`page=`), and facet filters. - Walmart search pages are JavaScript SPAs; this endpoint uses browser rendering. - Pass each result `url` to the Walmart Product endpoint for full PDP data.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "website_antibot",
+      "description": "Detect which anti-bot protection protects a website before you scrape. Get the vendor, confidence level, and matching clues from a single URL check. **Credit cost:** 1 credit per call. Required: query. Optional: timeout, is_async (default: false), soft_fail (default: false). Returns the WebsiteAntibotResponse.",
+      "method": "GET",
+      "path": "/v2/website/antibot",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full URL or domain name to analyze for anti-bot protection. Must be a valid hostname. **Examples:** ``` https://www.example.com ``` ``` example.com ``` **Notes:** - Passive fingerprinting from HTTP headers, cookies, and page content. - Challenge pages (403, 503) still count as a successful analysis.",
+          "required": true
+        },
+        {
+          "name": "timeout",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum request timeout in seconds. Defaults to `15`."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "website_crawler",
+      "description": "Fetch public pages with fast HTTP crawling (no JavaScript). Best first choice for static or server-rendered HTML; use Rendering or WebUnlocker when JS or anti-bot blocks you. **Credit cost:** 1 credit per call. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), is_async (default: false) (plus 1 more).",
+      "method": "GET",
+      "path": "/v2/website/crawler",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A public website URL to fetch with the Crawler engine (HTTP only, no JavaScript). Must include `http://` or `https://`. **Example:** https://example.com **Choosing the right engine:** - Start here for static or server-rendered HTML ([Website Crawler](https://www.piloterr.com/library/website-crawler)). - Need JavaScript execution? Use [Website Rendering](https://www.piloterr.com/library/website-rendering) instead. - Blocked by Cloudflare/DataDome on a whitelisted domain? Use [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker). See [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
+          "required": true
+        },
+        {
+          "name": "allow_redirects",
+          "type": "bool",
+          "location": "query",
+          "description": "Controls whether the crawler should follow HTTP redirects. - `true`: Follow redirects automatically (**default**) - `false`: Stop at the first HTTP response without following any redirect **Notes:** - **Set to `false`** when you need to inspect the redirect chain itself (e.g. detecting 301 vs 302 codes)."
+        },
+        {
+          "name": "return_page_source",
+          "type": "bool",
+          "location": "query",
+          "description": "Controls whether the response returns the raw, unprocessed HTML source of the page. - `false`: Return processed/parsed content (**default**) - `true`: Return the exact HTML source as delivered by the web server **Notes:** - Useful for debugging or when you need the precise markup before any transformation."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "website_email-phone-extractor",
+      "description": "Extract emails and phone numbers from websites for comprehensive contact details, including social media profiles across 12+ platforms. **Credit cost:** 1 credit per call. Required: query. Optional: country_code, is_async (default: false), soft_fail (default: false). Returns the WebsiteEmailPhoneExtractorResponse.",
+      "method": "GET",
+      "path": "/v2/website/email_phone_extractor",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A website URL to crawl for contact information. Must include the `http://` or `https://` protocol. The crawler will follow internal links ('a' anchors) to find contact details across the site. **Example:** https://www.hexa.cc **Notes:** - **GDPR:** Results may contain personal data. Ensure you have a legitimate reason for collection under applicable regulations.",
+          "required": true
+        },
+        {
+          "name": "country_code",
+          "type": "string",
+          "location": "query",
+          "description": "An ISO 3166-1 alpha-2 country code used to improve the accuracy of phone number validation and parsing. - `FR`: France - `US`: United States - `DE`: Germany - `GB`: United Kingdom - (any valid ISO country code) **Notes:** - Without a country code, phone numbers may not be validated accurately across different regional formats. - **Recommended** when the target site is country-specific. **Example:** country_code=FR"
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "website_rendering",
+      "description": "Render JavaScript-heavy pages in a headless browser and return post-render HTML. Use when Crawler returns empty DOM; escalate to WebUnlocker if bot protection blocks the session. **Credit cost:** 2 credits per call. Required: query. Optional: wait_in_seconds (default: 0), wait_for, block_ads (default: false) (plus 3 more).",
+      "method": "GET",
+      "path": "/v2/website/rendering",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`. **Example:** https://example.com **Choosing the right engine:** - Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (1 credit, faster). - This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML. - Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted. See [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
+          "required": true
+        },
+        {
+          "name": "wait_in_seconds",
+          "type": "float",
+          "location": "query",
+          "description": "Number of seconds to wait after page load before returning the rendered HTML. Useful for pages with delayed rendering or animations. **Notes:** - Increasing this value adds latency to every request. Use only when a page's content loads after a delay."
+        },
+        {
+          "name": "wait_for",
+          "type": "string",
+          "location": "query",
+          "description": "A CSS or XPath selector to wait for before returning the rendered HTML. The headless browser will hold the response until the specified element appears in the DOM. Supported selector types: - **ID selector:** `#loading-container` - **Class selector:** `.content-loaded` - **Combined selector:** `div.main-content#user-profile` **Example:** wait_for=#loading-container **Notes:** - If the element never appears, the request will time out according to the `timeout` parameter."
+        },
+        {
+          "name": "block_ads",
+          "type": "bool",
+          "location": "query",
+          "description": "Controls whether the headless browser should block ad requests during rendering. - `false`: Ads are loaded normally (**default**) - `true`: Ad network requests are blocked, resulting in cleaner HTML and faster rendering **Notes:** - Blocking ads can speed up rendering on ad-heavy pages and reduce noise in the extracted HTML."
+        },
+        {
+          "name": "timeout",
+          "type": "float",
+          "location": "query",
+          "description": "Maximum number of seconds to wait for the page to fully load before returning whatever has been rendered so far. - Accepts integer values representing seconds **Notes:** - Setting a lower timeout may result in incomplete HTML for slow-loading pages. - Combine with `wait_for` to ensure critical elements are present before the timeout fires."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "website_screenshot",
+      "description": "Browser-like Screenshot API that captures webpages as PNG/JPEG/WebP or PDF for previews, QA, reporting, monitoring, and archiving no headless setup. **Credit cost:** 2 credits per call. Required: url. Optional: format (default: png), device, full_page (default: false) (plus 27 more).",
+      "method": "GET",
+      "path": "/v2/website/screenshot",
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "location": "query",
+          "description": "The URL of the webpage to capture. Examples: ``` https://www.amazon.com/s?k=pokemon ``` ``` https://www.cdiscount.com/sante-mieux-vivre/materiel-medical/soin-domicile/l-1650608.html ``` ``` https://github.com/seaweedfs/seaweedfs ```",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "location": "query",
+          "description": "The output format of the screenshot. Available formats: - `webp` - `jpeg` - `jpg` - `png` - `pdf`"
+        },
+        {
+          "name": "device",
+          "type": "string",
+          "location": "query",
+          "description": "The device type to emulate for the screenshot. Available devices: - `iphone_14_pro_max` - `iphone_14_pro` - `iphone_13_pro_max` - `iphone_13_mini` - `iphone_12` - `iphone_x` - `ipad` - `galaxy_s23_ultra` - `galaxy_s23` - `galaxy_s8` - `galaxy_fold4` - `pixel_7_pro` - `pixel_6a` - `pixel_5` - `redmi_note_12_pro` - `redmi_note_11` - `huawei_p60_pro` - `huawei_mate_50_pro`"
+        },
+        {
+          "name": "full_page",
+          "type": "bool",
+          "location": "query",
+          "description": "Capture the entire page instead of just the visible viewport."
+        },
+        {
+          "name": "full_page_scroll",
+          "type": "bool",
+          "location": "query",
+          "description": "Scroll the page to fully load lazy-loaded elements before capturing a full-page screenshot."
+        },
+        {
+          "name": "full_page_scroll_duration",
+          "type": "float",
+          "location": "query",
+          "description": "Time in milliseconds for scrolling before capturing the full page."
+        },
+        {
+          "name": "viewport_width",
+          "type": "float",
+          "location": "query",
+          "description": "The width of the browser viewport in pixels."
+        },
+        {
+          "name": "viewport_height",
+          "type": "float",
+          "location": "query",
+          "description": "The height of the browser viewport in pixels."
+        },
+        {
+          "name": "scale_factor",
+          "type": "float",
+          "location": "query",
+          "description": "The scale factor for high-resolution screenshots."
+        },
+        {
+          "name": "image_quality",
+          "type": "string",
+          "location": "query",
+          "description": "Generate images with custom quality settings. Supported formats include: ``` jpeg ``` ``` webp ```"
+        },
+        {
+          "name": "selector",
+          "type": "string",
+          "location": "query",
+          "description": "Capture a specific element on the page instead of the full viewport."
+        },
+        {
+          "name": "cache",
+          "type": "bool",
+          "location": "query",
+          "description": "Cache the response."
+        },
+        {
+          "name": "cache_ttl",
+          "type": "float",
+          "location": "query",
+          "description": "Cache the response for a custom TTL (in seconds)."
+        },
+        {
+          "name": "remove_selectors",
+          "type": "string",
+          "location": "query",
+          "description": "A comma-separated list of elements to hide before capturing (e.g., ads, popups)."
+        },
+        {
+          "name": "remove_cookie_banners",
+          "type": "bool",
+          "location": "query",
+          "description": "Automatically remove cookie banners before capturing."
+        },
+        {
+          "name": "remove_ads",
+          "type": "bool",
+          "location": "query",
+          "description": "Automatically remove ads before capturing."
+        },
+        {
+          "name": "block_resources",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of resource types to block (e.g., “image,stylesheet,font”). Available resource types: - `document` - `stylesheet` - `image` - `media` - `font` - `script` - `texttrack` - `xhr` - `fetch` - `eventsource` - `websocket` - `manifest` - `other` Useful for optimizing page loading speed before capturing screenshots."
+        },
+        {
+          "name": "block_urls",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of URL patterns to block (e.g., “analytics,tracking,advertisement”). You can specify URLs, domains, or simple patterns like “.example.com/”."
+        },
+        {
+          "name": "delay",
+          "type": "float",
+          "location": "query",
+          "description": "Delay in seconds before capturing the screenshot."
+        },
+        {
+          "name": "wait_until",
+          "type": "array",
+          "location": "query",
+          "description": "Define when to capture. Available formats: - `networkidle2` - `load` - `domcontentloaded` - `networkidle0`"
+        },
+        {
+          "name": "wait_for_selector",
+          "type": "string",
+          "location": "query",
+          "description": "Wait for a specific element to appear before taking the screenshot."
+        },
+        {
+          "name": "proxy",
+          "type": "string",
+          "location": "query",
+          "description": "Specify a proxy server to route your request through. Supports `HTTP`, `HTTPS`, and `SOCKS5` proxies. Format: http://username:password@proxy.com:PORT. Useful for bypassing geo-restrictions and rotating IPs."
+        },
+        {
+          "name": "s3_secret_key",
+          "type": "string",
+          "location": "query",
+          "description": "AWS S3 secret access key."
+        },
+        {
+          "name": "s3_access_key_id",
+          "type": "string",
+          "location": "query",
+          "description": "AWS S3 access key ID."
+        },
+        {
+          "name": "s3_bucket",
+          "type": "string",
+          "location": "query",
+          "description": "The S3 bucket name where the screenshot will be uploaded."
+        },
+        {
+          "name": "s3_object_key",
+          "type": "string",
+          "location": "query",
+          "description": "The filename for the S3 object (auto-generated if not provided)."
+        },
+        {
+          "name": "s3_region",
+          "type": "string",
+          "location": "query",
+          "description": "AWS S3 region for storage."
+        },
+        {
+          "name": "storage_endpoint",
+          "type": "string",
+          "location": "query",
+          "description": "Leave this field empty for AWS S3. Only specify a value if required. S3-compatible storage services are supported, for example, use https://\u003caccountId\u003e.r2.cloudflarestorage.com for Cloudflare R2."
+        },
+        {
+          "name": "s3_url",
+          "type": "bool",
+          "location": "query",
+          "description": "Use S3 storage for screenshots. The S3 URL will be returned in the response."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/pdf"
+        }
+      ]
+    },
+    {
+      "name": "website_technology",
+      "description": "Identify the technologies behind any website CMS, frameworks, analytics, CDN, hosting, and more, for competitive market analysis and technological insight. **Credit cost:** 1 credit per call. Required: query. Optional: mode (default: expert), is_async (default: false), soft_fail (default: false). Returns the WebsiteTechnologyResponse.",
+      "method": "GET",
+      "path": "/v2/website/technology",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A website URL to analyze for technology stack detection. Must include the `http://` or `https://` protocol. **Example:** https://example.com **Notes:** - Response time is typically between 10 and 15 seconds due to deep technology fingerprinting. - Works with any public-facing website URL.",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "string",
+          "location": "query",
+          "description": "Controls the level of detail returned in the technology detection response. - `expert`: Returns comprehensive technical details including confidence scores, version numbers, CPE identifiers, category metadata, and technology descriptions. **Default.** - `simple`: Returns a lightweight summary with the CMS name, URL status codes, and a flat list of technology names **Notes:** - Use `simple` mode for quick stack overviews or when building dashboards that only need technology names. - Use `expert` mode when you need confidence scores, categorization, or version information for deep analysis."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "website_webunlocker",
+      "description": "Bypass advanced anti-bot systems (Cloudflare, DataDome, Akamai, PerimeterX) on whitelisted domains. Combines browser rendering and unlock tooling; use after Crawler and Rendering fail. **Credit cost:** 3 credits per call. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), is_async (default: false) (plus 1 more).",
+      "method": "GET",
+      "path": "/v2/website/webunlocker",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "A public website URL to unlock with the WebUnlocker engine. Must include `http://` or `https://`. The target domain must be on Piloterr's approved whitelist. **Example:** https://www.norauto.fr/t/pneu/w-185-h-55-r-14/ete-s/80-l-h-q.html **Choosing the right engine:** - Try [Website Crawler](https://www.piloterr.com/library/website-crawler) and [Website Rendering](https://www.piloterr.com/library/website-rendering) first when possible (lower cost). - Use WebUnlocker only for advanced bot protection on approved domains. - Contact Piloterr support to request whitelist access before production. See [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
+          "required": true
+        },
+        {
+          "name": "allow_redirects",
+          "type": "bool",
+          "location": "query",
+          "description": "Controls whether the WebUnlocker engine should follow HTTP redirects. - `true`: Follow redirects automatically (**default**) - `false`: Stop at the first HTTP response without following any redirect **Notes:** - **Set to `false`** when you need to inspect the redirect chain or capture intermediate responses."
+        },
+        {
+          "name": "return_page_source",
+          "type": "bool",
+          "location": "query",
+          "description": "Controls whether the response returns the raw, unprocessed HTML source of the page. - `false`: Return processed/parsed content (**default**) - `true`: Return the exact HTML source as delivered by the web server after bot bypass **Notes:** - Useful when you need the unmodified server response for debugging or precise parsing."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "yelp_business",
+      "description": "Fetch a Yelp business profile from a full business URL with phone, address, website, logo, hours, and claim status. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the YelpBusinessResponse.",
+      "method": "GET",
+      "path": "/v2/yelp/business",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full Yelp business URL. **Example:** https://www.yelp.com/biz/novela-san-francisco-2 Use an organic `/biz/` link from **Yelp Search** results.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "yelp_reviews",
+      "description": "Fetch paginated Yelp reviews for a business with rating, text, author profile, reactions, and attached photos or videos. **Credit cost:** 2 credits per call. Required: query. Optional: page (default: 1), is_async (default: false), soft_fail (default: false). Returns the YelpReviewsResponse.",
+      "method": "GET",
+      "path": "/v2/yelp/reviews",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Yelp business ID / encid. **Example:** cX5dOMkwZ5rqWbeIJpw_Ig Use `biz_id` from **Yelp Search** or `business_id` from **Yelp Business**.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "float",
+          "location": "query",
+          "description": "Page number. Each page returns up to 10 reviews. Default: `1`."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "zillow_property",
+      "description": "Extract full property details from a Zillow homedetails URL, including specs, photos, schools, tax history, and agent attribution. **Credit cost:** 3 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the ZillowPropertyResponse.",
+      "method": "GET",
+      "path": "/v2/zillow/property",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full Zillow homedetails URL. **Example:** https://www.zillow.com/homedetails/20-Kyle-Ct-Staten-Island-NY-10312/32361983_zpid/ **Notes:** - Only Zillow homedetails URLs are accepted (`/homedetails/.../{zpid}_zpid/`). - Copy the `detail_url` value returned by the Zillow Search endpoint.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "zillow_search",
+      "description": "Search Zillow listings from a search or map URL and retrieve prices, beds, baths, coordinates, and listing status. **Credit cost:** 3 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of ZillowSearchItem.",
+      "method": "GET",
+      "path": "/v2/zillow/search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Full Zillow search or map results URL. **Example 1 (city search URL):** https://www.zillow.com/staten-island-ny/ **Example 2 (map search URL):** https://www.zillow.com/homes/for_sale/Staten-Island-NY_rb/ **Notes:** - Only Zillow URLs are accepted (search pages, map results, filtered browse URLs). - Pagination and filter parameters present in the URL are respected. - Use each result's `detail_url` with the Zillow Property endpoint.",
+          "required": true
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Escalating fetch",
+      "command": "fetch",
+      "description": "Get any page's HTML in one command: crawler first, headless rendering when the page comes back empty or thin, and WebUnlocker when it is blocked (WebUnlocker works only on domains Piloterr has whitelisted)."
+    },
+    {
+      "name": "Domain enrichment",
+      "command": "enrich",
+      "description": "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois."
+    },
+    {
+      "name": "Credit estimate",
+      "command": "cost",
+      "description": "See how many credits a command or a batch will cost before running it, and whether your balance covers it."
+    },
+    {
+      "name": "SERP rank tracking",
+      "command": "serp track",
+      "description": "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check."
+    },
+    {
+      "name": "SERP to pages pipeline",
+      "command": "serp pages",
+      "description": "Search Google and fetch the top results' pages in one call, each through the escalation ladder."
+    },
+    {
+      "name": "Product price tracking",
+      "command": "price track",
+      "description": "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run."
+    },
+    {
+      "name": "Request history and replay",
+      "command": "history",
+      "description": "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline."
+    }
+  ]
+}

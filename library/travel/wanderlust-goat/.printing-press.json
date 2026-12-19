@@ -9,6 +9,12 @@
     "handle": "jheitzeb",
     "name": "Joe Heitzeberg"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "joe-heitzeberg",
   "printer": "jheitzeb",
   "printer_name": "Joe Heitzeberg",

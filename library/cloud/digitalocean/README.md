@@ -3,6 +3,7 @@
 Learn more at [Digitalocean](https://docs.digitalocean.com/reference/api).
 
 Created by [@hnshah](https://github.com/hnshah) (Hiten Shah).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

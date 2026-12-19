@@ -11,6 +11,12 @@
     "handle": "markvandeven",
     "name": "markvandeven"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "spec_path": "https://api.pdok.nl/bzk/locatieserver/search/v3_1/openapi.json",
   "run_id": "20260520-150244",
   "novel_features": [

@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/capcut-pp-cli
+/capcut-pp-cli.exe
+/capcut-pp-mcp
+/capcut-pp-mcp.exe
+/bin/
+/build/
+/dist/

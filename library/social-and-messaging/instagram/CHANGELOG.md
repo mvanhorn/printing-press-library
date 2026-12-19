@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (sales-and-crm, social-and-messaging) (#2665).
+
 ## 2026.9.2 - 2026-09-29
 
 - fix(instagram): follow Graph cursors for media list --all (#2079).

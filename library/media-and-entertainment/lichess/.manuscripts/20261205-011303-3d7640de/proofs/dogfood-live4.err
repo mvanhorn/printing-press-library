@@ -1,3 +1,0 @@
-warning: GET "/broadcast/{broadcastTournamentId}/players": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
-warning: GET "/api/user/{username}/rating-history": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
-warning: GET "/broadcast/{broadcastTournamentId}/teams/standings": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier

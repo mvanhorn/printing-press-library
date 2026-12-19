@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/thecocktaildb-pp-cli
-/thecocktaildb-pp-cli.exe
-/thecocktaildb-pp-mcp
-/thecocktaildb-pp-mcp.exe
-/bin/
-/build/
-/dist/

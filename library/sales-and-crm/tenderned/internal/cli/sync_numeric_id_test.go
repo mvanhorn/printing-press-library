@@ -17,7 +17,7 @@ func TestSyncSingleObject_PreservesLargeIntegerResourceIDs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer db.Close()
+	defer closeTestResource(t, db)
 
 	if err := upsertSingleObject(db, "numeric_ids", json.RawMessage(`{"id": 55043301, "name": "large"}`)); err != nil {
 		t.Fatalf("upsertSingleObject: %v", err)

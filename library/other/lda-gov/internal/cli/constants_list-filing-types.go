@@ -38,7 +38,9 @@ func newConstantsListFilingTypesCmd(flags *rootFlags) *cobra.Command {
 			if wantsHumanTable(cmd.OutOrStdout(), flags) {
 				var countItems []json.RawMessage
 				_ = json.Unmarshal(data, &countItems)
-				printProvenance(cmd, len(countItems), prov)
+				if err := printProvenance(cmd, len(countItems), prov); err != nil {
+					return err
+				}
 			}
 			// For JSON output, wrap with provenance envelope before passing through flags.
 			// --select wins over --compact when both are set; --compact only runs when
@@ -66,7 +68,9 @@ func newConstantsListFilingTypesCmd(flags *rootFlags) *cobra.Command {
 						return err
 					}
 					if len(items) >= 25 {
-						fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items))
+						if _, err := fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items)); err != nil {
+							return err
+						}
 					}
 					return nil
 				}

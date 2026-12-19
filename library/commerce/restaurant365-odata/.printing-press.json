@@ -5,6 +5,12 @@
   "api_name": "restaurant365-odata",
   "display_name": "Restaurant365 OData Connector",
   "cli_name": "restaurant365-odata-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "dhilip-subramanian",
   "printer": "sdhilip200",
   "printer_name": "Dhilip Subramanian",

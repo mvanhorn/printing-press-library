@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -27,7 +28,7 @@ func TestSchemaVersion_StampedOnFreshDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open fresh db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -50,7 +51,7 @@ func TestOpenAppliesPragmas(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	requirePragma(t, s.DB(), "journal_mode", "wal")
 	requirePragma(t, s.DB(), "busy_timeout", "5000")
@@ -62,7 +63,7 @@ func TestOpenAppliesPragmas(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open read-only: %v", err)
 	}
-	defer ro.Close()
+	defer closeTestResource(t, ro)
 
 	requirePragma(t, ro.DB(), "journal_mode", "wal")
 	requirePragma(t, ro.DB(), "busy_timeout", "5000")
@@ -101,13 +102,13 @@ func TestOpenReadOnly_DeleteModeDBDoesNotWrite(t *testing.T) {
 	if _, err := raw.Exec(`CREATE TABLE resources (id TEXT)`); err != nil {
 		t.Fatalf("seed table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	ro, err := OpenReadOnly(dbPath)
 	if err != nil {
 		t.Fatalf("open read-only: %v", err)
 	}
-	defer ro.Close()
+	defer closeTestResource(t, ro)
 
 	var n int
 	if err := ro.DB().QueryRow(`SELECT count(*) FROM resources`).Scan(&n); err != nil {
@@ -132,13 +133,13 @@ func TestSchemaVersion_StampExistingZeroDB(t *testing.T) {
 	if _, err := raw.Exec(`PRAGMA user_version = 0`); err != nil {
 		t.Fatalf("stamp zero: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	s, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("open pre-gate db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -163,7 +164,7 @@ func TestSchemaVersion_RefusesNewerDB(t *testing.T) {
 	if _, err := raw.Exec(`PRAGMA user_version = 999`); err != nil {
 		t.Fatalf("stamp future version: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	_, err = Open(dbPath)
 	if err == nil {
@@ -196,7 +197,7 @@ func TestMigrate_ConcurrentFreshDB(t *testing.T) {
 				errs <- err
 				return
 			}
-			s.Close()
+			closeTestResource(t, s)
 		}()
 	}
 	wg.Wait()
@@ -287,7 +288,7 @@ func TestMigrate_RejectsNewerDBImmediately(t *testing.T) {
 	if _, err := raw.Exec(`PRAGMA user_version = 999`); err != nil {
 		t.Fatalf("stamp future version: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	defer holdWriteLock(t, dbPath)()
 
@@ -316,13 +317,13 @@ func TestSchemaVersion_ReopenIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("first open: %v", err)
 	}
-	s1.Close()
+	closeTestResource(t, s1)
 
 	s2, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("second open: %v", err)
 	}
-	defer s2.Close()
+	defer closeTestResource(t, s2)
 
 	v, err := s2.SchemaVersion()
 	if err != nil {
@@ -339,7 +340,7 @@ func TestResources_CompositeKeyPreservesOverlappingIDs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	if err := s.Upsert("biz", "shared", []byte(`{"kind":"biz","name":"Pinky restaurant"}`)); err != nil {
 		t.Fatalf("upsert biz: %v", err)
@@ -389,7 +390,7 @@ func TestGet_MissingRowReturnsErrNoRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	data, err := s.Get("missing_type", "missing_id")
 	if !errors.Is(err, sql.ErrNoRows) {
@@ -425,34 +426,34 @@ func TestMigrate_ResourcesCompositeKeyUpgrade(t *testing.T) {
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create v1 resources: %v", err)
 	}
 	if _, err := raw.Exec(`CREATE VIRTUAL TABLE resources_fts USING fts5(
 		id, resource_type, content, tokenize='porter unicode61'
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create v1 resources_fts: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources (id, resource_type, data) VALUES ('shared', 'biz', '{"kind":"biz","name":"legacy restaurant"}')`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("insert v1 resource: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources_fts (rowid, id, resource_type, content) VALUES (1, 'shared', 'biz', '{"kind":"biz","name":"legacy restaurant"}')`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("insert v1 fts row: %v", err)
 	}
 	if _, err := raw.Exec(`PRAGMA user_version = 1`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("stamp v1: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	s, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -466,7 +467,7 @@ func TestMigrate_ResourcesCompositeKeyUpgrade(t *testing.T) {
 	if err != nil {
 		t.Fatalf("table_info resources: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	pk := map[string]int{}
 	for rows.Next() {
@@ -530,34 +531,34 @@ func TestMigrate_V2ResourcesFTSRowIDUpgrade(t *testing.T) {
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		PRIMARY KEY (resource_type, id)
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create v2 resources: %v", err)
 	}
 	if _, err := raw.Exec(`CREATE VIRTUAL TABLE resources_fts USING fts5(
 		id, resource_type, content, tokenize='porter unicode61'
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create stale resources_fts: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources (id, resource_type, data) VALUES ('shared', 'biz', '{"kind":"biz","name":"legacy restaurant"}')`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("seed v2 resource: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources_fts (rowid, id, resource_type, content) VALUES (1, 'shared', 'biz', '{"kind":"biz","name":"legacy restaurant"}')`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("seed stale resources_fts row: %v", err)
 	}
 	if _, err := raw.Exec(`PRAGMA user_version = 2`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("stamp v2: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	s, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -618,34 +619,34 @@ func TestMigrate_V3ResourcesFTSRebuildsSearchableContent(t *testing.T) {
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		PRIMARY KEY (resource_type, id)
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create v3 resources: %v", err)
 	}
 	if _, err := raw.Exec(`CREATE VIRTUAL TABLE resources_fts USING fts5(
 		id, resource_type, content, tokenize='porter unicode61'
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create v3 resources_fts: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources (id, resource_type, data) VALUES ('shared', 'biz', '{"kind":"biz","name":"canonical resource"}')`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("seed v3 resource: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources_fts (rowid, id, resource_type, content) VALUES (?, 'shared', 'biz', '{"kind":"biz","name":"sentinel fts"}')`, ftsRowID("biz", "shared")); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("seed v3 resources_fts row: %v", err)
 	}
 	if _, err := raw.Exec(`PRAGMA user_version = 3`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("stamp v3: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	s, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("open v3 db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -679,32 +680,32 @@ func TestMigrate_ResourcesFTSContentSchemaVersionNoRebuild(t *testing.T) {
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		PRIMARY KEY (resource_type, id)
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create resources: %v", err)
 	}
 	if _, err := raw.Exec(resourcesFTSCreateSQL); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create resources_fts: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources (id, resource_type, data) VALUES ('shared', 'biz', '{"kind":"biz","name":"canonical resource"}')`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("seed resource: %v", err)
 	}
 	if _, err := raw.Exec(`INSERT INTO resources_fts (rowid, id, resource_type, content) VALUES (?, 'shared', 'biz', 'sentinel fts')`, ftsRowID("biz", "shared")); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("seed resources_fts row: %v", err)
 	}
 	if _, err := raw.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, resourcesFTSContentSchemaVersion)); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("stamp resources fts content schema version: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	s, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	var content string
 	if err := s.DB().QueryRow(`SELECT content FROM resources_fts WHERE id = 'shared' AND resource_type = 'biz'`).Scan(&content); err != nil {
@@ -729,13 +730,13 @@ func TestOpenReadOnly_RejectsWrites(t *testing.T) {
 	if _, err := rw.DB().Exec(`INSERT INTO resources (id, resource_type, data) VALUES ('seed', 'thing', '{}')`); err != nil {
 		t.Fatalf("seed insert: %v", err)
 	}
-	rw.Close()
+	closeTestResource(t, rw)
 
 	ro, err := OpenReadOnly(dbPath)
 	if err != nil {
 		t.Fatalf("open read-only: %v", err)
 	}
-	defer ro.Close()
+	defer closeTestResource(t, ro)
 
 	writes := []struct {
 		name string
@@ -788,10 +789,10 @@ func TestMigrate_AddsColumnsOnUpgrade_Clients(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -799,14 +800,14 @@ func TestMigrate_AddsColumnsOnUpgrade_Clients(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("clients")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -864,10 +865,10 @@ func TestMigrate_AddsColumnsOnUpgrade_Constants(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -875,14 +876,14 @@ func TestMigrate_AddsColumnsOnUpgrade_Constants(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("constants")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -927,10 +928,10 @@ func TestMigrate_AddsColumnsOnUpgrade_Contributions(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -938,14 +939,14 @@ func TestMigrate_AddsColumnsOnUpgrade_Contributions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("contributions")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -1011,10 +1012,10 @@ func TestMigrate_AddsColumnsOnUpgrade_Filings(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -1022,14 +1023,14 @@ func TestMigrate_AddsColumnsOnUpgrade_Filings(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("filings")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -1096,10 +1097,10 @@ func TestMigrate_AddsColumnsOnUpgrade_Lobbyists(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -1107,14 +1108,14 @@ func TestMigrate_AddsColumnsOnUpgrade_Lobbyists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("lobbyists")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -1165,10 +1166,10 @@ func TestMigrate_AddsColumnsOnUpgrade_Registrants(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -1176,14 +1177,14 @@ func TestMigrate_AddsColumnsOnUpgrade_Registrants(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("registrants")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -1245,10 +1246,10 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeTestResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeTestResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -1256,14 +1257,14 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info("sync_state")`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -1288,5 +1289,12 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 		if !hasColumn[want] {
 			t.Fatalf("%s column missing from sync_state after migrate", want)
 		}
+	}
+}
+
+func closeTestResource(t *testing.T, closer io.Closer) {
+	t.Helper()
+	if err := closer.Close(); err != nil {
+		t.Errorf("closing test resource: %v", err)
 	}
 }

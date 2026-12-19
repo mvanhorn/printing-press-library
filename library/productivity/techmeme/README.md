@@ -5,7 +5,7 @@
 The Techmeme CLI puts the tech industry's most trusted news curation into your terminal. Sync headlines to a local SQLite store, then search, filter by time, track topics, and analyze which stories and sources are dominating. The 'since' command answers the question every tech professional asks: 'what did I miss?'
 
 Created by [@davemorin](https://github.com/davemorin) (Dave Morin).
-Contributors: [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn).
+Contributors: [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

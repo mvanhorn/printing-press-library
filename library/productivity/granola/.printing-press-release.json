@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "granola",
   "cli_name": "granola-pp-cli",
-  "version": "2026.11.1",
-  "released_at": "2026-11-27T09:54:18Z",
-  "source_commit": "b033d1686fae243cdad774f9a088c42ae0031672",
+  "version": "2026.12.3",
+  "released_at": "2026-12-15T23:16:16Z",
+  "source_commit": "210cb73c0a09fa1a28ecc863b10b8f9b2bc351d9",
   "printing_press_version": "4.4.0",
   "run_id": "20260511-211333",
   "changes": [
     {
-      "title": "feat(granola): bump client version to 7.867.0, add backend shard routing, and expose 10 internal endpoints",
-      "pr": 2496,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2496",
-      "commit": "b033d1686fae243cdad774f9a088c42ae0031672"
+      "title": "fix(granola): distinguish the recorder from invitees in meeting lists",
+      "pr": 2685,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2685",
+      "commit": "210cb73c0a09fa1a28ecc863b10b8f9b2bc351d9"
     }
   ]
 }

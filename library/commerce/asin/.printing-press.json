@@ -1,0 +1,111 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-09T17:19:06.266892Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "asin",
+  "display_name": "Asin",
+  "cli_name": "asin-pp-cli",
+  "creator": {
+    "handle": "josselinlbe",
+    "name": "Josselin"
+  },
+  "owner": "josselinlbe",
+  "printer": "josselinlbe",
+  "printer_name": "Josselin",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:6a1c420a2c8b76531dfe2c8ac75f921baad9b67b2292be96592d6a74745ad87b",
+  "run_id": "20261209-125941-c57d81cc",
+  "category": "commerce",
+  "description": "Amazon price tracking from the terminal: good-price verdicts from free history, bulk watchlists with a credit preview, and drops ranked across everything you track.",
+  "homepage": "https://www.asin.dev",
+  "mcp_binary": "asin-pp-mcp",
+  "mcp_tool_count": 11,
+  "mcp_ready": "full",
+  "api_version": "0.0.1",
+  "auth_type": "bearer_token",
+  "auth_preference": "bearerAuth",
+  "auth_env_vars": [
+    "ASIN_API_KEY"
+  ],
+  "novel_features": [
+    {
+      "name": "Good-price verdict",
+      "command": "verdict",
+      "description": "See where today's price sits against its 30, 90 and 365-day low, high and average, with a buy, wait or fair call."
+    },
+    {
+      "name": "Watchlist drop hunt",
+      "command": "drops",
+      "description": "Rank every tracked product by how far it dropped, how close it is to its lowest price, and whether it is below target or back in stock."
+    },
+    {
+      "name": "Bulk watch add",
+      "command": "watch add",
+      "description": "Add a list of ASINs or Amazon links in one go, skipping ones already tracked, with the credit cost shown first."
+    },
+    {
+      "name": "Bulk watch set",
+      "command": "watch set",
+      "description": "Pause, resume, retarget or change the check interval of many tracked products at once, with the monthly credit change shown first."
+    },
+    {
+      "name": "Credit budget",
+      "command": "budget",
+      "description": "Know what the watchlist costs per month, how long the credits last, and what an interval change would save."
+    },
+    {
+      "name": "Offer diff",
+      "command": "offers diff",
+      "description": "See which sellers appeared or left, whether Amazon itself sells, and how the lowest new and used prices moved since the last look."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Good-price verdict",
+      "command": "verdict",
+      "description": "See where today's price sits against its 30, 90 and 365-day low, high and average, with a buy, wait or fair call."
+    },
+    {
+      "name": "Watchlist drop hunt",
+      "command": "drops",
+      "description": "Rank every tracked product by how far it dropped, how close it is to its lowest price, and whether it is below target or back in stock."
+    },
+    {
+      "name": "Bulk watch add",
+      "command": "watch add",
+      "description": "Add a list of ASINs or Amazon links in one go, skipping ones already tracked, with the credit cost shown first."
+    },
+    {
+      "name": "Bulk watch set",
+      "command": "watch set",
+      "description": "Pause, resume, retarget or change the check interval of many tracked products at once, with the monthly credit change shown first."
+    },
+    {
+      "name": "Credit budget",
+      "command": "budget",
+      "description": "Know what the watchlist costs per month, how long the credits last, and what an interval change would save."
+    },
+    {
+      "name": "Offer diff",
+      "command": "offers diff",
+      "description": "See which sellers appeared or left, whether Amazon itself sells, and how the lowest new and used prices moved since the last look."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 48,
+    "total": 48,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}

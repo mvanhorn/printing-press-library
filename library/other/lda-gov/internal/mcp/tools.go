@@ -7,7 +7,9 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -666,7 +668,7 @@ func dbPath() string {
 // Note: MCP tools use their own dbPath() because they are in a separate package (main, not cli).
 // The CLI's defaultDBPath() in the cli package uses the same canonical path.
 
-func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
+func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (cleanupResult0 *mcplib.CallToolResult, cleanupResult1 error) {
 	args := req.GetArguments()
 	query, ok := args["query"].(string)
 	if !ok || query == "" {
@@ -682,7 +684,7 @@ func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.Call
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("opening database: %v", err)), nil
 	}
-	defer db.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(db)
 
 	results, err := db.Search(query, limit)
 	if err != nil {
@@ -842,7 +844,7 @@ func hasTrailingSQLStatement(query string) bool {
 	return false
 }
 
-func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
+func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (cleanupResult0 *mcplib.CallToolResult, cleanupResult1 error) {
 	args := req.GetArguments()
 	query, ok := args["query"].(string)
 	if !ok || query == "" {
@@ -857,13 +859,13 @@ func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToo
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("opening database: %v", err)), nil
 	}
-	defer db.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(db)
 
 	rows, err := db.Query(query)
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("query failed: %v", err)), nil
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	cols, err := rows.Columns()
 	if err != nil {

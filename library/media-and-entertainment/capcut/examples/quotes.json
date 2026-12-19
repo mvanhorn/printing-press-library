@@ -1,0 +1,1 @@
+[{"request": {"media_type": "image", "parameters": {"model": "gpt_image_2"}}, "quote": {"estimated_credits": 80, "estimated_at_ms": 1796126400000, "credits_label": "Credits"}}, {"request": {"media_type": "image", "parameters": {"model": "seedream4.3"}}, "quote": {"estimated_credits": 30, "estimated_at_ms": 1796126400000, "credits_label": "Credits"}}]

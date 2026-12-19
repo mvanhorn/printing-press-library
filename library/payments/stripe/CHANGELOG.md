@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (payments, project-management) (#2664).
+
 ## 2026.10.1 - 2026-10-01
 
 - fix(stripe): confirm live MCP writes and preserve CLI previews (#2147).

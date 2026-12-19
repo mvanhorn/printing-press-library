@@ -50,6 +50,7 @@ company-goat-pp-cli funding --domain junelife.com --json
 ```
 
 Created by [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

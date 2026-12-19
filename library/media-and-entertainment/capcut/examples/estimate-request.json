@@ -1,0 +1,11 @@
+{
+  "media_type": "image",
+  "parameters": {
+    "prompt": "A generic studio product photo on a white table",
+    "model": "seedream4.3",
+    "resolution": "2K",
+    "ratio": "1:1",
+    "count": 1
+  },
+  "reference_assets": []
+}

@@ -1,0 +1,14 @@
+?   	capcut-pp-cli/cmd/capcut-pp-cli	[no test files]
+?   	capcut-pp-cli/cmd/capcut-pp-mcp	[no test files]
+?   	capcut-pp-cli/internal/cache	[no test files]
+ok  	capcut-pp-cli/internal/cli	0.460s
+ok  	capcut-pp-cli/internal/client	1.991s
+ok  	capcut-pp-cli/internal/cliutil	12.994s
+?   	capcut-pp-cli/internal/cliutil/testenv	[no test files]
+ok  	capcut-pp-cli/internal/config	0.493s
+ok  	capcut-pp-cli/internal/mcp	1.160s
+ok  	capcut-pp-cli/internal/mcp/bound	1.338s
+ok  	capcut-pp-cli/internal/mcp/cobratree	10.790s
+ok  	capcut-pp-cli/internal/platform	1.846s
+ok  	capcut-pp-cli/internal/store	2.498s
+?   	capcut-pp-cli/internal/types	[no test files]

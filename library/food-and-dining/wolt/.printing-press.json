@@ -9,6 +9,12 @@
     "handle": "Amit-Tabibi",
     "name": "Amit"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "category": "food-and-dining",
   "description": "Browse Wolt food delivery from the terminal: cities, nearby venues, menus, prices, ETAs, and cross-venue comparisons.",
   "homepage": "https://wolt.com",

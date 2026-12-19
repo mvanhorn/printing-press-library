@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/datausa-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-023211-e98347b5",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

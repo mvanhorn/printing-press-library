@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "linear",
   "cli_name": "linear-pp-cli",
-  "version": "2026.11.2",
-  "released_at": "2026-11-20T09:52:35Z",
-  "source_commit": "3bdfd96d768b91da4c856c7f621c779688ebec5a",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:02:23Z",
+  "source_commit": "96e8443cd201c674dbbb2235d1de668537a5da41",
   "printing_press_version": "4.9.0",
   "run_id": "20260518-232543",
   "changes": [
     {
-      "title": "fix(linear): accept agent-guessed command forms and print every --agent failure",
-      "pr": 2476,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2476",
-      "commit": "3bdfd96d768b91da4c856c7f621c779688ebec5a"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (payments, project-management)",
+      "pr": 2664,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2664",
+      "commit": "96e8443cd201c674dbbb2235d1de668537a5da41"
     }
   ]
 }

@@ -13,7 +13,7 @@ import (
 
 func newUsersGetCmd(flags *rootFlags) *cobra.Command {
 	var flagStartCursor string
-	var flagPageSize float64
+	var flagPageSize int
 	var flagAll bool
 
 	cmd := &cobra.Command{
@@ -75,7 +75,7 @@ func newUsersGetCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&flagStartCursor, "start-cursor", "", "Start cursor")
-	cmd.Flags().Float64Var(&flagPageSize, "page-size", 0.0, "Page size")
+	cmd.Flags().IntVar(&flagPageSize, "page-size", 0, "Page size")
 	cmd.Flags().BoolVar(&flagAll, "all", false, "Fetch all pages")
 
 	return cmd

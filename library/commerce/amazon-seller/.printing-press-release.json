@@ -2,16 +2,16 @@
   "schema_version": 1,
   "slug": "amazon-seller",
   "cli_name": "amazon-seller-pp-cli",
-  "version": "2026.9.1",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "fc41c525688b300d100c66e25ab6e2f01296270d",
   "printing_press_version": "3.10.0",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (commerce)",
+      "pr": 2657,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2657",
+      "commit": "fc41c525688b300d100c66e25ab6e2f01296270d"
     }
   ]
 }

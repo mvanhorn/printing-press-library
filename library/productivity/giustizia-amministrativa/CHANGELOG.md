@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-13
+
+- feat(giustizia-amministrativa): follow the portal's Liferay upgrade: CSRF token from authToken, new result cards, search probe in doctor (#2681).
+
 ## 2026.9.1 - 2026-09-11
 
 - fix: fail closed on ambiguous fleet write retries (#1978).

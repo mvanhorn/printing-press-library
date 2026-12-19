@@ -9,6 +9,12 @@
     "handle": "giacaglia",
     "name": "Giuliano Giacaglia"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "giuliano-giacaglia",
   "printer_name": "Giuliano Giacaglia",
   "spec_format": "openapi3",

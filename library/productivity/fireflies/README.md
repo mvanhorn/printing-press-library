@@ -5,7 +5,7 @@
 Sync your entire meeting history once, then search, analyze, and correlate across every conversation without touching the API. Find stale action items, track topic escalation over weeks, reconstruct the full history with any person or account — all offline, all composable with jq and SQL.
 
 Created by [@neektza](https://github.com/neektza) (Nikica Jokic).
-Contributors: [@shanegardner405-arch](https://github.com/shanegardner405-arch) (Shane Gardner).
+Contributors: [@shanegardner405-arch](https://github.com/shanegardner405-arch) (Shane Gardner), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

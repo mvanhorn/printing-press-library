@@ -1,0 +1,13 @@
+{
+  "files": [
+    {
+      "scope": [
+        "library/**/.printing-press.json",
+        "library/**",
+        "registry.json",
+        "cli-skills/**"
+      ],
+      "path": "AGENTS.md"
+    }
+  ]
+}

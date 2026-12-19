@@ -7,7 +7,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"io"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -25,7 +27,7 @@ func TestSchemaVersion_StampedOnFreshDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open fresh db: %v", err)
 	}
-	defer s.Close()
+	defer closeBaselineResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -53,13 +55,13 @@ func TestSchemaVersion_StampExistingZeroDB(t *testing.T) {
 	if _, err := raw.Exec(`PRAGMA user_version = 0`); err != nil {
 		t.Fatalf("stamp zero: %v", err)
 	}
-	raw.Close()
+	closeBaselineResource(t, raw)
 
 	s, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("open pre-gate db: %v", err)
 	}
-	defer s.Close()
+	defer closeBaselineResource(t, s)
 
 	v, err := s.SchemaVersion()
 	if err != nil {
@@ -84,7 +86,7 @@ func TestSchemaVersion_RefusesNewerDB(t *testing.T) {
 	if _, err := raw.Exec(`PRAGMA user_version = 999`); err != nil {
 		t.Fatalf("stamp future version: %v", err)
 	}
-	raw.Close()
+	closeBaselineResource(t, raw)
 
 	_, err = Open(dbPath)
 	if err == nil {
@@ -117,7 +119,7 @@ func TestMigrate_ConcurrentFreshDB(t *testing.T) {
 				errs <- err
 				return
 			}
-			s.Close()
+			closeBaselineResource(t, s)
 		}()
 	}
 	wg.Wait()
@@ -208,7 +210,7 @@ func TestMigrate_RejectsNewerDBImmediately(t *testing.T) {
 	if _, err := raw.Exec(`PRAGMA user_version = 999`); err != nil {
 		t.Fatalf("stamp future version: %v", err)
 	}
-	raw.Close()
+	closeBaselineResource(t, raw)
 
 	defer holdWriteLock(t, dbPath)()
 
@@ -218,6 +220,9 @@ func TestMigrate_RejectsNewerDBImmediately(t *testing.T) {
 
 	if err == nil {
 		t.Fatalf("expected Open to refuse a newer-schema DB")
+	}
+	if !strings.Contains(err.Error(), "newer than supported") {
+		t.Fatalf("expected schema rejection rather than a lock failure, got: %v", err)
 	}
 	// The fast-path goal: rejection must arrive well under
 	// migrationLockTimeout. 5s leaves headroom over the WAL init race
@@ -237,13 +242,13 @@ func TestSchemaVersion_ReopenIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("first open: %v", err)
 	}
-	s1.Close()
+	closeBaselineResource(t, s1)
 
 	s2, err := Open(dbPath)
 	if err != nil {
 		t.Fatalf("second open: %v", err)
 	}
-	defer s2.Close()
+	defer closeBaselineResource(t, s2)
 
 	v, err := s2.SchemaVersion()
 	if err != nil {
@@ -268,13 +273,13 @@ func TestOpenReadOnly_RejectsWrites(t *testing.T) {
 	if _, err := rw.DB().Exec(`INSERT INTO resources (id, resource_type, data) VALUES ('seed', 'thing', '{}')`); err != nil {
 		t.Fatalf("seed insert: %v", err)
 	}
-	rw.Close()
+	closeBaselineResource(t, rw)
 
 	ro, err := OpenReadOnly(dbPath)
 	if err != nil {
 		t.Fatalf("open read-only: %v", err)
 	}
-	defer ro.Close()
+	defer closeBaselineResource(t, ro)
 
 	writes := []struct {
 		name string
@@ -327,10 +332,10 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 		data JSON NOT NULL,
 		synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`); err != nil {
-		raw.Close()
+		closeBaselineResource(t, raw)
 		t.Fatalf("create old table: %v", err)
 	}
-	raw.Close()
+	closeBaselineResource(t, raw)
 
 	// Opening with the new binary must run CREATE INDEX statements without
 	// erroring on missing generated columns.
@@ -338,14 +343,14 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open upgraded db: %v", err)
 	}
-	defer s.Close()
+	defer closeBaselineResource(t, s)
 
 	// The migration must have added every generated column.
 	rows, err := s.DB().Query(`PRAGMA table_info(sync_state)`)
 	if err != nil {
 		t.Fatalf("table_info: %v", err)
 	}
-	defer rows.Close()
+	defer closeBaselineResource(t, rows)
 
 	hasColumn := make(map[string]bool)
 	for rows.Next() {
@@ -370,5 +375,12 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 		if !hasColumn[want] {
 			t.Fatalf("%s column missing from sync_state after migrate", want)
 		}
+	}
+}
+
+func closeBaselineResource(t *testing.T, closer io.Closer) {
+	t.Helper()
+	if err := closer.Close(); err != nil {
+		t.Errorf("closing test resource: %v", err)
 	}
 }

@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (developer-tools) (#2658).
+
 ## 2026.10.3 - 2026-10-30
 
 - fix(apify): key the Hacker News and article normalize profiles to live Actors (#2407).

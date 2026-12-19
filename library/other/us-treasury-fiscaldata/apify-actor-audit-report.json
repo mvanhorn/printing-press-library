@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/us-treasury-fiscaldata-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-011314-d82c883a",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

@@ -5,7 +5,9 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/other/lda-gov/internal/store"
@@ -39,7 +41,7 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 
   # Full re-archive (ignore previous sync state)
   lda-gov-pp-cli workflow archive --full`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			c, err := flags.newClient()
 			if err != nil {
 				return err
@@ -53,7 +55,7 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 			if err != nil {
 				return fmt.Errorf("opening store: %w", err)
 			}
-			defer s.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(s)
 
 			resources := []string{"clients", "constants", "constants-contribution-itemtypes", "constants-filing-filingtypes", "constants-filing-governmententities", "constants-filing-lobbyingactivityissues", "constants-general-countries", "constants-lobbyist-prefixes", "constants-lobbyist-suffixes", "filings", "lobbyists", "registrants"}
 			totalSynced := 0
@@ -74,15 +76,21 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 			for _, resource := range resources {
 				res := syncResource(cmd.Context(), c, s, resource, "", full, 100, false, nil, syncEventWriter)
 				if res.Err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "  %s: error: %v\n", resource, res.Err)
+					if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  %s: error: %v\n", resource, res.Err); err != nil {
+						return err
+					}
 					continue
 				}
 				if res.Warn != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "  %s: warning: %v\n", resource, res.Warn)
+					if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  %s: warning: %v\n", resource, res.Warn); err != nil {
+						return err
+					}
 					continue
 				}
 				totalSynced += res.Count
-				fmt.Fprintf(cmd.ErrOrStderr(), "  %s: %d synced\n", resource, res.Count)
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "  %s: %d synced\n", resource, res.Count); err != nil {
+					return err
+				}
 			}
 
 			if flags.asJSON {
@@ -96,7 +104,9 @@ and full resync. After archiving, use 'search' for instant full-text search.`,
 				})
 			}
 
-			fmt.Fprintf(cmd.OutOrStdout(), "Archived %d items across %d resources to %s\n", totalSynced, len(resources), dbPath)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Archived %d items across %d resources to %s\n", totalSynced, len(resources), dbPath); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
@@ -119,7 +129,7 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 
   # Show status as JSON
   lda-gov-pp-cli workflow status --json`,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			if dbPath == "" {
 				dbPath = defaultDBPath("lda-gov-pp-cli")
 			}
@@ -127,7 +137,7 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("opening store: %w", err)
 			}
-			defer s.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(s)
 
 			status, err := s.Status()
 			if err != nil {
@@ -141,18 +151,28 @@ func newWorkflowStatusCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			if len(status) == 0 {
-				fmt.Fprintln(cmd.OutOrStdout(), "No archived data. Run 'workflow archive' to sync.")
+				if _, err := fmt.Fprintln(cmd.OutOrStdout(), "No archived data. Run 'workflow archive' to sync."); err != nil {
+					return err
+				}
 				return nil
 			}
 
-			fmt.Fprintln(cmd.OutOrStdout(), "Archive Status:")
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "Archive Status:"); err != nil {
+				return err
+			}
 			total := 0
 			for resource, count := range status {
-				fmt.Fprintf(cmd.OutOrStdout(), "  %-30s %d items\n", resource, count)
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  %-30s %d items\n", resource, count); err != nil {
+					return err
+				}
 				total += count
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "\n  Total: %d items\n", total)
-			fmt.Fprintf(cmd.OutOrStdout(), "  Store: %s\n", dbPath)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "\n  Total: %d items\n", total); err != nil {
+				return err
+			}
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  Store: %s\n", dbPath); err != nil {
+				return err
+			}
 			return nil
 		},
 	}

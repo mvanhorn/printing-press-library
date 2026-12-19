@@ -7,6 +7,7 @@ Function Health gives you a great single-round dashboard but no way to see what'
 Learn more at [Function Health](https://member-app-mid.functionhealth.com).
 
 Created by [@DamienStevens](https://github.com/DamienStevens) (Damien Stevens).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

@@ -46,6 +46,12 @@ func newRecentCmd(flags *rootFlags) *cobra.Command {
 			if limit == 0 {
 				limit = 5
 			}
+			// PATCH(store-list-zero-unbounded): store.List no longer caps a
+			// negative limit at 200, and each row fires a live call, so keep the
+			// old 200 cap here for a negative --limit.
+			if limit < 0 {
+				limit = 200
+			}
 			// search_history rows have synthetic IDs like FROM-TO-<unix>;
 			// List returns most-recently-upserted first via the generic
 			// resources schema's synced_at index.

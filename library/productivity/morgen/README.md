@@ -3,6 +3,7 @@
 Morgen calendar & tasks API CLI — unified access to calendars, events, tasks, and tags across connected providers
 
 Printed by [@nickscarabosio](https://github.com/nickscarabosio) (Nick Scarabosio).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

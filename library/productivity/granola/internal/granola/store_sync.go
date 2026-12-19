@@ -149,6 +149,10 @@ var granolaSchemaSQL = []string{
 		key TEXT PRIMARY KEY,
 		value TEXT NOT NULL
 	)`,
+	`CREATE TABLE IF NOT EXISTS document_set_watermarks (
+		document_id TEXT PRIMARY KEY,
+		set_updated_at TEXT NOT NULL
+	)`,
 
 	`CREATE VIRTUAL TABLE IF NOT EXISTS meetings_fts USING fts5(
 		title, notes_plain, content='meetings', content_rowid='rowid', tokenize='porter unicode61'
@@ -234,6 +238,7 @@ var granolaAddedColumns = []struct{ table, column, decl string }{
 	{"transcript_segments", "attribution", "TEXT"},
 	{"meetings", "summary_markdown", "TEXT"},
 	{"meetings", "summary_plain", "TEXT"},
+	{"meetings", "recording_json", "TEXT"},
 }
 
 // EnsureSchema runs the additive Granola-specific migrations. Idempotent.
@@ -432,6 +437,19 @@ type SyncOptions struct {
 	// leaves row_source out of its ON CONFLICT SET list, so an existing row
 	// keeps the owner that created it no matter which path touches it next.
 	CatalogOwner string
+
+	// TranscriptAttempts holds staged (meeting_id -> segment_count) entries
+	// produced by HydrateTranscriptsFromAPIStaged. Writing them inside
+	// SyncFromCacheWithOptions's transaction ensures transcript_fetch_state
+	// never records an attempt whose transcript_segments failed to commit.
+	TranscriptAttempts map[string]int
+
+	// DocumentSetWatermarks holds staged (document_id -> set_updated_at) entries
+	// from /v1/get-document-set for documents fetched in this sync. Stored
+	// verbatim because /v1/get-document-set's updated_at can be newer than
+	// doc.updated_at (e.g. panel/share updates); comparing against doc.updated_at
+	// alone would re-fetch unchanged documents on every sync.
+	DocumentSetWatermarks map[string]string
 }
 
 // transcriptOwner resolves the row_source for transcript writes.
@@ -455,6 +473,76 @@ func SyncFromCache(ctx context.Context, db *sql.DB, cache *Cache) (SyncResult, e
 	return SyncFromCacheWithOptions(ctx, db, cache, SyncOptions{})
 }
 
+// Recording identifies the recorder only when the creator and microphone
+// evidence came from the same document. A calendar organizer or generic
+// note owner cannot establish this identity.
+type Recording struct {
+	DocumentID    string `json:"document_id"`
+	UpdatedAt     string `json:"updated_at"`
+	RecorderEmail string `json:"recorder_email"`
+	Microphone    bool   `json:"microphone"`
+}
+
+// Reject a decline before considering either fresh audio or saved evidence.
+func (doc Document) recordingCreator() string {
+	if doc.ID == "" || doc.UpdatedAt == "" || doc.People == nil || doc.People.Creator == nil ||
+		(doc.DeletedAt != nil && *doc.DeletedAt != "") {
+		return ""
+	}
+	email := strings.ToLower(strings.TrimSpace(doc.People.Creator.Email))
+	declined := func(status string) bool { return strings.EqualFold(strings.TrimSpace(status), "declined") }
+	if declined(doc.People.Creator.ResponseStatus) {
+		return ""
+	}
+	for _, a := range doc.People.Attendees {
+		if strings.EqualFold(strings.TrimSpace(a.Email), email) && declined(a.ResponseStatus) {
+			return ""
+		}
+	}
+	if doc.GoogleCalendarEvent != nil {
+		for _, a := range doc.GoogleCalendarEvent.Attendees {
+			if strings.EqualFold(strings.TrimSpace(a.Email), email) && (declined(a.ResponseStatus) || declined(a.GoogleResponseStatus)) {
+				return ""
+			}
+		}
+	}
+	return email
+}
+
+func (doc Document) Recording(segments []TranscriptSegment) *Recording {
+	email := doc.recordingCreator()
+	if email == "" {
+		return nil
+	}
+	mic := false
+	for _, seg := range segments {
+		if seg.Source != "microphone" {
+			continue
+		}
+		if seg.DocumentID != doc.ID || (seg.TranscriberUserID != nil && *seg.TranscriberUserID != "" && *seg.TranscriberUserID != doc.UserID) {
+			return nil
+		}
+		mic = true
+	}
+	if !mic {
+		return nil
+	}
+	return &Recording{DocumentID: doc.ID, UpdatedAt: doc.UpdatedAt, RecorderEmail: email, Microphone: true}
+}
+
+// SQL NULL means hydration is pending. JSON null means a completed lookup
+// found no usable evidence, so an unchanged meeting needs no further fetch.
+func recordingJSON(id string, doc Document, segments []TranscriptSegment, opts SyncOptions) any {
+	if id != doc.ID || doc.recordingCreator() == "" {
+		return "null"
+	}
+	if _, attempted := opts.TranscriptAttempts[id]; opts.Degraded && !attempted && len(segments) == 0 {
+		return nil
+	}
+	data, _ := json.Marshal(doc.Recording(segments))
+	return string(data)
+}
+
 // SyncFromCacheWithOptions is SyncFromCache with explicit options. See
 // SyncOptions.Degraded for the one behavioral difference.
 func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opts SyncOptions) (SyncResult, error) {
@@ -464,6 +552,11 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 	}
 	if err := EnsureSchema(ctx, db); err != nil {
 		return res, err
+	}
+	if len(opts.TranscriptAttempts) > 0 {
+		if err := EnsureTranscriptFetchState(ctx, db); err != nil {
+			return res, err
+		}
 	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -507,12 +600,15 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 		// guarantee. ON CONFLICT DO UPDATE merges, and row_source is
 		// deliberately absent from the SET list so the creating path keeps
 		// ownership.
+		// A store backfill has no new evidence. Only keep what was already
+		// stored for this exact revision, including a pending SQL NULL.
+		rebuilt := doc.FromStore && id == doc.ID && doc.People == nil
 		_, err := tx.ExecContext(ctx, `INSERT INTO meetings(
 			id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 			calendar_event_id, deleted_at, notes_markdown, notes_plain,
 			transcript_available, recipes_applied, creation_source, valid_meeting,
-			row_source
-		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+			row_source, recording_json
+		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT(id) DO UPDATE SET
 			title                = COALESCE(NULLIF(excluded.title, ''), meetings.title),
 			created_at           = COALESCE(NULLIF(excluded.created_at, ''), meetings.created_at),
@@ -527,11 +623,18 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			transcript_available = MAX(excluded.transcript_available, meetings.transcript_available),
 			recipes_applied      = COALESCE(NULLIF(excluded.recipes_applied, ''), meetings.recipes_applied),
 			creation_source      = COALESCE(NULLIF(excluded.creation_source, ''), meetings.creation_source),
+			recording_json       = CASE
+                WHEN ? AND excluded.updated_at = meetings.updated_at AND COALESCE(excluded.deleted_at,'') = ''
+                THEN meetings.recording_json
+                WHEN excluded.recording_json IS NULL AND excluded.updated_at = meetings.updated_at
+                AND COALESCE(excluded.deleted_at,'') = '' AND json_valid(meetings.recording_json)
+                AND (meetings.recording_json = 'null' OR json_extract(meetings.recording_json,'$.recorder_email') = ?)
+                THEN meetings.recording_json ELSE excluded.recording_json END,
 			valid_meeting        = MAX(excluded.valid_meeting, meetings.valid_meeting)`,
 			id, doc.Title, doc.CreatedAt, doc.UpdatedAt, startedAt, endedAt,
 			doc.WorkspaceID, calEvent, deletedAt, doc.NotesMarkdown, doc.NotesPlain,
 			transcriptAvail, string(recipesJSON), doc.CreationSource, valid,
-			RowSourceCache,
+			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts), rebuilt, doc.recordingCreator(),
 		)
 		if err != nil {
 			return res, fmt.Errorf("upsert meeting %s: %w", id, err)
@@ -782,6 +885,71 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			return res, fmt.Errorf("upsert chat message %s: %w", mid, err)
 		}
 		res.ChatMessages++
+	}
+
+	// Transcripts fetched for existing store meetings not present in the
+	// incremental cache.Documents delta (e.g. backlog or orphan-repair fills).
+	for id, segs := range cache.Transcripts {
+		if _, inDocs := cache.Documents[id]; inDocs {
+			continue
+		}
+		if opts.Degraded && len(segs) == 0 {
+			continue
+		}
+		preserved, err := prepareSegmentRewrite(ctx, tx, id, opts.transcriptOwner(), len(segs))
+		if err != nil {
+			return res, err
+		}
+		if preserved > 0 {
+			keptTranscripts.record(id, preserved, len(segs))
+			continue
+		}
+		for i, seg := range segs {
+			startMs := badTimestamps.parse(seg.StartTimestamp, id, i, "start_timestamp")
+			endMs := badTimestamps.parse(seg.EndTimestamp, id, i, "end_timestamp")
+			_, err := tx.ExecContext(ctx, `INSERT INTO transcript_segments(meeting_id,idx,source,text,start_ts_ms,end_ts_ms,confidence,row_source) VALUES (?,?,?,?,?,?,?,?)`,
+				id, i, seg.Source, seg.Text, startMs, endMs, seg.Confidence, opts.transcriptOwner())
+			if err != nil {
+				return res, fmt.Errorf("upsert segment %s/%d: %w", id, i, err)
+			}
+			res.Segments++
+		}
+		if len(segs) > 0 {
+			if _, err := tx.ExecContext(ctx, `UPDATE meetings SET transcript_available = 1 WHERE id = ?`, id); err != nil {
+				return res, fmt.Errorf("mark transcript_available %s: %w", id, err)
+			}
+		}
+	}
+
+	// Atomically record staged transcript fetch attempts in the same
+	// transaction that committed their transcript_segments.
+	if len(opts.TranscriptAttempts) > 0 {
+		nowISO := time.Now().UTC().Format(time.RFC3339)
+		for mid, count := range opts.TranscriptAttempts {
+			_, err := tx.ExecContext(ctx,
+				`INSERT INTO transcript_fetch_state(meeting_id, fetched_at, segment_count) VALUES (?,?,?)
+				 ON CONFLICT(meeting_id) DO UPDATE SET fetched_at = excluded.fetched_at, segment_count = excluded.segment_count`,
+				mid, nowISO, count)
+			if err != nil {
+				return res, fmt.Errorf("record transcript fetch state %s: %w", mid, err)
+			}
+		}
+	}
+
+	// Atomically record /v1/get-document-set watermarks for fetched documents.
+	if len(opts.DocumentSetWatermarks) > 0 {
+		for docID, setUpdatedAt := range opts.DocumentSetWatermarks {
+			if docID == "" {
+				continue
+			}
+			_, err := tx.ExecContext(ctx,
+				`INSERT INTO document_set_watermarks(document_id, set_updated_at) VALUES (?,?)
+				 ON CONFLICT(document_id) DO UPDATE SET set_updated_at = excluded.set_updated_at`,
+				docID, setUpdatedAt)
+			if err != nil {
+				return res, fmt.Errorf("record document set watermark %s: %w", docID, err)
+			}
+		}
 	}
 
 	if err := markSuccessfulSync(ctx, tx); err != nil {
@@ -1068,6 +1236,7 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 	ON CONFLICT(id) DO UPDATE SET
 		title                = COALESCE(NULLIF(excluded.title,''), meetings.title),
 		created_at           = COALESCE(NULLIF(excluded.created_at,''), meetings.created_at),
+		recording_json       = CASE WHEN excluded.updated_at = meetings.updated_at THEN meetings.recording_json END,
 		updated_at           = COALESCE(NULLIF(excluded.updated_at,''), meetings.updated_at),
 		started_at           = COALESCE(NULLIF(excluded.started_at,''), meetings.started_at),
 		ended_at             = COALESCE(NULLIF(excluded.ended_at,''), meetings.ended_at),
@@ -1391,6 +1560,13 @@ func apiTimeWindow(n *APINote) (string, string) {
 		}
 	}
 	return startedAt, endedAt
+}
+
+// MeetingTimeWindow returns started_at/ended_at for a doc, preferring
+// google_calendar_event.start/end when present, else falling back to
+// the first/last transcript segment timestamp, else created_at/updated_at.
+func MeetingTimeWindow(d *Document, segs []TranscriptSegment) (string, string) {
+	return meetingTimeWindow(d, segs)
 }
 
 // meetingTimeWindow returns started_at/ended_at for a doc, preferring

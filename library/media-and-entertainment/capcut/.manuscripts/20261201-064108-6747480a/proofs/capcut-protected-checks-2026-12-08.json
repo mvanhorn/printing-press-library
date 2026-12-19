@@ -1,0 +1,43 @@
+{
+  "protected_checks": [
+    {
+      "command": "account status",
+      "exit_code": 0,
+      "profile_fields_present": [
+        "id",
+        "name",
+        "nickname"
+      ],
+      "status": "pass"
+    },
+    {
+      "command": "templates find",
+      "exit_code": 0,
+      "status": "pass",
+      "returned_templates": 2
+    },
+    {
+      "command": "materials find",
+      "exit_code": 0,
+      "status": "pass",
+      "returned_items": 2
+    },
+    {
+      "command": "credits estimate",
+      "exit_code": 0,
+      "estimate_present": true,
+      "status": "pass"
+    },
+    {
+      "command": "templates status",
+      "status": "pass",
+      "exit_code": 0,
+      "search_id_from_live_find": true,
+      "returned_templates": 2
+    }
+  ],
+  "draft_get": {
+    "status": "pass_for_empty_session",
+    "proof": "capcut-draft-session-2026-12-08.json"
+  }
+}

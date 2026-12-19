@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (devices, food-and-dining, monitoring) (#2661).
+
 ## 2026.9.3 - 2026-09-11
 
 - fix: fail closed on ambiguous fleet write retries (#1978).

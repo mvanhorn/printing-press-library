@@ -5,6 +5,12 @@
   "api_name": "npm",
   "display_name": "npm",
   "cli_name": "npm-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "hiten-shah",
   "printer": "hnshah",
   "printer_name": "Hiten Shah",

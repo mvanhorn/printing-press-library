@@ -1,0 +1,2118 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CaptureKit",
+    "description": "CaptureKit turns any public URL into a screenshot (PNG, JPEG, WebP) or PDF, structured page content (metadata, links, HTML, Markdown), an AI page analysis, or raw HTML. Authenticate with the x-api-key header (env CAPTUREKIT_API_KEY).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.capturekit.dev",
+      "description": "API Server"
+    }
+  ],
+  "paths": {
+    "/v1/stats": {
+      "get": {
+        "summary": "Last-hour health of an engine or endpoint",
+        "description": "Success rate and average response time over the last hour for an engine or endpoint (not scoped to your account). Free; enabled per account, HTTP 403 means ask support to activate it.",
+        "operationId": "stats",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "engine",
+            "in": "query",
+            "required": false,
+            "description": "API family to check, for example capture. Pass engine or path (or both).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "description": "Endpoint to check, for example /v1/capture. With engine, use an endpoint of that API family.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "nullable": true
+                    },
+                    "engine": {
+                      "type": "string"
+                    },
+                    "health": {
+                      "type": "string"
+                    },
+                    "window": {
+                      "type": "string"
+                    },
+                    "success_rate": {
+                      "type": "number"
+                    },
+                    "avg_response_time_ms": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "Engine health snapshot": {
+                    "value": {
+                      "path": null,
+                      "engine": "capture",
+                      "health": "operational",
+                      "window": "1h",
+                      "success_rate": 99.412,
+                      "avg_response_time_ms": 840
+                    }
+                  },
+                  "Path health snapshot": {
+                    "value": {
+                      "path": "/v1/capture",
+                      "engine": "capture",
+                      "health": "operational",
+                      "window": "1h",
+                      "success_rate": 99.412,
+                      "avg_response_time_ms": 840
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-example": "capturekit-pp-cli stats --engine capture"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "summary": "Credits, quotas and renewal date",
+        "description": "Credits remaining, subscription, packs, key quotas, rate limits and renewal date. Free.",
+        "operationId": "usage",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "packs": {
+                      "nullable": true
+                    },
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "end": {
+                          "type": "string"
+                        },
+                        "start": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "account": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "api_key": {
+                      "type": "object",
+                      "properties": {
+                        "alias": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "quotas": {
+                          "type": "object",
+                          "properties": {
+                            "daily": {
+                              "nullable": true
+                            },
+                            "total": {
+                              "nullable": true
+                            },
+                            "weekly": {
+                              "nullable": true
+                            },
+                            "monthly": {
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "expires": {
+                          "nullable": true
+                        },
+                        "category": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "credits": {
+                      "type": "object",
+                      "properties": {
+                        "given": {
+                          "type": "integer"
+                        },
+                        "consumed": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        },
+                        "percent_used": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "remaining": {
+                      "type": "integer"
+                    },
+                    "rate_limit": {
+                      "type": "object",
+                      "properties": {
+                        "per_minute": {
+                          "nullable": true
+                        },
+                        "per_second": {
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "total_used": {
+                      "type": "integer"
+                    },
+                    "renewal_date": {
+                      "type": "string"
+                    },
+                    "subscription": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        },
+                        "percent_used": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Account usage overview": {
+                    "value": {
+                      "packs": null,
+                      "period": {
+                        "end": "2026-04-25",
+                        "start": "2026-03-25"
+                      },
+                      "account": {
+                        "name": "Microsoft",
+                        "slug": "microsoft"
+                      },
+                      "api_key": {
+                        "alias": "my-api-key",
+                        "active": true,
+                        "quotas": {
+                          "daily": null,
+                          "total": null,
+                          "weekly": null,
+                          "monthly": null
+                        },
+                        "expires": null,
+                        "category": "development"
+                      },
+                      "credits": {
+                        "given": 0,
+                        "consumed": 0,
+                        "remaining": 0,
+                        "percent_used": 0
+                      },
+                      "remaining": 0,
+                      "rate_limit": {
+                        "per_minute": null,
+                        "per_second": null
+                      },
+                      "total_used": 15871,
+                      "renewal_date": "2026-04-25",
+                      "subscription": {
+                        "used": 15871,
+                        "total": 50,
+                        "remaining": 0,
+                        "percent_used": 31742
+                      }
+                    }
+                  },
+                  "Account with one-time packs": {
+                    "value": {
+                      "packs": {
+                        "used": 15200000,
+                        "count": 2,
+                        "items": [
+                          {
+                            "id": "cmhtn…",
+                            "used": 12500000,
+                            "title": "Ultimate",
+                            "total": 12500000,
+                            "exhausted": true,
+                            "remaining": 0,
+                            "percent_used": 100,
+                            "purchased_at": "2025-11-10"
+                          },
+                          {
+                            "id": "cmlc9…",
+                            "used": 2700000,
+                            "title": "Ultimate",
+                            "total": 12500000,
+                            "exhausted": false,
+                            "remaining": 9800000,
+                            "percent_used": 21.6,
+                            "purchased_at": "2026-02-07"
+                          }
+                        ],
+                        "total": 25000000,
+                        "current": {
+                          "id": "cmlc9…",
+                          "used": 2700000,
+                          "title": "Ultimate",
+                          "total": 12500000,
+                          "exhausted": false,
+                          "remaining": 9800000,
+                          "percent_used": 21.6,
+                          "purchased_at": "2026-02-07"
+                        },
+                        "remaining": 9800000,
+                        "percent_used": 60.8,
+                        "all_exhausted": false,
+                        "current_index": 2,
+                        "exhausted_count": 1
+                      },
+                      "period": {
+                        "end": "2026-10-01",
+                        "start": "2026-09-01"
+                      },
+                      "account": {
+                        "name": "Microsoft",
+                        "slug": "microsoft"
+                      },
+                      "api_key": {
+                        "alias": "my-api-key",
+                        "active": true,
+                        "quotas": {
+                          "daily": null,
+                          "total": null,
+                          "weekly": null,
+                          "monthly": null
+                        },
+                        "expires": null,
+                        "category": "development"
+                      },
+                      "credits": {
+                        "given": 0,
+                        "consumed": 0,
+                        "remaining": 0,
+                        "percent_used": 0
+                      },
+                      "remaining": 9800000,
+                      "rate_limit": {
+                        "per_minute": null,
+                        "per_second": null
+                      },
+                      "total_used": 15200000,
+                      "renewal_date": "2026-10-01",
+                      "subscription": {
+                        "used": 15200000,
+                        "total": 25000000,
+                        "remaining": 9800000,
+                        "percent_used": 60.8
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-example": "capturekit-pp-cli usage --select credits,remaining,renewal_date",
+        "x-pp-safe-probe": true
+      }
+    },
+    "/v1/website/crawler": {
+      "get": {
+        "summary": "Raw HTML of a page without rendering",
+        "description": "Fetch a page with a plain HTTP request, no browser rendering (1 credit). Fast for HTML, metadata and link extraction.",
+        "operationId": "get-website-crawler",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Website URL to fetch (http or https).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://capturekit.dev"
+          },
+          {
+            "name": "allow_redirects",
+            "in": "query",
+            "required": false,
+            "description": "Follow redirects; set to false to stop at the first response.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "return_page_source",
+            "in": "query",
+            "required": false,
+            "description": "Return the HTML source of the page instead of the JSON summary.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "*/*": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-example": "capturekit-pp-cli website --query https://capturekit.dev --return-page-source"
+      }
+    },
+    "/v1/analyze": {
+      "get": {
+        "summary": "AI analysis of a web page",
+        "description": "AI analysis of a page: summary, value proposition, target audience, key features, categories, use cases, emails and phone numbers (1 credit).",
+        "operationId": "get-analyze",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "URL of the web page (http or https).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://capturekit.dev"
+          },
+          {
+            "name": "custom_response",
+            "in": "query",
+            "required": false,
+            "description": "Extra fields for the AI answer, as a JSON object string, e.g. {\"sentiment\":\"sentiment\",\"language\":\"language\"}.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "custom_prompt",
+            "in": "query",
+            "required": false,
+            "description": "Your own instructions to guide the AI analysis.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "proxy",
+            "in": "query",
+            "required": false,
+            "description": "Proxy to route the request through (HTTP, HTTPS or SOCKS5), as http://user:pass@host:port.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cache",
+            "in": "query",
+            "required": false,
+            "description": "Serve and store the answer in the CaptureKit server cache.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "cache_ttl",
+            "in": "query",
+            "required": false,
+            "description": "Server cache lifetime in seconds (3600 to 2592000).",
+            "schema": {
+              "type": "integer",
+              "minimum": 3600,
+              "maximum": 2592000,
+              "default": 2592000
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "emails": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "useCases": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "keyFeatures": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "phoneNumbers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "targetAudience": {
+                          "type": "string"
+                        },
+                        "valueProposition": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "examples": {
+                  "Example": {
+                    "value": {
+                      "data": {
+                        "emails": [
+                          "admin@company.com"
+                        ],
+                        "summary": "Tailwind CSS is a utility-first CSS framework for modern web design.",
+                        "useCases": [
+                          "Building websites",
+                          "Customizing themes",
+                          "Managing CSS specificity"
+                        ],
+                        "categories": [
+                          "Web Development",
+                          "CSS Frameworks",
+                          "Frontend Development",
+                          "Responsive Design"
+                        ],
+                        "keyFeatures": [
+                          "Responsive design",
+                          "Dark mode",
+                          "Animations",
+                          "Grid layout"
+                        ],
+                        "phoneNumbers": [
+                          "+13322767084"
+                        ],
+                        "targetAudience": "Web developers and designers.",
+                        "valueProposition": "A flexible CSS framework packed with utility classes."
+                      },
+                      "success": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-example": "capturekit-pp-cli analyze --url https://capturekit.dev --select data.summary,data.categories"
+      }
+    },
+    "/v1/content": {
+      "get": {
+        "summary": "Page metadata, links, HTML or Markdown",
+        "description": "Extract a page's metadata (title, description, favicon, og:image), internal, external and social links, and optionally HTML, Markdown or the sitemap (1 credit).",
+        "operationId": "get-content",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "URL of the web page (http or https).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://capturekit.dev"
+          },
+          {
+            "name": "include_html",
+            "in": "query",
+            "required": false,
+            "description": "Include the raw HTML of the page.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "include_markdown",
+            "in": "query",
+            "required": false,
+            "description": "Include the page as Markdown.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "include_sitemap",
+            "in": "query",
+            "required": false,
+            "description": "Include the sitemap of the website.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "use_defuddle",
+            "in": "query",
+            "required": false,
+            "description": "Clean the page with Defuddle first (drops comments, sidebars, headers and footers, keeps the main content).",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "remove_selectors",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated CSS selectors to hide before capture (e.g. .ads,#popup).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_cookie_banners",
+            "in": "query",
+            "required": false,
+            "description": "Remove cookie banners before capture.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "remove_ads",
+            "in": "query",
+            "required": false,
+            "description": "Remove ads before capture.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "block_resources",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated resource types to block while loading (e.g. image,stylesheet,font).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "document",
+                "eventsource",
+                "fetch",
+                "font",
+                "image",
+                "manifest",
+                "media",
+                "other",
+                "script",
+                "stylesheet",
+                "texttrack",
+                "websocket",
+                "xhr"
+              ]
+            }
+          },
+          {
+            "name": "block_urls",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated URL patterns to block while loading (e.g. analytics,tracking).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delay",
+            "in": "query",
+            "required": false,
+            "description": "Seconds to wait after load before capture (0 to 10).",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10,
+              "default": 0
+            }
+          },
+          {
+            "name": "wait_until",
+            "in": "query",
+            "required": false,
+            "description": "Page event to wait for before capture.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "enum": [
+                "domcontentloaded",
+                "load",
+                "networkidle0",
+                "networkidle2"
+              ]
+            }
+          },
+          {
+            "name": "wait_for_selector",
+            "in": "query",
+            "required": false,
+            "description": "CSS selector to wait for before capture.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "proxy",
+            "in": "query",
+            "required": false,
+            "description": "Proxy to route the request through (HTTP, HTTPS or SOCKS5), as http://user:pass@host:port.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cache",
+            "in": "query",
+            "required": false,
+            "description": "Serve and store the answer in the CaptureKit server cache.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "cache_ttl",
+            "in": "query",
+            "required": false,
+            "description": "Server cache lifetime in seconds (3600 to 2592000).",
+            "schema": {
+              "type": "integer",
+              "minimum": 3600,
+              "maximum": 2592000,
+              "default": 2592000
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "type": "object",
+                          "properties": {
+                            "social": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "external": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "internal": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "metadata": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "favicon": {
+                              "type": "string"
+                            },
+                            "ogImage": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "data": {
+                        "links": {
+                          "social": [
+                            "https://twitter.com/capturekitdev",
+                            "https://linkedin.com/company/capturekit-dev"
+                          ],
+                          "external": [
+                            "https://docs.capturekit.dev",
+                            "https://www.uneed.best/tool/capture-kit",
+                            "https://zapier.com/apps/capturekit/integrations",
+                            "https://zapier.com/apps/capturekit-website-screenshots-p/integrations",
+                            "https://playground.capturekit.dev",
+                            "https://status.capturekit.dev"
+                          ],
+                          "internal": [
+                            "https://capturekit.dev/",
+                            "https://capturekit.dev/page-content",
+                            "https://capturekit.dev/ai",
+                            "https://capturekit.dev/pricing",
+                            "https://capturekit.dev/login",
+                            "https://capturekit.dev/sign-up",
+                            "https://capturekit.dev/dashboard",
+                            "https://capturekit.dev/blog/automate-website-screenshots-using-make-google-sheets-and-screenshot-api",
+                            "https://capturekit.dev/blog/automate-website-screenshots-using-n8n-and-capturekit-website-capture-api",
+                            "https://capturekit.dev/blog/capturekit-becoming-part-webapi",
+                            "https://capturekit.dev/blog",
+                            "https://capturekit.dev/use-cases/web-archiving",
+                            "https://capturekit.dev/use-cases/ui-testing",
+                            "https://capturekit.dev/use-cases/seo-tracking",
+                            "https://capturekit.dev/use-cases/data-extraction",
+                            "https://capturekit.dev/use-cases/ai-page-analysis",
+                            "https://capturekit.dev/screenshot-api-use-cases",
+                            "https://capturekit.dev/content-api-use-cases",
+                            "https://capturekit.dev/ai-content-api-use-cases",
+                            "https://capturekit.dev/alternatives/urlbox",
+                            "https://capturekit.dev/alternatives/screenshotone",
+                            "https://capturekit.dev/alternatives/screenshotapi",
+                            "https://capturekit.dev/alternatives/apiflash",
+                            "https://capturekit.dev/alternatives",
+                            "https://capturekit.dev/screenshot-api-calculator",
+                            "https://capturekit.dev/free-website-links-extractor",
+                            "https://capturekit.dev/free-benchmark",
+                            "https://capturekit.dev/terms",
+                            "https://capturekit.dev/privacy"
+                          ]
+                        },
+                        "metadata": {
+                          "title": "Screenshot API to scale your applications",
+                          "favicon": "",
+                          "ogImage": "https://capturekit-assets.s3.amazonaws.com/capturekit-og+(1).png",
+                          "description": "CaptureKit is a Screenshot API for automating website screenshots. Get 100 free credits to test it and see how it fits your use case."
+                        }
+                      },
+                      "success": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-example": "capturekit-pp-cli content --url https://capturekit.dev --select data.metadata.title,data.links.external"
+      }
+    },
+    "/v1/capture": {
+      "get": {
+        "summary": "Screenshot or PDF of a web page",
+        "description": "Capture a web page as PNG, JPEG, WebP or PDF (1 credit). The file is binary: send it to a file with --deliver file:<path> or redirect stdout, or use shot for automatic naming and reuse.",
+        "operationId": "get-capture",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "description": "URL of the web page (http or https).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://capturekit.dev"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Output format of the capture.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "jpeg",
+                "jpg",
+                "pdf",
+                "png",
+                "webp"
+              ],
+              "default": "png"
+            }
+          },
+          {
+            "name": "device",
+            "in": "query",
+            "required": false,
+            "description": "Device preset to emulate (viewport, user agent and scale).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "galaxy_fold4",
+                "galaxy_s23",
+                "galaxy_s23_ultra",
+                "galaxy_s8",
+                "huawei_mate_50_pro",
+                "huawei_p60_pro",
+                "ipad",
+                "iphone_12",
+                "iphone_13_mini",
+                "iphone_13_pro_max",
+                "iphone_14_pro",
+                "iphone_14_pro_max",
+                "iphone_x",
+                "pixel_5",
+                "pixel_6a",
+                "pixel_7_pro",
+                "redmi_note_11",
+                "redmi_note_12_pro"
+              ]
+            }
+          },
+          {
+            "name": "full_page",
+            "in": "query",
+            "required": false,
+            "description": "Capture the whole page instead of the visible viewport.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "full_page_scroll",
+            "in": "query",
+            "required": false,
+            "description": "Scroll through the page first so lazy-loaded content appears in a full-page capture.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "full_page_scroll_duration",
+            "in": "query",
+            "required": false,
+            "description": "Milliseconds spent scrolling before a full-page capture.",
+            "schema": {
+              "type": "integer",
+              "default": 400
+            }
+          },
+          {
+            "name": "viewport_width",
+            "in": "query",
+            "required": false,
+            "description": "Browser viewport width in pixels.",
+            "schema": {
+              "type": "integer",
+              "default": 1280
+            }
+          },
+          {
+            "name": "viewport_height",
+            "in": "query",
+            "required": false,
+            "description": "Browser viewport height in pixels.",
+            "schema": {
+              "type": "integer",
+              "default": 1024
+            }
+          },
+          {
+            "name": "scale_factor",
+            "in": "query",
+            "required": false,
+            "description": "Device scale factor for high-resolution captures (e.g. 2).",
+            "schema": {
+              "type": "number",
+              "default": 1
+            }
+          },
+          {
+            "name": "image_quality",
+            "in": "query",
+            "required": false,
+            "description": "Image quality from 1 to 100 for jpeg and webp.",
+            "schema": {
+              "type": "integer",
+              "default": 80
+            }
+          },
+          {
+            "name": "selector",
+            "in": "query",
+            "required": false,
+            "description": "CSS selector of one element to capture instead of the viewport.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cache",
+            "in": "query",
+            "required": false,
+            "description": "Serve and store the answer in the CaptureKit server cache.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "cache_ttl",
+            "in": "query",
+            "required": false,
+            "description": "Server cache lifetime in seconds (3600 to 2592000).",
+            "schema": {
+              "type": "integer",
+              "minimum": 3600,
+              "maximum": 2592000,
+              "default": 2592000
+            }
+          },
+          {
+            "name": "remove_selectors",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated CSS selectors to hide before capture (e.g. .ads,#popup).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remove_cookie_banners",
+            "in": "query",
+            "required": false,
+            "description": "Remove cookie banners before capture.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "remove_ads",
+            "in": "query",
+            "required": false,
+            "description": "Remove ads before capture.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "block_resources",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated resource types to block while loading (e.g. image,stylesheet,font).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "document",
+                "eventsource",
+                "fetch",
+                "font",
+                "image",
+                "manifest",
+                "media",
+                "other",
+                "script",
+                "stylesheet",
+                "texttrack",
+                "websocket",
+                "xhr"
+              ]
+            }
+          },
+          {
+            "name": "block_urls",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated URL patterns to block while loading (e.g. analytics,tracking).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delay",
+            "in": "query",
+            "required": false,
+            "description": "Seconds to wait after load before capture (0 to 10).",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10,
+              "default": 0
+            }
+          },
+          {
+            "name": "wait_until",
+            "in": "query",
+            "required": false,
+            "description": "Page event to wait for before capture.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "enum": [
+                "domcontentloaded",
+                "load",
+                "networkidle0",
+                "networkidle2"
+              ]
+            }
+          },
+          {
+            "name": "wait_for_selector",
+            "in": "query",
+            "required": false,
+            "description": "CSS selector to wait for before capture.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "proxy",
+            "in": "query",
+            "required": false,
+            "description": "Proxy to route the request through (HTTP, HTTPS or SOCKS5), as http://user:pass@host:port.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "s3_secret_key",
+            "in": "query",
+            "required": false,
+            "description": "S3 secret access key for direct upload (prefer the CAPTUREKIT_S3_SECRET_KEY env var).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "s3_access_key_id",
+            "in": "query",
+            "required": false,
+            "description": "S3 access key ID for direct upload (or the CAPTUREKIT_S3_ACCESS_KEY_ID env var).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "s3_bucket",
+            "in": "query",
+            "required": false,
+            "description": "S3 bucket that receives the capture.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "s3_object_key",
+            "in": "query",
+            "required": false,
+            "description": "Object key (file name) in the bucket; generated when empty.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "s3_region",
+            "in": "query",
+            "required": false,
+            "description": "S3 region of the bucket.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "storage_endpoint",
+            "in": "query",
+            "required": false,
+            "description": "S3-compatible endpoint; leave empty for AWS (e.g. https://<account>.r2.cloudflarestorage.com for R2).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "s3_url",
+            "in": "query",
+            "required": false,
+            "description": "Upload to S3 and return the object URL instead of the file.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-example": "capturekit-pp-cli capture --url https://capturekit.dev --device iphone_14_pro --deliver file:capturekit.png"
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "summary": "Status and result of an async job",
+        "description": "Status, progress (0-100) and result of a job started with --is-async. Free. Terminal statuses: CompletedJob, Error, NotFound, BadRequest.",
+        "operationId": "jobs-id",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Job id returned by a call made with --is-async.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job status, with the result once `status` is `CompletedJob`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "Queued",
+                        "Running",
+                        "CompletedJob",
+                        "Error",
+                        "NotFound",
+                        "BadRequest"
+                      ]
+                    },
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "started_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "completed_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "duration_ms": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "args": {
+                      "type": "object"
+                    },
+                    "result": {},
+                    "progress": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found — no job with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Job or content not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "fields": {
+        "name": "fields",
+        "in": "query",
+        "required": false,
+        "description": "Comma-separated response fields to return, dot notation for nested ones (e.g. data.metadata.title).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "is_async": {
+        "name": "is_async",
+        "in": "query",
+        "required": false,
+        "description": "Run as a background job: the API answers 202 with a job_id to poll with capturekit-jobs or wait.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "soft_fail": {
+        "name": "soft_fail",
+        "in": "query",
+        "required": false,
+        "description": "Answer HTTP 200 even on failure, with the error in the error field of the body.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Your API key. Include it in the x-api-key header for every request."
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "category": "developer-tools",
+  "x-learn": {
+    "entity_lookup_seeds": {
+      "device": [
+        {
+          "canonical": "galaxy_fold4",
+          "aliases": [
+            "galaxy fold4",
+            "galaxy-fold4"
+          ]
+        },
+        {
+          "canonical": "galaxy_s23",
+          "aliases": [
+            "galaxy s23",
+            "galaxy-s23"
+          ]
+        },
+        {
+          "canonical": "galaxy_s23_ultra",
+          "aliases": [
+            "galaxy s23 ultra",
+            "galaxy-s23-ultra"
+          ]
+        },
+        {
+          "canonical": "galaxy_s8",
+          "aliases": [
+            "galaxy s8",
+            "galaxy-s8"
+          ]
+        },
+        {
+          "canonical": "huawei_mate_50_pro",
+          "aliases": [
+            "huawei mate 50 pro",
+            "huawei-mate-50-pro"
+          ]
+        },
+        {
+          "canonical": "huawei_p60_pro",
+          "aliases": [
+            "huawei p60 pro",
+            "huawei-p60-pro"
+          ]
+        },
+        {
+          "canonical": "ipad",
+          "aliases": [
+            "ipad"
+          ]
+        },
+        {
+          "canonical": "iphone_12",
+          "aliases": [
+            "iphone 12",
+            "iphone-12"
+          ]
+        },
+        {
+          "canonical": "iphone_13_mini",
+          "aliases": [
+            "iphone 13 mini",
+            "iphone-13-mini"
+          ]
+        },
+        {
+          "canonical": "iphone_13_pro_max",
+          "aliases": [
+            "iphone 13 pro max",
+            "iphone-13-pro-max"
+          ]
+        },
+        {
+          "canonical": "iphone_14_pro",
+          "aliases": [
+            "iphone 14 pro",
+            "iphone-14-pro"
+          ]
+        },
+        {
+          "canonical": "iphone_14_pro_max",
+          "aliases": [
+            "iphone 14 pro max",
+            "iphone-14-pro-max"
+          ]
+        },
+        {
+          "canonical": "iphone_x",
+          "aliases": [
+            "iphone x",
+            "iphone-x"
+          ]
+        },
+        {
+          "canonical": "pixel_5",
+          "aliases": [
+            "pixel 5",
+            "pixel-5"
+          ]
+        },
+        {
+          "canonical": "pixel_6a",
+          "aliases": [
+            "pixel 6a",
+            "pixel-6a"
+          ]
+        },
+        {
+          "canonical": "pixel_7_pro",
+          "aliases": [
+            "pixel 7 pro",
+            "pixel-7-pro"
+          ]
+        },
+        {
+          "canonical": "redmi_note_11",
+          "aliases": [
+            "redmi note 11",
+            "redmi-note-11"
+          ]
+        },
+        {
+          "canonical": "redmi_note_12_pro",
+          "aliases": [
+            "redmi note 12 pro",
+            "redmi-note-12-pro"
+          ]
+        }
+      ],
+      "format": [
+        {
+          "canonical": "png",
+          "aliases": [
+            "screenshot",
+            "image"
+          ]
+        },
+        {
+          "canonical": "pdf",
+          "aliases": [
+            "pdf export",
+            "print to pdf"
+          ]
+        },
+        {
+          "canonical": "jpeg",
+          "aliases": [
+            "jpg"
+          ]
+        },
+        {
+          "canonical": "webp",
+          "aliases": [
+            "webp image"
+          ]
+        }
+      ]
+    }
+  }
+}

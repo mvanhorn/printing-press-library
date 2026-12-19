@@ -12,9 +12,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/cliutil"
-	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/config"
 	"io"
+	"log"
 	"math"
 	"net/http"
 	"net/url"
@@ -23,6 +22,9 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/cliutil"
+	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/config"
 )
 
 const BinaryResponseHeader = "X-Printing-Press-Binary-Response"
@@ -129,7 +131,10 @@ func (c *Client) GetWithHeaders(ctx context.Context, path string, params map[str
 	}
 	result, _, err := c.do(ctx, "GET", path, params, nil, headers)
 	if err == nil && cacheEnabled {
-		c.writeCache(path, params, result)
+		if err := c.writeCache(path, params, result); err != nil {
+			// The response succeeded; optional cache failures are diagnostic only.
+			log.Printf("warning: writing response cache: %v", err)
+		}
 	}
 	return result, err
 }
@@ -154,7 +159,10 @@ func (c *Client) GetWithHeadersNoCache(ctx context.Context, path string, params 
 	binaryResponse := c.wantsBinaryResponse(headers)
 	result, _, err := c.do(ctx, "GET", path, params, nil, headers)
 	if err == nil && c.responseCacheEnabled(binaryResponse) {
-		c.writeCache(path, params, result)
+		if err := c.writeCache(path, params, result); err != nil {
+			// The response succeeded; optional cache failures are diagnostic only.
+			log.Printf("warning: writing response cache: %v", err)
+		}
 	}
 	return result, err
 }
@@ -238,10 +246,12 @@ func (c *Client) readCache(path string, params map[string]string) (json.RawMessa
 	return json.RawMessage(data), true
 }
 
-func (c *Client) writeCache(path string, params map[string]string, data json.RawMessage) {
-	os.MkdirAll(c.cacheDir, 0o755)
+func (c *Client) writeCache(path string, params map[string]string, data json.RawMessage) error {
+	if err := os.MkdirAll(c.cacheDir, 0o755); err != nil {
+		return err
+	}
 	cacheFile := filepath.Join(c.cacheDir, c.cacheKey(path, params)+".json")
-	os.WriteFile(cacheFile, []byte(data), 0o644)
+	return os.WriteFile(cacheFile, []byte(data), 0o644)
 }
 
 // invalidateCache wholesale-removes the cache directory so the next read
@@ -540,10 +550,15 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 			continue
 		}
 
-		respBody, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if err != nil {
-			return nil, 0, fmt.Errorf("reading response: %w", err)
+		respBody, readErr := io.ReadAll(resp.Body)
+		if err := errors.Join(readErr, resp.Body.Close()); err != nil {
+			if resp.StatusCode >= 400 {
+				err = errors.Join(err, &APIError{
+					Method: method, Path: c.displayURL(path, authHeader), StatusCode: resp.StatusCode,
+					Body: c.maskCredentialText(truncateBody(respBody), authHeader),
+				})
+			}
+			return nil, resp.StatusCode, fmt.Errorf("reading or closing response: %w", err)
 		}
 
 		// Success
@@ -581,7 +596,9 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		if resp.StatusCode == 429 && attempt < maxRetries {
 			c.limiter.OnRateLimit()
 			wait := cliutil.RetryAfter(resp)
-			fmt.Fprintf(os.Stderr, "rate limited, waiting %s (attempt %d/%d, rate adjusted to %.1f req/s)\n", wait, attempt+1, maxRetries, c.limiter.Rate())
+			if _, err := fmt.Fprintf(os.Stderr, "rate limited, waiting %s (attempt %d/%d, rate adjusted to %.1f req/s)\n", wait, attempt+1, maxRetries, c.limiter.Rate()); err != nil {
+				return nil, 0, err
+			}
 			if err := sleepContext(ctx, wait); err != nil {
 				return nil, 0, err
 			}
@@ -592,7 +609,9 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 		// Server error - retry with backoff
 		if resp.StatusCode >= 500 && attempt < maxRetries && canRetryAmbiguousFailure {
 			wait := time.Duration(math.Pow(2, float64(attempt))) * time.Second
-			fmt.Fprintf(os.Stderr, "server error %d, retrying in %s (attempt %d/%d)\n", resp.StatusCode, wait, attempt+1, maxRetries)
+			if _, err := fmt.Fprintf(os.Stderr, "server error %d, retrying in %s (attempt %d/%d)\n", resp.StatusCode, wait, attempt+1, maxRetries); err != nil {
+				return nil, 0, err
+			}
 			if err := sleepContext(ctx, wait); err != nil {
 				return nil, 0, err
 			}
@@ -611,7 +630,9 @@ func (c *Client) doInternal(ctx context.Context, method, path string, params map
 // using the auth material already resolved in `do()`. Never triggers a network
 // call — the caller is responsible for passing cached auth material only.
 func (c *Client) dryRun(method, targetURL, path string, params map[string]string, body []byte, headerOverrides map[string]string, authHeader string) (json.RawMessage, int, error) {
-	fmt.Fprintf(os.Stderr, "%s %s\n", method, c.displayURL(targetURL, authHeader))
+	if _, err := fmt.Fprintf(os.Stderr, "%s %s\n", method, c.displayURL(targetURL, authHeader)); err != nil {
+		return nil, 0, err
+	}
 	queryPrinted := false
 	if params != nil {
 		keys := make([]string, 0, len(params))
@@ -626,7 +647,9 @@ func (c *Client) dryRun(method, targetURL, path string, params map[string]string
 			if queryPrinted {
 				sep = "&"
 			}
-			fmt.Fprintf(os.Stderr, "  %s%s=%s\n", sep, k, c.maskCredentialText(params[k], authHeader))
+			if _, err := fmt.Fprintf(os.Stderr, "  %s%s=%s\n", sep, k, c.maskCredentialText(params[k], authHeader)); err != nil {
+				return nil, 0, err
+			}
 			queryPrinted = true
 		}
 	}
@@ -636,14 +659,22 @@ func (c *Client) dryRun(method, targetURL, path string, params map[string]string
 		if json.Unmarshal(body, &pretty) == nil {
 			enc := json.NewEncoder(os.Stderr)
 			enc.SetIndent("  ", "  ")
-			fmt.Fprintf(os.Stderr, "  Body:\n")
-			enc.Encode(pretty)
+			if _, err := fmt.Fprintf(os.Stderr, "  Body:\n"); err != nil {
+				return nil, 0, err
+			}
+			if err := enc.Encode(pretty); err != nil {
+				return nil, 0, err
+			}
 		}
 	}
 	if authHeader != "" {
-		fmt.Fprintf(os.Stderr, "  %s: %s\n", "Authorization", maskToken(authHeader))
+		if _, err := fmt.Fprintf(os.Stderr, "  %s: %s\n", "Authorization", maskToken(authHeader)); err != nil {
+			return nil, 0, err
+		}
 	}
-	fmt.Fprintf(os.Stderr, "\n(dry run - no request sent)\n")
+	if _, err := fmt.Fprintf(os.Stderr, "\n(dry run - no request sent)\n"); err != nil {
+		return nil, 0, err
+	}
 	return json.RawMessage(`{"dry_run": true}`), 0, nil
 }
 

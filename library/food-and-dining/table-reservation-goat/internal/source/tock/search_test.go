@@ -11,8 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/enetx/surf"
-
 	"github.com/mvanhorn/printing-press-library/library/food-and-dining/table-reservation-goat/internal/cliutil"
 )
 
@@ -157,11 +155,8 @@ func newTestClient(t *testing.T, server *httptest.Server) *Client {
 	if err != nil {
 		t.Fatalf("cookiejar: %v", err)
 	}
-	surfClient := surf.NewClient().Builder().Impersonate().Chrome().Session().Build().Unwrap()
-	std := surfClient.Std()
-	std.Jar = jar
 	// Redirect the test client to the httptest server by overriding Transport.
-	std.Transport = &rewriteTransport{base: http.DefaultTransport, target: server.URL}
+	std := &http.Client{Jar: jar, Transport: &rewriteTransport{base: http.DefaultTransport, target: server.URL}}
 	return &Client{
 		http:    std,
 		limiter: cliutil.NewAdaptiveLimiter(1.0),

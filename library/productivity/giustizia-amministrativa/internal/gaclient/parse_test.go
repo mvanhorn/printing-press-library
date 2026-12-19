@@ -1,6 +1,11 @@
 package gaclient
 
 import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -154,5 +159,144 @@ func TestParseFormLeggeIstanzaDallaPagina(t *testing.T) {
 	}
 	if u := fallback.buildSearchURL(SearchOptions{Testo: "appalto"}, 1); !strings.Contains(u, portletID) {
 		t.Errorf("fallback url senza portlet id: %s", u)
+	}
+}
+
+func TestHandshakeDopoAggiornamentoLiferay(t *testing.T) {
+	// Markup of December 2026: jakarta instead of javax, no p_auth in the
+	// action, the token only in the inline JavaScript, and other instances
+	// of the same portlet appearing before the search one.
+	page := []byte(`<a href="/it/web/guest/x?p_p_id=decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_yqap&p_p_lifecycle=0">x</a>` +
+		`<script>Liferay.authToken = 'zzz999';</script><script>var o = {authToken: 'Tok3n42', x: 1};</script>` +
+		`<form class="form-provvedimenti" method="post" ` +
+		`action="https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri?p_p_id=decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw&p_p_lifecycle=1&p_p_state=normal&p_p_mode=view&_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw_jakarta.portlet.action=search" ` +
+		`name="_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw_fm2"></form>`)
+	action, portlet := parseForm(page)
+	if action == "" {
+		t.Fatal("action jakarta non letta")
+	}
+	if portlet != "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw" {
+		t.Errorf("portlet id = %q, atteso quello dell'action", portlet)
+	}
+	if tok := parseToken(page, action); tok != "zzz999" {
+		t.Errorf("token = %q, atteso quello di Liferay.authToken", tok)
+	}
+	// p_auth in the action, when present, wins over the JavaScript.
+	if tok := parseToken(page, action+"&p_auth=fromAction"); tok != "fromAction" {
+		t.Errorf("token = %q, atteso quello dell'action", tok)
+	}
+	if tok := parseToken([]byte(`<html></html>`), ""); tok != "" {
+		t.Errorf("token inventato: %q", tok)
+	}
+
+	c := &Client{portlet: portlet, action: action, pAuth: "zzz999"}
+	u := c.buildSearchURL(SearchOptions{Numero: 9470, Anno: 2024}, 1)
+	for _, atteso := range []string{
+		"https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri?",
+		"p_auth=zzz999",
+		"jakarta.portlet.action=search",
+		"_INSTANCE_dcmw_numeroProvvedimenti=9470",
+	} {
+		if !strings.Contains(u, atteso) {
+			t.Errorf("manca %q in %s", atteso, u)
+		}
+	}
+	// The appeal endpoint must use the real page, not the redirecting alias:
+	// the redirect drops the query string.
+	if a := c.appealResourceURL(); !strings.HasPrefix(a, "https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri?") {
+		t.Errorf("verifica appello sul percorso sbagliato: %s", a)
+	}
+}
+
+func TestParseResultsCardDicembre2026(t *testing.T) {
+	// Three real cards of the December 2026 markup: two TAR Lazio rulings
+	// with a snippet and a Consiglio di Stato one without.
+	b, err := os.ReadFile("testdata/risultati-2026-12.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	items := ParseResults(string(b))
+	if len(items) != 3 {
+		t.Fatalf("righe lette = %d, attese 3", len(items))
+	}
+	first := items[0]
+	if first.Ecli != "ECLI:IT:TARLAZ:2019:13758SENT" || first.Schema != "tar_rm" || first.Nrg != "200204848" ||
+		first.NomeFile != "201913758_01.html" || first.Anno != 2019 || first.Numero != 13758 || first.Tipo != "Sentenza" {
+		t.Errorf("prima card letta male: %+v", first)
+	}
+	if !strings.Contains(first.Snippet, "silenzio") || strings.Contains(first.Snippet, "<em>") {
+		t.Errorf("snippet = %q", first.Snippet)
+	}
+	if items[1].Nrg == first.Nrg {
+		t.Errorf("le due card TAR hanno lo stesso nrg: lo snippet o i campi sconfinano tra card")
+	}
+	cds := items[2]
+	if cds.Ecli != "ECLI:IT:CDS:2024:9470SENT" || cds.Schema != "cds" || cds.Nrg != "202403815" ||
+		cds.Sezione != "SEZIONE 4" || cds.Snippet != "" || !strings.Contains(cds.URL, "/visualizzah2/") {
+		t.Errorf("card CdS letta male: %+v", cds)
+	}
+	if ParseTotal(string(b)) != 1516 {
+		t.Errorf("totale = %d", ParseTotal(string(b)))
+	}
+}
+
+func TestHandshakePartenzaDalNuovoIndirizzoConRiserva(t *testing.T) {
+	form := `<script>Liferay.authToken = 'tok1';</script><form class="form-provvedimenti" method="post" ` +
+		`action="https://www.giustizia-amministrativa.it/it/web/guest/decisione-e-pareri?p_p_id=decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw&p_p_lifecycle=1&_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw_jakarta.portlet.action=search"></form>`
+	cases := []struct {
+		name           string
+		nuovo, vecchio func(w http.ResponseWriter)
+		wantHits       []string
+		wantErr        bool
+	}{
+		{"nuovo indirizzo funzionante: il vecchio non si tocca",
+			func(w http.ResponseWriter) { fmt.Fprint(w, form) }, nil,
+			[]string{pagePath}, false},
+		{"nuovo in 404: si ripiega sul vecchio",
+			func(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) },
+			func(w http.ResponseWriter) { fmt.Fprint(w, form) },
+			[]string{pagePath, formPath}, false},
+		{"nuovo senza form: si ripiega sul vecchio",
+			func(w http.ResponseWriter) { fmt.Fprint(w, `<html>restyling</html>`) },
+			func(w http.ResponseWriter) { fmt.Fprint(w, form) },
+			[]string{pagePath, formPath}, false},
+		{"nessuno dei due: errore che nomina entrambi",
+			func(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) },
+			func(w http.ResponseWriter) { w.WriteHeader(http.StatusNotFound) },
+			[]string{pagePath, formPath}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var hits []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				hits = append(hits, r.URL.Path)
+				switch {
+				case r.URL.Path == pagePath && tc.nuovo != nil:
+					tc.nuovo(w)
+				case r.URL.Path == formPath && tc.vecchio != nil:
+					tc.vecchio(w)
+				default:
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			defer srv.Close()
+			c := &Client{http: srv.Client(), base: srv.URL}
+			err := c.handshake(context.Background())
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("errore = %v", err)
+			}
+			if strings.Join(hits, ",") != strings.Join(tc.wantHits, ",") {
+				t.Errorf("percorsi letti = %v, attesi %v", hits, tc.wantHits)
+			}
+			if tc.wantErr {
+				if !strings.Contains(err.Error(), pagePath) || !strings.Contains(err.Error(), formPath) {
+					t.Errorf("l'errore non nomina entrambi gli indirizzi: %v", err)
+				}
+				return
+			}
+			if c.token() != "tok1" || c.portlet != "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw" {
+				t.Errorf("sessione letta male: token %q portlet %q", c.token(), c.portlet)
+			}
+		})
 	}
 }

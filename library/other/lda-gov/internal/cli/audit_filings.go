@@ -4,7 +4,9 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"sort"
 	"strings"
 
@@ -23,13 +25,15 @@ func newNovelAuditFilingsCmd(flags *rootFlags) *cobra.Command {
   lda-gov-pp-cli audit filings --agent --limit 25
   lda-gov-pp-cli audit filings --db ./lda.db --csv`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true"},
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			// pp:data-source local
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintf(cmd.OutOrStdout(), "would audit up to %d local filing records\n", limit)
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "would audit up to %d local filing records\n", limit); err != nil {
+					return err
+				}
 				return nil
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
@@ -41,7 +45,7 @@ func newNovelAuditFilingsCmd(flags *rootFlags) *cobra.Command {
 			if db == nil {
 				return writeLDARows(cmd, flags, []map[string]any{}, []string{"filing_uuid", "risk", "detail"})
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 			records, err := listLDARecords(db, "filings", 0)
 			if err != nil {
 				return fmt.Errorf("loading filings: %w", err)

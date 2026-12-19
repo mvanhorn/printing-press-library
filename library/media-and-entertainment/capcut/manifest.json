@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "capcut-pp-mcp",
+  "display_name": "CapCut",
+  "version": "0.1.0",
+  "description": "Consulta CapCut y prepara una edición desde la terminal.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/capcut-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/capcut-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

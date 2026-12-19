@@ -4,13 +4,13 @@
 package cli
 
 import (
-	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/url"
 	"os"
@@ -109,25 +109,6 @@ func attachFreshness(prov DataProvenance, flags *rootFlags) DataProvenance {
 	return prov
 }
 
-// resolveRead dispatches a GET request to either the live API or local store
-// based on the --data-source flag. Returns the response data and provenance metadata.
-//
-// Parameters:
-//   - c: the HTTP client for live API calls
-//   - flags: root flags containing dataSource setting
-//   - resourceType: the store resource type name (e.g., "links", "domains")
-//   - isList: true for list endpoints, false for get-by-ID endpoints
-//   - path: the API path (e.g., "/links" or "/links/abc123")
-//   - params: query parameters for the API call
-//   - headers: per-endpoint required headers (e.g. cal-api-version, Stripe-Version)
-//     baked in by the command template at codegen time. Pass nil when the endpoint
-//     declares no per-endpoint header overrides. Without this parameter, store-backed
-//     reads on per-endpoint-versioned APIs silently get the wrong response shape
-//     (cal-com retro #334 F1).
-func resolveRead(ctx context.Context, c *client.Client, flags *rootFlags, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	return resolveReadWithStrategy(ctx, c, flags, "auto", resourceType, isList, path, params, headers, hintWriter)
-}
-
 func resolveReadWithStrategy(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, isList bool, path string, params map[string]string, headers map[string]string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
 	if err := validateDataSourceStrategy(flags, strategy); err != nil {
 		return nil, DataProvenance{}, err
@@ -172,14 +153,6 @@ func resolveReadWithStrategy(ctx context.Context, c *client.Client, flags *rootF
 		}
 		return fallbackData, attachFreshness(fallbackProv, flags), nil
 	}
-}
-
-// resolvePaginatedRead dispatches a paginated GET request to either the live API
-// or local store. When local, skips pagination and returns all synced data. The
-// headers argument carries per-endpoint required headers; pass nil when the
-// endpoint declares no overrides.
-func resolvePaginatedRead(ctx context.Context, c *client.Client, flags *rootFlags, resourceType string, path string, params map[string]string, headers map[string]string, fetchAll bool, cursorParam, paginationType, limitParam, nextCursorPath, hasMoreField string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
-	return resolvePaginatedReadWithStrategy(ctx, c, flags, "auto", resourceType, path, params, headers, fetchAll, cursorParam, paginationType, limitParam, nextCursorPath, hasMoreField, hintWriter)
 }
 
 func resolvePaginatedReadWithStrategy(ctx context.Context, c *client.Client, flags *rootFlags, strategy string, resourceType string, path string, params map[string]string, headers map[string]string, fetchAll bool, cursorParam, paginationType, limitParam, nextCursorPath, hasMoreField string, hintWriter io.Writer) (json.RawMessage, DataProvenance, error) {
@@ -276,7 +249,11 @@ func writeThroughCache(ctx context.Context, resourceType string, data json.RawMe
 	if err != nil {
 		return
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("warning: closing response cache: %v", err)
+		}
+	}()
 
 	// Collect items to upsert from various response shapes
 	var items []json.RawMessage
@@ -441,131 +418,33 @@ func isRawJSONNull(raw json.RawMessage) bool {
 	return strings.TrimSpace(string(raw)) == "null"
 }
 
-func writeMutationResponseToStore(ctx context.Context, resourceType string, data json.RawMessage, responsePath string) {
-	items := mutationResponseEntityItems(resourceType, data, responsePath)
-	if len(items) == 0 {
-		return
-	}
-
-	db, err := store.OpenWithContext(ctx, defaultDBPath("lda-gov-pp-cli"))
-	if err != nil {
-		return
-	}
-	defer db.Close()
-
-	_, _, _ = db.UpsertBatch(resourceType, items)
-}
-
-func mutationResponseEntityItems(resourceType string, data json.RawMessage, responsePath string) []json.RawMessage {
-	if responsePath != "" {
-		if pathData, ok := mutationResponseAtPath(data, responsePath); ok {
-			data = pathData
-		}
-	}
-
-	if items := mutationResponseItemsFromPayload(resourceType, data); len(items) > 0 {
-		return items
-	}
-
-	data = mutationResponsePayload(data)
-	if items := mutationResponseItemsFromPayload(resourceType, data); len(items) > 0 {
-		return items
-	}
-
-	if responsePath == "" {
-		var envelope map[string]json.RawMessage
-		if json.Unmarshal(data, &envelope) == nil {
-			if _, hasStatus := envelope["status"]; !hasStatus {
-				if raw, ok := envelope["data"]; ok {
-					return mutationResponseItemsFromPayload(resourceType, raw)
-				}
-			}
-		}
-	}
-
-	return nil
-}
-
-func mutationResponseItemsFromPayload(resourceType string, data json.RawMessage) []json.RawMessage {
-	if len(bytes.TrimSpace(data)) == 0 {
-		return nil
-	}
-
-	var arr []json.RawMessage
-	if json.Unmarshal(data, &arr) == nil {
-		items := make([]json.RawMessage, 0, len(arr))
-		for _, item := range arr {
-			if mutationResponseHasID(resourceType, item) {
-				items = append(items, item)
-			}
-		}
-		return items
-	}
-
-	if mutationResponseHasID(resourceType, data) {
-		return []json.RawMessage{data}
-	}
-	return nil
-}
-
-func mutationResponsePayload(data json.RawMessage) json.RawMessage {
-	var envelope struct {
-		Status string          `json:"status"`
-		Data   json.RawMessage `json:"data"`
-	}
-	if err := json.Unmarshal(data, &envelope); err != nil || envelope.Status == "" || envelope.Data == nil {
-		return data
-	}
-	switch envelope.Status {
-	case "success", "ok", "OK", "Success":
-		return envelope.Data
-	default:
-		return data
-	}
-}
-
-func mutationResponseAtPath(data json.RawMessage, responsePath string) (json.RawMessage, bool) {
-	var root map[string]json.RawMessage
-	if err := json.Unmarshal(data, &root); err != nil {
-		return nil, false
-	}
-	return rawAtPath(root, strings.TrimPrefix(responsePath, "$."))
-}
-
-func mutationResponseHasID(resourceType string, data json.RawMessage) bool {
-	var obj map[string]any
-	if err := json.Unmarshal(data, &obj); err != nil || len(obj) == 0 {
-		return false
-	}
-	if synthetic, _ := obj["__pp_verify_synthetic__"].(bool); synthetic {
-		return false
-	}
-	return store.ExtractResourceID(resourceType, obj) != ""
-}
-
 // resolveLocal reads data from the local SQLite store.
 // Note: local reads return ALL synced data for the resource type. Endpoint-specific
 // filters (query params, path scoping like /teams/{id}/users) are NOT applied locally.
 // The provenance metadata includes "unscoped":true when params were present but not applied.
-func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string) (json.RawMessage, DataProvenance, error) {
+func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string) (cleanupResult0 json.RawMessage, cleanupResult1 DataProvenance, cleanupResult2 error) {
 	db, err := openStoreForRead(ctx, "lda-gov-pp-cli")
 	if err != nil {
-		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nRun 'lda-gov-pp-cli sync' first.", err)
+		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nRun 'lda-gov-pp-cli sync' first", err)
 	}
 	if db == nil {
 		return nil, DataProvenance{}, fmt.Errorf("no local data. Run 'lda-gov-pp-cli sync' first")
 	}
-	defer db.Close()
+	defer func(resource io.Closer) { cleanupResult2 = errors.Join(cleanupResult2, resource.Close()) }(db)
 
 	if flags != nil {
-		emitSyncHints(hintWriter, db, resourceType, flags.maxAge)
+		if err := emitSyncHints(hintWriter, db, resourceType, flags.maxAge); err != nil {
+			return nil, DataProvenance{}, err
+		}
 	}
 
 	prov := localProvenance(db, resourceType, reason)
 
 	// Warn if endpoint had filters that local reads can't reproduce
 	if len(params) > 0 {
-		fmt.Fprintf(os.Stderr, "warning: local data is unfiltered — endpoint filters are not applied to cached data\n")
+		if _, err := fmt.Fprintf(os.Stderr, "warning: local data is unfiltered — endpoint filters are not applied to cached data\n"); err != nil {
+			return nil, DataProvenance{}, err
+		}
 	}
 
 	if isList {

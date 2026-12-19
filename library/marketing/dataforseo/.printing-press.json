@@ -22,7 +22,12 @@
     "handle": "mazzsterr",
     "name": "Mazzsterr"
   },
-  "contributors": [],
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "novel_features": [
     {
       "name": "Keyword pre-cleaner with 40501 surfacer",

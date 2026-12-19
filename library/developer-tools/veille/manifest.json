@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "veille-pp-mcp",
+  "display_name": "Veille",
+  "version": "1.0.0",
+  "description": "Email, domain, phone, IP, VAT and IBAN checks from the terminal, plus sign-up verdicts, list cleaning, supplier KYB and drift re-checks that never pay twice for the same answer.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/veille-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/veille-pp-mcp",
+      "args": [],
+      "env": {
+        "VEILLE_API_KEY": "${user_config.veille_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "veille_api_key": {
+      "type": "string",
+      "title": "VEILLE_API_KEY",
+      "description": "Sets VEILLE_API_KEY for the Veille MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

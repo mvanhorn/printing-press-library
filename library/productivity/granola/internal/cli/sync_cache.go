@@ -237,7 +237,37 @@ The hydration is idempotent: re-running replaces every row.`,
 // the SyncState record doctor reads. It is best-effort with respect to document
 // hydration (returned in result.HydrateErr) but returns an error when the cache
 // itself cannot be opened — the caller decides whether that is fatal.
+const (
+	// autoRefreshCatalogTTL avoids spending 3 extra HTTP calls on every
+	// read-command auto-refresh once the catalog was recently refreshed.
+	// Explicit `granola-pp-cli sync` always refreshes the catalog.
+	autoRefreshCatalogTTL = time.Hour
+
+	// syncCommitHeadroom reserves time before the caller's deadline expires so
+	// network hydration stops early enough for SQLite commit to finish cleanly.
+	syncCommitHeadroom = 5 * time.Second
+)
+
+func networkPhaseContext(ctx context.Context, headroom time.Duration) (context.Context, context.CancelFunc) {
+	if ctx == nil {
+		return context.WithCancel(context.Background())
+	}
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		return context.WithCancel(ctx)
+	}
+	remaining := time.Until(deadline)
+	if remaining <= headroom+2*time.Second {
+		return context.WithCancel(ctx)
+	}
+	return context.WithDeadline(ctx, deadline.Add(-headroom))
+}
+
 func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, error) {
+	return runCacheSyncWithMode(ctx, transcriptBudget, false)
+}
+
+func runCacheSyncWithMode(ctx context.Context, transcriptBudget int, isAutoRefresh bool) (CacheSyncResult, error) {
 	started := time.Now()
 	degraded := false
 	var decryptErr error
@@ -264,47 +294,82 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 		decryptErr = err
 		c = &granola.Cache{Documents: map[string]granola.Document{}}
 	}
-	// PATCH(encrypted-cache): Granola desktop moved documents
-	// out of cache-v6.json into the API around May 2026. Hydrate
-	// from /v2/get-documents so SyncFromCache's meeting upsert
-	// loop has something to iterate.
-	docsFetched, hydrateErr := granola.HydrateDocumentsFromAPI(c, nil)
-	// On a degraded run the hydrate is the whole run: there is no cache
-	// content to fall back on, so a hydrate failure means nothing was synced.
-	if degraded && hydrateErr != nil {
-		return CacheSyncResult{Degraded: true, DecryptErr: decryptErr, Duration: time.Since(started)},
-			fmt.Errorf("cache unreadable and API hydrate failed: %w", hydrateErr)
-	}
+
 	s, err := openGranolaStore(ctx)
 	if err != nil {
-		return CacheSyncResult{Duration: time.Since(started)}, err
+		if degraded {
+			recordAPISyncFailure(err)
+		}
+		return CacheSyncResult{Degraded: degraded, DecryptErr: decryptErr, Duration: time.Since(started)}, err
 	}
 	defer s.Close()
 
-	// PATCH(api-transcript-hydrate): on a degraded run the cache carries no
-	// transcripts, so pull them over the API before the upsert. Without this
-	// the run syncs titles and attendees and leaves every transcript-dependent
-	// command returning empty, which reads as "no transcripts" rather than
-	// "not synced". Bounded and resumable: see HydrateTranscriptsFromAPI.
-	var tres granola.TranscriptHydrateResult
-	var transcriptErr error
-	if degraded && transcriptBudget != 0 {
-		tres, transcriptErr = granola.HydrateTranscriptsFromAPI(ctx, s.DB(), c, nil, transcriptBudget)
+	// Reserve commit headroom so network calls stop before the caller deadline
+	// expires and fetched meetings/transcripts are never dropped at commit time.
+	netCtx, netCancel := networkPhaseContext(ctx, syncCommitHeadroom)
+	defer netCancel()
+
+	// PATCH(incremental-api-sync): prefer delta hydration via /v1/get-document-set
+	// + /v1/get-documents-batch (~0.4-1s in steady state instead of 18+ pages /
+	// 27s over /v2/get-documents), falling back to /v2/get-documents if needed.
+	// Auto-refresh bounds batches to keep read commands snappy while explicit
+	// `granola-pp-cli sync` drains the full delta regardless of --transcript-budget.
+	maxDocBatches := 0
+	if isAutoRefresh {
+		maxDocBatches = granola.AutoRefreshMaxDocumentBatches
+	}
+	docsFetched, docWatermarks, hydrateErr := granola.HydrateDocumentsIncrementalContext(netCtx, s.DB(), c, nil, maxDocBatches)
+	// On a degraded run, if nothing could be fetched at all and hydration
+	// failed, record the API failure and abort. If a partial newest batch DID
+	// land before a deadline, keep going so those meetings still commit.
+	if degraded && hydrateErr != nil && docsFetched == 0 {
+		recordAPISyncFailure(hydrateErr)
+		return CacheSyncResult{Degraded: true, DecryptErr: decryptErr, HydrateErr: hydrateErr, Duration: time.Since(started)},
+			fmt.Errorf("cache unreadable and API hydrate failed: %w", hydrateErr)
 	}
 
-	// PATCH(api-catalog-refresh): the same argument one surface over. Without
-	// this the degraded run leaves recipes, panel templates and folders frozen
-	// at the last successful decrypt while still answering as though they were
-	// current, so a folder or recipe created since then is invisible with no
-	// symptom the user can see. Each surface is a single call for the whole
-	// set, so unlike transcripts there is nothing to budget or resume.
+	// PATCH(api-transcript-hydrate): on a degraded run the cache carries no
+	// transcripts, so pull them over the API before the upsert. Stage attempts
+	// in memory so transcript_fetch_state commits atomically inside
+	// SyncFromCacheWithOptions, and self-heal any orphaned rows left by prior
+	// builds whose commit timed out.
+	//
+	// During per-command auto-refresh, only fetch transcripts for meetings in
+	// the current incremental delta, leaving historical backlog drains and
+	// orphan repair to explicit `granola-pp-cli sync` so read commands stay fast.
+	var tres granola.TranscriptHydrateResult
+	var transcriptAttempts map[string]int
+	var transcriptErr error
+	if degraded && transcriptBudget != 0 && netCtx.Err() == nil {
+		if !isAutoRefresh {
+			_, _ = granola.RepairOrphanedTranscriptFetchState(netCtx, s.DB())
+			tres, transcriptAttempts, transcriptErr = granola.HydrateTranscriptsFromAPIStaged(netCtx, s.DB(), c, nil, transcriptBudget, true)
+		} else if len(c.Documents) > 0 {
+			tres, transcriptAttempts, transcriptErr = granola.HydrateTranscriptsFromAPIStaged(netCtx, s.DB(), c, nil, transcriptBudget, false)
+		}
+	}
+
+	// PATCH(api-catalog-refresh): refresh recipes, panel templates, and folders
+	// on degraded installs. During per-command auto-refresh, throttle retries
+	// using catalog-specific timestamps (LastCatalogSyncAt / LastCatalogAttemptAt)
+	// so frequent read commands neither hammer a 500ing upstream endpoint nor
+	// indefinitely freeze the catalog.
 	var cres granola.CatalogHydrateResult
 	var catalogErr error
+	catalogRan := false
 	if degraded {
-		cres, catalogErr = granola.HydrateCatalogFromAPI(c, nil)
+		skipCatalog := isAutoRefresh && recentCatalogAttemptExists(autoRefreshCatalogTTL)
+		if !skipCatalog && netCtx.Err() == nil {
+			catalogRan = true
+			cres, catalogErr = granola.HydrateCatalogFromAPIContext(netCtx, c, nil)
+		}
 	}
 
-	syncOpts := granola.SyncOptions{Degraded: degraded}
+	syncOpts := granola.SyncOptions{
+		Degraded:              degraded,
+		TranscriptAttempts:    transcriptAttempts,
+		DocumentSetWatermarks: docWatermarks,
+	}
 	if degraded {
 		// Transcripts on this path came from the API, not the cache. Label them
 		// accordingly so provenance stays honest and the cross-source retention
@@ -316,9 +381,18 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 		// read anything.
 		syncOpts.CatalogOwner = granola.RowSourceAPI
 	}
-	sres, err := granola.SyncFromCacheWithOptions(ctx, s.DB(), c, syncOpts)
+	commitCtx := ctx
+	var commitCancel context.CancelFunc
+	if commitCtx == nil || commitCtx.Err() != nil {
+		commitCtx, commitCancel = context.WithTimeout(context.Background(), 10*time.Second)
+		defer commitCancel()
+	}
+	sres, err := granola.SyncFromCacheWithOptions(commitCtx, s.DB(), c, syncOpts)
 	if err != nil {
-		return CacheSyncResult{Duration: time.Since(started)}, err
+		if degraded {
+			recordAPISyncFailure(err)
+		}
+		return CacheSyncResult{Degraded: degraded, DecryptErr: decryptErr, Duration: time.Since(started)}, err
 	}
 	res := CacheSyncResult{
 		Version:          c.Version,
@@ -355,38 +429,46 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 		PreservedTranscripts: sres.PreservedTranscripts,
 		PreservationWarning:  sres.PreservationWarning,
 	}
-	// PATCH(encrypted-cache): record success so doctor can report
-	// "ok (last decrypted: <time>)" without itself decrypting.
-	state := granola.SyncState{
-		LastSyncAt: time.Now().UTC(),
-		// PATCH(read-path-store-first-for-recipes-and-chats): stamp the cache
-		// sync time only on a genuine decrypt, so store-served reads can date
-		// cache-derived rows by when they were actually captured rather than by
-		// this run's API-only refresh.
-		LastCacheSyncAt: cacheSyncedAt(degraded),
-		// PATCH(api-catalog-refresh): stamped only when the catalog refresh
-		// actually succeeded, so store-served recipe reads date themselves by
-		// when they were refreshed rather than by a cache sync that never ran.
-		LastCatalogSyncAt:    catalogSyncedAt(catalogErr, degraded),
-		LastDecryptStatus:    granola.DecryptStatusOK,
-		LastTokenSource:      tokenSourceLabel(granola.CurrentTokenSource()),
-		LastDocumentsFetched: docsFetched,
-	}
-	// PATCH(api-sync-survives-unreadable-cache): a degraded run did sync
-	// documents, but it never decrypted anything. Claiming DecryptStatusOK
-	// here would overwrite the failure recordSyncDecryptStatus just stored and
-	// make doctor report a healthy encrypted store on a migrated install.
-	if degraded {
-		state.LastDecryptStatus = granola.DecryptStatusFailed
-		state.LastDecryptErrorClass = decryptErrorClass(decryptErr)
-		if decryptErr != nil {
-			state.LastDecryptErrorMsg = decryptErr.Error()
+	// PATCH(encrypted-cache): update sync_state.json via read-modify-write so
+	// prior timestamps (LastCacheSyncAt, LastCatalogSyncAt, LastAPISyncAt) are
+	// never clobbered by a degraded or partial run.
+	now := time.Now().UTC()
+	writeErr := updateSyncState(func(state *granola.SyncState) {
+		state.LastSyncAt = now
+		if !degraded {
+			state.LastCacheSyncAt = now
+			state.LastDecryptStatus = granola.DecryptStatusOK
+			state.LastDecryptErrorClass = ""
+			state.LastDecryptErrorMsg = ""
+		} else {
+			state.LastDecryptStatus = granola.DecryptStatusFailed
+			state.LastDecryptErrorClass = decryptErrorClass(decryptErr)
+			if decryptErr != nil {
+				state.LastDecryptErrorMsg = decryptErr.Error()
+			}
+			if catalogRan {
+				state.LastCatalogAttemptAt = now
+				if catalogErr == nil {
+					state.LastCatalogSyncAt = now
+				}
+			}
 		}
-	}
-	if hydrateErr != nil {
-		state.LastHydrateErrorMsg = hydrateErr.Error()
-	}
-	if writeErr := granola.WriteSyncState(state); writeErr != nil {
+		if src := tokenSourceLabel(granola.CurrentTokenSource()); src != "unknown" {
+			state.LastTokenSource = src
+		}
+		state.LastDocumentsFetched = docsFetched
+		if hydrateErr != nil {
+			state.LastHydrateErrorMsg = hydrateErr.Error()
+			state.LastAPISyncStatus = granola.APISyncStatusFailed
+			state.LastAPISyncError = hydrateErr.Error()
+		} else {
+			state.LastHydrateErrorMsg = ""
+			state.LastAPISyncAt = now
+			state.LastAPISyncStatus = granola.APISyncStatusOK
+			state.LastAPISyncError = ""
+		}
+	})
+	if writeErr != nil {
 		// Surface state-write failure on the result so the wrapper can
 		// route it to stderr the same way the original RunE did. Kept
 		// separate from HydrateErr because the manual sync command
@@ -396,37 +478,57 @@ func runCacheSync(ctx context.Context, transcriptBudget int) (CacheSyncResult, e
 	return res, nil
 }
 
+func recentCatalogAttemptExists(ttl time.Duration) bool {
+	if ttl <= 0 {
+		return false
+	}
+	st, err := granola.ReadSyncState()
+	if err != nil {
+		return false
+	}
+	if !st.LastCatalogSyncAt.IsZero() && time.Since(st.LastCatalogSyncAt) < ttl {
+		return true
+	}
+	return !st.LastCatalogAttemptAt.IsZero() && time.Since(st.LastCatalogAttemptAt) < ttl
+}
+
+// updateSyncState performs a read-modify-write of sync_state.json so failed or
+// degraded runs preserve prior LastCacheSyncAt, LastCatalogSyncAt, and
+// LastAPISyncAt timestamps rather than zeroing them out.
+func updateSyncState(mutate func(*granola.SyncState)) error {
+	state, err := granola.ReadSyncState()
+	if err != nil && !granola.IsSyncStateMissing(err) {
+		state = granola.SyncState{}
+	}
+	mutate(&state)
+	return granola.WriteSyncState(state)
+}
+
+func recordAPISyncFailure(err error) {
+	if err == nil {
+		return
+	}
+	_ = updateSyncState(func(state *granola.SyncState) {
+		state.LastSyncAt = time.Now().UTC()
+		state.LastAPISyncStatus = granola.APISyncStatusFailed
+		state.LastAPISyncError = err.Error()
+		state.LastHydrateErrorMsg = err.Error()
+		if src := tokenSourceLabel(granola.CurrentTokenSource()); src != "unknown" {
+			state.LastTokenSource = src
+		}
+	})
+}
+
 // PATCH(encrypted-cache): translate the load-error error chain into a
 // sync-state record so doctor can surface "decrypt failed" specifically
 // rather than the generic "load failed".
 func recordSyncDecryptStatus(err error) {
-	state := granola.SyncState{
-		LastSyncAt:          time.Now().UTC(),
-		LastDecryptStatus:   granola.DecryptStatusFailed,
-		LastDecryptErrorMsg: err.Error(),
-	}
-	state.LastDecryptErrorClass = decryptErrorClass(err)
-	_ = granola.WriteSyncState(state)
-}
-
-// catalogSyncedAt returns now only when this run refreshed the catalog
-// surfaces cleanly. A healthy-cache run never calls the API catalog, and a
-// failed refresh must not advance the date rows are stamped with.
-func catalogSyncedAt(catalogErr error, degraded bool) time.Time {
-	if !degraded || catalogErr != nil {
-		return time.Time{}
-	}
-	return time.Now().UTC()
-}
-
-// cacheSyncedAt returns now for a genuine cache decrypt and the zero time for a
-// degraded run, so a run that never read the cache cannot advance the date the
-// cache-derived rows are stamped with.
-func cacheSyncedAt(degraded bool) time.Time {
-	if degraded {
-		return time.Time{}
-	}
-	return time.Now().UTC()
+	_ = updateSyncState(func(state *granola.SyncState) {
+		state.LastSyncAt = time.Now().UTC()
+		state.LastDecryptStatus = granola.DecryptStatusFailed
+		state.LastDecryptErrorMsg = err.Error()
+		state.LastDecryptErrorClass = decryptErrorClass(err)
+	})
 }
 
 // decryptErrorClass maps a cache-load error onto the stable class string

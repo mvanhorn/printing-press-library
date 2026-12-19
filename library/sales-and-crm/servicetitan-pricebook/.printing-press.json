@@ -11,6 +11,12 @@
     "handle": "pierc",
     "name": "Pierce"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "user",
   "printer": "pierc",
   "printer_name": "Pierce",

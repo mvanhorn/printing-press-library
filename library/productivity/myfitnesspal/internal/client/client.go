@@ -20,8 +20,6 @@ import (
 	"sort"
 	"strings"
 	"time"
-
-	"github.com/enetx/surf"
 )
 
 type Client struct {
@@ -56,21 +54,7 @@ func newHTTPClient(timeout time.Duration, jar http.CookieJar) *http.Client {
 	homeDir, _ := os.UserHomeDir()
 	statePath := filepath.Join(homeDir, ".config", "myfitnesspal-pp-cli", "mfp-state.json")
 
-	surfClient := surf.NewClient().Builder().Impersonate().Chrome().Timeout(timeout).Build().Unwrap()
-	surfHTTPClient := surfClient.Std()
-	surfTransport := surfHTTPClient.Transport
-	if surfTransport == nil {
-		// PATCH(local): fail loud instead of silently degrading. A nil transport here
-		// means Surf's API changed shape — falling back to http.DefaultTransport would
-		// drop the Chrome TLS fingerprint and every request would hit MFP's anti-bot
-		// wall with no visible cause.
-		fmt.Fprintln(os.Stderr, "WARNING: Surf transport is nil — Chrome TLS fingerprint unavailable. "+
-			"MFP requests will likely be rejected by anti-bot. Falling back to stdlib transport; "+
-			"check the enetx/surf version.")
-		surfTransport = http.DefaultTransport
-	}
-
-	transport := NewMFPTransport(surfTransport, statePath)
+	transport := NewMFPTransport(newChromeHTTPClient(timeout, nil, false).Transport, statePath)
 	return &http.Client{Timeout: timeout, Jar: jar, Transport: transport}
 }
 

@@ -60,6 +60,10 @@ flattening per riga sara' aggiunto in una prossima release.`,
 				path += "/" + args[1]
 			}
 
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would export "+path)
+			}
+
 			var writer *bufio.Writer
 			if outputFile != "" {
 				f, err := os.Create(outputFile)
@@ -70,7 +74,7 @@ flattening per riga sara' aggiunto in una prossima release.`,
 				writer = bufio.NewWriter(f)
 				defer writer.Flush()
 			} else {
-				writer = bufio.NewWriter(os.Stdout)
+				writer = bufio.NewWriter(cmd.OutOrStdout())
 				defer writer.Flush()
 			}
 

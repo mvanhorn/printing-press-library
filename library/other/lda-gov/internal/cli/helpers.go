@@ -9,9 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/mvanhorn/printing-press-library/library/other/lda-gov/internal/client"
-	"github.com/spf13/cobra"
-	"github.com/spf13/pflag"
 	"io"
 	"net/url"
 	"os"
@@ -22,6 +19,10 @@ import (
 	"text/tabwriter"
 	"time"
 	"unicode"
+
+	"github.com/mvanhorn/printing-press-library/library/other/lda-gov/internal/client"
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 )
 
 var As = errors.As
@@ -372,7 +373,9 @@ func writeNoop(flags *rootFlags, reason, prose string) error {
 	if flags != nil && flags.asJSON {
 		return json.NewEncoder(os.Stdout).Encode(noopResult{Status: "noop", Reason: reason})
 	}
-	fmt.Fprintln(os.Stderr, prose)
+	if _, err := fmt.Fprintln(os.Stderr, prose); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -403,12 +406,12 @@ func classifyAPIError(err error, flags *rootFlags) error {
 		writeAPIErrorEnvelope(flags, classified, ExitCode(classified))
 		return classified
 	case strings.Contains(msg, "HTTP 401"):
-		return authErr(fmt.Errorf("%w\nhint: check your API credentials."+
+		return authErr(fmt.Errorf("%w\nhint: check your API credentials"+
 			"\n      See API docs: https://www.senate.gov/legislative/opr.htm"+
-			"\n      Run 'lda-gov-pp-cli doctor' to check auth status.", err))
+			"\n      Run 'lda-gov-pp-cli doctor' to check auth status", err))
 	case strings.Contains(msg, "HTTP 403"):
-		return authErr(fmt.Errorf("%w\nhint: permission denied. This API is configured without credentials, so the service may be blocking the request by rate limit, geography, bot protection, or endpoint policy."+
-			"\n      Run 'lda-gov-pp-cli doctor' to check connectivity.", err))
+		return authErr(fmt.Errorf("%w\nhint: permission denied. This API is configured without credentials, so the service may be blocking the request by rate limit, geography, bot protection, or endpoint policy"+
+			"\n      Run 'lda-gov-pp-cli doctor' to check connectivity", err))
 	case strings.Contains(msg, "HTTP 404"):
 		return notFoundErr(fmt.Errorf("%w\nhint: resource not found. Run the 'list' command to see available items", err))
 	case strings.Contains(msg, "HTTP 429"):
@@ -476,9 +479,13 @@ func paginatedGet(ctx context.Context, c interface {
 	for {
 		page++
 		if humanFriendly {
-			fmt.Fprintf(os.Stderr, "fetching page %d...\n", page)
+			if _, err := fmt.Fprintf(os.Stderr, "fetching page %d...\n", page); err != nil {
+				return nil, err
+			}
 		} else {
-			fmt.Fprintf(os.Stderr, `{"event":"page_fetch","page":%d}`+"\n", page)
+			if _, err := fmt.Fprintf(os.Stderr, `{"event":"page_fetch","page":%d}`+"\n", page); err != nil {
+				return nil, err
+			}
 		}
 
 		data, err := c.GetWithHeaders(ctx, path, clean, headers)
@@ -568,9 +575,13 @@ func paginatedGet(ctx context.Context, c interface {
 		emitMissingPaginationSignalWarning()
 	}
 	if humanFriendly {
-		fmt.Fprintf(os.Stderr, "fetched %d items across %d pages\n", len(allItems), page)
+		if _, err := fmt.Fprintf(os.Stderr, "fetched %d items across %d pages\n", len(allItems), page); err != nil {
+			return nil, err
+		}
 	} else {
-		fmt.Fprintf(os.Stderr, `{"event":"complete","total":%d,"pages":%d}`+"\n", len(allItems), page)
+		if _, err := fmt.Fprintf(os.Stderr, `{"event":"complete","total":%d,"pages":%d}`+"\n", len(allItems), page); err != nil {
+			return nil, err
+		}
 	}
 	result, _ := json.Marshal(allItems)
 	return json.RawMessage(result), nil
@@ -1073,7 +1084,9 @@ func printCSV(w io.Writer, data json.RawMessage) error {
 	var items []map[string]any
 	if err := json.Unmarshal(data, &items); err != nil || len(items) == 0 {
 		// Single object or empty - just print as JSON
-		fmt.Fprintln(w, string(data))
+		if _, err := fmt.Fprintln(w, string(data)); err != nil {
+			return err
+		}
 		return nil
 	}
 	// Collect all keys for header
@@ -1089,7 +1102,9 @@ func printCSV(w io.Writer, data json.RawMessage) error {
 	}
 	sort.Strings(keys)
 	// Header
-	fmt.Fprintln(w, strings.Join(keys, ","))
+	if _, err := fmt.Fprintln(w, strings.Join(keys, ",")); err != nil {
+		return err
+	}
 	// Rows
 	for _, item := range items {
 		var vals []string
@@ -1110,7 +1125,9 @@ func printCSV(w io.Writer, data json.RawMessage) error {
 				vals = append(vals, s)
 			}
 		}
-		fmt.Fprintln(w, strings.Join(vals, ","))
+		if _, err := fmt.Fprintln(w, strings.Join(vals, ",")); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -1135,7 +1152,9 @@ func printOutput(w io.Writer, data json.RawMessage, asJSON bool) error {
 		}
 		// Agent-friendly: show count and suggest narrowing when results are large
 		if len(items) >= 25 {
-			fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items))
+			if _, err := fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items)); err != nil {
+				return err
+			}
 		}
 		return nil
 	}
@@ -1149,7 +1168,9 @@ func printOutput(w io.Writer, data json.RawMessage, asJSON bool) error {
 	}
 
 	// Fallback: print raw
-	fmt.Fprintln(w, string(data))
+	if _, err := fmt.Fprintln(w, string(data)); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -1271,9 +1292,13 @@ func printAutoTable(w io.Writer, items []map[string]any) error {
 		upperHeaders[i] = bold(strings.ToUpper(h))
 	}
 
-	fmt.Fprintln(tw, strings.Join(upperHeaders, "\t"))
+	if _, err := fmt.Fprintln(tw, strings.Join(upperHeaders, "\t")); err != nil {
+		return err
+	}
 	for _, row := range rows {
-		fmt.Fprintln(tw, strings.Join(row, "\t"))
+		if _, err := fmt.Fprintln(tw, strings.Join(row, "\t")); err != nil {
+			return err
+		}
 	}
 	return tw.Flush()
 }
@@ -1296,15 +1321,7 @@ func prioritizeAllHeaders(item map[string]any) []string {
 // indicates identity). The field is split on camelCase/snake_case boundaries and the
 // LAST segment is matched against patterns.
 func prioritizeFields(item map[string]any, includeComplex bool) []string {
-	// Priority tiers — matched against the last segment of the field name.
-	// "OrderDate" → last segment "date" → tier 1 (temporal).
-	// "BuildingName" → last segment "name" → tier 0... but we want to avoid this.
-	// Solution: exact match on the full lowered name OR suffix segment match,
-	// with a penalty for compound names that have a non-identity prefix.
-	type pattern struct {
-		word string
-		tier int
-	}
+
 	// Exact matches (full field name, case-insensitive) — highest confidence
 	exactMatches := map[string]int{
 		"id": 0, "name": 0, "title": 0, "slug": 0, "key": 0,
@@ -1437,7 +1454,9 @@ func printAutoCards(w io.Writer, items []map[string]any) error {
 
 	for i, item := range items {
 		if i > 0 {
-			fmt.Fprintln(w)
+			if _, err := fmt.Fprintln(w); err != nil {
+				return err
+			}
 		}
 
 		// Card header: use first priority field as the card title
@@ -1445,12 +1464,18 @@ func printAutoCards(w io.Writer, items []map[string]any) error {
 		if len(headers) > 1 {
 			secondVal := formatCellValue(item[headers[1]])
 			if secondVal != "" {
-				fmt.Fprintf(w, "%s %s — %s\n", bold(strings.ToUpper(headers[0])), titleVal, secondVal)
+				if _, err := fmt.Fprintf(w, "%s %s — %s\n", bold(strings.ToUpper(headers[0])), titleVal, secondVal); err != nil {
+					return err
+				}
 			} else {
-				fmt.Fprintf(w, "%s %s\n", bold(strings.ToUpper(headers[0])), titleVal)
+				if _, err := fmt.Fprintf(w, "%s %s\n", bold(strings.ToUpper(headers[0])), titleVal); err != nil {
+					return err
+				}
 			}
 		} else {
-			fmt.Fprintf(w, "%s %s\n", bold(strings.ToUpper(headers[0])), titleVal)
+			if _, err := fmt.Fprintf(w, "%s %s\n", bold(strings.ToUpper(headers[0])), titleVal); err != nil {
+				return err
+			}
 		}
 
 		// Remaining fields indented — skip empty, zero, and false values
@@ -1461,9 +1486,13 @@ func printAutoCards(w io.Writer, items []map[string]any) error {
 			}
 			// Multi-line values (nested arrays) start with \n
 			if strings.HasPrefix(v, "\n") {
-				fmt.Fprintf(w, "  %s:%s\n", h, v)
+				if _, err := fmt.Fprintf(w, "  %s:%s\n", h, v); err != nil {
+					return err
+				}
 			} else {
-				fmt.Fprintf(w, "  %-*s  %s\n", maxLen, h+":", v)
+				if _, err := fmt.Fprintf(w, "  %-*s  %s\n", maxLen, h+":", v); err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -1625,13 +1654,15 @@ type DataProvenance struct {
 // Suppressed when stdout is piped or redirected — the JSON response envelope
 // already carries meta.source, so the stderr line is redundant and becomes
 // noise in agent flows that merge stderr into stdout.
-func printProvenance(cmd *cobra.Command, count int, prov DataProvenance) {
+func printProvenance(cmd *cobra.Command, count int, prov DataProvenance) error {
 	if !isTerminal(cmd.OutOrStdout()) {
-		return
+		return nil
 	}
 	if prov.Source == "live" {
-		fmt.Fprintf(cmd.ErrOrStderr(), "%d results (live)\n", count)
-		return
+		if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "%d results (live)\n", count); err != nil {
+			return err
+		}
+		return nil
 	}
 	age := "unknown"
 	if prov.SyncedAt != nil {
@@ -1651,7 +1682,10 @@ func printProvenance(cmd *cobra.Command, count int, prov DataProvenance) {
 	if prov.Reason == "api_unreachable" {
 		prefix = "API unreachable. "
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "%s%d results (cached, synced %s)\n", prefix, count, age)
+	if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "%s%d results (cached, synced %s)\n", prefix, count, age); err != nil {
+		return err
+	}
+	return nil
 }
 
 // unwrapSingleKeyArray flattens single-key collection envelopes

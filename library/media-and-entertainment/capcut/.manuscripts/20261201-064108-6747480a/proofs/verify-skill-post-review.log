@@ -1,0 +1,9 @@
+=== capcut-pp-cli ===
+  ✘ 0 error(s), 3 likely false-positive(s)
+    [positional-args] capcut-pp-cli workflow: got 1 positional args; Use: "workflow" expects 0–0  [likely false positive]
+      evidence: SKILL.md: preflight
+    [positional-args] capcut-pp-cli workflow: got 1 positional args; Use: "workflow" expects 0–0  [likely false positive]
+      evidence: README.md: preflight
+    [positional-args] capcut-pp-cli workflow: got 1 positional args; Use: "workflow" expects 0–0  [likely false positive]
+      evidence: README.md: preflight
+  ✓ canonical-sections passed

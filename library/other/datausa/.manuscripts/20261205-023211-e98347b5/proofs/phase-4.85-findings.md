@@ -1,3 +1,0 @@
-# Phase 4.85 output review (WARN) + 4.95 code review
-Output review: place resolution and values plausible (Seattle median HH income 123,860; Texas counties Harris>Dallas>Tarrant). Warnings fixed: rank candidates -> rows_considered; measure find word-prefix matching. Remaining warnings (accepted): ACS top-coded 250001 income ties in rank; generated data has_more with --limit.
-Code review fixes applied: GEOID honors level hint and errors on unknown member; compare caps 10 args, dedupes, errors when every query fails; rank --min requires --within below state level and pins filter year; measure failures carry level; formatNumber no exponent; place find help no longer claims Zip.

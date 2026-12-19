@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "store-list-zero-unbounded",
+  "applied_at": "2026-12-09",
+  "base_run_id": "20260507-000200",
+  "base_printing_press_version": "3.10.0",
+  "summary": "Store.List treats a non-positive limit as no LIMIT, returning every stored row of the type; only a positive limit adds LIMIT ?.",
+  "reason": "resolveLocal (--data-source local and the offline fallback), and analytics --group-by where present, call List(resourceType, 0) to read every synced row, so a List that turned a non-positive limit into LIMIT 200 silently truncated those reads at 200 rows; cli-printing-press prints this shape since v4.23.0.",
+  "files": [
+    "internal/store/store.go",
+    "internal/store/list_zero_limit_test.go"
+  ],
+  "validated_outcome": "With 250 rows stored, List(t, 0) and List(t, -1) return 250 (200 before the fix) and List(t, 50) returns 50.",
+  "upstream_issue": "https://github.com/mvanhorn/cli-printing-press/pull/2757"
+}

@@ -63,7 +63,7 @@ func newApplicationsEntitlementsGetCmd(flags *rootFlags) *cobra.Command {
 				"exclude_ended":   formatCLIParamValue(flagExcludeEnded),
 				"exclude_deleted": formatCLIParamValue(flagExcludeDeleted),
 				"only_active":     formatCLIParamValue(flagOnlyActive),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/cheapshark-pp-cli
-/cheapshark-pp-cli.exe
-/cheapshark-pp-mcp
-/cheapshark-pp-mcp.exe
-/bin/
-/build/
-/dist/

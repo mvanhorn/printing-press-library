@@ -148,6 +148,8 @@ The login flow requests Monarch's trusted-device `/auth/login/` token and refuse
 - `transactions delete` — delete a transaction by ID; dry-run unless `--yes` is passed
 - `transactions get` — show one transaction with splits, tags, notes, goal, and attachments as JSON
 - `goals` — list savings goals with balance and target
+- `goals create` — create a savings goal with no planned monthly contribution
+- `goals contribute` — allocate existing account funds to an active or archived goal
 - `transactions link-goal` — link a transaction to a savings goal (or `--unlink`); dry-run unless `--yes` is passed, and the link is read back
 - `transactions split` — split a transaction into category lines or clear its splits; dry-run unless `--yes` is passed, and the splits must sum to `--expect-total`
 - `cashflow` — summarize income, expenses, net savings, and savings rate for a date range
@@ -172,9 +174,24 @@ monarch-money-pp-cli budget set CATEGORY_ID --month 2026-12 --amount 29
 monarch-money-pp-cli cashflow --start 2026-01-01 --end 2026-01-31
 ```
 
+## Savings goals
+
+```bash
+monarch-money-pp-cli goals create --name "Trip" --type vacation --target 1000
+monarch-money-pp-cli goals --json
+monarch-money-pp-cli accounts --json
+monarch-money-pp-cli goals contribute GOAL_ID --account-id ACCOUNT_ID --amount 25 --expect-balance 0
+```
+
+Both commands read live data and preview the change. Review the preview, then repeat the command with `--yes` to apply it. Use positive targets and contributions with at most two decimal places. A goal can start with a deficit, for example `--expect-balance=-5`.
+
+Creation checks existing names without regard to case or surrounding spaces. Contributions require a matching goal balance and a visible asset account with a sufficient reported balance. Check available cash and other earmarks yourself. Contributions update Monarch tracking only and never initiate bank transfers.
+
+The checks run before the write and cannot prevent simultaneous changes. The CLI reads back the new goal or verifies the contribution event, source account, amount, and resulting balance. If confirmation fails, check Monarch before retrying.
+
 ## Safety model
 
-GraphQL writes are exposed through explicit commands with narrow inputs. Transaction, category, and budget write commands print a dry-run payload by default and require `--yes` before sending a mutation to Monarch.
+GraphQL writes are exposed through explicit commands with narrow inputs. Transaction, category, budget, and savings goal write commands print a dry-run payload by default and require `--yes` before sending a mutation to Monarch.
 
 `query` performs a safety check and refuses query files containing `mutation`; it is not a raw write escape hatch.
 

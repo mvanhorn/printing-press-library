@@ -62,6 +62,13 @@ var (
 	reEcli     = regexp.MustCompile(`ECLI:[A-Z0-9:.\-]+`)
 	reNumRic   = regexp.MustCompile(`(?s)Numero ricorso:\s*<b>([^<]+)</b>`)
 	reSnippet  = regexp.MustCompile(`(?s)<div class="col-sm-12 snippet">(.*?)</div>`)
+	// Since the Liferay upgrade of December 2026 every result is a
+	// "service-card" without the data-* attributes: schema and nrg come from
+	// the document link, and idprovv is no longer published.
+	reCardStart   = regexp.MustCompile(`<div class="service-card col">`)
+	reCardSnippet = regexp.MustCompile(`(?s)<div class="[^"]*mdp-provvedimento-card__snippet">(.*?)</div>`)
+	reHrefSchema  = regexp.MustCompile(`[?&]schema=([A-Za-z0-9_]+)`)
+	reHrefNrg     = regexp.MustCompile(`[?&]nrg=([0-9]+)`)
 	// "<b>SENTENZA</b> sede di <b>ROMA</b>, sezione <b>SEZIONE 5T</b>, numero provv.: <b>202611307</b>"
 	reDescr = regexp.MustCompile(`(?s)<b>(SENTENZA|ORDINANZA|DECRETO|PARERE|[A-ZÀ-Ù ]+)</b>\s*sede di\s*<b>([^<]*)</b>,\s*sezione\s*<b>([^<]*)</b>,\s*numero provv\.:\s*<b>([^<]*)</b>`)
 	// "...202611307 (ROMA, SEZIONE 5T) html" inside the highlighted link text
@@ -86,6 +93,9 @@ func ParseTotal(htmlBody string) int {
 
 // ParseResults extracts the provvedimenti rows from a search results HTML page.
 func ParseResults(htmlBody string) []Provvedimento {
+	if cards := reCardStart.FindAllStringIndex(htmlBody, -1); len(cards) > 0 {
+		return parseCards(htmlBody, cards)
+	}
 	var out []Provvedimento
 	for _, m := range reArticle.FindAllStringSubmatch(htmlBody, -1) {
 		block := m[1]
@@ -95,6 +105,40 @@ func ParseResults(htmlBody string) []Provvedimento {
 		}
 		p := parseItem(block)
 		if p.Ecli != "" || p.Idprovv != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// parseCards reads the result cards of the current markup. Cards nest divs,
+// so each block runs from one card start to the next, the last one up to the
+// pagination footer.
+func parseCards(htmlBody string, starts [][]int) []Provvedimento {
+	var out []Provvedimento
+	for i, st := range starts {
+		end := len(htmlBody)
+		if i+1 < len(starts) {
+			end = starts[i+1][0]
+		} else if j := strings.Index(htmlBody[st[1]:], "mdp-provvedimenti-pagination"); j >= 0 {
+			end = st[1] + j
+		}
+		block := htmlBody[st[0]:end]
+		p := parseItem(block)
+		if p.URL != "" {
+			if m := reHrefSchema.FindStringSubmatch(p.URL); m != nil {
+				p.Schema = m[1]
+			}
+			if m := reHrefNrg.FindStringSubmatch(p.URL); m != nil {
+				p.Nrg = m[1]
+			}
+		}
+		if m := reCardSnippet.FindStringSubmatch(block); m != nil {
+			p.Snippet = cliutil.CleanText(reTags.ReplaceAllString(m[1], ""))
+		}
+		// Not every card carries an ECLI: the document coordinates are
+		// enough to identify and fetch it.
+		if p.Ecli != "" || p.NomeFile != "" {
 			out = append(out, p)
 		}
 	}

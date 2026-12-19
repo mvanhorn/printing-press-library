@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "giustizia-amministrativa",
   "cli_name": "giustizia-amministrativa-pp-cli",
-  "version": "2026.9.1",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-13T09:49:05Z",
+  "source_commit": "10022e03d66f309f6e1f07a4be66c3ceb086a5a2",
   "printing_press_version": "4.30.1",
   "run_id": "20260621-094103",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "feat(giustizia-amministrativa): follow the portal's Liferay upgrade: CSRF token from authToken, new result cards, search probe in doctor",
+      "pr": 2681,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2681",
+      "commit": "10022e03d66f309f6e1f07a4be66c3ceb086a5a2"
     }
   ]
 }

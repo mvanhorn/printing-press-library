@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "yir-novel-ledger",
+  "applied_at": "2026-12-08",
+  "base_run_id": "20261208-184103-dda285db",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Hand-written ledger command reading resource_type 'job' from the local store with --since/--status/--model/--limit filters, newest first.",
+  "reason": "Replaces the generated scaffold for the approved transcendence row 'Local job ledger'. The gateway has no list-my-jobs endpoint.",
+  "files": [
+    "internal/cli/ledger.go",
+    "internal/cli/ledger_test.go"
+  ],
+  "call_sites": [
+    "func newNovelLedgerCmd(",
+    "func yirLedgerRows("
+  ],
+  "validated_outcome": "Round-trip test records, merges and reads jobs from a temp store and checks every filter; an empty ledger prints [].",
+  "first_applied_at": "2026-12-08"
+}

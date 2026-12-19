@@ -25,7 +25,9 @@ func newFactsGetCmd(flags *rootFlags) *cobra.Command {
 			if !cmd.Flags().Changed("cik") && !flags.dryRun {
 				return fmt.Errorf("required flag \"%s\" not set", "cik")
 			}
-			if !cmd.Flags().Changed("taxonomy") && !flags.dryRun {
+			// --taxonomy defaults to us-gaap (matching cross-section); only an
+			// explicitly empty value is rejected.
+			if flagTaxonomy == "" && !flags.dryRun {
 				return fmt.Errorf("required flag \"%s\" not set", "taxonomy")
 			}
 			if !cmd.Flags().Changed("tag") && !flags.dryRun {
@@ -84,7 +86,7 @@ func newFactsGetCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&flagCik, "cik", "", "10-digit zero-padded CIK")
-	cmd.Flags().StringVar(&flagTaxonomy, "taxonomy", "", "Taxonomy: us-gaap, dei, ifrs-full, srt")
+	cmd.Flags().StringVar(&flagTaxonomy, "taxonomy", "us-gaap", "Taxonomy: us-gaap, dei, ifrs-full, srt")
 	cmd.Flags().StringVar(&flagTag, "tag", "", "XBRL element name (e.g., Revenues, OperatingIncomeLoss, AccountsPayableCurrent)")
 
 	return cmd

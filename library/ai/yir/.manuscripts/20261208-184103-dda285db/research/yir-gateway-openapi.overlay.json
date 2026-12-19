@@ -1,0 +1,5337 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Yir Standard Async AIGC API",
+    "version": "1.0.0-preview",
+    "description": "Public REST API of the Yir Image & Video API Router: quote and submit image, video, audio (music, sound effect, speech) and 3D generation jobs, upload input files, read model contracts, and track jobs.\n\nCompatibility: this API only grows. New fields are optional, enums may gain values, and clients must ignore unknown fields and tolerate unknown enum values. Models, their parameters, allowed values and defaults come from the model contract (GET /v1/models?include=parameters) and change without an SDK release. A published model keeps its defaults, value meanings and billing semantics; a change to any of them ships as a new model ID. IDs are opaque strings; do not parse them. Deprecated fields stay for at least one minor SDK release and are announced in the SDK changelog.",
+    "x-display-name": "Yir",
+    "x-website": "https://yir.ai"
+  },
+  "servers": [
+    {
+      "url": "https://gateway.yir.ai",
+      "description": "Yir Image & Video API Router (Bearer API Key authentication)"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Images"
+    },
+    {
+      "name": "Videos"
+    },
+    {
+      "name": "Audio"
+    },
+    {
+      "name": "3D"
+    },
+    {
+      "name": "Files"
+    },
+    {
+      "name": "Models"
+    },
+    {
+      "name": "Jobs"
+    },
+    {
+      "name": "Wallet"
+    }
+  ],
+  "paths": {
+    "/v1/balance": {
+      "get": {
+        "operationId": "get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Read wallet balance",
+        "description": "Returns the API Key owner's wallet snapshot. Amounts are USD decimal strings; available and total balances may be negative after actual-cost settlement. This is not a quote or a spending authorization.",
+        "tags": [
+          "Wallet"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current wallet balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "balance"
+      }
+    },
+    "/v1/images/quotes": {
+      "post": {
+        "operationId": "quote",
+        "summary": "Quote an image job",
+        "description": "Estimates the price and checks available supply for an image generation request. Creates no job and charges nothing.",
+        "tags": [
+          "Images"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardImageQuoteRequest"
+              },
+              "example": {
+                "model": "openai/gpt-image-2",
+                "input": {
+                  "type": "text",
+                  "prompt": "A quiet observatory above a sea of clouds"
+                },
+                "parameters": {
+                  "resolution": "1K",
+                  "aspect_ratio": "1:1",
+                  "n": 1
+                },
+                "routing": {
+                  "preference": "cost",
+                  "fallback": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current advisory quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/NoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "images",
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/images/generations": {
+      "post": {
+        "operationId": "generate",
+        "summary": "Submit an image job",
+        "tags": [
+          "Images"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/YirReferral"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardImageGenerationRequest"
+              },
+              "example": {
+                "model": "openai/gpt-image-2",
+                "input": {
+                  "type": "text",
+                  "prompt": "A quiet observatory above a sea of clouds"
+                },
+                "parameters": {
+                  "resolution": "1K",
+                  "aspect_ratio": "1:1",
+                  "n": 1
+                },
+                "routing": {
+                  "preference": "cost",
+                  "fallback": true
+                },
+                "webhook_url": "https://example.com/webhooks/yir"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/JobAccepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubmissionForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/SubmitNoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "images"
+      }
+    },
+    "/v1/quotes": {
+      "post": {
+        "operationId": "batch",
+        "summary": "Quote up to 20 requests",
+        "description": "Quotes up to 20 image, video or audio requests against the same pricing snapshot. Each request is evaluated with the same rules as the corresponding single-request quote. An invalid request returns an error in its own result entry; pricing-data and infrastructure failures fail the entire call. This endpoint does not enumerate model specifications or infer equivalent quality across models.",
+        "tags": [
+          "Images",
+          "Videos",
+          "Audio"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordered quote and per-item validation results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteBatch"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/NoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "quotes",
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/videos/quotes": {
+      "post": {
+        "operationId": "quote",
+        "summary": "Quote a video job",
+        "description": "Estimates the price and checks available supply for a video generation request. Creates no job and charges nothing.",
+        "tags": [
+          "Videos"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardVideoQuoteRequest"
+              },
+              "example": {
+                "model": "bytedance/seedance-2.0",
+                "input": {
+                  "type": "text",
+                  "prompt": "A paper boat crossing a rain-covered city street"
+                },
+                "parameters": {
+                  "duration": 5,
+                  "resolution": "720p",
+                  "aspect_ratio": "16:9",
+                  "generate_audio": false,
+                  "n": 1
+                },
+                "routing": {
+                  "preference": "cost",
+                  "fallback": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current advisory quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/NoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "videos",
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/videos/generations": {
+      "post": {
+        "operationId": "generate",
+        "summary": "Submit a video job",
+        "tags": [
+          "Videos"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/YirReferral"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardVideoGenerationRequest"
+              },
+              "example": {
+                "model": "bytedance/seedance-2.0",
+                "input": {
+                  "type": "image",
+                  "prompt": "The subject turns toward the sunrise",
+                  "references": [
+                    {
+                      "role": "first_frame",
+                      "file_id": "file_11111111-1111-4111-8111-111111111111"
+                    }
+                  ]
+                },
+                "parameters": {
+                  "duration": 4,
+                  "resolution": "480p",
+                  "aspect_ratio": "16:9",
+                  "generate_audio": false,
+                  "n": 1
+                },
+                "routing": {
+                  "preference": "cost",
+                  "fallback": true
+                },
+                "webhook_url": "https://example.com/webhooks/yir"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/JobAccepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubmissionForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/SubmitNoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "videos"
+      }
+    },
+    "/v1/3d/quotes": {
+      "post": {
+        "operationId": "quote",
+        "summary": "Quote a 3D job",
+        "description": "Estimates the price and checks available supply for a 3D request. Creates no job and charges nothing.",
+        "tags": [
+          "3D"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Standard3DQuoteRequest"
+              },
+              "example": {
+                "model": "hitem3d/hi3d-v3.0",
+                "input": {
+                  "type": "image",
+                  "references": [
+                    {
+                      "role": "reference_image",
+                      "url": "https://example.com/chair.png"
+                    }
+                  ]
+                },
+                "parameters": {
+                  "texture": "standard",
+                  "pbr": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current advisory quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/NoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "3d",
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/3d/generations": {
+      "post": {
+        "operationId": "generate",
+        "summary": "Submit a 3D job",
+        "description": "Generates one 3D model as a glb file from text, one image or several views. Texture, PBR maps, face count and topology follow parameters within the model contract; the result file reports the measured face count.",
+        "tags": [
+          "3D"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/YirReferral"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Standard3DGenerationRequest"
+              },
+              "example": {
+                "model": "tripo/tripo-h3.1",
+                "input": {
+                  "type": "text",
+                  "prompt": "A weathered wooden armchair with a woven seat"
+                },
+                "parameters": {
+                  "texture": "standard",
+                  "pbr": true
+                },
+                "webhook_url": "https://example.com/webhooks/yir"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/JobAccepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubmissionForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/SubmitNoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "3d"
+      }
+    },
+    "/v1/audio/quotes": {
+      "post": {
+        "operationId": "quote",
+        "summary": "Quote an audio job",
+        "description": "Estimates the price and checks available supply for a music, sound-effect or text-to-speech request. Text-to-speech is quoted per character of input.prompt. Creates no job and charges nothing.",
+        "tags": [
+          "Audio"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardMusicQuoteRequest"
+              },
+              "example": {
+                "model": "minimax/music-2.6",
+                "input": {
+                  "type": "text",
+                  "prompt": "A warm acoustic folk ballad with fingerpicked guitar",
+                  "lyrics": "[Verse]\nWalking down a dusty road\n[Chorus]\nEvery step a story told"
+                },
+                "parameters": {
+                  "instrumental": false,
+                  "lyrics_optimizer": false,
+                  "n": 1
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current advisory quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/NoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "audio",
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/audio/generations": {
+      "post": {
+        "operationId": "generate",
+        "summary": "Submit an audio job",
+        "description": "Generates one song, instrumental track, sound effect or text-to-speech narration as an audio file. POST /v1/music/generations is the legacy name of this endpoint. For text-to-speech models (operation generate_speech) input.prompt is the text to read aloud in parameters.voice. The model decides the length, reported on the result file as duration_ms; prompts do not guarantee a duration or tempo.",
+        "tags": [
+          "Audio"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/YirReferral"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardMusicGenerationRequest"
+              },
+              "example": {
+                "model": "minimax/music-2.6",
+                "input": {
+                  "type": "text",
+                  "prompt": "A calm lo-fi hip hop instrumental with mellow piano chords"
+                },
+                "parameters": {
+                  "instrumental": true,
+                  "n": 1
+                },
+                "webhook_url": "https://example.com/webhooks/yir"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/JobAccepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/InsufficientBalance"
+          },
+          "403": {
+            "$ref": "#/components/responses/SubmissionForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/SubmitNoExecutableRoute"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "audio"
+      }
+    },
+    "/v1/files": {
+      "post": {
+        "operationId": "create",
+        "summary": "Create upload plans",
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FileIdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFilesRequest"
+              },
+              "example": {
+                "files": [
+                  {
+                    "name": "first-frame.png",
+                    "media_type": "image/png",
+                    "size": 1024
+                  }
+                ],
+                "upload_mode": "auto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload plans created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFilesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "files"
+      }
+    },
+    "/v1/files/{id}/complete": {
+      "post": {
+        "operationId": "complete",
+        "summary": "Complete a file upload",
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FileID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteFileRequest"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current file snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "files"
+      }
+    },
+    "/v1/files/{id}": {
+      "get": {
+        "operationId": "get",
+        "summary": "Get a file",
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FileID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current file snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "files"
+      }
+    },
+    "/v1/files/{id}/content": {
+      "get": {
+        "operationId": "content",
+        "summary": "Download file content",
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FileID"
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Temporary redirect to a short-lived signed URL",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "files"
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "operationId": "list",
+        "summary": "List models",
+        "description": "Lists the public parameter contracts of supported models. By default returns model identities and localized labels. include=parameters expands operations, input constraints and parameter rules. The version identifies the complete contract and is the same for compact and expanded responses. Support does not imply current supply availability or an executable quote. No prices or channel details are returned.\n\nCaching: the response carries ETag (the quoted catalog version) and Cache-Control: private, max-age=300. Send If-None-Match with the ETag you hold to receive 304 Not Modified while the catalog is unchanged. Refetch the catalog when a request fails with YIR_INVALID_REQUEST details naming a parameter or value your copy accepts.",
+        "tags": [
+          "Models"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "parameters"
+            },
+            "description": "Expand public parameter contracts. Other or repeated query parameters are rejected."
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "contract"
+            },
+            "description": "Return full historical public contracts, including retired identities and aliases, for request translation and replay. Use alone, without include. The default discovery list excludes retired models. This view does not authorize new jobs."
+          },
+          {
+            "$ref": "#/components/parameters/CatalogIfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compact or expanded model contracts",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/CatalogETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CatalogCacheControl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ModelContractList"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ModelContractCatalog"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/CatalogNotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "models"
+      }
+    },
+    "/v1/models/{creator}/{model}": {
+      "get": {
+        "operationId": "get",
+        "summary": "Get a model",
+        "description": "Without query parameters returns model detail with live prices and availability and is never cached. view=contract returns the public parameter contract without querying price or supply. It carries the same content version, ETag and Cache-Control as the model list and answers If-None-Match with 304. Use the canonical creator/model ID. Previous canonical IDs remain valid resource paths and are echoed in the response. Short aliases may be used in generation and quote requests.",
+        "tags": [
+          "Models"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModelCreator"
+          },
+          {
+            "$ref": "#/components/parameters/ModelName"
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "const": "contract"
+            },
+            "description": "Returns the public parameter contract; no other query parameters are accepted."
+          },
+          {
+            "$ref": "#/components/parameters/CatalogIfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Model detail or versioned parameter contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ModelDetail"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ModelContractDetail"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "304": {
+            "$ref": "#/components/responses/CatalogNotModified"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "models"
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "operationId": "get",
+        "summary": "Get a job",
+        "description": "A job snapshot stays readable for 90 days from creation, the same window as request log retention. After that window the endpoint answers 404 exactly as it does for an unknown job id, and the response never discloses which of the two cases applies.",
+        "tags": [
+          "Jobs"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/JobID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current job snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "job"
+      }
+    },
+    "/v1/jobs/{id}/status": {
+      "get": {
+        "operationId": "status",
+        "summary": "Get job status",
+        "description": "Returns a minimal status projection without loading attempts, billing ledgers, or result assets. Follows the same 90-day retention window as job snapshots. With wait, the request long-polls: a terminal job returns immediately; otherwise the response is held until the status or cancellation state changes or the wait elapses, then returns the current summary.",
+        "tags": [
+          "Jobs"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/JobID"
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "Seconds to hold the request while the job is not terminal. 0 or omitted returns immediately; values above 30 are treated as 30. Keep the client request timeout longer than the wait."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current job status summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "job"
+      }
+    },
+    "/v1/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "cancel",
+        "summary": "Cancel a job",
+        "description": "Before any provider submission, the job becomes cancelled and nothing is charged. After a submission, Yir starts no further fallback attempts while the current attempt keeps running; every attempt the upstream billed is still charged. A job waiting to confirm an unknown attempt outcome becomes cancelled immediately; only attempts with a confirmed upstream charge are billed.",
+        "tags": [
+          "Jobs"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/JobID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current job snapshot after applying cancellation semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/TemporarilyUnavailable"
+          }
+        },
+        "x-pp-resource": "job"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "YIR_API_KEY",
+        "x-auth-env-vars": [
+          "YIR_API_KEY"
+        ],
+        "x-auth-key-url": "https://yir.ai/console/api-keys",
+        "x-auth-title": "Yir gateway API key",
+        "x-auth-description": "Gateway API key (starts with yir_sk_). Create one in the Yir Console under API Keys."
+      }
+    },
+    "parameters": {
+      "CatalogIfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "description": "The ETag of the model contract response you hold (the quoted catalog version). While it still matches, the API answers 304 Not Modified without a body. Only contract responses honor it; the model detail does not.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "FileIdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "Optional for input-file upload plans. Replaying the same key with identical file metadata returns the original plan; reusing a key with changed metadata is rejected. Without a key, each request creates a new plan. SDK file helpers require a caller-persisted key for recovery.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Required. Missing or blank keys are rejected with a non-retryable 400 before any resource is created or anything is charged. Replaying the same key with an identical standardized request returns the original result; reusing a key with a changed request is rejected. Generation SDK methods accept an omitted key and generate a random key per call; they do not automatically retry Submit. Persist one key per logical request before submitting and reuse it with the original request when the outcome is unknown. Separate SDK calls without an explicit key can create separate billable Jobs. Server-side fallback within an accepted Job is independent of this header.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "YirReferral": {
+        "name": "Yir-Referral",
+        "in": "header",
+        "required": false,
+        "description": "Optional referral code of the partner who deployed the app sending this request, for example a self-hosted open-source studio. Jobs created with a code Yir has enabled for partner attribution count toward that partner's referral rebate instead of the account's sign-up referrer; it does not change the price, routing or idempotency of the Job. Unknown, ineligible or suspended codes, and a partner's own API key, are ignored and never fail the request.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        }
+      },
+      "JobID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Opaque Job ID."
+        }
+      },
+      "FileID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/FileID"
+        }
+      },
+      "ModelCreator": {
+        "name": "creator",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ModelPathSegment"
+        }
+      },
+      "ModelName": {
+        "name": "model",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ModelPathSegment"
+        }
+      }
+    },
+    "headers": {
+      "CatalogETag": {
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The quoted catalog version; identical for the compact list, the expanded list and every view=contract detail of that version."
+      },
+      "CatalogCacheControl": {
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "private, max-age=300"
+        }
+      }
+    },
+    "responses": {
+      "CatalogNotModified": {
+        "description": "The model contract is unchanged since the version named by If-None-Match; no body.",
+        "headers": {
+          "ETag": {
+            "$ref": "#/components/headers/CatalogETag"
+          },
+          "Cache-Control": {
+            "$ref": "#/components/headers/CatalogCacheControl"
+          }
+        }
+      },
+      "JobAccepted": {
+        "description": "Job accepted",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Job"
+            }
+          }
+        }
+      },
+      "InvalidRequest": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "Unauthorized": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "InsufficientBalance": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "SubmissionForbidden": {
+        "description": "The API key reached its monthly spend limit (YIR_SPEND_LIMIT_EXCEEDED), or the account is restricted from submitting new Jobs (YIR_ACCOUNT_RESTRICTED), for example paused after repeated content safety rejections. Neither is retried automatically.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Seconds until submission resumes when YIR_ACCOUNT_RESTRICTED has action retry_later."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "NoExecutableRoute": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "SubmitNoExecutableRoute": {
+        "description": "No route can execute the request within its constraints (YIR_NO_EXECUTABLE_ROUTE). When every channel that supports the request is temporarily down, the error is retryable and carries Retry-After.",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 1800
+            },
+            "description": "Seconds to wait before submitting again when every channel that supports the request is temporarily down."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many Jobs are in progress, or the API key exceeded its per-minute request rate (YIR_RATE_LIMITED).",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Seconds to wait when the per-minute rate was exceeded."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "Gone": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "TemporarilyUnavailable": {
+        "$ref": "#/components/responses/StandardError"
+      },
+      "StandardError": {
+        "description": "Stable Yir Standard error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ModelPathSegment": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$"
+      },
+      "FileID": {
+        "type": "string",
+        "pattern": "^file_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "InputURL": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^https://",
+        "description": "Public HTTPS URL of a reference image, video or audio file. Yir downloads it once at submission (up to 100 MiB, 3 redirects, private and reserved addresses refused), detects the type from the file contents, and stores it as an input file so every attempt and fallback reads the same bytes. Data URLs are not accepted. A URL that cannot be imported returns YIR_INVALID_REQUEST naming the reference; retryable is true only for remote timeouts, connection failures, HTTP 429 and 5xx. Quote does not download URLs, so prices that depend on input media are only estimated; upload through the Files API for larger files or exact media-dependent quotes."
+      },
+      "RoutingOverride": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Request-scoped routing intent. only is an unordered Provider allowlist; selection and fallback stay within this set and within any channel restrictions on the API Key's routing profile. 'official' is accepted as an alias for the model's official provider channel in both only and variants (normalized before execution). A single item supports targeted testing. Custom order is not supported. preference and fallback remain optional.",
+        "properties": {
+          "variants": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 16,
+            "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider.",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$"
+            }
+          },
+          "preference": {
+            "type": "string",
+            "enum": [
+              "cost",
+              "speed"
+            ],
+            "description": "Overrides the routing profile default for route ordering. cost (the default) orders routes by estimated price, lowest first. speed orders routes by observed upstream median latency for the same model and specification, fastest first; routes with fewer than 10 recent samples follow, ordered by estimated price. max_cost, only and fallback apply unchanged."
+          },
+          "only": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$"
+            }
+          },
+          "fallback": {
+            "type": "boolean"
+          },
+          "fidelity": {
+            "type": "string",
+            "enum": [
+              "original",
+              "genuine",
+              "any"
+            ],
+            "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable."
+          },
+          "accelerate": {
+            "type": "boolean",
+            "description": "Route acceleration, on by default; overrides the routing profile default. When an image attempt stays unresolved upstream well past that channel's usual completion time (about twice its recent p99, at least 5 minutes) and another eligible route remains within only, max_cost and the three-attempt limit, Yir cuts the attempt off and retries on the next route. The cut-off attempt never supplies the result; if its upstream bills it anyway, that actual cost is charged like any other upstream-billed attempt and counts toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel."
+          }
+        }
+      },
+      "StandardImageTextInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "StandardImageReferenceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt",
+          "references"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "image"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "pattern": "\\S"
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "reference_image"
+                  ]
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            },
+            "description": "Ordered references. Model contracts determine counts and required roles."
+          }
+        }
+      },
+      "StandardImageLayerDecompositionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "references"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "layer_decomposition"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": "reference_image"
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "required": [
+          "object",
+          "currency",
+          "available_amount",
+          "held_amount",
+          "total_amount"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "balance"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "available_amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "held_amount": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "total_amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          }
+        }
+      },
+      "ActualBillingMode": {
+        "type": "string",
+        "const": "actual",
+        "deprecated": true,
+        "description": "Legacy compatibility field. Omit for new requests. When retrying an existing idempotency key, preserve its original request including this field. Explicit consent to the authoritative actual cost of every upstream-billed attempt of the Job, without a max_cost cap. Eligible channels must provide authoritative task-level charges. Automatic routing is supported; routing.only is optional and, when supplied, remains binding. Cannot be combined with max_cost. Insufficient wallet funds become Job debt repaid by future manual recharge; outstanding debt blocks new Jobs. Every attempt the upstream actually billed is charged to the user, including failed and non-winning ones; attempts the upstream did not bill, and Yir's own delivery failures or outcome timeouts, are not charged. Omit for the default contract: balance is not frozen, each attempt checks the live balance against its route estimate, each upstream-billed attempt is charged at the authoritative upstream amount after the managed discount, and an explicit max_cost caps the Job's total charge."
+      },
+      "StandardImageGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input",
+          "parameters"
+        ],
+        "properties": {
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "max_cost": {
+            "$ref": "#/components/schemas/MaxCost"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardImageTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardImageReferenceInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardImageLayerDecompositionInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000,
+            "pattern": "^https://"
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Generation parameters. The model contract (GET /v1/models?include=parameters) lists each model's parameters, allowed values and defaults; this schema documents only the common ones. Omitted parameters take the model's published default. Parameters the model contract does not list are rejected.",
+            "properties": {
+              "size": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+                "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+              },
+              "quality": {
+                "type": "string",
+                "description": "Minimum image quality tier; allowed values come from the model contract. For GPT Image the tier is a routing constraint: only channels that serve it run the request, and it is never ignored or lowered. When omitted, any channel may run and quality-capable channels use medium. auto is rejected."
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "minLength": 1
+              },
+              "max_images": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 100,
+                "description": "Layer decomposition only. Maximum number of files including the base image. Default 30."
+              },
+              "n": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  4
+                ],
+                "description": "Images per Job. Most models make one; Midjourney always makes four per request."
+              }
+            }
+          }
+        },
+        "description": "Portable image request shape. Each model, input mode and parameter combination is validated against the model contract, and the request is rejected when no route can run it."
+      },
+      "StandardImageQuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input",
+          "parameters"
+        ],
+        "properties": {
+          "max_cost": {
+            "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+          },
+          "webhook_url": {
+            "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardImageTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardImageReferenceInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardImageLayerDecompositionInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Generation parameters. The model contract (GET /v1/models?include=parameters) lists each model's parameters, allowed values and defaults; this schema documents only the common ones. Omitted parameters take the model's published default. Parameters the model contract does not list are rejected.",
+            "properties": {
+              "size": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+                "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+              },
+              "quality": {
+                "type": "string",
+                "description": "Minimum image quality tier; allowed values come from the model contract. For GPT Image the tier is a routing constraint: only channels that serve it run the request, and it is never ignored or lowered. When omitted, any channel may run and quality-capable channels use medium. auto is rejected."
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "minLength": 1
+              },
+              "max_images": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 100,
+                "description": "Layer decomposition only. Maximum number of files including the base image. Default 30."
+              },
+              "n": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  4
+                ],
+                "description": "Images per Job. Most models make one; Midjourney always makes four per request."
+              }
+            }
+          }
+        },
+        "description": "The image generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+      },
+      "StandardVideoTextInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "StandardVideoImageInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "references"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "image"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "Text may be omitted or blank only when the model input contract declares prompt_optional and the selected channel supports it. Text-only generation still requires a prompt. No text is synthesized."
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "first_frame",
+                    "keyframe",
+                    "last_frame"
+                  ],
+                  "description": "keyframe is a middle frame between first_frame and last_frame. Keyframes play in the order they appear in references and carry no timestamp; models that accept them declare the role and its count in their input contract."
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            },
+            "description": "Ordered references. Model contracts determine counts and required roles."
+          }
+        }
+      },
+      "StandardVideoReferenceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt",
+          "references"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "reference"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "pattern": "\\S"
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "reference_image",
+                    "reference_video",
+                    "reference_audio"
+                  ]
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                },
+                "subject": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+                  "description": "Groups references into one named subject for models whose input constraint declares subject_references. Reference it in the prompt as @<subject>. Same-named reference_image photos form a character; where max_videos_per_subject is set, a same-named reference_video forms a video character instead of photos; where max_audios_per_subject is set, a reference_audio with the same name is that character's voice, and a name with only reference_audio is a standalone voice. Unless subject_references.mixed is true, every reference must then be a reference_image with a subject."
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "t"
+                  ],
+                  "description": "Video person swap only (yir/video-person-swap): where the person this photo replaces appears in the reference_video template. Requires a reference_image with a subject (the position name).",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Face center as a fraction of the frame width."
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Face center as a fraction of the frame height."
+                    },
+                    "t": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60,
+                      "description": "Second of the template at which the face is at that point."
+                    }
+                  }
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 600,
+                  "description": "Quote only: your declared length of a url reference_video or reference_audio, in seconds with up to 3 decimals. Supported for bytedance/seedance-2.0, seedance-2.0-fast, seedance-2.0-mini, seedance-2.5, minimax/minimax-h3 and minimax-h3-max; other models and file_id references reject it. Yir does not download the URL to quote: with every priced url reference declared, the quote prices input media from these values and reports input_duration_source declared. Submission ignores the value; the Job is admitted and charged by the duration measured after import."
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            },
+            "description": "Ordered references. Model contracts determine counts and required roles."
+          }
+        }
+      },
+      "StandardVideoGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input",
+          "parameters"
+        ],
+        "properties": {
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "max_cost": {
+            "$ref": "#/components/schemas/MaxCost"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardVideoTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardVideoImageInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardVideoReferenceInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000,
+            "pattern": "^https://"
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Generation parameters. The model contract (GET /v1/models?include=parameters) lists each model's parameters, allowed values and defaults; this schema documents only the common ones. Omitted parameters take the model's published default. Parameters the model contract does not list are rejected.",
+            "properties": {
+              "size": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+                "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+              },
+              "fps": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Optional native output frame rate. Only models and channels explicitly declaring this frame rate are eligible; unsupported values are rejected without interpolation or transcoding. Omit to preserve existing behavior."
+              },
+              "duration": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "auto"
+                    ]
+                  }
+                ],
+                "description": "Output length in seconds, or auto when the model contract supports reference-video edits. Quote does not download URLs: unknown duration leaves amounts unavailable. Submit imports and measures URLs before admission."
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "minLength": 1
+              },
+              "generate_audio": {
+                "type": "boolean"
+              },
+              "dynamic_range": {
+                "type": "string",
+                "enum": [
+                  "sdr",
+                  "hdr"
+                ],
+                "description": "Video dynamic range. Defaults to SDR. HDR requires a model, resolution, and channel that declare HDR support."
+              },
+              "n": {
+                "type": "integer",
+                "enum": [
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "description": "Portable video request shape. Each model, input mode and parameter combination is validated against the model contract, and the request is rejected when no route can run it."
+      },
+      "StandardVideoQuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input",
+          "parameters"
+        ],
+        "properties": {
+          "max_cost": {
+            "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+          },
+          "webhook_url": {
+            "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardVideoTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardVideoImageInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardVideoReferenceInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Generation parameters. The model contract (GET /v1/models?include=parameters) lists each model's parameters, allowed values and defaults; this schema documents only the common ones. Omitted parameters take the model's published default. Parameters the model contract does not list are rejected.",
+            "properties": {
+              "size": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+                "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+              },
+              "fps": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Optional native output frame rate. Only models and channels explicitly declaring this frame rate are eligible; unsupported values are rejected without interpolation or transcoding. Omit to preserve existing behavior."
+              },
+              "duration": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "auto"
+                    ]
+                  }
+                ],
+                "description": "Output length in seconds, or auto when the model contract supports reference-video edits. Quote does not download URLs: unknown duration leaves amounts unavailable. Submit imports and measures URLs before admission."
+              },
+              "resolution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "minLength": 1
+              },
+              "generate_audio": {
+                "type": "boolean"
+              },
+              "dynamic_range": {
+                "type": "string",
+                "enum": [
+                  "sdr",
+                  "hdr"
+                ],
+                "description": "Video dynamic range. Defaults to SDR. HDR requires a model, resolution, and channel that declare HDR support."
+              },
+              "n": {
+                "type": "integer",
+                "enum": [
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "description": "The video generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+      },
+      "StandardMusicTextInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "pattern": "\\S",
+            "description": "Style, mood and scenario of the music, the description of a sound effect, or for text-to-speech models the exact text to read aloud (billed per character, spaces, punctuation and audio tags included). The per-model limit is in the model contract (for example 2000 for MiniMax music, 1000 for Suno, 450 for ElevenLabs sound effects, 5000 for ElevenLabs v3 and 10000 for MiniMax Speech)."
+          },
+          "lyrics": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "\\S",
+            "description": "Song lyrics, lines separated by \\n; structure tags such as [Verse] and [Chorus] are allowed. Only models that accept custom lyrics take this field (per-model limit in the model contract). For vocal music send lyrics, parameters.lyrics_optimizer or parameters.instrumental as the model supports; omit it when parameters.instrumental or parameters.lyrics_optimizer is true. Sound effects take no lyrics."
+          }
+        }
+      },
+      "StandardMusicReferenceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt",
+          "references"
+        ],
+        "description": "Upload-a-song cover (Suno only, per model contract input mode reference): keeps the melody of one source song and remakes it in the style described by the prompt. Lyrics follow the same rule as text input: send lyrics, parameters.lyrics_optimizer or parameters.instrumental.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "reference"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "pattern": "\\S",
+            "description": "Style of the cover, for example genre, instruments and vocal. The per-model limit is in the model contract (1000 for Suno)."
+          },
+          "lyrics": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "\\S",
+            "description": "New lyrics to sing over the source melody, lines separated by \\n. Omit it when parameters.instrumental or parameters.lyrics_optimizer is true; with lyrics_optimizer the model decides the lyrics from the prompt and the source song."
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "description": "Exactly one source song with role reference_audio, at most 8 minutes.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": "reference_audio"
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "StandardMusicParameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional music, sound-effect and text-to-speech parameters; omitted fields take the model's defaults, and a model accepts only the parameters its contract declares. There is no tempo or key control; delivered audio reports its measured duration.",
+        "properties": {
+          "duration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "description": "Output length in seconds, only for models priced by length (ElevenLabs music and sound effects). Allowed values and the default come from the model contract; the price follows this length."
+          },
+          "instrumental": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generate music without vocals. Omit input.lyrics and lyrics_optimizer."
+          },
+          "lyrics_optimizer": {
+            "type": "boolean",
+            "default": false,
+            "description": "Write the lyrics from the prompt. Omit input.lyrics. Some models add a lyrics-writing charge shown in the quote."
+          },
+          "n": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "description": "Tracks per Job. Most models make one; Suno always makes two per request."
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 _().\\-]{0,127}$",
+            "description": "Text-to-speech models only: a preset voice ID of the model (for example a MiniMax system voice such as Chinese (Mandarin)_News_Anchor or an ElevenLabs voice ID). Omit for the model default; the voice does not change the price."
+          }
+        }
+      },
+      "StandardMusicGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "max_cost": {
+            "$ref": "#/components/schemas/MaxCost"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Music model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardMusicTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardMusicReferenceInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000,
+            "pattern": "^https://"
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/StandardMusicParameters"
+          }
+        },
+        "description": "Music or sound-effect request: one Job delivers the tracks the model makes per request (one for most models, two for Suno) as audio files behind short-lived links."
+      },
+      "StandardMusicQuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "max_cost": {
+            "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+          },
+          "webhook_url": {
+            "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Music model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false; for a retired model the message names its replacement."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardMusicTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/StandardMusicReferenceInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/StandardMusicParameters"
+          }
+        },
+        "description": "The music generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+      },
+      "MaxCost": {
+        "type": "string",
+        "pattern": "^[0-9]{1,13}(\\.[0-9]{1,6})?$",
+        "maxLength": 20,
+        "description": "Optional cap on the Job's total charge in USD, with up to 6 decimal places. Balance is not frozen: admission and every attempt submission check the live available balance against that route's estimate (catalog price for fixed routes, output estimate for usage-based routes). Every attempt the upstream actually billed is charged at the authoritative upstream amount after the managed discount, whether it succeeded, failed, or was followed by a fallback; attempts the upstream never billed cost nothing, and Yir absorbs its own delivery failures and outcome timeouts. A result the upstream billed that Yir rejects as `YIR_CONTENT_REJECTED` is charged the same way but not delivered. Any part the balance cannot cover becomes a negative balance that blocks new jobs until a top-up. With max_cost, routes whose estimate exceeds it are skipped, and the Job's total charge across all attempts never exceeds it; Yir absorbs any excess. If no route fits, the request is rejected with 422 `YIR_BUDGET_EXCEEDED` naming the lowest current estimate. Estimates are not locked: channel availability, routing defaults and catalog prices can change them, so a tight cap can start rejecting requests that used to pass. Leave headroom over the quote, and on `YIR_BUDGET_EXCEEDED` quote again before deciding to raise the cap. Historical jobs retain their recorded billing terms."
+      },
+      "QuoteBatchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requests"
+        ],
+        "properties": {
+          "requests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "request"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "generate_image"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/StandardImageQuoteRequest"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "request"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "generate_video"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/StandardVideoQuoteRequest"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "request"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "generate_music"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/StandardMusicQuoteRequest"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "request"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "generate_sound_effect"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/StandardMusicQuoteRequest"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "request"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "generate_speech"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/StandardMusicQuoteRequest"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "request"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "generate_3d"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/Standard3DQuoteRequest"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "Standard3DTextInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "prompt"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "\\S",
+            "description": "Description of the object to model. The per-model limit is in the model contract (1024 for Tripo, 600 for Meshy)."
+          }
+        }
+      },
+      "Standard3DImageInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "references"
+        ],
+        "description": "Image-to-3D from one picture of a single object. Image input takes no prompt.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "image"
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "const": "reference_image"
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            },
+            "description": "Exactly one image with role reference_image; a plain background and one object filling most of the frame work best."
+          }
+        }
+      },
+      "Standard3DMultiviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "references"
+        ],
+        "description": "Image-to-3D from several views of the same object, only for models whose contract lists input mode multiview. Multiview input takes no prompt and may cost more (see the quote).",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "multiview"
+          },
+          "references": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "front_view",
+                    "left_view",
+                    "back_view",
+                    "right_view"
+                  ]
+                },
+                "file_id": {
+                  "$ref": "#/components/schemas/FileID"
+                },
+                "url": {
+                  "$ref": "#/components/schemas/InputURL"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "url"
+                  ]
+                }
+              ]
+            },
+            "description": "One front_view plus at least one of left_view, back_view and right_view, each at most once."
+          }
+        }
+      },
+      "Standard3DParameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional 3D parameters; omitted fields take the model defaults and a model accepts only the values its contract declares. Every Job delivers one glb file.",
+        "properties": {
+          "texture": {
+            "type": "string",
+            "enum": [
+              "none",
+              "standard",
+              "hd"
+            ],
+            "description": "none returns an untextured mesh; standard and hd bake textures (hd is higher resolution where the model supports it)."
+          },
+          "pbr": {
+            "type": "boolean",
+            "description": "Generate PBR maps (metallic, roughness, normal) in addition to base color. Requires a texture. Some models charge extra (see the quote)."
+          },
+          "face_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000000,
+            "description": "Target face count. Range and default come from the model contract; omit it for the model default. Some models charge extra for a custom count."
+          },
+          "topology": {
+            "type": "string",
+            "enum": [
+              "triangle",
+              "quad"
+            ],
+            "description": "Mesh face type; quad is a quad-dominant remesh where supported. The glb file stores triangles."
+          },
+          "n": {
+            "type": "integer",
+            "enum": [
+              1
+            ],
+            "description": "One model per Job."
+          }
+        }
+      },
+      "Standard3DGenerationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "max_cost": {
+            "$ref": "#/components/schemas/MaxCost"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "3D model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Standard3DTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/Standard3DImageInput"
+              },
+              {
+                "$ref": "#/components/schemas/Standard3DMultiviewInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "webhook_url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1000,
+            "pattern": "^https://"
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Standard3DParameters"
+          }
+        },
+        "description": "3D request: one Job delivers one glb model behind a short-lived link."
+      },
+      "Standard3DQuoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "max_cost": {
+            "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
+          },
+          "webhook_url": {
+            "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
+          },
+          "end_user": {
+            "$ref": "#/components/schemas/EndUser"
+          },
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "3D model ID or alias listed by GET /v1/models. An unknown or retired model returns 400 YIR_INVALID_REQUEST with retryable false."
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Standard3DTextInput"
+              },
+              {
+                "$ref": "#/components/schemas/Standard3DImageInput"
+              },
+              {
+                "$ref": "#/components/schemas/Standard3DMultiviewInput"
+              }
+            ]
+          },
+          "routing": {
+            "$ref": "#/components/schemas/RoutingOverride"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/Standard3DParameters"
+          }
+        },
+        "description": "The 3D generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+      },
+      "QuoteBatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "object",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "object": {
+            "const": "quote_batch"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/QuoteBatchItem"
+            }
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "QuoteBatchItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "quote"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 19
+              },
+              "quote": {
+                "$ref": "#/components/schemas/Quote"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "error"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 19
+              },
+              "error": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        ]
+      },
+      "Quote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "supply",
+          "object",
+          "model",
+          "operation",
+          "input_mode",
+          "parameters",
+          "currency",
+          "expires_at",
+          "primary",
+          "official"
+        ],
+        "properties": {
+          "parameter_notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParameterNotice"
+            },
+            "description": "Expected primary-channel handling; actual handling is reported by the successful Job."
+          },
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "parameter_handling_may_vary": {
+            "type": "boolean",
+            "description": "Fallback may handle parameters differently."
+          },
+          "supply": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "issues"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "no_matching_supply"
+                  ]
+                }
+              }
+            },
+            "description": "Whether any route can currently serve this request. Available supply has an empty issues array. No matching supply returns available=false and no_matching_supply, with primary unavailable. Authentication, invalid requests, and infrastructure failures remain errors."
+          },
+          "object": {
+            "type": "string",
+            "const": "quote"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Canonical model ID, also when the request used an alias."
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "generate_image",
+              "generate_video",
+              "generate_music",
+              "generate_sound_effect",
+              "generate_speech",
+              "generate_3d"
+            ]
+          },
+          "input_mode": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "reference",
+              "multiview",
+              "layer_decomposition"
+            ]
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/QuoteParameters"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "input_duration_source": {
+            "type": "string",
+            "enum": [
+              "declared"
+            ],
+            "description": "declared when primary and expected_amount price url reference media from the duration_seconds you declared rather than a measured file. The Job is admitted and charged by the duration Yir measures after importing the URL, so a longer actual file costs more. Omitted when the quote uses measured files or no input media duration."
+          },
+          "expected_amount": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "description": "Estimated USD charge on the current preferred route, as used by admission: the live-balance check, the API Key monthly limit and max_cost compare against it. Unlike primary it includes known input charges (such as reference image tokens) and, for usage-billed routes with enough recent volume, recent actual charges. Omitted when no supply matches or the route has no reliable pre-generation estimate. It is a reference, not a charge ceiling; fallback routes may cost more."
+          },
+          "primary": {
+            "description": "Current preferred route's estimate: its catalog reference price for fixed-price routes, or an output-only estimate for usage-based routes; otherwise unavailable. The Job is charged the authoritative upstream amounts of its billed attempts after the managed discount, which can differ from this estimate. An output-only estimate excludes input charges; neither is a charge ceiling, and Submit rechecks current facts. The independent official reference is reported in official.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OutputQuoteEstimate"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "amount"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "fixed"
+                  },
+                  "amount": {
+                    "$ref": "#/components/schemas/Decimal"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "amount",
+                  "reason"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unavailable"
+                  },
+                  "amount": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          },
+          "official": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OutputQuoteEstimate"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "amount"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "fixed"
+                  },
+                  "amount": {
+                    "$ref": "#/components/schemas/Decimal"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "amount",
+                  "reason"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unavailable"
+                  },
+                  "amount": {
+                    "type": "null"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          },
+          "price_difference_percent": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional comparison with the official reference. Negative values mean a lower Yir price. Complete fixed prices are compared only with complete fixed prices. Output-only estimates are compared only when both prices use identical output assumptions; that comparison excludes input and other charges.",
+            "required": [
+              "min",
+              "max"
+            ],
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "reference_amount_micros": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "OutputQuoteEstimate": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Generated output only. Input and other charges are excluded. Not an authorization ceiling.",
+        "required": [
+          "kind",
+          "amount",
+          "estimate"
+        ],
+        "properties": {
+          "kind": {
+            "const": "estimate"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "estimate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scope"
+            ],
+            "oneOf": [
+              {
+                "required": [
+                  "output_tokens"
+                ]
+              },
+              {
+                "required": [
+                  "output_megapixels"
+                ]
+              }
+            ],
+            "properties": {
+              "scope": {
+                "const": "output_only"
+              },
+              "output_tokens": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "output_megapixels": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000,
+                "description": "Billable whole output megapixels using the model's declared pixel unit; excludes input megapixels. Mutually exclusive with output_tokens."
+              },
+              "quality": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Reference quality used for the output estimate. Omitted quality uses the catalog's medium reference when available; this does not change generation parameters."
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Reference aspect ratio used for the output estimate. Automatic aspect ratio uses a declared square reference when available; explicitly selected unsupported ratios remain unavailable."
+              }
+            }
+          }
+        }
+      },
+      "QuoteParameters": {
+        "type": "object",
+        "additionalProperties": true,
+        "oneOf": [
+          {
+            "required": [
+              "n"
+            ]
+          },
+          {
+            "required": [
+              "resolution",
+              "max_images"
+            ]
+          }
+        ],
+        "description": "The normalized parameters a request resolves to: every parameter the model contract declares for the operation, at its contract spelling, with omitted parameters at their published default. Parameters the model does not declare are absent, so an image echo carries no duration, a silent video model carries no generate_audio, a music echo carries instrumental and lyrics_optimizer (plus duration for length-priced models) but no resolution or aspect_ratio, a sound-effect echo carries n and duration, and a text-to-speech echo carries n and voice. Regular image and video echoes include resolution and aspect_ratio. Layer decomposition echoes resolution and max_images. Only the common parameters are documented here; model-specific parameters are echoed under their contract names.",
+        "properties": {
+          "size": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+            "description": "Optional exact output pixels (WIDTHxHEIGHT), only for models and channels that explicitly support the requested size. Omitted resolution and aspect_ratio are resolved from the declared size; explicit conflicting values are rejected. No approximate resizing or tier substitution. Omit to preserve the existing model defaults."
+          },
+          "quality": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Image quality tier when the request constrains one; absent when omitted, which lets any channel run."
+          },
+          "fps": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional native output frame rate. Only models and channels explicitly declaring this frame rate are eligible; unsupported values are rejected without interpolation or transcoding. Omit to preserve existing behavior."
+          },
+          "duration": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "auto"
+                ]
+              }
+            ],
+            "description": "Video output length in seconds, or auto for supported reference-video edits. Quote and Job preserve auto; measured seconds are only used internally for estimation."
+          },
+          "resolution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "minLength": 1
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "description": "Present when the model declares generate_audio."
+          },
+          "dynamic_range": {
+            "type": "string",
+            "enum": [
+              "hdr"
+            ],
+            "description": "Present for HDR video requests. Omitted for SDR."
+          },
+          "instrumental": {
+            "type": "boolean",
+            "description": "Music only: no vocals."
+          },
+          "lyrics_optimizer": {
+            "type": "boolean",
+            "description": "Music only: lyrics written from the prompt."
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Text-to-speech only: the resolved preset voice ID."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_images": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100
+          }
+        }
+      },
+      "EndUser": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 128,
+        "pattern": "^(?:[\\x21-\\x7E](?:[\\x20-\\x7E]*[\\x21-\\x7E])?)?$",
+        "description": "Optional identifier of your own end user who made this request, for platforms that serve many end users through one Yir account. Send a stable opaque value such as a SHA-256 hex digest of your internal user ID, never an email address or other personal data. Printable ASCII, 1-128 characters, no leading or trailing spaces; omitted, null or an empty string mean none. Yir stores it and echoes it on the Job, in webhooks and in Console logs, where you can filter by it; it never affects routing, price or billing. A quote validates and ignores it."
+      },
+      "ContentRejection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "checked_by"
+        ],
+        "description": "Present only with YIR_CONTENT_REJECTED. checked_by yir means Yir's own content check rejected the request inputs (stage input) or the generated output (stage output); category is the most severe category it matched. checked_by provider means the upstream provider rejected the content; its category is unknown, so category and stage are omitted. On sexual_minors, block the end user (see end_user) instead of only asking them to rephrase. No scores, detector names or prompts are returned. Jobs that failed before this field shipped may omit it.",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "sexual",
+              "sexual_minors",
+              "real_person"
+            ],
+            "description": "Most severe category Yir matched: sexual_minors (sexual content involving minors) outranks real_person (sexual or undressing content of a real, identifiable person), which outranks sexual. Absent when checked_by is provider."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "input",
+              "output"
+            ],
+            "description": "Whether Yir rejected the request inputs before generation or the generated output before delivery. Absent when checked_by is provider."
+          },
+          "checked_by": {
+            "type": "string",
+            "enum": [
+              "yir",
+              "provider"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "checked_by": {
+                "const": "yir"
+              }
+            },
+            "required": [
+              "checked_by",
+              "category",
+              "stage"
+            ]
+          },
+          {
+            "properties": {
+              "checked_by": {
+                "const": "provider"
+              }
+            },
+            "required": [
+              "checked_by"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "category"
+                  ]
+                },
+                {
+                  "required": [
+                    "stage"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "YIR_INVALID_REQUEST",
+              "YIR_UNAUTHORIZED",
+              "YIR_INVALID_ROUTING_OVERRIDE",
+              "YIR_ROUTING_OVERRIDE_NOT_ALLOWED",
+              "YIR_INSUFFICIENT_BALANCE",
+              "YIR_BUDGET_EXCEEDED",
+              "YIR_SPEND_LIMIT_EXCEEDED",
+              "YIR_JOB_NOT_FOUND",
+              "YIR_FILE_NOT_FOUND",
+              "YIR_FILE_NOT_READY",
+              "YIR_FILE_EXPIRED",
+              "YIR_MODEL_NOT_FOUND",
+              "YIR_IDEMPOTENCY_CONFLICT",
+              "YIR_JOB_NOT_CANCELLABLE",
+              "YIR_NO_EXECUTABLE_ROUTE",
+              "YIR_RATE_LIMITED",
+              "YIR_TEMPORARILY_UNAVAILABLE",
+              "YIR_EXECUTION_FAILED",
+              "YIR_INPUT_REJECTED",
+              "YIR_CONTENT_REJECTED",
+              "YIR_OUTCOME_TIMEOUT",
+              "YIR_RESULT_DELIVERY_FAILED",
+              "YIR_JOB_TIMEOUT",
+              "YIR_FIDELITY_EXCLUDED",
+              "YIR_ACCOUNT_RESTRICTED"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "fix_request",
+              "modify_input",
+              "add_funds",
+              "retry_later",
+              "contact_support"
+            ]
+          },
+          "provider_error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "message"
+            ],
+            "description": "Present on a failed Job whenever the upstream gave a reason for the last failed attempt, except failures of Yir's own provider account. Sanitized diagnostic text: links and request echoes are removed, and wording is not stable; branch on code.",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Public provider code of the rejecting route."
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          },
+          "content_rejection": {
+            "$ref": "#/components/schemas/ContentRejection"
+          },
+          "details": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Field-level causes of a YIR_INVALID_REQUEST error, for correcting the request without parsing message.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "reason"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Request path, for example parameters.resolution or input.references.0.role."
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "invalid_body",
+                    "unknown_field",
+                    "wrong_type",
+                    "required",
+                    "unsupported",
+                    "not_allowed",
+                    "invalid",
+                    "retired"
+                  ]
+                },
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Contract values the field accepts; for a retired model, its replacement."
+                },
+                "expected": {
+                  "type": "string",
+                  "description": "Expected type or condition."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "Job": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "status",
+          "model",
+          "error",
+          "created_at"
+        ],
+        "properties": {
+          "parameter_notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParameterNotice"
+            },
+            "description": "Actual handling from the successful attempt snapshot; omitted before success."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Opaque Job ID; do not parse it."
+          },
+          "object": {
+            "type": "string",
+            "const": "job"
+          },
+          "final_provider": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Provider of the adopted result, present only for successful jobs. Does not expose candidate routes."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "delivering",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "end_user": {
+            "type": "string",
+            "description": "The end_user sent when the job was created; omitted when none was sent."
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/QuoteParameters",
+            "description": "The normalized parameters the Job executes with, in the same shape as the quote echo, so a caller can check the delivered result against what was charged. Present from creation."
+          },
+          "urls": {
+            "$ref": "#/components/schemas/JobURLs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/JobUsage"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/Billing"
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancellation": {
+            "$ref": "#/components/schemas/Cancellation"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "JobStatusResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Opaque Job ID; do not parse it."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "delivering",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancellation": {
+            "$ref": "#/components/schemas/Cancellation"
+          }
+        }
+      },
+      "JobURLs": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "get",
+          "cancel"
+        ],
+        "properties": {
+          "get": {
+            "type": "string",
+            "pattern": "^/v1/jobs/[^/]+$"
+          },
+          "cancel": {
+            "type": "string",
+            "pattern": "^/v1/jobs/[^/]+/cancel$"
+          }
+        }
+      },
+      "ResultContentSafety": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "description": "NSFW check outcome for the delivered result. `passed` with `checked_by: provider` means the upstream provider enforces content moderation; `passed` with `checked_by: yir` means Yir checked the output itself. `unchecked` means the output check was unavailable or could not be applied. Yir's output check only blocks explicit adult content. Omitted for historical results.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "unchecked"
+            ]
+          },
+          "checked_by": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "yir"
+            ]
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "availability"
+        ],
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "expired"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ResultFile"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "additional_results_unavailable"
+              ]
+            },
+            "description": "The primary result was delivered, but an optional additional result could not be delivered. Does not change Job success or authorize regeneration. Omitted when no delivery warning exists, including historical results."
+          },
+          "content_safety": {
+            "$ref": "#/components/schemas/ResultContentSafety"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "availability": {
+                "const": "available"
+              }
+            },
+            "required": [
+              "files"
+            ]
+          },
+          {
+            "properties": {
+              "availability": {
+                "const": "expired"
+              }
+            },
+            "not": {
+              "required": [
+                "files"
+              ]
+            }
+          }
+        ]
+      },
+      "ResultFile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "media_type",
+          "expires_at"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 3
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Measured playback duration of an audio result in milliseconds. Omitted when not measured."
+          },
+          "faces": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Measured triangle count of a 3D (glb) result. Omitted when not measured."
+          },
+          "swap_checks": {
+            "$ref": "#/components/schemas/ResultFileSwapChecks"
+          },
+          "layer": {
+            "$ref": "#/components/schemas/ResultFileLayer"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "fidelity": {
+            "$ref": "#/components/schemas/ResultFileFidelity"
+          }
+        }
+      },
+      "ResultFileLayer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "z_index"
+        ],
+        "description": "Layer decomposition only. Composite in ascending z_index. Zero is the base. A layer may omit its bounding box when the provider does not return coordinates.",
+        "properties": {
+          "z_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "bounding_box": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "absolute": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "[left, top, right, bottom] in base-image pixels."
+              },
+              "normalized": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "description": "[left, top, right, bottom] mapped onto 0–1000."
+              }
+            }
+          }
+        }
+      },
+      "ResultFileFidelity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grade",
+          "reason"
+        ],
+        "description": "Where this file came from and whether its specification is genuine, judged at delivery from the file's C2PA content signature and Yir's channel audits. `original`: untouched output of the vendor API. `app`: untouched output of the vendor's consumer app (for example ChatGPT), whose size and quality the app decides. `equivalent`: no valid vendor signature, but evidence shows the file is native model output with no post-processing (the signature was removed without re-encoding, or the channel passed Yir's quality audit). `altered`: changed after generation, for example upscaled. `unverified`: no evidence either way. Omitted for historical results.",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "enum": [
+              "original",
+              "app",
+              "equivalent",
+              "altered",
+              "unverified"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Stable reason code, for example vendor_signed, signature_scrubbed, route_audited, hash_mismatch, signature_missing, third_party_signed, unsigned."
+          }
+        }
+      },
+      "ResultFileSwapChecks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "threshold",
+          "all_swapped",
+          "passes",
+          "slots"
+        ],
+        "description": "Video person swap only: per-position check of the delivered video. similarity_to_original is the highest face similarity between the original person at that position and any face in the output; below threshold counts as swapped. Best effort: the video is delivered even when some positions are not swapped.",
+        "properties": {
+          "threshold": {
+            "type": "number"
+          },
+          "all_swapped": {
+            "type": "boolean"
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Repair passes run after the main generation."
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "similarity_to_original",
+                "swapped"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The reference subject."
+                },
+                "similarity_to_original": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "swapped": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "JobUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outputs"
+        ],
+        "properties": {
+          "outputs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Cancellation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "requested_at"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "cancelled",
+              "stop_requested"
+            ]
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "stop_future_attempts"
+            ]
+          },
+          "requested_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "Billing": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "compute_charges",
+          "gateway_fee",
+          "total_charged_by_yir"
+        ],
+        "properties": {
+          "billing_mode": {
+            "$ref": "#/components/schemas/ActualBillingMode"
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "compute_charges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComputeCharge"
+            }
+          },
+          "gateway_fee": {
+            "$ref": "#/components/schemas/GatewayFee",
+            "deprecated": true,
+            "description": "Compatibility field, currently zero and waived. Read total_charged_by_yir and billing.status."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "settled"
+            ],
+            "description": "Billing completion is independent of Job completion. pending means more charges may arrive; settled confirms the current total is final. Older servers may omit this field; zero or empty compute_charges does not prove settlement."
+          },
+          "total_charged_by_yir": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "USD charged so far. Final only when billing.status is settled."
+          },
+          "max_cost": {
+            "$ref": "#/components/schemas/MaxCost"
+          },
+          "official_comparison": {
+            "$ref": "#/components/schemas/OfficialComparison"
+          }
+        }
+      },
+      "ComputeCharge": {
+        "type": "object",
+        "description": "Read-only billing facts for managed supply billed by Yir.",
+        "additionalProperties": false,
+        "required": [
+          "supply_type",
+          "billed_by",
+          "amount",
+          "amount_basis",
+          "status"
+        ],
+        "properties": {
+          "supply_type": {
+            "type": "string",
+            "enum": [
+              "managed"
+            ],
+            "deprecated": true,
+            "description": "Compatibility field. Yir Cloud always uses managed supply."
+          },
+          "billed_by": {
+            "type": "string",
+            "enum": [
+              "yir"
+            ],
+            "deprecated": true,
+            "description": "Compatibility field. Charges always use the Yir wallet."
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "amount_basis": {
+            "type": "string",
+            "enum": [
+              "yir_price_rule"
+            ],
+            "description": "Legacy identifier for actual upstream cost with the applicable channel factor and user discount. It does not mean the estimate determines the charge."
+          },
+          "usage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Usage"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "waived"
+            ]
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "quantity",
+          "unit"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      },
+      "GatewayFee": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "status"
+        ],
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "waived"
+            ]
+          }
+        }
+      },
+      "OfficialComparison": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Successful jobs only. Complete fixed USD official price frozen at admission for the exact request. Savings is baseline minus all Yir charges, including recovery attempts; it may be negative. Omitted for historical jobs, dynamic prices and missing baselines.",
+        "required": [
+          "baseline_amount",
+          "savings_amount"
+        ],
+        "properties": {
+          "baseline_amount": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "savings_amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "Decimal": {
+        "type": "string",
+        "pattern": "^(0|[0-9]+)(\\.[0-9]+)?$"
+      },
+      "CreateFilesRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/CreateFile"
+            }
+          },
+          "upload_mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "multipart"
+            ],
+            "default": "auto"
+          }
+        }
+      },
+      "CreateFile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "media_type",
+          "size"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "video/mp4",
+              "video/webm",
+              "audio/mpeg",
+              "audio/wav"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 2147483648
+          }
+        }
+      },
+      "CreateFilesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/File"
+            }
+          }
+        }
+      },
+      "CompleteFileRequest": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "File": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "status",
+          "name",
+          "media_type",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/FileID"
+          },
+          "object": {
+            "type": "string",
+            "const": "file"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_upload",
+              "processing",
+              "ready",
+              "expired",
+              "failed"
+            ],
+            "description": "Completion starts asynchronous metadata analysis. Wait for ready before referencing this file in a job."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Measured duration of a ready video or audio file in seconds, rounded up to the millisecond. Quotes for file_id references price input media from this measurement; URL references have no measured duration at quote time."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "upload": {
+            "$ref": "#/components/schemas/FileUpload"
+          },
+          "url": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "FileUpload": {
+        "type": "object",
+        "description": "Every new upload receives a multipart plan, and the Yir SDKs accept multipart only. Replaying a batch created before the multipart migration can still return the retired single-PUT plan, whose shape is outside this schema (type \"single\" with method, url, and headers); such batches cannot be resumed through the SDKs and should be created again.",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "parts",
+          "expires_at"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "multipart"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/UploadPart"
+            }
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "UploadPart": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part_number",
+          "size",
+          "url"
+        ],
+        "properties": {
+          "part_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "ParameterNotice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "disposition",
+          "reason",
+          "message"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "ignored",
+              "exceeded"
+            ],
+            "description": "ignored: the parameter was not applied. exceeded: the delivered result exceeds the request (extra outputs trimmed to n, a higher resolution with the requested aspect ratio, or audio although generate_audio is false) and is charged no more than the quote."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "channel_parameter_unsupported",
+              "quality_requires_official_channel",
+              "parameter_fixed_by_model",
+              "duplicate_reference",
+              "not_used_by_quote",
+              "output_count_exceeded",
+              "resolution_exceeded",
+              "audio_included",
+              "texture_included",
+              "pbr_included"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ChannelParameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "channel_variant",
+          "operation",
+          "input_mode",
+          "parameter_rules"
+        ],
+        "description": "Declared public parameter handling, separate from runtime eligibility.",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "channel_variant": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "generate_image",
+              "generate_video",
+              "generate_music",
+              "generate_sound_effect",
+              "generate_speech",
+              "generate_3d"
+            ]
+          },
+          "input_mode": {
+            "enum": [
+              "text",
+              "image",
+              "reference",
+              "multiview"
+            ]
+          },
+          "parameter_rules": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "quality": {
+                "$ref": "#/components/schemas/ParameterRule"
+              }
+            }
+          }
+        }
+      },
+      "ParameterRule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "behavior",
+          "description"
+        ],
+        "properties": {
+          "behavior": {
+            "enum": [
+              "supported",
+              "ignored",
+              "rejected"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "zh",
+              "en"
+            ],
+            "properties": {
+              "zh": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ModelDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "object",
+          "specifications"
+        ],
+        "properties": {
+          "channel_parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelParameters"
+            }
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$"
+          },
+          "object": {
+            "type": "string",
+            "const": "model"
+          },
+          "specifications": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ModelSpecification"
+            }
+          },
+          "released_at": {
+            "type": "string",
+            "format": "date",
+            "description": "Vendor release date of the model. Display only; compare it with your own window to mark new models."
+          },
+          "superseded_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$",
+            "description": "Canonical ID of the newer model that replaces this one. Display only."
+          },
+          "is_hot": {
+            "type": "boolean",
+            "description": "Highlighted by Yir as popular. Display only; omitted when false."
+          },
+          "is_new": {
+            "type": "boolean",
+            "description": "Highlighted by Yir as new, beyond any date-based rule. Display only; omitted when false."
+          }
+        }
+      },
+      "ModelSpecification": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_model_id",
+          "operation",
+          "input_mode",
+          "specification_label",
+          "currency",
+          "channels"
+        ],
+        "properties": {
+          "request_model_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "generate_image",
+              "generate_video",
+              "generate_music",
+              "generate_sound_effect",
+              "generate_speech",
+              "generate_3d"
+            ]
+          },
+          "input_mode": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "reference",
+              "multiview",
+              "layer_decomposition"
+            ]
+          },
+          "specification_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "channels": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ModelChannelPrice"
+            }
+          }
+        }
+      },
+      "ModelChannelPrice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider_code",
+          "provider_label",
+          "availability",
+          "estimated",
+          "specification_label"
+        ],
+        "properties": {
+          "provider_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provider_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amount_micros": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ]
+          },
+          "estimated": {
+            "type": "boolean"
+          },
+          "specification_label": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "ModelContractCatalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "schema_ref",
+          "models"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "v1"
+          },
+          "schema_ref": {
+            "type": "string",
+            "const": "./standard-openapi.json#/components/schemas/ModelContractCatalog"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Present in API responses; omitted from the static contract file bundled with the SDKs."
+          },
+          "models": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/StaticModelContract"
+            }
+          }
+        },
+        "description": "Language-neutral static model contracts generated with this Standard OpenAPI release. Runtime price, health, authorization and route facts are excluded."
+      },
+      "ModelContractList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "schema_ref",
+          "version",
+          "models"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "v1"
+          },
+          "schema_ref": {
+            "type": "string",
+            "const": "./standard-openapi.json#/components/schemas/ModelContractCatalog"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "models": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/ModelContractSummary"
+            }
+          }
+        }
+      },
+      "ModelContractSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "aliases",
+          "locales"
+        ],
+        "properties": {
+          "lifecycle": {
+            "$ref": "#/components/schemas/ModelLifecycle"
+          },
+          "specification_lifecycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecificationLifecycle"
+            }
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "locales": {
+            "$ref": "#/components/schemas/ModelContractLocales"
+          }
+        }
+      },
+      "ModelContractDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "schema_ref",
+          "version",
+          "model"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "v1"
+          },
+          "schema_ref": {
+            "type": "string",
+            "const": "./standard-openapi.json#/components/schemas/ModelContractCatalog"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "model": {
+            "$ref": "#/components/schemas/StaticModelContract"
+          }
+        }
+      },
+      "StaticModelContract": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "aliases",
+          "locales",
+          "operations"
+        ],
+        "properties": {
+          "lifecycle": {
+            "$ref": "#/components/schemas/ModelLifecycle"
+          },
+          "specification_lifecycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecificationLifecycle"
+            }
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "locales": {
+            "$ref": "#/components/schemas/ModelContractLocales"
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/StaticModelOperationContract"
+            }
+          }
+        }
+      },
+      "ModelLifecycle": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "description": "Lifecycle gates new jobs only. Published parameters remain valid for historical requests and idempotent replay. Retirement is exclusive at retired_at and does not cancel accepted jobs.",
+        "properties": {
+          "deprecated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "retired_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "migration_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "SpecificationLifecycle": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "operation",
+          "lifecycle"
+        ],
+        "description": "All declared scope conditions must match. Omitted axes are unrestricted. Parameter sets contain normalized values, not prices. Operation uses the model declaration name, for example text_to_image.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input_modes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ModelLifecycle"
+          }
+        }
+      },
+      "StaticModelOperationContract": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "input_modes",
+          "input_constraints",
+          "request_schema",
+          "parameters"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "generate_image",
+              "generate_video",
+              "generate_music",
+              "generate_sound_effect",
+              "generate_speech",
+              "generate_3d"
+            ]
+          },
+          "input_modes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "text",
+                "image",
+                "reference",
+                "multiview",
+                "layer_decomposition"
+              ]
+            }
+          },
+          "input_constraints": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StaticModelInputConstraint"
+            }
+          },
+          "request_schema": {
+            "type": "string",
+            "pattern": "^#/components/schemas/[A-Za-z0-9]+$"
+          },
+          "parameters": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/StaticModelParameterContract"
+            }
+          }
+        }
+      },
+      "StaticModelInputConstraint": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "min_references",
+          "max_references",
+          "allowed_reference_roles"
+        ],
+        "properties": {
+          "prompt_optional": {
+            "type": "boolean",
+            "description": "When true, this input mode may omit text on channels that explicitly support it. Absent means a prompt is required."
+          },
+          "min_prompt_characters": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minimum number of Unicode characters after trimming leading and trailing whitespace. A shorter prompt is rejected with 400. Selected channels may require a higher minimum."
+          },
+          "max_prompt_characters": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum prompt length in Unicode characters for this input mode (text-to-speech counts billable characters). It is the widest limit among the routable channels; longer prompts are rejected with 400. Absent means no per-model limit is declared."
+          },
+          "min_references": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_references": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "allowed_reference_roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "first_frame",
+                "keyframe",
+                "last_frame",
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ]
+            }
+          },
+          "required_reference_roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "first_frame",
+                "keyframe",
+                "last_frame",
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ]
+            }
+          },
+          "max_duration_by_reference_role": {
+            "type": "object",
+            "description": "Maximum generated video duration in seconds when a reference of the keyed role is present; not input media duration.",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "reference_counts_by_role": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "minimum",
+                "maximum"
+              ],
+              "properties": {
+                "minimum": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "maximum": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required_any_reference_roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "first_frame",
+                "keyframe",
+                "last_frame",
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ]
+            }
+          },
+          "subject_references": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Present when reference_image photos may be grouped by references[].subject (photo character reference). Requests with subjects use these limits; non-empty value lists replace the operation parameter values for that mode. With mixed, subjects coexist with ungrouped references, the operation values stay, min/max_references count ungrouped references plus subjects, and reference role counts apply to ungrouped references only.",
+            "required": [
+              "min_images_per_subject",
+              "max_images_per_subject",
+              "max_subjects"
+            ],
+            "properties": {
+              "min_images_per_subject": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_images_per_subject": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_subjects": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum subjects with photos."
+              },
+              "mixed": {
+                "type": "boolean",
+                "description": "Subjects may be combined with ungrouped references in one request."
+              },
+              "max_audios_per_subject": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "reference_audio allowed per subject as its voice; absent means subjects take photos only."
+              },
+              "max_audio_only_subjects": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum subjects that have only reference_audio (standalone voices)."
+              },
+              "max_videos_per_subject": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "reference_video allowed per subject as a video character (no photos then); absent means no video subjects."
+              },
+              "max_video_subjects": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Maximum subjects built from reference_video."
+              },
+              "resolutions": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "aspect_ratios": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "default_aspect_ratio": {
+                "type": "string"
+              },
+              "allowed_durations": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "min_duration_seconds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_duration_seconds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "allowed_audios": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "StaticModelParameterContract": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "required",
+          "control",
+          "locales"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean"
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "description": "true when a request must send the parameter because the contract publishes no default. A parameter with a default is optional: an omitted value executes and is billed at that default."
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ModelParameterValue"
+            }
+          },
+          "string_values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional string values a numeric parameter accepts, such as duration \"auto\". Conditions are described in locales and enforced by the Gateway."
+          },
+          "ignored": {
+            "type": "boolean",
+            "description": "true when the Gateway still accepts and validates the parameter for older requests but it has no effect on the output or price, because the output follows the input media. Documentation and playgrounds hide ignored parameters; new requests should omit them."
+          },
+          "default": {
+            "$ref": "#/components/schemas/ModelParameterValue",
+            "description": "The value an omitted parameter resolves to. Absent only for required parameters and for quality, whose omission means no constraint."
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "control": {
+            "type": "string",
+            "enum": [
+              "select",
+              "aspect_ratio",
+              "number",
+              "toggle",
+              "file",
+              "text"
+            ]
+          },
+          "locales": {
+            "$ref": "#/components/schemas/ModelContractLocales"
+          }
+        }
+      },
+      "ModelParameterValue": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "ModelContractLocales": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ModelContractLocale"
+        }
+      },
+      "ModelContractLocale": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "description"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "x-learn": {
+    "entity_lookup_seeds": {
+      "model": [
+        {
+          "canonical": "openai/gpt-image-2",
+          "aliases": [
+            "gpt image 2",
+            "gpt-image-2"
+          ]
+        },
+        {
+          "canonical": "google/nano-banana-pro",
+          "aliases": [
+            "nano banana pro"
+          ]
+        },
+        {
+          "canonical": "bytedance/seedream-5.0",
+          "aliases": [
+            "seedream 5",
+            "seedream-5.0"
+          ]
+        },
+        {
+          "canonical": "bytedance/seedance-2.0",
+          "aliases": [
+            "seedance 2",
+            "seedance-2.0"
+          ]
+        },
+        {
+          "canonical": "google/veo-3.1-generate-001",
+          "aliases": [
+            "veo 3.1",
+            "veo-3.1"
+          ]
+        },
+        {
+          "canonical": "klingai/kling-3.0",
+          "aliases": [
+            "kling 3",
+            "kling-3.0"
+          ]
+        },
+        {
+          "canonical": "prodia/flux-fast-schnell",
+          "aliases": [
+            "flux schnell",
+            "flux-fast-schnell"
+          ]
+        }
+      ]
+    },
+    "ticker_patterns": [
+      "^[a-z0-9-]+/[a-z0-9._-]+$"
+    ]
+  }
+}

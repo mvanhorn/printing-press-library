@@ -46,8 +46,7 @@ func newCpvSearchCmd(flags *rootFlags) *cobra.Command {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would search CPV vocabulary")
-				return nil
+				return emitDryRunAzione(cmd, "would search CPV vocabulary")
 			}
 			query := strings.TrimSpace(strings.Join(args, " "))
 			if query == "" {
@@ -84,8 +83,7 @@ func newCpvGetCmd(flags *rootFlags) *cobra.Command {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would look up a CPV code")
-				return nil
+				return emitDryRunAzione(cmd, "would look up a CPV code")
 			}
 			if len(args) < 1 {
 				_ = cmd.Usage()

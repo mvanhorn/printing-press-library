@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/veille-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261207-085713-638032fb",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

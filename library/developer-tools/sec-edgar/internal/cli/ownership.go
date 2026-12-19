@@ -362,15 +362,27 @@ func newOwnershipCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			w := cmd.OutOrStdout()
-			fmt.Fprintf(w, "Security Ownership — %s (CIK %s)\n", title, cik)
-			fmt.Fprintf(w, "DEF 14A filed %s · %s\n", latest.date, docURL)
-			if res.Fallback {
-				fmt.Fprintln(w, "(heading not matched exactly — showing the densest ownership passage)")
+			if _, err := fmt.Fprintf(w, "Security Ownership — %s (CIK %s)\n", title, cik); err != nil {
+				return err
 			}
-			fmt.Fprintln(w)
-			fmt.Fprintln(w, res.Text)
+			if _, err := fmt.Fprintf(w, "DEF 14A filed %s · %s\n", latest.date, docURL); err != nil {
+				return err
+			}
+			if res.Fallback {
+				if _, err := fmt.Fprintln(w, "(heading not matched exactly — showing the densest ownership passage)"); err != nil {
+					return err
+				}
+			}
+			if _, err := fmt.Fprintln(w); err != nil {
+				return err
+			}
+			if _, err := fmt.Fprintln(w, res.Text); err != nil {
+				return err
+			}
 			if savePath != "" {
-				fmt.Fprintf(w, "\n(saved to %s)\n", savePath)
+				if _, err := fmt.Fprintf(w, "\n(saved to %s)\n", savePath); err != nil {
+					return err
+				}
 			}
 			return nil
 		},

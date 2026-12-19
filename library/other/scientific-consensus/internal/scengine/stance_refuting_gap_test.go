@@ -4,13 +4,16 @@ package scengine
 //
 // Every fixture below is a hand-written, gold-refuting abstract: the trial
 // found no benefit or found harm for the intervention the claim promotes.
-// Measured on the current code, only F3 and F8 classify refuting. The others
-// fail because the claim's own benefit words appear in the abstract and the
-// negation is phrased in ways the null cues do not cover: "did not lower",
-// "did not prevent", "did not result in a lower", and "increased rather than
-// reduced". Those phrases count as support, so F2, F4, F5 and F7 come out
-// supporting with confidence >= 0.85. The "did not reduce" form is already
-// handled by the redu branch of nullCues.
+// Measured on the current code, F1, F3 and F8 classify refuting. The
+// claim-agnostic baseline now skips a support cue negated within its clause
+// and counts it as a null finding ("did not reduce/lower the risk"), and it
+// counts "did not prevent" and "did not result in" as null cues.
+// The remaining misreads: F2 and F4 come out mixed because "prevention" in the
+// title still counts as support next to the null finding, and F7 because "may
+// have increased its incidence" is read as support; F5 stays supporting with
+// confidence >= 0.85, because "increased rather than reduced" has no negation
+// word in front of "reduced"; F6 stays inconclusive, because "no better than"
+// is no cue at all.
 //
 // An external benchmark (SciFact, CC BY-NC 2.0) showed the same pattern. None
 // of its text or identifiers are included here.
@@ -37,17 +40,16 @@ var refutingGapFixtures = []refutingGapFixture{
 // refutingGapKnown lists the fixtures NOT classified refuting today, with
 // their measured stance.
 var refutingGapKnown = map[string]Stance{
-	"F1": StanceMixed,
-	"F2": StanceSupporting,
-	"F4": StanceSupporting,
+	"F2": StanceMixed,
+	"F4": StanceMixed,
 	"F5": StanceSupporting,
 	"F6": StanceInconclusive,
-	"F7": StanceSupporting,
+	"F7": StanceMixed,
 }
 
 // refutingGapHighConfSupporting is the measured number of gold-refuting
 // fixtures classified supporting with confidence >= 0.85.
-const refutingGapHighConfSupporting = 4
+const refutingGapHighConfSupporting = 1
 
 func TestRefutingGapRegressionGuard(t *testing.T) {
 	for _, f := range refutingGapFixtures {

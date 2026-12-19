@@ -61,5 +61,11 @@
       "command": "lobbyists covered-positions",
       "description": "List lobbyists' covered government positions connected to clients, registrants, and filing periods."
     }
+  ],
+  "contributors": [
+    {
+      "handle": "febsi29",
+      "name": "jyun-ming"
+    }
   ]
 }

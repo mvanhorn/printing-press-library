@@ -205,7 +205,7 @@ Flattens contribution items and aggregates them by counterparty and item type.
 
 LDA.gov works anonymously at a lower rate limit. For higher throughput, register for an API key at https://lda.gov/api/register/ and set LDA_API_KEY to the key value; the CLI sends it as Authorization: Token <key>. Legacy scripts may use SENATE_LDA_API_KEY or USSLDA_KEY, but new usage should prefer LDA_API_KEY.
 
-Run `lda-gov-pp-cli doctor` to verify setup.
+Run `lda-gov-pp-cli doctor` to check setup and a fresh, one-filing API read. HTTP errors and known bot challenges are failed API checks; success covers only that probe. Use `lda-gov-pp-cli doctor --json --fail-on error` when API errors must fail automation; the default command only reports health.
 
 ## Agent Mode
 

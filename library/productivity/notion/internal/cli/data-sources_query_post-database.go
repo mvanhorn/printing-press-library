@@ -16,7 +16,7 @@ func newDataSourcesQueryPostDatabaseCmd(flags *rootFlags) *cobra.Command {
 	var flagFilterProperties string
 	var bodyFilter string
 	var bodyInTrash bool
-	var bodyPageSize float64
+	var bodyPageSize int
 	var bodyResultType string
 	var bodySorts string
 	var bodyStartCursor string
@@ -60,7 +60,7 @@ func newDataSourcesQueryPostDatabaseCmd(flags *rootFlags) *cobra.Command {
 				if bodyInTrash != false {
 					body["in_trash"] = bodyInTrash
 				}
-				if bodyPageSize != 0.0 {
+				if bodyPageSize != 0 {
 					body["page_size"] = bodyPageSize
 				}
 				if bodyResultType != "" {
@@ -147,7 +147,7 @@ func newDataSourcesQueryPostDatabaseCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&flagFilterProperties, "filter-properties", "", "Filter properties")
 	cmd.Flags().StringVar(&bodyFilter, "filter", "", "Filter")
 	cmd.Flags().BoolVar(&bodyInTrash, "in-trash", false, "In trash")
-	cmd.Flags().Float64Var(&bodyPageSize, "page-size", 0.0, "Page size")
+	cmd.Flags().IntVar(&bodyPageSize, "page-size", 0, "Page size")
 	cmd.Flags().StringVar(&bodyResultType, "result-type", "", "Optionally filter the results to only include pages or data sources. Regular, non-wiki databases only support page...")
 	cmd.Flags().StringVar(&bodySorts, "sorts", "", "Sorts")
 	cmd.Flags().StringVar(&bodyStartCursor, "start-cursor", "", "Start cursor")

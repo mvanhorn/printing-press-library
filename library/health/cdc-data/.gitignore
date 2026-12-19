@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/cdc-data-pp-cli
-/cdc-data-pp-cli.exe
-/cdc-data-pp-mcp
-/cdc-data-pp-mcp.exe
-/bin/
-/build/
-/dist/

@@ -1,8 +1,0 @@
-# Root-anchored so cmd/<binary>/ source stays tracked.
-/swiss-transport-pp-cli
-/swiss-transport-pp-cli.exe
-/swiss-transport-pp-mcp
-/swiss-transport-pp-mcp.exe
-/bin/
-/build/
-/dist/

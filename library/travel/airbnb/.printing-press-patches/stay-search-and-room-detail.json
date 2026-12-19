@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "stay-search-and-room-detail",
+  "applied_at": "2026-12-15",
+  "base_run_id": "2026-05-03T06:03:12.15145Z",
+  "base_printing_press_version": "3.6.1",
+  "summary": "Preserve cursor traversal, exact city and amenity filtering, whole-stay pricing and room details from the listing node.",
+  "reason": "Airbnb includes the first page in its cursor list, suggests other cities, and may quote an entire stay on the primary line. Layout sections can be empty while the listing node carries the available amenities, location, description and room photo tour.",
+  "files": [
+    "internal/cli/airbnb_listing_search.go",
+    "internal/source/airbnb/client.go",
+    "internal/source/airbnb/extract.go",
+    "internal/source/airbnb/types.go",
+    "internal/source/airbnb/stay_node.go",
+    "internal/source/airbnb/stay_node_test.go",
+    "SKILL.md",
+    "README.md"
+  ]
+}

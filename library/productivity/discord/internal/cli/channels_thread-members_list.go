@@ -48,10 +48,11 @@ func newChannelsThreadMembersListCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			data, prov, err := resolvePaginatedReadWithStrategy(cmd.Context(), c, flags, "live", "thread-members", path, map[string]string{
-				"with_member": formatCLIParamValue(flagWithMember),
+				// Discord only paginates thread members when with_member is true.
+				"with_member": formatCLIParamValue(flagWithMember || flagAll),
 				"limit":       formatCLIParamValue(flagLimit),
 				"after":       formatCLIParamValue(flagAfter),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "user_id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

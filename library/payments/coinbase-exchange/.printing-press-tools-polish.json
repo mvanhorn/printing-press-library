@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-12-05T12:26:40.158005Z",
-  "cli_dir": "\u003ccli-dir\u003e/coinbase-exchange-pp-cli",
-  "findings": null,
-  "scorecard_before": {
-    "mcp_description_quality": 10,
-    "captured": "2026-12-05T12:21:15.245133Z"
-  }
-}

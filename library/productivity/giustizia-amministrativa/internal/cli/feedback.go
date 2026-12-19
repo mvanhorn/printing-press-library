@@ -109,6 +109,10 @@ Write what surprised you or tripped you up, not a bug report. The
 loop is: agent notices friction -> one invocation -> captured -> the
 maintainer sees it.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			// Before stdin: a dry run must not wait for input it will not use.
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			var text string
 			if useStdin {
 				data, err := io.ReadAll(cmd.InOrStdin())
@@ -191,6 +195,9 @@ func newFeedbackListCmd(flags *rootFlags) *cobra.Command {
   giustizia-amministrativa-pp-cli feedback list --limit 5
   giustizia-amministrativa-pp-cli feedback list --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if dryRunOK(flags) {
+				return emitSkip(cmd, flags)
+			}
 			p, err := feedbackFilePath()
 			if err != nil {
 				return err

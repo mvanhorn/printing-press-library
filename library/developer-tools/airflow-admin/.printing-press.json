@@ -5,6 +5,12 @@
   "api_name": "airflow-admin",
   "display_name": "Apache Airflow Admin",
   "cli_name": "airflow-admin-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "dhilip-subramanian",
   "printer": "sdhilip200",
   "printer_name": "Dhilip Subramanian",

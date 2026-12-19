@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/coinbase-exchange-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-034640-7be148d5",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

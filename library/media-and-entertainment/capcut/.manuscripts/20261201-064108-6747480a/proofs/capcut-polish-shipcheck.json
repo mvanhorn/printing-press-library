@@ -1,0 +1,72 @@
+{
+  "passed": true,
+  "exit_code": 0,
+  "verdict": "PASS",
+  "started_at": "2026-12-08T17:16:58Z",
+  "elapsed_ms": 7333,
+  "legs": [
+    {
+      "name": "verify",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:16:58Z",
+      "elapsed_ms": 3278,
+      "command": "/Users/bobe/go/bin/cli-printing-press verify --dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli --write-manifest <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli/.printing-press.json --spec <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/research/capcut-api.yaml"
+    },
+    {
+      "name": "validate-narrative",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:17:01Z",
+      "elapsed_ms": 83,
+      "command": "/Users/bobe/go/bin/cli-printing-press validate-narrative --strict --full-examples --research <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/research.json --binary <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli/capcut-pp-cli"
+    },
+    {
+      "name": "dogfood",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:17:01Z",
+      "elapsed_ms": 1957,
+      "command": "/Users/bobe/go/bin/cli-printing-press dogfood --dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli --spec <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/research/capcut-api.yaml --research-dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a"
+    },
+    {
+      "name": "workflow-verify",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:17:03Z",
+      "elapsed_ms": 14,
+      "command": "/Users/bobe/go/bin/cli-printing-press workflow-verify --dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli"
+    },
+    {
+      "name": "apify-audit",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:17:03Z",
+      "elapsed_ms": 37,
+      "command": "/Users/bobe/go/bin/cli-printing-press apify-audit --dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli --research-dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a"
+    },
+    {
+      "name": "verify-skill",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:17:03Z",
+      "elapsed_ms": 1284,
+      "command": "/Users/bobe/go/bin/cli-printing-press verify-skill --dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli"
+    },
+    {
+      "name": "scorecard",
+      "exit_code": 0,
+      "passed": true,
+      "verdict": "PASS",
+      "started_at": "2026-12-08T17:17:04Z",
+      "elapsed_ms": 676,
+      "command": "/Users/bobe/go/bin/cli-printing-press scorecard --dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli --write-manifest <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli/.printing-press.json --research-dir <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a --spec <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/research/capcut-api.yaml --live-check"
+    }
+  ]
+}

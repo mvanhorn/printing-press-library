@@ -7,6 +7,7 @@ Start and join meetings via the desktop URL scheme (no browser interstitial), se
 Learn more at [Zoom](https://developer.zoom.us/).
 
 Created by [@Holajack](https://github.com/Holajack) (Jacken).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

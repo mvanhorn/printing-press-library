@@ -9,6 +9,12 @@
     "handle": "milosm",
     "name": "Milos Mladenovic"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "milosm",
   "printer": "milosm",
   "printer_name": "Milos Mladenovic",

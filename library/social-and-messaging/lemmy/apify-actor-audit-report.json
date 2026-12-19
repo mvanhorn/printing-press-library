@@ -1,9 +1,0 @@
-{
-  "dir": "\u003ccli-dir\u003e/lemmy-pp-cli",
-  "research_dir": "\u003ccli-dir\u003e/20261205-020912-e07dc38d",
-  "verdict": "pass",
-  "actors": null,
-  "issues": [
-    "no Apify actor references found, skipping"
-  ]
-}

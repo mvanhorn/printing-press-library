@@ -47,8 +47,7 @@ ammessa) è invece un errore d'uso ed esce con 2, senza output.
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would check CIG codes")
-				return nil
+				return emitDryRunAzione(cmd, "would check CIG codes")
 			}
 			esiti := make([]cig.Esito, 0, len(args))
 			for _, a := range args {

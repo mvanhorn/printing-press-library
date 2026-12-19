@@ -5,6 +5,12 @@
   "api_name": "nypl-digital-collections",
   "display_name": "Nypl Digital Collections",
   "cli_name": "nypl-digital-collections-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "kierandotai",
   "printer": "kierandotai",
   "printer_name": "kierandotai",

@@ -51,9 +51,10 @@ Use this CLI when the user asks about:
 - recent or date-filtered Monarch transactions
 - monthly or custom-period cashflow
 - creating, updating, tagging, or deleting a specific Monarch transaction
+- listing savings goals, creating a goal, or allocating existing funds to one
 - a specific read-only Monarch GraphQL query
 
-Do not use it for rule changes, account refreshes, or broad remote writes. Transaction, category, and budget writes are available only through explicit first-class commands that dry-run by default and require `--yes` to apply.
+Do not use it for rule changes, account refreshes, or broad remote writes. Transaction, category, budget, and savings goal writes are available only through explicit first-class commands that dry-run by default and require `--yes` to apply.
 
 ## Authentication
 
@@ -168,6 +169,10 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 - Add `--apply-to-future` to also use the amount for later months. With `--yes`, refuses a category with no budget row, then reads the month back and prints `before` and `after`.
 
 **goals** — List savings goals with ID, name, current balance, and target.
+
+- `monarch-money-pp-cli goals create --name "Trip" --type vacation --target 1000` previews a goal with no planned monthly contribution. Existing names are checked case-insensitively.
+- `monarch-money-pp-cli goals contribute GOAL_ID --account-id ACCOUNT_ID --amount 25 --expect-balance 0` previews an allocation to an active or archived goal. Use `--expect-balance=-5` for a deficit. Check the goal, source account, available cash, and other earmarks. This changes tracking only and never moves bank funds.
+- Both commands read live data. Use positive targets and contributions with at most two decimal places. Apply with `--yes` only after review. If read-back fails, inspect Monarch before retrying.
 
 **transactions link-goal** — Link a transaction to a savings goal so the goal covers it; `--unlink` removes the link. Dry-runs unless `--yes` is passed; with `--yes`, reads the transaction back and checks `savingsGoalEvent`. Do not use `transactions update --goal-id`; that sets a legacy field the app ignores.
 

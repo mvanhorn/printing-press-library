@@ -77,7 +77,7 @@ tenderned-pp-cli which "<capability in your own words>"
 
 No authentication required.
 
-Run `tenderned-pp-cli doctor` to verify setup.
+Run `tenderned-pp-cli doctor` to check setup and a fresh, one-publication API read. HTTP errors and known bot challenges are failed API checks; success covers only that probe. Use `tenderned-pp-cli doctor --json --fail-on error` when API errors must fail automation; the default command only reports health.
 
 ## Agent Mode
 

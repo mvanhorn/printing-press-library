@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "sentry",
   "cli_name": "sentry-pp-cli",
-  "version": "2026.11.2",
-  "released_at": "2026-11-03T02:35:37Z",
-  "source_commit": "70ada9b19b3926c1de6f9fa70ef290c53c32c61e",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "23ba5a547ebddd80ac90f13824edc68adcd1cbaa",
   "printing_press_version": "3.4.3",
   "run_id": "20260502-124520",
   "changes": [
     {
-      "title": "fix(sentry): retain saved selectors and literal array filters",
-      "pr": 2421,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2421",
-      "commit": "70ada9b19b3926c1de6f9fa70ef290c53c32c61e"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (devices, food-and-dining, monitoring)",
+      "pr": 2661,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2661",
+      "commit": "23ba5a547ebddd80ac90f13824edc68adcd1cbaa"
     }
   ]
 }

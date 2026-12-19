@@ -404,7 +404,9 @@ func TestFanoutReportErrorsOrder(t *testing.T) {
 		{Source: "beta", Err: errors.New("crash\nsecond line")},
 	}
 	var buf bytes.Buffer
-	FanoutReportErrors(&buf, errs)
+	if err := FanoutReportErrors(&buf, errs); err != nil {
+		t.Fatal(err)
+	}
 	want := "warn: alpha: boom\nwarn: beta: crash\n"
 	if got := buf.String(); got != want {
 		t.Errorf("output mismatch.\n got: %q\nwant: %q", got, want)
@@ -413,7 +415,9 @@ func TestFanoutReportErrorsOrder(t *testing.T) {
 
 func TestFanoutReportErrorsEmpty(t *testing.T) {
 	var buf bytes.Buffer
-	FanoutReportErrors(&buf, nil)
+	if err := FanoutReportErrors(&buf, nil); err != nil {
+		t.Fatal(err)
+	}
 	if buf.Len() != 0 {
 		t.Errorf("expected no output for empty errs, got %q", buf.String())
 	}
@@ -430,7 +434,9 @@ func TestFanoutReportErrorsTruncates(t *testing.T) {
 		{Source: "verbose", Err: errors.New(longMsg)},
 	}
 	var buf bytes.Buffer
-	FanoutReportErrors(&buf, errs)
+	if err := FanoutReportErrors(&buf, errs); err != nil {
+		t.Fatal(err)
+	}
 	out := buf.String()
 	// "warn: verbose: " is 15 chars; body must be 120 chars + "…" + "\n"
 	if !containsString(out, "…") {

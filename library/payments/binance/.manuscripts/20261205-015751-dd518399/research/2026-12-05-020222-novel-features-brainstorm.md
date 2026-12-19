@@ -1,1 +1,0 @@
-(subagent output saved verbatim in orchestrator transcript; survivors: movers, book, rules, candles, pulse; killed: quantize->rules, quote->pulse, slippage->book, coverage->candles, corr, flow, weight, listings, pairs, watch)

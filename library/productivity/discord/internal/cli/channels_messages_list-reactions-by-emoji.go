@@ -59,7 +59,7 @@ func newChannelsMessagesListReactionsByEmojiCmd(flags *rootFlags) *cobra.Command
 				"after": formatCLIParamValue(flagAfter),
 				"limit": formatCLIParamValue(flagLimit),
 				"type":  formatCLIParamValue(flagType),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

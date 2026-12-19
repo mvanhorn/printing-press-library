@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "id": "discord-bare-array-lists-page-by-item-snowflakes",
+  "applied_at": "2026-12-07",
+  "base_run_id": "20260810-204427",
+  "base_printing_press_version": "4.33.10",
+  "summary": "Discord list endpoints that return a bare array page by before/after snowflake ids taken from the items, so --all must derive the next cursor from the page's lowest or highest item id instead of looking for a cursor field.",
+  "reason": "The responses carry no cursor or has-more field, so the generic paginator returned page 1 only with pagination_signal_missing. Channel messages start from the newest page and walk backward with before; the other lists walk forward from an explicit after=0, because some (scheduled event users) otherwise start from the newest ids. Thread members only paginate with with_member=true, and --around cannot be combined with a cursor walk. Dry runs keep --all for these lists so the preview shows the same first request and checks as a real walk.",
+  "files": [
+    "internal/cli/snowflake_pagination.go",
+    "internal/cli/snowflake_pagination_test.go",
+    "internal/cli/helpers.go",
+    "internal/cli/data_source.go",
+    "internal/cli/channels_messages_list.go",
+    "internal/cli/channels_messages_list-reactions-by-emoji.go",
+    "internal/cli/channels_thread-members_list.go",
+    "internal/cli/guilds_bans_list-guild.go",
+    "internal/cli/guilds_members_list-guild.go",
+    "internal/cli/guilds_scheduled-events_list-guild-users.go",
+    "internal/cli/guilds_scheduled-events_list-guild-exception-users.go",
+    "internal/cli/users_list-my-guilds.go",
+    "internal/cli/applications_entitlements_get.go",
+    "internal/cli/skus_subscriptions_get-sku.go"
+  ],
+  "validated_outcome": "Fake-API tests cover backward and forward walks, nested and flat user ids, explicit after=0, --around rejection, a stalled page and the dry-run preview; the walk tests return page 1 only without the patch. Live read-only run: 64 messages across 4 pages with --limit 20, in both directions."
+}

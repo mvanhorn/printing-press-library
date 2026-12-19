@@ -9,6 +9,12 @@
     "handle": "twidtwid",
     "name": "Todd Dailey"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "twidtwid",
   "printer": "twidtwid",
   "printer_name": "Todd Dailey",

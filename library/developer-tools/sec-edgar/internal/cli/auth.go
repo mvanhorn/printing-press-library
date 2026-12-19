@@ -57,17 +57,33 @@ func newAuthStatusCmd(flags *rootFlags) *cobra.Command {
 				return nil
 			}
 			if !authed {
-				fmt.Fprintln(w, red("Not authenticated"))
-				fmt.Fprintln(w, "")
-				fmt.Fprintln(w, "Set your token:")
-				fmt.Fprintln(w, "  export SEC_EDGAR_USER_AGENT=\"your-token-here\"")
-				fmt.Fprintf(w, "  sec-edgar-pp-cli auth set-token <token>\n")
+				if _, err := fmt.Fprintln(w, red("Not authenticated")); err != nil {
+					return err
+				}
+				if _, err := fmt.Fprintln(w, ""); err != nil {
+					return err
+				}
+				if _, err := fmt.Fprintln(w, "Set your token:"); err != nil {
+					return err
+				}
+				if _, err := fmt.Fprintln(w, "  export SEC_EDGAR_USER_AGENT=\"your-token-here\""); err != nil {
+					return err
+				}
+				if _, err := fmt.Fprintf(w, "  sec-edgar-pp-cli auth set-token <token>\n"); err != nil {
+					return err
+				}
 				return authErr(fmt.Errorf("no credentials configured"))
 			}
 
-			fmt.Fprintln(w, green("Credentials present (not verified)"))
-			fmt.Fprintf(w, "  Source: %s\n", cfg.AuthSource)
-			fmt.Fprintf(w, "  Config: %s\n", cfg.Path)
+			if _, err := fmt.Fprintln(w, green("Credentials present (not verified)")); err != nil {
+				return err
+			}
+			if _, err := fmt.Fprintf(w, "  Source: %s\n", cfg.AuthSource); err != nil {
+				return err
+			}
+			if _, err := fmt.Fprintf(w, "  Config: %s\n", cfg.Path); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
@@ -107,7 +123,9 @@ func newAuthSetTokenCmd(flags *rootFlags) *cobra.Command {
 					"config_path": cfg.Path,
 				}, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Token saved to %s\n", cfg.Path)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Token saved to %s\n", cfg.Path); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
@@ -145,10 +163,14 @@ func newAuthLogoutCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			if envStillSet != "" {
-				fmt.Fprintf(cmd.OutOrStdout(), "Config cleared. Note: %s env var is still set.\n", envStillSet)
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Config cleared. Note: %s env var is still set.\n", envStillSet); err != nil {
+					return err
+				}
 				return nil
 			}
-			fmt.Fprintln(cmd.OutOrStdout(), "Logged out. Credentials cleared.")
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), "Logged out. Credentials cleared."); err != nil {
+				return err
+			}
 			return nil
 		},
 	}

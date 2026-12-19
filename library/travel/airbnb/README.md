@@ -2,14 +2,14 @@
 
 **Skip the Airbnb platform fee. Find the host's direct booking site for any Airbnb listing.**
 
-Search Airbnb from the terminal, run cheapest on a listing to extract the host's brand, web-search for their direct booking site, and report the lowest of three prices side-by-side. Cross-platform match, price-drop watchlist, host portfolio analysis, and trip planning all built on a local store that compounds over time. Every scrape persists: `airbnb_listing search`/`get`, `cheapest`, `compare`, `plan`, and `watch check` write the listings they fetch into the local SQLite store, and record a dated price snapshot whenever a real price is scraped — so price history and `wishlist diff` accrue from normal use.
+Search Airbnb from the terminal, run cheapest on a listing to extract the host's brand, web-search for their direct booking site, and report the lowest of three prices side-by-side. Cross-platform match, price-drop watchlist, host portfolio analysis, and trip planning all built on a local store that compounds over time. Every scrape persists: `airbnb-listing search`/`get`, `cheapest`, `compare`, `plan`, and `watch check` write the listings they fetch into the local SQLite store, and record a dated price snapshot whenever a real price is scraped — so price history and `wishlist diff` accrue from normal use.
 
 > **VRBO is currently disabled.** VRBO's anti-bot protection (Akamai) blocks the scraper, and the previous fallback path returned hardcoded placeholder data with the queried city stamped on top — fake results labeled as if they were real. Every VRBO entry point now returns "vrbo is temporarily disabled — pending Akamai workaround". The VRBO source code stays in tree so re-enabling is a flag flip plus the Akamai workaround. Use this CLI for Airbnb work; expect VRBO to come back in a future release.
 
 > **Renamed from `airbnb-vrbo-pp-cli` to `airbnb-pp-cli`.** Existing users get an automatic one-time state migration on first run (the `~/.airbnb-vrbo-pp-cli` directory is renamed in place to `~/.airbnb-pp-cli`; the same applies to the SQLite cache under `~/.local/share`). `AIRBNB_VRBO_*` env vars are still read but emit a deprecation warning; switch to `AIRBNB_PP_*`. The legacy paths will be dropped in a future release.
 
 Created by [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn).
-Contributors: [@tmchow](https://github.com/tmchow) (Trevin Chow), [@bobeglz](https://github.com/bobeglz) (bobe).
+Contributors: [@tmchow](https://github.com/tmchow) (Trevin Chow), [@bobeglz](https://github.com/bobeglz) (bobe), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery), [@alejoacelas](https://github.com/alejoacelas) (Alejandro Acelas).
 
 ## Install
 
@@ -138,10 +138,10 @@ Public search and listing detail need no auth. Authenticated features (Airbnb wi
 airbnb-pp-cli doctor
 
 # Find listings on Airbnb.
-airbnb-pp-cli airbnb search 'Lake Tahoe' --checkin 2026-05-16 --checkout 2026-05-19 --guests 4
+airbnb-pp-cli airbnb-listing search 'Lake Tahoe' --checkin 2026-05-16 --checkout 2026-05-19 --adults 4
 
 # Same query, VRBO side.
-airbnb-pp-cli vrbo search 'Lake Tahoe' --checkin 2026-05-16 --checkout 2026-05-19 --guests 4
+airbnb-pp-cli vrbo-listing search 'Lake Tahoe' --checkin 2026-05-16 --checkout 2026-05-19 --adults 4
 
 # The headline command. Find the host's direct booking site and the cheapest of three sources.
 airbnb-pp-cli cheapest 'https://www.airbnb.com/rooms/37124493?check_in=2026-05-16&check_out=2026-05-19'
@@ -231,12 +231,12 @@ Run `airbnb-pp-cli --help` for the full command reference and flag list.
 
 ## Commands
 
-### airbnb_listing
+### airbnb-listing
 
 Airbnb listings (search and detail) via SSR HTML scrape (openbnb pattern, no auth required).
 
-- **`airbnb-pp-cli airbnb_listing get`** - Get full Airbnb listing detail (amenities, house rules, location, highlights, description, policies, host) via SSR HTML scrape.
-- **`airbnb-pp-cli airbnb_listing search`** - Search Airbnb listings by location, dates, and guest count via the public SSR HTML page (openbnb pattern). Walks niobeClientData[0][1] Apollo cache to extract structured results.
+- **`airbnb-pp-cli airbnb-listing get`** - Get full Airbnb listing detail (amenities, house rules, location, highlights, description, policies, host) via SSR HTML scrape.
+- **`airbnb-pp-cli airbnb-listing search`** - Search Airbnb listings by location, dates, and guest count via the public SSR HTML page (openbnb pattern). Walks niobeClientData[0][1] Apollo cache to extract structured results.
 
 ### airbnb_wishlist
 
@@ -263,19 +263,19 @@ VRBO listings (search and detail) via /graphql with Akamai warmup pattern.
 
 ```bash
 # Human-readable table (default in terminal, JSON when piped)
-airbnb-pp-cli airbnb_listing get
+airbnb-pp-cli airbnb-listing get 37124493
 
 # JSON for scripting and agents
-airbnb-pp-cli airbnb_listing get --json
+airbnb-pp-cli airbnb-listing get 37124493 --json
 
 # Filter to specific fields
-airbnb-pp-cli airbnb_listing get --json --select id,name,status
+airbnb-pp-cli airbnb-listing get 37124493 --json --select id,name,city
 
 # Dry run — show the request without sending
-airbnb-pp-cli airbnb_listing get --dry-run
+airbnb-pp-cli airbnb-listing get 37124493 --dry-run
 
 # Agent mode — JSON + compact + no prompts in one flag
-airbnb-pp-cli airbnb_listing get --agent
+airbnb-pp-cli airbnb-listing get 37124493 --agent
 ```
 
 ## Agent Usage
@@ -294,7 +294,7 @@ Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API
 
 ## Sync
 
-Airbnb has no public paginated collection to mirror, so `sync` does not page a remote API. Instead, `sync` (with no `--resources`) **re-scrapes what the store already knows** — every watchlist entry (with its saved dates) and every previously-scraped listing — and persists a fresh dated price snapshot whenever a real price comes back. Seed the store first via `watch add`, `airbnb_listing search`/`get`, or `cheapest`; then schedule `sync` to keep price history current. When the store is empty, `sync` says so honestly (a `sync_warning` with reason `empty_store`) and makes no network calls.
+Airbnb has no public paginated collection to mirror, so `sync` does not page a remote API. Instead, `sync` (with no `--resources`) **re-scrapes what the store already knows** — every watchlist entry (with its saved dates) and every previously-scraped listing — and persists a fresh dated price snapshot whenever a real price comes back. Seed the store first via `watch add`, `airbnb-listing search`/`get`, or `cheapest`; then schedule `sync` to keep price history current. When the store is empty, `sync` says so honestly (a `sync_warning` with reason `empty_store`) and makes no network calls.
 
 The authenticated Airbnb wishlist sync is a separate, opt-in resource — it requires imported Chrome cookies and is never part of the default run:
 
@@ -339,7 +339,7 @@ Config file: `~/.config/airbnb-pp-cli/config.toml`
 
 ### API-specific
 
-- **VRBO returns 'Bot or Not?' challenge** — The CLI uses Surf with Chrome TLS impersonation and a warmup pattern by default. If you still see challenges: run airbnb-pp-cli doctor --probe vrbo to verify the warmup is firing; reduce request rate with --rate 0.3 (req/sec).
+- **VRBO returns 'Bot or Not?' challenge** — The CLI uses Surf with Chrome TLS impersonation and a warmup pattern by default. If you still see challenges: run airbnb-pp-cli doctor to check reachability; reduce request rate with --rate-limit 0.3 (req/sec).
 - **cheapest returns 'no direct site found'** — Try --search-backend parallel or --search-backend brave for higher-quality results; ensure PARALLEL_API_KEY or BRAVE_SEARCH_API_KEY is set in env.
 - **Airbnb wishlist commands fail with auth error** — Run airbnb-pp-cli auth login --chrome to import your Chrome cookies; airbnb-pp-cli auth status verifies.
 - **watch check exits with code 7** — Code 7 means at least one watched listing scraped a real price at or below its threshold — that is the success path. It fires only on a genuine price drop. A listing whose price is unavailable for the chosen dates is reported under `no_price` (reason `no_price_data`) and never triggers exit 7. Check hits with airbnb-pp-cli watch list --since 24h.
