@@ -1,0 +1,1013 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Data USA",
+  "version": "0.23.3",
+  "description": "Data USA Tesseract OLAP API: keyless, read-only access to US public statistics (Census ACS, PUMS, BLS, IPEDS, NCES, elections) as cubes of measures by geography and year."
+ },
+ "servers": [
+  {
+   "url": "https://api.datausa.io"
+  }
+ ],
+ "paths": {
+  "/tesseract/": {
+   "get": {
+    "operationId": "status",
+    "tags": [
+     "status"
+    ],
+    "summary": "Get server status",
+    "description": "Report Tesseract server module, version and health.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModuleStatus"
+        }
+       }
+      }
+     }
+    },
+    "x-pp-resource": "server"
+   }
+  },
+  "/tesseract/cubes": {
+   "get": {
+    "operationId": "list",
+    "tags": [
+     "cubes"
+    ],
+    "summary": "List cubes",
+    "description": "List every data cube with its measures, dimensions, levels and source annotations.",
+    "parameters": [
+     {
+      "name": "show_all",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Show all elements including non-visible ones. When false (default), show only visible elements. When true, show all elements.",
+       "default": false,
+       "title": "Show All"
+      },
+      "description": "Show all elements including non-visible ones. When false (default), show only visible elements. When true, show all elements."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TesseractSchema"
+        }
+       }
+      }
+     }
+    },
+    "x-pp-resource": "cubes"
+   },
+   "x-resource-id": "name"
+  },
+  "/tesseract/cubes/{cube_name}": {
+   "get": {
+    "operationId": "get",
+    "tags": [
+     "cubes"
+    ],
+    "summary": "Get cube schema",
+    "description": "Show one cube's measures, dimensions, hierarchies and levels.",
+    "parameters": [
+     {
+      "name": "cube_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Cube Name"
+      }
+     },
+     {
+      "name": "show_all",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Show all elements including non-visible ones. When false (default), show only visible elements. When true, show all elements.",
+       "default": false,
+       "title": "Show All"
+      },
+      "description": "Show all elements including non-visible ones. When false (default), show only visible elements. When true, show all elements."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TesseractCube"
+        }
+       }
+      }
+     }
+    },
+    "x-pp-resource": "cubes"
+   },
+   "x-resource-id": "name"
+  },
+  "/tesseract/members": {
+   "get": {
+    "operationId": "list",
+    "tags": [
+     "members"
+    ],
+    "summary": "List level members",
+    "description": "List or search the members (IDs and captions) of one level in a cube, e.g. every State or Places matching 'Seattle'.",
+    "parameters": [
+     {
+      "name": "cube",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "The name of the cube to work with.",
+       "title": "Cube"
+      },
+      "description": "The name of the cube to work with."
+     },
+     {
+      "name": "level",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "The name of the level to get the members from.",
+       "title": "Level"
+      },
+      "description": "The name of the level to get the members from."
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Controls how many results to return and from which position to start.\n\nFormat: A single number (limit) or two numbers separated by comma (limit,offset)\n- limit: Maximum number of items to return\n- offset: Starting position (0-based index) in the full result set\n\nExamples: \"10\" returns first 10 items, \"10,20\" returns 10 items starting from position 20",
+       "default": "0",
+       "title": "Limit"
+      },
+      "description": "Controls how many results to return and from which position to start.\n\nFormat: A single number (limit) or two numbers separated by comma (limit,offset)\n- limit: Maximum number of items to return\n- offset: Starting position (0-based index) in the full result set\n\nExamples: \"10\" returns first 10 items, \"10,20\" returns 10 items starting from position 20"
+     },
+     {
+      "name": "parents",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Include parent level information for the selected level.",
+       "default": false,
+       "title": "Parents"
+      },
+      "description": "Include parent level information for the selected level."
+     },
+     {
+      "name": "properties",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "The Properties to get for each of the members in the selected level.",
+       "default": [],
+       "title": "Properties"
+      },
+      "description": "The Properties to get for each of the members in the selected level."
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Case-insensitive substring search over member key or caption.",
+       "default": "",
+       "title": "Search"
+      },
+      "description": "Case-insensitive substring search over member key or caption."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MembersResponseModel"
+        }
+       }
+      }
+     }
+    },
+    "x-pp-resource": "members"
+   }
+  },
+  "/tesseract/data.jsonrecords": {
+   "get": {
+    "operationId": "query",
+    "tags": [
+     "data"
+    ],
+    "summary": "Query aggregated data",
+    "description": "Aggregate measures from a cube sliced by drilldown levels, with member include/exclude cuts, time restrictions, top-N, sorting, growth, ranking and measure filters.",
+    "parameters": [
+     {
+      "name": "cube",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "The name of the cube to work with.",
+       "title": "Cube"
+      },
+      "description": "The name of the cube to work with."
+     },
+     {
+      "name": "drilldowns",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "A list of the level names to slice the bulk of the aggregated data.",
+       "title": "Drilldowns"
+      },
+      "description": "A list of the level names to slice the bulk of the aggregated data."
+     },
+     {
+      "name": "measures",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "description": "A list of the measure names to retrieve from the aggregated data.",
+       "title": "Measures"
+      },
+      "description": "A list of the measure names to retrieve from the aggregated data."
+     },
+     {
+      "name": "alias",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "description": "Custom column aliases for levels or measures.\nMatching \"Column ID\" headers are updated automatically when present. Multiple mappings are separated by semicolons (;)\n\nFormat: Column:Alias;Column2:Alias2\n- Column: The exact column label to rename (e.g., \"Exporter Country\", \"Population\")\n- Alias: The new label to use in the response\n\nExamples: \"Exporter Country:Country;Population:Pop",
+       "title": "Alias",
+       "type": "string"
+      },
+      "description": "Custom column aliases for levels or measures.\nMatching \"Column ID\" headers are updated automatically when present. Multiple mappings are separated by semicolons (;)\n\nFormat: Column:Alias;Column2:Alias2\n- Column: The exact column label to rename (e.g., \"Exporter Country\", \"Population\")\n- Alias: The new label to use in the response\n\nExamples: \"Exporter Country:Country;Population:Pop"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Controls how many results to return and from which position to start.\n\nFormat: A single number (limit) or two numbers separated by comma (limit,offset)\n- limit: Maximum number of items to return\n- offset: Starting position (0-based index) in the full result set\n\nExamples: \"10\" returns first 10 items, \"10,20\" returns 10 items starting from position 20",
+       "default": "0",
+       "title": "Limit"
+      },
+      "description": "Controls how many results to return and from which position to start.\n\nFormat: A single number (limit) or two numbers separated by comma (limit,offset)\n- limit: Maximum number of items to return\n- offset: Starting position (0-based index) in the full result set\n\nExamples: \"10\" returns first 10 items, \"10,20\" returns 10 items starting from position 20"
+     },
+     {
+      "name": "parents",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Include parent level information for drilldown dimensions\n\nOptions:\n- \"true\" or \"1\": Include parents for all drilldowns\n- \"false\" or \"0\": Exclude all parents (default)\n- \"Level1,Level2\": Include parents only for specified levels\n\nExamples: \"true\", \"Country,State\" ",
+       "default": "",
+       "title": "Parents"
+      },
+      "description": "Include parent level information for drilldown dimensions\n\nOptions:\n- \"true\" or \"1\": Include parents for all drilldowns\n- \"false\" or \"0\": Exclude all parents (default)\n- \"Level1,Level2\": Include parents only for specified levels\n\nExamples: \"true\", \"Country,State\" "
+     },
+     {
+      "name": "properties",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "description": "Additional properties to include for each dimension member",
+       "title": "Properties",
+       "type": "string"
+      },
+      "description": "Additional properties to include for each dimension member"
+     },
+     {
+      "name": "ranking",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Add ranking numbers to measures in the results.\n\nOptions:\n- \"true\" or \"1\": Add rankings for all measures\n- \"false\" or \"0\": No rankings (default)\n- \"Measure1,Measure2\": Add rankings only for specified measures\n\nUse \"-\" prefix for descending order: \"-Population\" ranks Population in descending order.\nEqual values get the same rank, with gaps for ties.",
+       "default": "",
+       "title": "Ranking"
+      },
+      "description": "Add ranking numbers to measures in the results.\n\nOptions:\n- \"true\" or \"1\": Add rankings for all measures\n- \"false\" or \"0\": No rankings (default)\n- \"Measure1,Measure2\": Add rankings only for specified measures\n\nUse \"-\" prefix for descending order: \"-Population\" ranks Population in descending order.\nEqual values get the same rank, with gaps for ties."
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Controls the order of results by measures or properties.\n\nFormat: field or field.order\n- field: Name of the measure or property to sort by\n- order: \"asc\" (ascending) or \"desc\" (descending), defaults to \"asc\" if not specified\n\nThe system first looks for a measure with this name, then for a property.\nExamples: \"Population\", \"Population.desc\", \"Country.asc\" ",
+       "default": "",
+       "title": "Sort"
+      },
+      "description": "Controls the order of results by measures or properties.\n\nFormat: field or field.order\n- field: Name of the measure or property to sort by\n- order: \"asc\" (ascending) or \"desc\" (descending), defaults to \"asc\" if not specified\n\nThe system first looks for a measure with this name, then for a property.\nExamples: \"Population\", \"Population.desc\", \"Country.asc\" "
+     },
+     {
+      "name": "sparse",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Control whether to return only rows with data or all possible combinations.\n\n- true (default): Return only rows that have at least one non-null measure value\n- false: Return all possible dimension combinations for requested drilldowns (full cardinality). Measures without values will be null.\n\nWarning: Setting to false may return very large datasets, specially when many drilldowns are used.",
+       "default": true,
+       "title": "Sparse"
+      },
+      "description": "Control whether to return only rows with data or all possible combinations.\n\n- true (default): Return only rows that have at least one non-null measure value\n- false: Return all possible dimension combinations for requested drilldowns (full cardinality). Measures without values will be null.\n\nWarning: Setting to false may return very large datasets, specially when many drilldowns are used."
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "description": "Filter data by time periods using various restriction types.\n\nFormat: level.constraint\n- level: Time dimension level name as defined in the cube (e.g., \"Year\", \"Month\") or time scale (\"year\", \"quarter\", \"month\", \"day\")\n- constraint: Time restriction type with parameters\n\nConstraint types (periods are defined by the time dimension level):\n- `complete`: Return all available time periods (only for \"year\" and \"quarter\" scales)\n- `latest.N`: Return the N most recent records, regardless of time continuity (e.g., \"latest.5\" for last 5 records)\n- `oldest.N`: Return the N earliest records, regardless of time continuity (e.g., \"oldest.3\" for first 3 records)\n- `trailing.N`: Return the records available in the last N periods (e.g., \"trailing.12\" for records within the last 12 periods)\n- `leading.N`: Return the records available in the first N periods (e.g., \"leading.3\" for records within the first 3 periods)\n- expr.condition: Custom time filtering using comparison operators (e.g., \"gt.2020\", \"gte.2020.and.lt.2022\")\n\nExamples: `Year.latest.5` (last 5 years), `Month.trailing.12` (last 12 months), `Quarter.complete` (all quarters)",
+       "title": "Time",
+       "type": "string"
+      },
+      "description": "Filter data by time periods using various restriction types.\n\nFormat: level.constraint\n- level: Time dimension level name as defined in the cube (e.g., \"Year\", \"Month\") or time scale (\"year\", \"quarter\", \"month\", \"day\")\n- constraint: Time restriction type with parameters\n\nConstraint types (periods are defined by the time dimension level):\n- `complete`: Return all available time periods (only for \"year\" and \"quarter\" scales)\n- `latest.N`: Return the N most recent records, regardless of time continuity (e.g., \"latest.5\" for last 5 records)\n- `oldest.N`: Return the N earliest records, regardless of time continuity (e.g., \"oldest.3\" for first 3 records)\n- `trailing.N`: Return the records available in the last N periods (e.g., \"trailing.12\" for records within the last 12 periods)\n- `leading.N`: Return the records available in the first N periods (e.g., \"leading.3\" for records within the first 3 periods)\n- expr.condition: Custom time filtering using comparison operators (e.g., \"gt.2020\", \"gte.2020.and.lt.2022\")\n\nExamples: `Year.latest.5` (last 5 years), `Month.trailing.12` (last 12 months), `Quarter.complete` (all quarters)"
+     },
+     {
+      "name": "top",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "description": "Return only the top/bottom results grouped by specified levels.\n\nFormat: amount.level[,level...].measure.order\n- amount: Number of top/bottom results to return (integer > 0)\n- level[,level...]: One or more levels to group by (comma-separated)\n- measure: The measure to rank by\n- order: \"desc\" for top results, \"asc\" for bottom results\n\nExamples: `10.Country.Population.desc` (top 10 countries by population) or `5.State,City.Sales.asc` (bottom 5 state-city combinations by sales)\n\nThis groups the data by the specified levels, then returns only the top or bottom results based on the measure value.",
+       "title": "Top",
+       "type": "string"
+      },
+      "description": "Return only the top/bottom results grouped by specified levels.\n\nFormat: amount.level[,level...].measure.order\n- amount: Number of top/bottom results to return (integer > 0)\n- level[,level...]: One or more levels to group by (comma-separated)\n- measure: The measure to rank by\n- order: \"desc\" for top results, \"asc\" for bottom results\n\nExamples: `10.Country.Population.desc` (top 10 countries by population) or `5.State,City.Sales.asc` (bottom 5 state-city combinations by sales)\n\nThis groups the data by the specified levels, then returns only the top or bottom results based on the measure value."
+     },
+     {
+      "name": "growth",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "description": "Calculate growth rates for measures over time.\n\nFormat: time_level.measure.params\n- time_level: The time dimension level (e.g., \"Year\", \"Month\", \"Quarter\")\n- measure: The measure to calculate growth for\n- params: Either `fixed.member_id` (compare to specific time period) or `period.amount` (compare consecutive periods)\n\nExamples: `Year.Population.fixed.2020` (growth compared to 2020) or `Month.Sales.period.1` (month-over-month growth)\n\nThis adds period difference and growth percentage columns showing the change in measure values over time.",
+       "title": "Growth",
+       "type": "string"
+      },
+      "description": "Calculate growth rates for measures over time.\n\nFormat: time_level.measure.params\n- time_level: The time dimension level (e.g., \"Year\", \"Month\", \"Quarter\")\n- measure: The measure to calculate growth for\n- params: Either `fixed.member_id` (compare to specific time period) or `period.amount` (compare consecutive periods)\n\nExamples: `Year.Population.fixed.2020` (growth compared to 2020) or `Month.Sales.period.1` (month-over-month growth)\n\nThis adds period difference and growth percentage columns showing the change in measure values over time."
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Specifies which dimension members to exclude from the results.\n\nFormat: LevelName:member1,member2;LevelName2:member3,member4\n- LevelName: The name of the dimension level\n- member1,member2: Comma-separated list of member IDs to exclude\n\nExamples: `Country:XX,YY` or `Year:2020;Country:XX,YY`",
+       "default": "",
+       "title": "Exclude"
+      },
+      "description": "Specifies which dimension members to exclude from the results.\n\nFormat: LevelName:member1,member2;LevelName2:member3,member4\n- LevelName: The name of the dimension level\n- member1,member2: Comma-separated list of member IDs to exclude\n\nExamples: `Country:XX,YY` or `Year:2020;Country:XX,YY`"
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "description": "Specifies which dimension members to include in the results.\n\nFormat: LevelName:member1,member2;LevelName2:member3,member4\n- LevelName: The name of the dimension level\n- member1,member2: Comma-separated list of member IDs to include\n\nExamples: `Country:US,CA,MX` or `Year:2020,2021;Country:US,CA`\n\nFor backward compatibility, you can also use the level name directly as a parameter:\n`&Country=US,CA,MX` is equivalent to `&include=Country:US,CA,MX`.\nThis is not recommended though, as it may cause confusion.",
+       "default": "",
+       "title": "Include"
+      },
+      "description": "Specifies which dimension members to include in the results.\n\nFormat: LevelName:member1,member2;LevelName2:member3,member4\n- LevelName: The name of the dimension level\n- member1,member2: Comma-separated list of member IDs to include\n\nExamples: `Country:US,CA,MX` or `Year:2020,2021;Country:US,CA`\n\nFor backward compatibility, you can also use the level name directly as a parameter:\n`&Country=US,CA,MX` is equivalent to `&include=Country:US,CA,MX`.\nThis is not recommended though, as it may cause confusion."
+     },
+     {
+      "name": "filters",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Apply filters to measure values in the results.\n\nFormat: measure.operator.value or measure.operator1.value1.logic.operator2.value2\n- measure: Name of the measure to filter\n- operator: gt, gte, eq, neq, lt, lte (comparisons) or in, nin (membership) or isnull, notnull (nullability)\n- value: Numeric value for comparisons, list for membership, none for nullability\n- logic: \"and\", \"or\", \"xor\" (to combine multiple conditions)\n\nExamples:\n- `Population.gt.1000000`\n- `Sales.gte.1000.and.lt.5000`\n- `Revenue.in.100,200,300`\n- `Profit.isnull`",
+       "default": [],
+       "title": "Filters"
+      },
+      "description": "Apply filters to measure values in the results.\n\nFormat: measure.operator.value or measure.operator1.value1.logic.operator2.value2\n- measure: Name of the measure to filter\n- operator: gt, gte, eq, neq, lt, lte (comparisons) or in, nin (membership) or isnull, notnull (nullability)\n- value: Numeric value for comparisons, list for membership, none for nullability\n- logic: \"and\", \"or\", \"xor\" (to combine multiple conditions)\n\nExamples:\n- `Population.gt.1000000`\n- `Sales.gte.1000.and.lt.5000`\n- `Revenue.in.100,200,300`\n- `Profit.isnull`"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataResponse"
+        }
+       }
+      }
+     }
+    },
+    "x-pp-resource": "data"
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AdminDivision": {
+    "type": "string",
+    "enum": [
+     "adm0",
+     "adm1",
+     "adm2"
+    ],
+    "title": "AdminDivision",
+    "description": "Specifies a scale of geographical administrative division."
+   },
+   "DataType": {
+    "type": "string",
+    "enum": [
+     "bool",
+     "date",
+     "time",
+     "dttm",
+     "stmp",
+     "f32",
+     "f64",
+     "i8",
+     "i16",
+     "i32",
+     "i64",
+     "i128",
+     "u8",
+     "u16",
+     "u32",
+     "u64",
+     "u128",
+     "str"
+    ],
+    "title": "DataType",
+    "description": "Types of the data the user can expect to find in the associated column."
+   },
+   "DimensionType": {
+    "type": "string",
+    "enum": [
+     "standard",
+     "time",
+     "geo"
+    ],
+    "title": "DimensionType",
+    "description": "Kind of data a dimension is storing."
+   },
+   "MembersResponseModel": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "depth": {
+      "type": "integer",
+      "title": "Depth"
+     },
+     "scale": {
+      "$ref": "#/components/schemas/TimeScale"
+     },
+     "properties": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractProperty"
+      },
+      "type": "array",
+      "title": "Properties"
+     },
+     "dtypes": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/DataType"
+      },
+      "type": "object",
+      "title": "Dtypes"
+     },
+     "members": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Members"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "annotations",
+     "depth",
+     "scale",
+     "properties",
+     "dtypes",
+     "members"
+    ],
+    "title": "MembersResponseModel"
+   },
+   "ModuleStatus": {
+    "properties": {
+     "module": {
+      "type": "string",
+      "title": "Module"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "debug": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "additionalProperties": true,
+        "type": "object"
+       }
+      ],
+      "title": "Debug"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "module",
+     "version",
+     "debug",
+     "status"
+    ],
+    "title": "ModuleStatus",
+    "description": "Common class to describe the status of the resources related to a Module."
+   },
+   "TesseractCube": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "dimensions": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractDimension"
+      },
+      "type": "array",
+      "title": "Dimensions"
+     },
+     "measures": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractMeasure"
+      },
+      "type": "array",
+      "title": "Measures"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "annotations",
+     "dimensions",
+     "measures"
+    ],
+    "title": "TesseractCube"
+   },
+   "TesseractDimension": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DimensionType"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "hierarchies": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractHierarchy"
+      },
+      "type": "array",
+      "title": "Hierarchies"
+     },
+     "default_hierarchy": {
+      "type": "string",
+      "title": "Default Hierarchy"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "type",
+     "annotations",
+     "hierarchies",
+     "default_hierarchy"
+    ],
+    "title": "TesseractDimension"
+   },
+   "TesseractHierarchy": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "levels": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractLevel"
+      },
+      "type": "array",
+      "title": "Levels"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "annotations",
+     "levels"
+    ],
+    "title": "TesseractHierarchy"
+   },
+   "TesseractLevel": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "depth": {
+      "type": "integer",
+      "title": "Depth"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "scale": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TimeScale"
+       },
+       {
+        "$ref": "#/components/schemas/AdminDivision"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scale"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "properties": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractProperty"
+      },
+      "type": "array",
+      "title": "Properties"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "depth",
+     "count",
+     "scale",
+     "annotations",
+     "properties"
+    ],
+    "title": "TesseractLevel"
+   },
+   "TesseractMeasure": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "aggregator": {
+      "type": "string",
+      "title": "Aggregator"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DataType"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "attached": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractMeasure"
+      },
+      "type": "array",
+      "title": "Attached"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "aggregator",
+     "type",
+     "annotations",
+     "attached"
+    ],
+    "title": "TesseractMeasure"
+   },
+   "TesseractProperty": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "caption": {
+      "type": "string",
+      "title": "Caption"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DataType"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "caption",
+     "type",
+     "annotations"
+    ],
+    "title": "TesseractProperty"
+   },
+   "TesseractSchema": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "locales": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Locales"
+     },
+     "default_locale": {
+      "type": "string",
+      "title": "Default Locale"
+     },
+     "annotations": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Annotations"
+     },
+     "cubes": {
+      "items": {
+       "$ref": "#/components/schemas/TesseractCube"
+      },
+      "type": "array",
+      "title": "Cubes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "locales",
+     "default_locale",
+     "annotations",
+     "cubes"
+    ],
+    "title": "TesseractSchema"
+   },
+   "TimeScale": {
+    "type": "string",
+    "enum": [
+     "year",
+     "quarter",
+     "month",
+     "week",
+     "day"
+    ],
+    "title": "TimeScale",
+    "description": "Specifies a scale of detail in time."
+   },
+   "DataResponse": {
+    "type": "object",
+    "properties": {
+     "annotations": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "page": {
+      "type": "object",
+      "properties": {
+       "limit": {
+        "type": "integer"
+       },
+       "offset": {
+        "type": "integer"
+       },
+       "total": {
+        "type": "integer"
+       }
+      }
+     },
+     "columns": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "data": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     }
+    }
+   }
+  }
+ },
+ "x-category": "other",
+ "x-learn": {
+  "entity_lookup_seeds": {
+   "measure": [
+    {
+     "canonical": "Population",
+     "aliases": [
+      "pop",
+      "people",
+      "residents",
+      "headcount"
+     ]
+    },
+    {
+     "canonical": "Household Income by Race",
+     "aliases": [
+      "median household income",
+      "median income",
+      "household income",
+      "income"
+     ]
+    },
+    {
+     "canonical": "Property Value",
+     "aliases": [
+      "median home value",
+      "home value",
+      "house price",
+      "housing value"
+     ]
+    },
+    {
+     "canonical": "Wage GINI",
+     "aliases": [
+      "gini",
+      "inequality",
+      "income inequality"
+     ]
+    }
+   ],
+   "geography_level": [
+    {
+     "canonical": "State",
+     "aliases": [
+      "states"
+     ]
+    },
+    {
+     "canonical": "County",
+     "aliases": [
+      "counties"
+     ]
+    },
+    {
+     "canonical": "Place",
+     "aliases": [
+      "city",
+      "cities",
+      "town",
+      "towns"
+     ]
+    },
+    {
+     "canonical": "MSA",
+     "aliases": [
+      "metro",
+      "metro area",
+      "metropolitan area"
+     ]
+    },
+    {
+     "canonical": "Nation",
+     "aliases": [
+      "us",
+      "usa",
+      "united states",
+      "national"
+     ]
+    }
+   ]
+  },
+  "ticker_patterns": [
+   "^[0-9]{5}US[0-9A-Z]*$"
+  ],
+  "synonyms": {
+   "most recent": "latest",
+   "metro": "msa"
+  }
+ }
+}
