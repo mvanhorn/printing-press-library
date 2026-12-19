@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "geo-api-gouv-communes-no-auto-refresh",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-013824-e8c89b18",
+  "base_printing_press_version": "4.36.2",
+  "summary": "communes list/get are not mapped to an auto-refresh of the full communes resource.",
+  "reason": "/communes has no pagination, so the refresh pulled ~35k rows before answering a filtered one-row query and timed out; API Geo serves filtered lookups directly and sync fills the mirror.",
+  "files": ["internal/cli/auto_refresh.go"],
+  "markers": ["communes is deliberately absent"],
+  "validated_outcome": "communes list --code-postal 69003 on a fresh home answers live in about 1s; live dogfood 126/126."
+}

@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/geo-api-gouv-pp-cli
+/geo-api-gouv-pp-cli.exe
+/geo-api-gouv-pp-mcp
+/geo-api-gouv-pp-mcp.exe
+/bin/
+/build/
+/dist/
