@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/languagetool-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-014547-1ffa6ec7",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
