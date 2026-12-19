@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "nominatim-pp-mcp",
+  "display_name": "Nominatim",
+  "version": "0.1.0",
+  "description": "OpenStreetMap geocoding from the terminal, with the OSMF usage policy built in: 1 request/second, an identifying User-Agent, and a local cache.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/nominatim-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/nominatim-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
