@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "prices-follow-current-cloro-pricing-with-no-sync-surcharge",
+  "applied_at": "2026-12-19",
+  "base_run_id": "20261106-060011-eac342d0",
+  "base_printing_press_version": "4.35.2",
+  "summary": "Credit prices in the CLI help and MCP tool descriptions follow cloro's current pricing page, and a synchronous request costs the same as an async task.",
+  "reason": "cloro removed the 2-credit sync surcharge on 2026-12-18, so the generated text that adds 2 credits for a sync request is wrong. Prices are a moving target: a reprint must take them from https://cloro.dev/docs/guides/providers, not from the spec descriptions it was printed from.",
+  "files": [
+    "internal/cli/cited.go",
+    "internal/cli/promoted_bing-aimode.go",
+    "internal/cli/promoted_bing.go",
+    "internal/cli/promoted_meta-ai.go",
+    "internal/mcp/tools.go",
+    "spec.json",
+    "tools-manifest.json"
+  ]
+}
