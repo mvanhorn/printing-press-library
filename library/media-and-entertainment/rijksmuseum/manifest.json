@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "rijksmuseum-pp-mcp",
+  "display_name": "Rijksmuseum",
+  "version": "0.1.0",
+  "description": "Search the Rijksmuseum collection and get readable rows, images, makers, and citations, with no API key.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/rijksmuseum-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/rijksmuseum-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
