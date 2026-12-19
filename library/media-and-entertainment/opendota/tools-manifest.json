@@ -1,0 +1,1920 @@
+{
+  "api_name": "opendota",
+  "base_url": "https://api.opendota.com/api",
+  "description": "Dota 2 players, matches, hero meta and the pro scene from one keyless CLI, with a local store that answers meta and team-form questions offline.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "mcp": {
+    "endpoint_tools": "hidden",
+    "orchestration": "code"
+  },
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "benchmarks_get",
+      "description": "Benchmarks of average stat values for a hero. Required: hero_id. Optional: bracket, role. Returns the BenchmarksResponse.",
+      "method": "GET",
+      "path": "/benchmarks",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID (e.g. 1 for Anti-Mage)",
+          "required": true
+        },
+        {
+          "name": "bracket",
+          "type": "int",
+          "location": "query",
+          "description": "Rank bracket from 1 (Herald) to 8 (Immortal) to benchmark against. Omit for matches of all ranks"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "location": "query",
+          "description": "Benchmark against cores or supports only, estimated from farm within each team. Can be combined with bracket. Omit for all roles"
+        }
+      ]
+    },
+    {
+      "name": "constants_get-by-resource",
+      "description": "Get static game data mirrored from the dotaconstants repository. Required: resource.",
+      "method": "GET",
+      "path": "/constants/{resource}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "resource",
+          "type": "string",
+          "location": "path",
+          "description": "Resource name e.g. `heroes`. [List of resources](https://github.com/odota/dotaconstants/tree/master/build)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "distributions_get",
+      "description": "Distributions of MMR data by bracket and country. Returns the DistributionsResponse.",
+      "method": "GET",
+      "path": "/distributions",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "find-matches_get",
+      "description": "Finds recent matches by heroes played. Optional: teamA, teamB. Returns array of FindMatchesGetItem.",
+      "method": "GET",
+      "path": "/findMatches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "teamA",
+          "type": "array",
+          "location": "query",
+          "description": "Hero IDs on first team (array)"
+        },
+        {
+          "name": "teamB",
+          "type": "array",
+          "location": "query",
+          "description": "Hero IDs on second team (array)"
+        }
+      ]
+    },
+    {
+      "name": "health_get",
+      "description": "Get service health data. Returns the HealthResponse.",
+      "method": "GET",
+      "path": "/health",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "hero-stats_get",
+      "description": "Get stats about hero performance in recent matches. Returns array of HeroStatsResponse.",
+      "method": "GET",
+      "path": "/heroStats",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "heroes_get",
+      "description": "Get hero data. Returns array of HeroObjectResponse.",
+      "method": "GET",
+      "path": "/heroes",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "heroes_durations_get",
+      "description": "Get hero performance over a range of match durations. Required: hero_id. Returns array of HeroDurationsResponse.",
+      "method": "GET",
+      "path": "/heroes/{hero_id}/durations",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "path",
+          "description": "Hero ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "heroes_item-popularity_get",
+      "description": "Get item popularity of hero categoried by start, early, mid and late game, analyzed from professional games. Required: hero_id. Returns the HeroItemPopularityResponse.",
+      "method": "GET",
+      "path": "/heroes/{hero_id}/itemPopularity",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "path",
+          "description": "Hero ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "heroes_matches_get",
+      "description": "Get recent matches with a hero. Required: hero_id. Returns array of MatchObjectResponse.",
+      "method": "GET",
+      "path": "/heroes/{hero_id}/matches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "path",
+          "description": "Hero ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "heroes_matchups_get",
+      "description": "Get results against other heroes for a hero. Required: hero_id. Returns array of HeroMatchupsResponse.",
+      "method": "GET",
+      "path": "/heroes/{hero_id}/matchups",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "path",
+          "description": "Hero ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "heroes_players_get",
+      "description": "Get players who have played this hero. Required: hero_id. Returns array of HeroPlayersResponse.",
+      "method": "GET",
+      "path": "/heroes/{hero_id}/players",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "path",
+          "description": "Hero ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_get",
+      "description": "Get data for a league. Required: league_id. Returns array of LeagueObjectResponse.",
+      "method": "GET",
+      "path": "/leagues/{league_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "league_id",
+          "type": "int",
+          "location": "path",
+          "description": "League ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_list",
+      "description": "Get league data. Returns array of LeagueObjectResponse.",
+      "method": "GET",
+      "path": "/leagues",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "leagues_match-ids_get",
+      "description": "Get match IDs for a league (including amateur leagues). Required: league_id. Returns array of string.",
+      "method": "GET",
+      "path": "/leagues/{league_id}/matchIds",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "league_id",
+          "type": "int",
+          "location": "path",
+          "description": "League ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_matches_get",
+      "description": "Get matches for a league (excluding amateur leagues). Required: league_id. Returns the MatchObjectResponse.",
+      "method": "GET",
+      "path": "/leagues/{league_id}/matches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "league_id",
+          "type": "int",
+          "location": "path",
+          "description": "League ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "leagues_teams_get",
+      "description": "Get teams for a league. Required: league_id. Returns the TeamObjectResponse.",
+      "method": "GET",
+      "path": "/leagues/{league_id}/teams",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "league_id",
+          "type": "int",
+          "location": "path",
+          "description": "League ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "live_get",
+      "description": "Get top currently ongoing live games. Returns array of LiveResponse.",
+      "method": "GET",
+      "path": "/live",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "matches_get-by-match-id",
+      "description": "Get full match data by match ID (large payload; see matches summary). Required: match_id. Returns the MatchResponse.",
+      "method": "GET",
+      "path": "/matches/{match_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "match_id",
+          "type": "int",
+          "location": "path",
+          "description": "Match id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "metadata_get",
+      "description": "Site metadata. Returns the MetadataResponse.",
+      "method": "GET",
+      "path": "/metadata",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "parsed-matches_get",
+      "description": "Get list of parsed match IDs. Optional: less_than_match_id. Returns array of ParsedMatchesResponse.",
+      "method": "GET",
+      "path": "/parsedMatches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "less_than_match_id",
+          "type": "int",
+          "location": "query",
+          "description": "Get matches with a match ID lower than this value"
+        }
+      ]
+    },
+    {
+      "name": "players_get-by-account-id",
+      "description": "Get a player profile, rank tier and computed MMR by account ID. Required: account_id. Returns the PlayersResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_counts_get",
+      "description": "Counts in categories. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns the PlayerCountsResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/counts",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_heroes_get",
+      "description": "Heroes played. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns array of PlayerHeroesResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/heroes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_histograms_get",
+      "description": "Distribution of matches in a single stat. Required: account_id, field. Optional: limit, offset, win (plus 15 more). Returns array of PlayerHistogramsResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/histograms/{field}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "location": "path",
+          "description": "Field to aggregate on",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_matches_get",
+      "description": "Matches played (full history, and supports column selection). Required: account_id. Optional: limit, offset, win (plus 16 more). Returns array of PlayerMatchesResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/matches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        },
+        {
+          "name": "project",
+          "type": "string",
+          "location": "query",
+          "description": "Fields to project (array)"
+        }
+      ]
+    },
+    {
+      "name": "players_peers_get",
+      "description": "Players played with. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns array of PlayerPeersResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/peers",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_pros_get",
+      "description": "Pro players played with. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns array of PlayerProsResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/pros",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_rankings_get",
+      "description": "Player hero rankings. Required: account_id. Returns array of PlayerRankingsResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/rankings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_ratings_get",
+      "description": "Returns a history of the player rank tier/medal changes (replaces MMR). Required: account_id.",
+      "method": "GET",
+      "path": "/players/{account_id}/ratings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_recent-matches_get",
+      "description": "Recent matches played (limited number of results). Required: account_id. Returns array of RecentMatchesGetItem.",
+      "method": "GET",
+      "path": "/players/{account_id}/recentMatches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "players_totals_get",
+      "description": "Totals in stats. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns array of PlayerTotalsResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/totals",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_wardmap_get",
+      "description": "Wards placed in matches played. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns the PlayerWardMapResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/wardmap",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_wl_get",
+      "description": "Get a player win/loss count. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns the PlayerWinLossResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/wl",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "players_wordcloud_get",
+      "description": "Words said/read in matches played. Required: account_id. Optional: limit, offset, win (plus 15 more). Returns the PlayerWordCloudResponse.",
+      "method": "GET",
+      "path": "/players/{account_id}/wordcloud",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "account_id",
+          "type": "int",
+          "location": "path",
+          "description": "Steam32 account ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to limit to"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of matches to offset start by"
+        },
+        {
+          "name": "win",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player won"
+        },
+        {
+          "name": "patch",
+          "type": "int",
+          "location": "query",
+          "description": "Patch ID, from dotaconstants"
+        },
+        {
+          "name": "game_mode",
+          "type": "int",
+          "location": "query",
+          "description": "Game Mode ID"
+        },
+        {
+          "name": "lobby_type",
+          "type": "int",
+          "location": "query",
+          "description": "Lobby type ID"
+        },
+        {
+          "name": "region",
+          "type": "int",
+          "location": "query",
+          "description": "Region ID"
+        },
+        {
+          "name": "date",
+          "type": "int",
+          "location": "query",
+          "description": "Days previous"
+        },
+        {
+          "name": "lane_role",
+          "type": "int",
+          "location": "query",
+          "description": "Lane Role ID"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        },
+        {
+          "name": "is_radiant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the player was radiant"
+        },
+        {
+          "name": "included_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs in the match (array)"
+        },
+        {
+          "name": "excluded_account_id",
+          "type": "int",
+          "location": "query",
+          "description": "Account IDs not in the match (array)"
+        },
+        {
+          "name": "with_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs on the player's team (array)"
+        },
+        {
+          "name": "against_hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero IDs against the player's team (array)"
+        },
+        {
+          "name": "significant",
+          "type": "int",
+          "location": "query",
+          "description": "Whether the match was significant for aggregation purposes."
+        },
+        {
+          "name": "having",
+          "type": "int",
+          "location": "query",
+          "description": "The minimum number of games played, for filtering hero stats"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "The field to return matches sorted by in descending order"
+        }
+      ]
+    },
+    {
+      "name": "pro-matches_get",
+      "description": "Get list of pro matches. Optional: less_than_match_id. Returns array of MatchObjectResponse.",
+      "method": "GET",
+      "path": "/proMatches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "less_than_match_id",
+          "type": "int",
+          "location": "query",
+          "description": "Get matches with a match ID lower than this value"
+        }
+      ]
+    },
+    {
+      "name": "pro-players_get",
+      "description": "Get list of pro players. Returns array of PlayerObjectResponse.",
+      "method": "GET",
+      "path": "/proPlayers",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "public-matches_get",
+      "description": "Get list of randomly sampled public matches. Optional: less_than_match_id, min_rank, max_rank. Returns array of PublicMatchesResponse.",
+      "method": "GET",
+      "path": "/publicMatches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "less_than_match_id",
+          "type": "int",
+          "location": "query",
+          "description": "Get matches with a match ID lower than this value"
+        },
+        {
+          "name": "min_rank",
+          "type": "int",
+          "location": "query",
+          "description": "Minimum rank for the matches. Ranks are represented by integers (10-15: Herald, 20-25: Guardian, 30-35: Crusader, 40-45: Archon, 50-55: Legend, 60-65: Ancient, 70-75: Divine, 80: Immortal). Each increment represents an additional star."
+        },
+        {
+          "name": "max_rank",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum rank for the matches. Ranks are represented by integers (10-15: Herald, 20-25: Guardian, 30-35: Crusader, 40-45: Archon, 50-55: Legend, 60-65: Ancient, 70-75: Divine, 80: Immortal). Each increment represents an additional star."
+        }
+      ]
+    },
+    {
+      "name": "rankings_get",
+      "description": "Top players by hero. Required: hero_id. Returns the RankingsResponse.",
+      "method": "GET",
+      "path": "/rankings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hero_id",
+          "type": "string",
+          "location": "query",
+          "description": "Hero ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "records_get-by-field",
+      "description": "Get top performances in a stat. Required: field. Returns array of RecordsResponse.",
+      "method": "GET",
+      "path": "/records/{field}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "field",
+          "type": "string",
+          "location": "path",
+          "description": "Field name to query",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "scenarios_get-item-timings",
+      "description": "Win rates for certain item timings on a hero for items that cost at least 1400 gold. Optional: item, hero_id. Returns array of ScenarioItemTimingsResponse.",
+      "method": "GET",
+      "path": "/scenarios/itemTimings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "item",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by item name e.g. 'spirit_vessel'"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        }
+      ]
+    },
+    {
+      "name": "scenarios_get-lane-roles",
+      "description": "Win rates for heroes in certain lane roles. Optional: lane_role, hero_id. Returns array of ScenarioLaneRolesResponse.",
+      "method": "GET",
+      "path": "/scenarios/laneRoles",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "lane_role",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by lane role 1-4 (Safe, Mid, Off, Jungle)"
+        },
+        {
+          "name": "hero_id",
+          "type": "int",
+          "location": "query",
+          "description": "Hero ID"
+        }
+      ]
+    },
+    {
+      "name": "scenarios_get-misc",
+      "description": "Miscellaneous team scenarios. Optional: scenario. Returns array of ScenarioMiscResponse.",
+      "method": "GET",
+      "path": "/scenarios/misc",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "scenario",
+          "type": "string",
+          "location": "query",
+          "description": "Name of the scenario (see teamScenariosQueryParams)"
+        }
+      ]
+    },
+    {
+      "name": "schema_get",
+      "description": "Get database schema. Returns array of SchemaResponse.",
+      "method": "GET",
+      "path": "/schema",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "search_players_get-search",
+      "description": "Search players by personaname. Required: query. Returns array of SearchResponse.",
+      "method": "GET",
+      "path": "/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Player name to search for (persona name, fuzzy match)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_get",
+      "description": "Get data for a team. Required: team_id. Returns the TeamObjectResponse.",
+      "method": "GET",
+      "path": "/teams/{team_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "team_id",
+          "type": "int",
+          "location": "path",
+          "description": "Team ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_list",
+      "description": "Get team data. Optional: page. Returns array of TeamObjectResponse.",
+      "method": "GET",
+      "path": "/teams",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number, zero indexed. Each page returns up to 1000 entries."
+        }
+      ]
+    },
+    {
+      "name": "teams_heroes_get",
+      "description": "Get heroes for a team. Required: team_id. Returns the TeamHeroesResponse.",
+      "method": "GET",
+      "path": "/teams/{team_id}/heroes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "team_id",
+          "type": "int",
+          "location": "path",
+          "description": "Team ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_matches_get",
+      "description": "Get matches for a team. Required: team_id. Returns the TeamMatchObjectResponse.",
+      "method": "GET",
+      "path": "/teams/{team_id}/matches",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "team_id",
+          "type": "int",
+          "location": "path",
+          "description": "Team ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "teams_players_get",
+      "description": "Get players who have played for a team. Required: team_id. Returns the TeamPlayersResponse.",
+      "method": "GET",
+      "path": "/teams/{team_id}/players",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "team_id",
+          "type": "int",
+          "location": "path",
+          "description": "Team ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "top-players_get",
+      "description": "Get list of highly ranked players. Optional: turbo. Returns array of PlayerObjectResponse.",
+      "method": "GET",
+      "path": "/topPlayers",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "turbo",
+          "type": "int",
+          "location": "query",
+          "description": "Get ratings based on turbo matches"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Player profile",
+      "command": "whois",
+      "description": "One view of a player: profile, rank, win/loss, most-played heroes and last matches, by name or account ID."
+    },
+    {
+      "name": "Bracket meta",
+      "command": "meta",
+      "description": "Hero tier list for a rank bracket or the pro scene from synced hero stats, sorted by win rate with a minimum-picks floor (run sync first; bracket 8 has no data upstream)."
+    },
+    {
+      "name": "Match summary",
+      "command": "matches summary",
+      "description": "Compact digest of one match: winner, score, duration and each player's hero, K/D/A, net worth, GPM/XPM."
+    },
+    {
+      "name": "Draft helper",
+      "command": "draft",
+      "description": "Rank hero picks against a full enemy lineup using matchup win rates."
+    },
+    {
+      "name": "Hero pool vs meta",
+      "command": "pool",
+      "description": "Compare a player's win rate on each hero against the bracket average."
+    },
+    {
+      "name": "Team form",
+      "command": "team-form",
+      "description": "Recent pro results, streak and head-to-head for a team, covering only the synced pro-match window."
+    }
+  ]
+}

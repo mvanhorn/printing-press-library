@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "opendota-sync-defaults-skip-live-and-hero-rankings-fanout",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-032021-aa9c713a",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Default sync covers heroes, hero-stats, leagues, pro-matches and pro-players only, and the per-hero /rankings dependent sync is removed. Rolling or sampled feeds (pro-matches, public-matches, parsed-matches, top-players) and per-entity reads are dropped from flatReconcileModes, so a full sync upserts them and never prunes older saved rows.",
+  "reason": "The generated default synced live and sampled feeds (live, health, public-matches) and fanned out one /rankings call per hero (~127) on every heroes sync; that burns the free-tier 2000 requests/day budget and the rankings rows have no primary key, so every parent failed to store. teams is opt-in because /teams pages through tens of thousands of rows at 1000 per page.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/opendota_sync_test.go"
+  ]
+}
