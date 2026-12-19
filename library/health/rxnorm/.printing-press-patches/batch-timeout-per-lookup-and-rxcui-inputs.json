@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "batch-timeout-per-lookup-and-rxcui-inputs",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004302-d0b9cd96",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Batch novel commands apply --timeout to each lookup rather than the whole batch, class-overlap accepts numeric RXCUIs directly, and remap --changed-only judges batch failure from every lookup, not only the displayed rows.",
+  "reason": "A single command-wide deadline cut off long --file batches at the 20 req/s RxNav ceiling; numeric RXCUIs were searched as drug names; and filtering out successful Active rows made a partial success exit as an all-failed API error.",
+  "files": [
+    "internal/cli/resolve.go",
+    "internal/cli/remap.go",
+    "internal/cli/ndc_audit.go",
+    "internal/cli/crosswalk.go",
+    "internal/cli/class_overlap.go",
+    "internal/cli/valueset.go",
+    "internal/cli/rxnav_helpers.go",
+    "internal/cli/novel_batch_test.go"
+  ],
+  "validated_outcome": "novel_batch_test.go: a 4-input resolve batch that takes ~1s succeeds under --timeout 500ms; remap --changed-only with one Active and one failed RXCUI exits 0; class-overlap 29046 18867 never calls the name search."
+}
