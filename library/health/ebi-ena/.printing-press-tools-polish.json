@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T13:32:34.894079Z",
+  "cli_dir": "\u003ccli-dir\u003e/ebi-ena-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T13:20:20.071599Z"
+  }
+}
