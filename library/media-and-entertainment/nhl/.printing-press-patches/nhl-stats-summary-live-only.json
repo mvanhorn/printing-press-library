@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "nhl-stats-summary-live-only",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035729-c31ad702",
+  "base_printing_press_version": "4.36.2",
+  "summary": "stats goalie-summary, skater-summary, and team-summary run live-only rather than reading or writing the franchises ('stats') local collection.",
+  "reason": "Generated reads passed resource 'stats' with isList=false, causing --data-source local to look up a franchise row named 'summary'. All three summaries require server-side Cayenne expressions (including gameTypeId, absent from returned rows), and skater/team summaries have no synced collection.",
+  "files": [
+    "internal/cli/stats_goalie-summary.go",
+    "internal/cli/stats_skater-summary.go",
+    "internal/cli/stats_team-summary.go",
+    "internal/cli/nhl_pr_review_test.go"
+  ],
+  "markers": [
+    "PATCH(nhl-stats-summary-live-only)"
+  ],
+  "validated_outcome": "TestStatsSummaryCommandsRejectLocalDataSource verifies --data-source local is rejected cleanly and live reads do not touch the stats franchises store."
+}

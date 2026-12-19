@@ -1,0 +1,608 @@
+name: nhl
+description: 'NHL public web API (unofficial, undocumented): standings, schedules, live scores, boxscores, play-by-play, rosters, players, and league leaders'
+version: 0.1.0
+category: media-and-entertainment
+base_url: https://api-web.nhle.com/v1
+health_check_path: /standings/now
+auth:
+  type: none
+learn:
+  ticker_patterns:
+  - ^20[0-9]{2}0[1-4][0-9]{4}$
+  entity_lookup_seeds:
+    team:
+    - canonical: TOR
+      aliases:
+      - toronto
+      - maple leafs
+      - leafs
+    - canonical: EDM
+      aliases:
+      - edmonton
+      - oilers
+    - canonical: NYR
+      aliases:
+      - rangers
+      - new york rangers
+    - canonical: BOS
+      aliases:
+      - boston
+      - bruins
+    - canonical: MTL
+      aliases:
+      - montreal
+      - canadiens
+      - habs
+resources:
+  standings:
+    description: League standings
+    endpoints:
+      now:
+        method: GET
+        path: /standings/now
+        description: Current league standings (all 32 teams with division, conference, and wildcard rank)
+        example: '  nhl-pp-cli standings now'
+        response:
+          type: object
+      get:
+        method: GET
+        path: /standings/{date}
+        description: League standings as of a date
+        params:
+        - &id001
+          name: date
+          type: string
+          required: true
+          positional: true
+          description: Date in YYYY-MM-DD
+          example: '2026-12-04'
+        example: '  nhl-pp-cli standings get 2026-12-01'
+        response:
+          type: object
+      seasons:
+        method: GET
+        path: /standings-season
+        description: Seasons with standings data and their date ranges and rules
+        example: '  nhl-pp-cli standings seasons'
+        response:
+          type: object
+  schedule:
+    description: League-wide game schedule
+    endpoints:
+      now:
+        method: GET
+        path: /schedule/now
+        description: This week's league schedule starting today
+        example: '  nhl-pp-cli schedule now'
+        response:
+          type: object
+      get:
+        method: GET
+        path: /schedule/{date}
+        description: League schedule for the week starting on a date
+        params:
+        - *id001
+        example: '  nhl-pp-cli schedule get 2026-12-04'
+        response:
+          type: object
+      calendar:
+        method: GET
+        path: /schedule-calendar/{date}
+        description: Teams playing and season context for a date
+        params:
+        - *id001
+        example: '  nhl-pp-cli schedule calendar 2026-12-04'
+        response:
+          type: object
+  scores:
+    description: Game scores (live data; never cached for long)
+    endpoints:
+      now:
+        method: GET
+        path: /score/now
+        description: Today's scores, game states, and goals
+        example: '  nhl-pp-cli scores now'
+        response:
+          type: object
+      get:
+        method: GET
+        path: /score/{date}
+        description: Scores for every game on a date
+        params:
+        - *id001
+        example: '  nhl-pp-cli scores get 2026-12-04'
+        response:
+          type: object
+      scoreboard:
+        method: GET
+        path: /scoreboard/now
+        description: Compact scoreboard for games around today
+        example: '  nhl-pp-cli scores scoreboard'
+        response:
+          type: object
+  club-schedule:
+    description: A single team's schedule
+    endpoints:
+      week:
+        method: GET
+        path: /club-schedule/{team}/week/now
+        description: A team's games this week
+        params:
+        - &id002
+          name: team
+          type: string
+          required: true
+          positional: true
+          description: Three-letter team abbreviation (e.g. TOR, EDM, NYR)
+          example: TOR
+        example: '  nhl-pp-cli club-schedule week TOR'
+        response:
+          type: object
+      month:
+        method: GET
+        path: /club-schedule/{team}/month/{month}
+        description: A team's games in a month (YYYY-MM)
+        params:
+        - *id002
+        - name: month
+          type: string
+          required: true
+          positional: true
+          description: Month as YYYY-MM
+          example: 2026-11
+        example: '  nhl-pp-cli club-schedule month TOR 2026-11'
+        response:
+          type: object
+      season:
+        method: GET
+        path: /club-schedule-season/{team}/{season}
+        description: A team's full schedule for a season
+        params:
+        - *id002
+        - &id004
+          name: season
+          type: string
+          required: true
+          positional: true
+          description: Season as YYYYYYYY (e.g. 20252026)
+          example: '20252026'
+        example: '  nhl-pp-cli club-schedule season TOR 20252026'
+        response:
+          type: object
+  games:
+    description: 'Game center: boxscore, play-by-play, summary'
+    endpoints:
+      boxscore:
+        method: GET
+        path: /gamecenter/{game_id}/boxscore
+        description: Boxscore with team totals and per-player stats
+        params:
+        - &id003
+          name: game_id
+          type: string
+          required: true
+          positional: true
+          description: NHL game ID (e.g. 2026020460; season + type + number)
+          example: '2026020460'
+        example: '  nhl-pp-cli games boxscore 2026020460'
+        response:
+          type: object
+      play-by-play:
+        method: GET
+        path: /gamecenter/{game_id}/play-by-play
+        description: Every play in a game with time, type, and coordinates
+        params:
+        - *id003
+        example: '  nhl-pp-cli games play-by-play 2026020460'
+        response:
+          type: object
+      landing:
+        method: GET
+        path: /gamecenter/{game_id}/landing
+        description: 'Game summary: scoring by period, three stars, penalties'
+        params:
+        - *id003
+        example: '  nhl-pp-cli games landing 2026020460'
+        response:
+          type: object
+      right-rail:
+        method: GET
+        path: /gamecenter/{game_id}/right-rail
+        description: 'Game side panel: season series, team stats, last-10 records'
+        params:
+        - *id003
+        example: '  nhl-pp-cli games right-rail 2026020460'
+        response:
+          type: object
+      story:
+        method: GET
+        path: /wsc/game-story/{game_id}
+        description: Game story with summary text and highlights metadata
+        params:
+        - *id003
+        example: '  nhl-pp-cli games story 2026020460'
+        response:
+          type: object
+  roster:
+    description: Team rosters and prospects
+    endpoints:
+      current:
+        method: GET
+        path: /roster/{team}/current
+        description: A team's current roster (forwards, defensemen, goalies)
+        params:
+        - *id002
+        example: '  nhl-pp-cli roster current TOR'
+        response:
+          type: object
+      season:
+        method: GET
+        path: /roster/{team}/{season}
+        description: A team's roster for a season
+        params:
+        - *id002
+        - *id004
+        example: '  nhl-pp-cli roster season TOR 20252026'
+        response:
+          type: object
+      seasons:
+        method: GET
+        path: /roster-season/{team}
+        description: Seasons a team has roster data for
+        params:
+        - *id002
+        example: '  nhl-pp-cli roster seasons TOR'
+        response:
+          type: object
+      prospects:
+        method: GET
+        path: /prospects/{team}
+        description: A team's prospects
+        params:
+        - *id002
+        example: '  nhl-pp-cli roster prospects TOR'
+        response:
+          type: object
+  club-stats:
+    description: Team skater and goalie stats
+    endpoints:
+      now:
+        method: GET
+        path: /club-stats/{team}/now
+        description: A team's current-season skater and goalie stats
+        params:
+        - *id002
+        example: '  nhl-pp-cli club-stats now TOR'
+        response:
+          type: object
+      get:
+        method: GET
+        path: /club-stats/{team}/{season}/{game_type}
+        description: A team's skater and goalie stats for a season and game type
+        params:
+        - *id002
+        - *id004
+        - name: game_type
+          type: int
+          required: true
+          positional: true
+          description: 'Game type: 2 = regular season, 3 = playoffs'
+          example: '2'
+          enum:
+          - '2'
+          - '3'
+        example: '  nhl-pp-cli club-stats get TOR 20252026 2'
+        response:
+          type: object
+      seasons:
+        method: GET
+        path: /club-stats-season/{team}
+        description: Seasons and game types a team has stats for
+        params:
+        - *id002
+        example: '  nhl-pp-cli club-stats seasons TOR'
+        response:
+          type: object
+  players:
+    description: Player profiles, game logs, and search
+    endpoints:
+      get:
+        method: GET
+        path: /player/{player_id}/landing
+        description: 'Player profile: bio, career totals, last 5 games, awards'
+        params:
+        - &id005
+          name: player_id
+          type: string
+          required: true
+          positional: true
+          description: NHL player ID (e.g. 8478402 for Connor McDavid)
+          example: '8478402'
+        example: '  nhl-pp-cli players get 8478402'
+        response:
+          type: object
+      game-log:
+        method: GET
+        path: /player/{player_id}/game-log/now
+        description: Player's game-by-game log for the current season
+        params:
+        - *id005
+        example: '  nhl-pp-cli players game-log 8478402'
+        response:
+          type: object
+      season-log:
+        method: GET
+        path: /player/{player_id}/game-log/{season}/{game_type}
+        description: Player's game log for a season and game type
+        params:
+        - *id005
+        - *id004
+        - name: game_type
+          type: int
+          required: true
+          positional: true
+          description: 'Game type: 2 = regular season, 3 = playoffs'
+          example: '2'
+          enum:
+          - '2'
+          - '3'
+        example: '  nhl-pp-cli players season-log 8478402 20252026 2'
+        response:
+          type: object
+      spotlight:
+        method: GET
+        path: /player-spotlight
+        description: Players featured by the NHL right now
+        example: '  nhl-pp-cli players spotlight'
+        response:
+          type: object
+      search:
+        method: GET
+        path: /search/player
+        base_url: https://search.d3.nhle.com/api/v1
+        description: Search players by name (active and retired)
+        example: '  nhl-pp-cli players search --q mcdavid'
+        happy_args: --q=mcdavid
+        params:
+        - name: q
+          type: string
+          required: true
+          description: Name or partial name
+          example: mcdavid
+        - name: culture
+          type: string
+          default: en-us
+          description: Locale
+        - name: limit
+          type: int
+          default: 20
+          description: Max results
+        - name: active
+          type: bool
+          description: Only active players
+        response:
+          type: array
+  leaders:
+    description: League stat leaders
+    endpoints:
+      skaters:
+        method: GET
+        path: /skater-stats-leaders/current
+        description: Current skater leaders by category
+        params: &id006
+        - &id007
+          name: categories
+          type: string
+          description: 'Comma-separated stat categories (skaters: goals, assists, points, plusMinus, goalsPp, goalsSh, toi, faceoffLeaders; goalies: wins, savePctg, goalsAgainstAverage, shutouts)'
+        - &id008
+          name: limit
+          type: int
+          description: Max leaders per category (-1 for all)
+        example: '  nhl-pp-cli leaders skaters --categories goals --limit 5'
+        happy_args: --categories=goals;--limit=5
+        response:
+          type: object
+      goalies:
+        method: GET
+        path: /goalie-stats-leaders/current
+        description: Current goalie leaders by category
+        params: *id006
+        example: '  nhl-pp-cli leaders goalies --categories wins --limit 5'
+        happy_args: --categories=wins;--limit=5
+        response:
+          type: object
+      skaters-season:
+        method: GET
+        path: /skater-stats-leaders/{season}/{game_type}
+        description: Skater leaders for a season and game type
+        params:
+        - *id004
+        - name: game_type
+          type: int
+          required: true
+          positional: true
+          description: 'Game type: 2 = regular season, 3 = playoffs'
+          example: '2'
+          enum:
+          - '2'
+          - '3'
+        - *id007
+        - *id008
+        example: '  nhl-pp-cli leaders skaters-season 20252026 2 --categories points --limit 10'
+        response:
+          type: object
+      goalies-season:
+        method: GET
+        path: /goalie-stats-leaders/{season}/{game_type}
+        description: Goalie leaders for a season and game type
+        params:
+        - *id004
+        - name: game_type
+          type: int
+          required: true
+          positional: true
+          description: 'Game type: 2 = regular season, 3 = playoffs'
+          example: '2'
+          enum:
+          - '2'
+          - '3'
+        - *id007
+        - *id008
+        example: '  nhl-pp-cli leaders goalies-season 20252026 2 --categories wins --limit 10'
+        response:
+          type: object
+  playoffs:
+    description: Playoff bracket and series
+    endpoints:
+      bracket:
+        method: GET
+        path: /playoff-bracket/{year}
+        description: Playoff bracket for the year the playoffs ended in
+        params:
+        - name: year
+          type: string
+          required: true
+          positional: true
+          description: Year (e.g. 2025)
+          example: '2025'
+        example: '  nhl-pp-cli playoffs bracket 2025'
+        response:
+          type: object
+      carousel:
+        method: GET
+        path: /playoff-series/carousel/{season}
+        description: Playoff series overview for a season
+        params:
+        - *id004
+        example: '  nhl-pp-cli playoffs carousel 20252026'
+        response:
+          type: object
+  draft:
+    description: Draft rankings and picks
+    endpoints:
+      rankings:
+        method: GET
+        path: /draft/rankings/now
+        description: Current draft prospect rankings
+        example: '  nhl-pp-cli draft rankings'
+        response:
+          type: object
+      picks:
+        method: GET
+        path: /draft/picks/{year}/{round}
+        description: Draft picks for a year and round (or 'all')
+        params:
+        - name: year
+          type: string
+          required: true
+          positional: true
+          description: Draft year
+          example: '2025'
+        - name: round
+          type: string
+          required: true
+          positional: true
+          description: Round number or all
+          example: '1'
+        example: '  nhl-pp-cli draft picks 2025 1'
+        response:
+          type: object
+  tv:
+    description: TV schedule
+    endpoints:
+      schedule:
+        method: GET
+        path: /network/tv-schedule/{date}
+        description: NHL Network TV schedule for a date
+        params:
+        - *id001
+        example: '  nhl-pp-cli tv schedule 2026-12-04'
+        response:
+          type: object
+  stats:
+    description: NHL stats REST tables (api.nhle.com/stats/rest)
+    base_url: https://api.nhle.com/stats/rest/en
+    endpoints:
+      teams:
+        method: GET
+        path: /team
+        description: All NHL teams with IDs, names, and abbreviations
+        example: '  nhl-pp-cli stats teams'
+        response:
+          type: array
+        response_path: data
+      franchises:
+        method: GET
+        path: /franchise
+        description: All franchises with first/last season
+        example: '  nhl-pp-cli stats franchises'
+        response:
+          type: array
+        response_path: data
+      seasons:
+        method: GET
+        path: /season
+        description: Every NHL season with start/end dates and game counts
+        example: '  nhl-pp-cli stats seasons'
+        response:
+          type: array
+        response_path: data
+      skater-summary:
+        method: GET
+        path: /skater/summary
+        description: Skater summary stats table with Cayenne filtering and sorting
+        example: '  nhl-pp-cli stats skater-summary --cayenne-exp ''seasonId=20252026 and gameTypeId=2'' --limit 10'
+        happy_args: --cayenne-exp=seasonId=20252026 and gameTypeId=2;--limit=5
+        params: &id009
+        - name: cayenneExp
+          flag_name: cayenne-exp
+          type: string
+          description: Cayenne filter expression, e.g. seasonId=20252026 and gameTypeId=2
+          example: seasonId=20252026 and gameTypeId=2
+          required: true
+        - name: sort
+          type: string
+          description: Sort field such as points (pair with dir), or the API JSON sort array [{"property":"points","direction":"DESC"}]; the CLI exposes this as a repeatable --sort field[:ASC|DESC]
+        - name: dir
+          type: string
+          description: 'Sort direction: ASC or DESC'
+          enum:
+          - ASC
+          - DESC
+        - name: limit
+          type: int
+          description: Max rows (-1 for all)
+        - name: start
+          type: int
+          description: Row offset
+        response:
+          type: array
+        response_path: data
+      goalie-summary:
+        method: GET
+        path: /goalie/summary
+        description: Goalie summary stats table with Cayenne filtering and sorting
+        example: '  nhl-pp-cli stats goalie-summary --cayenne-exp ''seasonId=20252026 and gameTypeId=2'' --limit 10'
+        happy_args: --cayenne-exp=seasonId=20252026 and gameTypeId=2;--limit=5
+        params: *id009
+        response:
+          type: array
+        response_path: data
+      team-summary:
+        method: GET
+        path: /team/summary
+        description: Team summary stats table with Cayenne filtering and sorting
+        example: '  nhl-pp-cli stats team-summary --cayenne-exp ''seasonId=20252026 and gameTypeId=2'''
+        happy_args: --cayenne-exp=seasonId=20252026 and gameTypeId=2
+        params: *id009
+        response:
+          type: array
+        response_path: data
+      glossary:
+        method: GET
+        path: /glossary
+        description: Stat abbreviation glossary
+        example: '  nhl-pp-cli stats glossary'
+        response:
+          type: array
+        response_path: data

@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "nhl-pp-mcp",
+  "display_name": "NHL",
+  "version": "0.1.0",
+  "description": "Every NHL standings, schedule, score, boxscore, roster, and player stat in one keyless CLI, plus playoff-race math and matchup answers the raw API can't give.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/nhl-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/nhl-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
