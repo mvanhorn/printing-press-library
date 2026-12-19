@@ -1,0 +1,55 @@
+version: 2
+project_name: osv-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: osv-pp-cli
+    main: ./cmd/osv-pp-cli
+    binary: osv-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/developer-tools/osv/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: osv-pp-mcp
+    main: ./cmd/osv-pp-mcp
+    binary: osv-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: osv-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Audit lockfiles against OSV.dev from the terminal: minimum safe versions, severity gates, and lockfile diffs without running any project tooling."
+    install: |
+      bin.install "osv-pp-cli"
+      bin.install "osv-pp-mcp"
