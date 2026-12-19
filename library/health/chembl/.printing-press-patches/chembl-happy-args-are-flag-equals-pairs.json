@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "chembl-happy-args-are-flag-equals-pairs",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004141-1bba55bb",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Live-dogfood fixtures for filtered list commands are written as --flag=value pairs separated by semicolons, never as one space-joined flag string.",
+  "reason": "The generator copied each spec example's flags into pp:happy-args as a single token, so the live matrix passed '--target CHEMBL203 --min-pchembl 9' as one unknown flag and every filtered list command exited 2.",
+  "files": [
+    "internal/cli/activity_list.go",
+    "internal/cli/assay_list.go",
+    "internal/cli/document_list.go",
+    "internal/cli/drug-indication_list.go",
+    "internal/cli/drug-warning_list.go",
+    "internal/cli/drug_list.go",
+    "internal/cli/mechanism_list.go",
+    "internal/cli/molecule_list.go",
+    "internal/cli/target_list.go",
+    "internal/cli/promoted_molecule-form.go",
+    "internal/cli/promoted_target-relation.go"
+  ],
+  "validated_outcome": "Full live dogfood 332/332 after the rewrite (33 failures before)."
+}

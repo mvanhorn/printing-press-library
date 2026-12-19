@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/chembl-pp-cli
+/chembl-pp-cli.exe
+/chembl-pp-mcp
+/chembl-pp-mcp.exe
+/bin/
+/build/
+/dist/

@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "chembl-pp-mcp",
+  "display_name": "ChEMBL",
+  "version": "0.1.0",
+  "description": "Core ChEMBL read endpoints plus compound and target dossiers that join molecules, bioactivities, mechanisms and indications in one call.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/chembl-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/chembl-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
