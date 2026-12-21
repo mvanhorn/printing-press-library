@@ -109,8 +109,7 @@ func newDiagramRenderCmd(flags *rootFlags) *cobra.Command {
 			if flags.asJSON || flags.csv || flags.compact || flags.plain || flags.selectFields != "" {
 				return usageErr(fmt.Errorf("binary response cannot be rendered as structured output; redirect stdout or use --deliver file:<path>"))
 			}
-			_, err = cmd.OutOrStdout().Write(data)
-			return err
+			return writeBinaryStdout(cmd.OutOrStdout(), data)
 		},
 	}
 	cmd.Flags().StringVar(&flagFormat, "format", "", "Override output format. (one of: svg, png, jpeg, pdf) (default: svg)")

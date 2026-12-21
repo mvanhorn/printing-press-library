@@ -233,8 +233,7 @@ func newQrcodePromotedCmd(flags *rootFlags) *cobra.Command {
 				}
 				return printOutputWithFlagsMeta(cmd.OutOrStdout(), data, flags, map[string]any{"source": "live"}, nil)
 			}
-			_, err = cmd.OutOrStdout().Write(data)
-			return err
+			return writeBinaryStdout(cmd.OutOrStdout(), data)
 		},
 	}
 	cmd.Flags().BoolVar(&flagIsAsync, "is-async", false, "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET /v1/jobs/{id}`. (default: false)")

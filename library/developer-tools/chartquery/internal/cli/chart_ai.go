@@ -177,8 +177,7 @@ func newChartAiCmd(flags *rootFlags) *cobra.Command {
 			if flags.asJSON || flags.csv || flags.compact || flags.plain || flags.selectFields != "" {
 				return usageErr(fmt.Errorf("binary response cannot be rendered as structured output; redirect stdout or use --deliver file:<path>"))
 			}
-			_, err = cmd.OutOrStdout().Write(data)
-			return err
+			return writeBinaryStdout(cmd.OutOrStdout(), data)
 		},
 	}
 	cmd.Flags().BoolVar(&flagIsAsync, "is-async", false, "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET /v1/jobs/{id}`. (default: false)")

@@ -96,6 +96,22 @@ func binaryDeliverPayload(body []byte) (raw []byte, contentType string) {
 	return body, ""
 }
 
+// writeBinaryStdout writes decoded media bytes so `> chart.png` produces an
+// image. A webhook/spacefast capture buffer keeps the JSON envelope its sinks
+// already expect.
+func writeBinaryStdout(w io.Writer, data []byte) error {
+	raw, _ := binaryDeliverPayload(data)
+	if mw, ok := w.(*mirrorWriter); ok {
+		if _, err := mw.primary.Write(raw); err != nil {
+			return err
+		}
+		_, err := mw.copy.Write(data)
+		return err
+	}
+	_, err := w.Write(raw)
+	return err
+}
+
 type binaryDeliverReceipt struct {
 	Delivered   bool   `json:"delivered"`
 	Sink        string `json:"sink"`
