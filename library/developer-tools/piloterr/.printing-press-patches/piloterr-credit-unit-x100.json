@@ -4,7 +4,7 @@
   "base_run_id": "20261205-100754-751e4206",
   "base_printing_press_version": "4.35.6",
   "id": "piloterr-credit-unit-x100",
-  "summary": "Endpoint prices, workflow cost ranges, credit caps in examples and help text moved to Piloterr's new credit unit. Prices come from Piloterr's OpenAPI (app.piloterr.com/openapi): most are 100 times the old figure (1/2/3 become 100/200/300); 15 endpoints were repriced (Walmart Search, Micromania, Oscaro, Rexel and SnapEDA 100; Immowelt property and Fiverr profile 200; SeLoger, RS Online and Glassdoor job 300).",
+  "summary": "Endpoint prices, workflow cost ranges, credit caps in examples and help text moved to Piloterr's new credit unit. Prices come from Piloterr's OpenAPI (app.piloterr.com/openapi): most are 100 times the old figure (1/2/3 become 100/200/300); 15 endpoints were repriced (Walmart Search, Micromania, Oscaro, Rexel and SnapEDA 100; Immowelt property and Fiverr profile 200; SeLoger, RS Online and Glassdoor job 300). Local request history and enrichment totals recorded in the old unit are converted when the store opens.",
   "reason": "Piloterr changed its credit unit; cost, batch --max-credits and the usage balance comparison must use the same scale as the /v2/usage meter.",
   "files": [
     "internal/cli/piloterr_catalog.go",
@@ -18,10 +18,14 @@
     "internal/mcp/code_orch.go",
     "spec.json",
     "internal/cli/walmart_search.go",
-    "tools-manifest.json"
+    "tools-manifest.json",
+    "internal/store/extras.go",
+    "README.md",
+    "SKILL.md"
   ],
   "markers": [
     "Credits: 100",
-    "**Credit cost:** 100 credits per call"
+    "**Credit cost:** 100 credits per call",
+    "SET credits = credits * 100"
   ]
 }

@@ -193,7 +193,7 @@ Do not use this CLI for:
 **walmart** — Get and search walmart
 
 - `piloterr-pp-cli walmart product` — One Walmart product page from a /ip/ URL: price, rating, seller and fulfilment (200 credits).
-- `piloterr-pp-cli walmart search` — Search Walmart.com products: price, rating and seller (200 credits).
+- `piloterr-pp-cli walmart search` — Search Walmart.com products: price, rating and seller (100 credits).
 
 **website** — Fetch, render and analyse web pages
 

@@ -512,9 +512,9 @@ Get and search walmart
 - **`piloterr-pp-cli walmart product`** - One Walmart product page from a /ip/ URL: price, rating, seller and fulfilment (200 credits).
 
 **Credit cost:** 200 credits per call
-- **`piloterr-pp-cli walmart search`** - Search Walmart.com products: price, rating and seller (200 credits).
+- **`piloterr-pp-cli walmart search`** - Search Walmart.com products: price, rating and seller (100 credits).
 
-**Credit cost:** 200 credits per call
+**Credit cost:** 100 credits per call
 
 ### website
 

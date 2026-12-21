@@ -13,7 +13,7 @@
     "type": "api_key",
     "api_key_available": true
   },
-  "source_fingerprint": "8a6937ce383710f1ee7a9a8aa2e7c845586b8a39b5a3cc917c664e44173f6164",
+  "source_fingerprint": "dd6b4981fdf18a41f6cd1f4ed415670f87515aa60e2b7310f6cc672b8b48f7ad",
   "source_files": {
     "cmd/piloterr-pp-cli/main.go": "3c7136f1c7063053a57f71dc2399d4d368454dd6a2a74c375fd5a9c436cff2f0",
     "cmd/piloterr-pp-mcp/http_auth_test.go": "af47107fdddcb02e358d15a8f67d57288e16a03825307ad06f499cd948ebdec6",
@@ -81,6 +81,7 @@
     "internal/cli/local_data.go": "6cba45d41e0eb0bb03aca76aea21849c1cd90986b116c3c3dc84a72f7d9c3fcf",
     "internal/cli/piloterr_catalog.go": "3e7b7dfbe968626f7b74c24789106663e8470787b472e9fc96b04c1f92d1233a",
     "internal/cli/piloterr_core.go": "8c17e1f9c187e7f8b99be3e4cb3443e10d7bb64734a42267dfb17434890565f6",
+    "internal/cli/piloterr_credit_unit_test.go": "e401c4b62142108e8e05d1a0ba216a97265de1e09d3636d6ea8082cd2ee15f2c",
     "internal/cli/piloterr_http_test.go": "3699b8189eb20aecb1844f93d5cb06ed61d89bb9efdd40b9dcac0a2287c9f1bf",
     "internal/cli/piloterr_novel_test.go": "a8c3797c397584ea25b72b246b65e0622062b65bd7beec3d75b6f243c42107d3",
     "internal/cli/piloterr_util.go": "325f656a8e8d04f11be29c5e08071faefd9252e2707931df42548f19c1f080be",
@@ -267,7 +268,7 @@
     "internal/store/candidates_test.go": "b44b18e047fca4ce399d6ac988e1e0abe14b9de7a12b3abda32f30eb7b4799a5",
     "internal/store/events.go": "59734c1d3200ccf86499637b0c6b8883578efd875dc4604ac739249603ca2303",
     "internal/store/events_test.go": "01318afb47a7d690f9fb93d06c7f53de0b716d4e7c1c5bb06bb9fa5e3a82d274",
-    "internal/store/extras.go": "9147be92bb19680e78b6e2279bdd8be2e7979702af4dd7af1a13dcdbafa7cb37",
+    "internal/store/extras.go": "a9ea2a0cf52eb0593d834a5f985e06af13f271a3dfdfc4c24cc0a3c98659d3b1",
     "internal/store/learnings.go": "01b259fad93a76e6ffb9f03495c40515f9c921865aff0f96c05ce0786c159061",
     "internal/store/learnings_test.go": "935a1004124071e2728d350d6421b775c8f4fde470a553393111e206e9f8dc3d",
     "internal/store/playbooks.go": "9d454e7db7e953084e3d7aeb9468ac105314d67884f657bbc6ac804ea2b25477",

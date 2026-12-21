@@ -9679,7 +9679,7 @@
     "/v2/walmart/search": {
       "get": {
         "summary": "Walmart Search",
-        "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering.\n\n**Credit cost:** 200 credits per call",
+        "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering.\n\n**Credit cost:** 100 credits per call",
         "operationId": "walmart-search",
         "security": [
           {

@@ -75,6 +75,15 @@ func (s *Store) migrateExtras(ctx context.Context, conn *sql.Conn) error {
 			credits INTEGER NOT NULL DEFAULT 0,
 			updated_at TEXT NOT NULL DEFAULT ''
 		)`,
+		// Piloterr multiplied its credit unit by 100 in December 2026. Rows
+		// written before that hold the old unit, so convert them or history
+		// --credits adds the two units together. One call cost 1 to 3 old
+		// credits and costs 100 or more now, so the value tells the units
+		// apart and a converted row never matches again.
+		`UPDATE piloterr_requests SET credits = credits * 100 WHERE credits BETWEEN 1 AND 3`,
+		// A profile's total is a sum over its enrich runs, 7 old credits each
+		// at most; every new-unit total is 100 or more.
+		`UPDATE piloterr_companies SET credits = credits * 100 WHERE credits BETWEEN 1 AND 99`,
 	}
 	for _, m := range migrations {
 		if _, err := conn.ExecContext(ctx, m); err != nil {
