@@ -56,6 +56,9 @@ Your plan tier is not readable, so the default prices every variant at the
 most expensive tier it is offered on; --tier picks one tier. Image models that
 cost no credits are listed under free_models (they draw on a daily image
 quota instead); free upscale steps such as 2K are not models and are left out.
+The table hides price points the balance cannot buy even once (0 clips) and
+says how many it hid; --all shows them. JSON keeps every row and marks each
+with affordable.
 
 Use this command to see what the current balance buys on each available model
 and what expires at the next refresh. Do NOT use it to price a specific queue
@@ -117,11 +120,11 @@ file; use 'queue estimate' instead.`, "\n"),
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), report, flags)
 			}
-			return renderRunway(cmd, report)
+			return renderRunway(cmd, report, flagAll)
 		},
 	}
 	cmd.Flags().StringVar(&flagTier, "tier", "max", "Plan tier to price at: 1, 2, 3, or max (most expensive offered tier, the default)")
-	cmd.Flags().BoolVar(&flagAll, "all", false, "Include models that are unavailable or not in your plan's entitlements")
+	cmd.Flags().BoolVar(&flagAll, "all", false, "Include models that are unavailable or not in your plan's entitlements, and show price points above your balance in the table")
 	cmd.Flags().StringVar(&flagModel, "model", "", "Only models whose name or family key contains this text (e.g. omni, veo)")
 	return cmd
 }
@@ -141,7 +144,24 @@ func runwayRetirements(models []flowrpc.Model, now time.Time) []string {
 	return out
 }
 
-func renderRunway(cmd *cobra.Command, r runwayReport) error {
+// runwayVisibleRows drops the rows the balance cannot buy once unless all is
+// set, and says how many it dropped. JSON output never filters.
+func runwayVisibleRows(rows []runwayRow, all bool) (shown []runwayRow, hidden int) {
+	if all {
+		return rows, 0
+	}
+	shown = make([]runwayRow, 0, len(rows))
+	for _, row := range rows {
+		if row.Affordable {
+			shown = append(shown, row)
+		} else {
+			hidden++
+		}
+	}
+	return shown, hidden
+}
+
+func renderRunway(cmd *cobra.Command, r runwayReport, showAll bool) error {
 	w := cmd.OutOrStdout()
 	fmt.Fprintf(w, "Balance: %d credits", r.Balance)
 	if r.Expiry.RefreshAt != "" {
@@ -154,12 +174,15 @@ func renderRunway(cmd *cobra.Command, r runwayReport) error {
 		fmt.Fprintf(w, "Tier: %s\n", sanitizeTerm(r.Tier))
 	}
 	fmt.Fprintln(w)
+	shown, hidden := runwayVisibleRows(r.Models, showAll)
 	if len(r.Models) == 0 {
 		fmt.Fprintln(w, "No paid model variants match.")
+	} else if len(shown) == 0 {
+		fmt.Fprintln(w, "Your balance does not buy a clip on any paid model variant.")
 	} else {
 		tw := newTabWriter(w)
 		fmt.Fprintln(tw, "MODEL\tDURATION\tRES\tCOST\tCLIPS\tSECONDS\tLEFTOVER")
-		for _, row := range r.Models {
+		for _, row := range shown {
 			dur := "-"
 			if row.DurationSec > 0 {
 				dur = fmt.Sprintf("%ds", row.DurationSec)
@@ -171,6 +194,13 @@ func renderRunway(cmd *cobra.Command, r runwayReport) error {
 			fmt.Fprintf(tw, "%s\t%s\t%s\t%d\t%d\t%d\t%d\n", sanitizeTerm(row.Model), dur, sanitizeTerm(res), row.Cost, row.Clips, row.Seconds, row.Leftover)
 		}
 		_ = tw.Flush()
+	}
+	if hidden > 0 {
+		noun := "options"
+		if hidden == 1 {
+			noun = "option"
+		}
+		fmt.Fprintf(w, "%d %s above your balance hidden (use --all)\n", hidden, noun)
 	}
 	if len(r.FreeModels) > 0 {
 		fmt.Fprintf(w, "\nNo credit cost (daily image quota instead): %s\n", sanitizeTerm(strings.Join(r.FreeModels, ", ")))

@@ -6,6 +6,7 @@ package cli
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -195,10 +196,11 @@ queue file. The file is created when missing; items get ids item-001, item-002,
 rejected. Prices are not checked here: run 'queue estimate' on the file.
 
 stdin lines look like:
-  {"id":"shot-1","kind":"video","model":"veo_3_1_fast","duration_s":8,"count":1,"prompt":"..."}`,
+  {"id":"shot-1","kind":"video","model":"veo_3_1_t2v_lite","duration_s":8,"count":1,"prompt":"..."}`,
 		Example: strings.Trim(`
-  flow-pp-cli queue add --file shots.json --kind video --model veo_3_1_fast --duration 8 --prompt "Slow dolly over a foggy harbor at dawn"
-  flow-pp-cli queue add shots.json --kind image --model imagen_4 --count 4 --prompt "Product shot of a ceramic mug on linen"
+  flow-pp-cli queue add --file shots.json --kind video --model veo_3_1_t2v_lite --duration 8 --prompt "Slow dolly over a foggy harbor at dawn"
+  flow-pp-cli queue add shots.json --kind video --model macaron_cookie_t2v_6s --duration 6 --prompt "Gulls circling a lighthouse"
+  flow-pp-cli queue add shots.json --kind image --model BELUGA --count 4 --prompt "Product shot of a ceramic mug on linen"
   cat shots.jsonl | flow-pp-cli queue add --file shots.json --stdin --project 3f2a9c1e-5b7d-4e8f-a012-6c4d8e9f0b21`, "\n"),
 		// No mcp:local-write: these write user-visible files at a path the
 		// caller picks (and handoff can open a browser), so MCP hosts must
@@ -352,6 +354,10 @@ type handoffView struct {
 	DryRun          bool          `json:"dry_run,omitempty"`
 	Success         bool          `json:"success,omitempty"`
 	Note            string        `json:"note,omitempty"`
+	// Warnings names items whose model does not resolve to one priced
+	// variant in the cached catalog (the same check as queue estimate).
+	Warnings    []string `json:"warnings,omitempty"`
+	CatalogNote string   `json:"catalog_note,omitempty"`
 }
 
 func flowProjectURL(projectID string) string {
@@ -422,6 +428,7 @@ func handoffPlan(q *QueueFile, idx []int) ([]handoffItem, handoffPacing) {
 func newFlowQueueHandoffCmd(flags *rootFlags) *cobra.Command {
 	var file, itemList string
 	var open bool
+	var strict bool
 	cmd := &cobra.Command{
 		Use:   "handoff [file]",
 		Short: "Hand pending queue items to Flow in your browser, in submit order",
@@ -431,11 +438,17 @@ pending items' prompts in submit order with a pacing note (at most 8 submits
 in 120 s), marks those items handed_off in the queue file, and records the
 handoff locally so 'pace' can count it. --open also launches the default
 browser at the project. --dry-run shows the same plan and changes nothing.
-After generating, run 'queue collect' to attach the results.`,
+After generating, run 'queue collect' to attach the results.
+
+Before printing, each item is checked against the cached model catalog (the
+same check as 'queue estimate'): an unknown model, an ambiguous variant or a
+duration the model does not offer gets a warning. --strict refuses the
+handoff instead. Without a cached catalog the check is skipped with a note.`,
 		Example: strings.Trim(`
   flow-pp-cli queue handoff --file shots.json
   flow-pp-cli queue handoff shots.json --items item-001,item-002 --open
-  flow-pp-cli queue handoff --file shots.json --dry-run --json`, "\n"),
+  flow-pp-cli queue handoff --file shots.json --dry-run --json
+  flow-pp-cli queue handoff shots.json --strict`, "\n"),
 		// No mcp:local-write: these write user-visible files at a path the
 		// caller picks (and handoff can open a browser), so MCP hosts must
 		// prompt and the read-only MCP mode must not expose them.
@@ -458,22 +471,23 @@ After generating, run 'queue collect' to attach the results.`,
 				return writeHarnessRefusal(cmd.OutOrStdout(), flags, "launch browser for queue "+path)
 			}
 			if dryRunOK(flags) {
-				return queueHandoffApply(cmd, flags, path, itemList, open)
+				return queueHandoffApply(cmd, flags, path, itemList, open, strict)
 			}
 			return withQueueLock(path, func() error {
-				return queueHandoffApply(cmd, flags, path, itemList, open)
+				return queueHandoffApply(cmd, flags, path, itemList, open, strict)
 			})
 		},
 	}
 	cmd.Flags().StringVar(&file, "file", "", "Queue file (default "+DefaultQueueFile+"; a positional path works too)")
 	cmd.Flags().StringVar(&itemList, "items", "", "Comma-separated item ids to hand off (default: every pending item)")
 	cmd.Flags().BoolVar(&open, "open", false, "Also open the project page in the default browser")
+	cmd.Flags().BoolVar(&strict, "strict", false, "Refuse the handoff when any item fails the catalog check")
 	return cmd
 }
 
 // queueHandoffApply plans the handoff and, unless this is a dry run, marks
 // the items and records the events; the caller holds the queue lock.
-func queueHandoffApply(cmd *cobra.Command, flags *rootFlags, path, itemList string, open bool) error {
+func queueHandoffApply(cmd *cobra.Command, flags *rootFlags, path, itemList string, open, strict bool) error {
 	q, err := loadQueueFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -501,6 +515,10 @@ func queueHandoffApply(cmd *cobra.Command, flags *rootFlags, path, itemList stri
 		view.Note = strings.TrimSpace("nothing pending in " + path + "; " + view.Note)
 		view.DryRun, view.Success = flags.dryRun, flags.dryRun
 		return printHandoff(cmd, flags, view)
+	}
+	view.Warnings, view.CatalogNote = checkHandoffItems(cmd.Context(), q, idx, path)
+	if strict && len(view.Warnings) > 0 {
+		return usageErr(fmt.Errorf("queue handoff --strict: %d item(s) fail the catalog check, nothing was handed off:\n  %s", len(view.Warnings), strings.Join(view.Warnings, "\n  ")))
 	}
 	if dryRunOK(flags) {
 		view.DryRun, view.Success = true, true
@@ -551,7 +569,7 @@ func saveHandoffEvents(s *store.Store, q *QueueFile, idx []int, at string) error
 		if err != nil {
 			return err
 		}
-		if err := s.Upsert(handoffEventType, at+"|"+it.ID, b); err != nil {
+		if err := kvPut(s, handoffEventType, at+"|"+it.ID, b); err != nil {
 			return err
 		}
 	}
@@ -563,6 +581,12 @@ func printHandoff(cmd *cobra.Command, flags *rootFlags, view handoffView) error 
 		return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 	}
 	w := cmd.OutOrStdout()
+	for _, warn := range view.Warnings {
+		fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", sanitizeTerm(warn))
+	}
+	if view.CatalogNote != "" {
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: %s\n", sanitizeTerm(view.CatalogNote))
+	}
 	if view.DryRun {
 		fmt.Fprintln(w, "dry-run: nothing marked or recorded")
 	}
@@ -604,4 +628,35 @@ func flowOpenBrowser(u string) error {
 	}
 	go func() { _ = c.Wait() }()
 	return nil
+}
+
+// checkHandoffItems runs queue estimate's model check on the items about to
+// be handed off, against the cached catalog (handoff stays local). It
+// returns one warning per item that does not resolve to a single offered
+// variant, or a note when no catalog is cached.
+func checkHandoffItems(ctx context.Context, q *QueueFile, idx []int, path string) (warnings []string, note string) {
+	skipped := "model check skipped: no cached model catalog; run 'flow-pp-cli queue estimate " + path + "' (it caches the catalog and prices the queue)"
+	s, _, exists, err := localStore(ctx)
+	if err != nil || !exists {
+		return nil, skipped
+	}
+	defer s.Close()
+	snap, ok := loadCatalogSnapshot(s)
+	if !ok {
+		return nil, skipped
+	}
+	cat := newPriceCatalog(snap.Models)
+	for _, i := range idx {
+		it := q.Items[i]
+		problem := ""
+		if strings.TrimSpace(it.Model) == "" {
+			problem = "item has no model"
+		} else if r := cat.resolveVariant(it.Model, it.DurationSec, "max"); r.Status != resResolved {
+			problem = r.Note
+		}
+		if problem != "" {
+			warnings = append(warnings, fmt.Sprintf("%s: %s; run 'flow-pp-cli queue estimate %s'", it.ID, problem, path))
+		}
+	}
+	return warnings, ""
 }

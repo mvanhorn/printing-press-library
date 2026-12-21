@@ -8,8 +8,8 @@
     {
       "id": "shot-01",
       "kind": "video",
-      "model": "macaron_cookie_t2v_8s",
-      "duration_s": 8,
+      "model": "macaron_cookie_t2v_6s",
+      "duration_s": 6,
       "count": 1,
       "prompt": "Slow dolly-in on a lighthouse at dusk, waves breaking on the rocks",
       "status": "pending",
@@ -18,7 +18,7 @@
     {
       "id": "shot-02",
       "kind": "video",
-      "model": "veo_3_1_lite",
+      "model": "veo_3_1_t2v_lite",
       "duration_s": 8,
       "count": 2,
       "prompt": "Aerial shot of a fishing village at sunrise, gulls circling",
@@ -28,7 +28,7 @@
     {
       "id": "still-01",
       "kind": "image",
-      "model": "Nano Banana 3",
+      "model": "BELUGA",
       "count": 2,
       "prompt": "Poster frame: the lighthouse keeper's lantern on a wooden table",
       "status": "pending",

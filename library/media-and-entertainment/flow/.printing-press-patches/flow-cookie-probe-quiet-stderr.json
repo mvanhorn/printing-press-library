@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261221-141547-8abd17d7",
+  "base_printing_press_version": "4.36.3",
+  "id": "flow-cookie-probe-quiet-stderr",
+  "summary": "The Python cookie-tool probe captures the child's stderr and reports only its last line; doctor's cookie_tool field becomes one 'not found (optional; install one of: ...)' note.",
+  "reason": "With pycookiecheat missing, doctor and auth login printed a full Python ModuleNotFoundError traceback to the terminal.",
+  "files": [
+    "internal/cli/auth.go",
+    "internal/cli/doctor.go"
+  ],
+  "call_sites": [
+    "lastStderrLine(stderr.String())",
+    "report[\"cookie_tool\"] = cookieToolMissingNote()"
+  ],
+  "validated_outcome": "go test ./internal/cli -run TestCookieProbeHidesTraceback passes: a failing import writes nothing to os.Stderr and the error carries only the ModuleNotFoundError line; the doctor note names pip/brew/cargo install options and the native macOS reader."
+}

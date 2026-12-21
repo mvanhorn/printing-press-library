@@ -110,6 +110,12 @@ func withFlowStore(fn func(*store.Store) error) error {
 		if err := cleanStoredMediaURLsFn(s); err != nil {
 			flowStoreWarnLocked(&mediaURLCleanupError{err: err})
 		}
+		// Bookkeeping rows an older version wrote to resources move to
+		// flow_internal (out of search); readers still see them if this
+		// fails, so it is only a warning.
+		if err := moveLegacyInternalRows(s); err != nil {
+			flowStoreWarnLocked(fmt.Errorf("moving bookkeeping rows out of the search index: %w", err))
+		}
 		flowRecorder.store, flowRecorder.path = s, path
 	}
 	return fn(flowRecorder.store)
@@ -240,7 +246,7 @@ func saveMediaListing(s *store.Store, projectID string, at time.Time) error {
 	if err != nil {
 		return err
 	}
-	return s.Upsert(mediaListingType, projectID, b)
+	return kvPut(s, mediaListingType, projectID, b)
 }
 
 // loadMediaListings returns project id -> last successful listing time.
@@ -249,7 +255,7 @@ func loadMediaListings(s *store.Store) (map[string]time.Time, error) {
 	if s == nil {
 		return out, nil
 	}
-	err := s.ListScan(mediaListingType, func(id string, data json.RawMessage) bool {
+	err := kvScan(s, mediaListingType, func(id string, data json.RawMessage) bool {
 		var row struct {
 			ProjectID string `json:"project_id"`
 			ListedAt  string `json:"listed_at"`
@@ -274,7 +280,7 @@ func saveCreditSnapshot(s *store.Store, c flowrpc.Credits, at time.Time) error {
 	if err != nil {
 		return err
 	}
-	return s.Upsert(creditSnapshotType, snap.CapturedAt, b)
+	return kvPut(s, creditSnapshotType, snap.CapturedAt, b)
 }
 
 // saveMedia upserts one media record. Signed media URLs are bearer links
@@ -301,14 +307,14 @@ func saveMedia(s *store.Store, m flowrpc.Media, at time.Time) error {
 		return nil
 	}
 	key := m.ID + "|" + m.Status
-	if _, err := s.Get(mediaHistoryType, key); err == nil {
+	if _, err := kvGet(s, mediaHistoryType, key); err == nil {
 		return nil // first sighting already recorded
 	}
 	h, _ := json.Marshal(map[string]any{
 		"id": m.ID, "workflow_id": m.WorkflowID, "status": m.Status,
 		"status_code": m.StatusCode, "seen_at": at.Format(time.RFC3339Nano),
 	})
-	return s.Upsert(mediaHistoryType, key, h)
+	return kvPut(s, mediaHistoryType, key, h)
 }
 
 const (
@@ -345,7 +351,7 @@ var urlInIndexRE = regexp.MustCompile(`[A-Za-z][A-Za-z0-9+.-]*://[^\s"'<>]*`)
 // data, NULLs the typed URL columns, removes URLs from every media FTS
 // row, and writes the marker last. Any error rolls all of it back.
 func cleanStoredMediaURLs(s *store.Store) error {
-	if _, err := s.Get(flowStoreMetaType, mediaURLCleanupMarker); err == nil {
+	if _, err := kvGet(s, flowStoreMetaType, mediaURLCleanupMarker); err == nil {
 		return nil
 	}
 	ctx := context.Background()
@@ -402,10 +408,7 @@ func cleanStoredMediaURLs(s *store.Store) error {
 			return fmt.Errorf("search index: %w", err)
 		}
 	}
-	now := time.Now().UTC().Format(time.RFC3339)
-	if _, err := tx.Exec(`INSERT INTO resources (id, resource_type, data, synced_at, updated_at) VALUES (?, ?, ?, ?, ?)
-		ON CONFLICT(resource_type, id) DO UPDATE SET data = excluded.data, synced_at = excluded.synced_at, updated_at = excluded.updated_at`,
-		mediaURLCleanupMarker, flowStoreMetaType, `{"done":true}`, now, now); err != nil {
+	if err := kvPutTx(tx, flowStoreMetaType, mediaURLCleanupMarker, []byte(`{"done":true}`)); err != nil {
 		return fmt.Errorf("marker: %w", err)
 	}
 	return tx.Commit()
@@ -414,7 +417,7 @@ func cleanStoredMediaURLs(s *store.Store) error {
 // loadCreditSnapshots returns recorded balance reads, oldest first.
 func loadCreditSnapshots(s *store.Store) ([]CreditSnapshot, error) {
 	out := make([]CreditSnapshot, 0)
-	err := s.ListScan(creditSnapshotType, func(_ string, data json.RawMessage) bool {
+	err := kvScan(s, creditSnapshotType, func(_ string, data json.RawMessage) bool {
 		var c CreditSnapshot
 		if json.Unmarshal(data, &c) == nil {
 			out = append(out, c)

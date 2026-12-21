@@ -266,10 +266,11 @@ func (c *priceCatalog) resolveVariant(model string, durationSec int, tier string
 	}
 	if r.CostMin != r.CostMax {
 		r.Status = resAmbiguousVariant
+		sort.SliceStable(ps, func(i, j int) bool { return ps[i].cost > ps[j].cost })
 		for _, p := range ps {
-			r.Candidates = append(r.Candidates, fmt.Sprintf("%s=%d", p.v.Key, p.cost))
+			r.Candidates = append(r.Candidates, fmt.Sprintf("%s (%d)", p.v.Key, p.cost))
 		}
-		r.Note = fmt.Sprintf("%s has %d variants for this item at different prices (%d-%d credits); set the item's model to one variant key", m.Name, len(ps), r.CostMin, r.CostMax)
+		r.Note = fmt.Sprintf("%s has %d variants for this item at different prices (%d-%d credits); set model to one of: %s", m.Name, len(ps), r.CostMin, r.CostMax, strings.Join(r.Candidates, ", "))
 		return r
 	}
 	r.Status, r.Variant, r.UnitCost, r.TierUsed = resResolved, ps[0].v, ps[0].cost, ps[0].tier
@@ -376,6 +377,7 @@ type runwayRow struct {
 	Cost        int      `json:"cost"`
 	Tier        string   `json:"tier"`
 	Clips       int      `json:"clips"`
+	Affordable  bool     `json:"affordable"` // false when the balance buys no clip at this price
 	Seconds     int      `json:"seconds,omitempty"`
 	Leftover    int      `json:"leftover_credits"`
 	Entitled    string   `json:"entitled"`
@@ -448,7 +450,7 @@ func buildRunway(balance int, models []flowrpc.Model, ent entitlementSet, opts r
 				clips := clipsAffordable(balance, cost)
 				g = &runwayRow{
 					Model: m.Name, Family: m.Family, Kind: m.Kind, DurationSec: v.DurationSec,
-					Resolution: res, Cost: cost, Tier: used, Clips: clips,
+					Resolution: res, Cost: cost, Tier: used, Clips: clips, Affordable: clips > 0,
 					Seconds: clips * v.DurationSec, Leftover: balance - clips*cost,
 					Entitled: entitled, Available: m.Available, RetiresOn: m.RetiresOn,
 				}

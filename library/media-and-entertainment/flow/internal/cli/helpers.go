@@ -1184,7 +1184,7 @@ func classifyHTMLTransportError(err error) error {
 		return classified
 	}
 	if htmlLooksLikeAuthFailure(evidence) {
-		return authErr(fmt.Errorf("not authenticated or session expired; API returned HTML instead of JSON. %s", "Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials."))
+		return authErr(fmt.Errorf("not authenticated or session expired; API returned HTML instead of JSON. %s", "Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials."))
 	}
 	return apiErr(fmt.Errorf("%w\nhint: the request may have reached a web page or the wrong endpoint", err))
 }
@@ -1214,19 +1214,19 @@ func classifyAPIErrorOnly(err error) error {
 		return authErr(err)
 	case strings.Contains(msg, "HTTP 400") && cliutil.LooksLikeAuthError(msg):
 		return authErr(fmt.Errorf("%w\nhint: the API rejected the request — this usually means auth is missing or invalid."+
-			"\n      "+"Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials."+
+			"\n      "+"Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials."+
 			"\n      See API docs: https://flow.google.com"+
 			"\n      Run 'flow-pp-cli doctor' to check auth status."+
 			"\n      Response: "+cliutil.SanitizeErrorBody(msg), err))
 	case strings.Contains(msg, "HTTP 401"):
 		return authErr(fmt.Errorf("%w\nhint: check your API credentials."+
-			" "+"Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials."+
+			" "+"Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials."+
 			"\n      See API docs: https://flow.google.com"+
 			"\n      Run 'flow-pp-cli doctor' to check auth status.", err))
 	case strings.Contains(msg, "HTTP 403"):
 		return authErr(fmt.Errorf("%w\nhint: permission denied. Your credentials are valid but lack access to this resource."+
 			"\n      Check that your credentials have the required permissions and match the API's expected auth scheme."+
-			"\n      "+"Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials."+
+			"\n      "+"Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials."+
 			"\n      See API docs: https://flow.google.com"+
 			"\n      Run 'flow-pp-cli doctor' to check auth status.", err))
 	case strings.Contains(msg, "HTTP 404"):
@@ -4922,7 +4922,7 @@ func nonJSONPayloadError(data json.RawMessage) error {
 	}
 	if len(trimmed) > 0 && trimmed[0] == '<' {
 		if htmlLooksLikeAuthFailure(trimmed) {
-			return authErr(fmt.Errorf("not authenticated or session expired; API returned HTML instead of JSON. %s", "Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials."))
+			return authErr(fmt.Errorf("not authenticated or session expired; API returned HTML instead of JSON. %s", "Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials."))
 		}
 		return apiErr(fmt.Errorf("API returned HTML instead of JSON; the request may have reached a web page or the wrong endpoint"))
 	}

@@ -58,7 +58,7 @@ retired models, plan gaps and bad durations before spending; prices assume the
 top tier unless --tier is set.
 
 Takes the queue file as the first argument (or --file; default flow-queue.json).
-Each pending item's model (a variant key such as macaron_cookie_t2v_8s, a
+Each pending item's model (a variant key such as macaron_cookie_t2v_6s, a
 family key such as veo_3_1_lite, or a model name) and duration are resolved
 against the live catalog (HTrJv) and priced as count x variant price. Items
 are checked against plan entitlements (yBhWQ), retirement dates, offered

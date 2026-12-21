@@ -141,7 +141,7 @@ func TestQueueHandoffMarksAndRecords(t *testing.T) {
 	}
 	defer s.Close()
 	var rows []map[string]any
-	_ = s.ListScan(handoffEventType, func(id string, data json.RawMessage) bool {
+	_ = kvScan(s, handoffEventType, func(id string, data json.RawMessage) bool {
 		var m map[string]any
 		_ = json.Unmarshal(data, &m)
 		if !strings.HasSuffix(id, "|item-003") {

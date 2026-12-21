@@ -76,7 +76,8 @@ func newProjectsListCmd(flags *rootFlags) *cobra.Command {
 			}
 			_ = statusCode
 			prov := attachFreshness(DataProvenance{Source: "live"}, flags)
-			outputData := data
+			// PATCH(flow-projects-human-table): table/csv/plain show one row per project.
+			outputData := humanProjectRows(data)
 			// Print provenance to stderr for human-facing output only.
 			// Machine-format flags (--json, --csv, --compact, --quiet, --plain,
 			// --select) and piped stdout suppress this line; the JSON envelope

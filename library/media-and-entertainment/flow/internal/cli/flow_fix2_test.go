@@ -100,7 +100,7 @@ func TestStoredMediaURLsRemovedEverywhere(t *testing.T) {
 			return err
 		}
 		assertNoStoredMediaURLs(t, s, "after open + save")
-		if _, err := s.Get(flowStoreMetaType, mediaURLCleanupMarker); err != nil {
+		if _, err := kvGet(s, flowStoreMetaType, mediaURLCleanupMarker); err != nil {
 			t.Fatalf("cleanup marker not written: %v", err)
 		}
 		// A row an older binary writes later (marker already set) is
@@ -197,7 +197,7 @@ func TestRunwayHumanOutputSanitizesResolution(t *testing.T) {
 	cmd := &cobra.Command{}
 	var out bytes.Buffer
 	cmd.SetOut(&out)
-	if err := renderRunway(cmd, r); err != nil {
+	if err := renderRunway(cmd, r, true); err != nil {
 		t.Fatal(err)
 	}
 	if strings.ContainsAny(out.String(), "\x1b\x07") || !strings.Contains(out.String(), "720p]0;pwned") {
@@ -222,7 +222,7 @@ func TestMediaURLCleanupFailureIsAWarning(t *testing.T) {
 	ran := false
 	err := withFlowStore(func(s *store.Store) error {
 		ran = true
-		if _, err := s.Get(flowStoreMetaType, mediaURLCleanupMarker); err == nil {
+		if _, err := kvGet(s, flowStoreMetaType, mediaURLCleanupMarker); err == nil {
 			t.Fatal("marker written although the cleanup failed")
 		}
 		return saveCreditSnapshot(s, flowrpc.Credits{Balance: 7}, time.Now())
@@ -238,7 +238,7 @@ func TestMediaURLCleanupFailureIsAWarning(t *testing.T) {
 	resetFlowRecorderForTest()
 	setFlowRecorderDBPath(path)
 	if err := withFlowStore(func(s *store.Store) error {
-		_, err := s.Get(flowStoreMetaType, mediaURLCleanupMarker)
+		_, err := kvGet(s, flowStoreMetaType, mediaURLCleanupMarker)
 		return err
 	}); err != nil {
 		t.Fatalf("marker after a successful cleanup: %v", err)

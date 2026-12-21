@@ -9,7 +9,9 @@
 // Rather than forcing an agent to stitch primitives like get_thread +
 // create_issue + link_attachment, a single create_issue_from_thread tool
 // accepts the top-level input, calls each endpoint in sequence, resolves
-// bindings between steps, and returns the final captured value.
+// bindings between steps, and returns the final captured value. A
+// multi-step intent returns every step's capture keyed by its name
+// (PATCH(flow-mcp-intent-all-steps)).
 //
 // Each intent is emitted as a handler registered alongside (or in place of,
 // when MCP.EndpointTools == "hidden") the raw endpoint-mirror tools.
@@ -36,7 +38,7 @@ import (
 func RegisterIntents(s *server.MCPServer) {
 	s.AddTool(
 		mcplib.NewTool("project_overview",
-			mcplib.WithDescription("Fetch one Flow project and its media queue (status of every image and video in it). Show one project (rpcid ngNC2). Then List a project's media and in-flight generations (rpcid Zzl0ze)."),
+			mcplib.WithDescription("Fetch one Flow project and its media queue (status of every image and video in it). Show one project (rpcid ngNC2). Then List a project's media and in-flight generations (rpcid Zzl0ze). Returns {\"project\": {...}, \"media\": [...]}."),
 			mcplib.WithString("project_id", mcplib.Required(), mcplib.Description("Flow project id (from projects list)")),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
@@ -130,19 +132,10 @@ func handleProjectOverview(ctx context.Context, req mcplib.CallToolRequest) (*mc
 		scope["media"] = resp
 	}
 
-	returnKey := "media"
-	if returnKey == "" {
-		returnKey = "media"
-	}
-
-	if returnKey == "" {
-		text := `{"status":"ok"}`
-		if platformSession != nil {
-			text = bound.WithMetadata(text, platformSession.OutputMetadata())
-		}
-		return mcplib.NewToolResultText(text), nil
-	}
-	out := scope[returnKey]
+	// PATCH(flow-mcp-intent-all-steps): return every step's capture keyed by
+	// its name ({"project": ..., "media": [...]}), not only the last step.
+	returnKey := "project,media"
+	out := intentStepResults(scope, []string{"project", "media"})
 	text, err := bound.JSON(out)
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("encoding %s result: %v", returnKey, err)), nil
@@ -524,4 +517,14 @@ func recipeValueString(value any) string {
 		}
 		return fmt.Sprintf("%v", value)
 	}
+}
+
+// intentStepResults is a multi-step intent's result: each step's capture
+// keyed by its capture name. PATCH(flow-mcp-intent-all-steps).
+func intentStepResults(scope map[string]any, captures []string) map[string]any {
+	out := make(map[string]any, len(captures))
+	for _, k := range captures {
+		out[k] = scope[k]
+	}
+	return out
 }

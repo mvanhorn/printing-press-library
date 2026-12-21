@@ -285,7 +285,7 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 				credentialConfigured, authSource := doctorAuthConfiguredState(cfg)
 				if !credentialConfigured {
 					report["auth"] = "not configured"
-					report["auth_hint"] = "flow-pp-cli auth login --chrome"
+					report["auth_hint"] = "flow-pp-cli auth login --browser (or --cookies-file <file>)"
 				} else {
 					authConfigured = true
 					report["auth"] = "configured"
@@ -299,7 +299,7 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 				if tool, toolErr := detectCookieTool(); toolErr == nil {
 					report["cookie_tool"] = tool.name
 				} else {
-					report["cookie_tool"] = "not found (install: pip install pycookiecheat)"
+					report["cookie_tool"] = cookieToolMissingNote()
 				}
 			}
 
@@ -323,7 +323,10 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
 			}
 			switch {
 			case len(authEnvRequiredMissing) > 0:
-				report["env_vars"] = "ERROR missing required: " + strings.Join(authEnvRequiredMissing, ", ")
+				// PATCH(flow-doctor-env-vars-optional): FLOW_COOKIES is one
+				// optional credential source; auth login --browser is the
+				// normal one. The Auth line carries the FAIL.
+				report["env_vars"] = "WARN no credentials: run flow-pp-cli auth login --browser (or set FLOW_COOKIES)"
 			case len(authEnvOptionalNames) > 1 && !authEnvOptionalSatisfied:
 				report["env_vars"] = "INFO set one of: " + strings.Join(authEnvOptionalNames, " or ")
 			case len(authEnvInfo) > 0 && authConfigured:
@@ -839,7 +842,11 @@ func doctorExitForFailOn(failOn string, report map[string]any) error {
 			// phrases below put those sections on the same gates. An empty
 			// base_url ("not configured (set base_url in config file)") stays
 			// off the gate so an unconfigured first run is not a CI failure.
-			if strings.HasPrefix(low, "warn") {
+			if k == "auth" && low == "not configured" {
+				// PATCH(flow-doctor-env-vars-optional): no credential from
+				// any source stays an error gate now that env_vars is WARN.
+				worstError = true
+			} else if strings.HasPrefix(low, "warn") {
 				worstWarn = true
 			} else if strings.HasPrefix(low, "error") || strings.HasPrefix(low, "refused:") || strings.HasPrefix(low, "rejected") || strings.Contains(low, "error") || strings.Contains(low, "unreachable") || strings.Contains(low, "invalid") || strings.Contains(low, "missing") || strings.Contains(low, "not configured (base_url is a placeholder)") {
 				worstError = true

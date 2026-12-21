@@ -35,7 +35,7 @@ var wizRE = map[string]*regexp.Regexp{
 
 // ErrSignedOut means the app shell came back without an `at` token: the
 // cookies are missing, expired or for a signed-out session.
-var ErrSignedOut = errors.New("flow.google.com served the signed-out page: the Google session cookies are missing or expired; run `flow-pp-cli auth login --cookies-file <file>` again")
+var ErrSignedOut = errors.New("flow.google.com served the signed-out page: the Google session cookies are missing or expired; run `flow-pp-cli auth login --browser` (or `auth login --cookies-file <file>`) again")
 
 // ScrapeTokens reads the shell tokens out of the flow.google.com HTML.
 func ScrapeTokens(html string) (Tokens, error) {

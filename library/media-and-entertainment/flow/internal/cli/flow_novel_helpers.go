@@ -73,7 +73,7 @@ func saveCatalogSnapshot(models []flowrpc.Model) {
 		return
 	}
 	flowStoreWarn(withFlowStore(func(s *store.Store) error {
-		return s.Upsert(catalogSnapshotType, catalogSnapshotID, b)
+		return kvPut(s, catalogSnapshotType, catalogSnapshotID, b)
 	}))
 }
 
@@ -83,7 +83,7 @@ func loadCatalogSnapshot(s *store.Store) (catalogSnapshot, bool) {
 	if s == nil {
 		return snap, false
 	}
-	raw, err := s.Get(catalogSnapshotType, catalogSnapshotID)
+	raw, err := kvGet(s, catalogSnapshotType, catalogSnapshotID)
 	if err != nil || len(raw) == 0 {
 		return snap, false
 	}
@@ -205,7 +205,7 @@ func loadHandoffEvents(s *store.Store, since time.Time) ([]handoffEvent, error) 
 	if s == nil {
 		return out, nil
 	}
-	err := s.ListScan(handoffEventType, func(id string, data json.RawMessage) bool {
+	err := kvScan(s, handoffEventType, func(id string, data json.RawMessage) bool {
 		var e handoffEvent
 		if json.Unmarshal(data, &e) != nil {
 			return true

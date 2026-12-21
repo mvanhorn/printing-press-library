@@ -91,10 +91,10 @@ This CLI ships an [MCPB](https://github.com/modelcontextprotocol/mcpb) bundle �
 The bundle reuses your local browser session — set it up first if you haven't:
 
 ```bash
-flow-pp-cli auth login --chrome
+flow-pp-cli auth login --browser
 ```
 
-On Brave or another browser, export the flow.google.com cookies to a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file <path>` instead.
+On macOS that reads Chrome, Brave, Edge, Arc or Chromium (`--browser brave` picks one). On another browser or system, export the flow.google.com cookies to a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file <path>` instead.
 
 To install:
 
@@ -129,7 +129,7 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 ## Authentication
 
-Flow has no official API; this CLI uses your Google session cookies. Run `flow-pp-cli auth login --chrome` to read them from Chrome (needs pycookiecheat, cookies, or cookie-scoop-cli; `--profile` picks a Chrome profile). For Brave or any other browser, export the flow.google.com cookies as a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file <path>`; cookie-editor JSON arrays and Netscape cookies.txt files are not parsed. Or set FLOW_COOKIES to the Cookie header. The `auth status` subcommand shows where the cookies come from (it exits 4 when none are set), and `auth logout` clears stored cookies. Each run scrapes the page's CSRF token itself. Generating media needs a reCAPTCHA token only Flow's page can mint, so the CLI never submits generations: `queue handoff` prints the queue and, with `--open`, opens Flow in your browser.
+Flow has no official API; this CLI uses your Google session cookies. Run `flow-pp-cli auth login --browser` to read them from your browser. On macOS it reads Chrome, Brave, Edge, Arc and Chromium directly (it asks the Keychain for the browser's Safe Storage key) and picks the signed-in profile; `--browser brave` names one browser and `--profile` picks a profile by folder or display name. Elsewhere, or as a fallback, it reads Chrome through pycookiecheat, cookies, or cookie-scoop-cli; `--chrome` is short for `--browser chrome`. For any other browser, export the flow.google.com cookies as a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file <path>`; cookie-editor JSON arrays and Netscape cookies.txt files are not parsed. Or set FLOW_COOKIES to the Cookie header. The `auth status` subcommand shows where the cookies come from (it exits 4 when none are set), and `auth logout` clears stored cookies. Each run scrapes the page's CSRF token itself. Generating media needs a reCAPTCHA token only Flow's page can mint, so the CLI never submits generations: `queue handoff` prints the queue and, with `--open`, opens Flow in your browser.
 
 ## Quick Start
 
@@ -399,7 +399,7 @@ Flow Tools (quick-flow templates)
 
 ### auth
 
-- **`flow-pp-cli auth login`** - Store Flow session cookies: `--chrome` reads Chrome, `--cookies-file <path>` imports a Playwright storage-state JSON or raw Cookie header file
+- **`flow-pp-cli auth login`** - Store Flow session cookies: `--browser [chrome|brave|edge|arc|chromium]` reads the browser (on macOS all five, natively), `--cookies-file <path>` imports a Playwright storage-state JSON or raw Cookie header file
 - **`flow-pp-cli auth status`** - Show whether cookies are configured and where they come from
 - **`flow-pp-cli auth logout`** - Clear stored cookies
 
@@ -410,7 +410,7 @@ Flow Tools (quick-flow templates)
 ### queue add / handoff
 
 - **`flow-pp-cli queue add`** - Append planned generations to a local queue file (created if missing); no network call
-- **`flow-pp-cli queue handoff`** - Print pending items in submit order, mark them handed off, and with `--open` open the project in your browser; submits nothing
+- **`flow-pp-cli queue handoff`** - Print pending items in submit order, mark them handed off, and with `--open` open the project in your browser; submits nothing. It warns about items the cached model catalog rejects; `--strict` refuses to hand off when any item fails that check
 
 ### Generation and known limits
 
@@ -420,7 +420,7 @@ Flow Tools (quick-flow templates)
 - Live reads are cached locally for `reconcile`, `pace` and `spend`: every successful balance, project, media-listing and status read (including `--data-source live` and read-only MCP calls) records a credit snapshot or media row in the local store (or the `--db` file `sync` was given); with `FLOW_NO_LOCAL_DATA=1` nothing is recorded and no store is created. Signed media URLs are never stored: the first time this version opens a store it removes any an older version saved, from the rows and the search index. A `reconcile` "yes, charged" also needs every stored project's media listed (`sync`) after the balance snapshot that follows the generation; otherwise the verdict is `maybe` and says how many projects are stale (`sync --max-projects` must cover them all).
 - `pace` and `spend` see only what the local store recorded; run `sync` first when you generated from elsewhere. `spend` uses current catalog prices, so its numbers are estimates.
 - `media download` saves each file in the format Flow serves it (usually MP4, JPG or PNG). It has no GIF export and no upscale.
-- `auth login --chrome` reads Chrome only. For Brave or another browser, export the cookies to a file and use `--cookies-file`.
+- `auth login --browser` reads Chrome, Brave, Edge, Arc and Chromium directly on macOS only. On other systems it reads Chrome through a cookie tool; for any other browser there, export the cookies to a file and use `--cookies-file`.
 
 
 
@@ -527,7 +527,7 @@ If you use agentcookie to sync secrets across machines, this CLI auto-adopts age
 - Run the `list` command to see available items
 
 ### API-specific
-- **auth error / signed-out shell** — Run flow-pp-cli auth login --chrome, or re-export cookies from a signed-in browser and run flow-pp-cli auth login --cookies-file <path>; check with flow-pp-cli auth status
+- **auth error / signed-out shell** — Run flow-pp-cli auth login --browser, or re-export cookies from a signed-in browser and run flow-pp-cli auth login --cookies-file <path>; check with flow-pp-cli auth status
 - **PUBLIC_ERROR_UNUSUAL_ACTIVITY** — Stop submitting for 20 minutes; run flow-pp-cli pace before the next burst
 - **download link expired** — Re-run flow-pp-cli media download; signed URLs are refreshed per run
 

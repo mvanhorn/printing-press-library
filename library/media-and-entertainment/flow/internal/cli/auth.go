@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/gorilla/websocket"
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/flow/internal/client"
@@ -99,6 +100,7 @@ func requiredAuthCookies() []string {
 
 func newAuthLoginCmd(flags *rootFlags) *cobra.Command {
 	var browserFlag bool
+	var browserName string
 	var profileFlag string
 	var cookiesFile string
 
@@ -107,21 +109,33 @@ func newAuthLoginCmd(flags *rootFlags) *cobra.Command {
 		Short: "Authenticate with the API",
 		Long: `Authenticate using your browser session.
 
-Use --chrome to read cookies from Chrome for .google.com.
-Use --browser as an alias for --chrome.
---chrome and --browser require a cookie extraction tool (pycookiecheat, cookies, or cookie-scoop-cli).
-Use --cookies-file to import Playwright storage-state JSON or a raw Cookie header file.
+Use --browser to read the Google session from a Chromium browser. Alone it
+picks the installed browser profile signed in to Google; --browser brave
+(or chrome, edge, arc, chromium) names one. --chrome is --browser chrome.
+On macOS the CLI reads Chrome, Brave, Edge, Arc and Chromium itself (macOS
+asks once to allow access to the browser's "Safe Storage" keychain item).
+Elsewhere, or when Chrome or auto-detect finds no session, it falls back to
+a cookie extraction tool (pycookiecheat, cookies, or cookie-scoop-cli),
+which reads Chrome only; another named browser off macOS fails with a
+--cookies-file hint. Use --cookies-file to import Playwright storage-state
+JSON or a raw Cookie header file.
 
-If you have multiple Chrome profiles, pycookiecheat and cookie-scoop-cli can
-auto-detect which profile is logged in. Use --profile to select a specific
-profile by name when the installed backend supports it.`,
-		Example: `  flow-pp-cli auth login --chrome
-  flow-pp-cli auth login --browser
-  flow-pp-cli auth login --cookies-file storage-state.json
-  flow-pp-cli auth login --chrome --profile "Work"`,
+Use --profile to select a browser profile by directory ("Default",
+"Profile 1") or by its display name.`,
+		Example: `  flow-pp-cli auth login --browser
+  flow-pp-cli auth login --browser brave
+  flow-pp-cli auth login --chrome --profile "Work"
+  flow-pp-cli auth login --cookies-file storage-state.json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			w := cmd.OutOrStdout()
 			domain := ".google.com"
+			// PATCH(flow-auth-login-native-browsers): --browser takes an
+			// optional browser name; the native reader covers Brave & co.
+			browserChoice, err := resolveLoginBrowser(browserFlag, browserName, args)
+			if err != nil {
+				return usageErr(err)
+			}
+			browserFlag = browserChoice != ""
 			if !browserFlag && cookiesFile == "" {
 				fmt.Fprintln(w, "Use --chrome, --browser, or --cookies-file to authenticate from your browser session:")
 				fmt.Fprintf(cmd.OutOrStdout(), "  flow-pp-cli auth login --chrome\n")
@@ -176,7 +190,27 @@ profile by name when the installed backend supports it.`,
 				}
 			}
 
-			if !fromPressAuth && !fromCookiesFile {
+			fromNative := false
+			if !fromPressAuth && !fromCookiesFile && browserFlag {
+				// PATCH(flow-auth-login-native-browsers): read the browser's
+				// cookie store directly; fall back to the tool chain below.
+				native, nerr := nativeBrowserCookies(w, browserChoice, profileFlag, requiredAuthCookies())
+				switch {
+				case nerr == nil:
+					cookies = native
+					fromNative = true
+				case errors.Is(nerr, errNativeFallback) && browserChoice != "auto" && browserChoice != "chrome":
+					// The tool chain below reads Chrome only; never hand back
+					// Chrome's cookies for another browser.
+					return authErr(fmt.Errorf("auth login --browser %s reads the browser directly only on macOS; export the flow.google.com cookies and run 'flow-pp-cli auth login --cookies-file <file>'", browserChoice))
+				case errors.Is(nerr, errNativeFallback):
+				case browserChoice != "auto" && browserChoice != "chrome":
+					return authErr(nerr)
+				default:
+					fmt.Fprintf(w, "note: %v; trying cookie extraction tools\n", nerr)
+				}
+			}
+			if !fromPressAuth && !fromCookiesFile && !fromNative {
 				// Step 1: Detect cookie extraction tool
 				tool, err := detectCookieTool()
 				if err != nil {
@@ -212,7 +246,7 @@ profile by name when the installed backend supports it.`,
 						fmt.Fprintln(w, "Log in to your account:")
 						fmt.Fprintf(w, "\n  %s\n\n", loginURL)
 						fmt.Fprintln(w, "Then run this command again:")
-						fmt.Fprintf(w, "\n  flow-pp-cli auth login --chrome\n")
+						fmt.Fprintf(w, "\n  flow-pp-cli auth login --browser\n")
 						return authErr(fmt.Errorf("not logged in to %s", domain))
 					}
 				}
@@ -257,7 +291,7 @@ profile by name when the installed backend supports it.`,
 					fmt.Fprintln(w, "Log in to your account:")
 					fmt.Fprintf(w, "\n  %s\n\n", loginURL)
 					fmt.Fprintln(w, "Then run this command again:")
-					fmt.Fprintf(w, "\n  flow-pp-cli auth login --chrome\n")
+					fmt.Fprintf(w, "\n  flow-pp-cli auth login --browser\n")
 					fmt.Fprintln(w, hostOnlySubdomainRecapture(domain, name))
 					return authErr(fmt.Errorf("cookie %q not found for %s; %s", name, domain, hostOnlySubdomainRecapture(domain, name)))
 				}
@@ -296,9 +330,10 @@ profile by name when the installed backend supports it.`,
 		},
 	}
 
-	cmd.Flags().BoolVar(&browserFlag, "chrome", false, "Read cookies from Chrome")
-	cmd.Flags().BoolVar(&browserFlag, "browser", false, "Alias for --chrome")
-	cmd.Flags().StringVar(&profileFlag, "profile", "", "Chrome profile name, or channel-qualified (e.g. \"Work\", \"Chrome Beta/Default\")")
+	cmd.Flags().BoolVar(&browserFlag, "chrome", false, "Read cookies from Chrome (same as --browser chrome)")
+	cmd.Flags().StringVar(&browserName, "browser", "", "Read cookies from a Chromium browser: alone it auto-detects; or name one of chrome, brave, edge, arc, chromium")
+	cmd.Flags().Lookup("browser").NoOptDefVal = "auto"
+	cmd.Flags().StringVar(&profileFlag, "profile", "", "Browser profile directory or display name (e.g. \"Default\", \"Work\"; for the Chrome tool chain also \"Chrome Beta/Default\")")
 	cmd.Flags().StringVar(&cookiesFile, "cookies-file", "", "Import cookies from a Playwright storage-state JSON file or raw Cookie header file")
 	return cmd
 }
@@ -342,7 +377,7 @@ func newAuthStatusCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintln(w, red("Not authenticated"))
 				fmt.Fprintln(w, "")
 				fmt.Fprintln(w, "Log in from your browser session:")
-				fmt.Fprintf(w, "  flow-pp-cli auth login --chrome\n")
+				fmt.Fprintf(w, "  flow-pp-cli auth login --browser\n")
 				return authErr(fmt.Errorf("no credentials configured"))
 			}
 
@@ -1463,11 +1498,28 @@ func runPythonFile(bin string, leading []string, script string, scriptArgs ...st
 	if err != nil {
 		return nil, err
 	}
-	var out bytes.Buffer
+	var out, stderr bytes.Buffer
 	cmd.Stdout = &out
-	cmd.Stderr = os.Stderr
+	// The helper's stderr (a Python traceback when the backend is not
+	// installed) never reaches the terminal; its last line goes into the
+	// error instead.
+	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
+		if last := lastStderrLine(stderr.String()); last != "" {
+			return nil, fmt.Errorf("%w: %s", err, last)
+		}
 		return nil, err
 	}
 	return out.Bytes(), nil
+}
+
+// lastStderrLine is the final non-empty line of a helper's stderr (for a
+// Python traceback, the exception line), capped for an error message.
+func lastStderrLine(s string) string {
+	lines := strings.Split(strings.TrimSpace(s), "\n")
+	last := strings.TrimSpace(lines[len(lines)-1])
+	if len(last) > 200 {
+		last = last[:200]
+	}
+	return last
 }

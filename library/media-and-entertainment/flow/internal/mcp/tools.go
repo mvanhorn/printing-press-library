@@ -507,19 +507,19 @@ func makeAPIHandler(method, pathTemplate string, readOnly bool, binaryResponse b
 			case strings.Contains(msg, "HTTP 400") && cliutil.LooksLikeAuthError(msg):
 				return mcpToolError("authentication error: " + cliutil.SanitizeErrorBody(msg) +
 					"\nhint: the API rejected the request — this usually means auth is missing or invalid." +
-					"\n      " + "Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials." +
+					"\n      " + "Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials." +
 					"\n      See API docs: https://flow.google.com" +
 					"\n      Run 'flow-pp-cli doctor' to check auth status."), nil
 			case strings.Contains(msg, "HTTP 401"):
 				return mcpToolError("authentication failed: " + cliutil.SanitizeErrorBody(msg) +
 					"\nhint: check your API credentials." +
-					"\n      " + "Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials." +
+					"\n      " + "Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials." +
 					"\n      See API docs: https://flow.google.com" +
 					"\n      Run 'flow-pp-cli doctor' to check auth status."), nil
 			case strings.Contains(msg, "HTTP 403"):
 				return mcpToolError("permission denied: " + cliutil.SanitizeErrorBody(msg) +
 					"\nhint: your credentials are valid but lack access to this resource. Check that they have the required permissions and match the API's expected auth scheme." +
-					"\n      " + "Run 'flow-pp-cli auth login --chrome' to refresh browser-session credentials." +
+					"\n      " + "Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>' to refresh browser-session credentials." +
 					"\n      See API docs: https://flow.google.com" +
 					"\n      Run 'flow-pp-cli doctor' to check auth status."), nil
 			case strings.Contains(msg, "HTTP 404"):
