@@ -1,114 +1,212 @@
 // Copyright 2026 github-actionsbot and contributors. Licensed under Apache-2.0. See LICENSE.
-// Novel command scaffold. Implement the RunE body before shipping.
-// generate --force preserves implemented bodies; untouched TODO scaffolds may refresh.
-// pp:data-source auto
+// Hand-written novel command: price and validate a queue file before handoff.
+// pp:data-source live
 
 package cli
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
+
+	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/flow/internal/flowrpc"
 )
 
-type queueEstimateResult struct {
-	QueueFile        string `json:"queue_file"`
-	Shots            int    `json:"shots"`
-	EstimatedCredits int    `json:"estimated_credits"`
-	RemainingCredits *int   `json:"remaining_credits,omitempty"`
-	PlanTier         string `json:"plan_tier,omitempty"`
-	Fits             *bool  `json:"fits,omitempty"`
-	Note             string `json:"note,omitempty"`
+type queueEstimateReport struct {
+	File              string `json:"file"`
+	ProjectID         string `json:"project_id,omitempty"`
+	Tier              string `json:"tier"`
+	TierNote          string `json:"tier_note,omitempty"`
+	RefreshAt         string `json:"refresh_at,omitempty"`
+	EntitlementsKnown bool   `json:"entitlements_known"`
+	estimateSummary
+	PricedItems  int            `json:"priced_items"`
+	SkippedItems int            `json:"skipped_items"`
+	Items        []estimateItem `json:"items"`
+	Notes        []string       `json:"notes,omitempty"`
+}
+
+// readQueueForCommand loads a queue file, turning a missing or unreadable
+// file into a usage error (exit 2).
+func readQueueForCommand(cmd *cobra.Command, path string) (*QueueFile, error) {
+	q, err := loadQueueFile(path)
+	if err == nil {
+		return q, nil
+	}
+	_ = cmd.Usage()
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, usageErr(fmt.Errorf("queue file %s not found: pass the path of a queue file (create one with `flow-pp-cli queue add`)", path))
+	}
+	return nil, usageErr(fmt.Errorf("reading queue file %s: %w", path, err))
 }
 
 func newNovelQueueEstimateCmd(flags *rootFlags) *cobra.Command {
-	var flagAPIKey string
+	var flagFile string
+	var flagTier string
+	var flagAllItems bool
 
 	cmd := &cobra.Command{
-		Use:   "estimate <queue-file>",
-		Short: "See whether a prepared batch of generations fits your remaining Flow credits before you spend a single one.",
-		Long: "Sums a prepared queue file's (from script draft-prompts / episode import) per-shot estimated_credits and, " +
-			"when --api-key is given, checks it against your live Flow credit balance (GET /credits, the same call " +
-			"`flow-pp-cli credits` makes). Without --api-key the check is local-only: the total is reported but not " +
-			"compared against a live balance.",
-		Example: "  flow-pp-cli queue estimate episode3-queue.json",
-		// pp:happy-args: the matrix's generic positional-arg synthesis skips
-		// a single non-id-shaped positional ("queue-file") rather than
-		// guessing; declare the real shared root fixture explicitly so the
-		// leaf-level happy path actually runs instead of being skipped.
+		Use:   "estimate [file]",
+		Short: "Price a prepared batch (queue file) against your live balance and catch retired models, plan gaps and bad durations before spending; prices assume the top tier unless --tier is set.",
+		Long: strings.Trim(`
+Price a prepared batch (queue file) against your live balance and catch
+retired models, plan gaps and bad durations before spending; prices assume the
+top tier unless --tier is set.
+
+Takes the queue file as the first argument (or --file; default flow-queue.json).
+Each pending item's model (a variant key such as macaron_cookie_t2v_8s, a
+family key such as veo_3_1_lite, or a model name) and duration are resolved
+against the live catalog (HTrJv) and priced as count x variant price. Items
+are checked against plan entitlements (yBhWQ), retirement dates, offered
+durations and the live balance (nzlxg). A model that matches several variants
+at different prices (for example 720p and 360p) is reported as ambiguous with
+its candidates rather than guessed. Findings never fail the command: it exits
+0 with the report; only a missing or unreadable queue file is a usage error.
+
+Use this command to price and validate a specific prepared queue file before
+handing it off. Do NOT use it to see what the current balance buys in
+general; use 'credits runway' instead.`, "\n"),
+		Example: strings.Trim(`
+  flow-pp-cli queue estimate shots.json --agent
+  flow-pp-cli queue estimate shots.json --tier 1 --json --select affordable,total_credits,items_over_budget
+  flow-pp-cli queue estimate --file flow-queue.json --all-items`, "\n"),
 		Annotations: map[string]string{
-			"mcp:read-only": "true",
-			"pp:happy-args": "queue-file=episode3-queue.json",
+			"mcp:read-only":  "true",
+			"pp:data-source": "live",
+			"pp:happy-args":  "file=testdata/dogfood-fixtures/queue-sample.json",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) == 0 && !hasChangedLocalFlags(cmd) {
+			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
-			if len(args) == 0 {
-				return usageErr(fmt.Errorf("queue estimate requires a queue file path; run %q for usage", cmd.CommandPath()+" --help"))
-			}
 			if dryRunOK(flags) {
-				return writeDryRun(cmd.OutOrStdout(), flags, fmt.Sprintf("estimate credit cost of %s", args[0]))
+				return writeDryRun(cmd.OutOrStdout(), flags, "queue estimate")
 			}
-
-			raw, err := os.ReadFile(args[0])
+			path, err := novelQueuePath(args, flagFile)
 			if err != nil {
-				return usageErr(fmt.Errorf("reading queue file: %w", err))
+				_ = cmd.Usage()
+				return usageErr(err)
 			}
-			var queue promptQueue
-			if err := json.Unmarshal(raw, &queue); err != nil {
-				return usageErr(fmt.Errorf("parsing queue file: %w", err))
+			tier, err := normalizeTier(flagTier)
+			if err != nil {
+				_ = cmd.Usage()
+				return usageErr(err)
+			}
+			q, err := readQueueForCommand(cmd, path)
+			if err != nil {
+				return err
+			}
+			report := queueEstimateReport{File: path, ProjectID: q.ProjectID, Tier: tier, Items: make([]estimateItem, 0)}
+			if tier == tierMax {
+				report.TierNote = tierAssumptionNote
+			}
+			planned := make([]QueueItem, 0, len(q.Items))
+			for _, it := range q.Items {
+				if flagAllItems || it.Status == QueuePending {
+					planned = append(planned, it)
+				}
+			}
+			report.SkippedItems = len(q.Items) - len(planned)
+			if report.SkippedItems > 0 {
+				report.Notes = append(report.Notes, fmt.Sprintf("%d item(s) are not pending (already handed off or collected) and were not priced; add --all-items to price them too", report.SkippedItems))
 			}
 
-			result := queueEstimateResult{QueueFile: args[0], Shots: len(queue.Shots)}
-			for _, s := range queue.Shots {
-				result.EstimatedCredits += s.EstimatedCredits
+			c, err := flags.newClient()
+			if err != nil {
+				return err
 			}
-
-			if flagAPIKey == "" {
-				result.Note = "pass --api-key to compare against your live credit balance (same value flow-pp-cli credits requires)"
+			ctx := cmd.Context()
+			var credits flowrpc.Credits
+			if err := flowRPC(ctx, c, "nzlxg", nil, &credits); err != nil {
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}
+			report.RefreshAt = credits.RefreshAt
+			var models []flowrpc.Model
+			if err := flowRPC(ctx, c, "HTrJv", nil, &models); err != nil {
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
+			}
+			saveCatalogSnapshot(models)
+			ent := entitlementSet{}
+			var entRows []entitlementRow
+			if err := flowRPC(ctx, c, "yBhWQ", nil, &entRows); err != nil {
+				report.Notes = append(report.Notes, "plan entitlements could not be read: "+err.Error())
 			} else {
-				ctx, cancel := boundCtx(cmd.Context(), flags)
-				defer cancel()
-				c, err := flags.newClient()
-				if err != nil {
-					return err
-				}
-				data, err := c.Get(ctx, "/credits", map[string]string{"key": flagAPIKey})
-				if err != nil {
-					return classifyAPIError(cmd.OutOrStdout(), err, flags)
-				}
-				var balance struct {
-					RemainingCredits int    `json:"remainingCredits"`
-					PlanTier         string `json:"planTier"`
-				}
-				if err := json.Unmarshal(data, &balance); err != nil {
-					return apiErr(fmt.Errorf("parsing credit balance response: %w", err))
-				}
-				result.RemainingCredits = &balance.RemainingCredits
-				result.PlanTier = balance.PlanTier
-				fits := balance.RemainingCredits >= result.EstimatedCredits
-				result.Fits = &fits
+				ent = newEntitlementSet(entRows)
 			}
+			report.EntitlementsKnown = ent.known
 
-			if wantsHumanTable(cmd.OutOrStdout(), flags) {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s: %d shot(s), ~%d credits\n", args[0], result.Shots, result.EstimatedCredits)
-				if result.RemainingCredits != nil {
-					verdict := "fits"
-					if !*result.Fits {
-						verdict = "does NOT fit"
-					}
-					fmt.Fprintf(cmd.OutOrStdout(), "remaining balance: %d credits (%s plan) -- %s\n", *result.RemainingCredits, result.PlanTier, verdict)
-				} else if result.Note != "" {
-					fmt.Fprintln(cmd.OutOrStdout(), result.Note)
-				}
-				return nil
+			report.Items, report.estimateSummary = estimateQueue(planned, newPriceCatalog(models), ent, credits.Balance, tier, time.Now().UTC())
+			report.PricedItems = len(planned) - report.UnpricedItems
+			if len(q.Items) == 0 {
+				report.Notes = append(report.Notes, "the queue file has no items")
+			} else if len(planned) == 0 {
+				report.Notes = append(report.Notes, "no pending items to price")
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), result, flags)
+			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+				return printJSONFiltered(cmd.OutOrStdout(), report, flags)
+			}
+			return renderQueueEstimate(cmd, report)
 		},
 	}
-	cmd.Flags().StringVar(&flagAPIKey, "api-key", "", "Browser API key sent alongside the Bearer token (harvested) -- same value flow-pp-cli credits requires; omit to estimate offline")
+	cmd.Flags().StringVar(&flagFile, "file", "", "Queue file to price (alternative to the positional; default flow-queue.json)")
+	cmd.Flags().StringVar(&flagTier, "tier", "max", "Plan tier to price at: 1, 2, 3, or max (most expensive offered tier, the default)")
+	cmd.Flags().BoolVar(&flagAllItems, "all-items", false, "Also price items that are already handed off or collected")
 	return cmd
+}
+
+func renderQueueEstimate(cmd *cobra.Command, r queueEstimateReport) error {
+	w := cmd.OutOrStdout()
+	fmt.Fprintf(w, "Queue %s: %d item(s) priced, %d unpriced, %d skipped\n", sanitizeTerm(r.File), r.PricedItems, r.UnpricedItems, r.SkippedItems)
+	if r.TierNote != "" {
+		fmt.Fprintf(w, "Tier: max (assumption: %s)\n", r.TierNote)
+	} else {
+		fmt.Fprintf(w, "Tier: %s\n", r.Tier)
+	}
+	if len(r.Items) > 0 {
+		tw := newTabWriter(w)
+		fmt.Fprintln(tw, "ITEM\tVARIANT\tCOUNT\tCOST\tRUNNING\tFINDINGS")
+		for _, it := range r.Items {
+			cost := "?"
+			if it.Cost != nil {
+				cost = fmt.Sprint(*it.Cost)
+			} else if len(it.CostRange) == 2 {
+				cost = fmt.Sprintf("%d-%d?", it.CostRange[0], it.CostRange[1])
+			}
+			variant := it.Variant
+			if variant == "" {
+				variant = it.Model
+			}
+			codes := make([]string, 0, len(it.Findings))
+			for _, f := range it.Findings {
+				if f.Severity != "info" {
+					codes = append(codes, f.Code)
+				}
+			}
+			fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%d\t%s\n", sanitizeTerm(it.ID), sanitizeTerm(variant), it.Count, cost, it.Running, strings.Join(codes, ","))
+		}
+		_ = tw.Flush()
+		for _, it := range r.Items {
+			for _, f := range it.Findings {
+				if f.Severity != "info" {
+					fmt.Fprintf(w, "  %s %s: %s\n", sanitizeTerm(it.ID), f.Severity, sanitizeTerm(f.Message))
+				}
+			}
+		}
+	}
+	verdict := "unknown (" + r.AffordableReason + ")"
+	if r.Affordable != nil {
+		verdict = "fits"
+		if !*r.Affordable {
+			verdict = "does NOT fit"
+		}
+	}
+	fmt.Fprintf(w, "\nTotal %d credits (upper bound %d) vs balance %d: %s; %d left after.\n", r.TotalCredits, r.TotalUpperBound, r.Balance, verdict, r.RemainingAfter)
+	for _, n := range r.Notes {
+		fmt.Fprintf(w, "note: %s\n", sanitizeTerm(n))
+	}
+	return nil
 }

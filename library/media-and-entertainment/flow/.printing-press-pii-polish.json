@@ -1,6 +1,17 @@
 {
-  "timestamp": "2026-08-31T04:42:55.617203Z",
-  "cli_dir": "\u003ccli-dir\u003e/flow-pp-cli",
-  "findings": null,
-  "findings_count_before": 0
+  "timestamp": "2026-12-21T19:49:22.407432Z",
+  "cli_dir": "\u003ccli-dir\u003e/flow",
+  "findings": [
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261221-141547-8abd17d7/research/2026-12-21-141547-feat-flow-pp-cli-brief.md",
+      "line": 200,
+      "column": 225,
+      "matched_span": "ai-test-kitchen-data-export@google.com",
+      "status": "accepted",
+      "category": "api_provider_data",
+      "evidence_context": "Research brief, gaps list item 3: \"no documented Takeout coverage; the privacy page offers export by email to `ai-test-kitchen-data-export@google.com`.\" This is Google's own published data-export contact for Labs/Flow, quoted from the vendor privacy page, not a customer or account address."
+    }
+  ],
+  "findings_count_before": 1
 }
