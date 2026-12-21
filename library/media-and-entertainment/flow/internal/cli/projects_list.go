@@ -125,12 +125,20 @@ func newProjectsListCmd(flags *rootFlags) *cobra.Command {
 					if len(items) >= 25 {
 						fmt.Fprintf(os.Stderr, "\nShowing %d results. To narrow: add --limit, --json --select, or filter flags.\n", len(items))
 					}
+					// PATCH(flow-projects-human-table): the rows drop next_page_token.
+					if footer := projectsNextPageFooter(data); footer != "" {
+						fmt.Fprintln(cmd.ErrOrStderr(), footer)
+					}
 					return nil
 				}
 			}
 			formatData := data
 			if flags.csv || flags.plain {
 				formatData = outputData
+				// PATCH(flow-projects-human-table): the rows drop next_page_token.
+				if footer := projectsNextPageFooter(data); footer != "" {
+					defer fmt.Fprintln(cmd.ErrOrStderr(), footer)
+				}
 			}
 			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"id": true, "title": true, "created_at": true})
 		},

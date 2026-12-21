@@ -251,6 +251,34 @@ func TestProjectsHumanOutputIsATable(t *testing.T) {
 	if !strings.Contains(stderr, "2 results (live)") {
 		t.Fatalf("count line = %q, want 2 results", stderr)
 	}
+	if !strings.Contains(stderr, "more projects: run flow-pp-cli projects list --cursor tok-2") {
+		t.Fatalf("table hid the next page token: stderr = %q", stderr)
+	}
+
+	// --select keeps the reply's field names on the csv, plain and
+	// terminal paths, so creation times survive.
+	for _, args := range [][]string{
+		{"projects", "list", "--csv", "--select", "id,created_at", "--no-learn"},
+		{"projects", "list", "--plain", "--select", "id,created_at", "--no-learn"},
+		{"projects", "list", "--select", "id,created_at", "--no-learn"},
+	} {
+		sout, serr, err := runFlowCLITTY(t, args...)
+		if err != nil {
+			t.Fatalf("%v: %v\n%s", args, err, serr)
+		}
+		for _, want := range []string{fixProjectA, "2026-12-20T10:00:00Z", fixProjectB, "2026-12-21T10:00:00Z"} {
+			if !strings.Contains(sout, want) {
+				t.Fatalf("%v output lacks %q:\n%s", args, want, sout)
+			}
+		}
+		if strings.Contains(sout, "Harbor") {
+			t.Fatalf("%v ignored --select:\n%s", args, sout)
+		}
+	}
+	sout, serr, err := runFlowCLITTY(t, "projects", "list", "--csv", "--no-learn")
+	if err != nil || !strings.Contains(sout, "created_at") || !strings.Contains(serr, "--cursor tok-2") {
+		t.Fatalf("csv output %q / stderr %q (%v)", sout, serr, err)
+	}
 	out, stderr, err = runFlowCLITTY(t, "projects", "get", fixProjectA, "--no-learn")
 	if err != nil {
 		t.Fatalf("projects get: %v\n%s", err, stderr)
