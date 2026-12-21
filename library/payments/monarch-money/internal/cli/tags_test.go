@@ -1,6 +1,10 @@
 package cli
 
-import "testing"
+import (
+	"reflect"
+	"strings"
+	"testing"
+)
 
 func TestCheckTagName(t *testing.T) {
 	tags := []any{map[string]any{"name": "Travel"}}
@@ -32,19 +36,55 @@ func TestVerifyCreatedTag(t *testing.T) {
 	}
 }
 
-func TestTagListAtLimit(t *testing.T) {
-	tags := make([]any, 1000)
-	for i := range tags {
-		tags[i] = map[string]any{"name": "Existing"}
+func TestTagsCreate(t *testing.T) {
+	const list = "GetHouseholdTransactionTags"
+	const create = "Common_CreateTransactionTag"
+	const write = list + "," + create
+	const verify = write + "," + list
+	full := make([]any, 1000)
+	for i := range full {
+		full[i] = map[string]any{"name": "Existing"}
 	}
-	if err := checkTagName(tags[:999], "Travel"); err != nil {
-		t.Fatal(err)
-	}
-	tags[999] = map[string]any{"name": "Travel", "id": "new", "color": "#1348A5"}
-	if _, err := verifyCreatedTag(tags, "new", "Travel", "#1348A5"); err != nil {
-		t.Fatal(err)
-	}
-	if err := checkTagName(tags, "Other"); err == nil {
-		t.Fatal("allowed creation with a potentially truncated list")
+	existing := full[:999:999]
+	saved := append(existing, map[string]any{"id": "new", "name": "Travel", "color": "#19D2A5"})
+	created := map[string]any{"tag": map[string]any{"id": "new"}}
+	for _, tc := range []struct {
+		name             string
+		preview          bool
+		before           []any
+		result           map[string]any
+		after            []any
+		wantOps, wantErr string
+	}{
+		{"preview", true, existing, nil, nil, list, ""},
+		{"verify tag 1000", false, existing, created, saved, verify, ""},
+		{"full list", false, full, nil, nil, list, "truncated"},
+		{"rejected", false, existing, map[string]any{"errors": map[string]any{"message": "Invalid color"}}, nil, write, "Invalid color"},
+		{"missing ID", false, existing, map[string]any{"tag": map[string]any{}}, nil, write, "creation unconfirmed"},
+		{"missing saved tag", false, existing, created, existing, verify, "could not verify tag new"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := fakeMonarchSeq(t, map[string][]map[string]any{
+				list:   {{"householdTransactionTags": tc.before}, {"householdTransactionTags": tc.after}},
+				create: {{"createTransactionTag": tc.result}},
+			})
+			args := []string{"create", "--name", "Travel", "--color", "#19D2A5"}
+			if !tc.preview {
+				args = append(args, "--yes")
+			}
+			err := runCmd(t, newTagsCmd(), args...)
+			if got := ops(*calls); got != tc.wantOps {
+				t.Fatalf("operations %q, want %q", got, tc.wantOps)
+			}
+			if tc.wantErr == "" && err != nil || tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
+				t.Fatalf("got %v, want error %q", err, tc.wantErr)
+			}
+			if tc.wantOps != list {
+				want := map[string]any{"name": "Travel", "color": "#19D2A5"}
+				if got := (*calls)[1].input; !reflect.DeepEqual(got, want) {
+					t.Errorf("tag input %v, want %v", got, want)
+				}
+			}
+		})
 	}
 }
