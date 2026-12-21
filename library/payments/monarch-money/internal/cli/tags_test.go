@@ -31,3 +31,20 @@ func TestVerifyCreatedTag(t *testing.T) {
 		}
 	}
 }
+
+func TestTagListAtLimit(t *testing.T) {
+	tags := make([]any, 1000)
+	for i := range tags {
+		tags[i] = map[string]any{"name": "Existing"}
+	}
+	if err := checkTagName(tags[:999], "Travel"); err != nil {
+		t.Fatal(err)
+	}
+	tags[999] = map[string]any{"name": "Travel", "id": "new", "color": "#1348A5"}
+	if _, err := verifyCreatedTag(tags, "new", "Travel", "#1348A5"); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkTagName(tags, "Other"); err == nil {
+		t.Fatal("allowed creation with a potentially truncated list")
+	}
+}

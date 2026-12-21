@@ -63,20 +63,24 @@ const createTagMutation = `mutation Common_CreateTransactionTag($input: CreateTr
 
 var tagColorPattern = regexp.MustCompile("^#[0-9a-fA-F]{6}$")
 
+const householdTagLimit = 1000
+
 func readHouseholdTags() ([]any, error) {
-	const limit = 1000
-	data, err := graphql("GetHouseholdTransactionTags", tagsQuery, map[string]any{"limit": limit})
+	data, err := graphql("GetHouseholdTransactionTags", tagsQuery, map[string]any{"limit": householdTagLimit})
 	if err != nil {
 		return nil, err
 	}
 	tags, ok := data["householdTransactionTags"].([]any)
-	if !ok || len(tags) >= limit {
+	if !ok {
 		return nil, fmt.Errorf("cannot verify a complete household tag list")
 	}
 	return tags, nil
 }
 
 func checkTagName(tags []any, name string) error {
+	if len(tags) >= householdTagLimit {
+		return fmt.Errorf("cannot check for duplicates with a potentially truncated tag list")
+	}
 	for _, row := range tags {
 		existing, _ := asMap(row)["name"].(string)
 		if strings.TrimSpace(existing) == "" {
