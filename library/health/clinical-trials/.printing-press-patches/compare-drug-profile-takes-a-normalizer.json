@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "compare-drug-profile-takes-a-normalizer",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20260623-164233-df565e8d",
+  "base_printing_press_version": "4.25.0",
+  "summary": "The per-drug profile builder behind compare must receive its drug-name resolution as a function, so its count, recruiting filter, term cap and error paths can be exercised with a fake resolver and a fake registry client.",
+  "reason": "With the resolver wired to a fixed upstream address the builder could not run offline, so its coverage copied the counting loop instead of calling it, and a change to the recruiting filter shipped unnoticed. A reprint must keep the resolver injectable. Guarded by TestBuildDrugProfileHappyPath.",
+  "files": [
+    "internal/cli/compare.go"
+  ],
+  "validated_outcome": "Changing the recruiting filter, disabling the term cap, swapping the percentage arguments, adding 1 to the total or swallowing the fetch error each fails the new tests while every pre-existing test in the package stays green; builder coverage went from 0.0% to 100.0%."
+}
