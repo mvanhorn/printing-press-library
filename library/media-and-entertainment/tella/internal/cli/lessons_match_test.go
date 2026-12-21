@@ -72,6 +72,45 @@ func TestVerifyEndingWithoutTake(t *testing.T) {
 	}
 }
 
+func TestTakeUnfinishedOnlySplit(t *testing.T) {
+	clip := recorded("Open the project folder and select the")
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method + " " + r.URL.Path {
+		case "GET /v1/videos/v/timeline":
+			fmt.Fprint(w, `{"video":{"id":"v","durationMs":5000},"clips":[{"id":"clip","timelineStartMs":0,"durationMs":5000}]}`)
+		case "GET /v1/videos/v/clips/clip/transcript":
+			json.NewEncoder(w).Encode(map[string]any{"words": clip.Words})
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL)
+			http.NotFound(w, r)
+		}
+	}))
+	defer s.Close()
+	flags := lessonTestFlags(t, s)
+	flags.asJSON = true
+	script := recipeFile(t, `[{"id":"a","text":"Open the project folder and select the blue template from the sidebar"}]`)
+	plan := filepath.Join(t.TempDir(), "plan.json")
+	if _, err := runLessonCommand(newNovelLessonsCmd(flags), "match", "v", "--scripts", script, "--save-plan", plan); err != nil {
+		t.Fatal(err)
+	}
+	p, err := loadTakePlan(plan, "v")
+	if err != nil || len(p.Takes) != 1 || len(p.Takes[0].Attempts) != 1 {
+		t.Fatal(p, err)
+	}
+	take := p.Takes[0]
+	if take.Status != "partial" || take.Best != nil || !take.Attempts[0].PlaybackUnfinished || take.Attempts[0].PlaybackCoverage != 7.0/12 {
+		t.Errorf("unfinished match: %+v", take)
+	}
+	out, err := runLessonCommand(newNovelLessonsCmd(flags), "split-takes", "v", "--plan", plan)
+	var preview struct {
+		Videos  []splitTake
+		Partial []string
+	}
+	if err != nil || json.Unmarshal([]byte(out), &preview) != nil || len(preview.Videos) != 0 || len(preview.Partial) != 1 || preview.Partial[0] != "a" {
+		t.Fatal(out, err)
+	}
+}
+
 func TestTakeWorkflow(t *testing.T) {
 	clip := recorded("Testing.", "Press Command and Space to open Spotlight.", "More chatter.")
 	clip.Words[2].Cut = true

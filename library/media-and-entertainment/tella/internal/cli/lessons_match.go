@@ -245,9 +245,6 @@ func newLessonsMatchCmd(flags *rootFlags) *cobra.Command {
 			fmt.Fprintf(cmd.OutOrStdout(), "%s  %s  %d attempt(s)", t.ID, t.Status, len(t.Attempts))
 			if a := t.Best; a != nil {
 				fmt.Fprintf(cmd.OutOrStdout(), "  %s source %.2f–%.2fs  %.0f%% playback coverage", a.Clip, a.SourceStart/1000, a.SourceEnd/1000, a.PlaybackCoverage*100)
-				if a.PlaybackUnfinished {
-					fmt.Fprint(cmd.OutOrStdout(), "  unfinished")
-				}
 				if t.Duplicated {
 					fmt.Fprint(cmd.OutOrStdout(), "  duplicated")
 				}

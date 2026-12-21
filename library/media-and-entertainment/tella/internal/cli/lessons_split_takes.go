@@ -135,8 +135,12 @@ func newLessonsSplitTakesCmd(flags *rootFlags) *cobra.Command {
 			byID[clip.ID] = clip
 		}
 		items := []splitTake{}
+		partial := []string{}
 		for _, t := range fresh.Takes {
 			if t.Best == nil {
+				if t.Status == "partial" {
+					partial = append(partial, t.ID)
+				}
 				continue
 			}
 			item, err := trimTake(t, byID[t.Best.Clip])
@@ -163,7 +167,7 @@ func newLessonsSplitTakesCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 		}
-		return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"apply": write, "videos": items, "warnings": fresh.Warnings}, flags)
+		return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"apply": write, "videos": items, "partial": partial, "warnings": fresh.Warnings}, flags)
 	}
 	return cmd
 }

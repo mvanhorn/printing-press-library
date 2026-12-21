@@ -269,7 +269,7 @@ func (t *matchedTake) record(a takeAttempt) {
 		}
 		return
 	}
-	if a.PlaybackCoverage < 0.5 {
+	if a.PlaybackUnfinished || a.PlaybackCoverage < 0.5 {
 		if t.Status == "missing" {
 			t.Status = "partial"
 		}
@@ -277,12 +277,7 @@ func (t *matchedTake) record(a takeAttempt) {
 	}
 	if b := t.Best; b != nil {
 		t.Duplicated = true
-		// Prefer audible, complete deliveries, then coverage over brevity.
-		if b.PlaybackUnfinished != a.PlaybackUnfinished {
-			if a.PlaybackUnfinished {
-				return
-			}
-		} else if 2*a.PlaybackCoverage+a.PlaybackAccuracy < 2*b.PlaybackCoverage+b.PlaybackAccuracy {
+		if 2*a.PlaybackCoverage+a.PlaybackAccuracy < 2*b.PlaybackCoverage+b.PlaybackAccuracy {
 			return
 		}
 	}
@@ -363,7 +358,7 @@ func chooseAttempts(c takeClip, scripts [][]scriptToken, takes []matchedTake) (i
 				takeWindow: c.window(lo, hi),
 				Coverage:   float64(hit.matches) / float64(n),
 				Accuracy:   float64(hit.matches) / float64(end-begin+1),
-				Unfinished: hit.scriptEnd+end-h.end < n-1,
+				Unfinished: hit.scriptEnd < n-1,
 				Ambiguous:  len(rivals) > 0,
 			}
 			a.scorePlayback(scripts[hit.take], words[lo:hi+1])

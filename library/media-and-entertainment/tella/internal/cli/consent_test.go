@@ -25,6 +25,7 @@ func TestSensitiveCommandsRequireExplicitConsent(t *testing.T) {
 	for _, args := range []string{
 		"import agent-chats --input -",
 		"library create-generation --prompt hello --type image",
+		"library create-generation --prompt hello --type sound-effect",
 		"videos documents generate v --prompt hello",
 		"playlists videos access p --link-scope public",
 		"playlists videos update-playlist-access p --body-json {\"linkScope\":\"public\"}",
@@ -40,6 +41,40 @@ func TestSensitiveCommandsRequireExplicitConsent(t *testing.T) {
 		_, err := executeTranscriptRead(RootCmd(), append(strings.Fields(args), "--agent")...)
 		if err == nil || !strings.Contains(err.Error(), "explicit --yes") {
 			t.Errorf("%s: %v", args, err)
+		}
+	}
+}
+
+func TestGenerationCreditByRequestType(t *testing.T) {
+	var calls []string
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method + " " + r.URL.Path {
+		case "GET /v1/account":
+			calls = append(calls, "account")
+			fmt.Fprint(w, `{"credits":{"balance":0}}`)
+		case "POST /v1/library/generations":
+			calls = append(calls, fmt.Sprint(decodeFixtureBody(t, r)["type"]))
+			fmt.Fprint(w, `{"generation":{"id":"test"}}`)
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL)
+		}
+	}))
+	defer s.Close()
+	transcriptReadFlags(t, s)
+	for _, kind := range []string{"sound-effect", "image", "video"} {
+		body := fmt.Sprintf(`{"type":%q,"prompt":"hello"}`, kind)
+		for _, input := range [][]string{{"--type", kind, "--prompt", "hello"}, {"--body-json", body}, {"--stdin"}} {
+			calls = nil
+			cmd := RootCmd()
+			cmd.SetIn(strings.NewReader(body))
+			_, err := executeTranscriptRead(cmd, append([]string{"library", "create-generation", "--yes"}, input...)...)
+			if kind == "sound-effect" {
+				if err != nil || strings.Join(calls, " ") != "sound-effect" {
+					t.Errorf("%s: %v %v", input, calls, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "no agent credits") || strings.Join(calls, " ") != "account" {
+				t.Errorf("%s %s: %v %v", kind, input, calls, err)
+			}
 		}
 	}
 }

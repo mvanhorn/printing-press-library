@@ -5,7 +5,7 @@
   "base_run_id": "20261105-153117-4073b2c1",
   "base_printing_press_version": "4.36.1",
   "summary": "Require explicit consent for generation, public access and enabled editor configuration, including raw bodies and MCP. Allow 330 seconds for decomposition.",
-  "reason": "Agent mode and generic execution must not authorize paid, outbound or public operations. Document credit usage remains unverified.",
+  "reason": "Agent mode and generic execution must not authorize paid, outbound or public operations. Check the submitted generation type for workspace credits. Sound effects use a weekly allowance and still require consent. Document credit usage remains unverified.",
   "files": [
     "internal/cli/account_request-workspace-membership.go",
     "internal/cli/account_update-video-defaults.go",

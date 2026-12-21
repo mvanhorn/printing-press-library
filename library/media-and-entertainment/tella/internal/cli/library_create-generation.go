@@ -97,7 +97,7 @@ func newLibraryCreateGenerationCmd(flags *rootFlags) *cobra.Command {
 					bodyMap["type"] = bodyType
 				}
 			}
-			after, err := requireConsent(cmd, flags, c, true)
+			after, err := requireConsent(cmd, flags, c, body["type"] != "sound-effect")
 			if err != nil {
 				return err
 			}

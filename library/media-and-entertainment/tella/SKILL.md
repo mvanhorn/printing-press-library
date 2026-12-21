@@ -29,7 +29,7 @@ This skill drives the `tella-pp-cli` binary. **You must verify the CLI is instal
 2. Verify: `tella-pp-cli --version`
 3. Ensure the reported install directory is on `$PATH` for the agent/runtime that will invoke this skill.
 
-If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.11 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
+If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.12 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/media-and-entertainment/tella/cmd/tella-pp-cli@latest
@@ -138,7 +138,7 @@ Use `videos list --scope workspace` for workspace videos and `library list-items
 
 - `tella-pp-cli library decompose-image` — Split an image into layers. Each output costs AI credits.
 - `tella-pp-cli library capture-screenshot` — Deprecated: use `POST /v1/library/imports`, which takes the same `url` and `scroll` and also imports video links.
-- `tella-pp-cli library create-generation` — Starts generating an image
+- `tella-pp-cli library create-generation` - All generation requests require `--yes`, and Tella uses a weekly allowance for sound effects and workspace credits for images and videos.
 - `tella-pp-cli library create-item` — Saves an uploaded source to the library so it can be listed and reused later
 - `tella-pp-cli library delete-item` — Removes an item from the library.
 - `tella-pp-cli library get-generation` — Returns the current status of a generation started with `POST /v1/library/generations`.
@@ -965,7 +965,7 @@ tella-pp-cli lessons split-takes vid_example --plan match.json
 tella-pp-cli lessons split-takes vid_example --plan match.json --apply
 ```
 
-Read the take lines or use JSON for every attempt, pre-roll, unfinished endings and edit warnings. Indices are inclusive. Source milliseconds refer to the uncut recording. Video milliseconds refer to playback across clips and are absent for fully cut ranges. Coverage counts matched tokens against the script, accuracy against the attempt. A pause of at least 1.5 seconds separates retries unless the next words continue the script. The matcher keeps words like “never” at sentence edges and ranks takes by what you can hear after cuts. Review ambiguous and partial matches, which have no chosen window.
+Read the take lines or use JSON for every attempt, pre-roll, unfinished endings and edit warnings. Indices are inclusive. Source milliseconds refer to the uncut recording. Video milliseconds refer to playback across clips and are absent for fully cut ranges. Coverage counts matched tokens against the script, accuracy against the attempt. A pause of at least 1.5 seconds separates retries unless the next words continue the script. The matcher keeps words like “never” at sentence edges and ranks takes by what you can hear after cuts. `split-takes` skips ambiguous matches and lists a take as partial if every attempt stops before the last script word.
 
 `verify-script` flags number sign changes and reports whether each unfinished ending still plays, even in clips with no chosen take. Omit the plan to match again. Filler and common paraphrases are separated from number, command and other possible meaning changes. Listen to flagged words to distinguish transcription errors. Findings exit successfully.
 

@@ -73,6 +73,19 @@ func TestTakeRephrasedRetry(t *testing.T) {
 	}
 }
 
+func TestTakeTrailingStumble(t *testing.T) {
+	s := takeScript{ID: "a", Text: "Open the project folder and select the blue template now."}
+	c := recorded("Open the project folder and select wait sorry let me", "Open the project folder and select the blue template.")
+	got, _, _, err := alignTakes([]takeScript{s}, []takeClip{c})
+	if err != nil || len(got[0].Attempts) != 2 {
+		t.Fatal(got, err)
+	}
+	first := got[0].Attempts[0]
+	if !first.Unfinished || !first.PlaybackUnfinished || (got[0].Best != nil && got[0].Best.First == first.First) {
+		t.Fatalf("trailing chatter completed the stumble: %+v", got[0])
+	}
+}
+
 func TestTakeEdgeQualifiers(t *testing.T) {
 	s := takeScript{ID: "a", Text: "Press Command and Space to open Spotlight."}
 	for _, neg := range []string{"Never", "Do not", "Don't"} {
