@@ -12,15 +12,15 @@
   "live_happy_path_runs": [
     {
       "command": "queue collect",
-      "source_fingerprint": "62b2118ebb2cec452e747985c10af5d3288d259fd36c2983063f1cef55e6c951",
-      "ran_at": "2026-12-21T19:39:28.32926Z",
+      "source_fingerprint": "d1d49d809f1445f0702fc15d85bd8f702ecb77e68ba80d992066444f7c6afd3e",
+      "ran_at": "2026-12-21T20:10:23.643463Z",
       "reused": true
     }
   ],
   "auth_context": {
     "type": "cookie"
   },
-  "source_fingerprint": "62b2118ebb2cec452e747985c10af5d3288d259fd36c2983063f1cef55e6c951",
+  "source_fingerprint": "d1d49d809f1445f0702fc15d85bd8f702ecb77e68ba80d992066444f7c6afd3e",
   "source_files": {
     "cmd/flow-pp-cli/main.go": "352e260728a7dbcd5c012f908d9ca6b0b1b691af89e719c5cbe6f1b942a4098a",
     "cmd/flow-pp-mcp/main.go": "0cdf397bdc949023cf91fd85dc378471354dc585d1a634550cce4a8734bb252a",
@@ -44,18 +44,19 @@
     "internal/cli/doctor.go": "57281da7871ad783ea7a58adb08525c3fa2c26c7e10076bb4176373e436de80e",
     "internal/cli/feedback.go": "4e68ddd2723de0d6b1c50098083f3c17dca6677457e8f0e2ac7b33a6c281f3a5",
     "internal/cli/flow_fix2_test.go": "48b41527b4b6aec509323fe2f8d7842ddd3e985e34dbac44e548ecc33612638c",
+    "internal/cli/flow_fix3_test.go": "df12f9f88b683df9bcca48add9621cb16a1f260c1fc50469e202278d4390818d",
     "internal/cli/flow_fix_test.go": "980a84e75b4c723ad5c6da54d376686f9649a8660761110054bc81c949569c9f",
-    "internal/cli/flow_local.go": "aa8da321ce43062dcf003675ffe9ae90caa36fe86207c7f2b93d704a7933acb5",
+    "internal/cli/flow_local.go": "e3d8ec6b3be5ea04abc5b561efd10a90bded1c887089d3b177c0b3fb38642446",
     "internal/cli/flow_media_download.go": "07e11be85c0091685a2d38abf48cfff8c9c7b32b3d661f239982e39bb1d5629f",
     "internal/cli/flow_media_download_test.go": "62567196122e897015921c1f66b5639a5820639a90624fac66451b19e9dbb8d1",
-    "internal/cli/flow_novel_helpers.go": "38b010156b0539e218565293ffd61b2d619132ac2e1aee7aca3e8148226645c0",
+    "internal/cli/flow_novel_helpers.go": "68734bb3f8d0ec1478c440210f6b802fa5bcde317e776086e6c9fd289b3b98ea",
     "internal/cli/flow_novel_helpers_test.go": "bd22836c8ce6ede8f1378fbfa0575115278f8c81f6a39628449559fd7d6c0ab2",
     "internal/cli/flow_pricing.go": "38e453a6fd3b5d22b4eb71c28749880c9ba49e0a8257735e8a369dac45cdbbad",
     "internal/cli/flow_pricing_test.go": "968bec15b16f8c9cc22c40b0b34829e5442e36472ed8fd55d419b20e9975bb42",
     "internal/cli/flow_queue.go": "3020f4950f71f37dde1d6e4aa61698bf3a64b381e75cf894cbc1638860b58769",
-    "internal/cli/flow_queue_cmds.go": "1f5d6ce31ea72a13de0ab3aa677edd67fe465368bf28680f75a740f5e645d9f3",
+    "internal/cli/flow_queue_cmds.go": "686049d9d7fee911fd6b79048e2cf423e87c6e055950a292926be236c2d69f7f",
     "internal/cli/flow_queue_cmds_test.go": "077bce20f7887bdbde8eb099ac50cce777b2c8c7b051d850b5d948a11043d7ee",
-    "internal/cli/flow_sync_media.go": "a1540f3404a6422f2d588fde1663a2668b473edda62fb562c81fafb62ff93b49",
+    "internal/cli/flow_sync_media.go": "fb7d69b69cc626a85f38163569605e21ed9c7b21fdd17c842b6a4b26560e9ff6",
     "internal/cli/flow_sync_media_test.go": "ed0ba47c00077a369952776394c561643aba4fb7f168bd254e3df78dc661e627",
     "internal/cli/flow_transport_hook.go": "b97e2c54157585eea73ee2920c69cc122acaa3e77e47d47b71c3b8be6cc5e330",
     "internal/cli/helpers.go": "96fbad272ff97093ae87c9569d22c58f779eb919587488867589d70a985f4933",
@@ -102,7 +103,7 @@
     "internal/cli/queue_collect_test.go": "7df896d7b3e6326a552d2b34c8e83fc0363cdfb402e8499e567d61dced7ebda4",
     "internal/cli/queue_estimate.go": "e5da81fe15a6cd2a4a87a73479d37d7a605d86bdc18546b95ef6b6d2115d1a20",
     "internal/cli/queue_estimate_test.go": "179d49accb81aa081919fd1ba1b7526f1c33fda4dbdd9f8114ec7b3c8b944854",
-    "internal/cli/reconcile.go": "975ff9e0bba0a54d51056410066ff5337fd0e9bb8ddab108170da07e401b6367",
+    "internal/cli/reconcile.go": "217ea554b9a7af871c7fa6bbe7b29dcefd9d9253074a534e727b0c7c5bb03955",
     "internal/cli/reconcile_test.go": "134da1509ab2dcfc22375f896716c6c9468fa05f1beee395291018bc27bed7c2",
     "internal/cli/resource_paths.go": "6c9bb770a9007f102d52e8d77c3559943d58f99677b731770d846a2e46b7a3ca",
     "internal/cli/root.go": "0ef542ca5d5297cce2e4f90ee9af96e5bfe8d0e8d5995dec3b91a2470f2cdcaf",

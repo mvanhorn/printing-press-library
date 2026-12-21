@@ -531,9 +531,9 @@ func queueHandoffApply(cmd *cobra.Command, flags *rootFlags, path, itemList stri
 }
 
 // recordHandoffEvents writes one handoff_events row per item; `pace` counts
-// them as submits.
+// them as submits. With FLOW_NO_LOCAL_DATA=1 nothing is written.
 func recordHandoffEvents(q *QueueFile, idx []int, at string) error {
-	if cliutil.IsVerifyEnv() {
+	if cliutil.IsVerifyEnv() || localDataDisabled() {
 		return nil
 	}
 	return withFlowStore(func(s *store.Store) error {

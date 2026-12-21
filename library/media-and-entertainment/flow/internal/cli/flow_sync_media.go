@@ -45,6 +45,29 @@ type mediaSyncReport struct {
 	FetchFailures []mediaSyncFailure `json:"fetch_failures"`
 	DurationMS    int64              `json:"duration_ms"`
 	firstErr      error
+	// storeErr is the first local store write that failed; sync then exits
+	// non-zero with it.
+	storeErr error
+}
+
+// saveProjectListing stores one project's listed media and its listing
+// time, returning how many media rows were saved before any error (a
+// variable so a test can make the store fail).
+var saveProjectListing = func(pid string, items []flowrpc.Media, now time.Time) (int, error) {
+	saved := 0
+	err := withFlowStore(func(s *store.Store) error {
+		for _, m := range items {
+			if m.ProjectID == "" {
+				m.ProjectID = pid
+			}
+			if err := saveMedia(s, m, now); err != nil {
+				return err
+			}
+			saved++
+		}
+		return saveMediaListing(s, pid, now)
+	})
+	return saved, err
 }
 
 func init() {
@@ -122,6 +145,11 @@ func wrapSyncWithMedia(syncCmd *cobra.Command, flags *rootFlags) {
 		if mErr != nil {
 			return mErr
 		}
+		if report.storeErr != nil {
+			// Same exit as the generated sync's store-integrity failures: the
+			// listings were read but the mirror is incomplete.
+			return fmt.Errorf("media sync stopped: saving to the local store failed after %d media from %d project(s): %w", report.Media, report.Listed, report.storeErr)
+		}
 		if report.firstErr != nil && isRunStoppingError(report.firstErr) {
 			// Signed out or throttled stops the run even after some projects
 			// were listed: the exit code says why, so a script re-authenticates
@@ -197,20 +225,27 @@ func syncProjectMedia(ctx context.Context, flags *rootFlags, dbPath string, max 
 			}
 			continue
 		}
-		report.Listed++
-		report.Media += len(items)
-		now := time.Now().UTC()
-		flowStoreWarn(withFlowStore(func(s *store.Store) error {
-			for _, m := range items {
-				if m.ProjectID == "" {
-					m.ProjectID = pid
-				}
-				if err := saveMedia(s, m, now); err != nil {
-					return err
-				}
+		// Media count as synced only once saved.
+		saved, err := saveProjectListing(pid, items, time.Now().UTC())
+		report.Media += saved
+		if err != nil {
+			err = fmt.Errorf("saving the media listing to the local store: %w", err)
+			report.storeErr = err
+			if report.firstErr == nil {
+				report.firstErr = err
 			}
-			return saveMediaListing(s, pid, now)
-		}))
+			report.Errored++
+			report.FetchFailures = append(report.FetchFailures, mediaSyncFailure{ProjectID: pid, Error: flowFirstLine(err.Error())})
+			fmt.Fprintln(events, syncErrorJSON("media", pid, err))
+			// A store that cannot be written fails every later save too:
+			// stop instead of spending more live reads.
+			for _, rest := range ids[report.Listed+report.Errored:] {
+				report.Errored++
+				report.FetchFailures = append(report.FetchFailures, mediaSyncFailure{ProjectID: rest, Error: "not attempted: " + flowFirstLine(err.Error())})
+			}
+			break
+		}
+		report.Listed++
 		if !humanFriendly {
 			fmt.Fprintf(events, `{"event":"sync_progress","resource":"media","parent":%q,"fetched":%d}`+"\n", pid, len(items))
 		}

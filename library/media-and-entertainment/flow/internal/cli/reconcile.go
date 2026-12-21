@@ -23,16 +23,19 @@ type reconcileSnapshot struct {
 }
 
 type reconcileEvidence struct {
-	Before            *reconcileSnapshot `json:"before"`
-	After             *reconcileSnapshot `json:"after"`
-	Delta             *int               `json:"balance_drop"`
-	Gap               string             `json:"snapshot_gap,omitempty"`
-	OtherGenerations  int                `json:"other_generations_in_gap"`
-	ExpectedOtherCost *int               `json:"expected_other_cost"`
-	UnexplainedDrop   *int               `json:"unexplained_drop"`
-	RefreshInGap      bool               `json:"refresh_in_gap"`
-	LaterRiseAt       string             `json:"later_balance_rise_at,omitempty"`
-	LaterRise         int                `json:"later_balance_rise,omitempty"`
+	Before           *reconcileSnapshot `json:"before"`
+	After            *reconcileSnapshot `json:"after"`
+	Delta            *int               `json:"balance_drop"`
+	Gap              string             `json:"snapshot_gap,omitempty"`
+	OtherGenerations int                `json:"other_generations_in_gap"`
+	// UncertainOthers lists other generations in the gap whose own charge
+	// is unknown (failed, running, unknown status): "id (status)".
+	UncertainOthers   []string `json:"uncertain_other_generations,omitempty"`
+	ExpectedOtherCost *int     `json:"expected_other_cost"`
+	UnexplainedDrop   *int     `json:"unexplained_drop"`
+	RefreshInGap      bool     `json:"refresh_in_gap"`
+	LaterRiseAt       string   `json:"later_balance_rise_at,omitempty"`
+	LaterRise         int      `json:"later_balance_rise,omitempty"`
 }
 
 type reconcileRow struct {
@@ -170,6 +173,13 @@ func judgeCharge(row *reconcileRow, m flowrpc.Media, all []flowrpc.Media, before
 			continue
 		}
 		ev.OtherGenerations++
+		// Only a finished generation is known to have been charged; a
+		// failed, running or unknown one may or may not have cost credits,
+		// so subtracting its price could hide (or invent) this charge.
+		if !mediaFinished(o) {
+			ev.UncertainOthers = append(ev.UncertainOthers, fmt.Sprintf("%s (%s)", mediaKey(o), displayStatus(o.Status)))
+			continue
+		}
 		c, ok := mediaCost(cat, o.Model, o.Kind, opts.Tier)
 		if !ok {
 			othersKnown = false
@@ -196,6 +206,8 @@ func judgeCharge(row *reconcileRow, m flowrpc.Media, all []flowrpc.Media, before
 	switch {
 	case ev.RefreshInGap:
 		row.Charged, row.Reason = "maybe", "the daily or monthly refresh happened between the two snapshots, so the drop cannot be attributed"
+	case len(ev.UncertainOthers) > 0:
+		row.Charged, row.Reason = "maybe", fmt.Sprintf("balance dropped by %d, but %d other generation(s) in the gap have an uncertain charge: %s", delta, len(ev.UncertainOthers), strings.Join(ev.UncertainOthers, ", "))
 	case delta <= 0 && ev.OtherGenerations == 0:
 		row.Charged, row.Reason = "no", fmt.Sprintf("balance did not drop between %s and %s", before.s.CapturedAt, after.s.CapturedAt)
 	case !priced:

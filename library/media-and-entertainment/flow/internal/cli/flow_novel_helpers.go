@@ -65,7 +65,7 @@ type catalogSnapshot struct {
 // saveCatalogSnapshot caches a live catalog. Failures are ignored: the
 // cache only helps later offline pricing.
 func saveCatalogSnapshot(models []flowrpc.Model) {
-	if cliutil.IsVerifyEnv() || len(models) == 0 {
+	if cliutil.IsVerifyEnv() || localDataDisabled() || len(models) == 0 {
 		return
 	}
 	b, err := json.Marshal(catalogSnapshot{CapturedAt: time.Now().UTC().Format(time.RFC3339), Models: models})

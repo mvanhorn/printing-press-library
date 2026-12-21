@@ -84,7 +84,15 @@ func flowRecorderPath() string {
 // withFlowStore runs fn with the process's writable store, opening (or
 // re-opening, when the path changed) it first. Errors are returned to the
 // caller; recorder callers report them through flowStoreWarn.
+//
+// With FLOW_NO_LOCAL_DATA=1 it opens nothing and returns
+// errLocalDataDisabled: like the generated commands under that switch, the
+// hand-written history writes (recorder, catalog cache, handoff events)
+// save no API data locally.
 func withFlowStore(fn func(*store.Store) error) error {
+	if localDataDisabled() {
+		return errLocalDataDisabled
+	}
 	path := flowRecorderPath()
 	flowRecorder.mu.Lock()
 	defer flowRecorder.mu.Unlock()
@@ -107,10 +115,14 @@ func withFlowStore(fn func(*store.Store) error) error {
 	return fn(flowRecorder.store)
 }
 
+// errLocalDataDisabled is withFlowStore's answer under FLOW_NO_LOCAL_DATA=1.
+var errLocalDataDisabled = errors.New(noLocalDataEnvVar + "=1: local data is off, nothing was saved")
+
 // flowStoreWarn prints one stderr warning per process for a failed local
-// write; the command itself still succeeds.
+// write; the command itself still succeeds. A write skipped because local
+// data is off is the operator's choice, not a failure: no warning.
 func flowStoreWarn(err error) {
-	if err == nil {
+	if err == nil || errors.Is(err, errLocalDataDisabled) {
 		return
 	}
 	flowRecorder.mu.Lock()
@@ -159,7 +171,7 @@ func resetFlowRecorderForTest() {
 // It never fails the command: a store it cannot open or write is reported
 // once on stderr and skipped.
 func recordFlowResult(rpcid, op string, in map[string]any, out []byte) {
-	if cliutil.IsVerifyEnv() {
+	if cliutil.IsVerifyEnv() || localDataDisabled() {
 		return
 	}
 	switch rpcid {
