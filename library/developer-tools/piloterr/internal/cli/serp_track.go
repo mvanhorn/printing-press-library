@@ -180,7 +180,7 @@ func newNovelSerpTrackCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "track <query>",
 		Short: "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check.",
-		Long: `Run a Google search (1 credit), store the ranked organic URLs as a dated
+		Long: `Run a Google search (100 credits), store the ranked organic URLs as a dated
 snapshot for this query, country, language and location, and compare it with
 the previous snapshot: each result is new, up, down or same, and results that
 left the page are listed as dropped. --domain marks one site's results and

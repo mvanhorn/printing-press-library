@@ -20,8 +20,8 @@ func newGlassdoorPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "glassdoor",
-		Short:       "One Glassdoor company profile by URL or employer id (2 credits).",
-		Long:        "Get one Glassdoor company profile by URL or employer id (2 credits). **Credit cost:** 2 credits per call",
+		Short:       "One Glassdoor company profile by URL or employer id (200 credits).",
+		Long:        "Get one Glassdoor company profile by URL or employer id (200 credits). **Credit cost:** 200 credits per call",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "glassdoor.company-info", "pp:method": "GET", "pp:path": "/v2/glassdoor/company/info", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

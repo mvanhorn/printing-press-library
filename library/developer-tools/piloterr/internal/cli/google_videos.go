@@ -30,7 +30,7 @@ func newGoogleVideosCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "videos",
-		Short:       "Google Videos results, including YouTube and other video sites (1 credit).",
+		Short:       "Google Videos results, including YouTube and other video sites (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.videos", "pp:method": "GET", "pp:path": "/v2/google/videos", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

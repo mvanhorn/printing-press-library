@@ -29,7 +29,7 @@ func newGoogleNewsCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "news",
-		Short:       "Google News articles for a query, filtered by topic, location and language (1 credit).",
+		Short:       "Google News articles for a query, filtered by topic, location and language (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.news", "pp:method": "GET", "pp:path": "/v2/google/news", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

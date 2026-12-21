@@ -23,11 +23,11 @@ var workflowCosts = map[string]struct {
 	Min, Max int
 	Note     string
 }{
-	"fetch":       {1, 7, "crawler 1, plus rendering 2 and WebUnlocker 3 only when a cheaper rung fails (6 at most); +1 with --probe"},
-	"enrich":      {1, 7, "company 1, linkedin 1, crunchbase 2, trustpilot 1, technology 1, whois 1; all six by default (7)"},
-	"serp-pages":  {4, 22, "per query with --top 3: 1 search plus 3 fetches of 1 to 6 credits each, +1 each with --probe"},
-	"serp-track":  {1, 1, "one Google search per query"},
-	"price-track": {1, 3, "Amazon 1 (+1 with --offers), Walmart 2, eBay 3"},
+	"fetch":       {100, 700, "crawler 100, plus rendering 200 and WebUnlocker 300 only when a cheaper rung fails (600 at most); +100 with --probe"},
+	"enrich":      {100, 700, "company 100, linkedin 100, crunchbase 200, trustpilot 100, technology 100, whois 100; all six by default (700)"},
+	"serp-pages":  {400, 2200, "per query with --top 3: 1 search (100) plus 3 fetches of 100 to 600 credits each, +100 each with --probe"},
+	"serp-track":  {100, 100, "one Google search per query"},
+	"price-track": {100, 300, "Amazon 100 (+100 with --offers), Walmart 200, eBay 300"},
 }
 
 type costView struct {

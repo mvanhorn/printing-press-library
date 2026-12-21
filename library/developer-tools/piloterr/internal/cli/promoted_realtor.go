@@ -19,7 +19,7 @@ func newRealtorPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "realtor",
-		Short:       "One property from a Realtor.com listing URL: price, specs, photos and history (2 credits).",
+		Short:       "One property from a Realtor.com listing URL: price, specs, photos and history (200 credits).",
 		Long:        "Extract full property details from a Realtor.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "realtor.property", "pp:method": "GET", "pp:path": "/v2/realtor/property", "mcp:read-only": "true", "pp:requires-input": "true"},

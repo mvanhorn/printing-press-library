@@ -19,7 +19,7 @@ func newCompanyPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "company",
-		Short:       "Company data by domain: financials, technologies, social profiles and location (1 credit).",
+		Short:       "Company data by domain: financials, technologies, social profiles and location (100 credits).",
 		Long:        "Retrieve comprehensive company data including financials, technologies, social profiles, and location by domain name.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "company.company", "pp:method": "GET", "pp:path": "/v2/company", "mcp:read-only": "true", "pp:requires-input": "true"},

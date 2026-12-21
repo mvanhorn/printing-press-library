@@ -21,7 +21,7 @@ func newWebsiteAntibotCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "antibot",
 		Aliases:     []string{"list"},
-		Short:       "Detect which anti-bot protection a website uses before you scrape it (1 credit).",
+		Short:       "Detect which anti-bot protection a website uses before you scrape it (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.antibot", "pp:method": "GET", "pp:path": "/v2/website/antibot", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

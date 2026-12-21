@@ -19,7 +19,7 @@ func newTrustpilotPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "trustpilot",
-		Short:       "Trustpilot company profile: trust score, rating, categories and contact details (1 credit).",
+		Short:       "Trustpilot company profile: trust score, rating, categories and contact details (100 credits).",
 		Long:        "Retrieve Trustpilot company profile data, including trust score, star rating, categories, contact info",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "trustpilot.company-info", "pp:method": "GET", "pp:path": "/v2/trustpilot/company/info", "mcp:read-only": "true", "pp:requires-input": "true"},

@@ -22,7 +22,7 @@ func newCrunchbaseFundingRoundsCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "funding-rounds",
-		Short:       "Funding rounds of a company on Crunchbase: dates, amounts and investors (2 credits).",
+		Short:       "Funding rounds of a company on Crunchbase: dates, amounts and investors (200 credits).",
 		Example:     "  piloterr-pp-cli crunchbase funding-rounds",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "crunchbase.funding-rounds", "pp:method": "GET", "pp:path": "/v2/crunchbase/funding_rounds", "mcp:read-only": "true"},

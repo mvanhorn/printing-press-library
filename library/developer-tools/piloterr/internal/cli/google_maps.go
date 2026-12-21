@@ -19,7 +19,7 @@ func newGoogleMapsCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "maps",
-		Short:       "Places from Google Maps for a query: address, phone, rating and hours (3 credits).",
+		Short:       "Places from Google Maps for a query: address, phone, rating and hours (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.maps", "pp:method": "GET", "pp:path": "/v2/google/maps", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

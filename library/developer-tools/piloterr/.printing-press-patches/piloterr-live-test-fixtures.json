@@ -4,8 +4,8 @@
   "base_run_id": "20261205-100754-751e4206",
   "base_printing_press_version": "4.35.6",
   "id": "piloterr-live-test-fixtures",
-  "summary": "Happy-path inputs and examples use real spec values: ASINs B09DFCB66S and B093C9B1HK, --engine website for stats, --query openai with a 150 s timeout for Crunchbase, and a 150 s timeout for tail crunchbase.",
-  "reason": "Generated happy-path args took name-like placeholders or no args and failed against the live API; Crunchbase can take over 60 s.",
+  "summary": "Happy-path inputs and examples use real spec values: ASINs B09DFCB66S and B093C9B1HK (offers read on amazon.fr), --engine website for stats, --query openai with a 150 s timeout for Crunchbase, and a 150 s timeout for tail crunchbase.",
+  "reason": "Generated happy-path args took name-like placeholders or no args and failed against the live API; Crunchbase can take over 60 s. Since 2026-12-16 /v2/amazon/product/offer answers 404 on the default amazon.com domain, so the offer example reads amazon.fr.",
   "files": [
     "internal/cli/amazon_product.go",
     "internal/cli/amazon_product-offer.go",
@@ -16,6 +16,7 @@
   "call_sites": [
     "B09DFCB66S",
     "B093C9B1HK",
+    "--domain=fr",
     "--engine=website",
     "--timeout=150s",
     "--follow=false;--timeout=150s"

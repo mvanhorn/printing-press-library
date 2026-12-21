@@ -27,7 +27,7 @@ func newBingPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "bing",
-		Short:       "Bing search results with location, language and pagination (1 credit).",
+		Short:       "Bing search results with location, language and pagination (100 credits).",
 		Long:        "Scrape real-time Bing search results with full control over location, language, and pagination.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "bing.search", "pp:method": "GET", "pp:path": "/v2/bing/search", "mcp:read-only": "true", "pp:requires-input": "true"},

@@ -87,12 +87,12 @@ running the same batch again after an interruption only pays for the inputs
 that were not done yet. A bad key, rate limit or empty balance stops the batch.`,
 		Example: strings.Trim(`
   piloterr-pp-cli batch 'google search' 'web scraping api' 'serp api' --param gl=us --json
-  piloterr-pp-cli batch 'amazon product' --from asins.txt --param domain=fr --max-credits 200
+  piloterr-pp-cli batch 'amazon product' --from asins.txt --param domain=fr --max-credits 20000
   cat domains.txt | piloterr-pp-cli batch 'website technology' --from - --concurrency 5 --no-data`, "\n"),
 		Annotations: map[string]string{
 			"mcp:read-only":  "true",
 			"pp:data-source": "live",
-			"pp:happy-args":  "endpoint=google search-autocomplete;input=piloterr;--max-credits=2",
+			"pp:happy-args":  "endpoint=google search-autocomplete;input=piloterr;--max-credits=200",
 			"mcp:read-flags": "from",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {

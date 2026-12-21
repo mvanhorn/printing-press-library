@@ -20,7 +20,7 @@ func newZillowPropertyCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "property",
 		Aliases:     []string{"list"},
-		Short:       "One property from a Zillow homedetails URL: specs, photos, schools and tax history (3 credits).",
+		Short:       "One property from a Zillow homedetails URL: specs, photos, schools and tax history (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "zillow.property", "pp:method": "GET", "pp:path": "/v2/zillow/property", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

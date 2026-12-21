@@ -111,8 +111,8 @@ func TestBatchSoftFailNotChargedOrReused(t *testing.T) {
 			charged += r.credits
 		}
 	}
-	if softFail != 1 || charged != 1 {
-		t.Fatalf("softFail rows=%d charged=%d, want 1 and 1", softFail, charged)
+	if softFail != 1 || charged != 100 {
+		t.Fatalf("softFail rows=%d charged=%d, want 1 and 100", softFail, charged)
 	}
 	// Second run: the good answer is reused, the soft-fail is asked again.
 	_, _ = runPiloterr(t, "batch", "google search", "good", "bad", "--json", "--reuse", "24h")
@@ -274,7 +274,7 @@ func TestBatchCapCountsStoredAnswersAsFree(t *testing.T) {
 		return 200, `{"organic_results":[]}`
 	})
 	_, _ = runPiloterr(t, "google", "search", "--query", "c", "--json")
-	out, err := runPiloterr(t, "batch", "google search", "a", "b", "c", "--max-credits", "2", "--concurrency", "3", "--json", "--reuse", "24h")
+	out, err := runPiloterr(t, "batch", "google search", "a", "b", "c", "--max-credits", "200", "--concurrency", "3", "--json", "--reuse", "24h")
 	if err != nil {
 		t.Fatalf("batch: %v\n%s", err, out)
 	}

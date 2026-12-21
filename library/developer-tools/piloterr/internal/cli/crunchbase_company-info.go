@@ -21,7 +21,7 @@ func newCrunchbaseCompanyInfoCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "company-info",
 		Aliases:     []string{"list"},
-		Short:       "One Crunchbase company profile by URL, slug or domain: funding, investors and headcount (2 credits).",
+		Short:       "One Crunchbase company profile by URL, slug or domain: funding, investors and headcount (200 credits).",
 		Example:     "  piloterr-pp-cli crunchbase company-info --query openai\n  piloterr-pp-cli crunchbase company-info --domain openai.com\n  piloterr-pp-cli crunchbase company-info --query https://www.crunchbase.com/organization/stripe --select name,funding_rounds_headline",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "crunchbase.company-info", "pp:method": "GET", "pp:path": "/v2/crunchbase/company/info", "mcp:read-only": "true", "pp:happy-args": "--query=openai;--timeout=150s"},

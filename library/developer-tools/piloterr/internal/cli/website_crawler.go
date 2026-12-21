@@ -21,7 +21,7 @@ func newWebsiteCrawlerCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "crawler",
-		Short:       "Fetch a public page over plain HTTP (no JavaScript) (1 credit).",
+		Short:       "Fetch a public page over plain HTTP (no JavaScript) (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.crawler", "pp:method": "GET", "pp:path": "/v2/website/crawler", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

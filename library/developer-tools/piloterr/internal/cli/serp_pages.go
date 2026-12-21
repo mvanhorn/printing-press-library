@@ -116,7 +116,7 @@ func newNovelSerpPagesCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pages <query>",
 		Short: "Search Google and fetch the top results' pages in one call, each through the escalation ladder.",
-		Long: `Run one Google search (1 credit), take the top --top organic results and fetch
+		Long: `Run one Google search (100 credits), take the top --top organic results and fetch
 each page through the same ladder as 'fetch': crawler, then rendering, then
 WebUnlocker only when needed. One record per result carries the rank, URL,
 title, rung, credits and HTML. Search answers and pages are reused from the
@@ -225,9 +225,9 @@ you already have, use 'fetch'.`,
 	cmd.Flags().StringVar(&flagLocation, "location", "", "Search location, e.g. 'Paris, France'")
 	cmd.Flags().BoolVar(&flagNoHTML, "no-html", false, "Leave the HTML out of JSON output")
 	cmd.Flags().StringVar(&flagStart, "start", "auto", "First rung: auto (crawler, escalating), crawler, rendering or webunlocker")
-	cmd.Flags().StringVar(&flagMaxRung, "max-rung", "webunlocker", "Highest rung to try: crawler (1 credit), rendering (2) or webunlocker (3)")
+	cmd.Flags().StringVar(&flagMaxRung, "max-rung", "webunlocker", "Highest rung to try: crawler (100 credits), rendering (200) or webunlocker (300)")
 	cmd.Flags().IntVar(&flagMinBytes, "min-bytes", 512, "Escalate when a rung returns less HTML than this")
 	cmd.Flags().StringVar(&flagMaxAge, "reuse", "24h", "Reuse stored search answers and pages this recent (0 always calls the API)")
-	cmd.Flags().BoolVar(&flagProbe, "probe", false, "With --start auto, run the antibot check first (1 credit) and go straight to WebUnlocker on a protected site")
+	cmd.Flags().BoolVar(&flagProbe, "probe", false, "With --start auto, run the antibot check first (100 credits) and go straight to WebUnlocker on a protected site")
 	return cmd
 }

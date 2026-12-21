@@ -20,7 +20,7 @@ func newWebsiteEmailPhoneExtractorCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "email-phone-extractor",
-		Short:       "Emails and phone numbers found on a website (1 credit).",
+		Short:       "Emails and phone numbers found on a website (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.email-phone-extractor", "pp:method": "GET", "pp:path": "/v2/website/email_phone_extractor", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

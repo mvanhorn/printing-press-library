@@ -21,7 +21,7 @@ func newLinkedinCompanyInfoCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "company-info",
 		Aliases:     []string{"list"},
-		Short:       "One LinkedIn company by slug, URL, company id or domain: size, industry and headquarters (1 credit).",
+		Short:       "One LinkedIn company by slug, URL, company id or domain: size, industry and headquarters (100 credits).",
 		Example:     "  piloterr-pp-cli linkedin company-info --domain guideflow.com\n  piloterr-pp-cli linkedin company-info --query https://www.linkedin.com/company/ferrari --select company_name,staff_count",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "linkedin.company-info", "pp:method": "GET", "pp:path": "/v2/linkedin/company/info", "mcp:read-only": "true"},

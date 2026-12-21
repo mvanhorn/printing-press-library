@@ -20,7 +20,7 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/developer-tools/piloterr/internal/cliutil"
 )
 
-// The fetch ladder, cheapest first: crawler 1 credit, rendering 2, webunlocker 3.
+// The fetch ladder, cheapest first: crawler 100 credits, rendering 200, webunlocker 300.
 var fetchRungs = []struct {
 	Name string
 	Path string
@@ -277,8 +277,8 @@ func newNovelFetchCmd(flags *rootFlags) *cobra.Command {
 		Use:   "fetch [url...]",
 		Short: "Get any page's HTML in one command: crawler first, then headless rendering, then WebUnlocker",
 		Long: `Fetch the HTML of one or more URLs through Piloterr's cost ladder: the crawler
-(1 credit), then headless rendering (2 credits) when the page comes back empty
-or needs JavaScript, then WebUnlocker (3 credits) when a bot wall answers.
+(100 credits), then headless rendering (200 credits) when the page comes back empty
+or needs JavaScript, then WebUnlocker (300 credits) when a bot wall answers.
 A challenge page skips rendering. --probe asks the antibot endpoint first.
 
 Each rung's answer is stored locally, so fetching the same URL again within
@@ -395,10 +395,10 @@ you start from a search query; use 'serp pages' instead.`,
 		},
 	}
 	cmd.Flags().StringVar(&flagStart, "start", "auto", "First rung: auto (crawler, escalating), crawler, rendering or webunlocker")
-	cmd.Flags().StringVar(&flagMaxRung, "max-rung", "webunlocker", "Highest rung to try: crawler (1 credit), rendering (2) or webunlocker (3)")
+	cmd.Flags().StringVar(&flagMaxRung, "max-rung", "webunlocker", "Highest rung to try: crawler (100 credits), rendering (200) or webunlocker (300)")
 	cmd.Flags().IntVar(&flagMinBytes, "min-bytes", 512, "Escalate when a rung returns less HTML than this")
 	cmd.Flags().StringVar(&flagMaxAge, "reuse", "24h", "Reuse a stored answer for the same URL and rung this recent (0 always calls the API)")
-	cmd.Flags().BoolVar(&flagProbe, "probe", false, "With --start auto, run the antibot check first (1 credit) and go straight to WebUnlocker on a protected site")
+	cmd.Flags().BoolVar(&flagProbe, "probe", false, "With --start auto, run the antibot check first (100 credits) and go straight to WebUnlocker on a protected site")
 	cmd.Flags().BoolVar(&flagHTML, "html", false, "Print only the page HTML (one URL)")
 	cmd.Flags().BoolVar(&flagNoHTML, "no-html", false, "Leave the HTML out of JSON output")
 	return cmd

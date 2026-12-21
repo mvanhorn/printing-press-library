@@ -19,7 +19,7 @@ func newLinkedinJobInfoCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "job-info",
-		Short:       "One LinkedIn job posting: title, company, location and description (1 credit).",
+		Short:       "One LinkedIn job posting: title, company, location and description (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "linkedin.job-info", "pp:method": "GET", "pp:path": "/v2/linkedin/job/info", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

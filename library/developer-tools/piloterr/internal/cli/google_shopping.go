@@ -29,7 +29,7 @@ func newGoogleShoppingCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "shopping",
-		Short:       "Google Shopping listings: price, rating, merchant and product id (1 credit).",
+		Short:       "Google Shopping listings: price, rating, merchant and product id (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.shopping", "pp:method": "GET", "pp:path": "/v2/google/shopping", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

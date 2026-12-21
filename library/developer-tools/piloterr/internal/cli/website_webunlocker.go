@@ -21,7 +21,7 @@ func newWebsiteWebunlockerCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "webunlocker",
-		Short:       "Fetch a page behind Cloudflare, DataDome, Akamai or PerimeterX (whitelisted domains only) (3 credits).",
+		Short:       "Fetch a page behind Cloudflare, DataDome, Akamai or PerimeterX (whitelisted domains only) (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.webunlocker", "pp:method": "GET", "pp:path": "/v2/website/webunlocker", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

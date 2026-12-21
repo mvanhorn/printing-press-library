@@ -19,7 +19,7 @@ func newCrunchbasePeopleInfoCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "people-info",
-		Short:       "One Crunchbase person profile: career history, investments and board seats (2 credits).",
+		Short:       "One Crunchbase person profile: career history, investments and board seats (200 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "crunchbase.people-info", "pp:method": "GET", "pp:path": "/v2/crunchbase/people/info", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

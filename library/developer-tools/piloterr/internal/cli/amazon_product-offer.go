@@ -22,10 +22,10 @@ func newAmazonProductOfferCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "product-offer",
-		Short:       "Third-party seller offers for one Amazon product, on any Amazon marketplace (1 credit).",
-		Example:     "  piloterr-pp-cli amazon product-offer --query B093C9B1HK",
+		Short:       "Third-party seller offers for one Amazon product, on any Amazon marketplace (100 credits).",
+		Example:     "  piloterr-pp-cli amazon product-offer --query B093C9B1HK --domain fr",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "amazon.product-offer", "pp:method": "GET", "pp:path": "/v2/amazon/product/offer", "mcp:read-only": "true", "pp:requires-input": "true", "pp:happy-args": "--query=B093C9B1HK"},
+		Annotations: map[string]string{"pp:endpoint": "amazon.product-offer", "pp:method": "GET", "pp:path": "/v2/amazon/product/offer", "mcp:read-only": "true", "pp:requires-input": "true", "pp:happy-args": "--query=B093C9B1HK;--domain=fr"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Bare invocation of a command with required input prints help
 			// instead of pflag's terse "required flag not set" error. Optional-

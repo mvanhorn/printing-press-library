@@ -31,7 +31,7 @@ func newGoogleSearchCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search",
-		Short:       "Google search results: organic listings, knowledge graph and related searches (1 credit).",
+		Short:       "Google search results: organic listings, knowledge graph and related searches (100 credits).",
 		Example:     "  piloterr-pp-cli google search --query 'best electric cars 2024' --gl us --select organic_results.title,organic_results.link",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.search", "pp:method": "GET", "pp:path": "/v2/google/search", "mcp:read-only": "true", "pp:requires-input": "true"},

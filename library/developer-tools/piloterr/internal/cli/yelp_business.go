@@ -20,7 +20,7 @@ func newYelpBusinessCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "business",
 		Aliases:     []string{"list"},
-		Short:       "One Yelp business from its URL: phone, address, website, hours and claim status (2 credits).",
+		Short:       "One Yelp business from its URL: phone, address, website, hours and claim status (200 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "yelp.business", "pp:method": "GET", "pp:path": "/v2/yelp/business", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
