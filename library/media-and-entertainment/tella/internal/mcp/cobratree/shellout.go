@@ -71,8 +71,8 @@ func shellOutToCLI(cliPath func() (string, error), commandPath []string, blocked
 			return boundedToolResultError(scopeErr.Error()), nil
 		}
 		finalArgs = append(finalArgs, cliArgsFromMCP(args, blockedStructuredArgs)...)
-		// Paid chat consent is command-specific, never inferred from --agent.
-		if strings.Join(commandPath, " ") == "agent-chats start" {
+		// Consent is command-specific, never inferred from --agent.
+		if ConsentCommand(strings.Join(commandPath, " ")) {
 			if consent, ok := args["yes"].(bool); ok && consent {
 				finalArgs = append(finalArgs, "--yes=true")
 			}
@@ -570,7 +570,7 @@ func stderrHintLines(stderr string) []string {
 		for _, segment := range strings.Split(rawLine, "\r") {
 			line := strings.TrimSpace(segment)
 			lower := strings.ToLower(line)
-			if strings.HasPrefix(lower, "hint:") || strings.HasPrefix(lower, "warning:") {
+			if strings.HasPrefix(lower, "hint:") || strings.HasPrefix(lower, "warning:") || strings.HasPrefix(lower, "agent credits before:") || strings.HasPrefix(lower, "agent credits after:") {
 				hints = append(hints, line)
 			}
 		}

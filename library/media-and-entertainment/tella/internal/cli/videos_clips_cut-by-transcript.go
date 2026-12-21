@@ -117,6 +117,8 @@ func newVideosClipsCutByTranscriptCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
+			data = labelSeams(data, "cut-by-transcript")
+			clipSeams{args[1], readSeams(data)}.warn(cmd, flags)
 			// Inspect the mutate response body for a partial-failure-shaped
 			// field (e.g. Google Ads `partialFailureError`). Several Google
 			// APIs return 200 OK with a partial-failure field when some
@@ -220,7 +222,7 @@ func newVideosClipsCutByTranscriptCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, nil)
+					filtered = compactFieldsKeep(filtered, []string{"timeMs", "issues", "trimToPauseBefore", "trimToPauseAfter"}, nil)
 				}
 				if len(filtered) > 0 {
 					var parsed any
@@ -267,7 +269,7 @@ func newVideosClipsCutByTranscriptCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
-	cmd.Flags().StringVar(&bodyWordRanges, "word-ranges", "", "Word ranges to cut. Each range's start and end ms are read directly from the transcript — no padding is applied.")
+	cmd.Flags().StringVar(&bodyWordRanges, "word-ranges", "", "Word ranges to cut. Tella may adjust edges by up to 200 ms. Check the returned cuts.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	cmd.Flags().StringArrayVar(&rangeFlags, "word-range", nil, "Repeatable range as from:to")

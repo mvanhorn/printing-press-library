@@ -60,9 +60,9 @@ func planCleanClip(ctx context.Context, api cleanAPI, videoID, clipID string, op
 
 	timeCuts := append([]cleanRange(nil), opts.TimeRanges...)
 	if opts.RemoveBuffers || opts.TrimEdges {
-		minimum := opts.BufferMinMs
+		minimum := max(1, opts.BufferMinMs)
 		if opts.TrimEdges {
-			minimum = 0
+			minimum = 1
 		}
 		silenceData, getErr := api.Get(ctx,
 			fmt.Sprintf("/v1/videos/%s/clips/%s/silences", videoID, clipID),
@@ -140,6 +140,7 @@ type cleanOpResult struct {
 }
 
 type cleanApplyResult struct {
+	Clips            seamReport            `json:"clips,omitempty"`
 	AppliedOps       int                   `json:"applied_ops"`
 	FailedOps        int                   `json:"failed_ops"`
 	Operations       []cleanOpResult       `json:"operations"`
@@ -173,6 +174,7 @@ func applyCleanPlans(ctx context.Context, api cleanAPI, plans []cleanClipPlan, s
 					touched = append(touched, key)
 					seenTouched[key] = true
 				}
+				result.Clips.add(plan.ClipID, labelSeams(data, operation.Op))
 				cuts, cutsErr := clipCutsFromResponse(data)
 				expectedCuts[key] = cleanExpectedCuts{Cuts: cuts, Known: cutsErr == nil}
 				snapshots[snapshotPosition].ExpectedCuts = nil

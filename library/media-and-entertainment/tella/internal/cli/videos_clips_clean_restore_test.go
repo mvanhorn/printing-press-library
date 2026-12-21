@@ -4,6 +4,9 @@ package cli
 
 import (
 	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -62,5 +65,71 @@ func TestReadCutSnapshot(t *testing.T) {
 	cuts, ok := snap.Cuts.([]any)
 	if !ok || len(cuts) != 1 {
 		t.Fatalf("cuts = %#v", snap.Cuts)
+	}
+}
+
+func TestCutEditFailedPostSnapshot(t *testing.T) {
+	// Observe the original failure status without HTTP retries.
+	t.Setenv(cliutil.DogfoodEnvVar, "1")
+	for _, tc := range []struct {
+		name     string
+		status   int
+		afterCut bool
+	}{
+		{"rejected first edit", http.StatusBadRequest, false},
+		{"server error", http.StatusServiceUnavailable, false},
+		{"connection lost", 0, false},
+		{"rejected filler pass after cut", http.StatusBadRequest, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("TELLA_CONFIG_DIR", t.TempDir())
+			previous, err := persistCutSnapshot(cutSnapshot{
+				VideoID: "v", ClipID: "c", CreatedAt: time.Unix(1, 0).UTC(),
+				Cuts: []any{}, ExpectedCuts: []any{map[string]int{"startTimeMs": 10, "durationMs": 20}},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch {
+				case r.Method == http.MethodGet:
+					fmt.Fprint(w, `{"clip":{"cuts":[{"startTimeMs":10,"durationMs":20}]}}`)
+				case r.URL.Path == "/v1/videos/v/clips/c/cut":
+					fmt.Fprint(w, `{"clip":{"cuts":[]}}`)
+				case tc.status == 0:
+					panic(http.ErrAbortHandler)
+				default:
+					http.Error(w, "edit failed", tc.status)
+				}
+			}))
+			defer server.Close()
+			api := fixtureClient(server)
+			var edit cutEdit
+			if tc.afterCut {
+				if _, _, err := edit.post(t.Context(), api, "v", "c", "cut", map[string]any{}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, status, err := edit.post(t.Context(), api, "v", "c", "remove-fillers", map[string]any{}); err == nil || status != tc.status {
+				t.Fatalf("post returned status %d, error %v", status, err)
+			}
+			latest, err := latestCutSnapshotPath("v", "c")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.status == http.StatusBadRequest && !tc.afterCut {
+				if latest != previous {
+					t.Fatalf("rejected edit hid previous undo point: %s", latest)
+				}
+				return
+			}
+			if latest == previous || latest != edit.path {
+				t.Fatalf("lost recovery snapshot: %s", latest)
+			}
+			saved, err := readCutSnapshot(latest)
+			if err != nil || (saved.ExpectedCuts != nil) != tc.afterCut {
+				t.Fatalf("unexpected undo state: %+v, error %v", saved, err)
+			}
+		})
 	}
 }

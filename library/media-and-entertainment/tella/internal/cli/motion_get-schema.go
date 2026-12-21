@@ -19,7 +19,7 @@ func newMotionGetSchemaCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "get-schema",
 		Aliases:     []string{"list"},
-		Short:       "Returns the JSON schema of a document (`schema=document`), of every edit a commands batch takes (`schema=edits`)",
+		Short:       "Returns the JSX document format index (`schema=jsx`) or one node, effect",
 		Example:     "  tella-pp-cli motion get-schema --schema document",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "motion.get-schema", "pp:method": "GET", "pp:path": "/v1/motion/schema", "mcp:read-only": "true", "pp:requires-input": "true", "pp:happy-args": "--schema=document"},
@@ -46,7 +46,7 @@ func newMotionGetSchemaCmd(flags *rootFlags) *cobra.Command {
 				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "schema"))
 			}
 			if cmd.Flags().Changed("schema") {
-				allowedSchema := []string{"document", "edits"}
+				allowedSchema := []string{"document", "edits", "expressions", "jsx"}
 				validSchema := false
 				for _, v := range allowedSchema {
 					if flagSchema == v {
@@ -132,8 +132,8 @@ func newMotionGetSchemaCmd(flags *rootFlags) *cobra.Command {
 			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, nil)
 		},
 	}
-	cmd.Flags().StringVar(&flagSchema, "schema", "", "`document`: a document as the download returns it (about 160 KB). (one of: document, edits)")
-	cmd.Flags().StringVar(&flagType, "type", "", "With `schema=edits`: one op or command type.")
+	cmd.Flags().StringVar(&flagSchema, "schema", "", "`jsx`: the JSX document format reference (all 23 node tags, 50 visual effects, 9 audio effects (one of: document, edits, expressions, jsx)")
+	cmd.Flags().StringVar(&flagType, "type", "", "With `schema=edits`: one op or command type (`node.patch`, `addTitle`).")
 
 	return cmd
 }

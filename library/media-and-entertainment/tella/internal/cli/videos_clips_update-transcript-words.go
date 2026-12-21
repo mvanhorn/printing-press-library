@@ -10,12 +10,13 @@ import (
 	"io"
 	"math"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
 
 func newVideosClipsUpdateTranscriptWordsCmd(flags *rootFlags) *cobra.Command {
-	var bodyWords string
+	var bodyWords, bodyLanguageCode, bodyTranslationVersion string
 	var stdinBody bool
 	var apply bool
 
@@ -79,11 +80,17 @@ func newVideosClipsUpdateTranscriptWordsCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			words, err := transcriptWordEdits(bodyWords, stdinBody)
+			if stdinBody {
+				raw, err := io.ReadAll(cmd.InOrStdin())
+				if err != nil {
+					return err
+				}
+				bodyWords = string(raw)
+			}
+			body, err := wordEditBody(bodyWords, bodyLanguageCode, bodyTranslationVersion)
 			if err != nil {
 				return usageErr(err)
 			}
-			body := map[string]any{"words": words}
 			if flags.dryRun || !apply {
 				return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"body": body, "dry_run": true, "applied": false}, flags)
 			}
@@ -241,33 +248,54 @@ func newVideosClipsUpdateTranscriptWordsCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
-	cmd.Flags().StringVar(&bodyWords, "words", "", "Word edits to apply, at most one per word index and at most 100 per request.")
+	cmd.Flags().StringVar(&bodyLanguageCode, "language-code", "", "Edit this translated subtitle track instead of the spoken words")
+	cmd.Flags().StringVar(&bodyTranslationVersion, "translation-version", "", "Required with `languageCode`: the `translationVersion` the transcript read returned.")
+	cmd.Flags().StringVar(&bodyWords, "words", "", "Word edits to apply, one per index, up to 100 edits or 99 for translations. Use text, hidden, breakAfter or keepWithNext.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	cmd.Flags().BoolVar(&apply, "apply", false, "Apply transcript corrections; preview by default")
 	return cmd
 }
 
-func transcriptWordEdits(raw string, fromStdin bool) ([]map[string]any, error) {
-	if fromStdin {
-		data, err := io.ReadAll(os.Stdin)
-		if err != nil {
-			return nil, fmt.Errorf("reading stdin: %w", err)
+func wordEditBody(raw, lang, version string) (map[string]any, error) {
+	if strings.HasPrefix(strings.TrimSpace(raw), "{") {
+		var envelope struct {
+			Words    json.RawMessage `json:"words"`
+			Language string          `json:"languageCode"`
+			Version  string          `json:"translationVersion"`
 		}
-		raw = string(data)
+		if err := json.Unmarshal([]byte(raw), &envelope); err != nil {
+			return nil, err
+		}
+		raw = string(envelope.Words)
+		if envelope.Language != "" || envelope.Version != "" {
+			if lang != "" || version != "" {
+				return nil, fmt.Errorf("supply translation metadata in the body or flags, not both")
+			}
+			lang, version = envelope.Language, envelope.Version
+		}
 	}
-	if raw == "" {
-		return nil, fmt.Errorf("pass --words JSON or --stdin")
+	words, err := transcriptWordEdits(raw, lang != "")
+	if err != nil {
+		return nil, err
 	}
+	body := map[string]any{"words": words}
+	if lang != "" || version != "" {
+		if strings.TrimSpace(lang) == "" || strings.TrimSpace(version) == "" {
+			return nil, fmt.Errorf("--language-code and --translation-version must be supplied together")
+		}
+		body["languageCode"], body["translationVersion"] = lang, version
+	}
+	return body, nil
+}
+
+func transcriptWordEdits(raw string, translated bool) ([]map[string]any, error) {
 	var words []map[string]any
 	if err := json.Unmarshal([]byte(raw), &words); err != nil {
-		var envelope struct {
-			Words []map[string]any `json:"words"`
-		}
-		if envelopeErr := json.Unmarshal([]byte(raw), &envelope); envelopeErr != nil {
-			return nil, fmt.Errorf("parsing word edits: %w", err)
-		}
-		words = envelope.Words
+		return nil, fmt.Errorf("parsing word edits: %w", err)
+	}
+	if translated && len(words) > 99 {
+		return nil, fmt.Errorf("translated word edits allow at most 99 items")
 	}
 	if len(words) == 0 || len(words) > 100 {
 		return nil, fmt.Errorf("word edits must contain 1 to 100 items")
@@ -284,20 +312,21 @@ func transcriptWordEdits(raw string, fromStdin bool) ([]map[string]any, error) {
 		}
 		indices[integerIndex] = true
 		_, hasText := word["text"]
-		_, hasHidden := word["hidden"]
-		if hasText == hasHidden || len(word) != 2 {
-			return nil, fmt.Errorf("word edit %d must set exactly one of text or hidden", i)
+		if hasText {
+			value, valid := word["text"].(string)
+			if !valid || value == "" || !(len(word) == 2 || len(word) == 3 && word["hidden"] == false) {
+				return nil, fmt.Errorf("word edit %d needs nonempty text, optionally with hidden:false", i)
+			}
+			continue
 		}
-		if text := word["text"]; hasText {
-			value, valid := text.(string)
-			if !valid || value == "" {
-				return nil, fmt.Errorf("word edit %d text must be a non-empty string", i)
+		valid := false
+		for _, field := range []string{"hidden", "breakAfter", "keepWithNext"} {
+			if _, ok := word[field].(bool); ok && (!translated || field == "hidden") {
+				valid = true
 			}
 		}
-		if hidden := word["hidden"]; hasHidden {
-			if _, valid := hidden.(bool); !valid {
-				return nil, fmt.Errorf("word edit %d hidden must be true or false", i)
-			}
+		if !valid || len(word) != 2 {
+			return nil, fmt.Errorf("word edit %d requires one supported change (translations allow text or visibility only)", i)
 		}
 	}
 	return words, nil

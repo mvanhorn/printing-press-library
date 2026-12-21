@@ -100,7 +100,7 @@ func validateLessonCaptions(raw []byte, format string) error {
 	return nil
 }
 func newNovelLessonsShipCmd(flags *rootFlags) *cobra.Command {
-	var outputDir, format string
+	var outputDir, format, reviewed string
 	var poll, timeout time.Duration
 	var overwrite bool
 	cmd := &cobra.Command{Use: "ship <video>", Short: "Explicitly export, wait and download a reviewed lesson MP4 plus captions", Args: workflowArgs(1), Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "live"}, Example: "  tella-pp-cli lessons ship vid_example --output-dir ./delivery --format srt --wait-timeout 10m"}
@@ -134,7 +134,21 @@ func newNovelLessonsShipCmd(flags *rootFlags) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		if _, err = c.Get(cmd.Context(), videoPath(video), nil); err != nil {
+		checkVersion := func() error {
+			raw, err := c.GetNoCache(cmd.Context(), videoPath(video), nil)
+			if err != nil || !cmd.Flags().Changed("reviewed-version") {
+				return err
+			}
+			var response struct{ Video struct{ UpdatedAt string } }
+			if err := json.Unmarshal(raw, &response); err != nil {
+				return err
+			}
+			if reviewed == "" || response.Video.UpdatedAt != reviewed {
+				return fmt.Errorf("video differs from --reviewed-version; review it again before shipping")
+			}
+			return nil
+		}
+		if err = checkVersion(); err != nil {
 			return err
 		}
 		waitCtx, cancel := context.WithTimeout(cmd.Context(), timeout)
@@ -142,6 +156,11 @@ func newNovelLessonsShipCmd(flags *rootFlags) *cobra.Command {
 		location, err := waitLessonExport(waitCtx, c, video, options, poll)
 		if err != nil {
 			return err
+		}
+		if reviewed != "" {
+			if err = checkVersion(); err != nil {
+				return err
+			}
 		}
 		raw, err := c.GetWithHeadersNoCache(cmd.Context(), videoPath(video)+"/captions", map[string]string{"format": format}, map[string]string{client.BinaryResponseHeader: "true", "Accept": "text/vtt, application/x-subrip"})
 		if err != nil {
@@ -164,6 +183,7 @@ func newNovelLessonsShipCmd(flags *rootFlags) *cobra.Command {
 		}
 		return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"mp4": actualMP4, "mp4_bytes": size, "captions": actualCaptions, "caption_bytes": len(captionBytes), "format": format}, flags)
 	}
+	cmd.Flags().StringVar(&reviewed, "reviewed-version", "", "Require this exact video updatedAt before export and captions")
 	cmd.Flags().StringVar(&outputDir, "output-dir", "delivery", "Local folder for MP4 and caption files")
 	cmd.Flags().StringVar(&format, "format", "srt", "Caption format: srt or vtt")
 	cmd.Flags().DurationVar(&poll, "poll-interval", 5*time.Second, "Poll interval (positive, at most 1m)")

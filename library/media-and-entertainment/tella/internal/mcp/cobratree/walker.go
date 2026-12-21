@@ -60,9 +60,9 @@ func RegisterAll(s *server.MCPServer, root *cobra.Command, cliPath func() (strin
 		allowedStructuredArgs := allowedStructuredArgsForCommand(cmd, blockedStructuredArgs, positionals, commandTakesArgs(cmd))
 		options := []mcplib.ToolOption{mcplib.WithDescription(descriptionFor(cmd))}
 		options = append(options, toolOptionsForFlags(cmd, blockedStructuredArgs, positionals)...)
-		if strings.Join(path, " ") == "agent-chats start" {
+		if ConsentCommand(strings.Join(path, " ")) {
 			allowedStructuredArgs["yes"] = true
-			options = append(options, mcplib.WithBoolean("yes", mcplib.Description("Explicit consent to spend Agent credits. Only boolean true is accepted.")))
+			options = append(options, mcplib.WithBoolean("yes", mcplib.Description("Explicit consent for paid or outbound actions. Only boolean true is accepted.")))
 		}
 		if commandTakesArgs(cmd) && len(positionals) == 0 {
 			options = append(options, mcplib.WithString("args", mcplib.Description("Additional positional arguments to append to the command. Raw flags are rejected; use structured flag parameters instead.")))
@@ -143,4 +143,13 @@ func firstHelpParagraph(s string) string {
 	}
 	before, _, _ := strings.Cut(s, "\n\n")
 	return strings.TrimSpace(before)
+}
+
+// ConsentCommand routes sensitive endpoints through the CLI's validation and credit checks.
+func ConsentCommand(name string) bool {
+	switch name {
+	case "agent-chats start", "workspace invite-members", "account request-workspace-membership", "account update-video-defaults", "videos voiceover add-segment", "videos voiceover regenerate-segment", "library decompose-image", "library create-generation", "videos documents generate", "playlists videos access":
+		return true
+	}
+	return false
 }

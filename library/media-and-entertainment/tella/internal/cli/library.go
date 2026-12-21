@@ -19,6 +19,7 @@ func newLibraryCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newLibraryCaptureScreenshotCmd(flags))
 	cmd.AddCommand(newLibraryCreateGenerationCmd(flags))
 	cmd.AddCommand(newLibraryCreateItemCmd(flags))
+	cmd.AddCommand(newLibraryDecomposeImageCmd(flags))
 	cmd.AddCommand(newLibraryDeleteItemCmd(flags))
 	cmd.AddCommand(newLibraryGetGenerationCmd(flags))
 	cmd.AddCommand(newLibraryGetImportCmd(flags))

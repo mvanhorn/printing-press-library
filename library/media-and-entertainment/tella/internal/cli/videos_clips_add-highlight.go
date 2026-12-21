@@ -14,6 +14,8 @@ import (
 )
 
 func newVideosClipsAddHighlightCmd(flags *rootFlags) *cobra.Command {
+	var bodyCornerRadius float64
+	var bodyCorners string
 	var bodyDimensionsHeightPct float64
 	var bodyDimensionsWidthPct float64
 	var bodyDurationMs int
@@ -121,6 +123,12 @@ func newVideosClipsAddHighlightCmd(flags *rootFlags) *cobra.Command {
 			} else {
 				bodyMap := map[string]any{}
 				body = bodyMap
+				if cmd.Flags().Changed("corner-radius") || bodyCornerRadius != 0.0 {
+					bodyMap["cornerRadius"] = bodyCornerRadius
+				}
+				if cmd.Flags().Changed("corners") || bodyCorners != "" {
+					bodyMap["corners"] = bodyCorners
+				}
 				{
 					nestedDimensions := map[string]any{}
 					if cmd.Flags().Changed("dimensions-height-pct") || bodyDimensionsHeightPct != 0.0 {
@@ -336,6 +344,8 @@ func newVideosClipsAddHighlightCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
+	cmd.Flags().Float64Var(&bodyCornerRadius, "corner-radius", 0.0, "Corner radius from 0 to 64, in the clip's corner units (`regular` is the video's corner radius, 16 by default")
+	cmd.Flags().StringVar(&bodyCorners, "corners", "", "How the highlighted area's corners are rounded.")
 	cmd.Flags().Float64Var(&bodyDimensionsHeightPct, "dimensions-height-pct", 0.0, "Height pct")
 	cmd.Flags().Float64Var(&bodyDimensionsWidthPct, "dimensions-width-pct", 0.0, "Width pct")
 	cmd.Flags().IntVar(&bodyDurationMs, "duration-ms", 0, "Duration ms")

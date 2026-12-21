@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "validate-word-edit-fields",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Support caption controls and translated text or visibility edits up to 99 items. Accept text with hidden false and describe variable cut edges.",
+  "reason": "Live word-edit behavior and cut timing differ from the schema.",
+  "files": [
+    "internal/cli/editing_safety_test.go",
+    "internal/cli/transcript_read_test.go",
+    "internal/cli/videos_clips_cut-by-transcript.go",
+    "internal/cli/videos_clips_update-transcript-words.go"
+  ]
+}

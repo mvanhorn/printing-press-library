@@ -83,6 +83,7 @@ func newClipsEditPassCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 
+			c.NoCache = true
 			// Reject invalid --trim-silences-gt values loudly rather than
 			// silently skipping the silence-trim step (which is what the
 			// _ discard used to do for anything that wasn't a Go duration).
@@ -163,9 +164,6 @@ func newClipsEditPassCmd(flags *rootFlags) *cobra.Command {
 							Args: map[string]any{"fromMs": from, "toMs": to},
 						})
 					}
-					if removeFillers {
-						p.Ops = append(p.Ops, op{Op: "remove-fillers"})
-					}
 					// Silences fetch is shared across --remove-buffers,
 					// --trim-edges, and --trim-silences-gt. Fetch once if
 					// any flag asks for it.
@@ -231,6 +229,9 @@ func newClipsEditPassCmd(flags *rootFlags) *cobra.Command {
 							}
 						}
 					}
+					if removeFillers {
+						p.Ops = append(p.Ops, op{Op: "remove-fillers"})
+					}
 					if len(p.Ops) > 0 {
 						plans = append(plans, p)
 					}
@@ -251,7 +252,7 @@ func newClipsEditPassCmd(flags *rootFlags) *cobra.Command {
 			if unknownMistakeEvents > 0 {
 				result["unknown_mistake_events"] = unknownMistakeEvents
 			}
-			if apply {
+			if apply && !flags.dryRun {
 				type failure struct {
 					VideoID string `json:"video_id"`
 					ClipID  string `json:"clip_id"`
@@ -261,36 +262,36 @@ func newClipsEditPassCmd(flags *rootFlags) *cobra.Command {
 				succeeded := 0
 				failed := 0
 				failures := []failure{}
+				var report seamReport
 				for _, p := range plans {
+					var cuts []cleanRange
 					for _, o := range p.Ops {
-						var postErr error
-						switch o.Op {
-						case "remove-fillers":
-							_, _, postErr = c.Post(cmd.Context(), fmt.Sprintf("/v1/videos/%s/clips/%s/remove-fillers", p.VideoID, p.ClipID), map[string]any{})
-						case "cut", "remove-buffers", "trim-edges-head", "trim-edges-tail":
-							// PATCH(library): every cut-producing op
-							// applies via the same public /cut endpoint.
-							// Distinct op names keep the dry-run plan
-							// envelope auditable; server-side /cut merges
-							// overlapping cuts so any cross-flag overlap
-							// is idempotent.
-							cutBody := map[string]any{"fromMs": o.Args["fromMs"], "toMs": o.Args["toMs"]}
-							_, _, postErr = c.Post(cmd.Context(), fmt.Sprintf("/v1/videos/%s/clips/%s/cut", p.VideoID, p.ClipID), cutBody)
-						default:
-							postErr = fmt.Errorf("unrecognized op %q: not applied", o.Op)
+						if o.Op != "remove-fillers" {
+							cuts = append(cuts, cleanRange{FromMs: o.Args["fromMs"].(int), ToMs: o.Args["toMs"].(int)})
 						}
-						if postErr != nil {
-							failed++
-							failures = append(failures, failure{
-								VideoID: p.VideoID,
-								ClipID:  p.ClipID,
-								Op:      o.Op,
-								Error:   postErr.Error(),
-							})
-							continue
-						}
-						succeeded++
 					}
+					var edit cutEdit
+					post := func(op string, body any) bool {
+						raw, _, err := edit.post(cmd.Context(), c, p.VideoID, p.ClipID, op, body)
+						if err != nil {
+							failed++
+							failures = append(failures, failure{VideoID: p.VideoID, ClipID: p.ClipID, Op: op, Error: err.Error()})
+							return false
+						}
+						report.add(p.ClipID, raw)
+						succeeded++
+						return true
+					}
+					if len(cuts) > 0 && !post("cut", map[string]any{"cuts": mergeCleanRanges(cuts)}) {
+						continue
+					}
+					if removeFillers {
+						post("remove-fillers", map[string]any{})
+					}
+				}
+				if len(report) > 0 {
+					result["clips"] = report
+					report.warn(cmd, flags)
 				}
 				result["applied"] = true
 				result["applied_ops"] = succeeded

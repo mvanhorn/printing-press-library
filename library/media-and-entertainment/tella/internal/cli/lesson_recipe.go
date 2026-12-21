@@ -23,6 +23,7 @@ type lessonRecipe struct {
 	BackgroundMusic *lessonMusic    `yaml:"backgroundMusic" json:"backgroundMusic,omitempty"`
 	Intro           *lessonMedia    `yaml:"intro" json:"intro,omitempty"`
 	Outro           *lessonMedia    `yaml:"outro" json:"outro,omitempty"`
+	ReplaceChapters bool            `yaml:"replaceChapters" json:"replaceChapters"`
 	Thumbnail       lessonThumbnail `yaml:"thumbnail" json:"thumbnail"`
 }
 type lessonCaptions struct {
@@ -47,7 +48,7 @@ type lessonThumbnail struct {
 }
 
 func readLessonRecipe(filename string) (lessonRecipe, error) {
-	r := lessonRecipe{Silences: "natural", Thumbnail: lessonThumbnail{Rule: "first-spoken"}}
+	r := lessonRecipe{Silences: "natural"}
 	if filename != "" {
 		f, err := os.Open(filename)
 		if err != nil {
@@ -126,14 +127,14 @@ func (r lessonRecipe) validate() error {
 			return fmt.Errorf("intro/outro name must be a single line of at most 255 characters")
 		}
 	}
-	if r.Thumbnail.Rule != "first-spoken" && r.Thumbnail.Rule != "fixed" {
+	if r.Thumbnail.Rule != "" && r.Thumbnail.Rule != "first-spoken" && r.Thumbnail.Rule != "fixed" {
 		return fmt.Errorf("thumbnail.rule must be first-spoken or fixed")
 	}
 	if r.Thumbnail.Rule == "fixed" && (r.Thumbnail.InpointMs == nil || *r.Thumbnail.InpointMs < 0) {
 		return fmt.Errorf("fixed thumbnail requires nonnegative inpointMs")
 	}
-	if r.Thumbnail.Rule == "first-spoken" && r.Thumbnail.InpointMs != nil {
-		return fmt.Errorf("first-spoken thumbnail cannot specify inpointMs")
+	if r.Thumbnail.Rule != "fixed" && r.Thumbnail.InpointMs != nil {
+		return fmt.Errorf("inpointMs requires a fixed thumbnail")
 	}
 	return nil
 }

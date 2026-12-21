@@ -18,5 +18,8 @@ func newNovelLessonsCmd(flags *rootFlags) *cobra.Command {
 	}
 	cmd.AddCommand(newNovelLessonsPassCmd(flags))
 	cmd.AddCommand(newNovelLessonsShipCmd(flags))
+	cmd.AddCommand(newLessonsMatchCmd(flags))
+	cmd.AddCommand(newLessonsVerifyScriptCmd(flags))
+	cmd.AddCommand(newLessonsSplitTakesCmd(flags))
 	return cmd
 }

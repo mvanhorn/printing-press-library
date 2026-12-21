@@ -14,11 +14,12 @@ import (
 
 func newLibraryDeleteItemCmd(flags *rootFlags) *cobra.Command {
 	var flagScope string
+	var flagVideoId string
 
 	cmd := &cobra.Command{
 		Use:     "delete-item <id>",
 		Aliases: []string{"delete"},
-		Short:   "Removes an item from the library.",
+		Short:   "Removes an item from the library, or with `scope=video` and `videoId` from that video's media only",
 		Example: "  tella-pp-cli library delete-item media_abc123def456 --scope private",
 		Args: func(cmd *cobra.Command, args []string) error {
 			return endpointPositionalArgs(cmd, flags, args, cobra.MaximumNArgs(1))
@@ -62,7 +63,7 @@ func newLibraryDeleteItemCmd(flags *rootFlags) *cobra.Command {
 				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "scope"))
 			}
 			if cmd.Flags().Changed("scope") {
-				allowedScope := []string{"private", "workspace"}
+				allowedScope := []string{"private", "workspace", "video"}
 				validScope := false
 				for _, v := range allowedScope {
 					if flagScope == v {
@@ -86,6 +87,9 @@ func newLibraryDeleteItemCmd(flags *rootFlags) *cobra.Command {
 			params := map[string]string{}
 			if cmd.Flags().Changed("scope") || flagScope != "" {
 				params["scope"] = formatCLIParamValue(flagScope)
+			}
+			if cmd.Flags().Changed("video-id") || flagVideoId != "" {
+				params["videoId"] = formatCLIParamValue(flagVideoId)
 			}
 			data, statusCode, err := c.DeleteWithParams(cmd.Context(), path, params)
 			if err != nil {
@@ -238,7 +242,8 @@ func newLibraryDeleteItemCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
-	cmd.Flags().StringVar(&flagScope, "scope", "", "Which library the item belongs to: `workspace` items are shared with everyone in the workspace (one of: private, workspace)")
+	cmd.Flags().StringVar(&flagScope, "scope", "", "The library the item belongs to (`private` or `workspace`) (one of: private, workspace, video)")
+	cmd.Flags().StringVar(&flagVideoId, "video-id", "", "With `scope: 'video'`: the video whose media the item is taken off.")
 
 	return cmd
 }

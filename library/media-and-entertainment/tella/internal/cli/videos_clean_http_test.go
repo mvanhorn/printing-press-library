@@ -240,3 +240,26 @@ func TestCleanFirstFailureDoesNotRollbackUnmodifiedClip(t *testing.T) {
 		t.Fatalf("first failure patches=%d result=%#v", patches, result)
 	}
 }
+
+func TestSeamsReportedWithoutChangingCuts(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"clip":{"cuts":[]},"seams":[{"timeMs":1250,"issues":["sound_before"],"trimToPauseBefore":["word"]}]}`)
+	}))
+	defer server.Close()
+	snapshots := []cutSnapshot{{VideoID: "v", ClipID: "c"}}
+	plans := []cleanClipPlan{{VideoID: "v", ClipID: "c", Operations: []cleanOperation{{Op: "cut"}, {Op: "remove-silences"}}}}
+	result, err := applyCleanPlans(t.Context(), fixtureClient(server), plans, snapshots)
+	if err != nil || len(result.Clips) != 1 || len(result.Clips[0].Seams) != 2 || !reflect.DeepEqual(snapshots[0].ExpectedCuts, []any{}) {
+		t.Fatal(result, snapshots, err)
+	}
+	cmd := RootCmd()
+	var out bytes.Buffer
+	cmd.SetErr(&out)
+	result.Clips.warn(cmd, &rootFlags{})
+	if strings.Count(out.String(), "warning:") != 1 || !strings.Contains(out.String(), "00:00:01.250") {
+		t.Fatal(out.String())
+	}
+	if readSeams(json.RawMessage(`{"clip":{}}`)) != nil {
+		t.Fatal("unexpected seams")
+	}
+}

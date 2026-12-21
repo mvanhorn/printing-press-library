@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "library-input-alternatives",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Require a source, library item or preset for library creation.",
+  "reason": "Each identifier is optional in isolation. A bare invocation must still stop before sending an empty mutation.",
+  "files": [
+    "internal/cli/library_create-item.go",
+    "internal/cli/reconciliation_test.go"
+  ]
+}

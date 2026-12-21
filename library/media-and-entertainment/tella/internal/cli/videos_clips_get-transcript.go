@@ -17,6 +17,7 @@ func newVideosClipsGetTranscriptCmd(flags *rootFlags) *cobra.Command {
 	var flagEndTimeMs int
 	var flagView string
 	var flagIncludeCut bool
+	var flagLanguageCode string
 
 	cmd := &cobra.Command{
 		Use:     "get-transcript <id> <clipId>",
@@ -55,9 +56,6 @@ func newVideosClipsGetTranscriptCmd(flags *rootFlags) *cobra.Command {
 					return usageErr(fmt.Errorf("invalid value %q for --%s: must be one of %v", flagView, "view", allowedView))
 				}
 			}
-			if flagIncludeCut && flagView != "words" {
-				return usageErr(fmt.Errorf("--include-cut requires --view words"))
-			}
 			if flagStartTimeMs < 0 || int64(flagStartTimeMs) > 9007199254740991 {
 				return usageErr(fmt.Errorf("--start-ms must be between 0 and 9007199254740991"))
 			}
@@ -93,6 +91,9 @@ func newVideosClipsGetTranscriptCmd(flags *rootFlags) *cobra.Command {
 			}
 			if flagIncludeCut {
 				params["includeCut"] = formatCLIParamValue(flagIncludeCut)
+			}
+			if cmd.Flags().Changed("language-code") || flagLanguageCode != "" {
+				params["languageCode"] = formatCLIParamValue(flagLanguageCode)
 			}
 			data, prov, err := resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, "live", "clips", false, path, params, nil, "", cmd.ErrOrStderr())
 			if err != nil {
@@ -160,6 +161,7 @@ func newVideosClipsGetTranscriptCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&flagEndTimeMs, "end-time-ms", 0, "Only return items before this time (exclusive), in ms on the clip's playback timeline.")
 	cmd.Flags().StringVar(&flagView, "view", "words", "`words` (default): every word with its index, times and flags. (one of: words, sentences, text)")
 	cmd.Flags().BoolVar(&flagIncludeCut, "include-cut", false, "`true`: also return the words that cuts removed, each marked `cut` (one of: true, false)")
+	cmd.Flags().StringVar(&flagLanguageCode, "language-code", "", "Return this translated subtitle track instead of the spoken words, e.g. `es`.")
 
 	cmd.Flags().IntVar(&flagStartTimeMs, "start-ms", 0, "Compatibility alias for --start-time-ms")
 	cmd.Flags().IntVar(&flagEndTimeMs, "end-ms", 0, "Compatibility alias for --end-time-ms")
