@@ -56,15 +56,24 @@ var chartQueryMigrations = []string{
 	`CREATE INDEX IF NOT EXISTS idx_cq_shares_created ON cq_shares(kind, created_at)`,
 	// cq_build: the source hash of every diagram file the build command
 	// rendered, per output format, so a re-run renders only changed sources.
+	// output_sha is the hash of the file written, so a re-run notices when
+	// another build overwrote that output.
 	`CREATE TABLE IF NOT EXISTS cq_build (
 		source_path TEXT NOT NULL,
 		format TEXT NOT NULL,
 		source_sha TEXT NOT NULL DEFAULT '',
 		engine TEXT NOT NULL DEFAULT '',
 		output_path TEXT NOT NULL DEFAULT '',
+		output_sha TEXT NOT NULL DEFAULT '',
 		rendered_at TEXT NOT NULL DEFAULT '',
 		PRIMARY KEY (source_path, format)
 	)`,
+}
+
+// chartQueryColumnAdds adds columns that stores created by an earlier build
+// of this CLI lack; CREATE TABLE IF NOT EXISTS leaves those tables as they were.
+var chartQueryColumnAdds = []struct{ table, column, ddl string }{
+	{"cq_build", "output_sha", `ALTER TABLE cq_build ADD COLUMN output_sha TEXT NOT NULL DEFAULT ''`},
 }
 
 // EnsureChartQueryTables creates the ChartQuery tables when they are
@@ -74,6 +83,14 @@ func (s *Store) EnsureChartQueryTables(ctx context.Context) error {
 	defer s.writeMu.Unlock()
 	for _, m := range chartQueryMigrations {
 		if _, err := s.db.ExecContext(ctx, m); err != nil {
+			return fmt.Errorf("chartquery migration failed: %w", err)
+		}
+	}
+	for _, c := range chartQueryColumnAdds {
+		if _, err := s.db.ExecContext(ctx, `SELECT `+c.column+` FROM `+c.table+` LIMIT 0`); err == nil {
+			continue
+		}
+		if _, err := s.db.ExecContext(ctx, c.ddl); err != nil {
 			return fmt.Errorf("chartquery migration failed: %w", err)
 		}
 	}

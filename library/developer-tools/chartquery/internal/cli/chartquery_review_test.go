@@ -138,6 +138,58 @@ func TestBuildRebuildsOnEngineChange(t *testing.T) {
 	}
 }
 
+// Two folders built into one --out-dir share site/flow.svg. Rebuilding the
+// first must restore its diagram, not skip because its source is unchanged.
+func TestBuildRestoresOutputOverwrittenByAnotherDiagram(t *testing.T) {
+	m, home := setupCQ(t)
+	site := filepath.Join(home, "site")
+	srcA := filepath.Join(home, "docs-a", "flow.mmd")
+	srcB := filepath.Join(home, "docs-b", "flow.mmd")
+	for p, s := range map[string]string{srcA: "graph TD; A-->B", srcB: "graph TD; X-->Y"} {
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out := filepath.Join(site, "flow.svg")
+	readOut := func() string {
+		t.Helper()
+		b, err := os.ReadFile(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+
+	mustRun(t, "build", filepath.Dir(srcA), "--out-dir", site, "--json")
+	if !strings.Contains(readOut(), "A-->B") {
+		t.Fatalf("first build output = %q", readOut())
+	}
+	mustRun(t, "build", filepath.Dir(srcB), "--out-dir", site, "--json")
+	if !strings.Contains(readOut(), "X-->Y") {
+		t.Fatalf("second build output = %q", readOut())
+	}
+
+	var rep buildReport
+	decodeJSON(t, mustRun(t, "build", filepath.Dir(srcA), "--out-dir", site, "--json"), &rep)
+	if len(rep.Rendered) != 1 || len(rep.Skipped) != 0 {
+		t.Fatalf("rebuild of docs-a skipped an overwritten output: %+v", rep)
+	}
+	if got := readOut(); !strings.Contains(got, "A-->B") {
+		t.Fatalf("site/flow.svg still holds the other diagram: %q", got)
+	}
+	if !rep.Rendered[0].Reused || rep.Credits != 0 || m.count("/v1/diagram") != 2 {
+		t.Fatalf("restore should come from the stored render: %+v calls %d", rep, m.count("/v1/diagram"))
+	}
+
+	decodeJSON(t, mustRun(t, "build", filepath.Dir(srcA), "--out-dir", site, "--json"), &rep)
+	if len(rep.Rendered) != 0 || len(rep.Skipped) != 1 || rep.Skipped[0].Reason != "unchanged" {
+		t.Fatalf("matching output was not skipped: %+v", rep)
+	}
+}
+
 // A source saved with the output extension is not replaced by its render.
 func TestBuildRefusesToOverwriteItsSource(t *testing.T) {
 	m, home := setupCQ(t)

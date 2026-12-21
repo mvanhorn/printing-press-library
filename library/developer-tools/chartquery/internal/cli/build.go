@@ -50,6 +50,7 @@ type buildItem struct {
 	Error  string `json:"error,omitempty"`
 	abs    string
 	text   string
+	outSHA string
 }
 
 type buildReport struct {
@@ -199,7 +200,7 @@ func renderDiagram(ctx context.Context, c *client.Client, format string, it *bui
 			return err
 		}
 		logReuse(ctx, diagramPath, "build")
-		it.Bytes, it.Reused, it.Credit = len(b), true, 0
+		it.Bytes, it.Reused, it.Credit, it.outSHA = len(b), true, 0, sha256Hex(b)
 		return nil
 	}
 	ans, err := postRender(withCommand(ctx, "build"), c, diagramPath, body)
@@ -215,7 +216,7 @@ func renderDiagram(ctx context.Context, c *client.Client, format string, it *bui
 	if err := writeOutputFile(it.Output, ans.Bytes); err != nil {
 		return err
 	}
-	it.Bytes = len(ans.Bytes)
+	it.Bytes, it.outSHA = len(ans.Bytes), sha256Hex(ans.Bytes)
 	return nil
 }
 
@@ -300,12 +301,10 @@ func runBuildTree(cmd *cobra.Command, flags *rootFlags, o buildOptions, target s
 			rep.Skipped = append(rep.Skipped, it)
 			continue
 		}
-		if p, ok := prev[abs]; ok && !o.force && p.sha == it.SHA && p.engine == it.Engine {
-			if _, err := os.Stat(it.Output); err == nil {
-				it.Reason = "unchanged"
-				rep.Skipped = append(rep.Skipped, it)
-				continue
-			}
+		if p, ok := prev[abs]; ok && !o.force && p.sha == it.SHA && p.engine == it.Engine && outputMatches(it.Output, p.outSHA) {
+			it.Reason = "unchanged"
+			rep.Skipped = append(rep.Skipped, it)
+			continue
 		}
 		stale = append(stale, it)
 	}
@@ -432,22 +431,33 @@ func findDiagramSources(root, outDir string) ([]string, error) {
 
 // buildPrev is what the last build recorded for one source and format:
 // the source hash and the engine, which together with the format make up
-// the whole render request.
-type buildPrev struct{ sha, engine string }
+// the whole render request, and the hash of the output file it wrote.
+type buildPrev struct{ sha, engine, outSHA string }
+
+// outputMatches reports whether path still holds the bytes the last build
+// wrote. Another source rendered to the same path (or a hand edit) changes
+// them, and a row from before output hashes were kept has none.
+func outputMatches(path, wantSHA string) bool {
+	if wantSHA == "" {
+		return false
+	}
+	b, err := os.ReadFile(filepath.Clean(path)) // #nosec G304 -- the output path this build writes
+	return err == nil && sha256Hex(b) == wantSHA
+}
 
 func loadBuildState(ctx context.Context, db *store.Store, format string) map[string]buildPrev {
 	out := map[string]buildPrev{}
 	if db == nil {
 		return out
 	}
-	rows, err := db.DB().QueryContext(ctx, `SELECT source_path, COALESCE(source_sha,''), COALESCE(engine,'') FROM cq_build WHERE format = ?`, format)
+	rows, err := db.DB().QueryContext(ctx, `SELECT source_path, COALESCE(source_sha,''), COALESCE(engine,''), COALESCE(output_sha,'') FROM cq_build WHERE format = ?`, format)
 	if err != nil {
 		return out
 	}
 	for rows.Next() {
-		var p, sha, engine string
-		if rows.Scan(&p, &sha, &engine) == nil {
-			out[p] = buildPrev{sha: sha, engine: engine}
+		var p, sha, engine, outSHA string
+		if rows.Scan(&p, &sha, &engine, &outSHA) == nil {
+			out[p] = buildPrev{sha: sha, engine: engine, outSHA: outSHA}
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -464,11 +474,11 @@ func saveBuildState(ctx context.Context, db *store.Store, it buildItem, format s
 		return
 	}
 	outAbs, _ := filepath.Abs(it.Output)
-	if _, err := db.DB().ExecContext(context.WithoutCancel(ctx), `INSERT INTO cq_build (source_path, format, source_sha, engine, output_path, rendered_at)
-		VALUES (?,?,?,?,?,?)
+	if _, err := db.DB().ExecContext(context.WithoutCancel(ctx), `INSERT INTO cq_build (source_path, format, source_sha, engine, output_path, output_sha, rendered_at)
+		VALUES (?,?,?,?,?,?,?)
 		ON CONFLICT(source_path, format) DO UPDATE SET source_sha=excluded.source_sha, engine=excluded.engine,
-			output_path=excluded.output_path, rendered_at=excluded.rendered_at`,
-		it.abs, format, it.SHA, it.Engine, outAbs, nowTS()); err != nil {
+			output_path=excluded.output_path, output_sha=excluded.output_sha, rendered_at=excluded.rendered_at`,
+		it.abs, format, it.SHA, it.Engine, outAbs, it.outSHA, nowTS()); err != nil {
 		fmt.Fprintf(os.Stderr, "warning: recording build state: %v\n", err)
 	}
 }
