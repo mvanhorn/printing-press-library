@@ -9975,9 +9975,9 @@
       "path": "library/sales-and-crm/eu-tenders",
       "release": {
         "cli_name": "eu-tenders-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-06T08:55:58Z",
-        "source_commit": "7638ad4574c2d18199191f830ae0b4fc61253dd0"
+        "version": "2026.12.1",
+        "released_at": "2026-12-22T09:59:19Z",
+        "source_commit": "5e9124dec9a406bf6c9a7c306f5e8f971a045c4d"
       },
       "printer": "m91michel",
       "printer_name": "Mathias Michel",
@@ -24606,9 +24606,9 @@
       "path": "library/developer-tools/piloterr",
       "release": {
         "cli_name": "piloterr-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T09:50:50Z",
-        "source_commit": "67f296f05f2fc403c66a5c60a71811d78ec70878"
+        "version": "2026.12.2",
+        "released_at": "2026-12-22T09:59:19Z",
+        "source_commit": "5e9124dec9a406bf6c9a7c306f5e8f971a045c4d"
       },
       "printer": "josselinlbe",
       "printer_name": "Josselin",
