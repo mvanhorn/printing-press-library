@@ -66,14 +66,15 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			src := flags.sourceClient()
+			normalize := func(ctx context.Context, q string) (*source.Drug, error) { return source.Normalize(ctx, src, q) }
 
 			// A rate-limit/throttle from any leg is fatal; an unresolved drug
 			// name is a soft miss handled inside buildDrugProfile.
-			a, err := buildDrugProfile(ctx, ctgov, src, args[0], sample, maxScanPages, topSponsors, maxTerms)
+			a, err := buildDrugProfile(ctx, ctgov, normalize, args[0], sample, maxScanPages, topSponsors, maxTerms)
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
-			b, err := buildDrugProfile(ctx, ctgov, src, args[1], sample, maxScanPages, topSponsors, maxTerms)
+			b, err := buildDrugProfile(ctx, ctgov, normalize, args[1], sample, maxScanPages, topSponsors, maxTerms)
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
@@ -100,8 +101,9 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 }
 
 // buildDrugProfile resolves one drug and computes its comparison metrics.
-func buildDrugProfile(ctx context.Context, ctgov ctgovClient, src *source.Client, query string, sample, maxPages, topSponsors, maxTerms int) (*drugProfile, error) {
-	drug, err := source.Normalize(ctx, src, query)
+// The RxNorm lookup is a parameter so the wiring can be tested without the network.
+func buildDrugProfile(ctx context.Context, ctgov ctgovClient, normalize func(context.Context, string) (*source.Drug, error), query string, sample, maxPages, topSponsors, maxTerms int) (*drugProfile, error) {
+	drug, err := normalize(ctx, query)
 	if err != nil {
 		return nil, err
 	}
