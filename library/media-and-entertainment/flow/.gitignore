@@ -1,4 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
 /flow-pp-cli
+/flow-pp-cli.exe
 /flow-pp-mcp
+/flow-pp-mcp.exe
+/bin/
 /build/
 /dist/

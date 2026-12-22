@@ -1,0 +1,249 @@
+name: flow
+description: "Unofficial Google Flow (flow.google.com) client over Google batchexecute RPC with browser-cookie auth — projects, media, credits and model catalog without the web UI"
+version: "0.2.0"
+spec_source: sniffed
+category: media-and-entertainment
+base_url: https://flow.google.com
+health_check_path: /
+auth:
+  type: cookie
+  cookie_domain: .google.com
+  cookies:
+    - SID
+    - __Secure-1PSID
+    - __Secure-1PSIDTS
+    - __Secure-3PSID
+    - __Secure-3PSIDTS
+    - SAPISID
+    - HSID
+    - SSID
+    - APISID
+    - OSID
+    - __Secure-OSID
+  env_vars:
+    - FLOW_COOKIES
+auth_warnings:
+  - "Flow has no official API. Requests reuse your logged-in Google browser cookies; the CSRF token (at), f.sid and bl are scraped from the flow.google.com app shell on each run. Generation RPCs additionally need a single-use reCAPTCHA Enterprise token minted in a live page, so this CLI prepares and hands off generations instead of submitting them headlessly."
+config:
+  format: toml
+  path: ~/.config/flow-pp-cli/config.toml
+learn:
+  synonyms:
+    "most recent": "latest"
+resources:
+  credits:
+    description: "Flow credit balance and daily allowance"
+    endpoints:
+      get:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Show remaining credits, daily allowance and next refresh (rpcid nzlxg)"
+        response:
+          type: object
+          item: Credits
+  projects:
+    description: "Flow projects"
+    endpoints:
+      list:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "List your Flow projects, newest first (rpcid UpteDb)"
+        params:
+          - name: page_size
+            flag_name: limit
+            type: int
+            default: 21
+            description: "Projects per page"
+          - name: page_token
+            flag_name: cursor
+            type: string
+            description: "Opaque page token from the previous page"
+        pagination:
+          type: page_token
+          cursor_field: next_page_token
+        response:
+          type: array
+          item: Project
+      get:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Show one project (rpcid ngNC2)"
+        params:
+          - name: project_id
+            type: string
+            required: true
+            positional: true
+            description: "Project UUID"
+        response:
+          type: object
+          item: Project
+      create:
+        method: POST
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Create an empty project (rpcid jHPbke; no credits, not idempotent)"
+        body:
+          - name: title
+            type: string
+            required: true
+            description: "Project title"
+        response:
+          type: object
+          item: Project
+  media:
+    description: "Images, videos and queue records inside a project"
+    endpoints:
+      list:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "List a project's media and in-flight generations (rpcid Zzl0ze)"
+        params:
+          - name: project_id
+            type: string
+            required: true
+            positional: true
+            description: "Project UUID"
+        response:
+          type: array
+          item: Media
+      get:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Status and signed download URL of one generation by workflow id (rpcid as29s)"
+        params:
+          - name: workflow_id
+            type: string
+            required: true
+            positional: true
+            description: "Generation workflow id"
+        response:
+          type: object
+          item: Media
+      trash:
+        method: POST
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Move media to Trash (rpcid pGCYOe)"
+        body:
+          - name: media_id
+            type: string
+            required: true
+            description: "Media UUID"
+      restore:
+        method: POST
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Restore media from Trash (rpcid pGCYOe)"
+        body:
+          - name: media_id
+            type: string
+            required: true
+            description: "Media UUID"
+  sessions:
+    description: "Flow agent chat sessions of a project"
+    endpoints:
+      list:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "List agent sessions in a project (rpcid mrlkwd)"
+        params:
+          - name: project_id
+            type: string
+            required: true
+            positional: true
+            description: "Project UUID"
+        response:
+          type: array
+          item: Session
+  models:
+    description: "Model catalog and your plan's entitlements"
+    endpoints:
+      list:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "List image/video/audio models with retirement dates (rpcid HTrJv)"
+        response:
+          type: array
+          item: Model
+      entitlements:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "Models and features enabled for your account (rpcid yBhWQ)"
+        response:
+          type: array
+          item: Entitlement
+  tools:
+    description: "Flow Tools (quick-flow templates)"
+    endpoints:
+      list:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "List Flow Tools (rpcid tRARke)"
+        response:
+          type: array
+          item: Tool
+  styles:
+    description: "Style presets"
+    endpoints:
+      list:
+        method: POST
+        mutation: false
+        path: /_/AiSandboxAngularFrontend/data/batchexecute
+        description: "List style presets (rpcid orwuxb)"
+        response:
+          type: array
+          item: Style
+types:
+  Credits:
+    fields:
+      - {name: balance, type: int}
+      - {name: daily_allowance, type: int}
+      - {name: refresh_at, type: string}
+  Project:
+    fields:
+      - {name: id, type: string}
+      - {name: title, type: string}
+      - {name: created_at, type: string}
+  Media:
+    fields:
+      - {name: id, type: string}
+      - {name: project_id, type: string}
+      - {name: workflow_id, type: string}
+      - {name: kind, type: string}
+      - {name: status, type: string}
+      - {name: model, type: string}
+      - {name: prompt, type: string}
+      - {name: aspect_ratio, type: string}
+      - {name: url, type: string}
+      - {name: created_at, type: string}
+  Session:
+    fields:
+      - {name: id, type: string}
+      - {name: title, type: string}
+      - {name: updated_at, type: string}
+  Model:
+    fields:
+      - {name: key, type: string}
+      - {name: display_name, type: string}
+      - {name: kind, type: string}
+      - {name: retires_at, type: string}
+  Entitlement:
+    fields:
+      - {name: key, type: string}
+      - {name: enabled, type: bool}
+  Tool:
+    fields:
+      - {name: id, type: string}
+      - {name: name, type: string}
+      - {name: description, type: string}
+  Style:
+    fields:
+      - {name: id, type: string}
+      - {name: name, type: string}
+      - {name: key, type: string}

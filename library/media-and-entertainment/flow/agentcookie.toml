@@ -3,7 +3,7 @@
 schema_version = 2
 name = "flow-pp-cli"
 display_name = "Google Flow"
-description = "Everything Flow's community CLIs and MCP servers do, plus the two things none of them do: real Google Drive ingestion and an honest audio-drama pipeline that closes the loop Flow itself cannot."
+description = "Your Flow projects, media and credits from the terminal, with no browser: plus charge audits, batch cost checks and lockout pacing Flow itself never shows."
 project_kind = "cli"
 
 [secrets.file]
@@ -13,4 +13,4 @@ path = "~/.config/flow-pp-cli/config.toml"
 default = false
 
 [sync.keys]
-FLOW_SESSION_TOKEN = true
+FLOW_COOKIES = true

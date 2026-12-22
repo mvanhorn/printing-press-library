@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261221-141547-8abd17d7",
+  "base_printing_press_version": "4.36.3",
+  "id": "flow-auth-login-native-browsers",
+  "summary": "auth login --browser takes an optional browser name (chrome, brave, edge, arc, chromium; bare --browser = auto) and on macOS reads that browser's Chromium cookie database directly before falling back to the Chrome-only cookie-tool chain; an explicit non-Chrome browser off macOS fails instead of storing Chrome's session. Retry hints point at --browser.",
+  "reason": "The generated login reads Chrome only, through pycookiecheat/cookies/cookie-scoop, so a Mac with only Brave could not log in. The reader itself lives in the hand-written internal/cli/flow_auth_browser.go; the generated command only calls it.",
+  "files": [
+    "internal/cli/auth.go"
+  ],
+  "call_sites": [
+    "PATCH(flow-auth-login-native-browsers)",
+    "resolveLoginBrowser(browserFlag, browserName, args)",
+    "nativeBrowserCookies(w, browserChoice, profileFlag, requiredAuthCookies())",
+    "reads the browser directly only on macOS",
+    "Lookup(\"browser\").NoOptDefVal = \"auto\""
+  ],
+  "validated_outcome": "go test ./internal/cli -run 'TestAuthLoginReadsBraveNatively|TestReadChromiumCookiesDecrypts' passes: a synthetic Brave Cookies DB (meta version 24, v10 AES-CBC values) is read with the 'Brave Safe Storage' key, 'auth login --browser brave' and bare '--browser' store the session without printing a cookie value, and '--browser brave' off macOS exits with the --cookies-file hint."
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "dogfood sample",
+  "revision": 1,
+  "created_at": "2026-12-21T12:00:00Z",
+  "updated_at": "2026-12-21T12:00:00Z",
+  "items": [
+    {
+      "id": "shot-01",
+      "kind": "video",
+      "model": "macaron_cookie_t2v_6s",
+      "duration_s": 6,
+      "count": 1,
+      "prompt": "Slow dolly-in on a lighthouse at dusk, waves breaking on the rocks",
+      "status": "pending",
+      "workflow_ids": []
+    },
+    {
+      "id": "shot-02",
+      "kind": "video",
+      "model": "veo_3_1_t2v_lite",
+      "duration_s": 8,
+      "count": 2,
+      "prompt": "Aerial shot of a fishing village at sunrise, gulls circling",
+      "status": "pending",
+      "workflow_ids": []
+    },
+    {
+      "id": "still-01",
+      "kind": "image",
+      "model": "BELUGA",
+      "count": 2,
+      "prompt": "Poster frame: the lighthouse keeper's lantern on a wooden table",
+      "status": "pending",
+      "workflow_ids": []
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 # Google Flow CLI
 
-**Everything Flow's community CLIs and MCP servers do, plus the two things none of them do: real Google Drive ingestion and an honest audio-drama pipeline that closes the loop Flow itself cannot.**
+**Your Flow projects, media and credits from the terminal, with no browser: plus charge audits, batch cost checks and lockout pacing Flow itself never shows.**
 
-Flow has no in-app Google Drive picker and no way to import or sync to your own audio track -- this CLI pulls seed images straight from Drive, turns a Scribe recap script into ready-to-approve per-shot prompts, and muxes your real audio back onto the rendered clips locally, while staying honest that the final credit-spend click stays a transparent, user-driven action because of Google's reCAPTCHA gate on that step. The full pipeline is five steps, two of them manual by necessity: (1) `episode import` drafts the prompt queue from your two Drive folders, (2) you submit each shot's prompt in the real Flow UI (this CLI cannot automate that click -- see Authentication and Troubleshooting below), (3) you copy each returned job/workflow name into the queue file's job_name field, (4) `video watch --batch` polls them all at once, (5) `mux` lays your real audio back over the finished clips.
+Reads Flow over the same batchexecute calls the web app makes, using your own Google cookies, and mirrors projects and media into a local SQLite store. On top: `reconcile` compares recorded balance snapshots to say whether failed generations were charged, `queue estimate` prices a batch before you spend, and `pace` estimates how close you are to an 'unusual activity' lockout. It never submits generations: `queue handoff` hands a prepared queue to Flow in your browser.
 
-Learn more at [Google Flow](https://labs.google/fx/tools/flow).
+Learn more at [Google Flow](https://flow.google.com).
 
 Created by [@wryenmeek](https://github.com/wryenmeek) (github-actionsbot).
+Contributors: [@edunascimentt](https://github.com/edunascimentt) (João Eduardo).
 
 ## Install
 
@@ -37,7 +38,7 @@ npx -y @mvanhorn/printing-press-library install flow --agent claude-code --agent
 
 ### Without Node (Go fallback)
 
-If `npx` isn't available (no Node, offline), install the CLI directly via Go (requires Go 1.26.6 or newer):
+If `npx` isn't available (no Node, offline), install the CLI directly via Go (requires Go 1.26.12 or newer):
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/media-and-entertainment/flow/cmd/flow-pp-cli@latest
@@ -87,11 +88,18 @@ Restart the OpenClaw session or gateway if the newly installed skill is not visi
 
 This CLI ships an [MCPB](https://github.com/modelcontextprotocol/mcpb) bundle — Claude Desktop's standard format for one-click MCP extension installs (no JSON config required).
 
+The bundle reuses your local browser session — set it up first if you haven't:
+
+```bash
+flow-pp-cli auth login --browser
+```
+
+On macOS that reads Chrome, Brave, Edge, Arc or Chromium (`--browser brave` picks one). On another browser or system, export the flow.google.com cookies to a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file <path>` instead.
+
 To install:
 
 1. Download the `.mcpb` for your platform from the [latest release](https://github.com/mvanhorn/printing-press-library/releases/tag/flow-current).
 2. Double-click the `.mcpb` file. Claude Desktop opens and walks you through the install.
-3. Fill in `FLOW_SESSION_TOKEN` when Claude Desktop prompts you.
 
 Requires Claude Desktop 1.0.0 or later. Pre-built bundles ship for macOS Apple Silicon (`darwin-arm64`) and Windows (`amd64`, `arm64`); for other platforms, use the manual config below.
 
@@ -105,16 +113,13 @@ If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), i
 go install github.com/mvanhorn/printing-press-library/library/media-and-entertainment/flow/cmd/flow-pp-mcp@latest
 ```
 
-Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
 
 ```json
 {
   "mcpServers": {
     "flow": {
-      "command": "flow-pp-mcp",
-      "env": {
-        "FLOW_SESSION_TOKEN": "<your-key>"
-      }
+      "command": "flow-pp-mcp"
     }
   }
 }
@@ -124,138 +129,113 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 ## Authentication
 
-Flow has two independent auth surfaces, both rooted in the same Google sign-in but neither auto-refreshing. (1) aisandbox-pa.googleapis.com (credits, video status, generation) needs a harvested `ya29.*` Bearer token: labs.google/fx/tools/flow is a client-rendered page whose JavaScript mints it via Google Identity Services, with no server-side endpoint this CLI can call instead -- open the page in a logged-in browser, open its network tab, copy the `Authorization: Bearer ya29....` header value off any aisandbox-pa.googleapis.com request, and `export FLOW_SESSION_TOKEN=<that value>`. (2) labs.google's own Next.js BFF (project, projects, scenes gaps, drive import --tag-scene) needs a NextAuth session cookie instead -- capture `__Secure-next-auth.session-token` from the same logged-in browser (e.g. via a Playwright storage_state() export or any cookie-export tool) and run `flow-pp-cli auth login --cookies-file storage-state.json` once. Re-capture and re-import/re-export either credential whenever a command reports the session has expired (~1 hour for the Bearer token).
+Flow has no official API; this CLI uses your Google session cookies. Run `flow-pp-cli auth login --browser` to read them from your browser. On macOS it reads Chrome, Brave, Edge, Arc and Chromium directly (it asks the Keychain for the browser's Safe Storage key) and picks the signed-in profile; `--browser brave` names one browser and `--profile` picks a profile by folder or display name. Elsewhere, or as a fallback, it reads Chrome through pycookiecheat, cookies, or cookie-scoop-cli; `--chrome` is short for `--browser chrome`. For any other browser, export the flow.google.com cookies as a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file <path>`; cookie-editor JSON arrays and Netscape cookies.txt files are not parsed. Or set FLOW_COOKIES to the Cookie header. The `auth status` subcommand shows where the cookies come from (it exits 4 when none are set), and `auth logout` clears stored cookies. Each run scrapes the page's CSRF token itself. Generating media needs a reCAPTCHA token only Flow's page can mint, so the CLI never submits generations: `queue handoff` prints the queue and, with `--open`, opens Flow in your browser.
 
 ## Quick Start
 
 ```bash
-# Health check first -- works without auth, confirms the CLI itself is wired correctly.
+# Checks config and auth wiring without touching the network
 flow-pp-cli doctor --dry-run
 
-# Import a labs.google NextAuth session cookie (see Authentication below) -- covers project/projects/scenes gaps/drive import --tag-scene. credits/video watch need a separate FLOW_SESSION_TOKEN Bearer token, set as documented in Authentication below.
-flow-pp-cli auth login --cookies-file storage-state.json
+# See today's balance and what it buys on each model
+flow-pp-cli credits runway
 
-# List your Flow projects (sync --resources projects and export projects don't work yet for this resource -- see Troubleshooting below -- use this command directly instead).
-flow-pp-cli projects
+# Mirror projects and media into the local store
+flow-pp-cli sync
 
-# Check your remaining Veo credit balance before planning any batch (the api-key is the public-looking 'key=' value Flow's own network requests send -- copy it once from your browser's dev tools).
-flow-pp-cli credits --api-key AIzaSyDUMMY00000000000000000000000000
-
-# Pull a whole episode's Scribe script + seed images from their two Drive folders and draft the prompt queue in one command.
-flow-pp-cli episode import --scribe-folder ~/gdrive/session12-scribe --images-folder ~/gdrive/episode12-images
+# Wait on anything still generating
+flow-pp-cli watch --stale 30m --timeout 20m
 
 ```
 
 ## Unique Features
 
-These capabilities aren't available in any other tool for this API.
+### Credits you can account for
+- **`reconcile`** — See which failed or stuck generations may have cost you credits, with a charged yes/no/maybe verdict backed by recorded balance snapshots (maybe when there are none).
 
-### Audio-drama pipeline
-- **`script draft-prompts`** — Turn a Scribe recap-script JSON into a ready-to-approve queue of per-segment Flow prompts, each matched to the right seed image automatically.
-
-  _Reach for this whenever the user has a Scribe-produced recap script and wants shot-by-shot Flow prompts drafted without hand-typing each one._
+  _Reach for this when a user asks whether a failed Flow generation was charged._
 
   ```bash
-  flow-pp-cli script draft-prompts recap_script.json --images-dir ./seed-images --out episode3-queue.json
+  flow-pp-cli reconcile --since 7d --agent
   ```
-- **`episode import`** — Pull a whole episode's assets from two separate Google Drive folders -- Scribe's session output and the images folder -- into a Flow project and draft the prompt queue, in one command.
+- **`queue estimate`** — Price a prepared batch (queue file) against your live balance and catch retired models, plan gaps and bad durations before spending; prices assume the top tier unless --tier is set.
 
-  _Reach for this to start a new episode end-to-end from the two Drive folders instead of running drive import and script draft-prompts separately._
+  _Use before handing off a batch, to know if it fits the balance and will be accepted._
 
   ```bash
-  flow-pp-cli episode import --scribe-folder ~/gdrive/session12-scribe --images-folder ~/gdrive/episode12-images
+  flow-pp-cli queue estimate shots.json --agent
   ```
-- **`mux`** — Lay your real audio-drama mp3 back over the rendered Flow clips, in the right order and at the right offsets, with one local command.
+- **`credits runway`** — See how many seconds or clips your balance buys on each model you can use and how much is at risk at the next refresh; prices assume the top tier unless --tier is set.
 
-  _Reach for this as the last step of any audio-drama animation pass -- it replaces the manual video-editor re-assembly step entirely._
+  _Use before planning any generation, to know what is affordable today._
 
   ```bash
-  flow-pp-cli mux shot1.mp4 shot2.mp4 shot3.mp4 --audio episode3.mp3 --beats episode3-beats.json --out episode3-final.mp4
+  flow-pp-cli credits runway --agent
   ```
+- **`spend`** — Estimated credits by project, model or week from synced media, priced at current catalog prices, with failed attempts and re-rolls broken out.
 
-### Batch economics
-- **`queue estimate`** — See whether a prepared batch of generations fits your remaining Flow credits before you spend a single one.
-
-  _Reach for this before submitting any batch, especially when running multiple client projects against a shared credit pool._
+  _Use for per-client or per-week cost questions._
 
   ```bash
-  flow-pp-cli queue estimate episode3-queue.json
-  ```
-- **`video watch`** — Check on an entire submitted batch of generations with one command instead of clicking through each one.
-
-  _Reach for this after queuing several generations and walking away -- one glance at aggregate progress instead of N manual look-ups._
-
-  ```bash
-  flow-pp-cli video watch --batch episode3-queue.json
+  flow-pp-cli spend --by project --since 30d --agent
   ```
 
-### Drive ingestion
-- **`drive import`** — Pull seed images straight out of a local Google Drive folder into a Flow project, with character tags inferred automatically from filenames (requires --project for character names).
+### Batch production loop
+- **`watch`** — Wait on every running generation at once and see which finish, fail, or stay in flight longer than --stale (flagged as stuck).
 
-  _Reach for this whenever new reference images land in a Drive folder and need staging into a Flow project -- eliminates the download-then-reupload dance entirely._
+  _Use when generations were just submitted and the agent must know when they are done._
 
   ```bash
-  flow-pp-cli drive import --folder-id ~/gdrive/episode3-images --tag-scene --project a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c
+  flow-pp-cli watch --stale 30m --timeout 20m --agent
   ```
+- **`queue collect`** — After submitting a queue in the browser, attach each produced clip to its queue item and list items that never produced anything.
 
-### Local sanity checks
-- **`scenes gaps`** — Find characters missing a reference image and see a media-status breakdown for a project, before you submit a batch.
-
-  _Reach for this as a pre-flight check before a big batch submission to catch missing assets early._
+  _Use after a hand-off to find out which planned shots exist and which must be retried._
 
   ```bash
-  flow-pp-cli scenes gaps --project a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c
+  flow-pp-cli queue collect shots.json --agent
+  ```
+- **`pace`** — Estimate how close you are to Flow's 'unusual activity' lockout and the earliest safe next submit, from the submits this CLI has recorded.
+
+  _Use before a burst of submits to avoid a 20-minute lockout._
+
+  ```bash
+  flow-pp-cli pace --agent
   ```
 
 ## Recipes
 
-### Stage a whole episode from Drive
+### Was I charged for failures this week?
 
 ```bash
-flow-pp-cli drive import --folder-id ~/gdrive/episode3-images --tag-scene --project a1b2c3d4-e5f6-47a8-9b0c-1d2e3f4a5b6c
+flow-pp-cli reconcile --since 7d --agent
 ```
 
-Pulls every new reference image out of a local Drive folder into the active project in one call, tagged with matching character names.
+Lists failed or stuck generations with a charged yes/no/maybe verdict, the balance snapshots around each and the unexplained drop. Without recorded 'credits' snapshots the verdict is maybe.
 
-### Draft a shot-by-shot queue from a recap script
+### Model catalog, narrowed
 
 ```bash
-flow-pp-cli script draft-prompts recap_script.json --images-dir ./seed-images --out episode3-queue.json
+flow-pp-cli models list --agent --select name,family,kind,available,retires_on
 ```
 
-Mechanically merges each recap-script element with its matching seed image into a Flow-ready prompt, no hand-typing required.
+Each model carries every variant's per-tier prices; --select keeps only the fields an agent needs.
 
-### Check a batch fits your credits before spending anything
+### Price a batch before handing it off
 
 ```bash
-flow-pp-cli queue estimate episode3-queue.json --api-key AIzaSyDUMMY00000000000000000000000000
+flow-pp-cli queue estimate shots.json
 ```
 
-Sums the queue's expected Veo-tier cost against your live balance and flags what to trim (omit --api-key for a local-only total with no live comparison).
+Flags retired models, plan gaps and duration errors and says if the balance covers it; prices assume the most expensive tier unless --tier is set.
 
-### Track a whole batch instead of babysitting one clip at a time
+### Pull every finished clip
 
 ```bash
-flow-pp-cli video watch --batch episode3-queue.json
+flow-pp-cli media download --all --out ./flow
 ```
 
-Aggregates repeated status polls across every job id in the queue into one progress table.
-
-### List projects with just the fields you need
-
-```bash
-flow-pp-cli projects --json --select id,title,modifiedTime
-```
-
-Pairs --json with --select to avoid burning context on Flow's full nested project payload. Use the `projects` command directly, not `sync --resources projects` -- the generic sync/export engine can't build the tRPC input envelope this endpoint requires yet (see Troubleshooting below).
-
-### Finish the loop: mux your real audio back onto the rendered clips
-
-```bash
-flow-pp-cli mux shot1.mp4 shot2.mp4 shot3.mp4 --audio episode3.mp3 --beats episode3-beats.json --out episode3-final.mp4
-```
-
-Overlays the user's real audio-drama track onto the ordered, rendered clips locally -- the step Flow itself cannot do.
+Bulk download of every finished item in the local store (run sync first), skipping files already on disk. Saves the file Flow serves; no GIF or upscale export.
 
 ## Usage
 
@@ -289,6 +269,15 @@ flow-pp-cli doctor
 
 Under `FLOW_HOME=/srv/flow`, the four dirs resolve to `/srv/flow/config`, `/srv/flow/data`, `/srv/flow/state`, and `/srv/flow/cache`.
 
+On Windows, set the same variable in PowerShell:
+
+```powershell
+$env:FLOW_HOME = "C:\srv\flow"
+flow-pp-cli doctor
+```
+
+Under `$env:FLOW_HOME = "C:\srv\flow"`, the four dirs resolve to `C:\srv\flow\config`, `C:\srv\flow\data`, `C:\srv\flow\state`, and `C:\srv\flow\cache`.
+
 MCP servers do not receive CLI flags from the host. Put relocation in the host `env` block:
 
 ```json
@@ -310,37 +299,131 @@ Relocation is one-way. Unsetting `FLOW_HOME` does not move files back to platfor
 
 Existing installs keep working because the platform-default rung matches the legacy layout. On the first auth write, stored secrets leave `config.toml` and are consolidated into `credentials.toml` under the data directory. Run `flow-pp-cli doctor --fail-on warn` to check path and credential-location warnings in automation.
 
+### Local data
+
+Reads are saved locally by default: in `--data-source auto` mode every successful read is also written to the SQLite store (`data.db`, or `data-<hash>.db` per credential) in the data directory. GET responses are cached for five minutes under `http/` in the cache directory. Credentials live in `credentials.toml` in the data directory. The learn journal lives under `learn/` in the state directory. `flow-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
+
+None of it is encrypted. New files are created owner-only; beyond that the data relies on OS account permissions and full-disk encryption (FileVault, BitLocker, LUKS).
+
+- **Erase it:** `flow-pp-cli local-data purge` lists the store files, response cache, and learn journal it would delete; add `--yes` to delete them, or `--only store|cache|journal` to narrow it. Config and credentials are kept.
+- **Run without a local copy:** set `FLOW_NO_LOCAL_DATA=1`. Reads go to the API (`--data-source live`; `--data-source local` still reads an existing store), the response cache is off (`--no-cache`), nothing new is written to the store, and `sync` and `workflow archive` refuse to run. Set it in an MCP host's `env` block and every command the server runs inherits it.
+- **Choose the read source without flags:** `FLOW_DATA_SOURCE=auto|live|local` sets the `--data-source` default; an explicit flag wins.
+
 ## Commands
 
 ### credits
 
-Flow/Veo credit balance
+Flow credit balance and daily allowance
 
-- **`flow-pp-cli credits`** - Check remaining Flow/Veo credit balance
+- **`flow-pp-cli credits`** - Show remaining credits, daily allowance and next refresh (rpcid nzlxg)
 
-### flowWorkflows
+### media
 
-Generation workflow lifecycle state
+Images, videos and queue records inside a project
 
-- **`flow-pp-cli flow-workflows <workflowId>`** - Fetch a generation workflow's current state
+- **`flow-pp-cli media get`** - Status and signed download URL of one generation by workflow id (rpcid as29s)
+- **`flow-pp-cli media list`** - List a project's media and in-flight generations (rpcid Zzl0ze)
+- **`flow-pp-cli media restore`** - Restore media from Trash (rpcid pGCYOe; no credits)
+- **`flow-pp-cli media trash`** - Move media to Trash (rpcid pGCYOe; no credits)
 
-### project
+### models
 
-Full contents of one Flow project (media, characters/scenes, workflows)
+Model catalog and your plan's entitlements
 
-- **`flow-pp-cli project`** - Fetch a project's full contents: media assets, character/scene entities, and generation workflows -- everything the web UI's Images/Characters/Scenes tabs filter client-side from this one call
+- **`flow-pp-cli models entitlements`** - Models and features enabled for your account (rpcid yBhWQ)
+- **`flow-pp-cli models list`** - List image/video/audio models with retirement dates (rpcid HTrJv)
 
 ### projects
 
-Flow projects (offline-mirrored)
+Flow projects
 
-- **`flow-pp-cli projects`** - List the authenticated user's Flow projects
+- **`flow-pp-cli projects create`** - Create an empty project (rpcid jHPbke; no credits, not idempotent)
+- **`flow-pp-cli projects get`** - Show one project (rpcid ngNC2)
+- **`flow-pp-cli projects list`** - List your Flow projects, newest first (rpcid UpteDb)
 
-### video
+### sessions
 
-Async video generation jobs
+Flow agent chat sessions of a project
 
-- **`flow-pp-cli video`** - Poll status for one or more in-flight/queued video generations
+- **`flow-pp-cli sessions <project_id>`** - List agent sessions in a project (rpcid mrlkwd)
+
+### styles
+
+Style presets
+
+- **`flow-pp-cli styles`** - List style presets (rpcid orwuxb)
+
+### tools
+
+Flow Tools (quick-flow templates)
+
+- **`flow-pp-cli tools`** - List Flow Tools (rpcid tRARke)
+
+
+### credits
+
+
+- **`flow-pp-cli credits runway`** - See how many seconds or clips your balance buys on each model you can use and how much is at risk at the next refresh; prices assume the top tier unless --tier is set.
+
+
+### pace
+
+
+- **`flow-pp-cli pace`** - Estimate how close you are to Flow's 'unusual activity' lockout and the earliest safe next submit, from the submits this CLI has recorded.
+
+
+### queue
+
+
+- **`flow-pp-cli queue estimate`** - Price a prepared batch (queue file) against your live balance and catch retired models, plan gaps and bad durations before spending; prices assume the top tier unless --tier is set.
+
+- **`flow-pp-cli queue collect`** - After submitting a queue in the browser, attach each produced clip to its queue item and list items that never produced anything.
+
+
+### reconcile
+
+
+- **`flow-pp-cli reconcile`** - See which failed or stuck generations may have cost you credits, with a charged yes/no/maybe verdict backed by recorded balance snapshots (maybe when there are none).
+
+
+### spend
+
+
+- **`flow-pp-cli spend`** - Estimated credits by project, model or week from synced media, priced at current catalog prices, with failed attempts and re-rolls broken out.
+
+
+### watch
+
+
+- **`flow-pp-cli watch`** - Wait on every running generation at once and see which finish, fail, or stay in flight longer than --stale (flagged as stuck).
+
+### auth
+
+- **`flow-pp-cli auth login`** - Store Flow session cookies: `--browser [chrome|brave|edge|arc|chromium]` reads the browser (on macOS all five, natively), `--cookies-file <path>` imports a Playwright storage-state JSON or raw Cookie header file
+- **`flow-pp-cli auth status`** - Show whether cookies are configured and where they come from
+- **`flow-pp-cli auth logout`** - Clear stored cookies
+
+### media download
+
+- **`flow-pp-cli media download`** - Download finished images and videos to `<out>/<project>/<workflow_id>.<ext>`; bulk with `--all` (after `sync`) or `--project`, resumable
+
+### queue add / handoff
+
+- **`flow-pp-cli queue add`** - Append planned generations to a local queue file (created if missing); no network call
+- **`flow-pp-cli queue handoff`** - Print pending items in submit order, mark them handed off, and with `--open` open the project in your browser; submits nothing. It warns about items the cached model catalog rejects; `--strict` refuses to hand off when any item fails that check
+
+### Generation and known limits
+
+- This CLI never submits a generation. Flow requires a single-use reCAPTCHA token that only its own page mints, so the path is `queue add` → `queue estimate` → `queue handoff --open` (you submit in the browser) → `watch` → `queue collect`.
+- Your plan tier is not readable, so `credits runway`, `queue estimate`, `spend`, and `reconcile` price every model at the most expensive tier it is offered on unless you pass `--tier 1|2|3`.
+- `reconcile` verdicts rely on balance snapshots that this CLI records on every balance read (`credits`, `credits runway`, `queue estimate`). Without a snapshot before and after a generation, the verdict is `maybe`.
+- Live reads are cached locally for `reconcile`, `pace` and `spend`: every successful balance, project, media-listing and status read (including `--data-source live` and read-only MCP calls) records a credit snapshot or media row in the local store (or the `--db` file `sync` was given); with `FLOW_NO_LOCAL_DATA=1` nothing is recorded and no store is created. Signed media URLs are never stored: the first time this version opens a store it removes any an older version saved, from the rows and the search index. A `reconcile` "yes, charged" also needs every stored project's media listed (`sync`) after the balance snapshot that follows the generation; otherwise the verdict is `maybe` and says how many projects are stale (`sync --max-projects` must cover them all).
+- `pace` and `spend` see only what the local store recorded; run `sync` first when you generated from elsewhere. `spend` uses current catalog prices, so its numbers are estimates.
+- `media download` saves each file in the format Flow serves it (usually MP4, JPG or PNG). It has no GIF export and no upscale.
+- `auth login --browser` reads Chrome, Brave, Edge, Arc and Chromium directly on macOS only. On other systems it reads Chrome through a cookie tool; for any other browser there, export the cookies to a file and use `--cookies-file`.
+
+
+
 
 
 ### Self-learning loop
@@ -364,19 +447,21 @@ The local store's schema version stamp is one-way: once this version of `flow-pp
 
 ```bash
 # Human-readable table (default in terminal, JSON when piped)
-flow-pp-cli credits --api-key your-token-here
+flow-pp-cli credits
 
 # JSON for scripting and agents
-flow-pp-cli credits --api-key your-token-here --json
+flow-pp-cli credits --json
 # Filter to specific fields
-flow-pp-cli credits --api-key your-token-here --json --select remainingCredits,planTier
+flow-pp-cli credits --json --select balance,refresh_at
 
 # Dry run — show the request without sending
-flow-pp-cli credits --api-key your-token-here --dry-run
+flow-pp-cli credits --dry-run
 
 # Agent mode — JSON + compact + no prompts in one flag
-flow-pp-cli credits --api-key your-token-here --agent
+flow-pp-cli credits --agent
 ```
+
+`--csv` prefixes a leading `'` on cells and header keys that start with `=`, `+`, `-`, `@`, a tab, or a line break (including fullwidth `＝＋－＠`) so a spreadsheet does not run them as formulas. Plain signed numbers such as `-5` and `+2.5e3` are left unchanged.
 
 ## Agent Usage
 
@@ -392,7 +477,20 @@ This CLI is designed for AI agent consumption:
 - **Offline-friendly** - sync/search commands can use the local SQLite store when available
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
-Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `7` rate limited, `10` config error.
+Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `6` partial failure, `7` rate limited, `10` config error.
+
+## Freshness
+
+This CLI owns bounded freshness for registered store-backed read command paths. In `--data-source auto` mode, covered commands check the local SQLite store before serving results; stale or missing resources trigger a bounded refresh, and refresh failures fall back to the existing local data with a warning. `--data-source local` never refreshes, and `--data-source live` reads the API without mutating the local store.
+
+Set `FLOW_NO_AUTO_REFRESH=1` to disable the pre-read freshness hook while preserving the selected data source.
+
+Covered command paths:
+- `flow-pp-cli projects`
+- `flow-pp-cli projects get`
+- `flow-pp-cli projects list`
+
+JSON outputs that use the generated provenance envelope include freshness metadata at `meta.freshness`. This metadata describes the freshness decision for the covered command path; it does not claim full historical backfill or API-specific enrichment.
 
 ## Health Check
 
@@ -404,46 +502,58 @@ Verifies configuration, credentials, and connectivity to the API.
 
 ## Configuration
 
-Run `flow-pp-cli doctor` to see the resolved config, data, state, and cache directories. The platform-default config path is `~/.config/flow-pp-cli/config.toml`; `--home`, `FLOW_HOME`, and per-kind env vars can relocate it.
+Run `flow-pp-cli doctor` to see the resolved config, data, state, and cache directories. The platform-default config path is `~/.config/flow-pp-cli/config.toml` on macOS/Linux and `%USERPROFILE%\.config\flow-pp-cli\config.toml` on Windows; `--home`, `FLOW_HOME`, and per-kind env vars can relocate it.
 
 Static request headers can be configured under `headers`; per-command header overrides take precedence.
+
+`--ca-cert`, `FLOW_CA_CERT`, or `ca_cert` adds a PEM CA bundle to the system trust roots. `--tls-server-name`, `FLOW_TLS_SERVER_NAME`, or `tls_server_name` is the name checked against the certificate when the dialed address does not match it. Precedence is flag, then environment, then the config file. A config file other users can change does not supply these settings. Certificate verification failures are not retried.
 
 Environment variables:
 
 | Name | Kind | Required | Description |
 | --- | --- | --- | --- |
-| `FLOW_SESSION_TOKEN` | per_call | Yes | Set to your API credential. |
+| `FLOW_COOKIES` | per_call | No | Cookie header for flow.google.com; an alternative to `auth login`. |
 
 ### agentcookie (optional)
 
-If you use agentcookie to sync secrets across machines, this CLI auto-adopts agentcookie-managed credentials with no extra setup. When the daemon writes to this CLI's config, `flow-pp-cli doctor` reports `agentcookie: detected` and `auth-status` labels the source as `agentcookie`. Skip this section if you don't use agentcookie - the CLI works the same as any other.
+If you use agentcookie to sync secrets across machines, this CLI auto-adopts agentcookie-managed credentials with no extra setup. When the daemon writes to this CLI's config, `flow-pp-cli doctor` reports `agentcookie: detected` and `auth status` labels the source as `agentcookie`. Skip this section if you don't use agentcookie - the CLI works the same as any other.
 
 ## Troubleshooting
 **Authentication errors (exit code 4)**
 - Run `flow-pp-cli doctor` to check credentials
-- Verify the environment variable is set: `echo $FLOW_SESSION_TOKEN`
+- Check where cookies come from without printing them: `flow-pp-cli auth status`
 **Not found errors (exit code 3)**
 - Check the resource ID is correct
 - Run the `list` command to see available items
 
 ### API-specific
-- **Commands fail with an auth/session error after working fine earlier** — There is no automatic token refresh -- Flow session page mints its Bearer token client-side in the browser, with no server endpoint this CLI can call. Re-open labs.google/fx/tools/flow in a logged-in browser, copy the fresh Authorization: Bearer ya29.... header value from a network request, and export FLOW_SESSION_TOKEN=<that value> again; the token is short-lived (~1 hour).
-- **There is no command to submit a generation from this CLI** — This is intentional, not a missing feature -- Google's reCAPTCHA Enterprise gate on Flow's generation-submit step (flowCreationAgent:streamChat) cannot be solved headlessly, so this CLI drafts and tracks batches but always hands the actual submit click back to you in the real Flow UI.
-- **`drive import --tag-scene` succeeds but tags come back empty** — Tagging is a best-effort filename match against character names synced from --project, not a fixed naming convention -- pass --project, confirm the project actually has CHARACTER entities via `scenes gaps --project <id>`, and check the image filenames actually contain a character's display name.
-- **`scenes gaps`, `drive import --tag-scene`, `project`, or `projects` fail with an auth error even with a fresh FLOW_SESSION_TOKEN set** — These commands call labs.google's own Next.js BFF (project.* tRPC endpoints), which authenticates via a NextAuth session cookie, not the ya29.* Bearer token -- run `flow-pp-cli auth login --cookies-file storage-state.json` with a storage-state export containing your logged-in labs.google cookies (Playwright's storage_state(), or any browser-cookie export tool). FLOW_SESSION_TOKEN remains separately required for credits/video/generation; the two credentials are independent and neither auto-refreshes.
-- **`sync --resources projects` or `export projects` fail even with both a valid FLOW_SESSION_TOKEN and an imported labs.google session cookie** — This is a known, unimplemented gap, not a misconfiguration on your end: project.searchUserProjects requires its query params wrapped in a single JSON-encoded `input=` envelope, which the generic sync/export engine has no mechanism to build. Use `flow-pp-cli projects` directly instead -- the hand-written command constructs the envelope correctly.
-
-## HTTP Transport
-
-This CLI uses Chrome-compatible HTTP transport for browser-facing endpoints. It does not require a resident browser process for normal API calls.
-
-TLS certificates are verified by default. For a trusted development or self-signed endpoint only, pass `--insecure` for one invocation, set `FLOW_SKIP_TLS_VERIFY=true` for the current environment, or set `skip_tls_verify = true` in the config file for a persistent override.
+- **auth error / signed-out shell** — Run flow-pp-cli auth login --browser, or re-export cookies from a signed-in browser and run flow-pp-cli auth login --cookies-file <path>; check with flow-pp-cli auth status
+- **PUBLIC_ERROR_UNUSUAL_ACTIVITY** — Stop submitting for 20 minutes; run flow-pp-cli pace before the next burst
+- **download link expired** — Re-run flow-pp-cli media download; signed URLs are refreshed per run
 
 ## Discovery Signals
 
 This CLI was generated with browser-captured traffic analysis.
-- Capture coverage: 0 API entries from 0 total network entries
-- Reachability: browser_clearance_http (85% confidence)
+- Target observed: https://flow.google.com/_/AiSandboxAngularFrontend/data/batchexecute
+- Capture coverage: 68 API entries from 257 total network entries
+- Reachability: standard_http (90% confidence)
+- Protocols: google_batchexecute (95% confidence), rpc_envelope (90% confidence), ssr_embedded_data (85% confidence), rest_json (75% confidence), html_scrape (55% confidence)
+- Auth signals: api_key — headers: X-Goog-Api-Key; api_key — query: auth, authuser, key
+- Protection signals: captcha (85% confidence)
+- Generation hints: has_rpc_envelope, weak_schema_confidence
+- Candidate command ideas: create_GetAsyncData — Derived from observed POST /$rpc/google.internal.onegoogle.asyncdata.v1.AsyncDataService/GetAsyncData traffic.; create_batchexecute — Derived from observed POST /_/{__id}/data/batchexecute traffic.; create_log — Derived from observed POST /log traffic.; create_startup_config — Derived from observed POST /v1/survey/startup_config traffic.; create_trigger — Derived from observed POST /v1/survey/trigger traffic.; get_manifest.json — Derived from observed GET /_/{__id}/manifest.json traffic.
+
+Warnings from discovery:
+- empty_payload: API-looking request returned an empty or null payload; schema confidence is weak.
+- empty_payload: API-looking request returned an empty or null payload; schema confidence is weak.
+- empty_payload: API-looking request returned an empty or null payload; schema confidence is weak.
+- empty_payload: API-looking request returned an empty or null payload; schema confidence is weak.
+- empty_payload: API-looking request returned an empty or null payload; schema confidence is weak.
+- raw_protocol_envelope: Response contains raw RPC transport markers that should be decoded before user-facing output.
+- raw_protocol_envelope: Response contains raw RPC transport markers that should be decoded before user-facing output.
+- raw_protocol_envelope: Response contains raw RPC transport markers that should be decoded before user-facing output.
+- raw_protocol_envelope: Response contains raw RPC transport markers that should be decoded before user-facing output.
+- raw_protocol_envelope: Response contains raw RPC transport markers that should be decoded before user-facing output.
 
 ---
 
@@ -451,10 +561,10 @@ This CLI was generated with browser-captured traffic analysis.
 
 This CLI was built by studying these projects and resources:
 
-- [**gflow-cli**](https://github.com/ffroliva/gflow-cli) — Python
-- [**Google-Flow_MCP**](https://github.com/Mitanshp5/Google-Flow_MCP) — TypeScript
-- [**google-flow-browser-mcp**](https://github.com/TMSSS05/google-flow-browser-mcp) — TypeScript
-- [**veo-automation-user-guide**](https://github.com/trgkyle/veo-automation-user-guide) — JavaScript
-- [**gemini-video-producer-skill**](https://github.com/zysilm-ai/gemini-video-producer-skill) — Markdown
+- [**gflow-cli**](https://github.com/ffroliva/gflow-cli) — Python (2452 stars)
+- [**google-flow-mcp (abdureda1999-ai)**](https://github.com/abdureda1999-ai/google-flow-mcp) — JavaScript (100 stars)
+- [**google-flow-mcp (miyakejima)**](https://github.com/miyakejima/google-flow-mcp) — JavaScript (55 stars)
+- [**Google-Flow_MCP**](https://github.com/Mitanshp5/Google-Flow_MCP) — Python (27 stars)
+- [**flow-mcp**](https://github.com/ByteLandTechnology/flow-mcp) — Rust (9 stars)
 
 Generated by [CLI Printing Press](https://github.com/mvanhorn/cli-printing-press)

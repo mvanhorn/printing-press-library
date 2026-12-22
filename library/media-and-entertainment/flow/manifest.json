@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "flow-pp-mcp",
   "display_name": "Google Flow",
-  "version": "0.1.0",
-  "description": "Everything Flow's community CLIs and MCP servers do, plus the two things none of them do: real Google Drive ingestion and an honest audio-drama pipeline that closes the loop Flow itself cannot.",
+  "version": "0.2.0",
+  "description": "Your Flow projects, media and credits from the terminal, with no browser: plus charge audits, batch cost checks and lockout pacing Flow itself never shows.",
   "author": {
     "name": "CLI Printing Press"
   },
@@ -15,16 +15,16 @@
       "command": "${__dirname}/bin/flow-pp-mcp",
       "args": [],
       "env": {
-        "PRINTING_PRESS_CLIENT_PROFILE": "${user_config.printing_press_client_profile}"
+        "FLOW_COOKIES": "${user_config.flow_cookies}"
       }
     }
   },
   "user_config": {
-    "printing_press_client_profile": {
+    "flow_cookies": {
       "type": "string",
-      "title": "Client profile",
-      "description": "Binds the MCP server to an existing tenant-gated Printing Press client profile.",
-      "required": true
+      "title": "FLOW_COOKIES",
+      "description": "Optional. Sets FLOW_COOKIES for the Google Flow MCP server.",
+      "sensitive": true
     }
   },
   "compatibility": {

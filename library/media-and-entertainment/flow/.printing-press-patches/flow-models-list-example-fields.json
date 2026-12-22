@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "flow-models-list-example-fields",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261221-141547-8abd17d7",
+  "base_printing_press_version": "4.36.3",
+  "summary": "models list example selects fields the normalized model rows actually carry (name, family, kind, retires_on).",
+  "reason": "The generator emitted --select key,display_name,retires_at, none of which exist on the rows the flowrpc normalizer returns for HTrJv, so the documented example printed empty objects.",
+  "files": [
+    "internal/cli/models_list.go"
+  ],
+  "validated_outcome": "flow-pp-cli models list --agent --select name,family,kind,retires_on returns non-empty objects for every model in the live catalog."
+}

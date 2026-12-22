@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261221-141547-8abd17d7",
+  "base_printing_press_version": "4.36.3",
+  "id": "flow-auth-hint-multi-browser",
+  "summary": "Every signed-out / session-expired hint (CLI HTML-response guard, 401/403 hints, MCP tool errors, doctor auth_hint) names 'auth login --browser' (Chrome, Brave, Edge, Arc or Chromium) and 'auth login --cookies-file <file>'.",
+  "reason": "The generated hints said 'auth login --chrome' only, which disagreed with the credits signed-out error and does not work for Brave users.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/mcp/tools.go",
+    "internal/cli/doctor.go"
+  ],
+  "call_sites": [
+    "Run 'flow-pp-cli auth login --browser' (reads Chrome, Brave, Edge, Arc or Chromium) or 'flow-pp-cli auth login --cookies-file <file>'",
+    "flow-pp-cli auth login --browser (or --cookies-file <file>)"
+  ],
+  "validated_outcome": "go test ./internal/cli -run TestSignedOutHintIsConsistent passes: the credits signed-out error and its hint both name 'auth login --browser' and '--cookies-file'."
+}

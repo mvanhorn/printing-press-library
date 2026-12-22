@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261221-141547-8abd17d7",
+  "base_printing_press_version": "4.36.3",
+  "id": "flow-projects-human-table",
+  "summary": "projects list and projects get pass their data through humanProjectRows before table/csv/plain output: one row per project keyed by the reply's own field names (id, title, created_at), so --select id,created_at still works, with the real count; a column empty on every row (created_at for projects get, since ngNC2 has no create time) is omitted. projects list prints 'more projects: run flow-pp-cli projects list --cursor <token>' to stderr under table, csv and plain output when the page has a next_page_token. JSON and --agent output are unchanged.",
+  "reason": "The {projects:[...]} wrapper and single-object get reply made the human path print '0 results (live)' followed by raw JSON.",
+  "files": [
+    "internal/cli/projects_list.go",
+    "internal/cli/projects_get.go"
+  ],
+  "call_sites": [
+    "PATCH(flow-projects-human-table)",
+    "humanProjectRows(data)",
+    "projectsNextPageFooter(data)"
+  ],
+  "validated_outcome": "go test ./internal/cli -run TestProjectsHumanOutputIsATable passes: a forced-terminal 'projects list' prints a table with no raw JSON, '2 results (live)' and the '--cursor tok-2' footer; '--csv/--plain/terminal --select id,created_at' all carry both ids and both creation times; 'projects get' prints one row with no CREATED_AT column and '1 results (live)'; 'projects list --json' still carries the {projects, next_page_token} wrapper."
+}

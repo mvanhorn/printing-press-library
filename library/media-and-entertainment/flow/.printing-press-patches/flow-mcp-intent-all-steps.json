@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261221-141547-8abd17d7",
+  "base_printing_press_version": "4.36.3",
+  "id": "flow-mcp-intent-all-steps",
+  "summary": "The project_overview MCP intent returns every step's capture keyed by name, {\"project\": ..., \"media\": [...]}, instead of only the last step's media list; the tool description says so.",
+  "reason": "The generated intent executor returned scope[returns] (media) and dropped the projects.get result, so the 'overview' had no project.",
+  "files": [
+    "internal/mcp/intents.go"
+  ],
+  "call_sites": [
+    "PATCH(flow-mcp-intent-all-steps)",
+    "intentStepResults(scope, []string{\"project\", \"media\"})"
+  ],
+  "validated_outcome": "go test ./internal/mcp -run TestProjectOverviewReturnsEveryStep passes against a fake Flow server: the result decodes as {project:{title:...}, media:[1 item]}."
+}
