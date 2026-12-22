@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-22
+
+- feat(tella): refresh to the current Tella API, batch cuts safely, match recorded takes to scripts (#2698).
+
 ## 2026.11.1 - 2026-11-06
 
 - feat(tella): add tella (#2434).

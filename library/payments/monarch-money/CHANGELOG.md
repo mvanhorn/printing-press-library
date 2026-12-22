@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-22
+
+- feat(monarch-money): add transaction tag creation (#2696).
+
 ## 2026.12.2 - 2026-12-17
 
 - feat(monarch-money): add savings goal creation and contributions (#2688).

@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-22
+
+- feat(flow): add flow (#2697).
+
 ## 2026.12.1 - 2026-12-06
 
 - fix(library): drop dead enetx/surf so go install works (#2508).
