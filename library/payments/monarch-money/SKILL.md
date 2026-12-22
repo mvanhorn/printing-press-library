@@ -131,6 +131,11 @@ monarch-money-pp-cli transactions update TRANSACTION_ID --notes 'Reviewed' --yes
 - `monarch-money-pp-cli tags` — List tags and transaction counts.
 - `monarch-money-pp-cli tags --search travel --limit 20` — Search tags by name.
 
+**tags create** — Preview a household tag. Creating a tag leaves transactions unchanged.
+
+- `monarch-money-pp-cli tags create --name "Travel"` — Check for an existing name ignoring case and preview the new tag. The default color is blue (`#1348A5`). Use `--color "#19D2A5"` to choose another color.
+- After approval, repeat with `--yes`. The command reads back the saved tag and verifies its ID, name and color. If verification fails, list tags before retrying.
+
 **transactions** — List recent transactions with date, merchant, category, account, amount, and tags.
 
 - `monarch-money-pp-cli transactions` — List recent transactions using the default 30-day window.

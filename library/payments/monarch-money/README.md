@@ -136,6 +136,7 @@ The login flow requests Monarch's trusted-device `/auth/login/` token and refuse
 - `doctor` — check local auth and live connectivity
 - `accounts` — list accounts with balances, type, and institution
 - `tags` — list household transaction tags and counts
+- `tags create` — preview a household tag, then use `--yes` to create it and verify its ID, name and color
 - `categories` — list transaction categories with group and ID
 - `categories create` — create a category, optionally with monthly rollover; dry-run unless `--yes` is passed, refuses duplicate names
 - `categories rollover` — turn monthly rollover on or off for a category; dry-run unless `--yes` is passed
@@ -160,6 +161,7 @@ The login flow requests Monarch's trusted-device `/auth/login/` token and refuse
 ```bash
 monarch-money-pp-cli accounts
 monarch-money-pp-cli tags --limit 20
+monarch-money-pp-cli tags create --name "Travel" --color "#1348A5"
 monarch-money-pp-cli transactions --days 30 --limit 25
 monarch-money-pp-cli transactions --start 2026-01-01 --end 2026-01-31 --json
 monarch-money-pp-cli transactions create --date 2026-01-15 --account-id ACCOUNT_ID --amount -42.50 --merchant 'Coffee Shop' --category-id CATEGORY_ID
