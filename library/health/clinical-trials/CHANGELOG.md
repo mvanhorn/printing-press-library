@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-22
+
+- test(clinical-trials): cover the watch snapshot persistence contract (#2703).
+
 ## 2026.12.1 - 2026-12-18
 
 - fix(clinical-trials): break group-by count ties by value so output order is stable (#2691).
