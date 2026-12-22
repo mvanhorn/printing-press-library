@@ -1,6 +1,8 @@
 package parser
 
 import (
+	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -85,14 +87,18 @@ type OrderSummary struct {
 
 // OrderListPage is the parsed result of a single /your-orders/orders page.
 type OrderListPage struct {
-	Orders     []OrderSummary `json:"orders"`
-	HasNext    bool           `json:"hasNext"`
-	NextStart  int            `json:"nextStartIndex,omitempty"`
-	TimeFilter string         `json:"timeFilter,omitempty"`
+	Orders              []OrderSummary `json:"orders"`
+	PlaceholderOrderIDs []string       `json:"placeholderOrderIds,omitempty"`
+	HasNext             bool           `json:"hasNext"`
+	NextStart           int            `json:"nextStartIndex,omitempty"`
+	TimeFilter          string         `json:"timeFilter,omitempty"`
 }
 
 // ParseOrderList walks an order-history HTML page and returns one summary per
-// .order-card container.
+// .order-card container. When Amazon serves client-rendered placeholder cards
+// whose text body is deferred to browser JS, any order IDs exposed on the card
+// wrapper attributes (e.g. data-csa-c-slot-id) are collected in
+// PlaceholderOrderIDs in page order for detail-page fallback hydration.
 func ParseOrderList(htmlBytes []byte) (*OrderListPage, error) {
 	doc, err := Parse(htmlBytes)
 	if err != nil {
@@ -109,16 +115,24 @@ func ParseOrderList(htmlBytes []byte) (*OrderListPage, error) {
 	})
 
 	seen := map[string]bool{}
+	placeholderSeen := map[string]bool{}
 	for _, c := range cards {
 		s := parseOrderCard(c)
-		if s.OrderID == "" || seen[s.OrderID] {
+		if s.OrderID != "" {
+			if seen[s.OrderID] {
+				continue
+			}
+			seen[s.OrderID] = true
+			page.Orders = append(page.Orders, s)
 			continue
 		}
-		seen[s.OrderID] = true
-		page.Orders = append(page.Orders, s)
+		if oid := extractPlaceholderCardOrderID(c); oid != "" && !seen[oid] && !placeholderSeen[oid] {
+			placeholderSeen[oid] = true
+			page.PlaceholderOrderIDs = append(page.PlaceholderOrderIDs, oid)
+		}
 	}
 
-	// Detect "Next" link presence to set HasNext.
+	// Detect "Next" link presence to set HasNext (and NextStart if present).
 	FindAll(doc, func(n *html.Node) bool {
 		if n.Type != html.ElementNode {
 			return false
@@ -129,12 +143,53 @@ func ParseOrderList(htmlBytes []byte) (*OrderListPage, error) {
 				page.HasNext = false
 			} else {
 				page.HasNext = true
+				if a := FirstByTag(n, "a"); a != nil {
+					if href := Attr(a, "href"); href != "" {
+						if u, perr := url.Parse(href); perr == nil {
+							if rawStart := u.Query().Get("startIndex"); rawStart != "" {
+								if startIdx, cerr := strconv.Atoi(rawStart); cerr == nil && startIdx > 0 {
+									page.NextStart = startIdx
+								}
+							}
+						}
+					}
+				}
 			}
 		}
 		return true
 	})
 
 	return page, nil
+}
+
+// extractPlaceholderCardOrderID extracts an order ID from a client-rendered
+// order-card placeholder whose body text is not yet populated in the initial
+// HTML response. Amazon exposes the card's order ID in data-csa-c-slot-id
+// (and in some variants data-csa-c-content-id or data-order-id) as
+// "amzn1.yourorders.order-card.<ID>".
+func extractPlaceholderCardOrderID(card *html.Node) string {
+	attrKeys := []string{"data-csa-c-slot-id", "data-csa-c-content-id", "data-order-id"}
+	var found string
+	Walk(card, func(n *html.Node) bool {
+		if found != "" || n.Type != html.ElementNode {
+			return false
+		}
+		for _, key := range attrKeys {
+			val := Attr(n, key)
+			if val == "" {
+				continue
+			}
+			if key != "data-order-id" && !strings.Contains(val, "amzn1.yourorders.order-card.") {
+				continue
+			}
+			if oid := ExtractOrderID(val); oid != "" {
+				found = oid
+				return false
+			}
+		}
+		return true
+	})
+	return found
 }
 
 func parseOrderCard(card *html.Node) OrderSummary {
@@ -218,10 +273,21 @@ func extractStatus(cardText string) (status, eta, delivered string) {
 	case strings.Contains(lower, "delivered"):
 		status = "Delivered"
 		if i := strings.Index(lower, "delivered"); i >= 0 {
-			window := cardText[i:min(i+80, len(cardText))]
-			if d := FirstDateLike(window); d != "" {
-				if t := ParseDate(d); !t.IsZero() {
-					delivered = t.Format("2006-01-02")
+			window := cardText[i+len("delivered"):min(i+len("delivered")+80, len(cardText))]
+			head := strings.ToLower(window)
+			if len(head) > 30 {
+				head = head[:30]
+			}
+			switch {
+			case strings.Contains(head, "today"):
+				delivered = nowFunc().Format("2006-01-02")
+			case strings.Contains(head, "yesterday"):
+				delivered = nowFunc().AddDate(0, 0, -1).Format("2006-01-02")
+			default:
+				if d := FirstDateLike(window); d != "" {
+					if t := ParseDate(d); !t.IsZero() {
+						delivered = t.Format("2006-01-02")
+					}
 				}
 			}
 		}
