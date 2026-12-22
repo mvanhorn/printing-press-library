@@ -5871,9 +5871,9 @@
       "path": "library/health/clinical-trials",
       "release": {
         "cli_name": "clinical-trials-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-18T09:58:24Z",
-        "source_commit": "d2c67bb866ca6b8a56c7c8e981eab8ab7bfc95a4"
+        "version": "2026.12.2",
+        "released_at": "2026-12-22T09:57:18Z",
+        "source_commit": "65f8da4f04bf177108b736a8324a473faf73fa02"
       },
       "printer": "laci141",
       "printer_name": "laci141",
