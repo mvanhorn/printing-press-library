@@ -202,6 +202,10 @@ func TestDogfoodPlanningAndAuditOnlyRead(t *testing.T) {
 				case strings.HasSuffix(r.URL.Path, "/clips"):
 					fmt.Fprint(w, `{"clips":[{"id":"c"}]}`)
 				case strings.HasSuffix(r.URL.Path, "/transcript"):
+					if r.URL.Query().Get("view") == "" {
+						fmt.Fprint(w, `{"words":[]}`)
+						return
+					}
 					fmt.Fprint(w, `{"sentences":[{"firstIndex":0,"lastIndex":5,"startTimeMs":0,"endTimeMs":1000,"text":"Welcome to this short lesson today."}]}`)
 				case strings.HasSuffix(r.URL.Path, "/silences"):
 					fmt.Fprint(w, `{"silences":[]}`)

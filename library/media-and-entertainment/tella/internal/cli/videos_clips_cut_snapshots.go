@@ -54,12 +54,44 @@ func clipCutsFromResponse(data json.RawMessage) (any, error) {
 	return cuts, nil
 }
 
-func saveCutSnapshot(ctx context.Context, api cleanAPI, videoID, clipID string) (string, error) {
-	snapshot, err := captureCutSnapshot(ctx, api, videoID, clipID)
-	if err != nil {
-		return "", err
+// One undo point spans the whole clip edit, including a subsequent filler pass.
+type cutEdit struct {
+	before cutSnapshot
+	path   string
+}
+
+func (e *cutEdit) post(ctx context.Context, api cleanAPI, video, clip, op string, body any) (json.RawMessage, int, error) {
+	first := e.path == ""
+	if first {
+		s, err := captureCutSnapshot(ctx, api, video, clip)
+		if err != nil {
+			return nil, 0, err
+		}
+		e.before = s
+		e.path, err = persistCutSnapshot(s)
+		if err != nil {
+			return nil, 0, err
+		}
 	}
-	return persistCutSnapshot(snapshot)
+	data, status, err := api.Post(ctx, clipPath(video, clip)+"/"+op, body)
+	if err != nil {
+		// A rejected first write must not hide the previous undo point.
+		if first && !mutationOutcomeIndeterminate(status) {
+			if removeErr := os.Remove(e.path); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+				return nil, status, errors.Join(err, fmt.Errorf("removing unused cut snapshot: %w", removeErr))
+			}
+			e.path = ""
+		}
+		return nil, status, err
+	}
+	e.before.ExpectedCuts, err = clipCutsFromResponse(data)
+	if err == nil {
+		err = writeCutSnapshot(e.path, e.before)
+	}
+	if err != nil {
+		return nil, status, fmt.Errorf("%s applied but undo state could not be recorded: %w", op, err)
+	}
+	return labelSeams(data, op), status, nil
 }
 
 func persistCutSnapshot(snapshot cutSnapshot) (string, error) {

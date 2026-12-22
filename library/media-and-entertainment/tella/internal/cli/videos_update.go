@@ -17,6 +17,7 @@ import (
 func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 	var bodyAllowedEmbedDomains string
 	var bodyAutoRatio bool
+	var bodyAutoplayEnabled bool
 	var bodyCallToActionLabel string
 	var bodyCallToActionUrl string
 	var bodyCallToActionsHidden bool
@@ -47,6 +48,7 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 	var bodyDescription string
 	var bodyDimensionsHeight float64
 	var bodyDimensionsWidth float64
+	var bodyDocumentGenerationEnabled bool
 	var bodyDownloadsEnabled bool
 	var bodyEyeContact bool
 	var bodyKeystrokesAlignment string
@@ -69,6 +71,7 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 	var bodyKeystrokesTyping string
 	var bodyLayoutAnimationStyle string
 	var bodyLinkScope string
+	var bodyListedInWorkspace bool
 	var bodyMicrophoneVolume float64
 	var bodyMotionBlur bool
 	var bodyMotionBlurAmount float64
@@ -86,6 +89,7 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 	var bodySystemAudioVolume float64
 	var bodyTranscriptsEnabled bool
 	var bodyViewCountEnabled bool
+	var bodyWorkspaceRole string
 	var bodyZoomAnimationStyle string
 	var stdinBody bool
 	var studioVoice string
@@ -211,6 +215,9 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("auto-ratio") {
 					bodyMap["autoRatio"] = bodyAutoRatio
 				}
+				if cmd.Flags().Changed("autoplay-enabled") {
+					bodyMap["autoplayEnabled"] = bodyAutoplayEnabled
+				}
 				{
 					nestedCallToAction := map[string]any{}
 					if cmd.Flags().Changed("call-to-action-label") || bodyCallToActionLabel != "" {
@@ -324,6 +331,9 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 					if len(nestedDimensions) > 0 {
 						bodyMap["dimensions"] = nestedDimensions
 					}
+				}
+				if cmd.Flags().Changed("document-generation-enabled") {
+					bodyMap["documentGenerationEnabled"] = bodyDocumentGenerationEnabled
 				}
 				if cmd.Flags().Changed("downloads-enabled") {
 					bodyMap["downloadsEnabled"] = bodyDownloadsEnabled
@@ -579,6 +589,9 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("link-scope") || bodyLinkScope != "" {
 					bodyMap["linkScope"] = bodyLinkScope
 				}
+				if cmd.Flags().Changed("listed-in-workspace") {
+					bodyMap["listedInWorkspace"] = bodyListedInWorkspace
+				}
 				if cmd.Flags().Changed("microphone-volume") || bodyMicrophoneVolume != 0.0 {
 					bodyMap["microphoneVolume"] = bodyMicrophoneVolume
 				}
@@ -635,6 +648,9 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 				}
 				if cmd.Flags().Changed("view-count-enabled") {
 					bodyMap["viewCountEnabled"] = bodyViewCountEnabled
+				}
+				if cmd.Flags().Changed("workspace-role") || bodyWorkspaceRole != "" {
+					bodyMap["workspaceRole"] = bodyWorkspaceRole
 				}
 				if cmd.Flags().Changed("zoom-animation-style") || bodyZoomAnimationStyle != "" {
 					bodyMap["zoomAnimationStyle"] = bodyZoomAnimationStyle
@@ -838,6 +854,7 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyDescription, "description", "", "Video description")
 	cmd.Flags().Float64Var(&bodyDimensionsHeight, "dimensions-height", 0.0, "Canvas height in pixels")
 	cmd.Flags().Float64Var(&bodyDimensionsWidth, "dimensions-width", 0.0, "Canvas width in pixels")
+	cmd.Flags().BoolVar(&bodyDocumentGenerationEnabled, "document-generation-enabled", false, "Allow viewers to generate documents from the video (the Ask tab and POST /v1/videos/{id}/documents)")
 	cmd.Flags().BoolVar(&bodyDownloadsEnabled, "downloads-enabled", false, "Allow viewers to download the video")
 	cmd.Flags().BoolVar(&bodyEyeContact, "eye-contact", false, "Eye contact correction for every camera recording in the video: AI redirects the speaker's gaze to the lens.")
 	cmd.Flags().StringVar(&bodyKeystrokesAlignment, "keystrokes-alignment", "", "Which horizontal edge of the HUD sits on position.x.")
@@ -877,10 +894,13 @@ func newVideosUpdateCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().Float64Var(&bodySystemAudioVolume, "system-audio-volume", 0.0, "Volume of the system/screen audio across the whole video — everything that is not microphone audio.")
 	cmd.Flags().BoolVar(&bodyTranscriptsEnabled, "transcripts-enabled", false, "Show transcript panel to viewers")
 	cmd.Flags().BoolVar(&bodyViewCountEnabled, "view-count-enabled", false, "Show view count on video page")
+	cmd.Flags().StringVar(&bodyWorkspaceRole, "workspace-role", "", "Role workspace members get when linkScope is `org` (sent, or the video's current scope).")
 	cmd.Flags().StringVar(&bodyZoomAnimationStyle, "zoom-animation-style", "", "How zooms ease in, out, and between each other, gentlest to snappiest. Independent of `layoutAnimationStyle`.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	cmd.Flags().StringVar(&studioVoice, "studio-voice", "", "Studio Voice: true or false")
 	cmd.Flags().BoolVar(&applyAudio, "apply", false, "Apply audio changes; preview by default")
+	cmd.Flags().BoolVar(&bodyAutoplayEnabled, "autoplay-enabled", false, "Start playing, muted, when the share page opens. Turn off to open it paused so the first play has sound.")
+	cmd.Flags().BoolVar(&bodyListedInWorkspace, "listed-in-workspace", false, "Whether the video is listed in the workspace's library when linkScope is `org` (sent, or the video's current scope).")
 	return cmd
 }

@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "paid-chat-continuations",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Pass chat, model and effort choices through the paid chat workflow while requiring the existing video for a continuation.",
+  "reason": "Losing the chat target may start another paid session instead of continuing the intended one.",
+  "files": [
+    "internal/cli/agent-chats_start.go"
+  ]
+}

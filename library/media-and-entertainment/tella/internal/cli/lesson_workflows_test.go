@@ -58,6 +58,10 @@ func TestLessonPassFreshPlaybackChaptersAndNoRetakeCutsOrExport(t *testing.T) {
 			}
 			fmt.Fprintf(w, `{"video":{"id":"v","durationMs":%d},"clips":[{"id":"a","timelineStartMs":2000,"durationMs":%d},{"id":"b","timelineStartMs":%d,"durationMs":%d}]}`, duration*2+15000, duration, duration+10000, duration)
 		case strings.HasSuffix(r.URL.Path, "/transcript"):
+			if r.URL.Query().Get("view") == "" {
+				fmt.Fprint(w, `{"words":[]}`)
+				return
+			}
 			start := 1000
 			if strings.Contains(r.URL.Path, "/a/") {
 				start = 5000
@@ -93,7 +97,7 @@ func TestLessonPassFreshPlaybackChaptersAndNoRetakeCutsOrExport(t *testing.T) {
 	}))
 	defer s.Close()
 	f := lessonTestFlags(t, s)
-	file := recipeFile(t, "subtitlePreset: example-preset\ncaptions:\n  fontFamily: Arial\n  fontSize: 64\n  enabled: true")
+	file := recipeFile(t, "replaceChapters: true\nthumbnail:\n  rule: first-spoken\nsubtitlePreset: example-preset\ncaptions:\n  fontFamily: Arial\n  fontSize: 64\n  enabled: true")
 	if out, err := runLessonCommand(newNovelLessonsPassCmd(f), "v", "--recipe", file, "--apply"); err != nil {
 		t.Fatal(out, err)
 	}
@@ -241,5 +245,65 @@ func TestShipFailureAndInvalidAssets(t *testing.T) {
 	entries, _ := os.ReadDir(dir)
 	if len(entries) != 0 {
 		t.Fatal("partial file left")
+	}
+}
+
+func TestLessonGuardAndCameraPreservation(t *testing.T) {
+	var writes []string
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			writes = append(writes, r.URL.Path)
+		}
+		switch r.URL.Path {
+		case "/v1/videos/v/timeline":
+			fmt.Fprint(w, `{"video":{"id":"v","durationMs":5000},"clips":[{"id":"c","timelineStartMs":0,"durationMs":5000}]}`)
+		case "/v1/videos/v/clips/c/transcript":
+			fmt.Fprint(w, `{"sentences":[],"words":[{"startTimeMs":0,"endTimeMs":100},{"startTimeMs":1600,"endTimeMs":1700},{"startTimeMs":3200,"endTimeMs":3300}]}`)
+		case "/v1/videos/v/live-preview":
+			fmt.Fprint(w, `{"url":"https://preview.example.test/v","expiresAt":"2026-11-06T12:00:00Z"}`)
+		default:
+			fmt.Fprint(w, `{"clip":{"cuts":[],"layoutSceneType":"cameraSubject"}}`)
+		}
+	}))
+	defer s.Close()
+	f := lessonTestFlags(t, s)
+	file := recipeFile(t, "zooms: true\ncrop: true\nfillers: false")
+	args := []string{"v", "--recipe", file}
+	const review = "lessons match v --scripts"
+	const split = "lessons split-takes v --plan match.json to preview the trimmed copies (add --apply to create them)"
+	out, err := runLessonCommand(newNovelLessonsPassCmd(f), args...)
+	if err != nil || !strings.Contains(out, review) || !strings.Contains(out, "Camera-only") {
+		t.Fatal(out, err)
+	}
+	args = append(args, "--apply")
+	if _, err = runLessonCommand(newNovelLessonsPassCmd(f), args...); err == nil || !strings.Contains(err.Error(), review) || !strings.Contains(err.Error(), split) || !strings.Contains(err.Error(), "--allow-multi-take") || len(writes) > 0 {
+		t.Fatal(err, writes)
+	}
+	if _, err = runLessonCommand(newNovelLessonsPassCmd(f), append(args, "--allow-multi-take")...); err != nil || !reflect.DeepEqual(writes, []string{"/v1/videos/v/clips/c/remove-silences", "/v1/videos/v/live-preview"}) {
+		t.Fatal(err, writes)
+	}
+}
+
+func TestShipChecksReviewBeforeExportAndCaptions(t *testing.T) {
+	for _, initial := range []string{"old", "reviewed"} {
+		version := initial
+		exports := 0
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Path {
+			case "/v1/videos/v":
+				fmt.Fprintf(w, `{"video":{"updatedAt":%q}}`, version)
+			case "/v1/videos/v/exports":
+				exports++
+				version = "changed"
+				fmt.Fprint(w, `{"export":{"exportId":"e","status":"completed","downloadUrl":"https://example.test/video"}}`)
+			default:
+				t.Error(r.URL.Path)
+			}
+		}))
+		_, err := runLessonCommand(newNovelLessonsShipCmd(lessonTestFlags(t, s)), "v", "--output-dir", t.TempDir(), "--reviewed-version", "reviewed")
+		s.Close()
+		if err == nil || !strings.Contains(err.Error(), "reviewed-version") || (exports == 1) != (initial == "reviewed") {
+			t.Fatal(err, exports)
+		}
 	}
 }

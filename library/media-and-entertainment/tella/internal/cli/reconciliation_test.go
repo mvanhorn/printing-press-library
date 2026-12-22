@@ -127,3 +127,83 @@ func TestReprintCompatibilityFlagsSendCurrentPayloads(t *testing.T) {
 		})
 	}
 }
+
+func TestMultipartRefreshOnlyMissingParts(t *testing.T) {
+	var calls []string
+	var url string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls = append(calls, r.Method+" "+r.URL.Path)
+		switch r.URL.Path {
+		case "/v1/sources":
+			if decodeFixtureBody(t, r)["byteSize"] != float64(7) {
+				t.Error("missing byteSize")
+			}
+			fmt.Fprintf(w, `{"sourceId":"src","partSize":3,"parts":[{"partNumber":1,"uploadUrl":%q},{"partNumber":2,"uploadUrl":%q},{"partNumber":3,"uploadUrl":%q}]}`, url+"/abc", url+"/expired", url+"/old")
+		case "/v1/sources/src/upload-parts":
+			fmt.Fprintf(w, `{"sourceId":"src","partSize":3,"parts":[{"partNumber":3,"uploadUrl":%q},{"partNumber":2,"uploadUrl":%q}]}`, url+"/g", url+"/def")
+		case "/v1/sources/src/complete":
+			fmt.Fprint(w, `{}`)
+		case "/expired":
+			w.WriteHeader(403)
+		default:
+			b, _ := io.ReadAll(r.Body)
+			if "/"+string(b) != r.URL.Path || r.ContentLength != int64(len(b)) || r.Header.Get("Authorization") != "" {
+				t.Errorf("bad PUT %s", r.URL.Path)
+			}
+		}
+	}))
+	defer server.Close()
+	url = server.URL
+	file := filepath.Join(t.TempDir(), "video")
+	if err := os.WriteFile(file, []byte("abcdefg"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := uploadSource(t.Context(), fixtureClient(server), file, sourceCreateBody(16, 16, 1), "video/mp4", 6)
+	want := []string{"POST /v1/sources", "PUT /abc", "PUT /expired", "GET /v1/sources/src/upload-parts", "PUT /g", "PUT /def", "POST /v1/sources/src/complete"}
+	if err != nil || !reflect.DeepEqual(calls, want) {
+		t.Fatal(err, calls)
+	}
+}
+
+func TestVideoDefaultsPlaybackRate(t *testing.T) {
+	var bodies []map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "PATCH" || r.URL.Path != "/v1/account/video-defaults" {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+		bodies = append(bodies, decodeFixtureBody(t, r))
+		fmt.Fprint(w, "{}")
+	}))
+	defer server.Close()
+	flags := transcriptReadFlags(t, server)
+	for _, args := range [][]string{{"--default-playback-rate", "1.5"}, {"--comments-enabled=false"}} {
+		if _, err := executeTranscriptRead(newAccountUpdateVideoDefaultsCmd(flags), args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, args := range [][]string{{"--default-playback-rate", "1.25"}, {"--default-playback-rate", "0"}, {"--body-json", `{"defaultPlaybackRate":"1.5"}`}} {
+		if _, err := executeTranscriptRead(newAccountUpdateVideoDefaultsCmd(flags), args...); ExitCode(err) != 2 {
+			t.Errorf("expected usage error for %v, got %v", args, err)
+		}
+	}
+	want := []map[string]any{{"defaultPlaybackRate": 1.5}, {"commentsEnabled": false}}
+	if !reflect.DeepEqual(bodies, want) {
+		t.Fatalf("got %#v, want %#v", bodies, want)
+	}
+}
+
+func TestLibraryCreateInputAlternatives(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("unexpected request", r.URL.Path)
+	}))
+	defer server.Close()
+	transcriptReadFlags(t, server)
+	if _, err := executeTranscriptRead(RootCmd(), "library", "create-item", "--agent", "--name", "empty"); ExitCode(err) != 2 {
+		t.Fatalf("missing input: %v", err)
+	}
+	for _, flag := range []string{"--item-id", "--source-id", "--preset-id"} {
+		if _, err := executeTranscriptRead(RootCmd(), "library", "create-item", "--agent", "--dry-run", flag, "fixture"); err != nil {
+			t.Errorf("%s: %v", flag, err)
+		}
+	}
+}

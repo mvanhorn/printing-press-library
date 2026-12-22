@@ -15,6 +15,7 @@ import (
 func newLibraryListItemsCmd(flags *rootFlags) *cobra.Command {
 	var flagScope string
 	var flagType string
+	var flagVideoId string
 	var flagQuery string
 	var flagCollection string
 	var flagCursor string
@@ -51,7 +52,7 @@ func newLibraryListItemsCmd(flags *rootFlags) *cobra.Command {
 				return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "scope"))
 			}
 			if cmd.Flags().Changed("scope") {
-				allowedScope := []string{"private", "workspace", "default", "pinterest", "arena", "mymind", "vintage"}
+				allowedScope := []string{"private", "workspace", "video", "default", "pinterest", "arena", "mymind", "vintage"}
 				validScope := false
 				for _, v := range allowedScope {
 					if flagScope == v {
@@ -71,11 +72,12 @@ func newLibraryListItemsCmd(flags *rootFlags) *cobra.Command {
 			data, prov, err := resolvePaginatedReadWithStrategy(cmd.Context(), c, flags, "auto", "library", path, retainCLIQueryParams(cmd, map[string]string{
 				"scope":      formatCLIParamValue(flagScope),
 				"type":       formatCLIParamValue(flagType),
+				"videoId":    formatCLIParamValue(flagVideoId),
 				"query":      formatCLIParamValue(flagQuery),
 				"collection": formatCLIParamValue(flagCollection),
 				"cursor":     formatCLIParamValue(flagCursor),
 				"limit":      formatCLIParamValue(flagLimit),
-			}, map[string][]string{"scope": {"scope"}, "type": {"type"}, "query": {"query"}, "collection": {"collection"}, "cursor": {"cursor"}, "limit": {"limit"}}, "cursor", "cursor"), nil, flagAll, "cursor", "cursor", "limit", 0, "cursor", "", "items", cmd.ErrOrStderr())
+			}, map[string][]string{"scope": {"scope"}, "type": {"type"}, "videoId": {"video-id"}, "query": {"query"}, "collection": {"collection"}, "cursor": {"cursor"}, "limit": {"limit"}}, "cursor", "cursor"), nil, flagAll, "cursor", "cursor", "limit", 0, "cursor", "", "items", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -134,12 +136,14 @@ func newLibraryListItemsCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"createdAt": true, "id": true, "name": true, "presetId": true, "sourceId": true, "type": true, "updatedAt": true, "url": true})
+			liveMeta := map[string]any{"source": "live"}
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, liveMeta, map[string]bool{"createdAt": true, "id": true, "name": true, "presetId": true, "sourceId": true, "type": true, "updatedAt": true, "url": true})
 		},
 	}
-	cmd.Flags().StringVar(&flagScope, "scope", "", "Which set of media to read: `private` (only visible to their creator) (one of: private, workspace, default, pinterest, arena, mymind, vintage)")
+	cmd.Flags().StringVar(&flagScope, "scope", "", "Which set of media to read: `private` (only visible to their creator) (one of: private, workspace, video, default, pinterest, arena, mymind, vintage)")
 	cmd.Flags().StringVar(&flagType, "type", "", "Only return items of this type.")
-	cmd.Flags().StringVar(&flagQuery, "query", "", "With `scope=pinterest`, `arena`, `mymind` or `vintage` only: words to search for.")
+	cmd.Flags().StringVar(&flagVideoId, "video-id", "", "With `scope=video` only, and required there: the video whose library to list. Requires edit access to that video.")
+	cmd.Flags().StringVar(&flagQuery, "query", "", "With `scope=pinterest`, `arena`, `mymind` or `vintage`: words to search for.")
 	cmd.Flags().StringVar(&flagCollection, "collection", "", "With `scope=pinterest`, `arena` or `mymind` only: one of your boards, channels or spaces, by its name")
 	cmd.Flags().StringVar(&flagCursor, "cursor", "", "Pagination cursor from a previous response. Keep paging while `cursor` is present.")
 	cmd.Flags().IntVar(&flagLimit, "limit", 0, "Items per page (1-60, default 24).")

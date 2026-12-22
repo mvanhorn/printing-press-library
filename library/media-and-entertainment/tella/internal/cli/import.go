@@ -41,6 +41,9 @@ but do not stop the import.`,
 			if err != nil {
 				return usageErr(err)
 			}
+			if resource == "agent-chats" && !flags.dryRun {
+				return usageErr(fmt.Errorf("use agent-chats start with explicit --yes for paid chats"))
+			}
 			// Root --dry-run reaches newClient. A command-local flag of the
 			// same name would leave flags.dryRun false and still deliver.
 			c, err := flags.newClient()

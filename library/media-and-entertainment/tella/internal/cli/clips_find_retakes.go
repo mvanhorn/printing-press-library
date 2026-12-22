@@ -187,6 +187,7 @@ func newNovelClipsFindRetakesCmd(flags *rootFlags) *cobra.Command {
 		plans := []cleanClipPlan{{VideoID: p.VideoID, ClipID: p.ClipID, Operations: []cleanOperation{{Op: "cut-by-transcript", WordRanges: ranges}}}}
 		snapshots := []cutSnapshot{snapshot}
 		result, applyErr := applyCleanPlans(cmd.Context(), c, plans, snapshots)
+		result.Clips.warn(cmd, flags)
 		applyErr = errors.Join(applyErr, updateCutSnapshotFiles(map[string]string{p.ClipID: path}, snapshots))
 		if applyErr != nil {
 			return workflowFailure(cmd, flags, map[string]any{"snapshot": path, "result": result, "limits": "cuts only"}, applyErr)

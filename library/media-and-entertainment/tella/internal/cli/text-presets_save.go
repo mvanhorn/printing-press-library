@@ -19,11 +19,13 @@ func newTextPresetsSaveCmd(flags *rootFlags) *cobra.Command {
 	var bodyBackgroundPadding float64
 	var bodyBackgroundShape string
 	var bodyColor string
+	var bodyCornerRadius float64
 	var bodyFontFamily string
 	var bodyFontSizeScale float64
 	var bodyFontWeight float64
 	var bodyFontWidth float64
 	var bodyLetterSpacing float64
+	var bodyLineHeight float64
 	var bodyName string
 	var bodyOutline string
 	var bodyTextAlign string
@@ -111,6 +113,9 @@ func newTextPresetsSaveCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("color") || bodyColor != "" {
 					bodyMap["color"] = bodyColor
 				}
+				if cmd.Flags().Changed("corner-radius") || bodyCornerRadius != 0.0 {
+					bodyMap["cornerRadius"] = bodyCornerRadius
+				}
 				if cmd.Flags().Changed("font-family") || bodyFontFamily != "" {
 					bodyMap["fontFamily"] = bodyFontFamily
 				}
@@ -125,6 +130,9 @@ func newTextPresetsSaveCmd(flags *rootFlags) *cobra.Command {
 				}
 				if cmd.Flags().Changed("letter-spacing") || bodyLetterSpacing != 0.0 {
 					bodyMap["letterSpacing"] = bodyLetterSpacing
+				}
+				if cmd.Flags().Changed("line-height") || bodyLineHeight != 0.0 {
+					bodyMap["lineHeight"] = bodyLineHeight
 				}
 				if cmd.Flags().Changed("name") || bodyName != "" {
 					bodyMap["name"] = bodyName
@@ -301,11 +309,13 @@ func newTextPresetsSaveCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().Float64Var(&bodyBackgroundPadding, "background-padding", 0.0, "Extra room around the text inside its background, as a fraction of the font size added on every side (0.")
 	cmd.Flags().StringVar(&bodyBackgroundShape, "background-shape", "", "Shape of the solid background behind the text.")
 	cmd.Flags().StringVar(&bodyColor, "color", "", "Hex color in #RRGGBB or #RRGGBBAA form. Responses use uppercase #RRGGBBAA.")
+	cmd.Flags().Float64Var(&bodyCornerRadius, "corner-radius", 0.0, "Corner radius in story pixels, replacing the rounded shape's own (regular is 16 on a text background, squircle 32")
 	cmd.Flags().StringVar(&bodyFontFamily, "font-family", "", "One of Tella's catalog font families — the same list the editor's font picker offers.")
 	cmd.Flags().Float64Var(&bodyFontSizeScale, "font-size-scale", 0.0, "Font size relative to the editor's default (7.5% of the canvas's shorter side): 1 is the default, 0.6 a caption, 1.")
 	cmd.Flags().Float64Var(&bodyFontWeight, "font-weight", 0.0, "Font weight")
 	cmd.Flags().Float64Var(&bodyFontWidth, "font-width", 0.0, "Font width")
 	cmd.Flags().Float64Var(&bodyLetterSpacing, "letter-spacing", 0.0, "Tracking: space between letters, as a fraction of the font size (-0.05 at an 80px font pulls letters 4px closer; 0.")
+	cmd.Flags().Float64Var(&bodyLineHeight, "line-height", 0.0, "Distance between baselines, as a multiple of the font size (1.5 at an 80px font puts lines 120px apart). 1.")
 	cmd.Flags().StringVar(&bodyName, "name", "", "Name")
 	cmd.Flags().StringVar(&bodyOutline, "outline", "", "Outline color, or null for none.")
 	cmd.Flags().StringVar(&bodyTextAlign, "text-align", "", "Horizontal alignment of the text inside its overlay box.")

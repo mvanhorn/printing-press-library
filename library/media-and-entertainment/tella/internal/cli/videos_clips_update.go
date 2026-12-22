@@ -40,6 +40,7 @@ func newVideosClipsUpdateCmd(flags *rootFlags) *cobra.Command {
 	var bodyMirrorCamera bool
 	var bodyName string
 	var bodyOrder int
+	var bodyRemoveScreenBackgroundColor string
 	var bodyStudioSound bool
 	var bodySystemAudioVolume string
 	var bodyTransition string
@@ -248,6 +249,9 @@ func newVideosClipsUpdateCmd(flags *rootFlags) *cobra.Command {
 				}
 				if cmd.Flags().Changed("order") || bodyOrder != 0 {
 					bodyMap["order"] = bodyOrder
+				}
+				if cmd.Flags().Changed("remove-screen-background-color") || bodyRemoveScreenBackgroundColor != "" {
+					bodyMap["removeScreenBackgroundColor"] = bodyRemoveScreenBackgroundColor
 				}
 				if cmd.Flags().Changed("studio-sound") {
 					bodyMap["studioSound"] = bodyStudioSound
@@ -466,6 +470,7 @@ func newVideosClipsUpdateCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().BoolVar(&bodyMirrorCamera, "mirror-camera", false, "Mirror (flip horizontally) this clip's camera, like the editor's Mirror camera. Applies to this clip only.")
 	cmd.Flags().StringVar(&bodyName, "name", "", "New clip name")
 	cmd.Flags().IntVar(&bodyOrder, "order", 0, "New position of the clip within the video")
+	cmd.Flags().StringVar(&bodyRemoveScreenBackgroundColor, "remove-screen-background-color", "", "A #RRGGBB colour to make see-through in this clip's screen recording or uploaded video")
 	cmd.Flags().BoolVar(&bodyStudioSound, "studio-sound", false, "Per-clip Studio Sound opt-out.")
 	cmd.Flags().StringVar(&bodySystemAudioVolume, "system-audio-volume", "", "System audio (screen or uploaded footage) volume for this clip only, overriding the video's `systemAudioVolume`.")
 	cmd.Flags().StringVar(&bodyTransition, "transition", "", "How this clip enters from the previous one.")

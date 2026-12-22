@@ -17,10 +17,13 @@ import (
 func newWorkspaceCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "workspace",
-		Short:       "Workspace-wide aggregations against the local store",
+		Short:       "Workspace members, invoices and local statistics",
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE:        rejectUnknownSubcommand,
 	}
+	cmd.AddCommand(newWorkspaceInviteMembersCmd(flags))
+	cmd.AddCommand(newWorkspaceListInvoicesCmd(flags))
+	cmd.AddCommand(newWorkspaceListMembersCmd(flags))
 	cmd.AddCommand(newWorkspaceStatsCmd(flags))
 	return cmd
 }

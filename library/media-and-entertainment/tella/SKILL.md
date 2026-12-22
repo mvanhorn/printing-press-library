@@ -29,7 +29,7 @@ This skill drives the `tella-pp-cli` binary. **You must verify the CLI is instal
 2. Verify: `tella-pp-cli --version`
 3. Ensure the reported install directory is on `$PATH` for the agent/runtime that will invoke this skill.
 
-If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.10 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
+If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.12 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/media-and-entertainment/tella/cmd/tella-pp-cli@latest
@@ -88,10 +88,38 @@ Do not use this CLI for:
 - **`clips find-retakes`** — Propose repeated sentence cuts with timestamps and apply reviewed cuts under snapshots.
 - **`videos storyboard-image`** — Save video, clip, or source storyboard images for visual inspection.
 
+### Narration and editing
+
+Check `account get-video-defaults` before recording. Use `transcription-settings get` to review the language and dictionary. Dictionary changes default to your personal list.
+
+```bash
+tella-pp-cli transcription-settings add-dictionary-words --words '["Tella"]' --dry-run
+tella-pp-cli videos voiceover add-segment vid_example --at-ms 500 --source-id su_example --dry-run
+tella-pp-cli videos voiceover add-segment vid_example --at-ms 500 --text 'Welcome' --language en --voice female --dry-run
+```
+
+Use an uploaded audio source for your own narration. For an AI line, supply text and language with either a standard voice or a Voice Library ID (`--voice-id`). You can also pass the entire segment via `--body-json` or `--stdin`. Use one input method per request.
+
+Pass `--yes` explicitly for AI narration, regeneration, image generation or decomposition, document generation, membership requests, invitations and making playlist videos public. Enabling automated agent editing or changing an enabled agent’s prompt or skills also requires consent. This applies to typed flags, `--body-json` and `--stdin`. Agent mode alone cannot approve these actions. Use the dedicated MCP mirrors with boolean `yes: true`. Paid commands report available credit balances on stderr. Document generation uses the same check because its credit cost is unverified.
+
+After a cut, review `seams`. Human output warns once per clip with the count and up to three playback times. JSON keeps the issues, adjacent words, suggested trims, operation and clip `updatedAt` even in compact mode. An empty array means Tella reported no issues. A missing field means no report. Check the version before acting on earlier results. Suggestions never trigger cuts.
+
+`clips edit-pass`, `videos clips remove-buffers` and `videos clips trim-edges` submit playback ranges together per clip, before filler removal. `videos clips cut-words` matches whole normalized words or phrases and skips cut words. `videos clips replace-word-ranges` uploads replacement media before cutting. These commands record before and after cuts for `videos clips undo-last-cuts`. Undo restores cuts only.
+
+Tella may adjust transcript cut boundaries. In a speech test one cut started 180 ms early. Inspect the returned cuts. Word corrections accept text with `hidden: false`. Captions omit hidden words and respect `breakAfter` and `keepWithNext`. For translations, use `--language-code` with `--translation-version` or send `languageCode` and `translationVersion` with `words` via stdin. Limit each translated request to 99 text or visibility changes.
+
+On accounts with the higher upload limit, `sources upload-file` and `videos clips insert-file` stream files over 5 GB in parts. They request fresh URLs for missing parts on failure, then complete the upload. Smaller files still use one PUT.
+
+Use `videos list --scope workspace` for workspace videos and `library list-items --scope video --video-id vid_example` for video media, including clips and logos. Use `videos clips get-transcript` with `--language-code` for translated subtitles or `--view sentences --include-cut` for source sentences. Recording links accept `--destination library` and `motion get-schema` accepts `--schema jsx`.
+
 ## Command Reference
 
 **account** — The signed-in user, their workspace, its plan and agent credits
 
+- `tella-pp-cli account get` — Read the account, plan and credits. The shorter `account` still works.
+- `tella-pp-cli account get-video-defaults` — Read defaults for new videos.
+- `tella-pp-cli account update-video-defaults` — Change defaults for new videos. Enabling the editing agent requires explicit consent.
+- `tella-pp-cli account request-workspace-membership` — Ask the workspace owners for membership with explicit consent.
 - `tella-pp-cli account` — The signed-in user, their workspace and role in it, the workspace's plan (and when a trial ends) and its agent credits
 
 **agent-chats** — Tella's editor agent, working in a video: start a chat and follow it
@@ -108,8 +136,9 @@ Do not use this CLI for:
 
 **library** — Reusable media saved to a workspace, plus Tella's curated sound effect and background music catalogs — the same items the editor's media panels show
 
+- `tella-pp-cli library decompose-image` — Split an image into layers. Each output costs AI credits.
 - `tella-pp-cli library capture-screenshot` — Deprecated: use `POST /v1/library/imports`, which takes the same `url` and `scroll` and also imports video links.
-- `tella-pp-cli library create-generation` — Starts generating an image
+- `tella-pp-cli library create-generation` - All generation requests require `--yes`, and Tella uses a weekly allowance for sound effects and workspace credits for images and videos.
 - `tella-pp-cli library create-item` — Saves an uploaded source to the library so it can be listed and reused later
 - `tella-pp-cli library delete-item` — Removes an item from the library.
 - `tella-pp-cli library get-generation` — Returns the current status of a generation started with `POST /v1/library/generations`.
@@ -119,6 +148,8 @@ Do not use this CLI for:
 
 **motion** — Manage motion
 
+- `tella-pp-cli motion convert-clip` — Convert a video clip to an editable Motion document.
+- `tella-pp-cli motion revert-clip` — Restore the recording and edits saved at conversion.
 - `tella-pp-cli motion apply-commands` — Applies a batch of ops and the editor's own commands as one transaction and one undo step
 - `tella-pp-cli motion create-clip` — Adds a clip at the end of a video that plays a blank Tella Motion document of its own
 - `tella-pp-cli motion create-document` — Creates a blank document, 10 s long (the `canvas.set` op changes that).
@@ -144,6 +175,8 @@ Do not use this CLI for:
 
 **playlists** — Playlist operations
 
+- `tella-pp-cli playlists videos access` — Change access for every video in a playlist.
+- `tella-pp-cli playlists views list-playlist` — List views of a playlist.
 - `tella-pp-cli playlists create` — Create a new playlist for the authenticated user
 - `tella-pp-cli playlists delete` — Permanently delete a playlist. Videos in the playlist are not deleted.
 - `tella-pp-cli playlists get` — Returns detailed information about a playlist including its videos
@@ -156,6 +189,8 @@ Do not use this CLI for:
 
 **sources** — Manage sources
 
+- `tella-pp-cli sources complete-upload` — Finish a multipart source upload.
+- `tella-pp-cli sources list-upload-parts` — Get fresh signed URLs for parts still missing.
 - `tella-pp-cli sources create` — Returns a `sourceId` and a pre-signed S3 URL.
 - `tella-pp-cli sources get` — Returns whether a source from `POST /v1/sources` is ready to use, however it was placed (clip, b-roll, overlay
 
@@ -173,6 +208,8 @@ Do not use this CLI for:
 
 **tella-public-analytics** — Manage tella public analytics
 
+- `tella-pp-cli tella-public-analytics get-workspace` — Read aggregate workspace analytics.
+- `tella-pp-cli tella-public-analytics list-workspace-views` — List workspace views.
 - `tella-pp-cli tella-public-analytics` — Viewing analytics aggregated across videos: by default every video shared with the workspace
 
 **text-presets** — Manage text presets
@@ -181,14 +218,42 @@ Do not use this CLI for:
 - `tella-pp-cli text-presets list` — Returns Tella's built-in text styles and the authenticated user's saved text presets — the tiles the editor's Text
 - `tella-pp-cli text-presets save` — Saves a personal text preset, like the editor's 'Save style' on a text overlay.
 
+**transcription-settings**
+
+- `tella-pp-cli transcription-settings add-dictionary-words` — Add words to the personal or workspace transcription dictionary.
+- `tella-pp-cli transcription-settings get` — Read the language and both dictionaries.
+- `tella-pp-cli transcription-settings remove-dictionary-words` — Remove dictionary words.
+- `tella-pp-cli transcription-settings update-transcription-language` — Set the language for new recordings.
+
 **videos** — Video operations
 
+- `tella-pp-cli videos clips place` — Place a clip from the video's library on its timeline.
+- `tella-pp-cli videos documents generate` — Start a document from the video's transcript and a prompt.
+- `tella-pp-cli videos documents get` — Check status and retrieve completed Markdown.
+- `tella-pp-cli videos views list-video` — List video views.
+- `tella-pp-cli videos voiceover add-segment` — Add uploaded narration or a paid AI line.
+- `tella-pp-cli videos voiceover get` — Read segments, overlaps and transcript settings.
+- `tella-pp-cli videos voiceover regenerate-segment` — Regenerate a paid AI line.
+- `tella-pp-cli videos voiceover remove-segment` — Remove one segment.
+- `tella-pp-cli videos voiceover remove-segments` — Remove selected segments or all segments.
+- `tella-pp-cli videos voiceover update` — Include or exclude narration in the transcript.
+- `tella-pp-cli videos voiceover update-segment` — Move a segment or link it to a clip.
+- `tella-pp-cli videos voiceover update-words` — Correct caption words for a segment.
 - `tella-pp-cli videos create` — Create a new video.
 - `tella-pp-cli videos delete` — Permanently delete a video
 - `tella-pp-cli videos get` — Returns detailed information about a video including chapters, transcript, and thumbnails
-- `tella-pp-cli videos list` — Returns a paginated list of all videos for the authenticated user.
+- `tella-pp-cli videos list` — List personal videos or select the workspace scope.
 - `tella-pp-cli videos search` — Search the authenticated user's direct video library by title or indexed transcript sentences.
 - `tella-pp-cli videos update` — Update a video's settings including viewer options, download permissions, access controls, and metadata.
+
+**voices**
+
+- `tella-pp-cli voices add-pronunciations` — Add workspace pronunciations.
+- `tella-pp-cli voices list-pronunciations` — List workspace pronunciations.
+- `tella-pp-cli voices list-saved` — List saved voices.
+- `tella-pp-cli voices remove-pronunciations` — Remove workspace pronunciations.
+- `tella-pp-cli voices search` — Search voices by language, accent or description.
+- `tella-pp-cli voices set-saved` — Replace the list of saved voices.
 
 **webhooks** — Webhook endpoint management
 
@@ -274,6 +339,9 @@ Do not use this CLI for:
 **workspace**
 
 
+- `tella-pp-cli workspace invite-members` — Email workspace invitations with explicit consent.
+- `tella-pp-cli workspace list-invoices` — List workspace invoices.
+- `tella-pp-cli workspace list-members` — List members and pending invites.
 - `tella-pp-cli workspace stats` — Local aggregate of video count, clip count, total duration, transcript word count, and export count by month across the cached workspace.
 
 
@@ -764,7 +832,7 @@ The cookie transport is removed. All old mistake flags fail before HTTP; use the
 
 - **Official transcript read/correction flow** — Read stable cut-applied word indices, then preview and apply atomic transcript/caption corrections.
 
-  All transcript reads use GET /v1/videos/{id}/clips/{clipId}/transcript. Choose `--view words` (default), `sentences`, or `text`; `--include-cut` is words-only and includes removed words and source times, as does `get-uncut-transcript`. Time windows use playback times by default and source times with `--include-cut`; `--end-ms` is exclusive. `transcripts sync` fails on a fetch error and reports the clip and progress.
+  All transcript reads use GET /v1/videos/{id}/clips/{clipId}/transcript. Choose `--view words` (default), `sentences`, or `text`. All views accept `--include-cut` to show removed words and use source times. Otherwise time windows use playback times. The end time is exclusive. `transcripts sync` fails on a fetch error and reports the clip and progress.
 
   ```bash
   tella-pp-cli videos clips get-transcript vid_abc cl_xyz --json
@@ -806,7 +874,9 @@ tella-pp-cli lessons pass vid_example --recipe lesson-recipe.example.yaml --appl
 tella-pp-cli lessons ship vid_example --output-dir ./delivery --format srt
 ```
 
-`lessons pass` defaults to planning. Its default edits remove fillers and natural silences; it keeps existing caption styling, music, crop and zooms unless the recipe asks to change them. It saves cuts plus reference editor state before applying. After timing edits and optional source insertion it re-reads the timeline, proposes retakes for review, applies an optional subtitle preset and caption settings, drafts chapters from sentence starts plus each fresh clip's actual **timelineStartMs** playback offset, sets a thumbnail, and creates a preview. Chapter drafts use sentence text as single-line titles (at most 255 characters), a description and integer seconds, spaced at least 60 seconds apart, ascending, unique, and capped at 100. Applying replaces existing chapters. Retakes are never silently cut. No export or publishing happens in pass.
+`lessons pass` defaults to planning. Applying removes fillers and natural silences, drafts chapters and retakes for review, and creates a private preview. It saves the original cuts and editor settings first. Existing chapters and thumbnails stay in place unless the recipe sets `replaceChapters: true` or specifies a `thumbnail.rule`, respectively. Retakes require separate review. The pass never exports or publishes.
+
+When silence removal is enabled, two pauses of at least 1.5 seconds between spoken words on an uncut clip trigger a warning in the plan and block apply. Run `tella-pp-cli lessons match <videoId> --scripts <file> --save-plan match.json --json` to see the attempts, then `tella-pp-cli lessons split-takes <videoId> --plan match.json` to preview the trimmed copies (add `--apply` to create them), or pass `--allow-multi-take` to continue. Camera-only clips skip automatic zoom and crop with a note.
 
 A preview contains a bearer token, including its `#token` fragment. Preserve the URL exactly; it works without signing in for **24 hours**, until the returned `expiresAt`. Share it only with the person reviewing, and keep preview and signed CDN URLs out of manuscripts, committed proofs and logs.
 
@@ -820,9 +890,11 @@ tella-pp-cli videos storyboard-image vid_example --clip cl_example --output ./st
 tella-pp-cli videos storyboard-image --source src_example --output ./source.webp
 ```
 
-`videos auto` also plans by default. Global `--dry-run` always wins over `--apply`. Ordinary dry runs read current clips; verifier/dogfood dry-run sweeps without fixtures short-circuit without HTTP. Zoom generation sends `replaceExisting:false`, keeping existing tracking and manual zooms. `--zoom-style` accepts gentle, subtle, moderate, focused, intense, and the API aliases slow, medium, fast. `--layouts` fails before writes because no public automatic-layout endpoint exists: use the retained `videos storyboard` / `videos apply-storyboard` JSON plan or the credit-gated Agent. `storyboard-image` is separate from that editable storyboard plan. It downloads a real WebP, checks status/type/signature, and reports its absolute path, bytes, columns, rows and intervalMs; width/height appear only if the platform decoder succeeds. Clip and source selectors are mutually exclusive.
+`videos auto` plans by default. Global `--dry-run` wins over `--apply`. Zoom generation preserves existing zooms. `--zoom-style` accepts gentle, subtle, moderate, focused, intense and the API aliases slow, medium and fast. For layouts use `videos clips add-layout` or `videos clips update-layout`. Automatic layouts are unavailable. `videos apply-storyboard` accepts empty effect lists in exported plans. It stops before writing if the plan contains any layout, zoom, blur, highlight or overlay edits.
 
-Recipe YAML is parsed by yaml.v3, rejects unknown and duplicate keys, multiple documents, invalid types/enums/numerics and conflicting caption sizes **before the first write**. Files are read through a max-plus-one byte limit; anything over 1 MiB is rejected before YAML decoding, including trailing padding/documents. See [lesson-recipe.example.yaml](lesson-recipe.example.yaml); its optional style/media settings are examples, not Cathryn's brand choices.
+Use `videos storyboard-image` with `--start-time-ms` and `--duration-ms` to download a WebP for a specific window. Choose the video, a clip with `--clip`, or a standalone source with `--source`. The command verifies the file type and signature.
+
+Recipe YAML is parsed by yaml.v3, rejects unknown and duplicate keys, multiple documents, invalid types/enums/numerics and conflicting caption sizes **before the first write**. Files are read through a max-plus-one byte limit; anything over 1 MiB is rejected before YAML decoding, including trailing padding/documents. See [lesson-recipe.example.yaml](lesson-recipe.example.yaml); its optional style and media settings are examples, not recommendations.
 
 | Field | Type and allowed values | Default / effect |
 | --- | --- | --- |
@@ -839,7 +911,8 @@ Recipe YAML is parsed by yaml.v3, rejects unknown and duplicate keys, multiple d
 | `backgroundMusic.volume` | required finite number 0–1 when music specified | explicit volume |
 | `intro.sourceId`, `outro.sourceId` | existing uploaded source IDs; local paths rejected | omitted; source reads checked before edits |
 | `intro.name`, `outro.name` | optional single-line clip name, at most 255 characters | API default |
-| `thumbnail.rule` | first-spoken or fixed | first-spoken: first sentence start in final playback; 0 if no speech |
+| `replaceChapters` | boolean | false preserves existing chapters |
+| `thumbnail.rule` | first-spoken or fixed | omitted preserves the existing thumbnail |
 | `thumbnail.inpointMs` | nonnegative integer, required only for fixed, inside final playback | mutually exclusive with first-spoken |
 
 Intro uses the existing source insertion helper and moves the inserted clip to position 0; outro appends. No arbitrary local path is uploaded. Recipe changes to presets, music and source IDs still depend on availability and permissions reported by Tella.
@@ -862,7 +935,7 @@ tella-pp-cli agent-chats start --video-id vid_example --prompt 'Review the pacin
 tella-pp-cli agent-chats start --video-id vid_example --prompt 'Review the pacing and suggest improvements' --yes
 ```
 
-Start verifies the target and reads uncached account credits before the paid POST, then reports before/after balances. An explicit `--yes` set to true is required; `--agent` implied consent does not count. Use `--new-video` only to intentionally create an empty video; omitted video targets never silently create one. Start is disabled for verifier/dogfood mutation runs. On an ambiguous failure inspect `agent-chats list` before manually retrying.
+Start verifies the target and reads uncached account credits before the paid POST, then reports before/after balances. Pass `--yes` explicitly. Neither a saved profile nor `--agent` grants consent. Use `--chat-id` with `--video-id` to continue a chat. Optional `--model` and `--effort` settings affect credit use. Bulk imports cannot start paid chats. Use `--new-video` only to intentionally create an empty video; omitted video targets never silently create one. Start is disabled for verifier/dogfood mutation runs. On an ambiguous failure inspect `agent-chats list` before manually retrying.
 
 Recovery is deliberately bounded. Cut snapshots restore **cuts only**, using the existing divergence check and exclusive-editing acknowledgement:
 
@@ -873,10 +946,29 @@ tella-pp-cli videos clips undo-last-cuts vid_example cl_example --apply --confir
 
 Auto/pass errors print recovery file paths and stop. Local 0600 reference snapshots retain pre-edit video/clip settings and the full timeline (including crop/layout/zoom state); these support manual recovery, not a full editor undo. Cut restore cannot undo crop/zoom/style/music/chapters/thumbnail changes or inserted intro/outro clips. Recovery checks are advisory because Tella has no atomic conditional update; avoid concurrent editing and never blindly replay a failed pass.
 
-`lessons ship` is a separate explicit export invocation. It checks the video, creates a full-video 1080p/30fps/1x export, polls uncached status with the encoded export ID, and downloads actual `<video>.mp4` plus `<video>.srt` or `.vtt` in `--output-dir` (default delivery). `--poll-interval` is positive and at most 1m; `--wait-timeout` is positive and at most 1h (defaults 5s/10m). Missing/failed statuses and timeouts are errors. Media uses a credential-free download client; redirects cannot leave the signed origin. MP4/WebP signatures and caption text are checked. Private temporary files are removed on failure; completed files are atomic and 0600. Existing targets are refused unless `--overwrite` explicitly allows replacing regular files. Media defaults to a 10-minute transfer timeout; explicit global `--timeout` overrides it, including 0 for no whole-transfer deadline (caller cancellation still wins). Paths print only after successful downloads. Dry-run previews local targets/options without export or download. No publishing endpoint is used.
+For a reviewed export, pass the exact video `updatedAt` to `lessons ship` with `--reviewed-version`. The command checks this optional value before starting the export and again before downloading captions. It checks the video, creates a full-video 1080p/30fps/1x export, polls uncached status with the encoded export ID, and downloads actual `<video>.mp4` plus `<video>.srt` or `.vtt` in `--output-dir` (default delivery). `--poll-interval` is positive and at most 1m; `--wait-timeout` is positive and at most 1h (defaults 5s/10m). Missing/failed statuses and timeouts are errors. Media uses a credential-free download client; redirects cannot leave the signed origin. MP4/WebP signatures and caption text are checked. Private temporary files are removed on failure; completed files are atomic and 0600. Existing targets are refused unless `--overwrite` explicitly allows replacing regular files. Media defaults to a 10-minute transfer timeout; explicit global `--timeout` overrides it, including 0 for no whole-transfer deadline (caller cancellation still wins). Paths print only after successful downloads. Dry-run previews local targets/options without export or download. No publishing endpoint is used.
 
 Every Tella API POST/PUT/PATCH/DELETE gets a new random UUID Idempotency-Key **once per logical request**, stable across retries. Nonempty case-insensitive header overrides win. Empty aliases cannot erase generated keys, conflicting aliases are rejected, and caller header maps are not mutated. Keys are not added to reads or to presigned CDN upload requests, and no generated key is saved in global configuration.
 
 Runtime MCP mirrors these workflows. `agent_chats_start` requires an explicit boolean `yes:true`; string values and implied agent defaults do not authorize spend. Thin `tella_execute` keeps its confirm:true contract and refuses Agent starts after its no-write preview branch; use the runtime mirror for the credit check. MCP workflow filenames are plain basenames resolved under `tella-artifacts/` in the server working directory: output (.webp), recipe (.yaml/.yml), plan/save-plan (.json), and ship output-dir. Path traversal and artifact symlinks are refused; put reviewed recipes/plans there before invoking them. CLI paths remain explicit operator paths. `--json`, `--select`, `--compact` and `--dry-run` use the existing output/preview helpers.
 
 See [BROWSER-ONLY.md](BROWSER-ONLY.md) for the documented browser boundary. Local fixtures verify these contracts. Scoped live evidence on owned test copies includes an HTTP 200 preview and validated MP4/caption and WebP artifacts. Validation does not claim universal command or positive retake-apply coverage.
+
+## Match scripts before cleaning pauses
+
+Record several takes in one clip with about two seconds of silence between them. Run `match` before removing silences. It reads every clip unless you pass `--clip`. Supply a JSON array of objects with `id`, `text`, and optional `where`, or an object of named arrays. Without `--set`, arrays are read in file order. IDs must be unique in the selected scripts. Repeat `--take` to narrow the list. The file limit is 1 MiB.
+
+```bash
+tella-pp-cli lessons match vid_example --scripts takes.json --set cam --save-plan match.json --json
+tella-pp-cli lessons verify-script vid_example --scripts takes.json --set cam --plan match.json --json
+tella-pp-cli lessons split-takes vid_example --plan match.json
+tella-pp-cli lessons split-takes vid_example --plan match.json --apply
+```
+
+Read the take lines or use JSON for every attempt, pre-roll, unfinished endings and edit warnings. Indices are inclusive. Source milliseconds refer to the uncut recording. Video milliseconds refer to playback across clips and are absent for fully cut ranges. Coverage counts matched tokens against the script, accuracy against the attempt. A pause of at least 1.5 seconds separates retries unless the next words continue the script. The matcher keeps words like “never” at sentence edges and ranks takes by what you can hear after cuts. `split-takes` skips ambiguous matches and lists a take as partial if every attempt stops before the last script word.
+
+`verify-script` flags number sign changes and reports whether each unfinished ending still plays, even in clips with no chosen take. Omit the plan to match again. Filler and common paraphrases are separated from number, command and other possible meaning changes. Listen to flagged words to distinguish transcription errors. Findings exit successfully.
+
+`split-takes` previews trims in seconds. Only `--apply` creates named copies and reads their playback transcripts. It leaves the original intact. Trims must fit one second without borrowing adjacent speech. Changed transcripts or cuts require a fresh match. Keep the new private plan and its `.split.jsonl` receipt together (both mode 0600). A repeat apply is refused even after an interrupted request. Check the receipt and Tella before planning any remaining copies.
+
+MCP keeps scripts, plans and receipts in `tella-artifacts` and hides `match` in read-only mode because it can save a plan.

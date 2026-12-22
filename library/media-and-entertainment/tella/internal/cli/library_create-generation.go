@@ -7,26 +7,29 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 
+	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/tella/internal/cliutil"
 	"github.com/spf13/cobra"
 )
 
 func newLibraryCreateGenerationCmd(flags *rootFlags) *cobra.Command {
+	var bodyAspectRatio string
 	var bodyDurationSeconds int
 	var bodyModel string
 	var bodyPrompt string
 	var bodyReferenceSourceId string
+	var bodyReferenceSourceIds string
 	var bodyType string
 	var stdinBody bool
+	var rawBody string
 
 	cmd := &cobra.Command{
 		Use:         "create-generation",
 		Short:       "Starts generating an image",
 		Example:     "  tella-pp-cli library create-generation --prompt 'A watercolor illustration of a lighthouse at dawn' --type image",
 		Args:        cobra.NoArgs,
-		Annotations: map[string]string{"pp:endpoint": "library.create-generation", "pp:method": "POST", "pp:path": "/v1/library/generations", "pp:requires-input": "true"},
+		Annotations: map[string]string{"pp:workflow-endpoint": "library.create-generation", "pp:method": "POST", "pp:path": "/v1/library/generations", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Bare invocation of a command with required input prints help
 			// instead of pflag's terse "required flag not set" error. Optional-
@@ -46,7 +49,7 @@ func newLibraryCreateGenerationCmd(flags *rootFlags) *cobra.Command {
 				}
 				return cmd.Help()
 			}
-			if !stdinBody {
+			if !stdinBody && !cmd.Flags().Changed("body-json") {
 				if !cmd.Flags().Changed("prompt") && bodyPrompt == "" && !requiredInputWaived() {
 					return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "prompt"))
 				}
@@ -60,20 +63,17 @@ func newLibraryCreateGenerationCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			params := map[string]string{}
-			var body any
-			if stdinBody {
-				stdinData, err := io.ReadAll(os.Stdin)
+			body := map[string]any{}
+			if stdinBody || cmd.Flags().Changed("body-json") {
+				body, err = readConsentBody(cmd, stdinBody, rawBody)
 				if err != nil {
-					return fmt.Errorf("reading stdin: %w", err)
+					return err
 				}
-				var jsonBody map[string]any
-				if err := json.Unmarshal(stdinData, &jsonBody); err != nil {
-					return fmt.Errorf("parsing stdin JSON: %w", err)
-				}
-				body = jsonBody
 			} else {
-				bodyMap := map[string]any{}
-				body = bodyMap
+				bodyMap := body
+				if cmd.Flags().Changed("aspect-ratio") || bodyAspectRatio != "" {
+					bodyMap["aspectRatio"] = bodyAspectRatio
+				}
 				if cmd.Flags().Changed("duration-seconds") || bodyDurationSeconds != 0 {
 					bodyMap["durationSeconds"] = bodyDurationSeconds
 				}
@@ -86,10 +86,22 @@ func newLibraryCreateGenerationCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("reference-source-id") || bodyReferenceSourceId != "" {
 					bodyMap["referenceSourceId"] = bodyReferenceSourceId
 				}
+				if cmd.Flags().Changed("reference-source-ids") {
+					parsedReferenceSourceIds, parseErr := cliutil.ParseStringList(bodyReferenceSourceIds)
+					if parseErr != nil {
+						return fmt.Errorf("parsing --reference-source-ids list: %w", parseErr)
+					}
+					bodyMap["referenceSourceIds"] = parsedReferenceSourceIds
+				}
 				if cmd.Flags().Changed("type") || bodyType != "" {
 					bodyMap["type"] = bodyType
 				}
 			}
+			after, err := requireConsent(cmd, flags, c, body["type"] != "sound-effect")
+			if err != nil {
+				return err
+			}
+			defer after()
 			data, statusCode, err := c.PostWithParams(cmd.Context(), path, params, body)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
@@ -244,11 +256,14 @@ func newLibraryCreateGenerationCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
-	cmd.Flags().IntVar(&bodyDurationSeconds, "duration-seconds", 0, "For `video` only: the clip's length in whole seconds, 4-30 on `seedance-2.5` and 4-15 on the 2.0 models. Defaults to 5.")
-	cmd.Flags().StringVar(&bodyModel, "model", "", "Which model to use. For `image`, a GPT Image 2.")
+	cmd.Flags().StringVar(&bodyAspectRatio, "aspect-ratio", "", "For `video` only: the clip's shape, `16:9` (landscape, the default) or `9:16` (portrait). On the 2.")
+	cmd.Flags().IntVar(&bodyDurationSeconds, "duration-seconds", 0, "For `video` only: the clip's length in whole seconds, 4-30 on the 2.5 models and 4-15 on the 2.0 models. Defaults to 5.")
+	cmd.Flags().StringVar(&bodyModel, "model", "", "Which model to use. For `image`: `sunburst` (GPT Image 2.")
 	cmd.Flags().StringVar(&bodyPrompt, "prompt", "", "What to generate. Up to 4000 characters for an image, 2000 for a video or a sound effect.")
 	cmd.Flags().StringVar(&bodyReferenceSourceId, "reference-source-id", "", "For `image` and `video` only: the `sourceId` of an image source to guide the generation — from `POST /v1/sources` (`kind")
+	cmd.Flags().StringVar(&bodyReferenceSourceIds, "reference-source-ids", "", "For `video` only: up to 9 images for the clip to draw on rather than start from (a product, a place, a character")
 	cmd.Flags().StringVar(&bodyType, "type", "", "The kind of media to generate")
+	cmd.Flags().StringVar(&rawBody, "body-json", "", "Complete JSON request body instead of typed fields")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	return cmd

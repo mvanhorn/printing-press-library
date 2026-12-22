@@ -61,6 +61,7 @@ func newVideosClipsUpdateShapeOverlayCmd(flags *rootFlags) *cobra.Command {
 	var bodyAnimationTextOutroText string
 	var bodyBorderColor string
 	var bodyBorderWidth float64
+	var bodyCornerRadius float64
 	var bodyCorners string
 	var bodyDepth string
 	var bodyDepthChanges string
@@ -516,6 +517,9 @@ func newVideosClipsUpdateShapeOverlayCmd(flags *rootFlags) *cobra.Command {
 						bodyMap["border"] = nestedBorder
 					}
 				}
+				if cmd.Flags().Changed("corner-radius") || bodyCornerRadius != 0.0 {
+					bodyMap["cornerRadius"] = bodyCornerRadius
+				}
 				if cmd.Flags().Changed("corners") || bodyCorners != "" {
 					bodyMap["corners"] = bodyCorners
 				}
@@ -816,6 +820,7 @@ func newVideosClipsUpdateShapeOverlayCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyAnimationTextOutroText, "animation-text-outro-text", "", "Text")
 	cmd.Flags().StringVar(&bodyBorderColor, "border-color", "", "Hex color in #RRGGBB or #RRGGBBAA form. Responses use uppercase #RRGGBBAA.")
 	cmd.Flags().Float64Var(&bodyBorderWidth, "border-width", 0.0, "Artboard pixels, drawn inside the outline.")
+	cmd.Flags().Float64Var(&bodyCornerRadius, "corner-radius", 0.0, "The corners' own radius in story pixels, or null for their preset's.")
 	cmd.Flags().StringVar(&bodyCorners, "corners", "", "How a square's corners are rounded.")
 	cmd.Flags().StringVar(&bodyDepth, "depth", "", "Where the overlay sits relative to the presenter: the person in the clip's camera recording")
 	cmd.Flags().StringVar(&bodyDepthChanges, "depth-changes", "", "Changes of `depth` over the overlay's own time, each held until the next")

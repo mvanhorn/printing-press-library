@@ -563,6 +563,8 @@ See README.md or the bundled SKILL.md for recipes.`,
 	rootCmd.AddCommand(newNovelLessonsCmd(flags))
 	rootCmd.AddCommand(newTranscriptsCmd(flags))
 	rootCmd.AddCommand(newWorkspaceCmd(flags))
+	rootCmd.AddCommand(newTranscriptionSettingsCmd(flags))
+	rootCmd.AddCommand(newVoicesCmd(flags))
 	for _, hook := range novelCommandHooks {
 		hook(rootCmd, flags)
 	}

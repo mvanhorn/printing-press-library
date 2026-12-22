@@ -17,6 +17,7 @@ import (
 func newNovelVideosStoryboardImageCmd(flags *rootFlags) *cobra.Command {
 	var clip, source, output string
 	var overwrite bool
+	var start, duration int
 	cmd := &cobra.Command{Use: "storyboard-image [video]", Short: "Download an official WebP storyboard to a private local file", Args: workflowArgs(1), Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "live"}, Example: "  tella-pp-cli videos storyboard-image vid_example --clip cl_example --output storyboard.webp"}
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		if len(args) == 0 && source == "" && clip == "" && output == "" {
@@ -24,6 +25,16 @@ func newNovelVideosStoryboardImageCmd(flags *rootFlags) *cobra.Command {
 		}
 		if clip != "" && source != "" {
 			return usageErr(fmt.Errorf("--clip and --source are mutually exclusive"))
+		}
+		params := map[string]string{"response": "json"}
+		if start < 0 || start > 2147483647 || duration > 2147483647 || cmd.Flags().Changed("duration-ms") && duration < 1 {
+			return usageErr(fmt.Errorf("start time must be nonnegative and duration positive within 32-bit milliseconds"))
+		}
+		if cmd.Flags().Changed("start-time-ms") {
+			params["startTimeMs"] = strconv.Itoa(start)
+		}
+		if cmd.Flags().Changed("duration-ms") {
+			params["durationMs"] = strconv.Itoa(duration)
 		}
 		if workflowOffline(flags) {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "apply": false, "workflow": "videos storyboard-image", "video": args, "clip": clip, "source": source, "output": output, "steps": []string{"read storyboard metadata", "download WebP to output"}}, flags)
@@ -56,13 +67,13 @@ func newNovelVideosStoryboardImageCmd(flags *rootFlags) *cobra.Command {
 			return err
 		}
 		if flags.dryRun {
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "path": path, "response": "json", "output": target}, flags)
+			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "path": path, "response": "json", "query": params, "output": target}, flags)
 		}
 		c, err := workflowClient(flags)
 		if err != nil {
 			return err
 		}
-		raw, err := c.Get(cmd.Context(), path, map[string]string{"response": "json"})
+		raw, err := c.Get(cmd.Context(), path, params)
 		if err != nil {
 			return err
 		}
@@ -89,6 +100,8 @@ func newNovelVideosStoryboardImageCmd(flags *rootFlags) *cobra.Command {
 		}
 		return printJSONFiltered(cmd.OutOrStdout(), result, flags)
 	}
+	cmd.Flags().IntVar(&start, "start-time-ms", 0, "Window start in playback milliseconds")
+	cmd.Flags().IntVar(&duration, "duration-ms", 80000, "Window length in milliseconds")
 	cmd.Flags().StringVar(&clip, "clip", "", "Clip storyboard (mutually exclusive with --source)")
 	cmd.Flags().StringVar(&source, "source", "", "Standalone source storyboard")
 	cmd.Flags().StringVar(&output, "output", "", "Destination WebP file")

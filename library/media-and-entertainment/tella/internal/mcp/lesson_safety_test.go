@@ -63,6 +63,25 @@ func TestNewWorkflowMCPToolsAndConsentSchema(t *testing.T) {
 	}
 }
 
+func TestReadOnlyHidesMatchPlanWriter(t *testing.T) {
+	for _, mode := range []string{"0", "1"} {
+		t.Setenv("TELLA_MCP_READ_ONLY", mode)
+		s := server.NewMCPServer("test", "test")
+		RegisterTools(s)
+		seen := map[string]bool{}
+		for _, entry := range s.ListTools() {
+			if entry.Tool.Meta == nil {
+				continue
+			}
+			command, _ := entry.Tool.Meta.AdditionalFields["pp:cli-command"].(string)
+			seen[command] = true
+		}
+		if seen["lessons match"] != (mode == "0") || !seen["lessons verify-script"] {
+			t.Errorf("mode %s: match=%t verify=%t", mode, seen["lessons match"], seen["lessons verify-script"])
+		}
+	}
+}
+
 func TestCreatingPreviewCommandsAreNotReadOnly(t *testing.T) {
 	for _, path := range [][]string{{"videos", "preview"}, {"videos", "live-preview", "get-link"}, {"videos", "recording-link", "get"}} {
 		cmd, remaining, err := cli.RootCmd().Find(path)
@@ -168,6 +187,59 @@ func TestThinLinkCreationRequiresConfirmation(t *testing.T) {
 					t.Fatalf("HTTP calls = %d, want %d", calls, wantCalls)
 				}
 			})
+		}
+	}
+}
+
+func TestSensitiveEndpointMirrorsRequireBooleanConsent(t *testing.T) {
+	t.Setenv(cliutil.MCPReadOnlyEnvVar, "0")
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.Error("unexpected write", r.URL.Path) }))
+	defer api.Close()
+	t.Setenv("TELLA_BASE_URL", api.URL)
+	t.Setenv("TELLA_API_KEY", "fixture")
+	s := server.NewMCPServer("test", "test")
+	RegisterTools(s)
+	for _, id := range []string{"account.request-workspace-membership", "account.update-video-defaults", "workspace.invite-members", "videos.voiceover.add-segment", "videos.voiceover.regenerate-segment", "library.decompose-image", "videos.documents.generate", "library.create-generation", "playlists.videos.update-playlist-access"} {
+		name := strings.NewReplacer(".", "_", "-", "_").Replace(id)
+		if id == "playlists.videos.update-playlist-access" {
+			name = "playlists_videos_access"
+		}
+		entry := s.ListTools()[name]
+		if entry == nil || entry.Tool.InputSchema.Properties["yes"] == nil {
+			t.Errorf("missing consent mirror %s", name)
+		}
+		var req mcplib.CallToolRequest
+		req.Params.Arguments = map[string]any{"endpoint_id": id, "confirm": true, "params": map[string]any{"id": "v", "segmentId": "seg", "text": "paid"}}
+		result, err := handleCodeOrchExecute(t.Context(), req)
+		if err != nil || !result.IsError {
+			t.Errorf("thin bypass for %s", id)
+		}
+	}
+}
+
+func TestVoiceoverDeletionSendsJSONObject(t *testing.T) {
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if r.Method != "DELETE" || r.URL.RawQuery != "" || json.NewDecoder(r.Body).Decode(&body) != nil || body == nil {
+			t.Error("expected JSON DELETE")
+		}
+		if strings.HasSuffix(r.URL.Path, "/voiceover") && body["all"] != true {
+			t.Error(body)
+		}
+		w.Write([]byte(`{"segments":[]}`))
+	}))
+	defer api.Close()
+	t.Setenv("TELLA_BASE_URL", api.URL)
+	t.Setenv("TELLA_API_KEY", "fixture")
+	t.Setenv(cliutil.MCPReadOnlyEnvVar, "0")
+	for id, params := range map[string]map[string]any{
+		"videos.voiceover.remove-segment":  {"id": "v", "segmentId": "s"},
+		"videos.voiceover.remove-segments": {"id": "v", "all": true},
+	} {
+		var req mcplib.CallToolRequest
+		req.Params.Arguments = map[string]any{"endpoint_id": id, "params": params, "confirm": true}
+		if r, err := handleCodeOrchExecute(t.Context(), req); err != nil || r.IsError {
+			t.Fatal(r, err)
 		}
 	}
 }

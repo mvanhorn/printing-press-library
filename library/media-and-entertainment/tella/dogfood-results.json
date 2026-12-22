@@ -4,8 +4,8 @@
   "spec_source": "bundled",
   "verdict": "PASS",
   "path_check": {
-    "tested": 2,
-    "valid": 2,
+    "tested": 5,
+    "valid": 5,
     "valid_pct": 100
   },
   "auth_check": {
@@ -42,19 +42,15 @@
     "detail": "sync uses domain-specific Upsert methods; search uses domain-specific Search methods; 4 domain tables found"
   },
   "example_check": {
-    "tested": 8,
-    "with_examples": 8,
-    "valid_examples": 8,
-    "omitted_underivable": [
-      "videos clips remove-overlay",
-      "videos clips update-text-overlay"
-    ],
-    "detail": "8/8 commands have examples"
+    "tested": 10,
+    "with_examples": 10,
+    "valid_examples": 10,
+    "detail": "10/10 commands have examples"
   },
   "wiring_check": {
     "command_tree": {
-      "defined": 293,
-      "registered": 293
+      "defined": 339,
+      "registered": 339
     },
     "config_consistency": {
       "consistent": true
@@ -67,8 +63,9 @@
     }
   },
   "novel_features_check": {
-    "planned": 21,
-    "found": 21
+    "planned": 0,
+    "found": 0,
+    "skipped": true
   },
   "mcp_surface_parity": {
     "state": "runtime_walking",
@@ -76,23 +73,21 @@
     "detail": "MCP surface mirrors the Cobra tree at runtime"
   },
   "reimplementation_check": {
-    "checked": 21,
-    "exempted_via_store": 9
-  },
-  "description_drift_check": {
-    "expected": "Edit recorded lessons, review a live preview, and deliver video with captions."
+    "checked": 0,
+    "exempted_via_store": 0,
+    "skipped": true
   },
   "source_client_check": {
     "checked": 9
   },
   "print_json_filtered_check": {
-    "checked": 265
+    "checked": 313
   },
   "test_presence": {
     "checked": 2
   },
   "naming_check": {
-    "checked": 265
+    "checked": 313
   },
   "sync_param_drop_check": {
     "checked": 0,

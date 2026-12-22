@@ -78,6 +78,7 @@ snapshot for an explicit undo; it never overwrites cuts automatically.
 			}
 			snapshots := []cutSnapshot{snapshot}
 			applyResult, applyErr := applyCleanPlans(cmd.Context(), api, []cleanClipPlan{plan}, snapshots)
+			applyResult.Clips.warn(cmd, flags)
 			applyErr = errors.Join(applyErr, updateCutSnapshotFiles(map[string]string{snapshot.ClipID: snapshotPath}, snapshots))
 			result["dry_run"] = false
 			result["applied"] = applyErr == nil

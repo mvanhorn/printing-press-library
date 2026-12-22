@@ -20,10 +20,14 @@ func newVideosPublishVideoCmd(flags *rootFlags) *cobra.Command {
 	var bodyExportFps string
 	var bodyExportResolution string
 	var bodyExportSpeed string
+	var bodyExportSpeedUpMusic bool
 	var bodyExportSubtitles bool
+	var bodyFacebookPageId string
+	var bodyInstagramAccountId string
 	var bodyPrivacy string
 	var bodyScheduledAt string
 	var bodyTitle string
+	var bodyTrialReel string
 	var bodyUploadCaptions bool
 	var stdinBody bool
 
@@ -120,12 +124,21 @@ func newVideosPublishVideoCmd(flags *rootFlags) *cobra.Command {
 					if cmd.Flags().Changed("export-speed") || bodyExportSpeed != "" {
 						nestedExport["speed"] = bodyExportSpeed
 					}
+					if cmd.Flags().Changed("export-speed-up-music") {
+						nestedExport["speedUpMusic"] = bodyExportSpeedUpMusic
+					}
 					if cmd.Flags().Changed("export-subtitles") {
 						nestedExport["subtitles"] = bodyExportSubtitles
 					}
 					if len(nestedExport) > 0 {
 						bodyMap["export"] = nestedExport
 					}
+				}
+				if cmd.Flags().Changed("facebook-page-id") || bodyFacebookPageId != "" {
+					bodyMap["facebookPageId"] = bodyFacebookPageId
+				}
+				if cmd.Flags().Changed("instagram-account-id") || bodyInstagramAccountId != "" {
+					bodyMap["instagramAccountId"] = bodyInstagramAccountId
 				}
 				if cmd.Flags().Changed("privacy") || bodyPrivacy != "" {
 					bodyMap["privacy"] = bodyPrivacy
@@ -135,6 +148,9 @@ func newVideosPublishVideoCmd(flags *rootFlags) *cobra.Command {
 				}
 				if cmd.Flags().Changed("title") || bodyTitle != "" {
 					bodyMap["title"] = bodyTitle
+				}
+				if cmd.Flags().Changed("trial-reel") || bodyTrialReel != "" {
+					bodyMap["trialReel"] = bodyTrialReel
 				}
 				if cmd.Flags().Changed("upload-captions") {
 					bodyMap["uploadCaptions"] = bodyUploadCaptions
@@ -300,10 +316,14 @@ func newVideosPublishVideoCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyExportFps, "export-fps", "", "Fps")
 	cmd.Flags().StringVar(&bodyExportResolution, "export-resolution", "", "Resolution")
 	cmd.Flags().StringVar(&bodyExportSpeed, "export-speed", "", "Speed")
+	cmd.Flags().BoolVar(&bodyExportSpeedUpMusic, "export-speed-up-music", false, "Speed up music")
 	cmd.Flags().BoolVar(&bodyExportSubtitles, "export-subtitles", false, "Subtitles")
+	cmd.Flags().StringVar(&bodyFacebookPageId, "facebook-page-id", "", "Facebook posts, stories and reels: which Page to post to, from the account's `pages` in GET /v1/social-accounts.")
+	cmd.Flags().StringVar(&bodyInstagramAccountId, "instagram-account-id", "", "Instagram destinations: which Instagram account to post to, from `pages[].instagramAccount` in GET /v1/social-accounts.")
 	cmd.Flags().StringVar(&bodyPrivacy, "privacy", "", "YouTube: private (default), unlisted or public. LinkedIn: private (connections only, default) or public.")
 	cmd.Flags().StringVar(&bodyScheduledAt, "scheduled-at", "", "When to post, as an ISO 8601 time with a timezone, e.g. 2026-10-20T15:00:00Z; at most 30 days ahead.")
 	cmd.Flags().StringVar(&bodyTitle, "title", "", "Video title on YouTube. On LinkedIn, X, Instagram and Facebook it is the post text when description is empty.")
+	cmd.Flags().StringVar(&bodyTrialReel, "trial-reel", "", "Instagram Reels only: share it as a trial reel, shown to people who don't follow the account first.")
 	cmd.Flags().BoolVar(&bodyUploadCaptions, "upload-captions", false, "YouTube only: upload the transcript as a caption track (default true). Skipped when the export has burned-in subtitles.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
