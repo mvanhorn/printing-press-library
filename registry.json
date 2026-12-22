@@ -1536,6 +1536,10 @@
         {
           "handle": "cathrynlavery",
           "name": "Cathryn Lavery"
+        },
+        {
+          "handle": "twidtwid",
+          "name": "Todd Dailey"
         }
       ],
       "mcp": {
@@ -11302,27 +11306,28 @@
         "flow",
         "Google Flow",
         "flow-pp-cli",
-        "Everything Flow's community CLIs and MCP servers do, plus the two things none of them do: real Google Drive ingestion and an honest audio-drama pipeline that closes the loop Flow itself cannot.",
-        "Beat-to-prompt drafter",
-        "script draft-prompts",
-        "Turn a Scribe recap-script JSON into a ready-to-approve queue of per-segment Flow prompts, each matched to the right seed image automatically.",
-        "Episode import",
-        "Pull a whole episode's assets from two separate Google Drive folders -- Scribe's session output and the images folder -- into a Flow project and draft the prompt queue, in one command.",
-        "Audio mux-back",
-        "mux",
-        "Lay your real audio-drama mp3 back over the rendered Flow clips, in the right order and at the right offsets, with one local command.",
-        "Queue credit-affordability check",
+        "Your Flow projects, media and credits from the terminal, with no browser: plus charge audits, batch cost checks and lockout pacing Flow itself never shows.",
+        "Failed-generation charge audit",
+        "reconcile",
+        "See which failed or stuck generations may have cost you credits, with a charged yes/no/maybe verdict backed by recorded balance snapshots (maybe when there are none).",
+        "In-flight batch watch",
+        "watch",
+        "Wait on every running generation at once and see which finish, fail, or stay in flight longer than --stale (flagged as stuck).",
+        "Queue cost and validity check",
         "queue estimate",
-        "See whether a prepared batch of generations fits your remaining Flow credits before you spend a single one.",
-        "Drive import scene auto-tagging",
-        "drive import",
-        "Pull seed images straight out of a local Google Drive folder into a Flow project, with character tags inferred automatically from filenames (requires --project for character names).",
-        "Batch aggregate status watch",
-        "video watch",
-        "Check on an entire submitted batch of generations with one command instead of clicking through each one.",
-        "Scene/character/asset gap check",
-        "scenes gaps",
-        "Find characters missing a reference image and see a media-status breakdown for a project, before you submit a batch."
+        "Price a prepared batch (queue file) against your live balance and catch retired models, plan gaps and bad durations before spending; prices assume the top tier unless --tier is set.",
+        "Hand-off result matcher",
+        "queue collect",
+        "After submitting a queue in the browser, attach each produced clip to its queue item and list items that never produced anything.",
+        "What the balance buys",
+        "credits runway",
+        "See how many seconds or clips your balance buys on each model you can use and how much is at risk at the next refresh; prices assume the top tier unless --tier is set.",
+        "Lockout-risk pacing check",
+        "pace",
+        "Estimate how close you are to Flow's 'unusual activity' lockout and the earliest safe next submit, from the submits this CLI has recorded.",
+        "Spend rollup",
+        "spend",
+        "Estimated credits by project, model or week from synced media, priced at current catalog prices, with failed attempts and re-rolls broken out."
       ],
       "path": "library/media-and-entertainment/flow",
       "release": {
@@ -11337,19 +11342,24 @@
         "handle": "wryenmeek",
         "name": "github-actionsbot"
       },
+      "contributors": [
+        {
+          "handle": "edunascimentt",
+          "name": "João Eduardo"
+        }
+      ],
       "mcp": {
         "binary": "flow-pp-mcp",
         "transports": [
-          "stdio",
-          "http"
+          "stdio"
         ],
-        "tool_count": 5,
+        "tool_count": 13,
         "public_tool_count": 0,
-        "auth_type": "session_handshake",
+        "auth_type": "cookie",
         "env_vars": [
-          "PRINTING_PRESS_CLIENT_PROFILE"
+          "FLOW_COOKIES"
         ],
-        "mcp_ready": "full",
+        "mcp_ready": "partial",
         "spec_format": "internal"
       }
     },
@@ -33025,7 +33035,7 @@
           "stdio",
           "http"
         ],
-        "tool_count": 157,
+        "tool_count": 193,
         "public_tool_count": 0,
         "auth_type": "bearer_token",
         "env_vars": [
