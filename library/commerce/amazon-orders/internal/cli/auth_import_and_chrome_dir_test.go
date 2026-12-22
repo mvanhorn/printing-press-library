@@ -152,7 +152,7 @@ func TestAuthImportWithoutValidateClearsStaleProof(t *testing.T) {
 		t.Fatalf("write stale proof: %v", err)
 	}
 
-	_, _, err := runRootWithStdin(
+	out, _, err := runRootWithStdin(
 		t,
 		"session-id=fresh-unvalidated",
 		"--config", cfgPath,
@@ -161,8 +161,82 @@ func TestAuthImportWithoutValidateClearsStaleProof(t *testing.T) {
 	if err != nil {
 		t.Fatalf("auth import failed: %v", err)
 	}
+	if !strings.Contains(out, "auth import --stdin --raw-cookies --validate") {
+		t.Fatalf("expected runnable stdin hint in output, got %q", out)
+	}
 	if _, statErr := os.Stat(staleProofPath); !os.IsNotExist(statErr) {
 		t.Fatalf("expected stale proof to be cleared on unvalidated import, stat err = %v", statErr)
+	}
+}
+
+func TestAuthImportValidateRejectsConflictingEnvCookies(t *testing.T) {
+	home := t.TempDir()
+	cfgPath := filepath.Join(home, "config.toml")
+	t.Setenv("HOME", home)
+	t.Setenv("AMAZON_COOKIES", "session-id=existing-env-cookie")
+	t.Setenv("AMAZON_ORDERS_BASE_URL", "")
+
+	called := false
+	stubAmazonTransport(t, func(r *http.Request) (*http.Response, error) {
+		called = true
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(strings.NewReader(realOrderPageHTML)),
+			Header:     make(http.Header),
+		}, nil
+	})
+
+	_, _, err := runRootWithStdin(
+		t,
+		"session-id=different-stdin-cookie",
+		"--config", cfgPath,
+		"auth", "import", "--stdin", "--raw-cookies", "--validate",
+	)
+	if err == nil {
+		t.Fatal("expected error when AMAZON_COOKIES conflicts with --stdin --validate")
+	}
+	if !strings.Contains(err.Error(), "unset AMAZON_COOKIES") {
+		t.Fatalf("expected unset AMAZON_COOKIES guidance, got %v", err)
+	}
+	if called {
+		t.Fatal("expected no live HTTP validation request when AMAZON_COOKIES conflicts")
+	}
+	if _, statErr := os.Stat(filepath.Join(home, "browser-session-proof.json")); !os.IsNotExist(statErr) {
+		t.Fatalf("expected no proof written on conflicting env cookies, stat err = %v", statErr)
+	}
+}
+
+func TestAuthImportValidateAllowsMatchingEnvCookies(t *testing.T) {
+	home := t.TempDir()
+	cfgPath := filepath.Join(home, "config.toml")
+	rawCookies := "session-id=matching-cookie; ubid-main=789-012"
+	t.Setenv("HOME", home)
+	t.Setenv("AMAZON_COOKIES", rawCookies)
+	t.Setenv("AMAZON_ORDERS_BASE_URL", "")
+
+	stubAmazonTransport(t, func(r *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(strings.NewReader(realOrderPageHTML)),
+			Header:     make(http.Header),
+		}, nil
+	})
+
+	out, _, err := runRootWithStdin(
+		t,
+		rawCookies,
+		"--config", cfgPath,
+		"auth", "import", "--stdin", "--raw-cookies", "--validate",
+	)
+	if err != nil {
+		t.Fatalf("expected matching AMAZON_COOKIES to succeed, got %v (out=%q)", err, out)
+	}
+	cfg, err := config.Load(cfgPath)
+	if err != nil {
+		t.Fatalf("config.Load: %v", err)
+	}
+	if ok, detail := browserSessionProofStatusForAuth(cfg, cfg.AuthHeader()); !ok {
+		t.Fatalf("expected proof to match reloaded config with matching AMAZON_COOKIES, got %s", detail)
 	}
 }
 

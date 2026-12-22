@@ -241,6 +241,11 @@ setup with 1Password" for the full roundtrip and refresh recipe.`,
 				cookies = session.Cookies
 				importedDomain = session.Domain
 			}
+			envCookies := strings.TrimSpace(os.Getenv("AMAZON_COOKIES"))
+			conflictingEnv := (input != "" || fromStdin) && envCookies != "" && envCookies != cookies
+			if conflictingEnv && validate {
+				return authErr(fmt.Errorf("AMAZON_COOKIES is set in the environment with different cookies and overrides saved config; unset AMAZON_COOKIES before running 'auth import --validate' with --input or --stdin"))
+			}
 			cfg, err := config.Load(flags.configPath)
 			if err != nil {
 				return configErr(err)
@@ -262,6 +267,9 @@ setup with 1Password" for the full roundtrip and refresh recipe.`,
 				return configErr(fmt.Errorf("saving cookies: %w", err))
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Imported session into %s\n", cfg.Path)
+			if conflictingEnv {
+				fmt.Fprintln(cmd.OutOrStdout(), "Note: AMAZON_COOKIES is set in the environment and will override saved config cookies until unset.")
+			}
 			if validate {
 				if !validateBrowserSessionOrWarn(cmd.OutOrStdout(), cfg, func() error {
 					return validateAndWriteBrowserSessionProof(cfg, flags)
@@ -271,7 +279,24 @@ setup with 1Password" for the full roundtrip and refresh recipe.`,
 				fmt.Fprintf(cmd.OutOrStdout(), "Browser session proof written to %s\n", browserSessionProofPath(cfg))
 				return nil
 			}
-			fmt.Fprintln(cmd.OutOrStdout(), "Run 'auth import --validate' or 'doctor' to verify the session end-to-end.")
+			var verifyHint string
+			switch {
+			case input != "":
+				if rawCookies {
+					verifyHint = fmt.Sprintf("amazon-orders-pp-cli auth import --input %q --raw-cookies --validate", input)
+				} else {
+					verifyHint = fmt.Sprintf("amazon-orders-pp-cli auth import --input %q --validate", input)
+				}
+			case fromStdin:
+				if rawCookies {
+					verifyHint = "amazon-orders-pp-cli auth import --stdin --raw-cookies --validate < <cookie-file>"
+				} else {
+					verifyHint = "amazon-orders-pp-cli auth import --stdin --validate < session.json"
+				}
+			default:
+				verifyHint = "amazon-orders-pp-cli auth import --validate"
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "To write browser-session-proof.json for 'doctor', re-run with --validate:\n  %s\n", verifyHint)
 			return nil
 		},
 	}
