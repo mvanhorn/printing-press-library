@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "piloterr",
   "cli_name": "piloterr-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-06T09:50:50Z",
-  "source_commit": "c714e91c12193a4176334ceabaef0c20416b6edc",
+  "version": "2026.12.2",
+  "released_at": "2026-12-22T09:59:19Z",
+  "source_commit": "e55e89a75e899aa3839b0e629f3ff393d79c9d58",
   "printing_press_version": "4.35.6",
   "run_id": "20261205-100754-751e4206",
   "changes": [
     {
-      "title": "feat(piloterr): add piloterr",
-      "pr": 2591,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2591",
-      "commit": "c714e91c12193a4176334ceabaef0c20416b6edc"
+      "title": "fix(piloterr): credit costs in Piloterr's new credit unit",
+      "pr": 2699,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2699",
+      "commit": "e55e89a75e899aa3839b0e629f3ff393d79c9d58"
     }
   ]
 }
