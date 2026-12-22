@@ -48,7 +48,7 @@ func fetchOrderListPages(ctx context.Context, c *client.Client, timeFilter strin
 		if ierr := parser.AuthInterstitialError(raw); ierr != nil {
 			return nil, authErr(ierr)
 		}
-		listPage, perr := parser.ParseOrderList(raw)
+		listPage, perr := parseAndHydrateOrderListPage(ctx, c, raw, 0)
 		if perr != nil {
 			return nil, perr
 		}

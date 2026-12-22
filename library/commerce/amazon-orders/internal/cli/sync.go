@@ -4,6 +4,8 @@
 package cli
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"github.com/mvanhorn/printing-press-library/library/commerce/amazon-orders/internal/parser"
@@ -152,7 +154,7 @@ Exit codes & warnings:
 				go func() {
 					defer wg.Done()
 					for resource := range work {
-						res := syncResource(c, db, resource, sinceTS, full, maxPages)
+						res := syncResourceWithContext(cmd.Context(), c, db, resource, sinceTS, full, maxPages)
 						results <- res
 					}
 				}()
@@ -267,6 +269,13 @@ func syncResource(c interface {
 	Get(string, map[string]string) (json.RawMessage, error)
 	RateLimit() float64
 }, db *store.Store, resource, sinceTS string, full bool, maxPages int) syncResult {
+	return syncResourceWithContext(context.Background(), c, db, resource, sinceTS, full, maxPages)
+}
+
+func syncResourceWithContext(ctx context.Context, c interface {
+	Get(string, map[string]string) (json.RawMessage, error)
+	RateLimit() float64
+}, db *store.Store, resource, sinceTS string, full bool, maxPages int) syncResult {
 	started := time.Now()
 
 	if !humanFriendly {
@@ -323,7 +332,15 @@ func syncResource(c interface {
 
 		// Set cursor for resume
 		if cursor != "" {
-			params[pageSize.cursorParam] = cursor
+			if resource == "orders" {
+				if _, aerr := strconv.Atoi(cursor); aerr == nil {
+					params["startIndex"] = cursor
+				} else {
+					params[pageSize.cursorParam] = cursor
+				}
+			} else {
+				params[pageSize.cursorParam] = cursor
+			}
 		}
 
 		// Set since filter
@@ -348,7 +365,46 @@ func syncResource(c interface {
 
 		// Try to extract items from the response.
 		// Strategy: try array first, then common wrapper keys.
-		items, nextCursor, hasMore := extractPageItems(data, pageSize.cursorParam)
+		// For Amazon's HTML /your-orders/orders endpoint (including client-rendered
+		// placeholder cards), parse and hydrate order summaries so sync stores
+		// structured orders instead of a raw HTML singleton.
+		var items []json.RawMessage
+		var nextCursor string
+		var hasMore bool
+		isHTMLOrdersPage := resource == "orders" && bytes.HasPrefix(bytes.TrimSpace(data), []byte("<"))
+		if isHTMLOrdersPage {
+			orderPage, perr := parseAndHydrateOrderListPage(ctx, c, data, 0)
+			if perr != nil {
+				return returnFetchError(perr)
+			}
+			for _, o := range orderPage.Orders {
+				rec := struct {
+					ID string `json:"id"`
+					parser.OrderSummary
+				}{
+					ID:           o.OrderID,
+					OrderSummary: o,
+				}
+				b, merr := json.Marshal(rec)
+				if merr != nil {
+					continue
+				}
+				items = append(items, json.RawMessage(b))
+			}
+			hasMore = orderPage.HasNext
+			if hasMore {
+				nextStart := orderPage.NextStart
+				if nextStart <= 0 {
+					nextStart = (pagesFetched + 1) * 10
+				}
+				nextCursor = strconv.Itoa(nextStart)
+			}
+			if len(items) == 0 {
+				break
+			}
+		} else {
+			items, nextCursor, hasMore = extractPageItems(data, pageSize.cursorParam)
+		}
 
 		if len(items) == 0 {
 			// Single object response - try to store as-is
@@ -463,7 +519,11 @@ func syncResource(c interface {
 		lastNextCursor = nextCursor
 
 		// Determine if there are more pages
-		if !hasMore || len(items) < pageSize.limit || nextCursor == "" {
+		if isHTMLOrdersPage {
+			if !hasMore || nextCursor == "" {
+				break
+			}
+		} else if !hasMore || len(items) < pageSize.limit || nextCursor == "" {
 			break
 		}
 

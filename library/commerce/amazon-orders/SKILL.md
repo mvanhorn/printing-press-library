@@ -139,7 +139,7 @@ This CLI was generated with browser-observed traffic context.
 **Hand-written commands**
 
 - `amazon-orders-pp-cli sync` — Sync order history into the local SQLite store. Use `--since 90d` for incremental, `--full` to re-walk everything.
-- `amazon-orders-pp-cli orders list` — List orders with `--time-filter` (year-YYYY, last30days, months-3) and `--start-index` paging.
+- `amazon-orders-pp-cli orders list` — List orders with `--time-filter` (year-YYYY, last30days, months-3), `--start-index` paging, and `--limit`.
 - `amazon-orders-pp-cli orders get <order-id>` — Show full detail for one order (items, shipments, payment, totals).
 - `amazon-orders-pp-cli orders invoice <order-id>` — Print invoice for one order.
 - `amazon-orders-pp-cli shipments --order-id <id>` — Tracking detail for one order's shipments.

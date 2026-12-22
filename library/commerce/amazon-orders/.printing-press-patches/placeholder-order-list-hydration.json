@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "placeholder-order-list-hydration",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20260510-105710",
+  "base_printing_press_version": "4.2.2",
+  "summary": "Fall back to /your-orders/order-details when /your-orders/orders returns client-rendered placeholder cards.",
+  "reason": "Amazon now serves client-rendered placeholder .js-order-card containers on /your-orders/orders whose card text is deferred to browser JavaScript, causing raw HTTP list parsing to yield zero orders (issue #889) even though each card's wrapper still carries its order ID in data-csa-c-slot-id and the existing /your-orders/order-details?orderID=<ID> page remains server-rendered HTML. Also fixes parser.Text whitespace collapse and od-status-message extraction so hydrated detail pages populate placedDate, total, and status reliably.",
+  "files": [
+    "internal/cliutil/ratelimit.go",
+    "internal/parser/parser.go",
+    "internal/parser/orders_list.go",
+    "internal/parser/order_detail.go",
+    "internal/parser/orders_placeholder_test.go",
+    "internal/cli/orders_hydrate.go",
+    "internal/cli/orders_hydrate_test.go",
+    "internal/cli/orders_list.go",
+    "internal/cli/novel_helpers.go",
+    "internal/cli/sync.go",
+    "SKILL.md"
+  ],
+  "validated_outcome": "go test -race -count=1 ./..., govulncheck ./..., verify_skill.py, verify_manifest.py, and verify_attribution.py passed; live Amazon session orders list --time-filter months-3 --data-source live --limit 5 returns populated order summaries."
+}
