@@ -7,6 +7,7 @@
   "summary": "Fall back to /your-orders/order-details when /your-orders/orders returns client-rendered placeholder cards.",
   "reason": "Amazon now serves client-rendered placeholder .js-order-card containers on /your-orders/orders whose card text is deferred to browser JavaScript, causing raw HTTP list parsing to yield zero orders (issue #889) even though each card's wrapper still carries its order ID in data-csa-c-slot-id and the existing /your-orders/order-details?orderID=<ID> page remains server-rendered HTML. Also fixes parser.Text whitespace collapse and od-status-message extraction so hydrated detail pages populate placedDate, total, and status reliably.",
   "files": [
+    "internal/cliutil/ratelimit.go",
     "internal/parser/parser.go",
     "internal/parser/orders_list.go",
     "internal/parser/order_detail.go",

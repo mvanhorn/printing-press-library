@@ -7,8 +7,10 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/commerce/amazon-orders/internal/parser"
 	"github.com/mvanhorn/printing-press-library/library/commerce/amazon-orders/internal/store"
@@ -260,5 +262,176 @@ func TestSyncOrdersHydratesPlaceholderHTML(t *testing.T) {
 	}
 	if len(storedIDs) != 2 {
 		t.Fatalf("stored order IDs = %v, want 2 hydrated orders", storedIDs)
+	}
+}
+
+func TestOrdersListPartialHydrationFailureReturnsError(t *testing.T) {
+	ids := []string{"111-6000001-6000001", "111-6000002-6000002"}
+	setupAuthGuardCommandEnv(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/your-orders/orders":
+			_, _ = w.Write([]byte(placeholderOrderListHTML(ids, false)))
+		case "/your-orders/order-details":
+			oid := r.URL.Query().Get("orderID")
+			if oid == ids[1] {
+				http.Error(w, "upstream failure", http.StatusBadRequest)
+				return
+			}
+			_, _ = w.Write([]byte(fakeOrderDetailHTML(oid, "December 20, 2026", "$21.00", "Delivered December 21, 2026", "B0PART0001", "Good Item")))
+		default:
+			t.Fatalf("unexpected path %q", r.URL.Path)
+		}
+	})
+
+	_, _, err := runRootForTest(t, "--json", "--no-input", "--yes", "--data-source", "live", "--rate-limit", "0", "orders", "list")
+	if err == nil {
+		t.Fatal("expected error when 1 of 2 placeholder orders fails to hydrate")
+	}
+	if !strings.Contains(err.Error(), "failed to hydrate 1 of 2") {
+		t.Fatalf("unexpected error = %v, want partial hydration failure details", err)
+	}
+}
+
+func TestSyncOrdersPartialFailureDoesNotAdvanceCheckpoint(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "sync-partial-fail.db")
+	ids := []string{"111-6100001-6100001", "111-6100002-6100002"}
+	setupAuthGuardCommandEnv(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/your-orders/orders":
+			_, _ = w.Write([]byte(placeholderOrderListHTML(ids, true)))
+		case "/your-orders/order-details":
+			oid := r.URL.Query().Get("orderID")
+			if oid == ids[1] {
+				http.Error(w, "permanent client failure", http.StatusBadRequest)
+				return
+			}
+			_, _ = w.Write([]byte(fakeOrderDetailHTML(oid, "December 20, 2026", "$21.00", "Delivered December 21, 2026", "B0PART0002", "Good Item")))
+		default:
+			t.Fatalf("unexpected path %q", r.URL.Path)
+		}
+	})
+
+	_, _, err := runRootForTest(t, "--json", "--no-input", "--yes", "--rate-limit", "0", "sync", "--resources", "orders", "--max-pages", "1", "--db", dbPath)
+	if err == nil {
+		t.Fatal("expected sync --resources orders to fail on partial page hydration failure")
+	}
+
+	db, openErr := store.OpenWithContext(context.Background(), dbPath)
+	if openErr != nil {
+		t.Fatalf("open store: %v", openErr)
+	}
+	defer db.Close()
+	cursor, lastSynced, count, _ := db.GetSyncState("orders")
+	if cursor != "" || !lastSynced.IsZero() || count != 0 {
+		t.Fatalf("sync state advanced on failed page: cursor=%q lastSynced=%v count=%d", cursor, lastSynced, count)
+	}
+}
+
+func TestOrdersListMixedRenderedAndPlaceholderMergesInOrderWithLimit(t *testing.T) {
+	mixedHTML := `<html><head><title>Your Orders</title></head><body>
+<div class="order-card js-order-card">
+  <span>ORDER PLACED</span><span>May 10, 2026</span>
+  <span>TOTAL</span><span>$10.00</span>
+  <span>SHIP TO</span><span>Test User</span>
+  <span>ORDER # 111-7000001-7000001</span>
+  <a href="/dp/B0MIXED001">Rendered First</a>
+  <span>Delivered May 11, 2026</span>
+</div>
+<div class="order-card js-order-card" data-csa-c-slot-id="amzn1.yourorders.order-card.111-7000002-7000002">
+  <div class="js-deferred-order-card"></div>
+</div>
+<div class="order-card js-order-card">
+  <span>ORDER PLACED</span><span>May 8, 2026</span>
+  <span>TOTAL</span><span>$30.00</span>
+  <span>SHIP TO</span><span>Test User</span>
+  <span>ORDER # 111-7000003-7000003</span>
+  <a href="/dp/B0MIXED003">Rendered Third</a>
+  <span>Delivered May 9, 2026</span>
+</div>
+<div class="order-card js-order-card" data-csa-c-slot-id="amzn1.yourorders.order-card.111-7000004-7000004">
+  <div class="js-deferred-order-card"></div>
+</div>
+</body></html>`
+
+	var fetchedIDs []string
+	var mu sync.Mutex
+	setupAuthGuardCommandEnv(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/your-orders/orders":
+			_, _ = w.Write([]byte(mixedHTML))
+		case "/your-orders/order-details":
+			oid := r.URL.Query().Get("orderID")
+			mu.Lock()
+			fetchedIDs = append(fetchedIDs, oid)
+			mu.Unlock()
+			_, _ = w.Write([]byte(fakeOrderDetailHTML(oid, "May 9, 2026", "$20.00", "Delivered May 10, 2026", "B0MIXED002", "Hydrated Second")))
+		default:
+			t.Fatalf("unexpected path %q", r.URL.Path)
+		}
+	})
+
+	out, _, err := runRootForTest(t, "--json", "--no-input", "--yes", "--data-source", "live", "--rate-limit", "0", "orders", "list", "--limit", "3")
+	if err != nil {
+		t.Fatalf("orders list mixed page failed: %v", err)
+	}
+	if len(fetchedIDs) != 1 || fetchedIDs[0] != "111-7000002-7000002" {
+		t.Fatalf("fetched detail IDs = %v, want only [111-7000002-7000002] (4th slot is beyond --limit 3)", fetchedIDs)
+	}
+
+	var env struct {
+		Results []parser.OrderSummary `json:"results"`
+	}
+	if err := json.Unmarshal([]byte(out), &env); err != nil {
+		t.Fatalf("unmarshal output: %v", err)
+	}
+	wantOrder := []string{"111-7000001-7000001", "111-7000002-7000002", "111-7000003-7000003"}
+	if len(env.Results) != len(wantOrder) {
+		t.Fatalf("len(results) = %d, want 3", len(env.Results))
+	}
+	for i, want := range wantOrder {
+		if env.Results[i].OrderID != want {
+			t.Errorf("results[%d].OrderID = %q, want %q", i, env.Results[i].OrderID, want)
+		}
+	}
+	if env.Results[1].Total != 20.00 {
+		t.Errorf("hydrated middle order Total = %v, want 20.00", env.Results[1].Total)
+	}
+}
+
+func TestOrdersListHydrationRespectsRateLimitUnderConcurrentWorkers(t *testing.T) {
+	ids := []string{
+		"111-8000001-8000001",
+		"111-8000002-8000002",
+		"111-8000003-8000003",
+	}
+	var mu sync.Mutex
+	var detailTimes []time.Time
+	setupAuthGuardCommandEnv(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/your-orders/orders":
+			_, _ = w.Write([]byte(placeholderOrderListHTML(ids, false)))
+		case "/your-orders/order-details":
+			mu.Lock()
+			detailTimes = append(detailTimes, time.Now())
+			mu.Unlock()
+			oid := r.URL.Query().Get("orderID")
+			_, _ = w.Write([]byte(fakeOrderDetailHTML(oid, "December 20, 2026", "$15.00", "Delivered December 21, 2026", "B0RATE0001", "Paced Item")))
+		default:
+			t.Fatalf("unexpected path %q", r.URL.Path)
+		}
+	})
+
+	// 10 req/s => 100ms minimum spacing between requests. Across 3 detail requests,
+	// first-to-last start span must be >= ~170ms (not 0ms simultaneous burst).
+	_, _, err := runRootForTest(t, "--json", "--no-input", "--yes", "--data-source", "live", "--rate-limit", "10", "orders", "list")
+	if err != nil {
+		t.Fatalf("orders list failed: %v", err)
+	}
+	if len(detailTimes) != 3 {
+		t.Fatalf("detail request count = %d, want 3", len(detailTimes))
+	}
+	span := detailTimes[len(detailTimes)-1].Sub(detailTimes[0])
+	if span < 150*time.Millisecond {
+		t.Fatalf("3 concurrent detail requests completed within %v at --rate-limit 10, want >= 150ms (serialized slot pacing)", span)
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"sync"
 
 	"github.com/mvanhorn/printing-press-library/library/commerce/amazon-orders/internal/client"
@@ -29,31 +28,61 @@ func fetchOrderDetailHTML(getter orderDetailGetter, orderID string) (json.RawMes
 //
 // When Amazon serves server-rendered .order-card HTML, it returns the parsed
 // summaries directly with zero extra HTTP requests. When /your-orders/orders
-// returns client-rendered placeholder cards whose text is deferred to browser
-// JavaScript, it reads the card wrapper order IDs and falls back to the
-// existing /your-orders/order-details?orderID=<ID> HTML endpoint using bounded
-// concurrency, preserving exact page order.
+// returns client-rendered placeholder cards (either all cards or mixed with
+// server-rendered cards), it hydrates the missing placeholder slots up to limit
+// via the existing /your-orders/order-details?orderID=<ID> HTML endpoint using
+// bounded concurrency and merges all cards back in original page order.
+//
+// Any hydration error (including partial failure on a page) returns a non-nil
+// error so callers such as sync never advance checkpoints past missing orders.
 func parseAndHydrateOrderListPage(ctx context.Context, getter orderDetailGetter, raw []byte, limit int) (*parser.OrderListPage, error) {
 	page, err := parser.ParseOrderList(raw)
 	if err != nil {
 		return nil, err
 	}
-	if len(page.Orders) > 0 {
-		if limit > 0 && len(page.Orders) > limit {
-			page.Orders = page.Orders[:limit]
+
+	renderedByID := make(map[string]parser.OrderSummary, len(page.Orders))
+	for _, o := range page.Orders {
+		if o.OrderID != "" {
+			renderedByID[o.OrderID] = o
 		}
-		return page, nil
-	}
-	if len(page.PlaceholderOrderIDs) == 0 || getter == nil {
-		if page.Orders == nil {
-			page.Orders = []parser.OrderSummary{}
-		}
-		return page, nil
 	}
 
-	ids := page.PlaceholderOrderIDs
-	if limit > 0 && len(ids) > limit {
-		ids = ids[:limit]
+	// Build the ordered list of card IDs on this page (preserving mixed-page order).
+	slotIDs := page.CardOrder
+	if len(slotIDs) == 0 {
+		slotIDs = make([]string, 0, len(page.Orders)+len(page.PlaceholderOrderIDs))
+		for _, o := range page.Orders {
+			if o.OrderID != "" {
+				slotIDs = append(slotIDs, o.OrderID)
+			}
+		}
+		slotIDs = append(slotIDs, page.PlaceholderOrderIDs...)
+	}
+
+	// Apply --limit before deciding which placeholders to hydrate so we never
+	// over-fetch detail pages beyond the requested limit.
+	if limit > 0 && len(slotIDs) > limit {
+		slotIDs = slotIDs[:limit]
+	}
+
+	// Collect only the placeholder IDs within the active slot window.
+	var toHydrate []string
+	for _, id := range slotIDs {
+		if _, ok := renderedByID[id]; !ok {
+			toHydrate = append(toHydrate, id)
+		}
+	}
+
+	if len(toHydrate) == 0 || getter == nil {
+		orders := make([]parser.OrderSummary, 0, len(slotIDs))
+		for _, id := range slotIDs {
+			if o, ok := renderedByID[id]; ok {
+				orders = append(orders, o)
+			}
+		}
+		page.Orders = orders
+		return page, nil
 	}
 
 	if ctx == nil {
@@ -66,14 +95,14 @@ func parseAndHydrateOrderListPage(ctx context.Context, getter orderDetailGetter,
 		idx int
 		id  string
 	}
-	jobs := make(chan hydrationJob, len(ids))
-	for i, id := range ids {
+	jobs := make(chan hydrationJob, len(toHydrate))
+	for i, id := range toHydrate {
 		jobs <- hydrationJob{idx: i, id: id}
 	}
 	close(jobs)
 
-	slots := make([]*parser.OrderSummary, len(ids))
-	slotErrs := make([]error, len(ids))
+	hydrated := make([]*parser.OrderSummary, len(toHydrate))
+	slotErrs := make([]error, len(toHydrate))
 
 	var authMu sync.Mutex
 	var authFailure error
@@ -87,8 +116,8 @@ func parseAndHydrateOrderListPage(ctx context.Context, getter orderDetailGetter,
 	}
 
 	workers := maxOrderDetailHydrationWorkers
-	if len(ids) < workers {
-		workers = len(ids)
+	if len(toHydrate) < workers {
+		workers = len(toHydrate)
 	}
 
 	var wg sync.WaitGroup
@@ -121,7 +150,7 @@ func parseAndHydrateOrderListPage(ctx context.Context, getter orderDetailGetter,
 					continue
 				}
 				summary := detail.ToOrderSummary()
-				slots[job.idx] = &summary
+				hydrated[job.idx] = &summary
 			}
 		}()
 	}
@@ -134,27 +163,34 @@ func parseAndHydrateOrderListPage(ctx context.Context, getter orderDetailGetter,
 		return nil, ctx.Err()
 	}
 
-	orders := make([]parser.OrderSummary, 0, len(ids))
 	var firstErr error
 	failedCount := 0
-	for i, s := range slots {
-		if s != nil {
-			orders = append(orders, *s)
+	hydratedByID := make(map[string]parser.OrderSummary, len(toHydrate))
+	for i, id := range toHydrate {
+		if hydrated[i] != nil {
+			hydratedByID[id] = *hydrated[i]
 			continue
 		}
-		if slotErrs[i] != nil {
-			failedCount++
-			if firstErr == nil {
+		failedCount++
+		if firstErr == nil {
+			if slotErrs[i] != nil {
 				firstErr = slotErrs[i]
+			} else {
+				firstErr = fmt.Errorf("failed to hydrate order %s", id)
 			}
 		}
 	}
-	if len(orders) == 0 && firstErr != nil {
-		return nil, firstErr
-	}
 	if failedCount > 0 {
-		fmt.Fprintf(os.Stderr, "warning: hydrated %d/%d placeholder orders (%d failed; first error: %v)\n",
-			len(orders), len(ids), failedCount, firstErr)
+		return nil, fmt.Errorf("failed to hydrate %d of %d placeholder order(s): %w", failedCount, len(toHydrate), firstErr)
+	}
+
+	orders := make([]parser.OrderSummary, 0, len(slotIDs))
+	for _, id := range slotIDs {
+		if o, ok := renderedByID[id]; ok {
+			orders = append(orders, o)
+		} else if o, ok := hydratedByID[id]; ok {
+			orders = append(orders, o)
+		}
 	}
 	page.Orders = orders
 	return page, nil

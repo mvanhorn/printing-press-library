@@ -40,20 +40,32 @@ func NewAdaptiveLimiter(ratePerSec float64) *AdaptiveLimiter {
 	}
 }
 
+// Wait blocks until the caller's reserved rate-limit slot arrives.
+// Slot timestamps are reserved atomically under the mutex before sleeping so
+// concurrent workers are evenly spaced rather than waking on the same deadline.
 func (l *AdaptiveLimiter) Wait() {
 	if l == nil {
 		return
 	}
 	l.mu.Lock()
 	delay := time.Duration(float64(time.Second) / l.rate)
-	elapsed := time.Since(l.lastRequest)
-	l.mu.Unlock()
-	if elapsed < delay {
-		time.Sleep(delay - elapsed)
+	now := time.Now()
+	var wait time.Duration
+	if !l.lastRequest.IsZero() {
+		nextSlot := l.lastRequest.Add(delay)
+		if nextSlot.After(now) {
+			wait = nextSlot.Sub(now)
+			l.lastRequest = nextSlot
+		} else {
+			l.lastRequest = now
+		}
+	} else {
+		l.lastRequest = now
 	}
-	l.mu.Lock()
-	l.lastRequest = time.Now()
 	l.mu.Unlock()
+	if wait > 0 {
+		time.Sleep(wait)
+	}
 }
 
 func (l *AdaptiveLimiter) OnSuccess() {

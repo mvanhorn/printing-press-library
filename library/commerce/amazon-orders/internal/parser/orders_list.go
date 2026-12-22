@@ -89,9 +89,13 @@ type OrderSummary struct {
 type OrderListPage struct {
 	Orders              []OrderSummary `json:"orders"`
 	PlaceholderOrderIDs []string       `json:"placeholderOrderIds,omitempty"`
-	HasNext             bool           `json:"hasNext"`
-	NextStart           int            `json:"nextStartIndex,omitempty"`
-	TimeFilter          string         `json:"timeFilter,omitempty"`
+	// CardOrder records every discovered order ID (rendered or placeholder) in
+	// original page order so mixed pages merge hydrated placeholders into their
+	// exact slots.
+	CardOrder  []string `json:"-"`
+	HasNext    bool     `json:"hasNext"`
+	NextStart  int      `json:"nextStartIndex,omitempty"`
+	TimeFilter string   `json:"timeFilter,omitempty"`
 }
 
 // ParseOrderList walks an order-history HTML page and returns one summary per
@@ -124,11 +128,26 @@ func ParseOrderList(htmlBytes []byte) (*OrderListPage, error) {
 			}
 			seen[s.OrderID] = true
 			page.Orders = append(page.Orders, s)
+			if placeholderSeen[s.OrderID] {
+				// Earlier placeholder card for the same ID now has a rendered card;
+				// remove it from PlaceholderOrderIDs while keeping its slot in CardOrder.
+				delete(placeholderSeen, s.OrderID)
+				filtered := page.PlaceholderOrderIDs[:0]
+				for _, pid := range page.PlaceholderOrderIDs {
+					if pid != s.OrderID {
+						filtered = append(filtered, pid)
+					}
+				}
+				page.PlaceholderOrderIDs = filtered
+			} else {
+				page.CardOrder = append(page.CardOrder, s.OrderID)
+			}
 			continue
 		}
 		if oid := extractPlaceholderCardOrderID(c); oid != "" && !seen[oid] && !placeholderSeen[oid] {
 			placeholderSeen[oid] = true
 			page.PlaceholderOrderIDs = append(page.PlaceholderOrderIDs, oid)
+			page.CardOrder = append(page.CardOrder, oid)
 		}
 	}
 
