@@ -152,6 +152,7 @@ func domainFlagForHint(domain string) string {
 func newAuthLoginCmd(flags *rootFlags) *cobra.Command {
 	var browserFlag bool
 	var profileFlag string
+	var userDataDirFlag string
 	var domainFlag string
 
 	cmd := &cobra.Command{
@@ -162,6 +163,8 @@ func newAuthLoginCmd(flags *rootFlags) *cobra.Command {
 Use --chrome to read cookies from Chrome for the configured Amazon marketplace.
 Use --browser as an alias for --chrome.
 Use --domain for non-US marketplaces, e.g. --domain amazon.in.
+Use --user-data-dir (or AMAZON_ORDERS_CHROME_USER_DATA_DIR) when reading from a
+dedicated non-default Chrome user-data directory (required by Chrome 136+ CDP).
 Alternatively set AMAZON_ORDERS_BASE_URL=https://www.amazon.in before login.
 Requires a cookie extraction tool (pycookiecheat, cookies, or cookie-scoop-cli).
 
@@ -173,6 +176,7 @@ profile by name when the installed backend supports it.`,
 			"  amazon-orders-pp-cli auth login --browser",
 			"  amazon-orders-pp-cli auth login --chrome --domain amazon.in",
 			"  amazon-orders-pp-cli auth login --chrome --profile \"Work\"",
+			"  amazon-orders-pp-cli auth login --chrome --user-data-dir ~/.config/chrome-profile",
 		}, "\n"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := config.Load(flags.configPath)
@@ -231,10 +235,19 @@ profile by name when the installed backend supports it.`,
 				return authErr(fmt.Errorf("%s does not support --profile; install pycookiecheat or cookie-scoop-cli", tool))
 			}
 
+			customDataDir := strings.TrimSpace(userDataDirFlag) != "" || strings.TrimSpace(os.Getenv(chromeUserDataDirEnvVar)) != ""
+			if customDataDir && !cookieToolSupportsUserDataDir(tool) {
+				return authErr(fmt.Errorf("%s does not support --user-data-dir; install pycookiecheat or use 'auth import --stdin --validate'", tool))
+			}
+			dataDir, err := resolveChromeDataDir(userDataDirFlag)
+			if err != nil {
+				return authErr(err)
+			}
+
 			// Step 2: Resolve which Chrome profile to use when the backend can honor it
 			profileDir := ""
 			if cookieToolSupportsProfiles(tool) {
-				profileDir, err = resolveChromeProfile(w, cmd.InOrStdin(), domain, profileFlag, requiredAuthCookies())
+				profileDir, err = resolveChromeProfileInDir(w, cmd.InOrStdin(), dataDir, domain, profileFlag, requiredAuthCookies())
 				if err != nil {
 					loginURL := "https://" + strings.TrimPrefix(domain, ".")
 					fmt.Fprintln(w, "")
@@ -255,7 +268,7 @@ profile by name when the installed backend supports it.`,
 			}
 
 			// Step 3: Extract cookies from the resolved profile
-			cookies, err := extractCookies(tool, domain, profileDir)
+			cookies, err := extractCookiesInDir(tool, dataDir, domain, profileDir)
 			if err != nil {
 				return authErr(fmt.Errorf("extracting cookies: %w", err))
 			}
@@ -281,6 +294,7 @@ profile by name when the installed backend supports it.`,
 	cmd.Flags().BoolVar(&browserFlag, "chrome", false, "Read cookies from Chrome")
 	cmd.Flags().BoolVar(&browserFlag, "browser", false, "Alias for --chrome")
 	cmd.Flags().StringVar(&profileFlag, "profile", "", "Chrome profile name (e.g. \"Work\", \"Personal\")")
+	cmd.Flags().StringVar(&userDataDirFlag, "user-data-dir", "", "Custom Chrome user-data directory (overrides default Chrome path; env: AMAZON_ORDERS_CHROME_USER_DATA_DIR)")
 	cmd.Flags().StringVar(&domainFlag, "domain", "", "Amazon marketplace domain to read cookies for (e.g. amazon.in, amazon.co.uk)")
 	return cmd
 }
@@ -541,6 +555,15 @@ func cookieToolSupportsProfiles(tool string) bool {
 	}
 }
 
+func cookieToolSupportsUserDataDir(tool string) bool {
+	switch tool {
+	case "pycookiecheat", "pycookiecheat-cli":
+		return true
+	default:
+		return false
+	}
+}
+
 func newAuthStatusCmd(flags *rootFlags) *cobra.Command {
 	return &cobra.Command{
 		Use:     "status",
@@ -607,6 +630,41 @@ func newAuthLogoutCmd(flags *rootFlags) *cobra.Command {
 	}
 }
 
+const chromeUserDataDirEnvVar = "AMAZON_ORDERS_CHROME_USER_DATA_DIR"
+
+// resolveChromeDataDir returns the Chrome user data directory, preferring an
+// explicit --user-data-dir flag, then AMAZON_ORDERS_CHROME_USER_DATA_DIR, then
+// the OS default Chrome data directory.
+func resolveChromeDataDir(override string) (string, error) {
+	dir := strings.TrimSpace(override)
+	if dir == "" {
+		dir = strings.TrimSpace(os.Getenv(chromeUserDataDirEnvVar))
+	}
+	if dir == "" {
+		return chromeDataDir()
+	}
+	if dir == "~" || strings.HasPrefix(dir, "~/") {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		if dir == "~" {
+			dir = home
+		} else {
+			dir = filepath.Join(home, dir[2:])
+		}
+	}
+	dir = filepath.Clean(dir)
+	info, err := os.Stat(dir)
+	if err != nil {
+		return "", fmt.Errorf("Chrome user-data directory %q: %w", dir, err)
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("Chrome user-data directory %q is not a directory", dir)
+	}
+	return dir, nil
+}
+
 // --- Chrome profile discovery ---
 // chromeDataDir returns the Chrome user data directory for the current OS.
 func chromeDataDir() (string, error) {
@@ -639,9 +697,20 @@ func chromeDataDir() (string, error) {
 // the in-binary modernc.org/sqlite driver, so the guard is no longer needed —
 // keeping it broke profile auto-detection on hosts without `sqlite3` in PATH.
 func discoverChromeProfiles(domain string, requiredCookies []string) ([]chromeProfile, error) {
-	dataDir, err := chromeDataDir()
+	dataDir, err := resolveChromeDataDir("")
 	if err != nil {
 		return nil, err
+	}
+	return discoverChromeProfilesInDir(dataDir, domain, requiredCookies)
+}
+
+func discoverChromeProfilesInDir(dataDir, domain string, requiredCookies []string) ([]chromeProfile, error) {
+	if dataDir == "" {
+		var err error
+		dataDir, err = resolveChromeDataDir("")
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	entries, err := os.ReadDir(dataDir)
@@ -857,11 +926,19 @@ func copyFileIfExists(src, dst string) error {
 // resolveChromeProfile determines which Chrome profile to read cookies from.
 // Priority: --profile flag > auto-detect (single match) > interactive prompt.
 func resolveChromeProfile(w io.Writer, r io.Reader, domain, profileFlag string, requiredCookies []string) (string, error) {
+	dataDir, err := resolveChromeDataDir("")
+	if err != nil {
+		dataDir = ""
+	}
+	return resolveChromeProfileInDir(w, r, dataDir, domain, profileFlag, requiredCookies)
+}
+
+func resolveChromeProfileInDir(w io.Writer, r io.Reader, dataDir, domain, profileFlag string, requiredCookies []string) (string, error) {
 	if profileFlag != "" {
-		return resolveProfileByName(profileFlag)
+		return resolveProfileByNameInDir(dataDir, profileFlag)
 	}
 
-	profiles, err := discoverChromeProfiles(domain, requiredCookies)
+	profiles, err := discoverChromeProfilesInDir(dataDir, domain, requiredCookies)
 	if err != nil {
 		// Profile probing is optional; cookie extraction can still succeed without it.
 		fmt.Fprintf(w, "Could not inspect Chrome profiles (%v); continuing without auto-detection.\n", err)
@@ -958,9 +1035,20 @@ func profileCookieCount(profile chromeProfile, required bool) int {
 
 // resolveProfileByName finds a Chrome profile directory by its display name.
 func resolveProfileByName(name string) (string, error) {
-	dataDir, err := chromeDataDir()
+	dataDir, err := resolveChromeDataDir("")
 	if err != nil {
 		return "", err
+	}
+	return resolveProfileByNameInDir(dataDir, name)
+}
+
+func resolveProfileByNameInDir(dataDir, name string) (string, error) {
+	if dataDir == "" {
+		var err error
+		dataDir, err = resolveChromeDataDir("")
+		if err != nil {
+			return "", err
+		}
 	}
 
 	entries, err := os.ReadDir(dataDir)
@@ -1033,11 +1121,16 @@ func detectCookieTool() (string, error) {
 // extractCookies shells out to the detected tool and returns a Cookie header value string.
 // profileDir selects which Chrome profile to read from (e.g. "Default", "Profile 1").
 func extractCookies(tool, domain, profileDir string) (string, error) {
+	dataDir, _ := resolveChromeDataDir("")
+	return extractCookiesInDir(tool, dataDir, domain, profileDir)
+}
+
+func extractCookiesInDir(tool, dataDir, domain, profileDir string) (string, error) {
 	switch tool {
 	case "pycookiecheat":
-		return extractViaPycookiecheat(domain, profileDir)
+		return extractViaPycookiecheatInDir(dataDir, domain, profileDir)
 	case "pycookiecheat-cli":
-		return extractViaPycookiecheatCLI(domain, profileDir)
+		return extractViaPycookiecheatCLIInDir(dataDir, domain, profileDir)
 	case "cookies":
 		return extractViaCookiesCLI(domain)
 	case "cookie-scoop":
@@ -1061,12 +1154,24 @@ if len(sys.argv) > 2:
 print(json.dumps(chrome_cookies(url, **kwargs)))`
 
 func extractViaPycookiecheat(domain, profileDir string) (string, error) {
+	dataDir, _ := resolveChromeDataDir("")
+	return extractViaPycookiecheatInDir(dataDir, domain, profileDir)
+}
+
+func extractViaPycookiecheatInDir(dataDir, domain, profileDir string) (string, error) {
 	cleanDomain := strings.TrimPrefix(domain, ".")
 	cookiePath := ""
 	if profileDir != "" {
-		dataDir, err := chromeDataDir()
-		if err == nil {
+		if dataDir == "" {
+			dataDir, _ = resolveChromeDataDir("")
+		}
+		if dataDir != "" {
 			cookiePath = filepath.Join(dataDir, profileDir, "Cookies")
+		}
+	} else if dataDir != "" {
+		candidate := filepath.Join(dataDir, "Default", "Cookies")
+		if _, err := os.Stat(candidate); err == nil {
+			cookiePath = candidate
 		}
 	}
 
@@ -1097,14 +1202,30 @@ func extractViaPycookiecheat(domain, profileDir string) (string, error) {
 }
 
 func extractViaPycookiecheatCLI(domain, profileDir string) (string, error) {
+	dataDir, err := resolveChromeDataDir("")
+	if err != nil {
+		return "", err
+	}
+	return extractViaPycookiecheatCLIInDir(dataDir, domain, profileDir)
+}
+
+func extractViaPycookiecheatCLIInDir(dataDir, domain, profileDir string) (string, error) {
 	cleanDomain := strings.TrimPrefix(domain, ".")
 	var args []string
 	if profileDir != "" {
-		dataDir, err := chromeDataDir()
-		if err != nil {
-			return "", err
+		if dataDir == "" {
+			var err error
+			dataDir, err = resolveChromeDataDir("")
+			if err != nil {
+				return "", err
+			}
 		}
 		args = append(args, "-c", filepath.Join(dataDir, profileDir, "Cookies"))
+	} else if dataDir != "" {
+		candidate := filepath.Join(dataDir, "Default", "Cookies")
+		if _, err := os.Stat(candidate); err == nil {
+			args = append(args, "-c", candidate)
+		}
 	}
 	args = append(args, "https://"+cleanDomain)
 
