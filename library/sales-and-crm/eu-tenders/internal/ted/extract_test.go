@@ -136,9 +136,9 @@ func TestBuildQuery(t *testing.T) {
 		want string
 	}{
 		{"empty", Filter{}, ""},
-		{"country cpv", Filter{Country: "deu", CPV: "45"}, "buyer-country=DEU AND classification-cpv=45000000 SORT BY publication-date DESC"},
-		{"types since", Filter{NoticeTypes: []string{NoticeTypeCall, NoticeTypeAward}, Since: "2026-09-01"}, "notice-type IN (cn-standard can-standard) AND publication-date>=20260901 SORT BY publication-date DESC"},
-		{"raw query", Filter{Query: "buyer-name~Berlin", Country: "DEU"}, "(buyer-name~Berlin) AND buyer-country=DEU SORT BY publication-date DESC"},
+		{"country cpv", Filter{Country: "deu", CPV: "45"}, "buyer-country=DEU AND classification-cpv=45000000 SORT BY publication-number DESC"},
+		{"types since", Filter{NoticeTypes: []string{NoticeTypeCall, NoticeTypeAward}, Since: "2026-09-01"}, "notice-type IN (cn-standard can-standard) AND publication-date>=20260901 SORT BY publication-number DESC"},
+		{"raw query", Filter{Query: "buyer-name~Berlin", Country: "DEU"}, "(buyer-name~Berlin) AND buyer-country=DEU SORT BY publication-number DESC"},
 	}
 	for _, c := range cases {
 		if got := BuildQuery(c.f); got != c.want {

@@ -129,6 +129,7 @@ query). --since accepts a duration (30d, 2w) or a date (YYYY-MM-DD).`,
 			defer st.Close()
 
 			res := syncResult{Query: q, Since: sinceDate, DB: dbPath}
+			pages := 0
 			total, truncated, err := pageTED(ctx, flags, q, ted.SyncFields, pageSize, limit, maxPages, func(resp ted.SearchResponse) error {
 				notices := make([]ted.Notice, 0, len(resp.Notices))
 				for _, raw := range resp.Notices {
@@ -148,6 +149,7 @@ query). --since accepts a duration (30d, 2w) or a date (YYYY-MM-DD).`,
 					return err
 				}
 				res.Synced += len(notices)
+				pages++
 				if !flags.quiet && !flags.agent {
 					fmt.Fprintf(cmd.ErrOrStderr(), "synced %d/%d notices\n", res.Synced, resp.TotalNoticeCount)
 				}
@@ -166,7 +168,11 @@ query). --since accepts a duration (30d, 2w) or a date (YYYY-MM-DD).`,
 			fmt.Fprintf(cmd.OutOrStdout(), "Synced %d notices (%d awards, %d calls, %d winners) of %d matching -> %s\n",
 				res.Synced, res.Awards, res.Calls, res.Winners, res.TotalMatching, dbPath)
 			if res.Truncated {
-				fmt.Fprintln(cmd.OutOrStdout(), "More notices match; raise --limit or --max-pages to sync the rest.")
+				if (limit > 0 && res.Synced >= limit) || (maxPages > 0 && pages >= maxPages) {
+					fmt.Fprintln(cmd.OutOrStdout(), "More notices match; raise --limit or --max-pages to sync the rest.")
+				} else {
+					fmt.Fprintln(cmd.OutOrStdout(), "TED returned fewer notices than match; sync a shorter --since/--until window to get the rest.")
+				}
 			}
 			return nil
 		},

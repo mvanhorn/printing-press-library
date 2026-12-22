@@ -131,7 +131,8 @@ func tedRateLimitBackoff(err error, attempt int) (time.Duration, bool) {
 
 // pageTED walks TED results with ITERATION pagination, handing each page to
 // onPage. maxNotices and maxPages <= 0 mean no cap. truncated reports that
-// a cap stopped the walk while TED still had matching notices.
+// the walk ended with fewer notices than TED's total, because of a cap or
+// because TED stopped returning pages.
 func pageTED(ctx context.Context, flags *rootFlags, query string, fields []string, pageSize, maxNotices, maxPages int,
 	onPage func(resp ted.SearchResponse) error) (total int, truncated bool, err error) {
 	if pageSize <= 0 {
@@ -171,7 +172,7 @@ func pageTED(ctx context.Context, flags *rootFlags, query string, fields []strin
 		}
 		fetched += len(resp.Notices)
 		if resp.IterationNextToken == "" || len(resp.Notices) < batch {
-			return total, false, nil
+			return total, fetched < total, nil
 		}
 		if maxPages > 0 && page >= maxPages {
 			// TED returns a next token even after an exactly full last

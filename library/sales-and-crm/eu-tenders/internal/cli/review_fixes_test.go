@@ -338,7 +338,7 @@ func TestIncumbentsLiveKeepsTenderBeyondMaxScan(t *testing.T) {
 		t.Fatalf("prior awards from the capped scan: %+v", res)
 	}
 	reqs := requests()
-	if len(reqs) != 2 || strings.Contains(reqs[1].Query, "publication-number") {
+	if len(reqs) != 2 || strings.Contains(reqs[1].Query, tenderID) {
 		t.Fatalf("the prior-award query must not search for the tender again: %+v", reqs)
 	}
 }

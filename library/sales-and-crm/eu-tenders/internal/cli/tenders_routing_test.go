@@ -111,6 +111,81 @@ func TestPageTEDExactlyFullPagesAreNotTruncated(t *testing.T) {
 	}
 }
 
+func shortTED(t *testing.T, total, served int) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		notices := make([]map[string]any, 0, served)
+		for i := 0; i < served; i++ {
+			notices = append(notices, map[string]any{"publication-number": fmt.Sprintf("%d-2026", i+1), "notice-type": ted.NoticeTypeAward})
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"totalNoticeCount": total, "notices": notices})
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestSyncIsTruncatedWhenTEDEndsBeforeTheTotal(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		total, served int
+		args          []string
+		want          bool
+	}{
+		{"short last page", 300, 100, nil, true},
+		{"no next token after a full page", 300, tedPageSize, nil, true},
+		{"empty page", 300, 0, nil, true},
+		{"short page under --limit", 300, 100, []string{"--limit", "200"}, true},
+		{"complete", 100, 100, nil, false},
+		{"no matches", 0, 0, nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := shortTED(t, tc.total, tc.served)
+			testenv.Isolate(t)
+			t.Setenv("EU_TENDERS_BASE_URL", srv.URL)
+			t.Setenv(cliutil.DogfoodEnvVar, "")
+			args := append([]string{"sync", "--since", "7d", "--db", filepath.Join(t.TempDir(), "sync.db")}, tc.args...)
+
+			var res syncResult
+			runTendersJSONNoIsolate(t, &res, args...)
+			if res.Synced != tc.served || res.TotalMatching != tc.total || res.Truncated != tc.want {
+				t.Fatalf("sync result %+v, want synced %d of %d, truncated %v", res, tc.served, tc.total, tc.want)
+			}
+		})
+	}
+}
+
+func TestSyncTruncationHintNamesTheCause(t *testing.T) {
+	const raiseCap = "raise --limit or --max-pages"
+	const narrowWindow = "shorter --since/--until window"
+	capped, _ := fullPagesTED(t, 2*tedPageSize)
+	for _, tc := range []struct {
+		name, url, want, reject string
+		args                    []string
+	}{
+		{"page cap", capped.URL, raiseCap, narrowWindow, []string{"--max-pages", "1"}},
+		{"notice cap", capped.URL, raiseCap, narrowWindow, []string{"--limit", "10"}},
+		{"TED stopped early", shortTED(t, 300, 100).URL, narrowWindow, raiseCap, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			testenv.Isolate(t)
+			t.Setenv("EU_TENDERS_BASE_URL", tc.url)
+			t.Setenv(cliutil.DogfoodEnvVar, "")
+			t.Cleanup(func() { humanFriendly = false })
+			cmd := RootCmd()
+			var out, errOut strings.Builder
+			cmd.SetOut(&out)
+			cmd.SetErr(&errOut)
+			cmd.SetArgs(append([]string{"sync", "--since", "7d", "--human-friendly", "--db", filepath.Join(t.TempDir(), "sync.db")}, tc.args...))
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("sync: %v (%s)", err, errOut.String())
+			}
+			if !strings.Contains(out.String(), tc.want) || strings.Contains(out.String(), tc.reject) {
+				t.Fatalf("output %q, want %q and not %q", out.String(), tc.want, tc.reject)
+			}
+		})
+	}
+}
+
 func TestSQLRowCap(t *testing.T) {
 	db := seededSecurityDB(t)
 	stdout, stderr, code := runTenders(t, "sql", "SELECT id FROM notices", "--limit", "1", "--db", db, "--json")
