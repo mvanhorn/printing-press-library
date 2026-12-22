@@ -165,6 +165,8 @@ func TestSyncTruncationHintNamesTheCause(t *testing.T) {
 		{"page cap", capped.URL, raiseCap, narrowWindow, []string{"--max-pages", "1"}},
 		{"notice cap", capped.URL, raiseCap, narrowWindow, []string{"--limit", "10"}},
 		{"TED stopped early", shortTED(t, 300, 100).URL, narrowWindow, raiseCap, nil},
+		{"TED stopped early on the last allowed page", shortTED(t, 300, 100).URL, narrowWindow, raiseCap, []string{"--max-pages", "1"}},
+		{"TED stopped early at the notice cap", shortTED(t, 300, 100).URL, narrowWindow, raiseCap, []string{"--limit", "100"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			testenv.Isolate(t)
