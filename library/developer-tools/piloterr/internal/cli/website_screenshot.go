@@ -47,7 +47,7 @@ func newWebsiteScreenshotCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "screenshot",
-		Short:       "Screenshot a page as PNG, JPEG, WebP or PDF (2 credits).",
+		Short:       "Screenshot a page as PNG, JPEG, WebP or PDF (200 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.screenshot", "pp:method": "GET", "pp:path": "/v2/website/screenshot", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

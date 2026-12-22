@@ -299,10 +299,10 @@ func newNovelEnrichCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "enrich <domain>",
 		Short: "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois.",
-		Long: `Call the company database (1 credit), LinkedIn company by domain (1),
-Crunchbase company by domain (2), Trustpilot (1), technology detection (1) and
-whois (1) for one domain, three at a time, and merge them into one profile.
-All six sources cost 7 credits; --sources picks fewer. Each source reports its
+		Long: `Call the company database (100 credits), LinkedIn company by domain (100),
+Crunchbase company by domain (200), Trustpilot (100), technology detection (100) and
+whois (100) for one domain, three at a time, and merge them into one profile.
+All six sources cost 700 credits; --sources picks fewer. Each source reports its
 credits and error, a failed source does not fail the profile, and answers
 are reused from the local store within --reuse. The merged profile is
 saved locally by domain.`,

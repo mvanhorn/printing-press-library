@@ -334,134 +334,134 @@ None of it is encrypted. New files are created owner-only; beyond that the data 
 
 Get and search amazon
 
-- **`piloterr-pp-cli amazon product`** - One Amazon product by ASIN or URL: title, price, stock, rating and features (1 credit).
+- **`piloterr-pp-cli amazon product`** - One Amazon product by ASIN or URL: title, price, stock, rating and features (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli amazon product-offer`** - Third-party seller offers for one Amazon product, on any Amazon marketplace (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli amazon product-offer`** - Third-party seller offers for one Amazon product, on any Amazon marketplace (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli amazon search`** - Search Amazon products on any marketplace: ASIN, price, rating and position (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli amazon search`** - Search Amazon products on any marketplace: ASIN, price, rating and position (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### bing
 
 Get and search bing
 
-- **`piloterr-pp-cli bing`** - Bing search results with location, language and pagination (1 credit).
+- **`piloterr-pp-cli bing`** - Bing search results with location, language and pagination (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### company
 
 Get and search company
 
-- **`piloterr-pp-cli company`** - Company data by domain: financials, technologies, social profiles and location (1 credit).
+- **`piloterr-pp-cli company`** - Company data by domain: financials, technologies, social profiles and location (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### crunchbase
 
 Get and search crunchbase
 
-- **`piloterr-pp-cli crunchbase company-info`** - One Crunchbase company profile by URL, slug or domain: funding, investors and headcount (2 credits).
+- **`piloterr-pp-cli crunchbase company-info`** - One Crunchbase company profile by URL, slug or domain: funding, investors and headcount (200 credits).
 
-**Credit cost:** 2 credits per call
-- **`piloterr-pp-cli crunchbase funding-rounds`** - Funding rounds of a company on Crunchbase: dates, amounts and investors (2 credits).
+**Credit cost:** 200 credits per call
+- **`piloterr-pp-cli crunchbase funding-rounds`** - Funding rounds of a company on Crunchbase: dates, amounts and investors (200 credits).
 
-**Credit cost:** 2 credits per call
-- **`piloterr-pp-cli crunchbase people-info`** - One Crunchbase person profile: career history, investments and board seats (2 credits).
+**Credit cost:** 200 credits per call
+- **`piloterr-pp-cli crunchbase people-info`** - One Crunchbase person profile: career history, investments and board seats (200 credits).
 
-**Credit cost:** 2 credits per call
+**Credit cost:** 200 credits per call
 
 ### domain
 
 Get and search domain
 
-- **`piloterr-pp-cli domain`** - WHOIS record for a domain: registration dates, registrar and name servers (1 credit).
+- **`piloterr-pp-cli domain`** - WHOIS record for a domain: registration dates, registrar and name servers (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### duckduckgo
 
 Get and search duckduckgo
 
-- **`piloterr-pp-cli duckduckgo`** - DuckDuckGo organic results for a query, by region and language (1 credit).
+- **`piloterr-pp-cli duckduckgo`** - DuckDuckGo organic results for a query, by region and language (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### ebay
 
 Get and search ebay
 
-- **`piloterr-pp-cli ebay product`** - One eBay listing by URL or item id: price, seller and availability (3 credits).
+- **`piloterr-pp-cli ebay product`** - One eBay listing by URL or item id: price, seller and availability (300 credits).
 
-**Credit cost:** 3 credits per call
-- **`piloterr-pp-cli ebay search`** - Search listings on a supported eBay site: price, seller and pagination (3 credits).
+**Credit cost:** 300 credits per call
+- **`piloterr-pp-cli ebay search`** - Search listings on a supported eBay site: price, seller and pagination (300 credits).
 
-**Credit cost:** 3 credits per call
+**Credit cost:** 300 credits per call
 
 ### glassdoor
 
 Get and search glassdoor
 
-- **`piloterr-pp-cli glassdoor`** - One Glassdoor company profile by URL or employer id (2 credits).
+- **`piloterr-pp-cli glassdoor`** - One Glassdoor company profile by URL or employer id (200 credits).
 
-**Credit cost:** 2 credits per call
+**Credit cost:** 200 credits per call
 
 ### google
 
 Get and search google
 
-- **`piloterr-pp-cli google images`** - Google Images results for a query: image URL, source page and size (1 credit).
+- **`piloterr-pp-cli google images`** - Google Images results for a query: image URL, source page and size (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli google jobs`** - Job listings from Google Jobs for a query and location (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli google jobs`** - Job listings from Google Jobs for a query and location (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli google maps`** - Places from Google Maps for a query: address, phone, rating and hours (3 credits).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli google maps`** - Places from Google Maps for a query: address, phone, rating and hours (300 credits).
 
-**Credit cost:** 3 credits per call
-- **`piloterr-pp-cli google news`** - Google News articles for a query, filtered by topic, location and language (1 credit).
+**Credit cost:** 300 credits per call
+- **`piloterr-pp-cli google news`** - Google News articles for a query, filtered by topic, location and language (100 credits).
 
 **Status:** Maintenance
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli google search`** - Google search results: organic listings, knowledge graph and related searches (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli google search`** - Google search results: organic listings, knowledge graph and related searches (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli google search-ai`** - Google AI Mode answer for a query: text blocks, references and shopping results (3 credits).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli google search-ai`** - Google AI Mode answer for a query: text blocks, references and shopping results (300 credits).
 
-**Credit cost:** 3 credits per call
-- **`piloterr-pp-cli google search-autocomplete`** - Google autocomplete suggestions for a query (1 credit).
+**Credit cost:** 300 credits per call
+- **`piloterr-pp-cli google search-autocomplete`** - Google autocomplete suggestions for a query (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli google shopping`** - Google Shopping listings: price, rating, merchant and product id (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli google shopping`** - Google Shopping listings: price, rating, merchant and product id (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli google videos`** - Google Videos results, including YouTube and other video sites (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli google videos`** - Google Videos results, including YouTube and other video sites (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### linkedin
 
 Get and search linkedin
 
-- **`piloterr-pp-cli linkedin company-info`** - One LinkedIn company by slug, URL, company id or domain: size, industry and headquarters (1 credit).
+- **`piloterr-pp-cli linkedin company-info`** - One LinkedIn company by slug, URL, company id or domain: size, industry and headquarters (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli linkedin job-info`** - One LinkedIn job posting: title, company, location and description (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli linkedin job-info`** - One LinkedIn job posting: title, company, location and description (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli linkedin job-search`** - Search LinkedIn job postings by keyword and location (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli linkedin job-search`** - Search LinkedIn job postings by keyword and location (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli linkedin post-info`** - One LinkedIn post: text, author, reactions and comments count (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli linkedin post-info`** - One LinkedIn post: text, author, reactions and comments count (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli linkedin profile-info`** - One public LinkedIn profile: headline, experience and education (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli linkedin profile-info`** - One public LinkedIn profile: headline, experience and education (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### piloterr-jobs
 
@@ -473,17 +473,17 @@ Poll async jobs (free)
 
 Get and search realtor
 
-- **`piloterr-pp-cli realtor`** - One property from a Realtor.com listing URL: price, specs, photos and history (2 credits).
+- **`piloterr-pp-cli realtor`** - One property from a Realtor.com listing URL: price, specs, photos and history (200 credits).
 
-**Credit cost:** 2 credits per call
+**Credit cost:** 200 credits per call
 
 ### redfin
 
 Get and search redfin
 
-- **`piloterr-pp-cli redfin`** - One for-sale Redfin home; pass the URL from a search, which includes the market id (1 credit).
+- **`piloterr-pp-cli redfin`** - One for-sale Redfin home; pass the URL from a search, which includes the market id (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### stats
 
@@ -495,9 +495,9 @@ Engine health (free)
 
 Get and search trustpilot
 
-- **`piloterr-pp-cli trustpilot`** - Trustpilot company profile: trust score, rating, categories and contact details (1 credit).
+- **`piloterr-pp-cli trustpilot`** - Trustpilot company profile: trust score, rating, categories and contact details (100 credits).
 
-**Credit cost:** 1 credit per call
+**Credit cost:** 100 credits per call
 
 ### usage
 
@@ -509,60 +509,60 @@ Credits and usage (free)
 
 Get and search walmart
 
-- **`piloterr-pp-cli walmart product`** - One Walmart product page from a /ip/ URL: price, rating, seller and fulfilment (2 credits).
+- **`piloterr-pp-cli walmart product`** - One Walmart product page from a /ip/ URL: price, rating, seller and fulfilment (200 credits).
 
-**Credit cost:** 2 credits per call
-- **`piloterr-pp-cli walmart search`** - Search Walmart.com products: price, rating and seller (2 credits).
+**Credit cost:** 200 credits per call
+- **`piloterr-pp-cli walmart search`** - Search Walmart.com products: price, rating and seller (100 credits).
 
-**Credit cost:** 2 credits per call
+**Credit cost:** 100 credits per call
 
 ### website
 
 Fetch, render and analyse web pages
 
-- **`piloterr-pp-cli website antibot`** - Detect which anti-bot protection a website uses before you scrape it (1 credit).
+- **`piloterr-pp-cli website antibot`** - Detect which anti-bot protection a website uses before you scrape it (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli website crawler`** - Fetch a public page over plain HTTP (no JavaScript) (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli website crawler`** - Fetch a public page over plain HTTP (no JavaScript) (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli website email-phone-extractor`** - Emails and phone numbers found on a website (1 credit).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli website email-phone-extractor`** - Emails and phone numbers found on a website (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli website rendering`** - Render a JavaScript-heavy page in a headless browser and return the HTML (2 credits).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli website rendering`** - Render a JavaScript-heavy page in a headless browser and return the HTML (200 credits).
 
-**Credit cost:** 2 credits per call
-- **`piloterr-pp-cli website screenshot`** - Screenshot a page as PNG, JPEG, WebP or PDF (2 credits).
+**Credit cost:** 200 credits per call
+- **`piloterr-pp-cli website screenshot`** - Screenshot a page as PNG, JPEG, WebP or PDF (200 credits).
 
-**Credit cost:** 2 credits per call
-- **`piloterr-pp-cli website technology`** - Technologies behind a website: CMS, frameworks, analytics, CDN and hosting (1 credit).
+**Credit cost:** 200 credits per call
+- **`piloterr-pp-cli website technology`** - Technologies behind a website: CMS, frameworks, analytics, CDN and hosting (100 credits).
 
-**Credit cost:** 1 credit per call
-- **`piloterr-pp-cli website webunlocker`** - Fetch a page behind Cloudflare, DataDome, Akamai or PerimeterX (whitelisted domains only) (3 credits).
+**Credit cost:** 100 credits per call
+- **`piloterr-pp-cli website webunlocker`** - Fetch a page behind Cloudflare, DataDome, Akamai or PerimeterX (whitelisted domains only) (300 credits).
 
-**Credit cost:** 3 credits per call
+**Credit cost:** 300 credits per call
 
 ### yelp
 
 Get and search yelp
 
-- **`piloterr-pp-cli yelp business`** - One Yelp business from its URL: phone, address, website, hours and claim status (2 credits).
+- **`piloterr-pp-cli yelp business`** - One Yelp business from its URL: phone, address, website, hours and claim status (200 credits).
 
-**Credit cost:** 2 credits per call
-- **`piloterr-pp-cli yelp reviews`** - Yelp reviews for a business, paginated: rating, text, author and photos (2 credits).
+**Credit cost:** 200 credits per call
+- **`piloterr-pp-cli yelp reviews`** - Yelp reviews for a business, paginated: rating, text, author and photos (200 credits).
 
-**Credit cost:** 2 credits per call
+**Credit cost:** 200 credits per call
 
 ### zillow
 
 Get and search zillow
 
-- **`piloterr-pp-cli zillow property`** - One property from a Zillow homedetails URL: specs, photos, schools and tax history (3 credits).
+- **`piloterr-pp-cli zillow property`** - One property from a Zillow homedetails URL: specs, photos, schools and tax history (300 credits).
 
-**Credit cost:** 3 credits per call
-- **`piloterr-pp-cli zillow search`** - Search Zillow listings by location (3 credits).
+**Credit cost:** 300 credits per call
+- **`piloterr-pp-cli zillow search`** - Search Zillow listings by location (300 credits).
 
-**Credit cost:** 3 credits per call
+**Credit cost:** 300 credits per call
 
 
 ### cost
@@ -613,7 +613,7 @@ Any typed endpoint takes `--is-async` to run as a background job: the API answer
 piloterr-pp-cli google search --query 'web scraping api' --is-async --json
 piloterr-pp-cli wait 3f1c2d9e-8a7b-4c21-9d10-5e6f7a8b9c0d --wait-timeout 2m --json
 piloterr-pp-cli request /v2/fnac/search --param query='playstation 5' --json
-piloterr-pp-cli batch 'google search' 'web scraping api' 'serp api' --max-credits 5 --json
+piloterr-pp-cli batch 'google search' 'web scraping api' 'serp api' --max-credits 500 --json
 piloterr-pp-cli history show latest --body-only
 ```
 

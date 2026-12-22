@@ -295,10 +295,10 @@ func newNovelPriceTrackCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "track <product>",
 		Short: "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run.",
-		Long: `Read one product from Amazon (1 credit, ASIN or URL), Walmart (2 credits) or
-eBay (3 credits), store the price, seller, availability, rating and review
+		Long: `Read one product from Amazon (100 credits, ASIN or URL), Walmart (200 credits) or
+eBay (300 credits), store the price, seller, availability, rating and review
 count as a dated snapshot, and list what changed since the previous snapshot.
---offers adds the Amazon offer list (1 more credit): offer count and lowest
+--offers adds the Amazon offer list (100 more credits): offer count and lowest
 offer price. --history prints the stored series without calling the API.
 The first run records the baseline.`,
 		Example: strings.Trim(`
@@ -447,7 +447,7 @@ The first run records the baseline.`,
 	}
 	cmd.Flags().StringVar(&flagRetailer, "retailer", "", "amazon, walmart or ebay (detected from a URL or an ASIN)")
 	cmd.Flags().StringVar(&flagDomain, "domain", "com", "Amazon marketplace: com, fr, co.uk, de, ...")
-	cmd.Flags().BoolVar(&flagOffers, "offers", false, "Also read the Amazon offer list (1 more credit)")
+	cmd.Flags().BoolVar(&flagOffers, "offers", false, "Also read the Amazon offer list (100 more credits)")
 	cmd.Flags().BoolVar(&flagHistory, "history", false, "Print the stored snapshots for this product; no API call")
 	cmd.Flags().IntVar(&flagLimit, "limit", 30, "Snapshots to show with --history")
 	return cmd

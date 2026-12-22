@@ -19,7 +19,7 @@ func newWalmartSearchCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search",
-		Short:       "Search Walmart.com products: price, rating and seller (2 credits).",
+		Short:       "Search Walmart.com products: price, rating and seller (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "walmart.search", "pp:method": "GET", "pp:path": "/v2/walmart/search", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

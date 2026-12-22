@@ -19,7 +19,7 @@ func newZillowSearchCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search",
-		Short:       "Search Zillow listings by location (3 credits).",
+		Short:       "Search Zillow listings by location (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "zillow.search", "pp:method": "GET", "pp:path": "/v2/zillow/search", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

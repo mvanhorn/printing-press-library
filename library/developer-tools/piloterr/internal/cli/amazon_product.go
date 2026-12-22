@@ -21,7 +21,7 @@ func newAmazonProductCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "product",
 		Aliases:     []string{"list"},
-		Short:       "One Amazon product by ASIN or URL: title, price, stock, rating and features (1 credit).",
+		Short:       "One Amazon product by ASIN or URL: title, price, stock, rating and features (100 credits).",
 		Example:     "  piloterr-pp-cli amazon product --query B09DFCB66S",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "amazon.product", "pp:method": "GET", "pp:path": "/v2/amazon/product", "mcp:read-only": "true", "pp:requires-input": "true", "pp:happy-args": "--query=B09DFCB66S"},

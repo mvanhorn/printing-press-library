@@ -22,7 +22,7 @@ func newRedfinPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "redfin",
-		Short:       "One for-sale Redfin home; pass the URL from a search, which includes the market id (1 credit).",
+		Short:       "One for-sale Redfin home; pass the URL from a search, which includes the market id (100 credits).",
 		Long:        "Read one for-sale Redfin home. Pass the url from search, which already includes the market id.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "redfin.property", "pp:method": "GET", "pp:path": "/v2/redfin/property", "mcp:read-only": "true", "pp:requires-input": "true"},

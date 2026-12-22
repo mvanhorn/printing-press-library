@@ -20,7 +20,7 @@ func newWalmartProductCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "product",
 		Aliases:     []string{"list"},
-		Short:       "One Walmart product page from a /ip/ URL: price, rating, seller and fulfilment (2 credits).",
+		Short:       "One Walmart product page from a /ip/ URL: price, rating, seller and fulfilment (200 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "walmart.product", "pp:method": "GET", "pp:path": "/v2/walmart/product", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

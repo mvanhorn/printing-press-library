@@ -19,7 +19,7 @@ func newLinkedinProfileInfoCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "profile-info",
-		Short:       "One public LinkedIn profile: headline, experience and education (1 credit).",
+		Short:       "One public LinkedIn profile: headline, experience and education (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "linkedin.profile-info", "pp:method": "GET", "pp:path": "/v2/linkedin/profile/info", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

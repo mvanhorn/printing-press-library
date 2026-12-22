@@ -19,7 +19,7 @@ func newLinkedinPostInfoCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "post-info",
-		Short:       "One LinkedIn post: text, author, reactions and comments count (1 credit).",
+		Short:       "One LinkedIn post: text, author, reactions and comments count (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "linkedin.post-info", "pp:method": "GET", "pp:path": "/v2/linkedin/post/info", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -28,7 +28,7 @@ func newLinkedinJobSearchCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "job-search",
-		Short:       "Search LinkedIn job postings by keyword and location (1 credit).",
+		Short:       "Search LinkedIn job postings by keyword and location (100 credits).",
 		Example:     "  piloterr-pp-cli linkedin job-search",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "linkedin.job-search", "pp:method": "GET", "pp:path": "/v2/linkedin/job/search", "mcp:read-only": "true"},

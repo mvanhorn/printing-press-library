@@ -63,10 +63,10 @@ func TestFindEndpointThroughTypedCommands(t *testing.T) {
 
 func TestCreditsForPath(t *testing.T) {
 	for p, want := range map[string]int{
-		"/v2/google/search":       1,
-		"/v2/website/rendering":   2,
-		"/v2/website/webunlocker": 3,
-		"/v2/google/maps":         3,
+		"/v2/google/search":       100,
+		"/v2/website/rendering":   200,
+		"/v2/website/webunlocker": 300,
+		"/v2/google/maps":         300,
 		"/v2/usage":               0,
 		"/v1/jobs/xyz":            0,
 		"/v2/not/in/catalog":      0,
@@ -388,14 +388,14 @@ func TestRequestLogCacheAndSpend(t *testing.T) {
 	if _, _, hit := cachedBody(ctx, db, key, time.Hour); hit {
 		t.Fatalf("empty store reported a cache hit")
 	}
-	old := requestRow{At: time.Now().Add(-48 * time.Hour).UTC().Format(tsLayout), Path: "/v2/website/crawler", Params: params, Status: 200, Credits: 1}
+	old := requestRow{At: time.Now().Add(-48 * time.Hour).UTC().Format(tsLayout), Path: "/v2/website/crawler", Params: params, Status: 200, Credits: 100}
 	if err := insertRequest(ctx, db, old, key, `"<html>old</html>"`); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, hit := cachedBody(ctx, db, key, 24*time.Hour); hit {
 		t.Fatalf("a 48h-old answer must not be reused inside a 24h window")
 	}
-	fresh := requestRow{Path: "/v2/website/crawler", Params: params, Status: 200, Credits: 1, Command: "fetch"}
+	fresh := requestRow{Path: "/v2/website/crawler", Params: params, Status: 200, Credits: 100, Command: "fetch"}
 	if err := insertRequest(ctx, db, fresh, key, `"<html>new</html>"`); err != nil {
 		t.Fatal(err)
 	}
@@ -414,11 +414,11 @@ func TestRequestLogCacheAndSpend(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(spend) != 2 || spend[0].Path != "/v2/website/crawler" || spend[0].Credits != 2 || spend[0].Errors != 1 || spend[1].CacheHits != 1 || spend[1].Credits != 0 {
+	if len(spend) != 2 || spend[0].Path != "/v2/website/crawler" || spend[0].Credits != 200 || spend[0].Errors != 1 || spend[1].CacheHits != 1 || spend[1].Credits != 0 {
 		t.Fatalf("spendByPath = %+v", spend)
 	}
 	recent, err := spendByPath(ctx, db, tsBefore(time.Hour), "/v2/website/crawler")
-	if err != nil || len(recent) != 1 || recent[0].Calls != 2 || recent[0].Credits != 1 {
+	if err != nil || len(recent) != 1 || recent[0].Calls != 2 || recent[0].Credits != 100 {
 		t.Fatalf("windowed spend = %+v %v", recent, err)
 	}
 	list, err := listRequests(ctx, db, historyFilter{Since: "", Limit: 10, Errors: true})

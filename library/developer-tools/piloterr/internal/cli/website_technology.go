@@ -20,7 +20,7 @@ func newWebsiteTechnologyCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "technology",
-		Short:       "Technologies behind a website: CMS, frameworks, analytics, CDN and hosting (1 credit).",
+		Short:       "Technologies behind a website: CMS, frameworks, analytics, CDN and hosting (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.technology", "pp:method": "GET", "pp:path": "/v2/website/technology", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

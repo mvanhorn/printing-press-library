@@ -23,7 +23,7 @@ func newDuckduckgoPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "duckduckgo",
-		Short:       "DuckDuckGo organic results for a query, by region and language (1 credit).",
+		Short:       "DuckDuckGo organic results for a query, by region and language (100 credits).",
 		Long:        "Query DuckDuckGo via API and retrieve structured organic results with region and language.",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "duckduckgo.search", "pp:method": "GET", "pp:path": "/v2/duckduckgo/search", "mcp:read-only": "true", "pp:requires-input": "true"},

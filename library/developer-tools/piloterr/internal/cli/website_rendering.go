@@ -23,7 +23,7 @@ func newWebsiteRenderingCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "rendering",
-		Short:       "Render a JavaScript-heavy page in a headless browser and return the HTML (2 credits).",
+		Short:       "Render a JavaScript-heavy page in a headless browser and return the HTML (200 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "website.rendering", "pp:method": "GET", "pp:path": "/v2/website/rendering", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -22,7 +22,7 @@ func newAmazonSearchCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search",
-		Short:       "Search Amazon products on any marketplace: ASIN, price, rating and position (1 credit).",
+		Short:       "Search Amazon products on any marketplace: ASIN, price, rating and position (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "amazon.search", "pp:method": "GET", "pp:path": "/v2/amazon/search", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

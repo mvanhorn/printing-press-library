@@ -28,7 +28,7 @@ func newGoogleImagesCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "images",
 		Aliases:     []string{"list"},
-		Short:       "Google Images results for a query: image URL, source page and size (1 credit).",
+		Short:       "Google Images results for a query: image URL, source page and size (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.images", "pp:method": "GET", "pp:path": "/v2/google/images", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

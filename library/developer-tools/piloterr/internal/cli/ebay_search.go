@@ -22,7 +22,7 @@ func newEbaySearchCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search",
-		Short:       "Search listings on a supported eBay site: price, seller and pagination (3 credits).",
+		Short:       "Search listings on a supported eBay site: price, seller and pagination (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "ebay.search", "pp:method": "GET", "pp:path": "/v2/ebay/search", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -3,7 +3,7 @@
   "info": {
     "title": "Piloterr",
     "version": "1.0.0",
-    "description": "Piloterr is a web scraping API: one key for real-time Google, Bing and DuckDuckGo results, headless website crawling, rendering, unblocking and screenshots, and structured data from Amazon, Walmart, eBay, LinkedIn, Crunchbase, Trustpilot, Glassdoor, Zillow, Redfin, Realtor, Yelp and hundreds more sites. Authenticate with an API key sent in the x-api-key header (PILOTERR_API_KEY). Each call costs credits (1 to 3 per call depending on the endpoint); GET /v2/usage and GET /v1/jobs/{id} are free."
+    "description": "Piloterr is a web scraping API: one key for real-time Google, Bing and DuckDuckGo results, headless website crawling, rendering, unblocking and screenshots, and structured data from Amazon, Walmart, eBay, LinkedIn, Crunchbase, Trustpilot, Glassdoor, Zillow, Redfin, Realtor, Yelp and hundreds more sites. Authenticate with an API key sent in the x-api-key header (PILOTERR_API_KEY). Each call costs credits (100 to 300 per call depending on the endpoint); GET /v2/usage and GET /v1/jobs/{id} are free."
   },
   "servers": [
     {
@@ -680,7 +680,7 @@
     "/v2/google/search": {
       "get": {
         "summary": "Google Search",
-        "description": "Scrape real-time Google search results with organic listings, knowledge graph, related searches, and advanced filters.\n\n**Credit cost:** 1 credit per call",
+        "description": "Scrape real-time Google search results with organic listings, knowledge graph, related searches, and advanced filters.\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-search",
         "security": [
           {
@@ -1246,7 +1246,7 @@
     "/v2/google/news": {
       "get": {
         "summary": "Google News",
-        "description": "Extract real-time news articles from Google News with advanced filtering by topic, location, language, and pagination.\n\n**Status:** Maintenance\n\n**Credit cost:** 1 credit per call",
+        "description": "Extract real-time news articles from Google News with advanced filtering by topic, location, language, and pagination.\n\n**Status:** Maintenance\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-news",
         "security": [
           {
@@ -1667,7 +1667,7 @@
     "/v2/google/maps": {
       "get": {
         "summary": "Google Maps",
-        "description": "Extract comprehensive company data from Google Maps for enhanced business insights.\n\n**Credit cost:** 3 credits per call",
+        "description": "Extract comprehensive company data from Google Maps for enhanced business insights.\n\n**Credit cost:** 300 credits per call",
         "operationId": "google-maps",
         "security": [
           {
@@ -1912,7 +1912,7 @@
     "/v2/google/images": {
       "get": {
         "summary": "Google Images",
-        "description": "Google Images Scraper API – bringing the power of visual search to your fingertips.\n\n**Credit cost:** 1 credit per call",
+        "description": "Google Images Scraper API – bringing the power of visual search to your fingertips.\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-images",
         "security": [
           {
@@ -2239,7 +2239,7 @@
     "/v2/google/shopping": {
       "get": {
         "summary": "Google Shopping",
-        "description": "Search Google Shopping and retrieve structured product listings with prices, ratings, merchants, and product IDs.\n\n**Credit cost:** 1 credit per call",
+        "description": "Search Google Shopping and retrieve structured product listings with prices, ratings, merchants, and product IDs.\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-shopping",
         "security": [
           {
@@ -2573,7 +2573,7 @@
     "/v2/google/jobs": {
       "get": {
         "summary": "Google Jobs",
-        "description": "Extract job listings from Google Careers for enhanced recruitment and market analysis.\n\n**Credit cost:** 1 credit per call",
+        "description": "Extract job listings from Google Careers for enhanced recruitment and market analysis.\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-jobs",
         "security": [
           {
@@ -2725,7 +2725,7 @@
     "/v2/google/videos": {
       "get": {
         "summary": "Google Videos",
-        "description": "Scrape video results from Google Videos search including YouTube, Reddit, and other video platforms, with location and language support.\n\n**Credit cost:** 1 credit per call",
+        "description": "Scrape video results from Google Videos search including YouTube, Reddit, and other video platforms, with location and language support.\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-videos",
         "security": [
           {
@@ -3157,7 +3157,7 @@
     "/v2/google/search/autocomplete": {
       "get": {
         "summary": "Google Search Autocomplete",
-        "description": "Retrieve real-time Google Search autocomplete suggestions for any query, with support for language and country localization.\n\n**Credit cost:** 1 credit per call",
+        "description": "Retrieve real-time Google Search autocomplete suggestions for any query, with support for language and country localization.\n\n**Credit cost:** 100 credits per call",
         "operationId": "google-search-autocomplete",
         "security": [
           {
@@ -3502,7 +3502,7 @@
     "/v2/google/search/ai": {
       "get": {
         "summary": "Google AI Mode",
-        "description": "Scrape real-time Google AI Mode answers: text_blocks, references, and shopping_results.\n\n**Credit cost:** 3 credits per call",
+        "description": "Scrape real-time Google AI Mode answers: text_blocks, references, and shopping_results.\n\n**Credit cost:** 300 credits per call",
         "operationId": "google-search-ai",
         "security": [
           {
@@ -3950,7 +3950,7 @@
     "/v2/bing/search": {
       "get": {
         "summary": "Bing Search",
-        "description": "Scrape real-time Bing search results with full control over location, language, and pagination.\n\n**Credit cost:** 1 credit per call",
+        "description": "Scrape real-time Bing search results with full control over location, language, and pagination.\n\n**Credit cost:** 100 credits per call",
         "operationId": "bing-search",
         "security": [
           {
@@ -4342,7 +4342,7 @@
     "/v2/duckduckgo/search": {
       "get": {
         "summary": "DuckDuckGo Search",
-        "description": "Query DuckDuckGo via API and retrieve structured organic results with region and language.\n\n**Credit cost:** 1 credit per call",
+        "description": "Query DuckDuckGo via API and retrieve structured organic results with region and language.\n\n**Credit cost:** 100 credits per call",
         "operationId": "duckduckgo-search",
         "security": [
           {
@@ -4555,7 +4555,7 @@
     "/v2/website/crawler": {
       "get": {
         "summary": "Website Crawler",
-        "description": "Fetch public pages with fast HTTP crawling (no JavaScript). Best first choice for static or server-rendered HTML; use Rendering or WebUnlocker when JS or anti-bot blocks you.\n\n**Credit cost:** 1 credit per call",
+        "description": "Fetch public pages with fast HTTP crawling (no JavaScript). Best first choice for static or server-rendered HTML; use Rendering or WebUnlocker when JS or anti-bot blocks you.\n\n**Credit cost:** 100 credits per call",
         "operationId": "website-crawler",
         "security": [
           {
@@ -4699,7 +4699,7 @@
     "/v2/website/rendering": {
       "get": {
         "summary": "Website Rendering",
-        "description": "Render JavaScript-heavy pages in a headless browser and return post-render HTML. Use when Crawler returns empty DOM; escalate to WebUnlocker if bot protection blocks the session.\n\n**Credit cost:** 2 credits per call",
+        "description": "Render JavaScript-heavy pages in a headless browser and return post-render HTML. Use when Crawler returns empty DOM; escalate to WebUnlocker if bot protection blocks the session.\n\n**Credit cost:** 200 credits per call",
         "operationId": "website-rendering",
         "security": [
           {
@@ -4711,10 +4711,10 @@
             "name": "query",
             "in": "query",
             "required": true,
-            "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`.\n\n**Example:**\n\n    https://example.com\n\n**Choosing the right engine:**\n- Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (1 credit, faster).\n- This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML.\n- Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted.\n\nSee [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
+            "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`.\n\n**Example:**\n\n    https://example.com\n\n**Choosing the right engine:**\n- Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (100 credits, faster).\n- This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML.\n- Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted.\n\nSee [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
             "schema": {
               "type": "string",
-              "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`.\n\n**Example:**\n\n    https://example.com\n\n**Choosing the right engine:**\n- Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (1 credit, faster).\n- This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML.\n- Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted.\n\nSee [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison."
+              "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`.\n\n**Example:**\n\n    https://example.com\n\n**Choosing the right engine:**\n- Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (100 credits, faster).\n- This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML.\n- Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted.\n\nSee [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison."
             }
           },
           {
@@ -4860,7 +4860,7 @@
     "/v2/website/webunlocker": {
       "get": {
         "summary": "Website WebUnlocker",
-        "description": "Bypass advanced anti-bot systems (Cloudflare, DataDome, Akamai, PerimeterX) on whitelisted domains. Combines browser rendering and unlock tooling; use after Crawler and Rendering fail.\n\n**Credit cost:** 3 credits per call",
+        "description": "Bypass advanced anti-bot systems (Cloudflare, DataDome, Akamai, PerimeterX) on whitelisted domains. Combines browser rendering and unlock tooling; use after Crawler and Rendering fail.\n\n**Credit cost:** 300 credits per call",
         "operationId": "website-webunlocker",
         "security": [
           {
@@ -4998,7 +4998,7 @@
     "/v2/website/screenshot": {
       "get": {
         "summary": "Website Screenshot",
-        "description": "Browser-like Screenshot API that captures webpages as PNG/JPEG/WebP or PDF for previews, QA, reporting, monitoring, and archiving no headless setup.\n\n**Credit cost:** 2 credits per call",
+        "description": "Browser-like Screenshot API that captures webpages as PNG/JPEG/WebP or PDF for previews, QA, reporting, monitoring, and archiving no headless setup.\n\n**Credit cost:** 200 credits per call",
         "operationId": "website-screenshot",
         "security": [
           {
@@ -5477,7 +5477,7 @@
     "/v2/website/technology": {
       "get": {
         "summary": "Website Technology",
-        "description": "Identify the technologies behind any website CMS, frameworks, analytics, CDN, hosting, and more, for competitive market analysis and technological insight.\n\n**Credit cost:** 1 credit per call",
+        "description": "Identify the technologies behind any website CMS, frameworks, analytics, CDN, hosting, and more, for competitive market analysis and technological insight.\n\n**Credit cost:** 100 credits per call",
         "operationId": "website-technology",
         "security": [
           {
@@ -5740,7 +5740,7 @@
     "/v2/website/email_phone_extractor": {
       "get": {
         "summary": "Website Email Phone Extractor",
-        "description": "Extract emails and phone numbers from websites for comprehensive contact details, including social media profiles across 12+ platforms.\n\n**Credit cost:** 1 credit per call",
+        "description": "Extract emails and phone numbers from websites for comprehensive contact details, including social media profiles across 12+ platforms.\n\n**Credit cost:** 100 credits per call",
         "operationId": "website-email-phone-extractor",
         "security": [
           {
@@ -5995,7 +5995,7 @@
     "/v2/website/antibot": {
       "get": {
         "summary": "Website Antibot",
-        "description": "Detect which anti-bot protection protects a website before you scrape. Get the vendor, confidence level, and matching clues from a single URL check.\n\n**Credit cost:** 1 credit per call",
+        "description": "Detect which anti-bot protection protects a website before you scrape. Get the vendor, confidence level, and matching clues from a single URL check.\n\n**Credit cost:** 100 credits per call",
         "operationId": "website-antibot",
         "security": [
           {
@@ -6234,7 +6234,7 @@
     "/v2/amazon/product": {
       "get": {
         "summary": "Amazon Product",
-        "description": "Efficiently extract product details from Amazon for dynamic retail insights, including price, stock, features, and seller data.\n\n**Credit cost:** 1 credit per call",
+        "description": "Efficiently extract product details from Amazon for dynamic retail insights, including price, stock, features, and seller data.\n\n**Credit cost:** 100 credits per call",
         "operationId": "amazon-product",
         "security": [
           {
@@ -6506,7 +6506,7 @@
     "/v2/amazon/search": {
       "get": {
         "summary": "Amazon Search",
-        "description": "Efficiently scrape Amazon search results for real-time product data and insights across multiple Amazon marketplaces.\n\n**Credit cost:** 1 credit per call",
+        "description": "Efficiently scrape Amazon search results for real-time product data and insights across multiple Amazon marketplaces.\n\n**Credit cost:** 100 credits per call",
         "operationId": "amazon-search",
         "security": [
           {
@@ -6707,7 +6707,7 @@
     "/v2/amazon/product/offer": {
       "get": {
         "summary": "Amazon Product Offer",
-        "description": "Efficiently extract details of third-party seller offers for any Amazon product across multiple marketplaces.\n\n**Credit cost:** 1 credit per call",
+        "description": "Efficiently extract details of third-party seller offers for any Amazon product across multiple marketplaces.\n\n**Credit cost:** 100 credits per call",
         "operationId": "amazon-product-offer",
         "security": [
           {
@@ -6938,7 +6938,7 @@
     "/v2/walmart/product": {
       "get": {
         "summary": "Walmart Product",
-        "description": "Extract full Walmart product page (PDP) data from a /ip/ URL: pricing, ratings, images, fulfillment, specs, badges, and availability via browser rendering.\n\n**Credit cost:** 2 credits per call",
+        "description": "Extract full Walmart product page (PDP) data from a /ip/ URL: pricing, ratings, images, fulfillment, specs, badges, and availability via browser rendering.\n\n**Credit cost:** 200 credits per call",
         "operationId": "walmart-product",
         "security": [
           {
@@ -9679,7 +9679,7 @@
     "/v2/walmart/search": {
       "get": {
         "summary": "Walmart Search",
-        "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering.\n\n**Credit cost:** 2 credits per call",
+        "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering.\n\n**Credit cost:** 100 credits per call",
         "operationId": "walmart-search",
         "security": [
           {
@@ -9943,7 +9943,7 @@
     "/v2/ebay/product": {
       "get": {
         "summary": "eBay Product",
-        "description": "eBay Product API: one listing on a supported eBay site, by URL or item id (3 credits).\n\n**Credit cost:** 3 credits per call",
+        "description": "eBay Product API: one listing on a supported eBay site, by URL or item id (300 credits).\n\n**Credit cost:** 300 credits per call",
         "operationId": "ebay-product",
         "security": [
           {
@@ -10304,7 +10304,7 @@
     "/v2/ebay/search": {
       "get": {
         "summary": "eBay Search",
-        "description": "eBay Search API: search listings on supported eBay sites. Returns price, seller, and pagination (3 credits).\n\n**Credit cost:** 3 credits per call",
+        "description": "eBay Search API: search listings on supported eBay sites. Returns price, seller, and pagination (300 credits).\n\n**Credit cost:** 300 credits per call",
         "operationId": "ebay-search",
         "security": [
           {
@@ -10609,7 +10609,7 @@
     "/v2/linkedin/company/info": {
       "get": {
         "summary": "LinkedIn Company Info",
-        "description": "LinkedIn Company Info API. Fetch firmographics by LinkedIn slug, URL, company ID, or reverse domain lookup (`guideflow.com`). Industry, headcount, HQ, posts, and more.\n\n**Credit cost:** 1 credit per call",
+        "description": "LinkedIn Company Info API. Fetch firmographics by LinkedIn slug, URL, company ID, or reverse domain lookup (`guideflow.com`). Industry, headcount, HQ, posts, and more.\n\n**Credit cost:** 100 credits per call",
         "operationId": "linkedin-company-info",
         "security": [
           {
@@ -10913,7 +10913,7 @@
     "/v2/linkedin/profile/info": {
       "get": {
         "summary": "LinkedIn Profile Info",
-        "description": "Streamline recruitment and business development by extracting valuable LinkedIn profile insights.\n\n**Credit cost:** 1 credit per call",
+        "description": "Streamline recruitment and business development by extracting valuable LinkedIn profile insights.\n\n**Credit cost:** 100 credits per call",
         "operationId": "linkedin-profile-info",
         "security": [
           {
@@ -11468,7 +11468,7 @@
     "/v2/linkedin/job/search": {
       "get": {
         "summary": "LinkedIn Job Search",
-        "description": "Experience advanced job data extraction from LinkedIn, enhancing your recruitment strategy.\n\n**Credit cost:** 1 credit per call",
+        "description": "Experience advanced job data extraction from LinkedIn, enhancing your recruitment strategy.\n\n**Credit cost:** 100 credits per call",
         "operationId": "linkedin-job-search",
         "security": [
           {
@@ -11720,7 +11720,7 @@
     "/v2/linkedin/job/info": {
       "get": {
         "summary": "LinkedIn Job Info",
-        "description": "Dive into LinkedIn job data and trends for in-depth labor market insights.\n\n**Credit cost:** 1 credit per call",
+        "description": "Dive into LinkedIn job data and trends for in-depth labor market insights.\n\n**Credit cost:** 100 credits per call",
         "operationId": "linkedin-job-info",
         "security": [
           {
@@ -11957,7 +11957,7 @@
     "/v2/linkedin/post/info": {
       "get": {
         "summary": "LinkedIn Post Info",
-        "description": "Simplify LinkedIn post retrieval with our efficient API for enhanced content analysis.\n\n**Credit cost:** 1 credit per call",
+        "description": "Simplify LinkedIn post retrieval with our efficient API for enhanced content analysis.\n\n**Credit cost:** 100 credits per call",
         "operationId": "linkedin-post-info",
         "security": [
           {
@@ -12228,7 +12228,7 @@
     "/v2/crunchbase/company/info": {
       "get": {
         "summary": "Crunchbase Company Info",
-        "description": "Convert URLs into detailed Crunchbase profiles for immediate company insights.\n\n**Credit cost:** 2 credits per call",
+        "description": "Convert URLs into detailed Crunchbase profiles for immediate company insights.\n\n**Credit cost:** 200 credits per call",
         "operationId": "crunchbase-company-info",
         "security": [
           {
@@ -12679,7 +12679,7 @@
     "/v2/crunchbase/people/info": {
       "get": {
         "summary": "Crunchbase People Info",
-        "description": "Retrieve detailed Crunchbase profiles for individuals including career history, investments, and board positions.\n\n**Credit cost:** 2 credits per call",
+        "description": "Retrieve detailed Crunchbase profiles for individuals including career history, investments, and board positions.\n\n**Credit cost:** 200 credits per call",
         "operationId": "crunchbase-people-info",
         "security": [
           {
@@ -13198,7 +13198,7 @@
     "/v2/crunchbase/funding_rounds": {
       "get": {
         "summary": "Crunchbase Funding Rounds",
-        "description": "Monitor funding history and financial milestones of companies with Crunchbase data.\n\n**Credit cost:** 2 credits per call",
+        "description": "Monitor funding history and financial milestones of companies with Crunchbase data.\n\n**Credit cost:** 200 credits per call",
         "operationId": "crunchbase-funding-rounds",
         "security": [
           {
@@ -13584,7 +13584,7 @@
     "/v2/trustpilot/company/info": {
       "get": {
         "summary": "Trustpilot Company Info",
-        "description": "Retrieve Trustpilot company profile data, including trust score, star rating, categories, contact info, and review response behavior.\n\n**Credit cost:** 1 credit per call",
+        "description": "Retrieve Trustpilot company profile data, including trust score, star rating, categories, contact info, and review response behavior.\n\n**Credit cost:** 100 credits per call",
         "operationId": "trustpilot-company-info",
         "security": [
           {
@@ -13860,7 +13860,7 @@
     "/v2/glassdoor/company/info": {
       "get": {
         "summary": "Glassdoor Company Info",
-        "description": "Get one Glassdoor company profile by URL or employer id (2 credits).\n\n**Credit cost:** 2 credits per call",
+        "description": "Get one Glassdoor company profile by URL or employer id (200 credits).\n\n**Credit cost:** 200 credits per call",
         "operationId": "glassdoor-company-info",
         "security": [
           {
@@ -14046,7 +14046,7 @@
     "/v2/company": {
       "get": {
         "summary": "Company Database",
-        "description": "Retrieve comprehensive company data including financials, technologies, social profiles, and location by domain name.\n\n**Credit cost:** 1 credit per call",
+        "description": "Retrieve comprehensive company data including financials, technologies, social profiles, and location by domain name.\n\n**Credit cost:** 100 credits per call",
         "operationId": "company",
         "security": [
           {
@@ -14532,7 +14532,7 @@
     "/v2/domain/whois": {
       "get": {
         "summary": "Domain Whois",
-        "description": "Retrieve WHOIS registration data for any domain, including registration dates, registrar details, name servers, and contact information.\n\n**Credit cost:** 1 credit per call",
+        "description": "Retrieve WHOIS registration data for any domain, including registration dates, registrar details, name servers, and contact information.\n\n**Credit cost:** 100 credits per call",
         "operationId": "domain-whois",
         "security": [
           {
@@ -14862,7 +14862,7 @@
     "/v2/zillow/property": {
       "get": {
         "summary": "Zillow Property",
-        "description": "Extract full property details from a Zillow homedetails URL, including specs, photos, schools, tax history, and agent attribution.\n\n**Credit cost:** 3 credits per call",
+        "description": "Extract full property details from a Zillow homedetails URL, including specs, photos, schools, tax history, and agent attribution.\n\n**Credit cost:** 300 credits per call",
         "operationId": "zillow-property",
         "security": [
           {
@@ -15838,7 +15838,7 @@
     "/v2/zillow/search": {
       "get": {
         "summary": "Zillow Search",
-        "description": "Search Zillow listings from a search or map URL and retrieve prices, beds, baths, coordinates, and listing status.\n\n**Credit cost:** 3 credits per call",
+        "description": "Search Zillow listings from a search or map URL and retrieve prices, beds, baths, coordinates, and listing status.\n\n**Credit cost:** 300 credits per call",
         "operationId": "zillow-search",
         "security": [
           {
@@ -16130,7 +16130,7 @@
     "/v2/redfin/property": {
       "get": {
         "summary": "Redfin Property",
-        "description": "Read one for-sale Redfin home. Pass the url from search, which already includes the market id. The response is a flat listing, the same fields as one search result.\n\n**Credit cost:** 1 credit per call",
+        "description": "Read one for-sale Redfin home. Pass the url from search, which already includes the market id. The response is a flat listing, the same fields as one search result.\n\n**Credit cost:** 100 credits per call",
         "operationId": "redfin-property",
         "security": [
           {
@@ -16445,7 +16445,7 @@
     "/v2/realtor/property": {
       "get": {
         "summary": "Realtor Property",
-        "description": "Extract full property details from a Realtor.com listing URL, including price, specs, photos, agents, features, and location data.\n\n**Credit cost:** 2 credits per call",
+        "description": "Extract full property details from a Realtor.com listing URL, including price, specs, photos, agents, features, and location data.\n\n**Credit cost:** 200 credits per call",
         "operationId": "realtor-property",
         "security": [
           {
@@ -17489,7 +17489,7 @@
     "/v2/yelp/business": {
       "get": {
         "summary": "Yelp Business",
-        "description": "Fetch a Yelp business profile from a full business URL with phone, address, website, logo, hours, and claim status.\n\n**Credit cost:** 2 credits per call",
+        "description": "Fetch a Yelp business profile from a full business URL with phone, address, website, logo, hours, and claim status.\n\n**Credit cost:** 200 credits per call",
         "operationId": "yelp-business",
         "security": [
           {
@@ -17675,7 +17675,7 @@
     "/v2/yelp/reviews": {
       "get": {
         "summary": "Yelp Reviews",
-        "description": "Fetch paginated Yelp reviews for a business with rating, text, author profile, reactions, and attached photos or videos.\n\n**Credit cost:** 2 credits per call",
+        "description": "Fetch paginated Yelp reviews for a business with rating, text, author profile, reactions, and attached photos or videos.\n\n**Credit cost:** 200 credits per call",
         "operationId": "yelp-reviews",
         "security": [
           {

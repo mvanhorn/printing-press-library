@@ -21,7 +21,7 @@ func newYelpReviewsCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "reviews",
-		Short:       "Yelp reviews for a business, paginated: rating, text, author and photos (2 credits).",
+		Short:       "Yelp reviews for a business, paginated: rating, text, author and photos (200 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "yelp.reviews", "pp:method": "GET", "pp:path": "/v2/yelp/reviews", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -21,7 +21,7 @@ func newEbayProductCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "product",
 		Aliases:     []string{"list"},
-		Short:       "One eBay listing by URL or item id: price, seller and availability (3 credits).",
+		Short:       "One eBay listing by URL or item id: price, seller and availability (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "ebay.product", "pp:method": "GET", "pp:path": "/v2/ebay/product", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

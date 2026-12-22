@@ -25,7 +25,7 @@ func newGoogleSearchAutocompleteCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search-autocomplete",
-		Short:       "Google autocomplete suggestions for a query (1 credit).",
+		Short:       "Google autocomplete suggestions for a query (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.search-autocomplete", "pp:method": "GET", "pp:path": "/v2/google/search/autocomplete", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -19,7 +19,7 @@ func newGoogleJobsCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "jobs",
-		Short:       "Job listings from Google Jobs for a query and location (1 credit).",
+		Short:       "Job listings from Google Jobs for a query and location (100 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.jobs", "pp:method": "GET", "pp:path": "/v2/google/jobs", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

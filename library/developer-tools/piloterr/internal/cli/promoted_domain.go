@@ -19,7 +19,7 @@ func newDomainPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "domain",
-		Short:       "WHOIS record for a domain: registration dates, registrar and name servers (1 credit).",
+		Short:       "WHOIS record for a domain: registration dates, registrar and name servers (100 credits).",
 		Long:        "Retrieve WHOIS registration data for any domain, including registration dates, registrar details, name servers",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "domain.whois", "pp:method": "GET", "pp:path": "/v2/domain/whois", "mcp:read-only": "true", "pp:requires-input": "true"},

@@ -26,7 +26,7 @@ func newGoogleSearchAiCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:         "search-ai",
-		Short:       "Google AI Mode answer for a query: text blocks, references and shopping results (3 credits).",
+		Short:       "Google AI Mode answer for a query: text blocks, references and shopping results (300 credits).",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "google.search-ai", "pp:method": "GET", "pp:path": "/v2/google/search/ai", "mcp:read-only": "true", "pp:requires-input": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -29,7 +29,7 @@
   "tools": [
     {
       "name": "amazon_product",
-      "description": "Efficiently extract product details from Amazon for dynamic retail insights, including price, stock, features, and seller data. **Credit cost:** 1 credit per call. Required: query. Optional: domain (default: com), is_async (default: false), soft_fail (default: false). Returns the AmazonProductResponse.",
+      "description": "Efficiently extract product details from Amazon for dynamic retail insights, including price, stock, features, and seller data. **Credit cost:** 100 credits per call. Required: query. Optional: domain (default: com), is_async (default: false), soft_fail (default: false). Returns the AmazonProductResponse.",
       "method": "GET",
       "path": "/v2/amazon/product",
       "params": [
@@ -62,7 +62,7 @@
     },
     {
       "name": "amazon_product-offer",
-      "description": "Efficiently extract details of third-party seller offers for any Amazon product across multiple marketplaces. **Credit cost:** 1 credit per call. Required: query. Optional: domain (default: com), page (default: 1), is_async (default: false) (plus 1 more). Returns array of AmazonProductOfferItem.",
+      "description": "Efficiently extract details of third-party seller offers for any Amazon product across multiple marketplaces. **Credit cost:** 100 credits per call. Required: query. Optional: domain (default: com), page (default: 1), is_async (default: false) (plus 1 more). Returns array of AmazonProductOfferItem.",
       "method": "GET",
       "path": "/v2/amazon/product/offer",
       "params": [
@@ -101,7 +101,7 @@
     },
     {
       "name": "amazon_search",
-      "description": "Efficiently scrape Amazon search results for real-time product data and insights across multiple Amazon marketplaces. **Credit cost:** 1 credit per call. Required: query. Optional: domain (default: com), page (default: 1), is_async (default: false) (plus 1 more). Returns array of AmazonSearchItem.",
+      "description": "Efficiently scrape Amazon search results for real-time product data and insights across multiple Amazon marketplaces. **Credit cost:** 100 credits per call. Required: query. Optional: domain (default: com), page (default: 1), is_async (default: false) (plus 1 more). Returns array of AmazonSearchItem.",
       "method": "GET",
       "path": "/v2/amazon/search",
       "params": [
@@ -140,7 +140,7 @@
     },
     {
       "name": "bing_search",
-      "description": "Scrape real-time Bing search results with full control over location, language, and pagination. **Credit cost:** 1 credit per call. Required: query. Optional: page, num, location (plus 6 more). Returns the BingSearchResponse.",
+      "description": "Scrape real-time Bing search results with full control over location, language, and pagination. **Credit cost:** 100 credits per call. Required: query. Optional: page, num, location (plus 6 more). Returns the BingSearchResponse.",
       "method": "GET",
       "path": "/v2/bing/search",
       "params": [
@@ -209,7 +209,7 @@
     },
     {
       "name": "company_company",
-      "description": "Retrieve comprehensive company data including financials, technologies, social profiles, and location by domain name. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the CompanyCompanyResponse.",
+      "description": "Retrieve comprehensive company data including financials, technologies, social profiles, and location by domain name. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the CompanyCompanyResponse.",
       "method": "GET",
       "path": "/v2/company",
       "params": [
@@ -236,7 +236,7 @@
     },
     {
       "name": "crunchbase_company-info",
-      "description": "Convert URLs into detailed Crunchbase profiles for immediate company insights. **Credit cost:** 2 credits per call. Optional: domain, is_async (default: false), soft_fail (default: false). Returns the CrunchbaseCompanyInfoResponse.",
+      "description": "Convert URLs into detailed Crunchbase profiles for immediate company insights. **Credit cost:** 200 credits per call. Optional: domain, is_async (default: false), soft_fail (default: false). Returns the CrunchbaseCompanyInfoResponse.",
       "method": "GET",
       "path": "/v2/crunchbase/company/info",
       "params": [
@@ -262,7 +262,7 @@
     },
     {
       "name": "crunchbase_funding-rounds",
-      "description": "Monitor funding history and financial milestones of companies with Crunchbase data. **Credit cost:** 2 credits per call. Optional: days_since_announcement (default: 1), investment_type, investor_identifiers (plus 3 more). Returns array of CrunchbaseFundingRoundsItem.",
+      "description": "Monitor funding history and financial milestones of companies with Crunchbase data. **Credit cost:** 200 credits per call. Optional: days_since_announcement (default: 1), investment_type, investor_identifiers (plus 3 more). Returns array of CrunchbaseFundingRoundsItem.",
       "method": "GET",
       "path": "/v2/crunchbase/funding_rounds",
       "params": [
@@ -306,7 +306,7 @@
     },
     {
       "name": "crunchbase_people-info",
-      "description": "Retrieve detailed Crunchbase profiles for individuals including career history, investments, and board positions. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the CrunchbasePeopleInfoResponse.",
+      "description": "Retrieve detailed Crunchbase profiles for individuals including career history, investments, and board positions. **Credit cost:** 200 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the CrunchbasePeopleInfoResponse.",
       "method": "GET",
       "path": "/v2/crunchbase/people/info",
       "params": [
@@ -333,7 +333,7 @@
     },
     {
       "name": "domain_whois",
-      "description": "Retrieve WHOIS registration data for any domain, including registration dates, registrar details, name servers, and contact information. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the DomainWhoisResponse.",
+      "description": "Retrieve WHOIS registration data for any domain, including registration dates, registrar details, name servers, and contact information. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the DomainWhoisResponse.",
       "method": "GET",
       "path": "/v2/domain/whois",
       "params": [
@@ -360,7 +360,7 @@
     },
     {
       "name": "duckduckgo_search",
-      "description": "Query DuckDuckGo via API and retrieve structured organic results with region and language. **Credit cost:** 1 credit per call. Required: query. Optional: page (default: 1), gl, hl (plus 2 more). Returns the DuckduckgoSearchResponse.",
+      "description": "Query DuckDuckGo via API and retrieve structured organic results with region and language. **Credit cost:** 100 credits per call. Required: query. Optional: page (default: 1), gl, hl (plus 2 more). Returns the DuckduckgoSearchResponse.",
       "method": "GET",
       "path": "/v2/duckduckgo/search",
       "params": [
@@ -405,7 +405,7 @@
     },
     {
       "name": "ebay_product",
-      "description": "eBay Product API: one listing on a supported eBay site, by URL or item id (3 credits). **Credit cost:** 3 credits per call. Required: query. Optional: return_page_source, is_async (default: false), soft_fail (default: false). Returns the EbayProductResponse.",
+      "description": "eBay Product API: one listing on a supported eBay site, by URL or item id (300 credits). **Credit cost:** 300 credits per call. Required: query. Optional: return_page_source, is_async (default: false), soft_fail (default: false). Returns the EbayProductResponse.",
       "method": "GET",
       "path": "/v2/ebay/product",
       "params": [
@@ -438,7 +438,7 @@
     },
     {
       "name": "ebay_search",
-      "description": "eBay Search API: search listings on supported eBay sites. Returns price, seller, and pagination (3 credits). **Credit cost:** 3 credits per call. Required: query. Optional: page, return_page_source, is_async (default: false) (plus 1 more).",
+      "description": "eBay Search API: search listings on supported eBay sites. Returns price, seller, and pagination (300 credits). **Credit cost:** 300 credits per call. Required: query. Optional: page, return_page_source, is_async (default: false) (plus 1 more).",
       "method": "GET",
       "path": "/v2/ebay/search",
       "params": [
@@ -477,7 +477,7 @@
     },
     {
       "name": "glassdoor_company-info",
-      "description": "Get one Glassdoor company profile by URL or employer id (2 credits). **Credit cost:** 2 credits per call. Required: query. Optional: domain (default: fr), is_async (default: false), soft_fail (default: false). Returns the GlassdoorCompanyInfoResponse.",
+      "description": "Get one Glassdoor company profile by URL or employer id (200 credits). **Credit cost:** 200 credits per call. Required: query. Optional: domain (default: fr), is_async (default: false), soft_fail (default: false). Returns the GlassdoorCompanyInfoResponse.",
       "method": "GET",
       "path": "/v2/glassdoor/company/info",
       "params": [
@@ -510,7 +510,7 @@
     },
     {
       "name": "google_images",
-      "description": "Google Images Scraper API – bringing the power of visual search to your fingertips. **Credit cost:** 1 credit per call. Required: query. Optional: google_domain (default: google.com), gl (default: us), hl (default: en) (plus 6 more). Returns the GoogleImagesResponse.",
+      "description": "Google Images Scraper API – bringing the power of visual search to your fingertips. **Credit cost:** 100 credits per call. Required: query. Optional: google_domain (default: google.com), gl (default: us), hl (default: en) (plus 6 more). Returns the GoogleImagesResponse.",
       "method": "GET",
       "path": "/v2/google/images",
       "params": [
@@ -579,7 +579,7 @@
     },
     {
       "name": "google_jobs",
-      "description": "Extract job listings from Google Careers for enhanced recruitment and market analysis. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of GoogleJobsItem.",
+      "description": "Extract job listings from Google Careers for enhanced recruitment and market analysis. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of GoogleJobsItem.",
       "method": "GET",
       "path": "/v2/google/jobs",
       "params": [
@@ -606,7 +606,7 @@
     },
     {
       "name": "google_maps",
-      "description": "Extract comprehensive company data from Google Maps for enhanced business insights. **Credit cost:** 3 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the GoogleMapsResponse.",
+      "description": "Extract comprehensive company data from Google Maps for enhanced business insights. **Credit cost:** 300 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the GoogleMapsResponse.",
       "method": "GET",
       "path": "/v2/google/maps",
       "params": [
@@ -633,7 +633,7 @@
     },
     {
       "name": "google_news",
-      "description": "Extract real-time news articles from Google News with advanced filtering by topic, location, language, and pagination. **Status:** Maintenance **Credit cost:** 1 credit per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 8 more). Returns the GoogleNewsResponse.",
+      "description": "Extract real-time news articles from Google News with advanced filtering by topic, location, language, and pagination. **Status:** Maintenance **Credit cost:** 100 credits per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 8 more). Returns the GoogleNewsResponse.",
       "method": "GET",
       "path": "/v2/google/news",
       "params": [
@@ -714,7 +714,7 @@
     },
     {
       "name": "google_search",
-      "description": "Scrape real-time Google search results with organic listings, knowledge graph, related searches, and advanced filters. **Credit cost:** 1 credit per call. Required: query. Optional: tbs, location, uule (plus 10 more). Returns the GoogleSearchResponse.",
+      "description": "Scrape real-time Google search results with organic listings, knowledge graph, related searches, and advanced filters. **Credit cost:** 100 credits per call. Required: query. Optional: tbs, location, uule (plus 10 more). Returns the GoogleSearchResponse.",
       "method": "GET",
       "path": "/v2/google/search",
       "params": [
@@ -807,7 +807,7 @@
     },
     {
       "name": "google_search-ai",
-      "description": "Scrape real-time Google AI Mode answers: text_blocks, references, and shopping_results. **Credit cost:** 3 credits per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 6 more). Returns the GoogleSearchAiResponse.",
+      "description": "Scrape real-time Google AI Mode answers: text_blocks, references, and shopping_results. **Credit cost:** 300 credits per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 6 more). Returns the GoogleSearchAiResponse.",
       "method": "GET",
       "path": "/v2/google/search/ai",
       "params": [
@@ -876,7 +876,7 @@
     },
     {
       "name": "google_search-autocomplete",
-      "description": "Retrieve real-time Google Search autocomplete suggestions for any query, with support for language and country localization. **Credit cost:** 1 credit per call. Required: query. Optional: cp (default: 0), google_domain (default: google.com), gl (default: us) (plus 5 more). Returns the GoogleSearchAutocompleteResponse.",
+      "description": "Retrieve real-time Google Search autocomplete suggestions for any query, with support for language and country localization. **Credit cost:** 100 credits per call. Required: query. Optional: cp (default: 0), google_domain (default: google.com), gl (default: us) (plus 5 more). Returns the GoogleSearchAutocompleteResponse.",
       "method": "GET",
       "path": "/v2/google/search/autocomplete",
       "params": [
@@ -939,7 +939,7 @@
     },
     {
       "name": "google_shopping",
-      "description": "Search Google Shopping and retrieve structured product listings with prices, ratings, merchants, and product IDs. **Credit cost:** 1 credit per call. Required: query. Optional: page (default: 1), location, uule (plus 8 more). Returns the GoogleShoppingResponse.",
+      "description": "Search Google Shopping and retrieve structured product listings with prices, ratings, merchants, and product IDs. **Credit cost:** 100 credits per call. Required: query. Optional: page (default: 1), location, uule (plus 8 more). Returns the GoogleShoppingResponse.",
       "method": "GET",
       "path": "/v2/google/shopping",
       "params": [
@@ -1020,7 +1020,7 @@
     },
     {
       "name": "google_videos",
-      "description": "Scrape video results from Google Videos search including YouTube, Reddit, and other video platforms, with location and language support. **Credit cost:** 1 credit per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 9 more). Returns the GoogleVideosResponse.",
+      "description": "Scrape video results from Google Videos search including YouTube, Reddit, and other video platforms, with location and language support. **Credit cost:** 100 credits per call. Required: query. Optional: location, uule, google_domain (default: google.com) (plus 9 more). Returns the GoogleVideosResponse.",
       "method": "GET",
       "path": "/v2/google/videos",
       "params": [
@@ -1107,7 +1107,7 @@
     },
     {
       "name": "linkedin_company-info",
-      "description": "LinkedIn Company Info API. Fetch firmographics by LinkedIn slug, URL, company ID, or reverse domain lookup (`guideflow.com`). Industry, headcount, HQ, posts, and more. **Credit cost:** 1 credit per call. Optional: domain, is_async (default: false), soft_fail (default: false). Returns the LinkedinCompanyInfoResponse.",
+      "description": "LinkedIn Company Info API. Fetch firmographics by LinkedIn slug, URL, company ID, or reverse domain lookup (`guideflow.com`). Industry, headcount, HQ, posts, and more. **Credit cost:** 100 credits per call. Optional: domain, is_async (default: false), soft_fail (default: false). Returns the LinkedinCompanyInfoResponse.",
       "method": "GET",
       "path": "/v2/linkedin/company/info",
       "params": [
@@ -1133,7 +1133,7 @@
     },
     {
       "name": "linkedin_job-info",
-      "description": "Dive into LinkedIn job data and trends for in-depth labor market insights. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinJobInfoResponse.",
+      "description": "Dive into LinkedIn job data and trends for in-depth labor market insights. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinJobInfoResponse.",
       "method": "GET",
       "path": "/v2/linkedin/job/info",
       "params": [
@@ -1160,7 +1160,7 @@
     },
     {
       "name": "linkedin_job-search",
-      "description": "Experience advanced job data extraction from LinkedIn, enhancing your recruitment strategy. **Credit cost:** 1 credit per call. Optional: keyword, experience_level, job_type (plus 8 more). Returns array of LinkedinJobSearchItem.",
+      "description": "Experience advanced job data extraction from LinkedIn, enhancing your recruitment strategy. **Credit cost:** 100 credits per call. Optional: keyword, experience_level, job_type (plus 8 more). Returns array of LinkedinJobSearchItem.",
       "method": "GET",
       "path": "/v2/linkedin/job/search",
       "params": [
@@ -1234,7 +1234,7 @@
     },
     {
       "name": "linkedin_post-info",
-      "description": "Simplify LinkedIn post retrieval with our efficient API for enhanced content analysis. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinPostInfoResponse.",
+      "description": "Simplify LinkedIn post retrieval with our efficient API for enhanced content analysis. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinPostInfoResponse.",
       "method": "GET",
       "path": "/v2/linkedin/post/info",
       "params": [
@@ -1261,7 +1261,7 @@
     },
     {
       "name": "linkedin_profile-info",
-      "description": "Streamline recruitment and business development by extracting valuable LinkedIn profile insights. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinProfileInfoResponse.",
+      "description": "Streamline recruitment and business development by extracting valuable LinkedIn profile insights. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the LinkedinProfileInfoResponse.",
       "method": "GET",
       "path": "/v2/linkedin/profile/info",
       "params": [
@@ -1303,7 +1303,7 @@
     },
     {
       "name": "realtor_property",
-      "description": "Extract full property details from a Realtor.com listing URL, including price, specs, photos, agents, features, and location data. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the RealtorPropertyResponse.",
+      "description": "Extract full property details from a Realtor.com listing URL, including price, specs, photos, agents, features, and location data. **Credit cost:** 200 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the RealtorPropertyResponse.",
       "method": "GET",
       "path": "/v2/realtor/property",
       "params": [
@@ -1330,7 +1330,7 @@
     },
     {
       "name": "redfin_property",
-      "description": "Read one for-sale Redfin home. Pass the url from search, which already includes the market id. The response is a flat listing, the same fields as one search result. **Credit cost:** 1 credit per call. Required: query. Optional: region_id, region_type, return_page_source (default: false) (plus 2 more). Returns the RedfinPropertyResponse.",
+      "description": "Read one for-sale Redfin home. Pass the url from search, which already includes the market id. The response is a flat listing, the same fields as one search result. **Credit cost:** 100 credits per call. Required: query. Optional: region_id, region_type, return_page_source (default: false) (plus 2 more). Returns the RedfinPropertyResponse.",
       "method": "GET",
       "path": "/v2/redfin/property",
       "params": [
@@ -1395,7 +1395,7 @@
     },
     {
       "name": "trustpilot_company-info",
-      "description": "Retrieve Trustpilot company profile data, including trust score, star rating, categories, contact info, and review response behavior. **Credit cost:** 1 credit per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the TrustpilotCompanyInfoResponse.",
+      "description": "Retrieve Trustpilot company profile data, including trust score, star rating, categories, contact info, and review response behavior. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the TrustpilotCompanyInfoResponse.",
       "method": "GET",
       "path": "/v2/trustpilot/company/info",
       "params": [
@@ -1429,7 +1429,7 @@
     },
     {
       "name": "walmart_product",
-      "description": "Extract full Walmart product page (PDP) data from a /ip/ URL: pricing, ratings, images, fulfillment, specs, badges, and availability via browser rendering. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the WalmartProductResponse.",
+      "description": "Extract full Walmart product page (PDP) data from a /ip/ URL: pricing, ratings, images, fulfillment, specs, badges, and availability via browser rendering. **Credit cost:** 200 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the WalmartProductResponse.",
       "method": "GET",
       "path": "/v2/walmart/product",
       "params": [
@@ -1456,7 +1456,7 @@
     },
     {
       "name": "walmart_search",
-      "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of WalmartSearchItem.",
+      "description": "Scrape Walmart.com search result pages from a full URL and retrieve product cards with pricing, ratings, availability, and pagination via browser rendering. **Credit cost:** 100 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of WalmartSearchItem.",
       "method": "GET",
       "path": "/v2/walmart/search",
       "params": [
@@ -1483,7 +1483,7 @@
     },
     {
       "name": "website_antibot",
-      "description": "Detect which anti-bot protection protects a website before you scrape. Get the vendor, confidence level, and matching clues from a single URL check. **Credit cost:** 1 credit per call. Required: query. Optional: timeout, is_async (default: false), soft_fail (default: false). Returns the WebsiteAntibotResponse.",
+      "description": "Detect which anti-bot protection protects a website before you scrape. Get the vendor, confidence level, and matching clues from a single URL check. **Credit cost:** 100 credits per call. Required: query. Optional: timeout, is_async (default: false), soft_fail (default: false). Returns the WebsiteAntibotResponse.",
       "method": "GET",
       "path": "/v2/website/antibot",
       "params": [
@@ -1516,7 +1516,7 @@
     },
     {
       "name": "website_crawler",
-      "description": "Fetch public pages with fast HTTP crawling (no JavaScript). Best first choice for static or server-rendered HTML; use Rendering or WebUnlocker when JS or anti-bot blocks you. **Credit cost:** 1 credit per call. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), is_async (default: false) (plus 1 more).",
+      "description": "Fetch public pages with fast HTTP crawling (no JavaScript). Best first choice for static or server-rendered HTML; use Rendering or WebUnlocker when JS or anti-bot blocks you. **Credit cost:** 100 credits per call. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), is_async (default: false) (plus 1 more).",
       "method": "GET",
       "path": "/v2/website/crawler",
       "params": [
@@ -1555,7 +1555,7 @@
     },
     {
       "name": "website_email-phone-extractor",
-      "description": "Extract emails and phone numbers from websites for comprehensive contact details, including social media profiles across 12+ platforms. **Credit cost:** 1 credit per call. Required: query. Optional: country_code, is_async (default: false), soft_fail (default: false). Returns the WebsiteEmailPhoneExtractorResponse.",
+      "description": "Extract emails and phone numbers from websites for comprehensive contact details, including social media profiles across 12+ platforms. **Credit cost:** 100 credits per call. Required: query. Optional: country_code, is_async (default: false), soft_fail (default: false). Returns the WebsiteEmailPhoneExtractorResponse.",
       "method": "GET",
       "path": "/v2/website/email_phone_extractor",
       "params": [
@@ -1588,7 +1588,7 @@
     },
     {
       "name": "website_rendering",
-      "description": "Render JavaScript-heavy pages in a headless browser and return post-render HTML. Use when Crawler returns empty DOM; escalate to WebUnlocker if bot protection blocks the session. **Credit cost:** 2 credits per call. Required: query. Optional: wait_in_seconds (default: 0), wait_for, block_ads (default: false) (plus 3 more).",
+      "description": "Render JavaScript-heavy pages in a headless browser and return post-render HTML. Use when Crawler returns empty DOM; escalate to WebUnlocker if bot protection blocks the session. **Credit cost:** 200 credits per call. Required: query. Optional: wait_in_seconds (default: 0), wait_for, block_ads (default: false) (plus 3 more).",
       "method": "GET",
       "path": "/v2/website/rendering",
       "params": [
@@ -1596,7 +1596,7 @@
           "name": "query",
           "type": "string",
           "location": "query",
-          "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`. **Example:** https://example.com **Choosing the right engine:** - Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (1 credit, faster). - This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML. - Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted. See [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
+          "description": "A public website URL to render in a headless browser. Must include `http://` or `https://`. **Example:** https://example.com **Choosing the right engine:** - Static HTML already in the page? Try [Website Crawler](https://www.piloterr.com/library/website-crawler) first (100 credits, faster). - This endpoint ([Website Rendering](https://www.piloterr.com/library/website-rendering)) runs JavaScript and returns post-render HTML. - Still blocked after rendering? Escalate to [Website WebUnlocker](https://www.piloterr.com/library/website-webunlocker) if the domain is whitelisted. See [Website Scraping guide](https://www.piloterr.com/blog/website-crawler-vs-rendering-vs-webunlocker) for a full comparison.",
           "required": true
         },
         {
@@ -1639,7 +1639,7 @@
     },
     {
       "name": "website_screenshot",
-      "description": "Browser-like Screenshot API that captures webpages as PNG/JPEG/WebP or PDF for previews, QA, reporting, monitoring, and archiving no headless setup. **Credit cost:** 2 credits per call. Required: url. Optional: format (default: png), device, full_page (default: false) (plus 27 more).",
+      "description": "Browser-like Screenshot API that captures webpages as PNG/JPEG/WebP or PDF for previews, QA, reporting, monitoring, and archiving no headless setup. **Credit cost:** 200 credits per call. Required: url. Optional: format (default: png), device, full_page (default: false) (plus 27 more).",
       "method": "GET",
       "path": "/v2/website/screenshot",
       "params": [
@@ -1840,7 +1840,7 @@
     },
     {
       "name": "website_technology",
-      "description": "Identify the technologies behind any website CMS, frameworks, analytics, CDN, hosting, and more, for competitive market analysis and technological insight. **Credit cost:** 1 credit per call. Required: query. Optional: mode (default: expert), is_async (default: false), soft_fail (default: false). Returns the WebsiteTechnologyResponse.",
+      "description": "Identify the technologies behind any website CMS, frameworks, analytics, CDN, hosting, and more, for competitive market analysis and technological insight. **Credit cost:** 100 credits per call. Required: query. Optional: mode (default: expert), is_async (default: false), soft_fail (default: false). Returns the WebsiteTechnologyResponse.",
       "method": "GET",
       "path": "/v2/website/technology",
       "params": [
@@ -1873,7 +1873,7 @@
     },
     {
       "name": "website_webunlocker",
-      "description": "Bypass advanced anti-bot systems (Cloudflare, DataDome, Akamai, PerimeterX) on whitelisted domains. Combines browser rendering and unlock tooling; use after Crawler and Rendering fail. **Credit cost:** 3 credits per call. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), is_async (default: false) (plus 1 more).",
+      "description": "Bypass advanced anti-bot systems (Cloudflare, DataDome, Akamai, PerimeterX) on whitelisted domains. Combines browser rendering and unlock tooling; use after Crawler and Rendering fail. **Credit cost:** 300 credits per call. Required: query. Optional: allow_redirects (default: true), return_page_source (default: false), is_async (default: false) (plus 1 more).",
       "method": "GET",
       "path": "/v2/website/webunlocker",
       "params": [
@@ -1912,7 +1912,7 @@
     },
     {
       "name": "yelp_business",
-      "description": "Fetch a Yelp business profile from a full business URL with phone, address, website, logo, hours, and claim status. **Credit cost:** 2 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the YelpBusinessResponse.",
+      "description": "Fetch a Yelp business profile from a full business URL with phone, address, website, logo, hours, and claim status. **Credit cost:** 200 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the YelpBusinessResponse.",
       "method": "GET",
       "path": "/v2/yelp/business",
       "params": [
@@ -1939,7 +1939,7 @@
     },
     {
       "name": "yelp_reviews",
-      "description": "Fetch paginated Yelp reviews for a business with rating, text, author profile, reactions, and attached photos or videos. **Credit cost:** 2 credits per call. Required: query. Optional: page (default: 1), is_async (default: false), soft_fail (default: false). Returns the YelpReviewsResponse.",
+      "description": "Fetch paginated Yelp reviews for a business with rating, text, author profile, reactions, and attached photos or videos. **Credit cost:** 200 credits per call. Required: query. Optional: page (default: 1), is_async (default: false), soft_fail (default: false). Returns the YelpReviewsResponse.",
       "method": "GET",
       "path": "/v2/yelp/reviews",
       "params": [
@@ -1972,7 +1972,7 @@
     },
     {
       "name": "zillow_property",
-      "description": "Extract full property details from a Zillow homedetails URL, including specs, photos, schools, tax history, and agent attribution. **Credit cost:** 3 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the ZillowPropertyResponse.",
+      "description": "Extract full property details from a Zillow homedetails URL, including specs, photos, schools, tax history, and agent attribution. **Credit cost:** 300 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns the ZillowPropertyResponse.",
       "method": "GET",
       "path": "/v2/zillow/property",
       "params": [
@@ -1999,7 +1999,7 @@
     },
     {
       "name": "zillow_search",
-      "description": "Search Zillow listings from a search or map URL and retrieve prices, beds, baths, coordinates, and listing status. **Credit cost:** 3 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of ZillowSearchItem.",
+      "description": "Search Zillow listings from a search or map URL and retrieve prices, beds, baths, coordinates, and listing status. **Credit cost:** 300 credits per call. Required: query. Optional: is_async (default: false), soft_fail (default: false). Returns array of ZillowSearchItem.",
       "method": "GET",
       "path": "/v2/zillow/search",
       "params": [
