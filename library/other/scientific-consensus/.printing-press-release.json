@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "scientific-consensus",
   "cli_name": "scientific-consensus-pp-cli",
-  "version": "2026.12.3",
-  "released_at": "2026-12-09T09:57:12Z",
-  "source_commit": "a56a6291c0c46a6f97b54b62a93139a5c9d68ca6",
+  "version": "2026.12.4",
+  "released_at": "2026-12-23T09:54:17Z",
+  "source_commit": "dfbdc4836c1c2cb182b6a9fd46caebfa58d82e26",
   "printing_press_version": "4.24.0",
   "run_id": "20260620-165352-e55cec69",
   "changes": [
     {
-      "title": "feat(scientific-consensus): five-word negation window for baseline stance",
-      "pr": 2648,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2648",
-      "commit": "a56a6291c0c46a6f97b54b62a93139a5c9d68ca6"
+      "title": "chore(scientific-consensus): bump golang.org/x/net to v0.64.0",
+      "pr": 2704,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2704",
+      "commit": "dfbdc4836c1c2cb182b6a9fd46caebfa58d82e26"
     }
   ]
 }

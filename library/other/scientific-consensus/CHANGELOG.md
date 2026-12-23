@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.4 - 2026-12-23
+
+- chore(scientific-consensus): bump golang.org/x/net to v0.64.0 (#2704).
+
 ## 2026.12.3 - 2026-12-09
 
 - feat(scientific-consensus): five-word negation window for baseline stance (#2648).
