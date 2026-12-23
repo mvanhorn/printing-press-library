@@ -9975,9 +9975,9 @@
       "path": "library/sales-and-crm/eu-tenders",
       "release": {
         "cli_name": "eu-tenders-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-22T09:59:19Z",
-        "source_commit": "5e9124dec9a406bf6c9a7c306f5e8f971a045c4d"
+        "version": "2026.12.2",
+        "released_at": "2026-12-23T09:55:17Z",
+        "source_commit": "733f92fe952ccd2d35dfb8d9943af1e31cc07d85"
       },
       "printer": "m91michel",
       "printer_name": "Mathias Michel",
