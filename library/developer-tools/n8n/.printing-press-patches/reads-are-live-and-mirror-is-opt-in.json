@@ -3,7 +3,7 @@
   "id": "reads-are-live-and-mirror-is-opt-in",
   "applied_at": "2026-12-23",
   "base_run_id": "20261020-022313-25b483ed",
-  "base_printing_press_version": "4.33.8",
+  "base_printing_press_version": "4.33.10",
   "summary": "Reads default to live and never create, refresh, or write the local mirror; mirror-backed commands require an explicit --data-source, and agent guidance leads with bounded live queries instead of sync.",
   "reason": "n8n execution history is large enough that routine mirroring filled a disk with a multi-gigabyte SQLite file, while the live API answers the same triage and dependency questions with a few small requests.",
   "files": [
