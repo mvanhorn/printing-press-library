@@ -6,126 +6,154 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/substack-reader/internal/cliutil/testenv"
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/substack-reader/internal/store"
+	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/substack-reader/internal/substack"
 )
 
-// fixturePages serves numbered items out of a fixed-size archive, capping each
-// page at serverCap regardless of the requested n — except the first page,
-// which returns firstPageCap items. This mirrors the live behaviour observed on
-// dougshapiro.substack.com (2026-07-19): 23 items for a 50-item request at
-// offset 0, then 25-item pages deeper in, even though ~70 older posts existed.
-func fixturePages(total, serverCap, firstPageCap int, offsets *[]int) func(n, offset int) ([]json.RawMessage, error) {
-	return func(n, offset int) ([]json.RawMessage, error) {
-		*offsets = append(*offsets, offset)
-		if offset >= total {
-			return nil, nil
+// archiveServer mimics the archive endpoint as checked live on 2026-12-23: it
+// answers 400 for an offset or a limit above 25, and pages by nextCursor. Page
+// sizes follow pages, so short and empty pages can sit in the middle.
+func archiveServer(t *testing.T, pages []int, requests *[]string) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		*requests = append(*requests, q.Get("limit")+"@"+q.Get("cursor"))
+		limit, err := strconv.Atoi(q.Get("limit"))
+		if err != nil || limit < 1 || limit > 25 || q.Has("offset") {
+			http.Error(w, `{"errors":[{"location":"query","msg":"Invalid value"}]}`, http.StatusBadRequest)
+			return
 		}
-		pageCap := serverCap
-		if offset == 0 {
-			pageCap = firstPageCap
+		page, start := 0, 0
+		if c := q.Get("cursor"); c != "" {
+			if _, err := fmt.Sscanf(c, "p%d-%d", &page, &start); err != nil {
+				http.Error(w, "bad cursor", http.StatusBadRequest)
+				return
+			}
 		}
-		if n < pageCap {
-			pageCap = n
+		first := 0
+		for _, size := range pages[:page] {
+			first += size
 		}
-		end := offset + pageCap
-		if end > total {
-			end = total
+		end := min(start+limit, pages[page])
+		posts := []map[string]int{}
+		for i := start; i < end; i++ {
+			posts = append(posts, map[string]int{"id": first + i + 1})
 		}
-		items := make([]json.RawMessage, 0, end-offset)
-		for i := offset; i < end; i++ {
-			items = append(items, json.RawMessage(fmt.Sprintf(`{"i":%d}`, i)))
+		body := map[string]any{"posts": posts, "nextCursor": nil}
+		if end < pages[page] {
+			body["nextCursor"] = fmt.Sprintf("p%d-%d", page, end)
+		} else if page+1 < len(pages) {
+			body["nextCursor"] = fmt.Sprintf("p%d-0", page+1)
 		}
-		return items, nil
+		_ = json.NewEncoder(w).Encode(body)
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func fetchFrom(srv *httptest.Server) func(int, string) ([]json.RawMessage, string, error) {
+	c := substack.NewClient()
+	return func(n int, cursor string) ([]json.RawMessage, string, error) {
+		return c.FetchArchivePage(context.Background(), srv.URL, "new", n, cursor)
+	}
+}
+
+const noLimit = int(^uint(0) >> 1)
+
+func TestArchiveWalkFollowsTheCursor(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		pages     []int
+		limit     int
+		archived  int
+		exhausted bool
+		requests  string
+	}{
+		{"no limit", []int{25, 25, 4}, noLimit, 54, true, "[25@ 25@p1-0 25@p2-0]"},
+		{"short page in the middle", []int{23, 25, 2}, noLimit, 50, true, "[25@ 25@p1-0 25@p2-0]"},
+		{"empty page with a cursor", []int{3, 0, 2}, noLimit, 5, true, "[25@ 25@p1-0 25@p2-0]"},
+		{"empty archive", []int{0}, 50, 0, true, "[25@]"},
+		{"limit with posts left", []int{25, 25, 25}, 30, 30, false, "[25@ 5@p1-0]"},
+		{"limit equal to the archive", []int{25, 5}, 30, 30, true, "[25@ 5@p1-0]"},
+		{"limit above the archive", []int{25, 5}, 50, 30, true, "[25@ 25@p1-0]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var requests []string
+			seen := map[string]bool{}
+			store := func(raw json.RawMessage) (bool, error) {
+				if seen[string(raw)] {
+					t.Errorf("post %s was served twice", raw)
+				}
+				seen[string(raw)] = true
+				return true, nil
+			}
+			archived, skipped, exhausted, err := archiveWalk(tc.limit, substack.MaxArchivePageSize, fetchFrom(archiveServer(t, tc.pages, &requests)), store)
+			if err != nil {
+				t.Fatalf("archiveWalk error = %v", err)
+			}
+			if archived != tc.archived || skipped != 0 || exhausted != tc.exhausted {
+				t.Errorf("archived = %d, skipped = %d, exhausted = %v; want %d, 0, %v", archived, skipped, exhausted, tc.archived, tc.exhausted)
+			}
+			if got := fmt.Sprint(requests); got != tc.requests {
+				t.Errorf("requests (limit@cursor) = %s, want %s", got, tc.requests)
+			}
+		})
+	}
+}
+
+func TestArchiveWalkStopsOnARepeatedCursor(t *testing.T) {
+	for _, cursors := range [][]string{{"a", "a"}, {"a", "b", "a"}} {
+		calls := 0
+		fetch := func(int, string) ([]json.RawMessage, string, error) {
+			if calls == len(cursors) {
+				t.Fatalf("%v: fetched again after the cursor came back", cursors)
+			}
+			calls++
+			return []json.RawMessage{json.RawMessage(`{}`)}, cursors[calls-1], nil
+		}
+		archived, _, exhausted, err := archiveWalk(noLimit, 25, fetch, storeAll)
+		if err == nil || !strings.Contains(err.Error(), "repeated") {
+			t.Fatalf("%v: err = %v, want a repeated-cursor error", cursors, err)
+		}
+		if archived != len(cursors) || exhausted {
+			t.Fatalf("%v: archived = %d, exhausted = %v; want %d, false", cursors, archived, exhausted, len(cursors))
+		}
 	}
 }
 
 func storeAll(json.RawMessage) (bool, error) { return true, nil }
 
-// TestArchiveWalkShortPageDoesNotEndWalk is the regression test for the
-// premature-stop defect: a page shorter than requested must NOT terminate the
-// walk (only an empty page does), and the offset must advance by the number of
-// items actually returned so short pages never skip the posts behind them.
-func TestArchiveWalkShortPageDoesNotEndWalk(t *testing.T) {
-	var offsets []int
-	archived, skipped, exhausted, err := archiveWalk(120, 50, fixturePages(96, 25, 23, &offsets), storeAll)
-	if err != nil {
-		t.Fatalf("archiveWalk error = %v", err)
-	}
-	if archived != 96 || skipped != 0 {
-		t.Fatalf("archived = %d, skipped = %d; want 96 archived (the whole fixture), 0 skipped", archived, skipped)
-	}
-	if !exhausted {
-		t.Fatalf("exhausted = false; the walk ended on an empty page, so the archive is complete")
-	}
-	want := []int{0, 23, 48, 73, 96}
-	if fmt.Sprint(offsets) != fmt.Sprint(want) {
-		t.Fatalf("fetch offsets = %v, want %v (advance by items returned, not by requested page size)", offsets, want)
-	}
-}
-
-// TestArchiveWalkRespectsLimit: --limit is a true cap even when the archive
-// holds more posts.
-func TestArchiveWalkRespectsLimit(t *testing.T) {
-	var offsets []int
-	archived, _, exhausted, err := archiveWalk(30, 50, fixturePages(96, 25, 25, &offsets), storeAll)
-	if err != nil {
-		t.Fatalf("archiveWalk error = %v", err)
-	}
-	if archived != 30 {
-		t.Fatalf("archived = %d, want exactly the 30-post limit", archived)
-	}
-	if len(offsets) != 2 {
-		t.Fatalf("fetch calls = %d (%v), want 2 — the walk must stop at the limit", len(offsets), offsets)
-	}
-	// Regression (amend-2026-07-31): a limit-stop must be reported as NOT
-	// exhausted — "Archived 50 posts" at the default cap silently read as a
-	// complete archive when 116 more posts existed.
-	if exhausted {
-		t.Fatalf("exhausted = true; the walk stopped at --limit with 66 fixture posts unread")
-	}
-}
-
 // TestArchiveWalkSkippedItemsDoNotCountTowardLimit: items the store callback
 // rejects (missing id) are skipped without consuming the limit budget.
 func TestArchiveWalkSkippedItemsDoNotCountTowardLimit(t *testing.T) {
-	var offsets []int
-	storeOdd := func(raw json.RawMessage) (bool, error) {
+	var requests []string
+	storeEven := func(raw json.RawMessage) (bool, error) {
 		var m struct {
-			I int `json:"i"`
+			ID int `json:"id"`
 		}
 		if err := json.Unmarshal(raw, &m); err != nil {
 			return false, err
 		}
-		return m.I%2 == 1, nil
+		return m.ID%2 == 0, nil
 	}
-	archived, skipped, _, err := archiveWalk(3, 50, fixturePages(6, 25, 25, &offsets), storeOdd)
+	archived, skipped, exhausted, err := archiveWalk(3, 25, fetchFrom(archiveServer(t, []int{8}, &requests)), storeEven)
 	if err != nil {
 		t.Fatalf("archiveWalk error = %v", err)
 	}
-	if archived != 3 || skipped != 3 {
-		t.Fatalf("archived = %d, skipped = %d; want 3 and 3", archived, skipped)
-	}
-}
-
-// TestArchiveWalkEmptyArchive: an empty first page terminates immediately.
-func TestArchiveWalkEmptyArchive(t *testing.T) {
-	var offsets []int
-	archived, skipped, exhausted, err := archiveWalk(50, 50, fixturePages(0, 25, 25, &offsets), storeAll)
-	if err != nil {
-		t.Fatalf("archiveWalk error = %v", err)
-	}
-	if archived != 0 || skipped != 0 || len(offsets) != 1 {
-		t.Fatalf("archived = %d, skipped = %d, fetches = %d; want 0, 0, 1", archived, skipped, len(offsets))
-	}
-	if !exhausted {
-		t.Fatalf("exhausted = false; an empty first page proves the archive has nothing to serve")
+	if archived != 3 || skipped != 3 || exhausted {
+		t.Fatalf("archived = %d, skipped = %d, exhausted = %v; want 3, 3, false", archived, skipped, exhausted)
 	}
 }
 
@@ -133,18 +161,18 @@ func TestArchiveWalkEmptyArchive(t *testing.T) {
 // partial progress made so far.
 func TestArchiveWalkPropagatesFetchError(t *testing.T) {
 	calls := 0
-	fetch := func(n, offset int) ([]json.RawMessage, error) {
+	fetch := func(int, string) ([]json.RawMessage, string, error) {
 		calls++
 		if calls == 1 {
 			items := make([]json.RawMessage, 10)
 			for i := range items {
 				items[i] = json.RawMessage(`{}`)
 			}
-			return items, nil
+			return items, "next", nil
 		}
-		return nil, fmt.Errorf("boom")
+		return nil, "", fmt.Errorf("boom")
 	}
-	archived, _, exhausted, err := archiveWalk(50, 50, fetch, storeAll)
+	archived, _, exhausted, err := archiveWalk(50, 25, fetch, storeAll)
 	if err == nil || !strings.Contains(err.Error(), "boom") {
 		t.Fatalf("err = %v, want the fetch error propagated", err)
 	}

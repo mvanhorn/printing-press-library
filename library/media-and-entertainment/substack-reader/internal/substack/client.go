@@ -291,23 +291,37 @@ type PostSummary struct {
 	PostDate string      `json:"post_date"`
 }
 
+// MaxArchivePageSize is the largest limit the archive endpoint accepts; it
+// answers HTTP 400 above it (checked live 2026-12-23).
+const MaxArchivePageSize = 25
+
 // FetchArchivePage returns one page of archive post-summary objects (newest
-// first for sort="new"). The archive list carries metadata + truncated preview
-// but NOT the full body; use FetchPost for a post's body_html.
-func (c *Client) FetchArchivePage(ctx context.Context, base, sort string, limit, offset int) ([]json.RawMessage, error) {
+// first for sort="new") and the cursor of the next page, which is empty on the
+// last one. Pass an empty cursor for the first page. The archive list carries
+// metadata + truncated preview but NOT the full body; use FetchPost for a
+// post's body_html.
+func (c *Client) FetchArchivePage(ctx context.Context, base, sort string, limit int, cursor string) ([]json.RawMessage, string, error) {
 	q := url.Values{}
 	q.Set("sort", sort)
 	q.Set("limit", strconv.Itoa(limit))
-	q.Set("offset", strconv.Itoa(offset))
+	if cursor != "" {
+		q.Set("cursor", cursor)
+	}
 	data, err := c.get(ctx, base+"/api/v1/archive?"+q.Encode())
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	var items []json.RawMessage
-	if err := json.Unmarshal(data, &items); err != nil {
-		return nil, fmt.Errorf("parsing archive JSON from %s: %w", base, err)
+	var page struct {
+		Posts      []json.RawMessage `json:"posts"`
+		NextCursor string            `json:"nextCursor"`
 	}
-	return items, nil
+	if err := json.Unmarshal(data, &page); err != nil {
+		return nil, "", fmt.Errorf("parsing archive JSON from %s: %w", base, err)
+	}
+	if page.Posts == nil {
+		return nil, "", fmt.Errorf("parsing archive JSON from %s: no posts list in the response", base)
+	}
+	return page.Posts, page.NextCursor, nil
 }
 
 // FetchPost returns a single post object by slug (includes body_html for free
