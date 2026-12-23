@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "eu-tenders",
   "cli_name": "eu-tenders-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-22T09:59:19Z",
-  "source_commit": "ef406d4766a233de81c6c39b3959a7bfdcaee407",
+  "version": "2026.12.2",
+  "released_at": "2026-12-23T09:55:17Z",
+  "source_commit": "e27281966925a77d051aee41abfb3366f2bf0fb9",
   "printing_press_version": "4.33.0",
   "run_id": "20261002-164440-b13c3738",
   "changes": [
     {
-      "title": "fix(eu-tenders): stop sync from missing notices while paging",
-      "pr": 2700,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2700",
-      "commit": "ef406d4766a233de81c6c39b3959a7bfdcaee407"
+      "title": "fix(eu-tenders): suggest raising a cap only when a cap ended the sync",
+      "pr": 2705,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2705",
+      "commit": "e27281966925a77d051aee41abfb3366f2bf0fb9"
     }
   ]
 }
