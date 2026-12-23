@@ -27,18 +27,18 @@ func newNovelExecutionsFailuresCmd(flags *rootFlags) *cobra.Command {
 	var maxFetch, limit int
 	var noFetch bool
 	cmd := &cobra.Command{Use: "failures", Short: "See what broke recently, grouped by workflow and failing node, with the latest execution to retry.",
-		Long: "Use this command for \"what broke recently\" and errors grouped by workflow and failing node. Do NOT use it to find workflows that are silent or never run; use 'workflows stale' instead.\n\nReads synced executions (run 'n8n-pp-cli sync --resources executions,workflows' first). Failing node and message come from a local cache; executions not yet cached are fetched once with includeData (bounded by --max-fetch) unless --no-fetch or --data-source local is set. There is no live-only mode: the failure list always comes from the synced store.",
+		Long: "Use this command for \"what broke recently\" and errors grouped by workflow and failing node. Do NOT use it to find workflows that are silent or never run; use 'workflows stale' instead.\n\nOpt-in: reads executions you already synced and needs --data-source auto or local. For routine triage query live instead: 'executions list --status error --limit 5', then 'executions get <id> --include-data true'. Failing node and message come from a local cache; executions not yet cached are fetched once with includeData (bounded by --max-fetch) unless --no-fetch or --data-source local is set. There is no live-only mode: the failure list always comes from the synced store.",
 		Example: strings.Trim(`
-  n8n-pp-cli executions failures --since 24h --agent
-  n8n-pp-cli executions failures --since 7d --workflow 0vB2cZqgHEmb3RKs
-  n8n-pp-cli executions failures --no-fetch`, "\n"),
-		Annotations: map[string]string{"mcp:local-write": "true", "pp:data-source": "auto", "pp:happy-args": "--since=7d;--max-fetch=3", "pp:live-happy-path": "true"},
+  n8n-pp-cli executions failures --since 24h --data-source auto --agent
+  n8n-pp-cli executions failures --since 7d --workflow 0vB2cZqgHEmb3RKs --data-source auto
+  n8n-pp-cli executions failures --no-fetch --data-source local`, "\n"),
+		Annotations: map[string]string{"mcp:local-write": "true", "pp:data-source": "auto", "pp:happy-args": "--since=7d;--max-fetch=3;--data-source=auto", "pp:live-happy-path": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "executions failures")
 			}
 			if flags.dataSource == "live" {
-				return usageErr(fmt.Errorf("executions failures has no live-only mode; it groups synced executions (use --data-source auto or local)"))
+				return usageErr(fmt.Errorf("executions failures groups executions from the opt-in local mirror; for live triage run 'executions list --status error --limit 5' then 'executions get <id> --include-data true', or pass --data-source auto to group data you already synced"))
 			}
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
@@ -56,8 +56,8 @@ func newNovelExecutionsFailuresCmd(flags *rootFlags) *cobra.Command {
 			cutoffText := cutoff.Format("2006-01-02T15:04:05.000Z") // same fixed-millis shape n8n stores, so string comparison is exact
 			result := map[string]any{"since": cutoffText, "total_failures": 0, "groups": []map[string]any{}, "fetched_details": 0, "uncached_remaining": 0}
 			if _, err := os.Stat(dbPath); os.IsNotExist(err) {
-				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: n8n-pp-cli sync --resources executions,workflows --db %s\n", dbPath, dbPath)
-				result["note"] = "no failed executions since " + cutoffText + " in the local store; run n8n-pp-cli sync --resources executions to refresh"
+				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nThe mirror is opt-in. For routine checks query live: %s\n", dbPath, "'executions list --status error --limit 5'")
+				result["note"] = "no failed executions since " + cutoffText + " in the opt-in local mirror; check live with 'executions list --status error --limit 5'"
 				return printFailureOutput(cmd, result, flags, nil)
 			} else if err != nil {
 				return fmt.Errorf("stat local mirror: %w", err)
@@ -226,7 +226,7 @@ func newNovelExecutionsFailuresCmd(flags *rootFlags) *cobra.Command {
 			}
 			result["groups"] = out
 			if len(exs) == 0 {
-				result["note"] = "no failed executions since " + cutoffText + " in the local store; run n8n-pp-cli sync --resources executions to refresh"
+				result["note"] = "no failed executions since " + cutoffText + " in the opt-in local mirror; check live with 'executions list --status error --limit 5'"
 			}
 			return printFailureOutput(cmd, result, flags, out)
 		},

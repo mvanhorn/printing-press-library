@@ -140,7 +140,7 @@ func buildAgentContext(rootCmd *cobra.Command) agentContext {
 		SchemaVersion: agentContextSchemaVersion,
 		CLI: agentContextCLI{
 			Name:        "n8n-pp-cli",
-			Description: "Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.",
+			Description: "Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.",
 			Version:     rootCmd.Version,
 		},
 		Auth: agentContextAuth{

@@ -39,7 +39,7 @@ func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge tim
 		return
 	}
 	if !state.hasState {
-		fmt.Fprintf(w, "hint: local store has not been synced yet. Run '%s' before trusting local results.\n", syncHintCommand)
+		fmt.Fprintf(w, "hint: local mirror has not been synced yet, so local results are incomplete. Use a live read (--data-source live); '%s' is opt-in.\n", syncHintCommand)
 		return
 	}
 	if maxAge <= 0 {
@@ -49,7 +49,7 @@ func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge tim
 	if age <= maxAge {
 		return
 	}
-	fmt.Fprintf(w, "hint: local store data is %s old, older than --max-age=%s. Run '%s' to refresh.\n", syncHintRoundAge(age), maxAge, syncHintCommand)
+	fmt.Fprintf(w, "hint: local store data is %s old, older than --max-age=%s. Use a live read (--data-source live) for current data; '%s' is opt-in.\n", syncHintRoundAge(age), maxAge, syncHintCommand)
 }
 
 func hintIfUnsynced(cmd *cobra.Command, db *store.Store, resourceType string) bool {
@@ -60,7 +60,7 @@ func hintIfUnsynced(cmd *cobra.Command, db *store.Store, resourceType string) bo
 	if err != nil || state.hasState {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has not been synced yet. Run '%s' before trusting local results.\n", syncHintCommand)
+	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local mirror has not been synced yet, so local results are incomplete. Use a live read (--data-source live); '%s' is opt-in.\n", syncHintCommand)
 	return true
 }
 
@@ -76,7 +76,7 @@ func hintIfStale(cmd *cobra.Command, db *store.Store, resourceType string, maxAg
 	if age <= maxAge {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store data is %s old, older than --max-age=%s. Run '%s' to refresh.\n", syncHintRoundAge(age), maxAge, syncHintCommand)
+	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store data is %s old, older than --max-age=%s. Use a live read (--data-source live) for current data; '%s' is opt-in.\n", syncHintRoundAge(age), maxAge, syncHintCommand)
 	return true
 }
 
