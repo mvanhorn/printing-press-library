@@ -9985,6 +9985,12 @@
         "handle": "m91michel",
         "name": "Mathias Michel"
       },
+      "contributors": [
+        {
+          "handle": "imssurya",
+          "name": "Suryaprakash"
+        }
+      ],
       "mcp": {
         "binary": "eu-tenders-pp-mcp",
         "transports": [
