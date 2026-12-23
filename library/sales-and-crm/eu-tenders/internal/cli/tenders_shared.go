@@ -132,9 +132,9 @@ func tedRateLimitBackoff(err error, attempt int) (time.Duration, bool) {
 // pageTED walks TED results with ITERATION pagination, handing each page to
 // onPage. maxNotices and maxPages <= 0 mean no cap. truncated reports that
 // the walk ended with fewer notices than TED's total, because of a cap or
-// because TED stopped returning pages.
+// because TED stopped returning pages; capped tells the two apart.
 func pageTED(ctx context.Context, flags *rootFlags, query string, fields []string, pageSize, maxNotices, maxPages int,
-	onPage func(resp ted.SearchResponse) error) (total int, truncated bool, err error) {
+	onPage func(resp ted.SearchResponse) error) (total int, truncated, capped bool, err error) {
 	if pageSize <= 0 {
 		pageSize = tedPageSize
 	}
@@ -146,7 +146,7 @@ func pageTED(ctx context.Context, flags *rootFlags, query string, fields []strin
 		if maxNotices > 0 {
 			rem := maxNotices - fetched
 			if rem <= 0 {
-				return total, fetched < total, nil
+				return total, fetched < total, true, nil
 			}
 			if rem < batch {
 				batch = rem
@@ -160,7 +160,7 @@ func pageTED(ctx context.Context, flags *rootFlags, query string, fields []strin
 			IterationNextToken: token,
 		})
 		if err != nil {
-			return total, false, err
+			return total, false, false, err
 		}
 		total = resp.TotalNoticeCount
 		if resp.TimedOut && !warned {
@@ -168,16 +168,16 @@ func pageTED(ctx context.Context, flags *rootFlags, query string, fields []strin
 			warned = true
 		}
 		if err := onPage(resp); err != nil {
-			return total, false, err
+			return total, false, false, err
 		}
 		fetched += len(resp.Notices)
 		if resp.IterationNextToken == "" || len(resp.Notices) < batch {
-			return total, fetched < total, nil
+			return total, fetched < total, false, nil
 		}
 		if maxPages > 0 && page >= maxPages {
 			// TED returns a next token even after an exactly full last
 			// page, so the token alone does not prove more notices exist.
-			return total, fetched < total, nil
+			return total, fetched < total, true, nil
 		}
 		token = resp.IterationNextToken
 	}
@@ -189,7 +189,7 @@ func tedSearchNotices(ctx context.Context, flags *rootFlags, query string, field
 		maxNotices = tedPageSize
 	}
 	out := make([]map[string]any, 0)
-	total, _, err := pageTED(ctx, flags, query, fields, tedPageSize, maxNotices, 0, func(resp ted.SearchResponse) error {
+	total, _, _, err := pageTED(ctx, flags, query, fields, tedPageSize, maxNotices, 0, func(resp ted.SearchResponse) error {
 		out = append(out, resp.Notices...)
 		return nil
 	})
