@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "drop-tail-and-dead-helpers",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-031030-579ba170",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Removed the generated tail command (deleted internal/cli/tail.go and its root.go registration) and four unused helpers (requiredInputWaived, hasChangedLocalFlags, retainCLIQueryParams, retainExplicitQueryParams).",
+  "reason": "OSRM is a stateless routing API with no resource tail could poll, so the command could only error and verify scored it critical; the helpers had no callers.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/cli/helpers.go",
+    "internal/cli/which.go"
+  ]
+}
