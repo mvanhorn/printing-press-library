@@ -1,0 +1,218 @@
+{
+  "api_name": "noaa-tides",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "noaa_coops",
+      "url": "https://github.com/GClunies/noaa_coops",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "NOAA-Tides-And-Currents-MCP",
+      "url": "https://github.com/RyanCardin15/NOAA-Tides-And-Currents-MCP",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T11:57:08Z",
+  "novel_features": [
+    {
+      "name": "Nearest-place tide answer",
+      "command": "tides near",
+      "description": "Get the next highs and lows at the closest tide station to a coordinate, with station name and distance.",
+      "rationale": "Joins a locally synced station table with live predictions.",
+      "example": "noaa-tides-pp-cli tides near --lat 38.0 --lon -122.97 --date tomorrow --agent",
+      "why_it_matters": "Answers 'when is low tide near X' without knowing a station ID.",
+      "group": "Computed tide and current windows"
+    },
+    {
+      "name": "Tide threshold windows",
+      "command": "tides window",
+      "description": "List the time windows when predicted water is below (or above) a height, with start, end, duration and extreme.",
+      "rationale": "Interpolates 6-minute predictions into contiguous windows no endpoint returns.",
+      "example": "noaa-tides-pp-cli tides window 9415020 --below 0 --days 7 --agent",
+      "why_it_matters": "Use it to plan tidepooling, launches, or clearance under a height.",
+      "group": "Computed tide and current windows"
+    },
+    {
+      "name": "Slack-water windows",
+      "command": "currents slack",
+      "description": "Find slack-water windows at a current station and what flood or ebb follows.",
+      "rationale": "Computes durations under a speed threshold from 6-minute current predictions.",
+      "example": "noaa-tides-pp-cli currents slack SFB1201 --max-speed 0.5 --days 3 --agent",
+      "why_it_matters": "Use it to time a crossing or dive around slack current.",
+      "group": "Computed tide and current windows"
+    },
+    {
+      "name": "Surge residual",
+      "command": "surge",
+      "description": "Observed minus predicted water level over any date range, with peak residual and when it happened.",
+      "rationale": "Joins two products and splits long ranges under per-request limits.",
+      "example": "noaa-tides-pp-cli surge 9414290 --begin 2024-01-01 --end 2024-02-15 --agent",
+      "why_it_matters": "Use it to quantify storm surge or anomalies after an event.",
+      "group": "Cross-product joins"
+    },
+    {
+      "name": "Conditions snapshot",
+      "command": "conditions",
+      "description": "Latest water level, prediction, residual, wind, air and water temperature, and pressure at a station in one object.",
+      "rationale": "Fans out across products and skips ones the station lacks.",
+      "example": "noaa-tides-pp-cli conditions 9414290 --agent",
+      "why_it_matters": "Use it for a one-call 'what is the water doing now' answer.",
+      "group": "Cross-product joins"
+    },
+    {
+      "name": "Flood outlook",
+      "command": "flood outlook",
+      "description": "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds.",
+      "rationale": "Joins Metadata API flood levels with Data API high/low predictions.",
+      "example": "noaa-tides-pp-cli flood outlook 9414290 --days 14 --agent",
+      "why_it_matters": "Use it to spot king-tide flooding risk ahead of time.",
+      "group": "Cross-product joins"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Nearest-place tide answer",
+      "command": "tides near",
+      "description": "Get the next highs and lows at the closest tide station to a coordinate, with station name and distance.",
+      "rationale": "Joins a locally synced station table with live predictions.",
+      "example": "noaa-tides-pp-cli tides near --lat 38.0 --lon -122.97 --date tomorrow --agent",
+      "why_it_matters": "Answers 'when is low tide near X' without knowing a station ID.",
+      "group": "Computed tide and current windows"
+    },
+    {
+      "name": "Tide threshold windows",
+      "command": "tides window",
+      "description": "List the time windows when predicted water is below (or above) a height, with start, end, duration and extreme.",
+      "rationale": "Interpolates 6-minute predictions into contiguous windows no endpoint returns.",
+      "example": "noaa-tides-pp-cli tides window 9415020 --below 0 --days 7 --agent",
+      "why_it_matters": "Use it to plan tidepooling, launches, or clearance under a height.",
+      "group": "Computed tide and current windows"
+    },
+    {
+      "name": "Slack-water windows",
+      "command": "currents slack",
+      "description": "Find slack-water windows at a current station and what flood or ebb follows.",
+      "rationale": "Computes durations under a speed threshold from 6-minute current predictions.",
+      "example": "noaa-tides-pp-cli currents slack SFB1201 --max-speed 0.5 --days 3 --agent",
+      "why_it_matters": "Use it to time a crossing or dive around slack current.",
+      "group": "Computed tide and current windows"
+    },
+    {
+      "name": "Surge residual",
+      "command": "surge",
+      "description": "Observed minus predicted water level over any date range, with peak residual and when it happened.",
+      "rationale": "Joins two products and splits long ranges under per-request limits.",
+      "example": "noaa-tides-pp-cli surge 9414290 --begin 2024-01-01 --end 2024-02-15 --agent",
+      "why_it_matters": "Use it to quantify storm surge or anomalies after an event.",
+      "group": "Cross-product joins"
+    },
+    {
+      "name": "Conditions snapshot",
+      "command": "conditions",
+      "description": "Latest water level, prediction, residual, wind, air and water temperature, and pressure at a station in one object.",
+      "rationale": "Fans out across products and skips ones the station lacks.",
+      "example": "noaa-tides-pp-cli conditions 9414290 --agent",
+      "why_it_matters": "Use it for a one-call 'what is the water doing now' answer.",
+      "group": "Cross-product joins"
+    },
+    {
+      "name": "Flood outlook",
+      "command": "flood outlook",
+      "description": "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds.",
+      "rationale": "Joins Metadata API flood levels with Data API high/low predictions.",
+      "example": "noaa-tides-pp-cli flood outlook 9414290 --days 14 --agent",
+      "why_it_matters": "Use it to spot king-tide flooding risk ahead of time.",
+      "group": "Cross-product joins"
+    }
+  ],
+  "narrative": {
+    "display_name": "NOAA Tides \u0026 Currents",
+    "headline": "NOAA tide predictions, water levels, currents and weather sensor data from the terminal, plus tide windows, slack water, surge and flood checks the API does not compute.",
+    "value_prop": "Every CO-OPS Data API product and Metadata API station endpoint as typed, keyless commands that split long date ranges under NOAA's per-request limits. On top: tides near finds the closest station to a coordinate, tides window and currents slack turn predictions into usable time windows, and surge, conditions and flood outlook join products the API serves separately.",
+    "quickstart": [
+      {
+        "command": "noaa-tides-pp-cli doctor --dry-run",
+        "comment": "Confirm the CLI is installed; no key is needed"
+      },
+      {
+        "command": "noaa-tides-pp-cli stations near --lat 37.81 --lon -122.47 --type tidepredictions --limit 3",
+        "comment": "Find tide stations near a coordinate; the station list is cached locally for a week"
+      },
+      {
+        "command": "noaa-tides-pp-cli tides near --lat 37.81 --lon -122.47",
+        "comment": "Next highs and lows at the closest station"
+      },
+      {
+        "command": "noaa-tides-pp-cli conditions 9414290",
+        "comment": "What the water and weather are doing now at San Francisco"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Range Limit Exceeded error from NOAA",
+        "fix": "Use the CLI's --begin-date/--end-date flags; the CLI splits ranges, or shorten the range for one-minute data (4 days)"
+      },
+      {
+        "symptom": "No data was found / station is not valid",
+        "fix": "Check the station supports that product with noaa-tides-pp-cli stations products \u003cid\u003e"
+      },
+      {
+        "symptom": "tides near or stations near returns an unexpected or stale station",
+        "fix": "Rerun with --refresh to fetch the NOAA station catalog again"
+      }
+    ],
+    "when_to_use": "Use for US coastal tide predictions, observed water levels, tidal currents, and station weather sensors from NOAA CO-OPS, and for questions like next low tide near a place, slack water timing, surge residuals, or flood threshold checks.",
+    "anti_triggers": [
+      "Marine forecasts, waves, or swell (use a weather or surf forecast source)",
+      "Non-US tide stations NOAA does not operate",
+      "Official navigation decisions that require NOAA's published tide tables or chart products"
+    ],
+    "recipes": [
+      {
+        "title": "Minus tides this week",
+        "command": "noaa-tides-pp-cli tides window 9415020 --below 0 --days 7 --agent",
+        "explanation": "Every window this week when predicted water at Point Reyes is below 0 ft MLLW, with duration and lowest value."
+      },
+      {
+        "title": "Slack before a Golden Gate crossing",
+        "command": "noaa-tides-pp-cli currents slack SFB1201 --max-speed 0.5 --days 2 --agent",
+        "explanation": "Slack windows and the flood or ebb that follows."
+      },
+      {
+        "title": "Narrow station metadata",
+        "command": "noaa-tides-pp-cli stations get 9414290 --agent --select name,lat,lng,state",
+        "explanation": "Keep only the fields you need from the large station record."
+      },
+      {
+        "title": "Storm surge after an event",
+        "command": "noaa-tides-pp-cli surge 9414290 --begin 2024-01-01 --end 2024-02-15 --agent",
+        "explanation": "Peak, low, mean and latest residual with timestamps across a range longer than NOAA's 31-day limit; add --series for every 6-minute point."
+      }
+    ],
+    "trigger_phrases": [
+      "when is low tide",
+      "tide times at",
+      "slack water at",
+      "storm surge at station",
+      "use noaa-tides",
+      "run noaa-tides-pp-cli"
+    ]
+  },
+  "homepage": "https://tidesandcurrents.noaa.gov"
+}

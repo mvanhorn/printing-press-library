@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T12:51:07.012648Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "noaa-tides",
+  "display_name": "NOAA Tides \u0026 Currents",
+  "cli_name": "noaa-tides-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_source": "official",
+  "spec_checksum": "sha256:84579dc8132a6ac17d0dd94369f99ad9be06e84c8031217e6b302775c34354fd",
+  "run_id": "20261205-035245-694fd8c7",
+  "category": "other",
+  "regions": [
+    "US"
+  ],
+  "api_language": "en",
+  "description": "NOAA tide predictions, water levels, currents and weather sensor data from the terminal, plus tide windows, slack water, surge and flood checks the API does not compute.",
+  "homepage": "https://tidesandcurrents.noaa.gov",
+  "mcp_binary": "noaa-tides-pp-mcp",
+  "mcp_tool_count": 30,
+  "mcp_public_tool_count": 30,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Nearest-place tide answer",
+      "command": "tides near",
+      "description": "Get the next highs and lows at the closest tide station to a coordinate, with station name and distance."
+    },
+    {
+      "name": "Tide threshold windows",
+      "command": "tides window",
+      "description": "List the time windows when predicted water is below (or above) a height, with start, end, duration and extreme."
+    },
+    {
+      "name": "Slack-water windows",
+      "command": "currents slack",
+      "description": "Find slack-water windows at a current station and what flood or ebb follows."
+    },
+    {
+      "name": "Surge residual",
+      "command": "surge",
+      "description": "Observed minus predicted water level over any date range, with peak residual and when it happened."
+    },
+    {
+      "name": "Conditions snapshot",
+      "command": "conditions",
+      "description": "Latest water level, prediction, residual, wind, air and water temperature, and pressure at a station in one object."
+    },
+    {
+      "name": "Flood outlook",
+      "command": "flood outlook",
+      "description": "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Nearest-place tide answer",
+      "command": "tides near",
+      "description": "Get the next highs and lows at the closest tide station to a coordinate, with station name and distance."
+    },
+    {
+      "name": "Tide threshold windows",
+      "command": "tides window",
+      "description": "List the time windows when predicted water is below (or above) a height, with start, end, duration and extreme."
+    },
+    {
+      "name": "Slack-water windows",
+      "command": "currents slack",
+      "description": "Find slack-water windows at a current station and what flood or ebb follows."
+    },
+    {
+      "name": "Surge residual",
+      "command": "surge",
+      "description": "Observed minus predicted water level over any date range, with peak residual and when it happened."
+    },
+    {
+      "name": "Conditions snapshot",
+      "command": "conditions",
+      "description": "Latest water level, prediction, residual, wind, air and water temperature, and pressure at a station in one object."
+    },
+    {
+      "name": "Flood outlook",
+      "command": "flood outlook",
+      "description": "Upcoming predicted highs compared against the station's minor, moderate and major flood thresholds."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 66,
+    "total": 66,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 91,
+      "grade": "A",
+      "total": 91
+    }
+  }
+}
