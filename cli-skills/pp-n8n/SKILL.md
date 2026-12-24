@@ -1,6 +1,6 @@
 ---
 name: pp-n8n
-description: "Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed. Trigger phrases: `what n8n workflows are failing`, `which workflows use this credential`, `diff this workflow against prod`, `list my n8n workflows`, `use n8n`, `run n8n-pp-cli`."
+description: "Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror. Trigger phrases: `what n8n workflows are failing`, `which workflows use this credential`, `diff this workflow against prod`, `list my n8n workflows`, `use n8n`, `run n8n-pp-cli`."
 author: "Mini"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
@@ -42,7 +42,7 @@ go install github.com/mvanhorn/printing-press-library/library/developer-tools/n8
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-Manage workflows, executions, credentials, data tables, projects, and more on any self-hosted or cloud n8n instance. Sync once and get offline search, failure triage with 'executions failures', cross-workflow usage lookups with 'workflows uses', and node-level diffs between instances with 'workflows diff'.
+Manage workflows, executions, credentials, data tables, projects, and more on any self-hosted or cloud n8n instance. Reads go straight to the live API and write no local mirror. Compare workflows node by node across instances with 'workflows diff'.
 
 ## When to Use This CLI
 
@@ -57,31 +57,31 @@ Do not use this CLI for:
 
 ## Unique Capabilities
 
-> The local-store commands (`workflows uses`, `workflows stale`, `credentials usage`, `executions failures`) read the synced mirror. Run `n8n-pp-cli sync --resources workflows,executions,credentials` first and re-sync to refresh.
+> **Live first.** `sync`, `search`, `analytics`, `workflows uses`, `workflows stale`, `credentials usage`, and `executions failures` use an optional local SQLite mirror. Nothing creates or refreshes it by default. Mirroring execution history can take many gigabytes, so do not run `sync` for routine work; use the live recipes instead. Build a mirror only when the user asks for offline or bulk analysis, then pass `--data-source local`.
 
 ### Operations triage
 - **`executions failures`** — See what broke recently, grouped by workflow and failing node, with the latest execution to retry.
 
-  _Reach for this first when asked what is failing in n8n instead of paging through executions one by one._
+  _Only for data already synced on request. For "what is failing", use the live Morning failure triage recipe._
 
   ```bash
-  n8n-pp-cli executions failures --since 24h --agent
+  n8n-pp-cli executions failures --since 24h --data-source auto --agent
   ```
 - **`workflows stale`** — Find active workflows with no recent successful run, workflows that never ran, and active workflows without an error workflow.
 
-  _Use for hygiene sweeps to catch silently dead automations._
+  _Only for data already synced on request. For one workflow, use the live Last successful run recipe._
 
   ```bash
-  n8n-pp-cli workflows stale --days 7 --agent
+  n8n-pp-cli workflows stale --days 7 --data-source local --agent
   ```
 
 ### Cross-workflow insight
 - **`workflows uses`** — Find every workflow and node that uses a credential, node type, webhook path, variable, or sub-workflow.
 
-  _Use before rotating a credential, retiring a webhook, or editing a shared sub-workflow to know the blast radius._
+  _Only for data already synced on request. For routine checks, use the live Blast radius recipe._
 
   ```bash
-  n8n-pp-cli workflows uses --node-type n8n-nodes-base.slack --agent
+  n8n-pp-cli workflows uses --node-type n8n-nodes-base.slack --data-source local --agent
   ```
 - **`workflows diff`** — Compare a workflow across two instances or two saved versions at the node and connection level, ignoring layout noise.
 
@@ -92,10 +92,10 @@ Do not use this CLI for:
   ```
 - **`credentials usage`** — List unused credentials, credentials many workflows depend on, and workflow references to credentials that no longer exist.
 
-  _Use before credential rotation or client handoff cleanup._
+  _Only for data already synced on request. For routine checks, use the live Blast radius recipe._
 
   ```bash
-  n8n-pp-cli credentials usage --unused --agent
+  n8n-pp-cli credentials usage --unused --data-source local --agent
   ```
 
 ### Agent-native plumbing
@@ -328,9 +328,9 @@ Do not use this CLI for:
 
 ## Freshness Contract
 
-This printed CLI owns bounded freshness only for registered store-backed read command paths. In `--data-source auto` mode, those paths check `sync_state` and may run a bounded refresh before reading local data. `--data-source local` never refreshes. `--data-source live` reads the API and does not mutate the local store. Set `N8N_NO_AUTO_REFRESH=1` to skip the freshness hook without changing source selection.
+Reads default to `--data-source live`: they call the API and never create, refresh, or write the local mirror. The mirror is opt-in. `--data-source auto` also calls the API, but refreshes stale mirrored resources first, stores what it reads, and falls back to the mirror when the API is unreachable. `--data-source local` reads only data you already synced. Set `N8N_NO_AUTO_REFRESH=1` to skip the refresh in `auto` mode.
 
-Covered paths:
+Paths `auto` mode may refresh:
 
 - `n8n-pp-cli community-packages`
 - `n8n-pp-cli credential-type-policies`
@@ -383,18 +383,31 @@ n8n-pp-cli which "<capability in your own words>"
 ### Morning failure triage
 
 ```bash
-n8n-pp-cli executions failures --since 24h --agent
+n8n-pp-cli executions list --status error --limit 5 --agent --select id,workflowId,status,startedAt
+n8n-pp-cli executions list --status crashed --limit 5 --agent --select id,workflowId,status,startedAt
+n8n-pp-cli executions get 9001 --include-data true --no-cache --agent --select id,workflowId,status,startedAt,data.resultData.lastNodeExecuted,data.resultData.error.message
 ```
 
-Groups error executions by workflow and failing node so one broken credential shows as one row.
+List a few recent failures live, then open one by ID for its failing node and message. Add `--started-after <ISO timestamp>` or `--workflow-id <id>` to narrow the list. Never pass `--all` to `executions list`. `--no-cache` keeps the full run data out of the on-disk response cache.
 
 ### Blast radius before rotating a credential
 
 ```bash
-n8n-pp-cli workflows uses --credential 'Slack Bot' --agent
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+n8n-pp-cli workflows list --all --exclude-pinned-data true --no-cache --agent --select id,name,active,nodes.name,nodes.type,nodes.credentials >"$tmp" || exit "$?"
+jq -c --arg cred 'Slack Bot' '.results[] | . as $w | .nodes[]? | select(any(.credentials[]?; .name == $cred or .id == $cred)) | {workflow_id: $w.id, workflow: $w.name, active: $w.active, node: .name}' "$tmp"
 ```
 
-Lists every workflow and node that references the credential.
+Lists every workflow node that references the credential, by name or ID. To check a node type, filter on `.type`. To check a webhook path, variable, or sub-workflow, add `nodes.parameters` to `--select` and filter on that.
+
+### Last successful run of a workflow
+
+```bash
+n8n-pp-cli executions list --workflow-id 0vB2cZqgHEmb3RKs --status success --limit 1 --agent --select id,startedAt
+```
+
+An empty `results` means no successful run is retained on the instance.
 
 ### Narrow a large workflow payload
 
@@ -436,7 +449,7 @@ Global format flags share one contract on promoted, novel, sync, and `--deliver`
   n8n-pp-cli credentials list --agent --select createdAt,id,name
   ```
 - **Previewable** — `--dry-run` shows the request without sending
-- **Offline-friendly** — sync/search commands can use the local SQLite store when available
+- **Live by default** — reads call the API and write no local mirror; the mirror is opt-in
 - **Non-interactive** — never prompts, every input is a flag
 - **Explicit confirmation** — `--agent` does not imply `--yes`; pass `--yes` separately only after the target, arguments, and side effects are clear
 - **Explicit retries** — use `--idempotent` only when an already-existing create should count as success, and use `--ignore-missing` only when a missing delete target should count as success
@@ -598,7 +611,7 @@ Graceful degradation: if `learnings confirm` is an unknown command, you are driv
 - `similar_shape_different_entity:<canonical>` (top-level): a structurally matching row exists but its canonical entity differs from the live query's. Treated as cold start; the warning carries the conflicting canonical as a hint, but the row is NOT promoted into Results.
 - `ambiguous_alias` (top-level): a single query entity resolved to multiple canonicals (e.g., "Cards" → Arizona Cardinals + St. Louis Cardinals). Surface the ambiguity from context before committing to a resource.
 - `candidates_present` (top-level): the envelope carries a `candidates` section. Handle it via the candidates branch in Step 2 before anything else.
-- `lookup_refresh_available` (top-level): an entity in the query has no lookup row yet, but synced data could provide one. Run `n8n-pp-cli sync` to refresh entity lookups.
+- `lookup_refresh_available` (top-level): an entity in the query has no lookup row yet, but synced data could provide one. Resolve the entity with a live read; do not sync just to clear this warning.
 - Top-level `no_learnings_for_query_family`: the table had no rows above the Jaccard floor. Pure cold start.
 
 ### Step 4: `teach &` after finalizing your response - always
