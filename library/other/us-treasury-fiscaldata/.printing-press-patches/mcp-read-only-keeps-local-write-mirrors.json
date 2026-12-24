@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "mcp-read-only-keeps-local-write-mirrors",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011314-d82c883a",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Under the MCP read-only switch, mirrored commands annotated mcp:local-write (teach, learnings confirmations) survive the final non-read-only sweep, matching the mirror and call-time guards.",
+  "reason": "The final sweep dropped every tool without readOnlyHint, which removed the local-write tools the README and the mirror's own read-only rule promise to keep.",
+  "files": [
+    "internal/mcp/tools.go",
+    "internal/mcp/cobratree/walker.go"
+  ]
+}

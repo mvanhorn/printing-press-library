@@ -1,0 +1,222 @@
+
+=== verify ===
+warning: no servers defined in spec; generated CLI will require base_url in config
+Runtime Verification: <runstate>/slot-17-46600fc1/runs/20261205-011314-d82c883a/working/us-treasury-fiscaldata-pp-cli/us-treasury-fiscaldata-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:tail             static       PASS   PASS     PASS     3/3
+resource-path:export           static       PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+average-interest-rates-trea... write        PASS   PASS     FAIL     2/3
+cash                           read         PASS   PASS     PASS     3/3
+catalog                        write        PASS   PASS     PASS     3/3
+daily-government-account-se... read         PASS   PASS     PASS     3/3
+daily-treasury-statement       read         PASS   PASS     PASS     3/3
+debt                           read         PASS   PASS     PASS     3/3
+debt-to-the-penny              write        PASS   PASS     FAIL     2/3
+deficit                        read         PASS   PASS     PASS     3/3
+delinquent-debt-referral-co... write        PASS   PASS     FAIL     2/3
+doctor                         local        PASS   PASS     PASS     3/3
+electronic-securities-trans... read         PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+fbp-distribution-transactio... read         PASS   PASS     PASS     3/3
+fbp-interest-on-uninvested-... write        PASS   PASS     FAIL     2/3
+fbp-summary-general-ledger-... read         PASS   PASS     PASS     3/3
+fed-credit-similar-maturity... write        PASS   PASS     FAIL     2/3
+federal-investments-program... read         PASS   PASS     PASS     3/3
+federal-investments-program... read         PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+fip-interest-cost-by-fund      write        PASS   PASS     FAIL     2/3
+frn-daily-indexes              read         PASS   PASS     PASS     3/3
+fx                             read         PASS   PASS     PASS     3/3
+gift-contributions-reduce-d... write        PASS   PASS     FAIL     2/3
+historical-debt-outstanding    write        PASS   PASS     FAIL     2/3
+i-bonds-interest-rates         write        PASS   PASS     FAIL     2/3
+interest-expense-debt-outst... write        PASS   PASS     FAIL     2/3
+judgment-fund-report-to-con... write        PASS   PASS     FAIL     2/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+monthly-statement-public-debt  read         PASS   PASS     PASS     3/3
+monthly-treasury-statement     read         PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+qtcb-historical-interest-rates write        PASS   PASS     FAIL     2/3
+recall                         read         PASS   PASS     PASS     3/3
+receipts-by-department         write        PASS   PASS     FAIL     2/3
+record-setting-auction-data    write        PASS   PASS     FAIL     2/3
+redemption-tables              write        PASS   PASS     FAIL     2/3
+revenue-collections-management write        PASS   PASS     FAIL     2/3
+savings-bond-value-files       write        PASS   PASS     FAIL     2/3
+savings-bonds-issues-redemp... read         PASS   PASS     PASS     3/3
+savings-bonds-securities       write        PASS   PASS     FAIL     2/3
+schedules-federal-debt         read         PASS   PASS     PASS     3/3
+schedules-federal-debt-daily   read         PASS   PASS     PASS     3/3
+search                         data-layer   PASS   PASS     PASS     3/3
+slgs-daily-rate-table          read         PASS   PASS     PASS     3/3
+slgs-securities                write        PASS   PASS     FAIL     2/3
+slgs-securities-program-stats  read         PASS   PASS     FAIL     2/3
+ssa-title-xii-advance-activ... write        PASS   PASS     FAIL     2/3
+status-report-government-go... read         PASS   PASS     FAIL     2/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+tail                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+tips-cpi-data                  read         PASS   PASS     PASS     3/3
+top-treasury-offset-program    write        PASS   PASS     FAIL     2/3
+treasury-bulletin              read         PASS   PASS     PASS     3/3
+treasury-bulletin-trust-funds  read         PASS   PASS     PASS     3/3
+treasury-certified-interest... read         PASS   PASS     PASS     3/3
+treasury-certified-interest... read         PASS   PASS     PASS     3/3
+treasury-certified-interest... read         PASS   PASS     PASS     3/3
+treasury-certified-interest... write        PASS   PASS     FAIL     2/3
+treasury-managed-accounts      read         PASS   PASS     PASS     3/3
+treasury-report-on-receivables write        PASS   PASS     FAIL     2/3
+treasury-reporting-rates-ex... read         PASS   PASS     PASS     3/3
+treasury-securities-auction... read         PASS   PASS     PASS     3/3
+treasury-securities-buybacks   read         PASS   PASS     PASS     3/3
+u-s-government-financial-re... read         PASS   PASS     PASS     3/3
+unemployment-trust-fund-yields write        PASS   PASS     FAIL     2/3
+unemployment-trust-funds-re... read         PASS   PASS     PASS     3/3
+upcoming-auctions              read         PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS catalog fields
+  PASS fx rate
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+
+Data Pipeline: SKIP (no syncable resources declared)
+Pass Rate: 100% (89/89 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 9 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-17-46600fc1/runs/20261205-011314-d82c883a/working/us-treasury-fiscaldata-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/slot-17-46600fc1/runs/20261205-011314-d82c883a/research/us-treasury-fiscaldata-spec.yaml overridden by bundled <runstate>/slot-17-46600fc1/runs/20261205-011314-d82c883a/working/us-treasury-fiscaldata-pp-cli/spec.json
+warning: no servers defined in spec; generated CLI will require base_url in config
+Dogfood Report: us-treasury-fiscaldata-pp-cli
+================================
+
+Path Validity:     0/0 valid (N/A)
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    3 dead (WARN)
+  - endpointPositionalArgs (defined, never called)
+  - hasChangedLocalFlags (defined, never called)
+  - requiredInputWaived (defined, never called)
+
+Data Pipeline:     PARTIAL
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: uses generic Search only or direct SQL
+  Domain tables: 4
+
+Examples:          10/10 commands have examples (PASS)
+
+Novel Features:    6/6 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: WARN
+  - 3 dead helper functions found
+  - defaultSyncResources empty: sync command is a runtime no-op; store-dependent novel commands have no advertised population path
+
+=== workflow-verify ===
+Workflow Verification: us-treasury-fiscaldata-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== us-treasury-fiscaldata-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: us-treasury-fiscaldata
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       8/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          8/10
+  MCP Desc Quality     N/A
+  MCP Token Efficiency N/A
+  MCP Remote Transport 10/10
+  MCP Tool Design      10/10
+  MCP Surface Strategy 10/10
+  Local Cache          10/10
+  Cache Freshness      10/10
+  Breadth              10/10
+  Vision               10/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           N/A
+  Auth Protocol           N/A
+  Data Pipeline Integrity 10/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               2/5
+
+  Total: 93/100 - Grade A
+  Denominator: infrastructure 180, domain 30
+  Note: omitted from denominator: mcp_description_quality, mcp_token_efficiency, path_validity, auth_protocol, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: pass
+  Passed: 6/6  (100% pass rate, 0 skipped)
+
+Gaps:
+  - MCP: 186 tools (186 public, 0 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         38.901s
+  validate-narrative  PASS    0         1.544s
+  dogfood           PASS    0         33.121s
+  workflow-verify   PASS    0         74ms
+  apify-audit       PASS    0         258ms
+  verify-skill      PASS    0         44.598s
+  scorecard         PASS    0         9.748s
+
+Verdict: PASS (7/7 legs passed)
