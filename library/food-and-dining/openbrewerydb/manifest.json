@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "openbrewerydb-pp-mcp",
+  "display_name": "Open Brewery DB",
+  "version": "0.1.0",
+  "description": "Find breweries by place, type or radius, with real distances, crawl routes and an offline copy of the whole dataset.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/openbrewerydb-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/openbrewerydb-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
