@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "geo-api-gouv-csv-array-params",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-013824-e8c89b18",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Array query params (fields, zone, type) are sent as one csv value on CLI and MCP paths.",
+  "reason": "The spec declares collectionFormat: csv, but the generator emitted exploded form arrays (fields=nom&fields=code).",
+  "files": ["internal/cli/communes_list.go", "internal/mcp/tools.go", "internal/cli/geo_review_fixes_test.go", "internal/mcp/csv_array_test.go"],
+  "call_sites": ["appendArrayQueryParam(path, \"fields\", flagFields, \"form\", false)"],
+  "validated_outcome": "dry-run shows GET /communes?fields=nom%2Ccode; TestNoExplodedFormArraysInGeneratedCallers guards every caller."
+}
