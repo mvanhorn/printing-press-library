@@ -1,0 +1,725 @@
+{
+  "api_name": "mastodon",
+  "base_url": "https://mastodon.social",
+  "description": "Read the public fediverse from any Mastodon instance with no account, plus cross-instance trends, thread trees and hashtag momentum.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "accounts_endorsements",
+      "description": "Accounts this account endorses on its profile. Required: id. Returns array of Account.",
+      "method": "GET",
+      "path": "/api/v1/accounts/{id}/endorsements",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Account ID (use accounts lookup to resolve a handle)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "accounts_featured-tags",
+      "description": "Hashtags the account features on its profile. Required: id. Returns array of FeaturedTag.",
+      "method": "GET",
+      "path": "/api/v1/accounts/{id}/featured_tags",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Account ID (use accounts lookup to resolve a handle)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "accounts_followers",
+      "description": "Accounts following this account. Required: id. Optional: limit, max_id. Returns array of Account.",
+      "method": "GET",
+      "path": "/api/v1/accounts/{id}/followers",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Account ID (use accounts lookup to resolve a handle)",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 40, max 80)"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        }
+      ]
+    },
+    {
+      "name": "accounts_following",
+      "description": "Accounts this account follows. Required: id. Optional: limit, max_id. Returns array of Account.",
+      "method": "GET",
+      "path": "/api/v1/accounts/{id}/following",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Account ID (use accounts lookup to resolve a handle)",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 40, max 80)"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        }
+      ]
+    },
+    {
+      "name": "accounts_get",
+      "description": "Get an account by ID. Required: id. Returns the Account.",
+      "method": "GET",
+      "path": "/api/v1/accounts/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Account ID (use accounts lookup to resolve a handle)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "accounts_lookup",
+      "description": "Resolve a handle (user or user@domain) to an account. Required: acct. Returns the Account.",
+      "method": "GET",
+      "path": "/api/v1/accounts/lookup",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "acct",
+          "type": "string",
+          "location": "query",
+          "description": "Handle, e.g. Gargron or user@fosstodon.org",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "accounts_statuses",
+      "description": "Public statuses posted by an account. Required: id. Optional: limit, exclude_replies, exclude_reblogs (plus 6 more). Returns array of Status.",
+      "method": "GET",
+      "path": "/api/v1/accounts/{id}/statuses",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Account ID (use accounts lookup to resolve a handle)",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 20, max 40)"
+        },
+        {
+          "name": "exclude_replies",
+          "type": "bool",
+          "location": "query",
+          "description": "Skip replies"
+        },
+        {
+          "name": "exclude_reblogs",
+          "type": "bool",
+          "location": "query",
+          "description": "Skip boosts"
+        },
+        {
+          "name": "pinned",
+          "type": "bool",
+          "location": "query",
+          "description": "Only pinned statuses"
+        },
+        {
+          "name": "only_media",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses with media"
+        },
+        {
+          "name": "tagged",
+          "type": "string",
+          "location": "query",
+          "description": "Only statuses using this hashtag"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        },
+        {
+          "name": "since_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results newer than this ID"
+        },
+        {
+          "name": "min_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results immediately newer than this ID"
+        }
+      ]
+    },
+    {
+      "name": "custom-emojis_list",
+      "description": "List custom emojis. Returns array of CustomEmoji.",
+      "method": "GET",
+      "path": "/api/v1/custom_emojis",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "directory_list",
+      "description": "List accounts in the profile directory. Optional: limit, offset, order (plus 1 more). Returns array of Account.",
+      "method": "GET",
+      "path": "/api/v1/directory",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 40, max 80)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Skip the first N accounts"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "Sort order"
+        },
+        {
+          "name": "local",
+          "type": "bool",
+          "location": "query",
+          "description": "Only accounts from this instance"
+        }
+      ]
+    },
+    {
+      "name": "discover_query",
+      "description": "Search accounts and hashtags by text. Required: q. Optional: type, limit, offset. Returns the SearchResults.",
+      "method": "GET",
+      "path": "/api/v2/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Search text",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Limit to one result type"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 20, max 40)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Skip the first N results"
+        }
+      ]
+    },
+    {
+      "name": "instance_activity",
+      "description": "Weekly statuses, logins and registrations for the last 12 weeks. Returns array of Activity.",
+      "method": "GET",
+      "path": "/api/v1/instance/activity",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_domain-blocks",
+      "description": "Domains this instance has publicly moderated. Returns array of DomainBlock.",
+      "method": "GET",
+      "path": "/api/v1/instance/domain_blocks",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_extended-description",
+      "description": "Extended server description (HTML). Returns the ExtendedDescription.",
+      "method": "GET",
+      "path": "/api/v1/instance/extended_description",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_get",
+      "description": "Instance metadata: domain, version, usage, registrations, contact. Returns the Instance.",
+      "method": "GET",
+      "path": "/api/v2/instance",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_peers",
+      "description": "Domains this instance has federated with. Returns array of string.",
+      "method": "GET",
+      "path": "/api/v1/instance/peers",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_privacy-policy",
+      "description": "Privacy policy (HTML). Returns the PrivacyPolicy.",
+      "method": "GET",
+      "path": "/api/v1/instance/privacy_policy",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_rules",
+      "description": "Server rules. Returns array of Rule.",
+      "method": "GET",
+      "path": "/api/v1/instance/rules",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_terms-of-service",
+      "description": "Current terms of service (HTML). Returns the TermsOfService.",
+      "method": "GET",
+      "path": "/api/v1/instance/terms_of_service",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "instance_translation-languages",
+      "description": "Supported translation language pairs. Returns the TranslationLanguages.",
+      "method": "GET",
+      "path": "/api/v1/instance/translation_languages",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "oembed_get",
+      "description": "oEmbed embed HTML and metadata for a status URL. Required: url. Optional: maxwidth, maxheight. Returns the OEmbed.",
+      "method": "GET",
+      "path": "/api/oembed",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "url",
+          "type": "string",
+          "location": "query",
+          "description": "Status URL",
+          "required": true
+        },
+        {
+          "name": "maxwidth",
+          "type": "int",
+          "location": "query",
+          "description": "Max embed width"
+        },
+        {
+          "name": "maxheight",
+          "type": "int",
+          "location": "query",
+          "description": "Max embed height"
+        }
+      ]
+    },
+    {
+      "name": "statuses_context",
+      "description": "Ancestors and descendants of a status (raw thread arrays). Required: id. Returns the Context.",
+      "method": "GET",
+      "path": "/api/v1/statuses/{id}/context",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Status ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "statuses_favourited-by",
+      "description": "Accounts that favourited a status. Required: id. Optional: limit, max_id. Returns array of Account.",
+      "method": "GET",
+      "path": "/api/v1/statuses/{id}/favourited_by",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Status ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 40, max 80)"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        }
+      ]
+    },
+    {
+      "name": "statuses_get",
+      "description": "Get a status by ID. Required: id. Returns the Status.",
+      "method": "GET",
+      "path": "/api/v1/statuses/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Status ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "statuses_history",
+      "description": "Edit history of a status. Required: id. Returns array of StatusEdit.",
+      "method": "GET",
+      "path": "/api/v1/statuses/{id}/history",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Status ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "statuses_reblogged-by",
+      "description": "Accounts that boosted a status. Required: id. Optional: limit, max_id. Returns array of Account.",
+      "method": "GET",
+      "path": "/api/v1/statuses/{id}/reblogged_by",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Status ID",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 40, max 80)"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        }
+      ]
+    },
+    {
+      "name": "tags_get",
+      "description": "Hashtag info with 7-day usage history. Required: name. Returns the Tag.",
+      "method": "GET",
+      "path": "/api/v1/tags/{name}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "location": "path",
+          "description": "Hashtag without the leading #",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "timelines_public",
+      "description": "Public timeline (some instances, including mastodon.social, require login for this). Optional: local, remote, only_media (plus 4 more). Returns array of Status.",
+      "method": "GET",
+      "path": "/api/v1/timelines/public",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "local",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses from this instance"
+        },
+        {
+          "name": "remote",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses from other instances"
+        },
+        {
+          "name": "only_media",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses with media"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 20, max 40)"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        },
+        {
+          "name": "since_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results newer than this ID"
+        },
+        {
+          "name": "min_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results immediately newer than this ID"
+        }
+      ]
+    },
+    {
+      "name": "timelines_tag",
+      "description": "Public statuses containing a hashtag. Required: hashtag. Optional: any, all, none (plus 7 more). Returns array of Status.",
+      "method": "GET",
+      "path": "/api/v1/timelines/tag/{hashtag}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "hashtag",
+          "type": "string",
+          "location": "path",
+          "description": "Hashtag without the leading #",
+          "required": true
+        },
+        {
+          "name": "any",
+          "type": "string",
+          "location": "query",
+          "description": "Also include statuses with any of these tags"
+        },
+        {
+          "name": "all",
+          "type": "string",
+          "location": "query",
+          "description": "Require all of these additional tags"
+        },
+        {
+          "name": "none",
+          "type": "string",
+          "location": "query",
+          "description": "Exclude statuses with any of these tags"
+        },
+        {
+          "name": "local",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses from this instance"
+        },
+        {
+          "name": "remote",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses from other instances"
+        },
+        {
+          "name": "only_media",
+          "type": "bool",
+          "location": "query",
+          "description": "Only statuses with media"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 20, max 40)"
+        },
+        {
+          "name": "max_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results older than this ID"
+        },
+        {
+          "name": "since_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results newer than this ID"
+        },
+        {
+          "name": "min_id",
+          "type": "string",
+          "location": "query",
+          "description": "Return results immediately newer than this ID"
+        }
+      ]
+    },
+    {
+      "name": "trends_links",
+      "description": "Trending links (news articles) shared on this instance. Optional: limit, offset. Returns array of Link.",
+      "method": "GET",
+      "path": "/api/v1/trends/links",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 10, max 20)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Skip the first N results"
+        }
+      ]
+    },
+    {
+      "name": "trends_statuses",
+      "description": "Trending statuses (posts) on this instance. Optional: limit, offset. Returns array of Status.",
+      "method": "GET",
+      "path": "/api/v1/trends/statuses",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 20, max 40)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Skip the first N results"
+        }
+      ]
+    },
+    {
+      "name": "trends_tags",
+      "description": "Trending hashtags with 7-day usage history. Optional: limit, offset. Returns array of Tag.",
+      "method": "GET",
+      "path": "/api/v1/trends/tags",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max results (default 10, max 20)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Skip the first N results"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Cross-instance trend compare",
+      "command": "trends compare",
+      "description": "See which hashtags, links or posts are trending on several instances at once, with per-instance rank and shared vs unique flags."
+    },
+    {
+      "name": "Thread tree",
+      "command": "thread",
+      "description": "Read a whole conversation as an indented reply tree with plain text, content warnings and counts."
+    },
+    {
+      "name": "Instance side-by-side",
+      "command": "instance compare",
+      "description": "Compare instances on users, registrations, rules, weekly activity, languages and public domain blocks in one table."
+    },
+    {
+      "name": "Multi-tag pulse",
+      "command": "tags pulse",
+      "description": "Rank hashtags by momentum using their 7-day usage history: totals, today vs average, slope and peak day."
+    },
+    {
+      "name": "Account profile digest",
+      "command": "digest",
+      "description": "Summarize how an account posts: cadence, original/reply/boost mix, top hashtags, linked domains, languages and content-warning count."
+    },
+    {
+      "name": "Tag co-occurrence",
+      "command": "tags cooccur",
+      "description": "Find the hashtags, accounts and link domains that show up alongside a tag in posts you have synced."
+    },
+    {
+      "name": "Post spread map",
+      "command": "spread",
+      "description": "See which instances boosted or favourited a post and who the biggest amplifiers were."
+    }
+  ]
+}
