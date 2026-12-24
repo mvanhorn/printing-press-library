@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "products-stats-excluded-from-default-sync",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034640-7be148d5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Default sync covers currencies, products and products-volume-summary; products-stats is not synced.",
+  "reason": "/products/stats returns one object keyed by product id, so sync stored it as a single opaque row; movers and quote read it live instead.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/channel_workflow.go"
+  ]
+}

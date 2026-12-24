@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "coinbase-exchange-pp-mcp",
+  "display_name": "Coinbase Exchange",
+  "version": "0.1.0",
+  "description": "Keyless Coinbase Exchange market data with local candle history, market movers, book depth and trade flow in one binary.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/coinbase-exchange-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/coinbase-exchange-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
