@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/wikimedia-pageviews-pp-cli
+/wikimedia-pageviews-pp-cli.exe
+/wikimedia-pageviews-pp-mcp
+/wikimedia-pageviews-pp-mcp.exe
+/bin/
+/build/
+/dist/

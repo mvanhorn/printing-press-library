@@ -1,0 +1,1380 @@
+{
+  "api_name": "wikimedia-pageviews",
+  "base_url": "https://wikimedia.org/api/rest_v1",
+  "description": "Wikipedia traffic answers with correct zero handling: summaries, spikes, trending movers, and project health in one command.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [
+    {
+      "name": "User-Agent",
+      "value": "wikimedia-pageviews-pp-cli/0.1.0 (printing-press)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "bytes-difference_absolute-aggregate",
+      "description": "Absolute bytes changed over time for a project. Required: project, editor-type (default: all-editor-types), page-type (default: all-page-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/bytes-difference/absolute/aggregate/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "bytes-difference_absolute-per-page",
+      "description": "Absolute bytes changed over time for one page. Required: project, page-title, editor-type (default: all-editor-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/bytes-difference/absolute/per-page/{project}/{page_title}/{editor_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "page-title",
+          "wire_name": "page_title",
+          "type": "string",
+          "location": "path",
+          "description": "Page title with underscores, e.g. Albert_Einstein",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "bytes-difference_net-aggregate",
+      "description": "Net bytes changed over time for a project. Required: project, editor-type (default: all-editor-types), page-type (default: all-page-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/bytes-difference/net/aggregate/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "bytes-difference_net-per-page",
+      "description": "Net bytes changed over time for one page. Required: project, page-title, editor-type (default: all-editor-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/bytes-difference/net/per-page/{project}/{page_title}/{editor_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "page-title",
+          "wire_name": "page_title",
+          "type": "string",
+          "location": "path",
+          "description": "Page title with underscores, e.g. Albert_Einstein",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edited-pages_aggregate",
+      "description": "Number of edited pages over time. Required: project, editor-type (default: all-editor-types), page-type (default: all-page-types), activity-level (default: all-activity-levels), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/edited-pages/aggregate/{project}/{editor_type}/{page_type}/{activity_level}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "activity-level",
+          "wire_name": "activity_level",
+          "type": "string",
+          "location": "path",
+          "description": "Activity level",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edited-pages_new",
+      "description": "Number of newly created pages over time. Required: project, editor-type (default: all-editor-types), page-type (default: all-page-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/edited-pages/new/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edited-pages_top-by-absolute-bytes-difference",
+      "description": "Top 100 pages by absolute bytes changed. Required: project, editor-type (default: all-editor-types), page-type (default: content), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/edited-pages/top-by-absolute-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edited-pages_top-by-edits",
+      "description": "Top 100 pages by edit count. Required: project, editor-type (default: all-editor-types), page-type (default: content), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/edited-pages/top-by-edits/{project}/{editor_type}/{page_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edited-pages_top-by-net-bytes-difference",
+      "description": "Top 100 pages by net bytes changed. Required: project, editor-type (default: all-editor-types), page-type (default: content), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/edited-pages/top-by-net-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "editors_aggregate",
+      "description": "Number of editors over time. Required: project, editor-type (default: all-editor-types), page-type (default: all-page-types), activity-level (default: all-activity-levels), granularity (default: monthly), start, end.",
+      "method": "GET",
+      "path": "/metrics/editors/aggregate/{project}/{editor_type}/{page_type}/{activity_level}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "activity-level",
+          "wire_name": "activity_level",
+          "type": "string",
+          "location": "path",
+          "description": "Activity level",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "editors_top-by-absolute-bytes-difference",
+      "description": "Top 100 editors by absolute bytes changed. Required: project, editor-type (default: all-editor-types), page-type (default: content), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/editors/top-by-absolute-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "editors_top-by-edits",
+      "description": "Top 100 editors by edit count. Required: project, editor-type (default: all-editor-types), page-type (default: content), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/editors/top-by-edits/{project}/{editor_type}/{page_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "editors_top-by-net-bytes-difference",
+      "description": "Top 100 editors by net bytes changed. Required: project, editor-type (default: all-editor-types), page-type (default: content), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/editors/top-by-net-bytes-difference/{project}/{editor_type}/{page_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edits_aggregate",
+      "description": "Number of edits over time for a project. Required: project, editor-type (default: all-editor-types), page-type (default: all-page-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/edits/aggregate/{project}/{editor_type}/{page_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "page-type",
+          "wire_name": "page_type",
+          "type": "string",
+          "location": "path",
+          "description": "Page type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "edits_per-page",
+      "description": "Number of edits over time for one page. Required: project, page-title, editor-type (default: all-editor-types), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/edits/per-page/{project}/{page_title}/{editor_type}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "page-title",
+          "wire_name": "page_title",
+          "type": "string",
+          "location": "path",
+          "description": "Page title with underscores, e.g. Albert_Einstein",
+          "required": true
+        },
+        {
+          "name": "editor-type",
+          "wire_name": "editor_type",
+          "type": "string",
+          "location": "path",
+          "description": "Editor type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "legacy_pagecounts",
+      "description": "Legacy pagecount time series for a project. Required: project, access-site (default: all-sites), granularity (default: monthly), start, end.",
+      "method": "GET",
+      "path": "/metrics/legacy/pagecounts/aggregate/{project}/{access_site}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "access-site",
+          "wire_name": "access_site",
+          "type": "string",
+          "location": "path",
+          "description": "Access site",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "mediarequests_aggregate",
+      "description": "Media request time series across all files. Required: referer (default: all-referers), media-type (default: all-media-types), agent-type (default: all-agents), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/mediarequests/aggregate/{referer}/{media_type}/{agent}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "referer",
+          "type": "string",
+          "location": "path",
+          "description": "Referer: all-referers, internal, external, unknown, or a project domain",
+          "required": true
+        },
+        {
+          "name": "media-type",
+          "wire_name": "media_type",
+          "type": "string",
+          "location": "path",
+          "description": "Media type",
+          "required": true
+        },
+        {
+          "name": "agent-type",
+          "wire_name": "agent",
+          "type": "string",
+          "location": "path",
+          "description": "Agent type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "mediarequests_per-file",
+      "description": "Media request time series for one file. Required: file-path, referer (default: all-referers), agent-type (default: all-agents), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/mediarequests/per-file/{referer}/{agent}/{file_path}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "file-path",
+          "wire_name": "file_path",
+          "type": "string",
+          "location": "path",
+          "description": "URL-encoded file path, e.g. %2Fwikipedia%2Fcommons%2Fa%2Fa9%2FExample.jpg",
+          "required": true
+        },
+        {
+          "name": "referer",
+          "type": "string",
+          "location": "path",
+          "description": "Referer: all-referers, internal, external, unknown, or a project domain",
+          "required": true
+        },
+        {
+          "name": "agent-type",
+          "wire_name": "agent",
+          "type": "string",
+          "location": "path",
+          "description": "Agent type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "mediarequests_top",
+      "description": "Top 1000 most requested media files for a day. Required: referer (default: all-referers), media-type (default: all-media-types), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/mediarequests/top/{referer}/{media_type}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "referer",
+          "type": "string",
+          "location": "path",
+          "description": "Referer: all-referers, internal, external, unknown, or a project domain",
+          "required": true
+        },
+        {
+          "name": "media-type",
+          "wire_name": "media_type",
+          "type": "string",
+          "location": "path",
+          "description": "Media type",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pageviews_aggregate",
+      "description": "Pageview time series for a whole project (or all-projects). Required: project, access (default: all-access), agent-type (default: all-agents), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/pageviews/aggregate/{project}/{access}/{agent}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "string",
+          "location": "path",
+          "description": "Access method",
+          "required": true
+        },
+        {
+          "name": "agent-type",
+          "wire_name": "agent",
+          "type": "string",
+          "location": "path",
+          "description": "Agent type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pageviews_per-article",
+      "description": "Pageview time series for one article. Required: project, article, access (default: all-access), agent-type (default: all-agents), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/pageviews/per-article/{project}/{access}/{agent}/{article}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "article",
+          "type": "string",
+          "location": "path",
+          "description": "Article title with underscores, e.g. Albert_Einstein",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "string",
+          "location": "path",
+          "description": "Access method",
+          "required": true
+        },
+        {
+          "name": "agent-type",
+          "wire_name": "agent",
+          "type": "string",
+          "location": "path",
+          "description": "Agent type",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pageviews_top",
+      "description": "Top 1000 most viewed articles for a day (or a month with --day all-days). Required: project, access (default: all-access), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/pageviews/top/{project}/{access}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "string",
+          "location": "path",
+          "description": "Access method",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pageviews_top-by-country",
+      "description": "Countries ranked by pageviews to a project for a month (views bucketed). Required: project, access (default: all-access), year, month.",
+      "method": "GET",
+      "path": "/metrics/pageviews/top-by-country/{project}/{access}/{year}/{month}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "string",
+          "location": "path",
+          "description": "Access method",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pageviews_top-per-country",
+      "description": "Most viewed articles across all projects from one country for a day. Required: country, access (default: all-access), year, month, day.",
+      "method": "GET",
+      "path": "/metrics/pageviews/top-per-country/{country}/{access}/{year}/{month}/{day}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "country",
+          "type": "string",
+          "location": "path",
+          "description": "ISO 3166-1 alpha-2 country code, e.g. US",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "string",
+          "location": "path",
+          "description": "Access method",
+          "required": true
+        },
+        {
+          "name": "year",
+          "type": "string",
+          "location": "path",
+          "description": "Year (YYYY)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "string",
+          "location": "path",
+          "description": "Month (MM), or all-months for some top endpoints",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "location": "path",
+          "description": "Day (DD), or all-days for monthly top lists",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "registered-users_new",
+      "description": "Number of newly registered users over time. Required: project, granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/registered-users/new/{project}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "unique-devices_get",
+      "description": "Unique devices time series for a project. Required: project, access-site (default: all-sites), granularity (default: daily), start, end.",
+      "method": "GET",
+      "path": "/metrics/unique-devices/{project}/{access_site}/{granularity}/{start}/{end}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project",
+          "type": "string",
+          "location": "path",
+          "description": "Wikimedia project domain, e.g. en.wikipedia or de.wikipedia (all-projects for aggregate endpoints)",
+          "required": true
+        },
+        {
+          "name": "access-site",
+          "wire_name": "access_site",
+          "type": "string",
+          "location": "path",
+          "description": "Access site",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "location": "path",
+          "description": "Time unit of the response",
+          "required": true
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "path",
+          "description": "First day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "path",
+          "description": "Last day/hour to include (YYYYMMDD or YYYYMMDDHH)",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Article summary",
+      "command": "summary",
+      "description": "Total, daily average, median, peak day, and change vs the previous window for one article, with missing days counted as zero."
+    },
+    {
+      "name": "Trending movers",
+      "command": "trending",
+      "description": "Biggest risers, new entrants, and drop-outs in a project's top list versus the previous day, with Main_Page and Special: noise removed."
+    },
+    {
+      "name": "Project health report",
+      "command": "health-report",
+      "description": "Monthly pageviews, unique devices, active editors, edits, and new users for a project in one table with month-over-month change."
+    },
+    {
+      "name": "Spike detector",
+      "command": "spikes",
+      "description": "Days where an article's views jumped well above its trailing median, with the multiplier."
+    },
+    {
+      "name": "Traffic breakdown",
+      "command": "breakdown",
+      "description": "Desktop vs mobile and human vs automated shares for an article, with a bot-suspect flag."
+    },
+    {
+      "name": "Top-list history",
+      "command": "top-history",
+      "description": "Days an article appeared in saved top lists, its best rank, first and last appearance, and current streak."
+    },
+    {
+      "name": "Attention gap",
+      "command": "attention-gap",
+      "description": "Ranks articles by views per edit to surface popular pages that get little editing."
+    }
+  ]
+}
