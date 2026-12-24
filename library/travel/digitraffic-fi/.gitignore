@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/digitraffic-fi-pp-cli
+/digitraffic-fi-pp-cli.exe
+/digitraffic-fi-pp-mcp
+/digitraffic-fi-pp-mcp.exe
+/bin/
+/build/
+/dist/
