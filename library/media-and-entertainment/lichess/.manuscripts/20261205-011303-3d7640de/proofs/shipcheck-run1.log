@@ -1,0 +1,235 @@
+
+=== verify ===
+warning: GET "/broadcast/{broadcastTournamentId}/players": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/api/user/{username}/rating-history": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/teams/standings": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+Runtime Verification: <runstate>/slot-15-692a5d74/runs/20261205-011303-3d7640de/working/lichess-pp-cli/lichess-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:tail             static       PASS   PASS     PASS     3/3
+resource-path:export           static       PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+arena-recap                    read         PASS   PASS     FAIL     2/3
+bot                            write        PASS   PASS     PASS     3/3
+broadcast                      read         PASS   PASS     PASS     3/3
+cloud-eval                     write        PASS   PASS     FAIL     2/3
+crosstable                     write        PASS   PASS     PASS     3/3
+doctor                         local        PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+fide                           read         PASS   PASS     PASS     3/3
+form                           read         PASS   PASS     FAIL     2/3
+game                           write        PASS   PASS     PASS     3/3
+games                          read         PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+now                            write        PASS   PASS     PASS     3/3
+openings                       read         PASS   PASS     FAIL     2/3
+playbook                       write        PASS   PASS     PASS     3/3
+player                         read         PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+puzzle                         read         PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+scout                          read         PASS   PASS     FAIL     2/3
+search                         data-layer   PASS   PASS     PASS     3/3
+simul                          write        PASS   PASS     PASS     3/3
+storm                          write        PASS   PASS     PASS     3/3
+streamer                       write        PASS   PASS     PASS     3/3
+swiss                          read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+tail                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+team                           read         PASS   PASS     PASS     3/3
+tournament                     read         PASS   PASS     PASS     3/3
+tv                             read         PASS   PASS     PASS     3/3
+user                           write        PASS   PASS     PASS     3/3
+users                          write        PASS   PASS     FAIL     2/3
+versus                         read         PASS   PASS     FAIL     2/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS broadcast players broadcast-get
+  PASS broadcast teams broadcast-leaderboard-get
+  PASS fide player-get
+  PASS fide player-ratings
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS player top-nb-perf-type
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS puzzle id
+  PASS swiss games by-swiss
+  PASS swiss results by-swiss
+  PASS team arena team
+  PASS team show
+  PASS team swiss team
+  PASS tournament games by-tournament
+  PASS tournament results by-tournament
+  PASS tournament teams by-tournament
+  PASS tournament tournament
+  PASS tv channel-games
+  PASS user activity user
+  PASS user current-game user
+  PASS user perf user
+  PASS user rating-history user
+  PASS user tournament user-name-created
+  PASS user tournament user-name-played
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources streamer]
+Pass Rate: 100% (75/75 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+FAILED [quickstart]: lichess-pp-cli users get DrNykterstein --agent → full example failed: <runstate>/slot-15-692a5d74/runs/20261205-011303-3d7640de/working/lichess-pp-cli/build/stage/bin/lichess-pp-cli users get DrNykterstein --agent --dry-run: exit status 2: Error: unknown command "get" for "lichess-pp-cli users"
+FAILED [recipes]: lichess-pp-cli users leaderboard 10 blitz --agent --select users.username,users.perfs.blitz.rating → full example failed: <runstate>/slot-15-692a5d74/runs/20261205-011303-3d7640de/working/lichess-pp-cli/build/stage/bin/lichess-pp-cli users leaderboard 10 blitz --agent --select users.username,users.perfs.blitz.rating --dry-run: exit status 2: Error: unknown command "leaderboard" for "lichess-pp-cli users"
+DONE: 6 ok, 0 missing, 0 empty-words, 2 failed-examples, 0 unsupported
+narrative validation failed
+
+=== dogfood ===
+dogfood: using spec <runstate>/slot-15-692a5d74/runs/20261205-011303-3d7640de/working/lichess-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/slot-15-692a5d74/runs/20261205-011303-3d7640de/research/lichess-keyless.json overridden by bundled <runstate>/slot-15-692a5d74/runs/20261205-011303-3d7640de/working/lichess-pp-cli/spec.json
+warning: GET "/broadcast/{broadcastTournamentId}/players": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/api/user/{username}/rating-history": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/teams/standings": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+dogfood: synced .printing-press.json (novel_features) from novel_features_built
+dogfood: synced README.md (Unique Features) from novel_features_built
+dogfood: synced SKILL.md (Unique Capabilities) from novel_features_built
+dogfood: synced internal/cli/which.go (whichIndex) from novel_features_built
+dogfood: synced README.md (Quick Start) from research.json narrative
+dogfood: synced README.md (Troubleshooting) from research.json narrative
+dogfood: synced README.md (Recipes) from research.json narrative
+dogfood: synced SKILL.md (Recipes) from research.json narrative
+warning: GET "/broadcast/{broadcastTournamentId}/players": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/api/user/{username}/rating-history": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/teams/standings": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/players": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/api/user/{username}/rating-history": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/teams/standings": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/players": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/api/user/{username}/rating-history": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: GET "/broadcast/{broadcastTournamentId}/teams/standings": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+Dogfood Report: lichess-pp-cli
+================================
+
+Path Validity:     3/3 valid (PASS)
+
+Auth Protocol:     MATCH
+  Generated: Uses "unknown" prefix
+  Detail: no bot/bearer/basic scheme detected
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     GOOD
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: calls domain-specific Search methods (GOOD)
+  Domain tables: 4
+
+Examples:          4/4 commands have examples (PASS)
+
+Novel Features:    6/6 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: lichess-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== lichess-pp-cli ===
+  ✘ 0 error(s), 3 likely false-positive(s)
+    [positional-args] lichess-pp-cli users: got 3 positional args; Use: "users" expects 0–0  [likely false positive]
+      evidence: SKILL.md: leaderboard 10 blitz
+    [positional-args] lichess-pp-cli users: got 2 positional args; Use: "users" expects 0–0  [likely false positive]
+      evidence: README.md: get DrNykterstein
+    [positional-args] lichess-pp-cli users: got 3 positional args; Use: "users" expects 0–0  [likely false positive]
+      evidence: README.md: leaderboard 10 blitz
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: lichess
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       8/10
+  Terminal UX          10/10
+  README               10/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          10/10
+  MCP Desc Quality     10/10
+  MCP Token Efficiency 7/10
+  MCP Remote Transport 5/10
+  MCP Tool Design      5/10
+  MCP Surface Strategy N/A
+  Local Cache          10/10
+  Cache Freshness      5/10
+  Breadth              10/10
+  Vision               10/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           10/10
+  Auth Protocol           N/A
+  Data Pipeline Integrity 10/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 94/100 - Grade A
+  Denominator: infrastructure 190, domain 40
+  Note: omitted from denominator: mcp_surface_strategy, auth_protocol, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: fail
+  Passed: 5/6  (83% pass rate, 0 skipped)
+  Failures:
+    - Arena recap: timed out after 10s
+
+Gaps:
+  - MCP: 43 tools (43 public, 0 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         23.751s
+  validate-narrative  FAIL    1         1.11s
+  dogfood           PASS    0         8.292s
+  workflow-verify   PASS    0         44ms
+  apify-audit       PASS    0         379ms
+  verify-skill      PASS    0         19.354s
+  scorecard         PASS    0         23.319s
+
+Verdict: FAIL (1/7 legs failed)

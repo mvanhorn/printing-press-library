@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "lichess-pp-mcp",
+  "display_name": "Lichess",
+  "version": "2.0.185",
+  "description": "Keyless, read-only Lichess for agents: player scouting, opening and form stats, and what's on now, from one binary.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/lichess-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/lichess-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

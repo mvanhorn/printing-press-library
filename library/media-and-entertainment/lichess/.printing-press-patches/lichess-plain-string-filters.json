@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "lichess-plain-string-filters",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011303-3d7640de",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Treat games --vs/--perf-type/--color and team arena/swiss --status/--created-by/--name as plain strings, and validate --perf-type per comma-separated entry.",
+  "reason": "The generator emitted a JSON-parse check for these string query params, so every valid value (blitz, white, a username) was rejected.",
+  "files": [
+    "internal/cli/promoted_games.go",
+    "internal/cli/team_arena_team.go",
+    "internal/cli/team_swiss_team.go"
+  ],
+  "markers": [
+    "each comma-separated entry must be one of"
+  ]
+}
