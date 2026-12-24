@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "ena-search-result",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043919-956bb4b4",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Top-level search sends ENA's required result type (--result, default read_run, or --type when --result is unset); auto mode sends ENA-syntax queries to ENA only, returning ENA errors, and routes plain-word queries to local FTS.",
+  "reason": "ENA /search rejects requests without result, and local FTS cannot evaluate ENA conditions, so a local fallback would answer a different query.",
+  "files": [
+    "internal/cli/search.go",
+    "internal/cli/ena_behavior_test.go"
+  ],
+  "validated_outcome": "Fake-server tests cover result mapping, 503 and 400 surfacing as errors, and plain-word queries staying local; live dogfood full passes."
+}

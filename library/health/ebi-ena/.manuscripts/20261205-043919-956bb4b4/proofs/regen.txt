@@ -1,0 +1,32 @@
+info: learn: defaulting self-learning loop on (opt out with learn.disabled: true)
+warning: pagination_undeterminable: resource "filereport" declares page-size parameter "limit" without a cursor, page, or offset parameter; sync cannot page beyond the first request
+warning: novel feature command "fields" maps to generated command path; skipping novel stub
+Force regen merged 9 preserved files / 0 AddCommand calls (cross-spec: novel-only preservation)
+warning: cross-spec --force dropped hand-edits in generated files:
+  internal/cli/fields_returnable.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/fields_searchable.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/filereport_count.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/filereport_get.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/promoted_accession-types.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/promoted_links.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/promoted_vocab.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/records_count.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/relations_get.go (TEMPLATED-VALUE-DRIFT)
+  internal/cli/relations_taxon.go (TEMPLATED-VALUE-DRIFT)
+  internal/client/client.go (TEMPLATED-WITH-ADDITIONS)
+  internal/store/store.go (TEMPLATED-VALUE-DRIFT)
+PASS go mod tidy
+PASS ensure safe golang.org/x/net
+PASS ensure safe golang.org/x/text
+PASS ensure safe github.com/enetx/http
+PASS go test ./...
+PASS govulncheck ./...
+PASS go vet ./...
+PASS go build ./...
+PASS build runnable binary
+PASS ebi-ena-pp-cli --help
+PASS ebi-ena-pp-cli version
+PASS ebi-ena-pp-cli doctor
+agentcookie: skipping ebi-ena (cookie-only or no env-var auth)
+Generated ebi-ena at <runstate>/slot-19-69b8e570/runs/20261205-043919-956bb4b4/working/ebi-ena-pp-cli
+Bundled <runstate>/slot-19-69b8e570/runs/20261205-043919-956bb4b4/working/ebi-ena-pp-cli/build/ebi-ena-pp-mcp-darwin-arm64.mcpb
