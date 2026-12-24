@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T10:52:34.769652Z",
+  "cli_dir": "\u003ccli-dir\u003e/opendatasoft-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T10:44:16.526645Z"
+  }
+}

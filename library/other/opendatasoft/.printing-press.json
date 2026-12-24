@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T10:55:33.11271Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "opendatasoft",
+  "display_name": "Opendatasoft",
+  "cli_name": "opendatasoft-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:5fed9bc117a0bacaaac65c38412490aa11b99ea675798956d5b32e2a6e6a28bd",
+  "run_id": "20261205-014910-a6a02099",
+  "category": "other",
+  "description": "Query any Opendatasoft open-data portal with schema-aware ODSQL checks, dataset profiles, and multi-portal search.",
+  "homepage": "https://www.opendatasoft.com",
+  "mcp_binary": "opendatasoft-pp-mcp",
+  "mcp_tool_count": 16,
+  "mcp_public_tool_count": 16,
+  "mcp_ready": "full",
+  "api_version": "v2.1",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "ODSQL preflight with did-you-mean",
+      "command": "check",
+      "description": "Validate an ODSQL where/select/group-by/order-by against the dataset schema and get real field-name suggestions before running it."
+    },
+    {
+      "name": "Cross-dataset column finder",
+      "command": "has-field",
+      "description": "Find datasets with a column matching a name or label, optionally by field type: exhaustive over a synced catalog, or a bounded live scan without one."
+    },
+    {
+      "name": "Dataset profile",
+      "command": "shape",
+      "description": "One shape report per dataset: record count, field types, null counts, min/max and top values."
+    },
+    {
+      "name": "Multi-portal federated search",
+      "command": "across",
+      "description": "Search several Opendatasoft portals at once and get one merged table with a portal column."
+    },
+    {
+      "name": "Changed-since feed",
+      "command": "changed",
+      "description": "List datasets modified within a time window; after a sync, each row also shows the record-count change since then."
+    },
+    {
+      "name": "Geo radius query",
+      "command": "near",
+      "description": "Return records within a radius of a point, with the geo column detected from the schema."
+    }
+  ]
+}
