@@ -46,7 +46,7 @@ const (
 )
 
 // version is the printed MCP server's version, overridable at build time via ldflags.
-var version = "2026.12.1"
+var version = "2026.12.2"
 
 func main() {
 	// Pin the learn-event surface for this process and every walker

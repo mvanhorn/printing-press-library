@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "n8n",
   "cli_name": "n8n-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-17T09:53:23Z",
-  "source_commit": "bf1613e68425c92b8d972981e85155cef80a1b45",
+  "version": "2026.12.2",
+  "released_at": "2026-12-24T09:54:51Z",
+  "source_commit": "e25cce033acd4f431348f8555227e944c69a3588",
   "printing_press_version": "4.33.10",
   "run_id": "20261020-022313-25b483ed",
   "changes": [
     {
-      "title": "docs(n8n): add read-only troubleshooting quickstart",
-      "pr": 2690,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2690",
-      "commit": "bf1613e68425c92b8d972981e85155cef80a1b45"
+      "title": "fix(n8n): read live by default and make the local mirror opt-in",
+      "pr": 2707,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2707",
+      "commit": "e25cce033acd4f431348f8555227e944c69a3588"
     }
   ]
 }
