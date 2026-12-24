@@ -31769,9 +31769,9 @@
       "path": "library/media-and-entertainment/substack-reader",
       "release": {
         "cli_name": "substack-reader-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-28T18:24:18Z",
-        "source_commit": "28752497793d35171679fcfe1eb2f70ef0e2d336"
+        "version": "2026.12.1",
+        "released_at": "2026-12-24T09:53:47Z",
+        "source_commit": "13230e389ba52f297c260aefc31d765001b33d2a"
       },
       "printer": "maxswinguy",
       "printer_name": "Maxime Delavergne",
