@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/endoflife-pp-cli
+/endoflife-pp-cli.exe
+/endoflife-pp-mcp
+/endoflife-pp-mcp.exe
+/bin/
+/build/
+/dist/

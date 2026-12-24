@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "eol-commands-read-one-products-full-snapshot",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043849-fa0450d6",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The six portfolio commands (stack check, upcoming, upgrade-path, compare, resolve, fresh) answer from one live GET /products/full read, matching cycles by longest non-digit-bounded prefix and treating past-EOL cycles with open-ended extended support as extended, not eol.",
+  "reason": "endoflife.date wraps every list in a {schema_version, total, result} envelope, so the generator emits no sync/search store; without the hand-written snapshot loader each portfolio question would take one request per product, and naive prefix matching mis-maps 3.10 to 3.1 or misses suffixed versions like 1.1.1w and 8u392.",
+  "files": [
+    "internal/cli/stack.go",
+    "internal/cli/eol_data.go",
+    "internal/cli/stack_check.go",
+    "internal/cli/upcoming.go",
+    "internal/cli/upgrade_path.go",
+    "internal/cli/compare.go",
+    "internal/cli/resolve.go",
+    "internal/cli/fresh.go",
+    "internal/cli/eol_data_test.go",
+    "internal/cli/eol_output.go"
+  ],
+  "validated_outcome": "Full live dogfood 136/136; stack check nodejs@18 exits 1 (extended), openssl@1.1.1w resolves to cycle 1.1.1, cpe:/a:nodejs:node.js:20.11.0 resolves to nodejs 20."
+}
