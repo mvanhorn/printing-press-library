@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "kraken-uncached-public-reads",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022031-6cb35a62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Generated public endpoint reads bypass the 5-minute response cache in live and auto modes.",
+  "reason": "Ticker, order book, trades, and status are time-sensitive; cached reads were labelled live while up to five minutes old.",
+  "files": ["internal/cli/data_source.go"],
+  "markers": ["pp:patch kraken-uncached-public-reads"],
+  "validated_outcome": "Greptile P1 on PR 2562; public get-ticker-information returns source live from a fresh request."
+}
