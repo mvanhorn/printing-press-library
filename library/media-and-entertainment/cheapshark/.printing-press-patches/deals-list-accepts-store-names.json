@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "deals-list-accepts-store-names",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023254-27c3ce62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "deals list takes --store with store names, aliases, or prefixes and resolves them to CheapShark store IDs through GET /stores.",
+  "reason": "Store IDs are opaque numbers (Steam=1, GOG=7); the generated surface only exposed --store-id.",
+  "files": [
+    "internal/cli/deals_list.go",
+    "internal/cli/cheapshark_common.go"
+  ]
+}
