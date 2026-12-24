@@ -1,0 +1,395 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "LanguageTool API",
+    "description": "Check texts for grammar, style and spelling issues with LanguageTool. Free public API at https://api.languagetool.org/v2 is keyless (20 requests/minute, 75KB text/minute, 20KB per request); self-hosted servers expose the same /v2 surface.",
+    "version": "1.1.2"
+  },
+  "host": "api.languagetool.org",
+  "schemes": [
+    "https"
+  ],
+  "basePath": "/v2",
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/check": {
+      "post": {
+        "summary": "Check a text",
+        "description": "The main feature - check a text with LanguageTool for possible style and grammar issues.",
+        "parameters": [
+          {
+            "name": "text",
+            "in": "formData",
+            "type": "string",
+            "description": "The text to be checked. This or 'data' is required.",
+            "required": false
+          },
+          {
+            "name": "data",
+            "in": "formData",
+            "type": "string",
+            "description": "The text to be checked, given as a JSON document that specifies what's text and what's markup. This or 'text' is required. Markup will be ignored when looking for errors. Example text: <pre>A &lt;b>test&lt;/b></pre>JSON for the example text: <pre>{\"annotation\":[\n {\"text\": \"A \"},\n {\"markup\": \"&lt;b>\"},\n {\"text\": \"test\"},\n {\"markup\": \"&lt;/b>\"}\n]}</pre> <p>If you have markup that should be interpreted as whitespace, like <tt>&lt;p&gt;</tt> in HTML, you can have it interpreted like this: <pre>{\"markup\": \"&lt;p&gt;\", \"interpretAs\": \"\\n\\n\"}</pre><p>The 'data' feature is not limited to HTML or XML, it can be used for any kind of markup. Entities will need to be expanded in this input.",
+            "required": false
+          },
+          {
+            "name": "language",
+            "in": "formData",
+            "type": "string",
+            "description": "A language code like `en-US`, `de-DE`, `fr`, or `auto` to guess the language automatically (see `preferredVariants` below). For languages with variants (English, German, Portuguese) spell checking will only be activated when you specify the variant, e.g. `en-GB` instead of just `en`.",
+            "required": true
+          },
+          {
+            "name": "motherTongue",
+            "in": "formData",
+            "type": "string",
+            "description": "A language code of the user's native language, enabling false friends checks for some language pairs."
+          },
+          {
+            "name": "preferredVariants",
+            "in": "formData",
+            "type": "string",
+            "description": "Comma-separated list of preferred language variants. The language detector used with `language=auto` can detect e.g. English, but it cannot decide whether British English or American English is used. Thus this parameter can be used to specify the preferred variants like `en-GB` and `de-AT`. Only available with `language=auto`. You should set variants for at least German and English, as otherwise the spell checking will not work for those, as no spelling dictionary can be selected for just `en` or `de`."
+          },
+          {
+            "name": "enabledRules",
+            "in": "formData",
+            "type": "string",
+            "description": "IDs of rules to be enabled, comma-separated. Note that 'level' still applies, so the rule won't run unless 'level' is set to a level that activates the rule."
+          },
+          {
+            "name": "disabledRules",
+            "in": "formData",
+            "type": "string",
+            "description": "IDs of rules to be disabled, comma-separated"
+          },
+          {
+            "name": "enabledCategories",
+            "in": "formData",
+            "type": "string",
+            "description": "IDs of categories to be enabled, comma-separated"
+          },
+          {
+            "name": "disabledCategories",
+            "in": "formData",
+            "type": "string",
+            "description": "IDs of categories to be disabled, comma-separated"
+          },
+          {
+            "name": "enabledOnly",
+            "in": "formData",
+            "type": "boolean",
+            "default": false,
+            "description": "If true, only the rules and categories whose IDs are specified with `enabledRules` or `enabledCategories` are enabled."
+          },
+          {
+            "name": "level",
+            "in": "formData",
+            "type": "string",
+            "enum": [
+              "default",
+              "picky"
+            ],
+            "description": "If set to `picky`, additional rules will be activated, i.e. rules that you might only find useful when checking formal text."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the result of checking the text",
+            "schema": {
+              "properties": {
+                "software": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "version",
+                    "buildDate",
+                    "apiVersion"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Usually 'LanguageTool'."
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "A version string like '3.3' or '3.4-SNAPSHOT'."
+                    },
+                    "buildDate": {
+                      "type": "string",
+                      "description": "Date when the software was built, e.g. '2016-05-25'."
+                    },
+                    "apiVersion": {
+                      "type": "integer",
+                      "description": "Version of this API response. We don't expect to make incompatible changes, so this can also be increased for newly added fields."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "An optional warning, e.g. when the API format is not stable."
+                    },
+                    "premium": {
+                      "type": "boolean",
+                      "description": "true if you're using a Premium account with all the premium text checks (since LanguageTool 4.2)"
+                    }
+                  }
+                },
+                "language": {
+                  "type": "object",
+                  "description": "The language used for checking the text.",
+                  "required": [
+                    "name",
+                    "code",
+                    "detectedLanguage"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Language name like 'French' or 'English (US)'."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "ISO 639-1 code like 'en', 'en-US', or 'ca-ES-valencia'"
+                    },
+                    "detectedLanguage": {
+                      "type": "object",
+                      "description": "The automatically detected text language (might be different from the language actually used for checking).",
+                      "required": [
+                        "name",
+                        "code"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Language name like 'French' or 'English (US)'."
+                        },
+                        "code": {
+                          "type": "string",
+                          "description": "ISO 639-1 code like 'en', 'en-US', or 'ca-ES-valencia'."
+                        }
+                      }
+                    }
+                  }
+                },
+                "matches": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "message",
+                      "offset",
+                      "length",
+                      "replacements",
+                      "context",
+                      "sentence"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "description": "Message about the error displayed to the user."
+                      },
+                      "shortMessage": {
+                        "type": "string",
+                        "description": "An optional shorter version of 'message'."
+                      },
+                      "offset": {
+                        "type": "integer",
+                        "description": "The 0-based character offset of the error in the text."
+                      },
+                      "length": {
+                        "type": "integer",
+                        "description": "The length of the error in characters."
+                      },
+                      "replacements": {
+                        "type": "array",
+                        "description": "Replacements that might correct the error. The array can be empty, in this case there is no suggested replacement.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "string",
+                              "description": "the replacement string"
+                            }
+                          }
+                        }
+                      },
+                      "context": {
+                        "type": "object",
+                        "required": [
+                          "text",
+                          "offset",
+                          "length"
+                        ],
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "description": "Context of the error, i.e. the error and some text to the left and to the left."
+                          },
+                          "offset": {
+                            "type": "integer",
+                            "description": "The 0-based character offset of the error in the context text."
+                          },
+                          "length": {
+                            "type": "integer",
+                            "description": "The length of the error in characters in the context."
+                          }
+                        }
+                      },
+                      "sentence": {
+                        "type": "string",
+                        "description": "The sentence the error occurred in (since LanguageTool 4.0 or later)"
+                      },
+                      "rule": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "description",
+                          "category"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "An rule's identifier that's unique for this language."
+                          },
+                          "subId": {
+                            "type": "string",
+                            "description": "An optional sub identifier of the rule, used when several rules are grouped."
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "urls": {
+                            "type": "array",
+                            "description": "An optional array of URLs with a more detailed description of the error.",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "value": {
+                                  "type": "string",
+                                  "description": "the URL"
+                                }
+                              }
+                            }
+                          },
+                          "issueType": {
+                            "type": "string",
+                            "description": "The <a href=\"http://www.w3.org/International/multilingualweb/lt/drafts/its20/its20.html#lqissue-typevalues\">Localization Quality Issue Type</a>. This is not defined for all languages, in which case it will always be 'Uncategorized'."
+                          },
+                          "category": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "A category's identifier that's unique for this language."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "A short description of the category."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/languages": {
+      "get": {
+        "summary": "Get a list of supported languages.",
+        "responses": {
+          "200": {
+            "description": "An array of language objects.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "code",
+                  "longCode"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "a language name like 'French' or 'English (Australia)'"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "a language code like 'en'"
+                  },
+                  "longCode": {
+                    "type": "string",
+                    "description": "a language code like 'en-US' or 'ca-ES-valencia'"
+                  }
+                },
+                "x-resource-id": "longCode"
+              }
+            }
+          }
+        },
+        "x-resource-id": "longCode"
+      }
+    }
+  },
+  "x-learn": {
+    "entity_lookup_seeds": {
+      "language": [
+        {
+          "canonical": "en-US",
+          "aliases": [
+            "american english",
+            "us english",
+            "english us"
+          ]
+        },
+        {
+          "canonical": "en-GB",
+          "aliases": [
+            "british english",
+            "uk english"
+          ]
+        },
+        {
+          "canonical": "de-DE",
+          "aliases": [
+            "german",
+            "deutsch"
+          ]
+        },
+        {
+          "canonical": "fr",
+          "aliases": [
+            "french",
+            "francais"
+          ]
+        },
+        {
+          "canonical": "es",
+          "aliases": [
+            "spanish",
+            "espanol"
+          ]
+        },
+        {
+          "canonical": "pt-BR",
+          "aliases": [
+            "brazilian portuguese"
+          ]
+        },
+        {
+          "canonical": "auto",
+          "aliases": [
+            "detect language",
+            "auto detect"
+          ]
+        }
+      ]
+    }
+  }
+}

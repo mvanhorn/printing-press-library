@@ -1,0 +1,256 @@
+{
+  "api_name": "languagetool",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "languagetool-rust (ltrs)",
+      "url": "https://github.com/jeertmans/languagetool-rust",
+      "language": "Rust",
+      "install_method": "",
+      "stars": 207,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "gramma",
+      "url": "https://github.com/caderek/gramma",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 279,
+      "last_updated": "",
+      "command_count": 6,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "language_tool_python",
+      "url": "https://github.com/jxmorris12/language_tool_python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 535,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "pyLanguagetool",
+      "url": "https://github.com/Findus23/pyLanguagetool",
+      "language": "Python",
+      "install_method": "",
+      "stars": 147,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "twilio-labs/languagetool-cli",
+      "url": "https://github.com/twilio-labs/languagetool-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 10,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T09:50:23Z",
+  "novel_features": [
+    {
+      "name": "Free local word list",
+      "command": "words add",
+      "description": "Keep a project word list so product names and jargon stop showing up as spelling errors, without a premium account.",
+      "rationale": "The API's personal dictionary is premium-only; a local list filters spelling matches client-side for keyless users.",
+      "example": "languagetool-pp-cli words add Kubernetes gRPC",
+      "why_it_matters": "Reach for this when the same brand or technical terms keep coming back as TYPOS on every check.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Recurring-rule stats",
+      "command": "stats",
+      "description": "See which rules, categories, issue types or files produce the most matches across every stored check run.",
+      "rationale": "The API is stateless; only stored history can show what recurs across files and weeks.",
+      "example": "languagetool-pp-cli stats --by rule --agent",
+      "why_it_matters": "Use it to decide which rules to disable or which mistakes a writer repeats.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Baseline gating",
+      "command": "baseline diff",
+      "description": "Compare current matches to a saved baseline snapshot and fail CI only on matches that are new.",
+      "rationale": "The API has no notion of previously known matches; local fingerprints make linting legacy docs adoptable on day one.",
+      "example": "languagetool-pp-cli baseline diff README.md",
+      "why_it_matters": "Pick this when turning on prose linting for an existing repo without fixing every old issue first.",
+      "group": "CI-native prose linting"
+    },
+    {
+      "name": "CI report export",
+      "command": "report",
+      "description": "Render the last check run as GitHub annotations, SARIF, JUnit or checkstyle.",
+      "rationale": "Converts stored runs with line:col positions into formats CI systems display inline.",
+      "example": "languagetool-pp-cli report --format github",
+      "why_it_matters": "Use after check to get matches shown on the PR diff or in code scanning.",
+      "group": "CI-native prose linting"
+    },
+    {
+      "name": "Free-tier budget planner",
+      "command": "budget",
+      "description": "Know how many requests and minutes a batch of files will take under the free-tier limits before sending anything.",
+      "rationale": "Runs the same chunker as check offline against the documented 20 requests/minute, 75KB/minute and 20KB/request limits.",
+      "example": "languagetool-pp-cli budget README.md",
+      "why_it_matters": "Run it before large batches to decide between the public API and a self-hosted server.",
+      "group": "Free-tier aware"
+    },
+    {
+      "name": "Changed-lines check",
+      "command": "changed",
+      "description": "Check only the lines a git diff touched, so PR checks stay fast and on-topic.",
+      "rationale": "Maps LanguageTool match offsets onto git diff hunks, which no other client does.",
+      "example": "languagetool-pp-cli changed --base origin/main",
+      "why_it_matters": "Use on pull requests so contributors only see issues in what they wrote.",
+      "group": "CI-native prose linting"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Free local word list",
+      "command": "words add",
+      "description": "Keep a project word list so product names and jargon stop showing up as spelling errors, without a premium account.",
+      "rationale": "The API's personal dictionary is premium-only; a local list filters spelling matches client-side for keyless users.",
+      "example": "languagetool-pp-cli words add Kubernetes gRPC",
+      "why_it_matters": "Reach for this when the same brand or technical terms keep coming back as TYPOS on every check.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Recurring-rule stats",
+      "command": "stats",
+      "description": "See which rules, categories, issue types or files produce the most matches across every stored check run.",
+      "rationale": "The API is stateless; only stored history can show what recurs across files and weeks.",
+      "example": "languagetool-pp-cli stats --by rule --agent",
+      "why_it_matters": "Use it to decide which rules to disable or which mistakes a writer repeats.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Baseline gating",
+      "command": "baseline diff",
+      "description": "Compare current matches to a saved baseline snapshot and fail CI only on matches that are new.",
+      "rationale": "The API has no notion of previously known matches; local fingerprints make linting legacy docs adoptable on day one.",
+      "example": "languagetool-pp-cli baseline diff README.md",
+      "why_it_matters": "Pick this when turning on prose linting for an existing repo without fixing every old issue first.",
+      "group": "CI-native prose linting"
+    },
+    {
+      "name": "CI report export",
+      "command": "report",
+      "description": "Render the last check run as GitHub annotations, SARIF, JUnit or checkstyle.",
+      "rationale": "Converts stored runs with line:col positions into formats CI systems display inline.",
+      "example": "languagetool-pp-cli report --format github",
+      "why_it_matters": "Use after check to get matches shown on the PR diff or in code scanning.",
+      "group": "CI-native prose linting"
+    },
+    {
+      "name": "Free-tier budget planner",
+      "command": "budget",
+      "description": "Know how many requests and minutes a batch of files will take under the free-tier limits before sending anything.",
+      "rationale": "Runs the same chunker as check offline against the documented 20 requests/minute, 75KB/minute and 20KB/request limits.",
+      "example": "languagetool-pp-cli budget README.md",
+      "why_it_matters": "Run it before large batches to decide between the public API and a self-hosted server.",
+      "group": "Free-tier aware"
+    },
+    {
+      "name": "Changed-lines check",
+      "command": "changed",
+      "description": "Check only the lines a git diff touched, so PR checks stay fast and on-topic.",
+      "rationale": "Maps LanguageTool match offsets onto git diff hunks, which no other client does.",
+      "example": "languagetool-pp-cli changed --base origin/main",
+      "why_it_matters": "Use on pull requests so contributors only see issues in what they wrote.",
+      "group": "CI-native prose linting"
+    }
+  ],
+  "narrative": {
+    "display_name": "LanguageTool",
+    "headline": "Lint prose like code: grammar, style and spelling checks for text, files and git diffs, keyless on the free tier or any self-hosted LanguageTool server.",
+    "value_prop": "Check strings, stdin or Markdown files with editor-style file:line:col output and CI exit codes. Requests are chunked and paced to stay inside the free tier, matches can be filtered by rule, category or issue type, and local history powers baseline gating, recurring-rule stats and CI report export.",
+    "auth_narrative": "No API key needed. The CLI talks to the free public API at https://api.languagetool.org/v2 by default (20 requests/minute, 75KB/minute, 20KB/request). Set LANGUAGETOOL_BASE_URL (for example http://localhost:8081/v2) to use your own LanguageTool server with no limits. Premium username/apiKey features are not supported.",
+    "quickstart": [
+      {
+        "command": "languagetool-pp-cli doctor --dry-run",
+        "comment": "confirm the CLI is installed and see which server it will use"
+      },
+      {
+        "command": "languagetool-pp-cli languages",
+        "comment": "find the right language code, e.g. en-US vs en-GB"
+      },
+      {
+        "command": "languagetool-pp-cli check --text \"This are a test.\" --language en-US",
+        "comment": "check a sentence"
+      },
+      {
+        "command": "languagetool-pp-cli check README.md --markdown",
+        "comment": "lint a Markdown file without flagging code blocks"
+      },
+      {
+        "command": "languagetool-pp-cli stats --by category",
+        "comment": "see which kinds of issues recur"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 or 'too many requests' from api.languagetool.org",
+        "fix": "Run languagetool-pp-cli budget \u003cfiles\u003e first, lower --rate, or set LANGUAGETOOL_BASE_URL to a self-hosted server"
+      },
+      {
+        "symptom": "Brand names flagged as spelling mistakes on every run",
+        "fix": "languagetool-pp-cli words add \u003cword\u003e"
+      },
+      {
+        "symptom": "Code blocks in Markdown reported as errors",
+        "fix": ".md files use Markdown mode automatically; add --markdown for stdin or other extensions"
+      }
+    ],
+    "when_to_use": "Use this CLI to grammar-, style- and spell-check text an agent wrote, Markdown docs, or the lines changed in a pull request, and to get JSON matches with suggested replacements. It is the right choice for keyless checking against the public LanguageTool API or a self-hosted server.",
+    "anti_triggers": [
+      "Do not use it for rewriting or paraphrasing text with an LLM; it only reports rule-based matches and applies suggested replacements.",
+      "Do not use it for bulk automated checking of large corpora against the public API; point it at a self-hosted server instead.",
+      "Do not use it for premium LanguageTool features such as the synced personal dictionary."
+    ],
+    "recipes": [
+      {
+        "title": "Check agent output and keep only the fields needed to apply fixes",
+        "command": "languagetool-pp-cli check --text \"Their going to the store tomorow.\" --language en-US --agent --select matches.rule.id,matches.message,matches.replacements",
+        "explanation": "Narrow the verbose match payload to the fields an agent needs to apply fixes."
+      },
+      {
+        "title": "Fix a draft",
+        "command": "languagetool-pp-cli fix --text \"I has a eror here.\" --language en-US",
+        "explanation": "Apply the top suggestion for each match and print the corrected text (or {original, corrected, edits[]} with --json or --agent)."
+      },
+      {
+        "title": "PR-only prose lint with GitHub annotations",
+        "command": "languagetool-pp-cli changed --base origin/main",
+        "explanation": "Check only touched lines, then run report --format github to annotate the PR."
+      },
+      {
+        "title": "Plan a big batch",
+        "command": "languagetool-pp-cli budget README.md CHANGELOG.md",
+        "explanation": "See request count and minimum minutes under free-tier limits before sending anything."
+      }
+    ],
+    "trigger_phrases": [
+      "grammar check this text",
+      "spell check my README",
+      "proofread this draft",
+      "lint the docs for typos",
+      "use languagetool",
+      "run languagetool-pp-cli"
+    ]
+  },
+  "homepage": "https://languagetool.org"
+}

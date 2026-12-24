@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "languagetool-mcp-check-form-handler",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014547-1ffa6ec7",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Routes the MCP check_create tool through the form-encoded LanguageTool client instead of the generated JSON-body API handler, with process-wide free-tier pacing and the generated read-only bounded result (structured, truncated matches).",
+  "reason": "POST /v2/check rejects JSON bodies with HTTP 400, so the generated MCP handler could never succeed.",
+  "files": [
+    "internal/mcp/tools.go",
+    "internal/mcp/lt_check.go"
+  ],
+  "markers": [
+    "ltCheckFormHandler()",
+    "sharedLTPacing(base)",
+    "mcpToolResultTextWithPlatform(\"POST\", out, true, nil)"
+  ],
+  "validated_outcome": "TestCheckCreateSendsFormEncodedBody asserts a form-encoded body; TestCheckCreateSharesPacingAcrossCalls asserts one limiter and byte window across calls; TestCheckCreateResultIsBounded keeps a 3000-match result within bound.MaxBytes as structured, truncated matches."
+}
