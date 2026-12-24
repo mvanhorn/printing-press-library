@@ -20798,7 +20798,7 @@
       "search_terms": [
         "n8n",
         "n8n-pp-cli",
-        "Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.",
+        "Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.",
         "Failure triage",
         "executions failures",
         "See what broke recently, grouped by workflow and failing node, with the latest execution to retry.",
@@ -31787,6 +31787,10 @@
         {
           "handle": "giuseppebisemi",
           "name": "Giuseppe Bisemi"
+        },
+        {
+          "handle": "imssurya",
+          "name": "Suryaprakash"
         }
       ],
       "mcp": {
