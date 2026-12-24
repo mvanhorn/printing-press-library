@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "tfl-live-fixtures",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001934-67f4aa02",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Corrected examples/happy-args, examples on refused aliases, no-error-path-probe on vehicle arrivals, dropped occupancy list.",
+  "reason": "Generated fixtures used invalid TfL ids; /Occupancy/CarPark returns HTTP 500 upstream; unknown vehicle ids return 200 [].",
+  "files": [
+    "internal/cli/line_timetable_line.go",
+    "internal/cli/place_get-by-geo.go",
+    "internal/cli/stop-point_direction-to_stop-point-direction.go",
+    "internal/cli/vehicle_arrivals_vehicle-get.go",
+    "internal/cli/line_route.go",
+    "internal/cli/occupancy.go",
+    "internal/cli/root_test.go",
+    "internal/mcp/code_orch.go"
+  ],
+  "validated_outcome": "Full live dogfood 281/281; go test ./... passes."
+}

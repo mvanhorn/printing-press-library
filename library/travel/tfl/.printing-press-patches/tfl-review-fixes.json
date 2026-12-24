@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "tfl-review-fixes",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001934-67f4aa02",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Live novel commands bypass the response cache; changed is blocked under TFL_NO_LOCAL_DATA=1; commute expands explicit HUB ids; line status line uses one date pair.",
+  "reason": "Greptile review on PR 2535: stale cached live data, local-data opt-out not honored, hub ids sent to the journey planner, duplicate date flags.",
+  "files": [
+    "internal/cli/next.go",
+    "internal/cli/disrupted.go",
+    "internal/cli/bikes_near.go",
+    "internal/cli/commute.go",
+    "internal/cli/tfl_shared.go",
+    "internal/cli/root.go",
+    "internal/cli/line_status_line.go"
+  ],
+  "validated_outcome": "go test ./... passes; commute HUBKGX plans a journey; changed exits non-zero with TFL_NO_LOCAL_DATA=1."
+}
