@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/gitlab-pp-cli
+/gitlab-pp-cli.exe
+/gitlab-pp-mcp
+/gitlab-pp-mcp.exe
+/bin/
+/build/
+/dist/
