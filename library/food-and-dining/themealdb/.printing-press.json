@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T09:11:02.388047Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "themealdb",
+  "display_name": "TheMealDB",
+  "cli_name": "themealdb-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:105f501234787116c2176971c88fe8ac9bd2b722d0422f3bcc3ad2f95b5a7f69",
+  "run_id": "20261205-001558-6ee71b35",
+  "category": "food-and-dining",
+  "description": "Search TheMealDB, then cook from what you have: pantry matching, shopping lists and clean recipe cards from a local mirror of the whole database.",
+  "homepage": "https://www.themealdb.com/",
+  "mcp_binary": "themealdb-pp-mcp",
+  "mcp_tool_count": 7,
+  "mcp_public_tool_count": 7,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Pantry match",
+      "command": "pantry",
+      "description": "Rank every meal by how many of your on-hand ingredients it uses and list what is still missing."
+    },
+    {
+      "name": "Recipe card",
+      "command": "recipe",
+      "description": "One recipe with ingredients paired to their measures, numbered steps, and source, video and page links."
+    },
+    {
+      "name": "Shopping list",
+      "command": "shopping-list",
+      "description": "Combine ingredients for several meals into one list, summing matching units and skipping what you already have."
+    },
+    {
+      "name": "Constrained pick",
+      "command": "pick",
+      "description": "Random meal ideas filtered by category, cuisine and ingredient, several at a time."
+    },
+    {
+      "name": "Cuisine profile",
+      "command": "cuisine",
+      "description": "See a cuisine's meal count, category mix and signature ingredients at a glance."
+    },
+    {
+      "name": "Similar meals",
+      "command": "similar",
+      "description": "Find meals that share the most ingredients with one you liked."
+    },
+    {
+      "name": "Data quality report",
+      "command": "quality",
+      "description": "Spot missing cuisines, empty measures, slot gaps and missing media before building on the data."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Pantry match",
+      "command": "pantry",
+      "description": "Rank every meal by how many of your on-hand ingredients it uses and list what is still missing."
+    },
+    {
+      "name": "Recipe card",
+      "command": "recipe",
+      "description": "One recipe with ingredients paired to their measures, numbered steps, and source, video and page links."
+    },
+    {
+      "name": "Shopping list",
+      "command": "shopping-list",
+      "description": "Combine ingredients for several meals into one list, summing matching units and skipping what you already have."
+    },
+    {
+      "name": "Constrained pick",
+      "command": "pick",
+      "description": "Random meal ideas filtered by category, cuisine and ingredient, several at a time."
+    },
+    {
+      "name": "Cuisine profile",
+      "command": "cuisine",
+      "description": "See a cuisine's meal count, category mix and signature ingredients at a glance."
+    },
+    {
+      "name": "Similar meals",
+      "command": "similar",
+      "description": "Find meals that share the most ingredients with one you liked."
+    },
+    {
+      "name": "Data quality report",
+      "command": "quality",
+      "description": "Spot missing cuisines, empty measures, slot gaps and missing media before building on the data."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 37,
+    "total": 37,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 91,
+      "grade": "A",
+      "total": 91
+    }
+  }
+}
