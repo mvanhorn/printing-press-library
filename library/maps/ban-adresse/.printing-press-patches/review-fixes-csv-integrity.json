@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021435-18a73db1",
+  "base_printing_press_version": "4.36.2",
+  "id": "review-fixes-csv-integrity",
+  "summary": "Marked reverse csv read-only (MCP readOnlyHint plus the CLI mcp:read-only annotation) so BAN_ADRESSE_MCP_READ_ONLY=1 keeps the lookup tool; hand-written helpers now reject short or re-headed geocoder chunks, report dedupe inputs from the original rows, and treat NaN/Inf scores and flags as invalid.",
+  "reason": "Greptile review on PR 2611: reverse csv is a lookup that only uses POST to upload a file, and positional CSV merging must not silently misalign rows or trust unreadable scores.",
+  "files": [
+    "internal/cli/reverse_csv.go",
+    "internal/mcp/tools.go"
+  ],
+  "validated_outcome": "go test ./... (TestReadOnlyModeKeepsCSVLookupTools, chunk/dedupe/NaN behavior tests) and printing-press dogfood --live --level full"
+}

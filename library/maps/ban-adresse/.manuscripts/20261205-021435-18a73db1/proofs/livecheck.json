@@ -1,0 +1,101 @@
+{
+  "live_check": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "features": [
+      {
+        "name": "Address validation verdict",
+        "command": "validate",
+        "example": "ban-adresse-pp-cli validate \"8 bd du port 44380 Pornichet\" --want housenumber --agent",
+        "status": "pass",
+        "output_sample": "{\"meta\":{\"source\":\"live\"},\"results\":{\"best\":{\"ban_id\":\"e39398ae-b8aa-420a-a79c-02580b0f3ac2\",\"city\":\"Pornichet\",\"citycode\":\"44132\",\"housenumber\":\"8\",\"id\":\"44132_0141_00008\",\"label\":\"8 Boulevard du Port 44380 Pornichet\",\"lat\":47.258811,\"lon\":-2.340983,\"postcode\":\"44380\",\"score\":0.6546322077922078,\"street\":\"\u003credacted\u003e\",\"type\":\"housenumber\"},\"query\":\"8 bd du port 44380 Pornichet\",\"reasons\":[\"top score 0.655 is below --min-score 0.70\",\"runner-up \\\"Passage du Port 44380 Pornichet\\\" is within 0.060 of the top match (--min-gap 0.10)\"],\"runner_up\":{\"ban_id\":\"797ba24a-09ff-4b6a-9438-b6b29ebfbb8f\",\"city\":\"Pornichet\",\"citycode\":\"44132\",\"id\":\"44132_qat74y\",\"label\":\"Passage du Port 44380 Pornichet\",\"lat\":47.25854,\"lon\":-2.34163,\"postcode\":\"44380\",\"score\":0.5946213903743315,\"type\":\"locality\"},\"score_gap\":0.06001081741787628,\"verdict\":\"low_score\"}}"
+      },
+      {
+        "name": "Batch result triage",
+        "command": "triage",
+        "example": "ban-adresse-pp-cli triage results.csv --min-score 0.7 --out-dir review",
+        "status": "pass",
+        "reason": "graceful empty: Error: open results.csv: no such file or directory",
+        "output_sample": "Error: open results.csv: no such file or directory\n"
+      },
+      {
+        "name": "Duplicate address finder",
+        "command": "dedupe",
+        "example": "ban-adresse-pp-cli dedupe customers.csv --columns adresse,ville --postcode-column cp",
+        "status": "pass",
+        "reason": "graceful empty: Error: open customers.csv: no such file or directory",
+        "output_sample": "Error: open customers.csv: no such file or directory\n"
+      },
+      {
+        "name": "Address-vs-coordinate crosscheck",
+        "command": "crosscheck",
+        "example": "ban-adresse-pp-cli crosscheck \"20 avenue de Segur 75007 Paris\" --lat 48.8507 --lon 2.3086 --max-m 100",
+        "status": "pass",
+        "output_sample": "{\"distance_m\":2.1,\"explanation\":\"stored point is 2.1 m from 20 Avenue de Ségur 75007 Paris\",\"match\":{\"ban_id\":\"c575af14-f697-464c-b70b-914cedb239a4\",\"city\":\"Paris\",\"citycode\":\"75107\",\"housenumber\":\"20\",\"id\":\"75107_8909_00020\",\"label\":\"20 Avenue de Ségur 75007 Paris\",\"lat\":48.850699,\"lon\":2.308628,\"postcode\":\"75007\",\"score\":0.9716281818181818,\"street\":\"\u003credacted\u003e\",\"type\":\"housenumber\"},\"max_m\":100,\"query\":\"20 avenue de Segur 75007 Paris\",\"status\":\"ok\",\"stored_lat\":48.8507,\"stored_lon\":2.3086}"
+      }
+    ],
+    "binary_refresh": {
+      "action": "fresh",
+      "stage_path": "<runstate>/slot-11-86b194bf/runs/20261205-021435-18a73db1/working/ban-adresse-pp-cli/build/stage/bin/ban-adresse-pp-cli",
+      "binary_path": "<runstate>/slot-11-86b194bf/runs/20261205-021435-18a73db1/working/ban-adresse-pp-cli/build/stage/bin/ban-adresse-pp-cli",
+      "reason": "staged binary is newer than Go sources"
+    },
+    "ran_at": "2026-12-05T10:41:07.199393Z",
+    "status": "available",
+    "review_status": "pass",
+    "checked": 4,
+    "evaluated": 4,
+    "pass_rate_pct": 100
+  },
+  "scorecard": {
+    "api_name": "ban-adresse",
+    "steinberger": {
+      "output_modes": 10,
+      "auth": 10,
+      "error_handling": 10,
+      "terminal_ux": 10,
+      "readme": 10,
+      "doctor": 10,
+      "agent_native": 10,
+      "mcp_quality": 10,
+      "mcp_description_quality": 10,
+      "mcp_token_efficiency": 7,
+      "mcp_remote_transport": 10,
+      "mcp_tool_design": 0,
+      "mcp_surface_strategy": 0,
+      "local_cache": 10,
+      "cache_freshness": 5,
+      "breadth": 9,
+      "vision": 9,
+      "workflows": 10,
+      "insight": 10,
+      "agent_workflow_readiness": 9,
+      "path_validity": 0,
+      "auth_protocol": 0,
+      "data_pipeline_integrity": 10,
+      "sync_correctness": 10,
+      "type_fidelity": 5,
+      "dead_code": 2,
+      "live_api_verification": 0,
+      "total": 91,
+      "percentage": 91
+    },
+    "competitor_scores": null,
+    "overall_grade": "A (2 of 24 dimensions unverified: path_validity, auth_protocol)",
+    "gap_report": [
+      "MCP: 5 tools (5 public, 0 auth-required) — readiness: full"
+    ],
+    "unscored_dimensions": [
+      "mcp_tool_design",
+      "mcp_surface_strategy",
+      "path_validity",
+      "auth_protocol",
+      "live_api_verification"
+    ],
+    "unverified_dimensions": [
+      "path_validity",
+      "auth_protocol"
+    ]
+  }
+}
