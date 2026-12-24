@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "aviationweather-pp-mcp",
+  "display_name": "Aviation Weather",
+  "version": "4.36.2",
+  "description": "NOAA Aviation Weather Center data for pilots and agents, with preflight briefs, crosswind math and TAF windows built in.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/aviationweather-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/aviationweather-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
