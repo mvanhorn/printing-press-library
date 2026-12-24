@@ -20821,9 +20821,9 @@
       "path": "library/developer-tools/n8n",
       "release": {
         "cli_name": "n8n-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-17T09:53:23Z",
-        "source_commit": "2ec70b7e069ed668fedbd3c27641eba47d8f0a42"
+        "version": "2026.12.2",
+        "released_at": "2026-12-24T09:54:51Z",
+        "source_commit": "934c6fd9afc2e516118392cea3c44cbb3f2ddca6"
       },
       "printer": "ElizabethcStone",
       "printer_name": "Mini",
