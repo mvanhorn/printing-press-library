@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "postcodes-io-local-postcode-id",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004301-c4e0abd5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "resolveLocal decodes the trailing path segment and normalizes postcodes (SW1A2AA, sw1a2aa, SW1A%202AA -> SW1A 2AA) before reading the store.",
+  "reason": "Sync and auto-save key postcode rows by the API's canonical 'SW1A 2AA' spelling, but the local read used the raw escaped path segment, so --data-source local and the offline fallback never found a saved postcode.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/pcio_behavior_test.go"
+  ],
+  "call_sites": [
+    "localLookupID(storedType, parts[len(parts)-1])"
+  ],
+  "validated_outcome": "TestPostcodeLookupLocalMatchesSavedSpelling: auto lookup then local lookup by compact, lower-case and spaced spellings all return the saved row with no API call."
+}
