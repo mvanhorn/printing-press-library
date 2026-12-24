@@ -1,0 +1,176 @@
+{
+  "api_name": "homebrew",
+  "base_url": "https://formulae.brew.sh/api",
+  "description": "Homebrew package intelligence without brew: compare, audit Brewfiles, size dependency blast radius, and track install trends from the official formulae.brew.sh data.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "bottles_downloads",
+      "description": "GitHub Packages download counts (all time and last 30 days) for the bottles of the 1000 most-installed formulae. Returns the BottlesDownloadsResponse.",
+      "method": "GET",
+      "path": "/analytics/github-packages/30d.json",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "cask_get",
+      "description": "brew info --json=v2 output for a single cask plus install analytics and generation date. Required: token. Returns the Cask.",
+      "method": "GET",
+      "path": "/cask/{token}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "token",
+          "type": "string",
+          "location": "path",
+          "description": "Cask token, e.g. firefox, visual-studio-code",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "cask_list",
+      "description": "Full brew info --json=v2 output for every current Homebrew/cask cask (large, about 20 MB). Returns array of Cask.",
+      "method": "GET",
+      "path": "/cask.json",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "formula_get",
+      "description": "brew info --json output for a single Homebrew/core formula plus 30/90/365-day install analytics and generation date. Required: name. Returns the Formula.",
+      "method": "GET",
+      "path": "/formula/{name}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "location": "path",
+          "description": "Formula name, e.g. wget, ripgrep, openssl@3",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "formula_list",
+      "description": "Full brew info --json output for every current Homebrew/core formula (large, about 30 MB). Prefer sync then search for offline use. Returns array of Formula.",
+      "method": "GET",
+      "path": "/formula.json",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "rankings_casks",
+      "description": "Cask install analytics grouped by cask token. Required: days (default: 30d). Returns the GroupedAnalytics.",
+      "method": "GET",
+      "path": "/analytics/cask-install/homebrew-cask/{days}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "days",
+          "type": "string",
+          "location": "path",
+          "description": "Window",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "rankings_formulae",
+      "description": "Homebrew/core formula analytics for a category over a window, grouped by formula name (includes option variants like --HEAD). Required: category (default: install), days (default: 30d). Returns the GroupedAnalytics.",
+      "method": "GET",
+      "path": "/analytics/{category}/homebrew-core/{days}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "category",
+          "type": "string",
+          "location": "path",
+          "description": "Analytics category",
+          "required": true
+        },
+        {
+          "name": "days",
+          "type": "string",
+          "location": "path",
+          "description": "Window",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "rankings_top",
+      "description": "All analytics events for a category over 30, 90 or 365 days, ordered by count. Data source for brew info --analytics. Required: category (default: install), days (default: 30d). Returns the RankedAnalytics.",
+      "method": "GET",
+      "path": "/analytics/{category}/{days}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "category",
+          "type": "string",
+          "location": "path",
+          "description": "Analytics category",
+          "required": true
+        },
+        {
+          "name": "days",
+          "type": "string",
+          "location": "path",
+          "description": "Window",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "security_current",
+      "description": "Advisory findings attached to current formula versions, with open/patched/fixed counts and severity breakdown per formula. Returns the SecurityCurrent.",
+      "method": "GET",
+      "path": "/analytics/security/current.json",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Side-by-side compare",
+      "command": "compare",
+      "description": "Pick between alternative packages with versions, installs, dependency weight, deprecation and security findings in one table."
+    },
+    {
+      "name": "Brewfile audit",
+      "command": "audit",
+      "description": "Check a Brewfile or list of names for deprecated, disabled, renamed, conflicting or vulnerable packages."
+    },
+    {
+      "name": "Catalog deprecations",
+      "command": "deprecated",
+      "description": "List deprecated or disabled formulae and casks with reason, date and replacement, ranked by installs."
+    },
+    {
+      "name": "Install-weighted impact",
+      "command": "impact",
+      "description": "Size the blast radius of a library change: transitive dependents ranked by install count."
+    },
+    {
+      "name": "Build-failure rate",
+      "command": "build-failures",
+      "description": "Rank formulae by build errors per install instead of raw error counts."
+    },
+    {
+      "name": "Momentum",
+      "command": "trending",
+      "description": "Find packages whose recent install rate is rising or falling against the longer window."
+    },
+    {
+      "name": "Versioned families",
+      "command": "versions",
+      "description": "List every name@X version of a formula family with stable version, deprecation and installs."
+    }
+  ]
+}
