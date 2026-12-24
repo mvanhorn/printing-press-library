@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034800-61a5d77f",
+  "base_printing_press_version": "4.36.2",
+  "id": "figshare-gates-fail-on-unchecked-items",
+  "summary": "reuse-check and manifest never report a clean result for items they could not fetch: all-failed exits 5, and reuse-check --fail exits 6 on any unchecked item.",
+  "reason": "A CI license gate that passes when every lookup failed is worse than no gate.",
+  "files": [
+    "internal/cli/reuse_check.go",
+    "internal/cli/manifest.go"
+  ]
+}
