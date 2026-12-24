@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T10:21:34.46689Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "thecocktaildb",
+  "display_name": "TheCocktailDB",
+  "cli_name": "thecocktaildb-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:d4ccafdcaea9b486068a92b431a984019730b2f0b8a2e441728142a80eb845c1",
+  "run_id": "20261205-011304-8acf9e13",
+  "category": "food-and-dining",
+  "description": "Search TheCocktailDB from the terminal, then ask what you can make with the bottles you actually own.",
+  "homepage": "https://www.thecocktaildb.com",
+  "mcp_binary": "thecocktaildb-pp-mcp",
+  "mcp_tool_count": 10,
+  "mcp_public_tool_count": 10,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Bar inventory",
+      "command": "bar",
+      "description": "Keep a local list of the bottles and mixers you have on hand."
+    },
+    {
+      "name": "What can I make",
+      "command": "makeable",
+      "description": "List every cocktail in the local catalog you can make with your bar, or that is only N ingredients short."
+    },
+    {
+      "name": "Best next bottle",
+      "command": "unlock",
+      "description": "Rank the ingredients you don't have by how many new cocktails each one would unlock."
+    },
+    {
+      "name": "Constrained random pick",
+      "command": "pick",
+      "description": "Pick a random cocktail from the local catalog that matches your bar, a category, a glass, or non-alcoholic only."
+    },
+    {
+      "name": "Scaled recipe card",
+      "command": "recipe",
+      "description": "Print a cocktail's ingredients, measures, glass, and steps, with parseable measures scaled to any number of servings and instructions in another language."
+    },
+    {
+      "name": "Party shopping list",
+      "command": "shopping-list",
+      "description": "Combine several cocktails into one scaled buy list, minus what's already in your bar."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Bar inventory",
+      "command": "bar",
+      "description": "Keep a local list of the bottles and mixers you have on hand."
+    },
+    {
+      "name": "What can I make",
+      "command": "makeable",
+      "description": "List every cocktail in the local catalog you can make with your bar, or that is only N ingredients short."
+    },
+    {
+      "name": "Best next bottle",
+      "command": "unlock",
+      "description": "Rank the ingredients you don't have by how many new cocktails each one would unlock."
+    },
+    {
+      "name": "Constrained random pick",
+      "command": "pick",
+      "description": "Pick a random cocktail from the local catalog that matches your bar, a category, a glass, or non-alcoholic only."
+    },
+    {
+      "name": "Scaled recipe card",
+      "command": "recipe",
+      "description": "Print a cocktail's ingredients, measures, glass, and steps, with parseable measures scaled to any number of servings and instructions in another language."
+    },
+    {
+      "name": "Party shopping list",
+      "command": "shopping-list",
+      "description": "Combine several cocktails into one scaled buy list, minus what's already in your bar."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 38,
+    "total": 38,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 88,
+      "grade": "A",
+      "total": 88
+    }
+  }
+}

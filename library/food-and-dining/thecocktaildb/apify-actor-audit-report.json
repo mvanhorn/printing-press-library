@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/thecocktaildb-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-011304-8acf9e13",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
