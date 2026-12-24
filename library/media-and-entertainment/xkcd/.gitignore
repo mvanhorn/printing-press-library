@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/xkcd-pp-cli
+/xkcd-pp-cli.exe
+/xkcd-pp-mcp
+/xkcd-pp-mcp.exe
+/bin/
+/build/
+/dist/

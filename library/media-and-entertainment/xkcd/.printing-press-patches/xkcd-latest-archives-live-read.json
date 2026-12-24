@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "xkcd-latest-archives-live-read",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004309-95cbd993",
+  "base_printing_press_version": "4.36.2",
+  "summary": "comics latest saves a successful live read into xkcd_comics (via archiveLiveComic/upsertComics) unless XKCD_NO_LOCAL_DATA=1, so search, cite and the local-latest fallback see it offline.",
+  "reason": "The generated write-through cache writes the generic resources table, which none of the xkcd archive readers use.",
+  "files": [
+    "internal/cli/comics_latest.go"
+  ],
+  "call_sites": [
+    "archiveLiveComic(cmd.Context()"
+  ],
+  "validated_outcome": "TestComicsLatestLiveReadArchivesComic: a live comics latest read makes --data-source local return the same comic."
+}
