@@ -3,7 +3,7 @@
   "name": "n8n-pp-mcp",
   "display_name": "n8n",
   "version": "1.1.1",
-  "description": "Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.",
+  "description": "Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.",
   "author": {
     "name": "CLI Printing Press"
   },

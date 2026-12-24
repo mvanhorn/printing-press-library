@@ -89,16 +89,14 @@ func newSearchCmd(flags *rootFlags) *cobra.Command {
 		Long: `Search locally synced data using FTS5 full-text search.
 
 This API has no dedicated search endpoint, so live mode is unavailable.
-Run sync first to populate the local search index.`,
+Search is opt-in: it needs --data-source local and an index built by an explicit sync.
+For routine lookups use a live list command such as 'workflows list --name'.`,
 		Example: `  # Search locally synced data
-  n8n-pp-cli search "status"
-
-  # Force local search explicitly
   n8n-pp-cli search "status" --data-source local
   # Search a specific resource type locally
   n8n-pp-cli search "status" --type audit --data-source local
   # JSON output for piping
-  n8n-pp-cli search "status" --json --limit 20`,
+  n8n-pp-cli search "status" --data-source local --json --limit 20`,
 		Annotations: map[string]string{"mcp:hidden": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 {
@@ -107,7 +105,7 @@ Run sync first to populate the local search index.`,
 			query := args[0]
 			// This API has no search endpoint.
 			if flags.dataSource == "live" {
-				return fmt.Errorf("this API has no search endpoint. Use --data-source local or --data-source auto to search locally synced data")
+				return fmt.Errorf("this API has no search endpoint. Query live with 'workflows list --name' or another list command, or pass --data-source local to search data you already synced")
 			}
 			if flags.dataSource == "auto" {
 				fmt.Fprintf(cmd.ErrOrStderr(), "This API has no search endpoint. Searching local data.\n")
@@ -120,7 +118,7 @@ Run sync first to populate the local search index.`,
 
 			db, err := store.OpenWithContext(cmd.Context(), dbPath)
 			if err != nil {
-				return fmt.Errorf("opening local database: %w\nRun 'n8n-pp-cli sync' first to populate the local database.", err)
+				return fmt.Errorf("opening local database: %w\nUse a live list command such as 'workflows list --name' instead.", err)
 			}
 			defer db.Close()
 			maybeEmitSyncHints(cmd, db, resourceType, flags.maxAge)

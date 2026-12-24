@@ -24,19 +24,19 @@ func newAnalyticsCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "analytics",
 		Short:       "Run analytics queries on locally synced data",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		Long: `Analyze locally synced data with count, group-by, and summary operations.
-Data must be synced first with the sync command.
+Opt-in: reads data you already synced and needs --data-source local. For routine checks use a live list command.
 
 Null or missing --group-by values are JSON null. Table output labels them (none); a literal (none) value is quoted.`,
 		Example: `  # Count records by type
-  n8n-pp-cli analytics --type messages
+  n8n-pp-cli analytics --type messages --data-source local
 
   # Group by a field
-  n8n-pp-cli analytics --type messages --group-by author_id
+  n8n-pp-cli analytics --type messages --group-by author_id --data-source local
 
   # Top 10 most frequent values
-  n8n-pp-cli analytics --type messages --group-by channel_id --limit 10 --json`,
+  n8n-pp-cli analytics --type messages --group-by channel_id --limit 10 --data-source local --json`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			out := cmd.OutOrStdout()
 			if dbPath == "" {
@@ -45,7 +45,7 @@ Null or missing --group-by values are JSON null. Table output labels them (none)
 
 			db, err := store.OpenWithContext(cmd.Context(), dbPath)
 			if err != nil {
-				return fmt.Errorf("opening local database: %w\nRun 'n8n-pp-cli sync' first.", err)
+				return fmt.Errorf("opening local database: %w\nUse a live list command instead.", err)
 			}
 			defer db.Close()
 			maybeEmitSyncHints(cmd, db, resourceType, flags.maxAge)

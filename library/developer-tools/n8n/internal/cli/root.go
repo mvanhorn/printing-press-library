@@ -318,16 +318,16 @@ func isCobraUsageError(err error) bool {
 func newRootCmd(flags *rootFlags) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:   "n8n-pp-cli",
-		Short: `N8n CLI — Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.`,
-		Long: `N8n CLI — Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.
+		Short: `N8n CLI — Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.`,
+		Long: `N8n CLI — Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.
 
 Highlights (not in the official API docs):
-  • executions failures   See what broke recently, grouped by workflow and failing node, with the latest execution to retry.
-  • workflows uses   Find every workflow and node that uses a credential, node type, webhook path, variable, or sub-workflow.
-  • workflows stale   Find active workflows with no recent successful run, workflows that never ran, and active workflows without an error workflow.
+  • executions failures   See what broke recently, grouped by workflow and failing node, with the latest execution to retry (opt-in local mirror).
+  • workflows uses   Find every workflow and node that uses a credential, node type, webhook path, variable, or sub-workflow (opt-in local mirror).
+  • workflows stale   Find active workflows with no recent successful run, workflows that never ran, and active workflows without an error workflow (opt-in local mirror).
   • executions wait   Block until an execution finishes and exit non-zero if it failed, with the failing node and message.
   • workflows diff   Compare a workflow across two instances or two saved versions at the node and connection level, ignoring layout noise.
-  • credentials usage   List unused credentials, credentials many workflows depend on, and workflow references to credentials that no longer exist.
+  • credentials usage   List unused credentials, credentials many workflows depend on, and workflow references to credentials that no longer exist (opt-in local mirror).
 
 Agent mode: add --agent to any command for JSON output + non-interactive mode.
 Health check: run 'n8n-pp-cli doctor' to verify auth and connectivity.
@@ -360,8 +360,8 @@ See README.md or the bundled SKILL.md for recipes.`,
 	rootCmd.PersistentFlags().BoolVar(&flags.agent, "agent", false, "Set agent-friendly output defaults (--json --compact --no-input --no-color)")
 	rootCmd.PersistentFlags().BoolVar(&flags.noLearn, "no-learn", false, "Disable the teach/recall learning loop for this invocation")
 	rootCmd.PersistentFlags().BoolVar(&flags.allowPartialFailure, "allow-partial-failure", false, "Downgrade response-body partial-failure (e.g. partialFailureError) to a warning instead of a non-zero exit")
-	rootCmd.PersistentFlags().StringVar(&flags.dataSource, "data-source", "auto", "Data source for read commands: auto (live with local fallback), live (API only), local (synced data only)")
-	rootCmd.PersistentFlags().DurationVar(&flags.maxAge, "max-age", 30*time.Minute, "Maximum acceptable age of local-store data before a stderr hint suggests sync; 0 disables")
+	rootCmd.PersistentFlags().StringVar(&flags.dataSource, "data-source", "live", "Data source for read commands: live (API only, writes no local mirror), auto (live, but refreshes and falls back to the local mirror), local (synced data only)")
+	rootCmd.PersistentFlags().DurationVar(&flags.maxAge, "max-age", 30*time.Minute, "Maximum acceptable age of local-store data before a stderr hint suggests a live read; 0 disables")
 	rootCmd.PersistentFlags().StringVar(&flags.runProfileName, "profile", "", "Apply values from a saved run profile; this does not select a client (see 'n8n-pp-cli profile list')")
 	rootCmd.PersistentFlags().StringVar(&flags.clientProfileName, "client-profile", "", "Select the tenant-gated client profile (env: PRINTING_PRESS_CLIENT_PROFILE)")
 	if strings.TrimSpace(os.Getenv(mcpBoundProfileEnv)) != "" {

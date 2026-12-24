@@ -30,12 +30,12 @@ func newNovelWorkflowsUsesCmd(flags *rootFlags) *cobra.Command {
 	var limit int
 	cmd := &cobra.Command{
 		Use: "uses", Short: "Find every workflow and node that uses a credential, node type, webhook path, variable, or sub-workflow.",
-		Long: "Use this command for exact references to a credential, node type, webhook path, variable, or sub-workflow. Do NOT use it for free-text lookup of arbitrary strings in node parameters; use 'search' instead.",
+		Long: "Use this command for exact references to a credential, node type, webhook path, variable, or sub-workflow. Do NOT use it for free-text lookup of arbitrary strings in node parameters; use 'search' instead.\n\nOpt-in: reads workflows you already synced and needs --data-source local. For routine checks filter live 'workflows list' output instead.",
 		Example: strings.Trim(`
-  n8n-pp-cli workflows uses --node-type n8n-nodes-base.slack --agent
-  n8n-pp-cli workflows uses --credential 'Slack Bot'
-  n8n-pp-cli workflows uses --webhook orders/new`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local", "pp:happy-args": "--node-type=n8n-nodes-base.webhook"},
+  n8n-pp-cli workflows uses --node-type n8n-nodes-base.slack --data-source local --agent
+  n8n-pp-cli workflows uses --credential 'Slack Bot' --data-source local
+  n8n-pp-cli workflows uses --webhook orders/new --data-source local`, "\n"),
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local", "pp:happy-args": "--node-type=n8n-nodes-base.webhook;--data-source=local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
@@ -58,7 +58,7 @@ func newNovelWorkflowsUsesCmd(flags *rootFlags) *cobra.Command {
 				dbPath = defaultDBPath("n8n-pp-cli")
 			}
 			if _, err := os.Stat(dbPath); os.IsNotExist(err) {
-				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: n8n-pp-cli sync --resources workflows,executions,credentials --db %s\n", dbPath, dbPath)
+				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nThe mirror is opt-in. For routine checks query live: %s\n", dbPath, "'workflows list --all --exclude-pinned-data true --select id,name,active,nodes.name,nodes.type,nodes.credentials'")
 				if wantsHumanTable(cmd.OutOrStdout(), flags) {
 					return nil
 				}

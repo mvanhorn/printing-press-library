@@ -773,7 +773,7 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 	if err != nil {
 		if os.IsNotExist(err) {
 			report["status"] = "unknown"
-			report["hint"] = "Database not created yet; run 'n8n-pp-cli sync' to hydrate."
+			report["hint"] = "No local mirror; none is needed because reads are live by default."
 			return report
 		}
 		report["status"] = "error"
@@ -808,7 +808,7 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		// sync_state may not exist on a fresh DB that has migrated but not
 		// yet had any sync runs — treat as unknown rather than error.
 		report["status"] = "unknown"
-		report["hint"] = "No sync state recorded; run 'n8n-pp-cli sync' to populate."
+		report["hint"] = "No sync state recorded; the local mirror is optional and reads are live by default."
 		return report
 	}
 	defer rows.Close()
@@ -851,13 +851,13 @@ func collectCacheReport(ctx context.Context, staleAfterSpec string) map[string]a
 		// Only sync-tracked resources are counted here. A store seeded by
 		// other paths (built-in reference data, local writes) can hold rows
 		// while sync_state stays empty, so say what was measured.
-		report["hint"] = "No sync recorded; run 'n8n-pp-cli sync' to hydrate API-backed resources. Rows written by other paths are not tracked in sync_state."
+		report["hint"] = "No sync recorded; the local mirror is optional and reads are live by default. Rows written by other paths are not tracked in sync_state."
 	case fresh:
 		report["status"] = "fresh"
 	default:
 		report["status"] = "stale"
 		report["oldest_age"] = oldest.Round(time.Minute).String()
-		report["hint"] = "Some resources are older than stale_after; run 'n8n-pp-cli sync' to refresh."
+		report["hint"] = "Some mirrored resources are older than stale_after; this only affects --data-source auto or local. Reads are live by default."
 	}
 	return report
 }

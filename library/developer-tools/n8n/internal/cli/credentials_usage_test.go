@@ -61,7 +61,7 @@ func TestCredentialsUsageBehavior(t *testing.T) {
 		t.Helper()
 		cmd := RootCmd()
 		all := append([]string{"credentials", "usage"}, args...)
-		all = append(all, "--db", dbPath, "--json")
+		all = append(all, "--data-source", "local", "--db", dbPath, "--json")
 		cmd.SetArgs(all)
 		var out bytes.Buffer
 		cmd.SetOut(&out)

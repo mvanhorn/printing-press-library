@@ -33,12 +33,12 @@ func newNovelWorkflowsStaleCmd(flags *rootFlags) *cobra.Command {
 	var neverRun, noErrorWorkflow, includeInactive bool
 	cmd := &cobra.Command{
 		Use: "stale", Short: "Find active workflows with no recent successful run, workflows that never ran, and active workflows without an error workflow.",
-		Long: "Use this command for silent, dead, or unprotected workflows. Do NOT use it for workflows that are actively erroring; use 'executions failures' instead.",
+		Long: "Use this command for silent, dead, or unprotected workflows. Do NOT use it for workflows that are actively erroring; use 'executions failures' instead.\n\nOpt-in: reads workflows and executions you already synced and needs --data-source local. For one workflow, query live: 'executions list --workflow-id <id> --status success --limit 1'.",
 		Example: strings.Trim(`
-  n8n-pp-cli workflows stale --days 7 --agent
-  n8n-pp-cli workflows stale --never-run
-  n8n-pp-cli workflows stale --no-error-workflow --include-inactive`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local", "pp:happy-args": "--days=7"},
+  n8n-pp-cli workflows stale --days 7 --data-source local --agent
+  n8n-pp-cli workflows stale --never-run --data-source local
+  n8n-pp-cli workflows stale --no-error-workflow --include-inactive --data-source local`, "\n"),
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local", "pp:happy-args": "--days=7;--data-source=local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "workflows stale")
@@ -66,7 +66,7 @@ func newNovelWorkflowsStaleCmd(flags *rootFlags) *cobra.Command {
 			cutoff := time.Now().UTC().Add(-window)
 			empty := map[string]any{"cutoff": cutoff.Format(time.RFC3339), "window_days": window.Hours() / 24, "workflows": make([]staleWorkflowRow, 0), "scanned_workflows": 0}
 			if _, err := os.Stat(dbPath); os.IsNotExist(err) {
-				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: n8n-pp-cli sync --resources workflows,executions,credentials --db %s\n", dbPath, dbPath)
+				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nThe mirror is opt-in. For routine checks query live: %s\n", dbPath, "'executions list --workflow-id <id> --status success --limit 1'")
 				if wantsHumanTable(cmd.OutOrStdout(), flags) {
 					return nil
 				}
@@ -216,7 +216,7 @@ func newNovelWorkflowsStaleCmd(flags *rootFlags) *cobra.Command {
 			}
 			result := map[string]any{"cutoff": cutoff.Format(time.RFC3339), "window_days": window.Hours() / 24, "workflows": out, "scanned_workflows": scanned}
 			if !haveRuns {
-				result["note"] = "no executions in the local store, so never_ran and no_success_in_window were not evaluated; run n8n-pp-cli sync --resources executions"
+				result["note"] = "no executions in the local store, so never_ran and no_success_in_window were not evaluated; check one workflow live with 'executions list --workflow-id <id> --status success --limit 1'"
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), result, flags)

@@ -44,11 +44,12 @@ func newNovelCredentialsUsageCmd(flags *rootFlags) *cobra.Command {
 	var dbPath string
 	cmd := &cobra.Command{
 		Use: "usage", Short: "List unused credentials, credentials many workflows depend on, and references to credentials that no longer exist.",
+		Long: "Opt-in: reads credentials and workflows you already synced and needs --data-source local. For routine checks filter live 'workflows list' output instead.",
 		Example: strings.Trim(`
-  n8n-pp-cli credentials usage --agent
-  n8n-pp-cli credentials usage --unused
-  n8n-pp-cli credentials usage --min-refs 5`, "\n"),
-		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
+  n8n-pp-cli credentials usage --data-source local --agent
+  n8n-pp-cli credentials usage --unused --data-source local
+  n8n-pp-cli credentials usage --min-refs 5 --data-source local`, "\n"),
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local", "pp:happy-args": "--data-source=local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "credentials usage")
@@ -63,7 +64,7 @@ func newNovelCredentialsUsageCmd(flags *rootFlags) *cobra.Command {
 				dbPath = defaultDBPath("n8n-pp-cli")
 			}
 			if _, err := os.Stat(dbPath); os.IsNotExist(err) {
-				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: n8n-pp-cli sync --resources workflows,executions,credentials --db %s\n", dbPath, dbPath)
+				fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nThe mirror is opt-in. For routine checks query live: %s\n", dbPath, "'workflows list --all --exclude-pinned-data true --select id,name,active,nodes.name,nodes.type,nodes.credentials'")
 				if wantsHumanTable(cmd.OutOrStdout(), flags) {
 					return nil
 				}
