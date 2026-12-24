@@ -1,0 +1,176 @@
+name: who-gho
+description: "WHO Global Health Observatory (GHO) OData API: global health indicators by country, year and dimension"
+version: "0.1.0"
+base_url: "https://ghoapi.azureedge.net/api"
+health_check_path: "/Indicator?$top=1"
+category: health
+cli_description: "Query WHO Global Health Observatory indicators by country, year and sex, with latest-value rankings, country comparisons and trends in one command."
+cache:
+  enabled: true
+  stale_after: 168h
+learn:
+  ticker_patterns:
+    - "^[A-Za-z]+_[0-9]{4,6}$"
+  entity_lookup_seeds:
+    indicator:
+      - canonical: "Life expectancy at birth (years)"
+        aliases: [life expectancy, lifespan, WHOSIS_000001]
+      - canonical: "Healthy life expectancy (HALE) at birth (years)"
+        aliases: [hale, healthy life expectancy, WHOSIS_000002]
+      - canonical: "Under-five mortality rate (probability of dying by age 5 per 1000 live births)"
+        aliases: [under five mortality, child mortality, u5mr, MDG_0000000007]
+      - canonical: "Maternal mortality ratio (per 100 000 live births)"
+        aliases: [maternal mortality, mmr, MDG_0000000026]
+    country:
+      - canonical: "United States of America"
+        aliases: [usa, us, united states, america]
+      - canonical: "United Kingdom of Great Britain and Northern Ireland"
+        aliases: [uk, gbr, britain, united kingdom]
+      - canonical: "India"
+        aliases: [ind]
+      - canonical: "China"
+        aliases: [chn, prc]
+auth:
+  type: none
+resources:
+  indicators:
+    description: "WHO GHO indicator catalog (indicator codes and names)"
+    endpoints:
+      list:
+        method: GET
+        path: "/Indicator"
+        description: "List GHO indicators, optionally narrowed with an OData $filter such as contains(IndicatorName,'malaria')"
+        params:
+          - name: "$filter"
+            flag_name: filter
+            type: string
+            description: "OData filter expression, e.g. contains(IndicatorName,'life expectancy')"
+          - name: "$top"
+            flag_name: top
+            type: int
+            description: "Maximum rows to return"
+          - name: "$skip"
+            flag_name: skip
+            type: int
+            description: "Rows to skip before returning results"
+          - name: "$orderby"
+            flag_name: orderby
+            type: string
+            description: "OData order expression, e.g. IndicatorName asc"
+        response:
+          type: array
+          item: Indicator
+        response_path: value
+  dimensions:
+    description: "GHO dimensions (COUNTRY, REGION, SEX, AGEGROUP, ...) and their code lists"
+    endpoints:
+      list:
+        method: GET
+        path: "/Dimension"
+        description: "List all GHO dimension codes and titles"
+        response:
+          type: array
+          item: Dimension
+        response_path: value
+      values:
+        method: GET
+        path: "/DIMENSION/{code}/DimensionValues"
+        description: "List the codes and labels of one dimension, e.g. COUNTRY (ISO3 codes with WHO region parent), REGION, SEX"
+        params:
+          - name: code
+            type: string
+            required: true
+            positional: true
+            description: "Dimension code, e.g. COUNTRY, REGION, SEX, AGEGROUP, WORLDBANKINCOMEGROUP"
+            example: COUNTRY
+          - name: "$filter"
+            flag_name: filter
+            type: string
+            description: "OData filter expression, e.g. ParentCode eq 'EUR'"
+          - name: "$top"
+            flag_name: top
+            type: int
+            description: "Maximum rows to return"
+        response:
+          type: array
+          item: DimensionValue
+        response_path: value
+  data:
+    description: "Indicator fact rows (raw OData access to one indicator's data table)"
+    endpoints:
+      get:
+        method: GET
+        path: "/{indicator}"
+        description: "Fetch fact rows for one indicator code with raw OData query options"
+        params:
+          - name: indicator
+            type: string
+            required: true
+            positional: true
+            description: "Indicator code, e.g. WHOSIS_000001 (life expectancy at birth)"
+            example: WHOSIS_000001
+          - name: "$filter"
+            flag_name: filter
+            type: string
+            description: "OData filter, e.g. SpatialDim eq 'USA' and Dim1 eq 'SEX_BTSX'"
+          - name: "$top"
+            flag_name: top
+            type: int
+            description: "Maximum rows to return"
+          - name: "$skip"
+            flag_name: skip
+            type: int
+            description: "Rows to skip before returning results"
+          - name: "$orderby"
+            flag_name: orderby
+            type: string
+            description: "OData order expression, e.g. TimeDim desc"
+          - name: "$select"
+            flag_name: fields
+            type: string
+            description: "Comma-separated fields to return, e.g. SpatialDim,TimeDim,NumericValue"
+        happy_args: "indicator=WHOSIS_000001;--top=5;--filter=SpatialDim eq 'USA'"
+        response:
+          type: array
+          item: Fact
+        response_path: value
+types:
+  Indicator:
+    fields:
+      - {name: IndicatorCode, type: string}
+      - {name: IndicatorName, type: string}
+      - {name: Language, type: string}
+  Dimension:
+    fields:
+      - {name: Code, type: string}
+      - {name: Title, type: string}
+  DimensionValue:
+    fields:
+      - {name: Code, type: string}
+      - {name: Title, type: string}
+      - {name: Dimension, type: string}
+      - {name: ParentDimension, type: string}
+      - {name: ParentCode, type: string}
+      - {name: ParentTitle, type: string}
+  Fact:
+    fields:
+      - {name: Id, type: int}
+      - {name: IndicatorCode, type: string}
+      - {name: SpatialDimType, type: string}
+      - {name: SpatialDim, type: string}
+      - {name: ParentLocationCode, type: string}
+      - {name: ParentLocation, type: string}
+      - {name: TimeDimType, type: string}
+      - {name: TimeDim, type: int}
+      - {name: Dim1Type, type: string}
+      - {name: Dim1, type: string}
+      - {name: Dim2Type, type: string}
+      - {name: Dim2, type: string}
+      - {name: Dim3Type, type: string}
+      - {name: Dim3, type: string}
+      - {name: DataSourceDim, type: string}
+      - {name: Value, type: string}
+      - {name: NumericValue, type: float}
+      - {name: Low, type: float}
+      - {name: High, type: float}
+      - {name: Date, type: string}

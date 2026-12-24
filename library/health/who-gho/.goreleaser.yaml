@@ -1,0 +1,55 @@
+version: 2
+project_name: who-gho-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: who-gho-pp-cli
+    main: ./cmd/who-gho-pp-cli
+    binary: who-gho-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/health/who-gho/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: who-gho-pp-mcp
+    main: ./cmd/who-gho-pp-mcp
+    binary: who-gho-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: who-gho-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "WHO health statistics from the terminal: rank countries, compare them over time, and benchmark against regional and global figures in one command."
+    install: |
+      bin.install "who-gho-pp-cli"
+      bin.install "who-gho-pp-mcp"
