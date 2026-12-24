@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023527-0d7dc9fe",
+  "base_printing_press_version": "4.36.2",
+  "id": "nominatim-agent-keeps-coordinates",
+  "summary": "--agent/--compact on geocode, lookup, reverse and details keeps lat, lon, centroid and boundingbox via compactFieldsKeep.",
+  "reason": "The generated compact allow-list for place results dropped coordinates, so agents had to re-query with --select.",
+  "files": [
+    "internal/cli/promoted_geocode.go",
+    "internal/cli/promoted_lookup.go",
+    "internal/cli/promoted_reverse.go",
+    "internal/cli/promoted_details.go",
+    "internal/cli/novel_geo.go",
+    "internal/cli/review_fixes_test.go"
+  ],
+  "validated_outcome": "geocode/lookup/reverse --agent output contains lat and lon against a fake server (review_fixes_test.go)."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023527-0d7dc9fe",
+  "base_printing_press_version": "4.36.2",
+  "id": "nominatim-signal-cancels-and-reports-delivered",
+  "summary": "Execute runs the root command under a SIGINT/SIGTERM context so Ctrl-C cancels batch, which still prints its not_run report; a second signal kills. batch and a stale freshness check flush --deliver before their non-zero exit.",
+  "reason": "The generated Execute ignored signals (default action killed the process before any report) and only delivers buffered output on success.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/cli/batch.go",
+    "internal/cli/freshness.go",
+    "internal/cli/novel_geo.go",
+    "internal/cli/batch_signal_test.go",
+    "internal/cli/review_fixes_test.go"
+  ],
+  "validated_outcome": "SIGINT to the real Execute entry point mid-batch exits 5 with a JSON report (batch_signal_test.go); a stale freshness check writes its --deliver file and exits 1."
+}
