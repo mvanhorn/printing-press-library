@@ -250,3 +250,48 @@ func TestGetKeepsTheRateLimitWhenTheRetryIsCanceled(t *testing.T) {
 		t.Errorf("err = %v, want the cancellation kept inside", err)
 	}
 }
+
+func TestFetchArchivePageSendsCursorAndNoOffset(t *testing.T) {
+	var query string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query = r.URL.RawQuery
+		_, _ = w.Write([]byte(`{"posts":[{"id":1},{"id":2}],"nextCursor":"abc=="}`))
+	}))
+	defer srv.Close()
+
+	c := NewClient()
+	for cursor, want := range map[string]string{
+		"":      "limit=25&sort=new",
+		"xyz==": "cursor=xyz%3D%3D&limit=25&sort=new",
+	} {
+		items, next, err := c.FetchArchivePage(context.Background(), srv.URL, "new", MaxArchivePageSize, cursor)
+		if err != nil {
+			t.Fatalf("FetchArchivePage(%q): %v", cursor, err)
+		}
+		if len(items) != 2 || next != "abc==" {
+			t.Errorf("FetchArchivePage(%q) = %d items, next %q; want 2, \"abc==\"", cursor, len(items), next)
+		}
+		if query != want {
+			t.Errorf("query = %q, want %q", query, want)
+		}
+	}
+}
+
+func TestFetchArchivePageLastAndUnexpectedResponses(t *testing.T) {
+	for body, wantErr := range map[string]bool{
+		`{"posts":[],"nextCursor":null}`: false,
+		`{"posts":[]}`:                   false,
+		`{"nextCursor":null}`:            true,
+		`{"posts":null}`:                 true,
+		`[{"id":1}]`:                     true,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte(body))
+		}))
+		_, next, err := NewClient().FetchArchivePage(context.Background(), srv.URL, "new", 1, "")
+		srv.Close()
+		if (err != nil) != wantErr || next != "" {
+			t.Errorf("%s: next = %q, err = %v; want no cursor, error %v", body, next, err, wantErr)
+		}
+	}
+}

@@ -5,7 +5,7 @@
 Substack Reader archives whole publications into a local SQLite mirror you can search, SQL-query, and read offline. Free posts need no login; paid posts you're entitled to unlock with your own session cookie — never redistributed, always opt-in. Unlike every other Substack tool it builds a corpus that compounds instead of fetching live per call.
 
 Created by [@maxswinguy](https://github.com/maxswinguy) (Maxime Delavergne).
-Contributors: [@lagiosv](https://github.com/lagiosv) (Vasileios Lagios), [@giuseppebisemi](https://github.com/giuseppebisemi) (Giuseppe Bisemi).
+Contributors: [@lagiosv](https://github.com/lagiosv) (Vasileios Lagios), [@giuseppebisemi](https://github.com/giuseppebisemi) (Giuseppe Bisemi), [@imssurya](https://github.com/imssurya) (Suryaprakash).
 
 ## Install
 
