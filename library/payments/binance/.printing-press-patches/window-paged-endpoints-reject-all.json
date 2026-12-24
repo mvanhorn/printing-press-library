@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "window-paged-endpoints-reject-all",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-015751-dd518399",
+  "base_printing_press_version": "4.36.2",
+  "summary": "klines, ui-klines, agg-trades, trades and depth reject --all with a usage error, including under --dry-run, unless reading from the local store.",
+  "reason": "Binance pages these endpoints by time window or id, not an offset cursor; the shared paginated reader fetched one page and reported it as the complete range.",
+  "files": ["internal/cli/data_source.go", "internal/cli/binance_sync_klines.go"],
+  "validated_outcome": "klines --symbol BTCUSDT --interval 1h --all exits 2 with '--all is not supported' (TestAllRejectedOnWindowPagedEndpoints)."
+}
