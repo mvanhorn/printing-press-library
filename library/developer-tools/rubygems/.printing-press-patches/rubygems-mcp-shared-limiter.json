@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "rubygems-mcp-shared-limiter",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-024630-b8d1fd77",
+  "base_printing_press_version": "4.36.2",
+  "summary": "MCP API calls share one rate limiter instead of a fresh one per call.",
+  "reason": "Each MCP call built a new client whose first request ran immediately, so bursts of calls ignored pacing.",
+  "files": ["internal/mcp/tools.go", "internal/mcp/rubygems_mcp.go", "internal/client/client.go"],
+  "markers": ["c.ShareLimiter(sharedMCPLimiter())", "func (c *Client) ShareLimiter("],
+  "validated_outcome": "TestWithUnknownGemNotFound asserts one shared limiter; live dogfood pass."
+}
