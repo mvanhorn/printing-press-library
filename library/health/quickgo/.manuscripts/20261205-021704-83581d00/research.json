@@ -1,0 +1,238 @@
+{
+  "api_name": "quickgo",
+  "novelty_score": 7,
+  "alternatives": [
+    {
+      "name": "bioservices",
+      "url": "https://github.com/cokelaer/bioservices",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "ToolUniverse",
+      "url": "https://github.com/mims-harvard/ToolUniverse",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "protti",
+      "url": "https://github.com/jpquast/protti",
+      "language": "R",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 3,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T10:23:19Z",
+  "novel_features": [
+    {
+      "name": "Gene function profile",
+      "command": "gene profile",
+      "description": "See every GO annotation for one or many genes, with term names filled in, one row per gene, term and qualifier, sorted by aspect.",
+      "rationale": "QuickGO annotation results carry no term names; the CLI pages annotations and batch-resolves names in one command.",
+      "example": "quickgo-pp-cli gene profile P04637 P38398 --agent",
+      "why_it_matters": "Reach for this when asked what a gene or protein list does.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Obsolete and secondary ID check",
+      "command": "term check",
+      "description": "Find obsolete or secondary GO IDs in a term list and get the replacement IDs.",
+      "rationale": "Combines term lookups with replacement and secondary-ID data that no single call returns as a cleaned list.",
+      "example": "quickgo-pp-cli term check GO:0000004 GO:0006915 --agent",
+      "why_it_matters": "Use before trusting an old GO term list from a paper or pipeline.",
+      "group": "Ontology hygiene"
+    },
+    {
+      "name": "Term lineage tree",
+      "command": "term lineage",
+      "description": "List a term's named ancestors from the root down with depth, or only the ancestors two terms share.",
+      "rationale": "Ancestor IDs plus batched name lookup rendered as a lineage.",
+      "example": "quickgo-pp-cli term lineage GO:0006915 --agent",
+      "why_it_matters": "Use to place a GO term in context or compare two terms.",
+      "group": "Ontology hygiene"
+    },
+    {
+      "name": "Distinct genes for a term",
+      "command": "term genes",
+      "description": "List the distinct reviewed genes annotated to a GO term and its descendants in a taxon, ranked by annotation count.",
+      "rationale": "Pages descendant-aware annotation search and dedupes rows into gene products.",
+      "example": "quickgo-pp-cli term genes GO:0008630 --taxon 9606 --agent",
+      "why_it_matters": "Use for which genes do X questions.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Shared terms across a gene set",
+      "command": "gene shared",
+      "description": "Rank the directly annotated GO terms shared by at least N genes in a set (counts only, no enrichment statistics).",
+      "rationale": "Cross-gene term counting that no QuickGO endpoint provides.",
+      "example": "quickgo-pp-cli gene shared P04637 P38398 Q00987 --min 2 --agent",
+      "why_it_matters": "Use to find the common biology in a hit list.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Evidence mix",
+      "command": "gene evidence",
+      "description": "Count experimental, author, curator, electronic and unclassified annotations per gene.",
+      "rationale": "Derives per-class counts from ECO-root descendant hit totals.",
+      "example": "quickgo-pp-cli gene evidence P04637 --agent",
+      "why_it_matters": "Use to judge how well supported a gene's annotations are.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Slim summary",
+      "command": "gene slim",
+      "description": "Count each gene's annotations against the generic GO slim.",
+      "rationale": "Runs slim-mode annotation search against an embedded slim set per gene.",
+      "example": "quickgo-pp-cli gene slim P04637 --agent",
+      "why_it_matters": "Use for a coarse, comparable functional summary.",
+      "group": "Gene function answers"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Gene function profile",
+      "command": "gene profile",
+      "description": "See every GO annotation for one or many genes, with term names filled in, one row per gene, term and qualifier, sorted by aspect.",
+      "rationale": "QuickGO annotation results carry no term names; the CLI pages annotations and batch-resolves names in one command.",
+      "example": "quickgo-pp-cli gene profile P04637 P38398 --agent",
+      "why_it_matters": "Reach for this when asked what a gene or protein list does.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Obsolete and secondary ID check",
+      "command": "term check",
+      "description": "Find obsolete or secondary GO IDs in a term list and get the replacement IDs.",
+      "rationale": "Combines term lookups with replacement and secondary-ID data that no single call returns as a cleaned list.",
+      "example": "quickgo-pp-cli term check GO:0000004 GO:0006915 --agent",
+      "why_it_matters": "Use before trusting an old GO term list from a paper or pipeline.",
+      "group": "Ontology hygiene"
+    },
+    {
+      "name": "Term lineage tree",
+      "command": "term lineage",
+      "description": "List a term's named ancestors from the root down with depth, or only the ancestors two terms share.",
+      "rationale": "Ancestor IDs plus batched name lookup rendered as a lineage.",
+      "example": "quickgo-pp-cli term lineage GO:0006915 --agent",
+      "why_it_matters": "Use to place a GO term in context or compare two terms.",
+      "group": "Ontology hygiene"
+    },
+    {
+      "name": "Distinct genes for a term",
+      "command": "term genes",
+      "description": "List the distinct reviewed genes annotated to a GO term and its descendants in a taxon, ranked by annotation count.",
+      "rationale": "Pages descendant-aware annotation search and dedupes rows into gene products.",
+      "example": "quickgo-pp-cli term genes GO:0008630 --taxon 9606 --agent",
+      "why_it_matters": "Use for which genes do X questions.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Shared terms across a gene set",
+      "command": "gene shared",
+      "description": "Rank the directly annotated GO terms shared by at least N genes in a set (counts only, no enrichment statistics).",
+      "rationale": "Cross-gene term counting that no QuickGO endpoint provides.",
+      "example": "quickgo-pp-cli gene shared P04637 P38398 Q00987 --min 2 --agent",
+      "why_it_matters": "Use to find the common biology in a hit list.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Evidence mix",
+      "command": "gene evidence",
+      "description": "Count experimental, author, curator, electronic and unclassified annotations per gene.",
+      "rationale": "Derives per-class counts from ECO-root descendant hit totals.",
+      "example": "quickgo-pp-cli gene evidence P04637 --agent",
+      "why_it_matters": "Use to judge how well supported a gene's annotations are.",
+      "group": "Gene function answers"
+    },
+    {
+      "name": "Slim summary",
+      "command": "gene slim",
+      "description": "Count each gene's annotations against the generic GO slim.",
+      "rationale": "Runs slim-mode annotation search against an embedded slim set per gene.",
+      "example": "quickgo-pp-cli gene slim P04637 --agent",
+      "why_it_matters": "Use for a coarse, comparable functional summary.",
+      "group": "Gene function answers"
+    }
+  ],
+  "narrative": {
+    "display_name": "QuickGO",
+    "headline": "Gene Ontology terms, annotations, and gene products from EMBL-EBI QuickGO, with name-resolved gene function profiles and term hygiene checks.",
+    "value_prop": "Look up GO and ECO terms, walk the ontology, and search GO annotations with every QuickGO filter. On top of the raw API, gene profile resolves term names and groups annotations by aspect, term check cleans obsolete IDs, and term genes turns annotation rows into a distinct gene list.",
+    "auth_narrative": "No authentication. QuickGO is a free, keyless EMBL-EBI service.",
+    "quickstart": [
+      {
+        "command": "quickgo-pp-cli doctor --dry-run",
+        "comment": "Check the CLI is wired up without calling the API."
+      },
+      {
+        "command": "quickgo-pp-cli go terms GO:0003824",
+        "comment": "Fetch one GO term."
+      },
+      {
+        "command": "quickgo-pp-cli gene profile P04637",
+        "comment": "See what TP53 does, grouped by aspect."
+      },
+      {
+        "command": "quickgo-pp-cli term genes GO:0008630 --taxon 9606",
+        "comment": "Human genes in DNA-damage-triggered apoptosis, ranked by annotation count."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 400 Invalid goUsage",
+        "fix": "Use exact, descendants, or slim for --go-usage."
+      },
+      {
+        "symptom": "Slow or timed out annotation queries",
+        "fix": "Narrow with --taxon-id or --aspect and lower --limit."
+      }
+    ],
+    "when_to_use": "Use this CLI to answer what a gene or protein does, which genes carry a GO term, or to look up and walk GO and ECO terms. It is keyless and read-only.",
+    "anti_triggers": [
+      "Statistical GO enrichment with p-values; use PANTHER or g:Profiler",
+      "Submitting or editing GO annotations"
+    ],
+    "recipes": [
+      {
+        "title": "Function of a hit list",
+        "command": "quickgo-pp-cli gene profile P04637 P38398 --agent --select gene,aspect,go_id,go_name",
+        "explanation": "Name-resolved annotations for two genes, trimmed to the fields an agent needs."
+      },
+      {
+        "title": "Clean an old term list",
+        "command": "quickgo-pp-cli term check GO:0000004 GO:0006915",
+        "explanation": "Flags obsolete IDs and suggests replacements."
+      },
+      {
+        "title": "Shared biology",
+        "command": "quickgo-pp-cli gene shared P04637 P38398 Q00987 --min 2",
+        "explanation": "Terms at least two genes share."
+      }
+    ],
+    "trigger_phrases": [
+      "what does P04637 do",
+      "GO annotations for a UniProt accession",
+      "which human genes are involved in apoptosis",
+      "is this GO term obsolete",
+      "use quickgo",
+      "run quickgo-pp-cli"
+    ]
+  },
+  "homepage": "https://www.ebi.ac.uk/QuickGO"
+}
