@@ -1,0 +1,265 @@
+{
+  "api_name": "bluesky",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "mattn/bsky",
+      "url": "https://github.com/mattn/bsky",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "bsky-mcp-server",
+      "url": "https://github.com/brianellin/bsky-mcp-server",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 51,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "goat",
+      "url": "https://github.com/bluesky-social/goat",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "atproto (TypeScript SDK)",
+      "url": "https://github.com/bluesky-social/atproto",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:53:23Z",
+  "novel_features": [
+    {
+      "name": "Thread flatten and unroll",
+      "command": "post flatten",
+      "description": "Turn any Bluesky thread URL into flat, ordered, citable rows, or unroll just the author's self-thread.",
+      "rationale": "Walks the nested reply tree the API returns and accepts bsky.app URLs directly.",
+      "example": "bluesky-pp-cli post flatten https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l --author-only --agent",
+      "why_it_matters": "Reach for this when an agent needs a thread's text without parsing nested replies.",
+      "group": "Agent-shaped reads"
+    },
+    {
+      "name": "Account activity rollup",
+      "command": "activity",
+      "description": "See an account's posting mix, posts per day, top posts, hashtags, and link domains over a time window.",
+      "rationale": "Joins author-feed pages with facet and embed parsing that no single endpoint returns.",
+      "example": "bluesky-pp-cli activity bsky.app --since 30d --agent",
+      "why_it_matters": "Use it to profile an account's recent behavior in one call instead of paging feeds.",
+      "group": "Agent-shaped reads"
+    },
+    {
+      "name": "Follower diff",
+      "command": "graph diff",
+      "description": "Find out who followed or unfollowed an account since the last time you checked (unfollows are reported only when both runs read the full list).",
+      "rationale": "Stores follower snapshots locally; Bluesky has no follower-change endpoint.",
+      "example": "bluesky-pp-cli graph diff bsky.app --edge follows --agent",
+      "why_it_matters": "Use it for recurring follower-change reports without a login.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Fresh search hits",
+      "command": "fresh",
+      "description": "Re-run a post search (first page, up to 100 posts) and get only posts that earlier runs of the same query did not return.",
+      "rationale": "Keeps seen post URIs per query in SQLite, so a capped first page becomes a repeatable alert.",
+      "example": "bluesky-pp-cli fresh \"atproto\" --agent",
+      "why_it_matters": "Use it for monitoring a keyword over time without re-reading old results.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Post amplifiers",
+      "command": "post amplifiers",
+      "description": "Rank a post's reposters and quoters by follower count (first 100 of each by default; raise --max-pages for more).",
+      "rationale": "Joins reposters and quoters with batched profile lookups in one command.",
+      "example": "bluesky-pp-cli post amplifiers https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l --limit 20 --agent",
+      "why_it_matters": "Use it to see who actually spread a post, by reach.",
+      "group": "Cross-call joins"
+    },
+    {
+      "name": "Audience overlap",
+      "command": "graph overlap",
+      "description": "Compare two accounts' followers or follows: shared accounts, counts, and Jaccard similarity over the pages read (check the complete flags before treating them as totals).",
+      "rationale": "Pages both social graphs and joins them; the API only answers one actor at a time.",
+      "example": "bluesky-pp-cli graph overlap bsky.app did:plc:oky5czdrnfjpqslsw2a5iclo --edge follows --max-pages 3 --agent",
+      "why_it_matters": "Use it to measure how much two accounts' audiences overlap.",
+      "group": "Cross-call joins"
+    },
+    {
+      "name": "Starter pack members",
+      "command": "starterpack members",
+      "description": "Get the full member roster of a starter pack, enriched with follower and post counts.",
+      "rationale": "Chains starter pack, list, and profile lookups the API keeps separate.",
+      "example": "bluesky-pp-cli starterpack members at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.starterpack/3mzdvli2fkq23 --agent",
+      "why_it_matters": "Use it to audit who is in a starter pack and how big their audiences are.",
+      "group": "Cross-call joins"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Thread flatten and unroll",
+      "command": "post flatten",
+      "description": "Turn any Bluesky thread URL into flat, ordered, citable rows, or unroll just the author's self-thread.",
+      "rationale": "Walks the nested reply tree the API returns and accepts bsky.app URLs directly.",
+      "example": "bluesky-pp-cli post flatten https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l --author-only --agent",
+      "why_it_matters": "Reach for this when an agent needs a thread's text without parsing nested replies.",
+      "group": "Agent-shaped reads"
+    },
+    {
+      "name": "Account activity rollup",
+      "command": "activity",
+      "description": "See an account's posting mix, posts per day, top posts, hashtags, and link domains over a time window.",
+      "rationale": "Joins author-feed pages with facet and embed parsing that no single endpoint returns.",
+      "example": "bluesky-pp-cli activity bsky.app --since 30d --agent",
+      "why_it_matters": "Use it to profile an account's recent behavior in one call instead of paging feeds.",
+      "group": "Agent-shaped reads"
+    },
+    {
+      "name": "Follower diff",
+      "command": "graph diff",
+      "description": "Find out who followed or unfollowed an account since the last time you checked (unfollows are reported only when both runs read the full list).",
+      "rationale": "Stores follower snapshots locally; Bluesky has no follower-change endpoint.",
+      "example": "bluesky-pp-cli graph diff bsky.app --edge follows --agent",
+      "why_it_matters": "Use it for recurring follower-change reports without a login.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Fresh search hits",
+      "command": "fresh",
+      "description": "Re-run a post search (first page, up to 100 posts) and get only posts that earlier runs of the same query did not return.",
+      "rationale": "Keeps seen post URIs per query in SQLite, so a capped first page becomes a repeatable alert.",
+      "example": "bluesky-pp-cli fresh \"atproto\" --agent",
+      "why_it_matters": "Use it for monitoring a keyword over time without re-reading old results.",
+      "group": "Local state that compounds"
+    },
+    {
+      "name": "Post amplifiers",
+      "command": "post amplifiers",
+      "description": "Rank a post's reposters and quoters by follower count (first 100 of each by default; raise --max-pages for more).",
+      "rationale": "Joins reposters and quoters with batched profile lookups in one command.",
+      "example": "bluesky-pp-cli post amplifiers https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l --limit 20 --agent",
+      "why_it_matters": "Use it to see who actually spread a post, by reach.",
+      "group": "Cross-call joins"
+    },
+    {
+      "name": "Audience overlap",
+      "command": "graph overlap",
+      "description": "Compare two accounts' followers or follows: shared accounts, counts, and Jaccard similarity over the pages read (check the complete flags before treating them as totals).",
+      "rationale": "Pages both social graphs and joins them; the API only answers one actor at a time.",
+      "example": "bluesky-pp-cli graph overlap bsky.app did:plc:oky5czdrnfjpqslsw2a5iclo --edge follows --max-pages 3 --agent",
+      "why_it_matters": "Use it to measure how much two accounts' audiences overlap.",
+      "group": "Cross-call joins"
+    },
+    {
+      "name": "Starter pack members",
+      "command": "starterpack members",
+      "description": "Get the full member roster of a starter pack, enriched with follower and post counts.",
+      "rationale": "Chains starter pack, list, and profile lookups the API keeps separate.",
+      "example": "bluesky-pp-cli starterpack members at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.graph.starterpack/3mzdvli2fkq23 --agent",
+      "why_it_matters": "Use it to audit who is in a starter pack and how big their audiences are.",
+      "group": "Cross-call joins"
+    }
+  ],
+  "narrative": {
+    "display_name": "Bluesky",
+    "headline": "Read Bluesky without logging in: profiles, feeds, threads, search, and social graphs, plus follower diffs, amplifier rankings, and thread unrolling.",
+    "value_prop": "Every keyless Bluesky AppView read in one agent-native CLI. post flatten turns threads into citable rows, graph diff tracks follower changes across runs, fresh turns a saved search into a new-posts-only alert, and the other analysis commands take bsky.app URLs, handles, or DIDs directly.",
+    "auth_narrative": "No account, app password, or API key is needed. Every command reads the public Bluesky AppView (public.api.bsky.app); post search goes to api.bsky.app because the public cache host rejects it. Without auth, post search returns only the first page of results.",
+    "quickstart": [
+      {
+        "command": "bluesky-pp-cli doctor --dry-run",
+        "comment": "Check the CLI is installed and configured."
+      },
+      {
+        "command": "bluesky-pp-cli actor get --actor bsky.app",
+        "comment": "Look up a profile by handle."
+      },
+      {
+        "command": "bluesky-pp-cli feed author --actor bsky.app --limit 5",
+        "comment": "Read an account's latest posts."
+      },
+      {
+        "command": "bluesky-pp-cli post search --q atproto --limit 10",
+        "comment": "Search posts by keyword."
+      },
+      {
+        "command": "bluesky-pp-cli post flatten https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l",
+        "comment": "Turn a thread into flat rows."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "post search returns HTTP 403",
+        "fix": "Drop --cursor; unauthenticated search only serves the first page."
+      },
+      {
+        "symptom": "Profile not found for a handle",
+        "fix": "Check the handle with bluesky-pp-cli identity --handle \u003chandle\u003e."
+      },
+      {
+        "symptom": "HTTP 429 rate limited",
+        "fix": "Lower request pace with --rate-limit 2 and retry."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs to read public Bluesky data: profiles, an account's posts, a thread, who reposted something, followers, starter packs, trending topics, or a keyword search. It needs no login. The analysis commands (post flatten, post amplifiers, activity, graph diff, graph overlap, starterpack members) accept bsky.app URLs and handles; the raw endpoint commands take AT-URIs, handles, or DIDs as the API does.",
+    "anti_triggers": [
+      "Posting, replying, liking, reposting, or following on Bluesky (needs an authenticated client)",
+      "Reading a logged-in user's home timeline, notifications, or DMs",
+      "Firehose or Jetstream streaming of the whole network",
+      "Paging deep into post search results (unauthenticated search is first page only)"
+    ],
+    "recipes": [
+      {
+        "title": "Unroll an author's thread",
+        "command": "bluesky-pp-cli post flatten https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l --author-only --agent",
+        "explanation": "Returns the root author's self-reply chain as ordered rows."
+      },
+      {
+        "title": "Compact profile fields",
+        "command": "bluesky-pp-cli actor get --actor bsky.app --agent --select handle,displayName,followersCount,postsCount",
+        "explanation": "Narrows a large profile payload to the fields an agent needs."
+      },
+      {
+        "title": "Who spread a post",
+        "command": "bluesky-pp-cli post amplifiers https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l --limit 20 --agent",
+        "explanation": "Ranks reposters and quoters by follower count."
+      },
+      {
+        "title": "Weekly follower changes",
+        "command": "bluesky-pp-cli graph diff bsky.app --edge follows --agent",
+        "explanation": "First run records a baseline; later runs list accounts added and removed. Removals appear only when both runs read the full list (removed_tracked true), so pick an edge small enough to scan or raise --max-pages."
+      }
+    ],
+    "trigger_phrases": [
+      "look up this bluesky profile",
+      "unroll this bluesky thread",
+      "who reposted this bsky post",
+      "search bluesky for",
+      "what's trending on bluesky",
+      "use bluesky-pp-cli",
+      "run bluesky-pp-cli"
+    ]
+  },
+  "homepage": "https://bsky.app"
+}

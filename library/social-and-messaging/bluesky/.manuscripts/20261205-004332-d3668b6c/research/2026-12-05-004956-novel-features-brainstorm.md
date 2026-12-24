@@ -1,0 +1,5 @@
+# Novel features brainstorm (subagent audit trail)
+Personas: Priya (computational social science researcher, weekly panel refresh), Dana (tech/politics reporter, saved searches + thread citation), Marcus (OSS devrel, weekly community report, follower changes), Theo (builds research agents, needs flat compact JSON).
+Candidates: C1 post flatten, C2 post amplifiers, C3 graph diff, C4 graph overlap, C5 graph mutuals, C6 activity, C7 top-posts, C8 fresh, C9 starterpack members, C10 links census, C11 trends posts, C12 uri converter, C13 post ratio, C14 labels, C15 voices, C16 feed audit.
+Survivors: post flatten 9, activity 8, graph diff 8, fresh 8, post amplifiers 7, graph overlap 7, starterpack members 7.
+Killed: mutuals (folded into overlap), top-posts (subset of activity), links (subset of activity), trends posts (thin wrapper of post search), uri (normalization built into arg parsing), post ratio (arithmetic on post get), labels (no weekly ritual), voices (first-page sample too small), feed audit (speculative persona, < 5/10).
