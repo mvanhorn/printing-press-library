@@ -3,7 +3,10 @@ package scengine
 // Guards which part of a structured abstract decides the baseline stance. All
 // texts are hand-written.
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func TestStanceReadsReportedFindings(t *testing.T) {
 	const (
@@ -63,19 +66,120 @@ func TestStanceSkipsOpenQuestions(t *testing.T) {
 		{"whether", null + "The question is whether drug X is effective.", StanceRefuting},
 		{"unclear", null + "The efficacy of drug X is unclear.", StanceRefuting},
 		{"remains to be proved", null + "The efficacy of drug X remains to be proved.", StanceRefuting},
+		{"two outcomes, one question", null + "The benefits and the efficacy of drug X remain unclear.", StanceRefuting},
+		{"a list in one request", null + "Trials of the efficacy, the benefits, and the protective effects are needed.", StanceRefuting},
+		{"purpose before the request", null + "To show that drug X is effective, larger trials are needed.", StanceRefuting},
+		{"not yet", null + "The efficacy of drug X has not yet been studied and is unknown.", StanceRefuting},
 		{"open question about harm", good + "Studies of adverse effects and toxicity are required.", StanceSupporting},
 		{"finding before the request", null + "Drug X did not reduce falls. Trials of its efficacy and benefits are needed.", StanceRefuting},
 		{"finding and request in one sentence", "RESULTS: RR 0.70. CONCLUSION: Drug X was effective, but studies of adverse effects are needed.", StanceSupporting},
 		{"finding after the request", "RESULTS: RR 0.70. CONCLUSION: Larger trials are needed, although drug X was effective.", StanceSupporting},
 		{"the word study in a finding", "RESULTS: RR 1.01. CONCLUSION: In this study drug X did not reduce falls.", StanceRefuting},
 		{"recommendation to use", harms + "The evidence shows that drug X is effective and should be offered.", StanceSupporting},
-		{"a need that is not research", harms + "Drug X is effective and a daily dose is needed.", StanceSupporting},
+		{"a need that is not research", harms + "Drug X prevents falls where a walking aid is needed.", StanceSupporting},
 		{"evidence in a finding", "RESULTS: RR 0.70. CONCLUSION: The evidence shows that drug X is effective.", StanceSupporting},
 	}
 	for _, tc := range tests {
 		if got, conf := ClassifyStance("Drug X and falls", tc.abstract, claim); got != tc.want {
 			t.Errorf("%s: %s (%.2f), want %s", tc.name, got, conf, tc.want)
 		}
+	}
+}
+
+// A finding keeps its direction whatever open question shares its sentence, on
+// either side and with any join. The results carry the opposite direction, so a
+// lost finding shows.
+func TestStanceKeepsFindingNextToOpenQuestion(t *testing.T) {
+	const (
+		claim = "Drug X reduces the risk of falls"
+		harms = "RESULTS: Two adverse events and one adverse effect occurred. CONCLUSION: "
+		gains = "RESULTS: Drug X was beneficial and improved balance. CONCLUSION: "
+	)
+	findings := []struct {
+		text, results string
+		want          Stance
+	}{
+		{"drug X was effective", harms, StanceSupporting},
+		{"drug X reduced the risk of falls", harms, StanceSupporting},
+		{"drug X did not reduce falls", gains, StanceRefuting},
+		{"drug X had no effect", gains, StanceRefuting},
+	}
+	questions := []string{
+		"its mechanism remains unclear",
+		"the best dose is unknown",
+		"further trials are needed",
+		"more research on its efficacy is warranted",
+		"there is a need for larger studies",
+		"its efficacy in children remains to be proved",
+	}
+	for _, f := range findings {
+		for _, q := range questions {
+			for _, sentence := range []string{
+				f.text + " but " + q + ".",
+				f.text + ", but " + q + ".",
+				f.text + "; however, " + q + ".",
+				f.text + ", although " + q + ".",
+				f.text + " while " + q + ".",
+				f.text + ", yet " + q + ".",
+				f.text + " and " + q + ".",
+				f.text + ", and " + q + ".",
+				f.text + ". " + q + ".",
+				q + ", but " + f.text + ".",
+				q + "; " + f.text + ".",
+				q + ", yet " + f.text + ".",
+				f.text + ", " + q + ".",
+				"although " + q + ", " + f.text + ".",
+				"while " + q + ", " + f.text + ".",
+			} {
+				if got, conf := ClassifyStance("Drug X and falls", f.results+sentence, claim); got != f.want {
+					t.Errorf("%q: %s (%.2f), want %s", sentence, got, conf, f.want)
+				}
+			}
+		}
+	}
+}
+
+// An open question alone never decides, whichever outcome words it names.
+func TestStanceOpenQuestionAloneNeverDecides(t *testing.T) {
+	const null = "RESULTS: Drug X did not improve balance. There was no benefit. CONCLUSION: "
+	outcomes := []string{
+		"the efficacy of drug X", "the benefits and the efficacy of drug X",
+		"protective effects", "any preventive or beneficial effect",
+	}
+	questions := []string{
+		"%s remains unclear.",
+		"%s has not been established.",
+		"%s has not yet been studied and is unknown.",
+		"%s remains to be proved, and trials are under way.",
+		"%s should be studied further.",
+		"%s warrants further investigation.",
+		"Further trials are needed to determine %s and safety.",
+		"Larger studies are required to confirm %s in children, women, and older adults.",
+		"Randomized trials assessing %s, with adequate power, are needed.",
+		"Additional studies of %s would be useful.",
+		"There is a need for trials of %s.",
+		"To confirm %s, larger trials are needed.",
+		"In order to prove that drug X is effective through %s, more data are needed.",
+		"Although data exist, %s remains unclear.",
+		"The evidence on %s is inconclusive.",
+		"No conclusion on %s can be drawn.",
+	}
+	for _, o := range outcomes {
+		for _, q := range questions {
+			sentence := fmt.Sprintf(q, o)
+			if got, conf := ClassifyStance("Drug X and falls", null+sentence, "Drug X reduces the risk of falls"); got != StanceRefuting {
+				t.Errorf("%q: %s (%.2f), want refuting from the results", sentence, got, conf)
+			}
+		}
+	}
+}
+
+// Dropping a clause must not join the sentences around it: the "not" of the
+// first would otherwise negate the second.
+func TestDropOpenQuestionsKeepsSentencesApart(t *testing.T) {
+	abstract := "CONCLUSION: Drug X did not improve, but more research is needed. Drug X was effective."
+	if got, conf := ClassifyStance("Drug X and falls", abstract, "Drug X reduces the risk of falls"); got != StanceMixed {
+		t.Errorf("got %s (%.2f), want mixed", got, conf)
 	}
 }
 

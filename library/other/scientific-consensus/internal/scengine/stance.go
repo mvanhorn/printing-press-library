@@ -118,12 +118,22 @@ var (
 	resultsHeading    = regexp.MustCompile(`(?i)\b(?:results|findings)\s*:`)
 
 	// openQuestionCues mark a clause that asks for research or says that the
-	// answer is not known, and clauseContrast the comma that sets such a clause
-	// off from a finding in the same sentence.
-	openQuestionCues = regexp.MustCompile(`(?i)\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|work|rcts?)\b.*\b(?:needed|required|warranted|necessary|merited|justified|should\s+(?:focus|examine|investigate|assess|determine|address|explore|evaluate|test|be\s+(?:conducted|done|performed|carried)))\b` +
+	// answer is not known.
+	openQuestionCues = regexp.MustCompile(`(?i)\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|work|rcts?)\b.*\b(?:needed|required|warranted|necessary|merited|justified|would\s+be\s+(?:useful|helpful|valuable|of\s+interest)|should\s+(?:focus|examine|investigate|assess|determine|address|explore|evaluate|test|be\s+(?:conducted|done|performed|carried)))\b` +
 		`|\b(?:need|needs|call|calls)\s+for\b.*\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|rcts?)\b` +
-		`|\bwhether\b|\b(?:unclear|uncertain|unknown|inconclusive)\b|\bremains?\s+to\s+be\b`)
-	clauseContrast = regexp.MustCompile(`(?i),\s+(?:but|however|although|though|yet)\b`)
+		`|\bwhether\b|\b(?:unclear|uncertain|unknown|inconclusive)\b|\bremains?\s+to\s+be\b|\bnot\s+(?:yet\s+)?been\s+(?:studied|established|determined|tested|investigated|evaluated|assessed)\b` +
+		`|\b(?:warrants?|merits?|deserves?|needs?|requires?)\s+(?:further|more|additional|larger)\b` +
+		`|\bshould\s+be\s+(?:(?:further|formally)\s+)?(?:studied|established|determined|tested|investigated|evaluated|assessed)\b|\bno\s+(?:firm\s+)?conclusions?\b`)
+
+	// clauseJoin marks where findingsIn may split a sentence; clauseContrast
+	// tells the joins that always separate two statements. "yet" needs its
+	// comma, or "has not yet been shown" would be split. A section label may
+	// stand before a purpose clause, because ":" ends no sentence.
+	clauseJoin        = regexp.MustCompile(`(?i),?\s+(?:but|however|although|though|while|whereas|and)\b|,\s+yet\b|,`)
+	clauseContrast    = regexp.MustCompile(`(?i)\b(?:but|however|although|though|while|whereas|yet)\b`)
+	leadingConcession = regexp.MustCompile(`(?i)^\W*(?:although|though|even\s+though|while|whereas)\b[^,]*,`)
+	purposeClause     = regexp.MustCompile(`(?i)^\W*(?:[a-z ]{1,30}:\W*)?(?:in\s+order\s+)?to\s`)
+	finiteVerb        = regexp.MustCompile(`(?i)\b(?:is|are|was|were|did|does|do|has|have|had|may|can|could|reduce[sd]?|improve[sd]?|prevent(?:s|ed)?|lower(?:s|ed)|increase[sd]|resulted|led|show(?:s|ed)|appear(?:s|ed)?|seem(?:s|ed)?)\b`)
 
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
@@ -257,11 +267,12 @@ func reportedFindings(abstract string) []string {
 	return parts
 }
 
-// dropOpenQuestions removes the clauses that call for research or leave the
+// dropOpenQuestions removes the clauses that call for research or leave a
 // question open ("further trials are needed to determine efficacy"). They name
-// the outcome without a finding, so their cues must not decide the stance. A
-// clause ends at a sentence break or at a comma before a contrast, which keeps
-// the finding in "falls were reduced, but larger trials are needed".
+// an outcome without a finding, so their cues must not decide the stance. A
+// finding in the same sentence stays ("drug X was effective, but its mechanism
+// remains unclear"). Each removed clause leaves a sentence break behind, so the
+// negation window of the text after it cannot reach the text before it.
 func dropOpenQuestions(hay string) string {
 	var kept strings.Builder
 	for start := 0; start < len(hay); {
@@ -269,17 +280,35 @@ func dropOpenQuestions(hay string) string {
 		if end <= start {
 			end = start + 1
 		}
-		sentence := hay[start:end]
-		from := 0
-		for _, cut := range append(clauseContrast.FindAllStringIndex(sentence, -1), []int{len(sentence), len(sentence)}) {
-			if clause := sentence[from:cut[0]]; !openQuestionCues.MatchString(clause) {
-				kept.WriteString(clause)
-			}
-			from = cut[0]
-		}
+		kept.WriteString(findingsIn(hay[start:end]))
 		start = end
 	}
 	return kept.String()
+}
+
+// findingsIn returns clause without its open questions. It splits only where
+// both sides can stand alone: at a contrast word, after a leading "although
+// ...,", and at "and" or a comma when the right side is an open question by
+// itself and the left side has a verb. "The benefits and the efficacy remain
+// unclear" therefore stays one question.
+func findingsIn(clause string) string {
+	if !openQuestionCues.MatchString(clause) {
+		return clause
+	}
+	if at := leadingConcession.FindStringIndex(clause); at != nil && at[1] < len(clause) {
+		return findingsIn(clause[:at[1]-1]) + findingsIn(clause[at[1]-1:])
+	}
+	for _, at := range clauseJoin.FindAllStringIndex(clause, -1) {
+		left, right := clause[:at[0]], clause[at[0]:]
+		if strings.TrimSpace(left) == "" {
+			continue
+		}
+		contrast := clauseContrast.MatchString(clause[at[0]:at[1]])
+		if contrast || (openQuestionCues.MatchString(right) && finiteVerb.MatchString(left) && !purposeClause.MatchString(left)) {
+			return findingsIn(left) + findingsIn(right)
+		}
+	}
+	return ". "
 }
 
 // baselineStance is the claim-agnostic baseline over lowercased, normalized
