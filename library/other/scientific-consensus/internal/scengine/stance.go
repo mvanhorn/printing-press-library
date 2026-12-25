@@ -117,6 +117,14 @@ var (
 	conclusionHeading = regexp.MustCompile(`(?i)\b(?:conclusions?|interpretation)(?:\s+and\s+\w+)?\s*:`)
 	resultsHeading    = regexp.MustCompile(`(?i)\b(?:results|findings)\s*:`)
 
+	// openQuestionCues mark a clause that asks for research or says that the
+	// answer is not known, and clauseContrast the comma that sets such a clause
+	// off from a finding in the same sentence.
+	openQuestionCues = regexp.MustCompile(`(?i)\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|work|rcts?)\b.*\b(?:needed|required|warranted|necessary|merited|justified|should\s+(?:focus|examine|investigate|assess|determine|address|explore|evaluate|test|be\s+(?:conducted|done|performed|carried)))\b` +
+		`|\b(?:need|needs|call|calls)\s+for\b.*\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|rcts?)\b` +
+		`|\bwhether\b|\b(?:unclear|uncertain|unknown|inconclusive)\b|\bremains?\s+to\s+be\b`)
+	clauseContrast = regexp.MustCompile(`(?i),\s+(?:but|however|although|though|yet)\b`)
+
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
 	// not a reported finding. Applied to the WHOLE enclosing sentence because
@@ -225,7 +233,8 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 		return classifyAgainstHarmClaim(hay, claim)
 	}
 	for _, findings := range reportedFindings(abstract) {
-		if stance, conf := baselineStance(strings.ToLower(normalizeText(findings))); stance != StanceInconclusive {
+		findings = dropOpenQuestions(strings.ToLower(normalizeText(findings)))
+		if stance, conf := baselineStance(findings); stance != StanceInconclusive {
 			return stance, conf
 		}
 	}
@@ -246,6 +255,31 @@ func reportedFindings(abstract string) []string {
 		parts = append(parts, abstract[at[1]:])
 	}
 	return parts
+}
+
+// dropOpenQuestions removes the clauses that call for research or leave the
+// question open ("further trials are needed to determine efficacy"). They name
+// the outcome without a finding, so their cues must not decide the stance. A
+// clause ends at a sentence break or at a comma before a contrast, which keeps
+// the finding in "falls were reduced, but larger trials are needed".
+func dropOpenQuestions(hay string) string {
+	var kept strings.Builder
+	for start := 0; start < len(hay); {
+		_, end := sentenceBounds(hay, start)
+		if end <= start {
+			end = start + 1
+		}
+		sentence := hay[start:end]
+		from := 0
+		for _, cut := range append(clauseContrast.FindAllStringIndex(sentence, -1), []int{len(sentence), len(sentence)}) {
+			if clause := sentence[from:cut[0]]; !openQuestionCues.MatchString(clause) {
+				kept.WriteString(clause)
+			}
+			from = cut[0]
+		}
+		start = end
+	}
+	return kept.String()
 }
 
 // baselineStance is the claim-agnostic baseline over lowercased, normalized

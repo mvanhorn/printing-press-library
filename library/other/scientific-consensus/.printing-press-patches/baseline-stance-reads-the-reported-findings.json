@@ -4,8 +4,8 @@
   "applied_at": "2026-12-25",
   "base_run_id": "20260620-165352-e55cec69",
   "base_printing_press_version": "4.24.0",
-  "summary": "For a claim that asserts no harm, the heuristic stance of a structured abstract comes from its conclusion, then from its results onward, and only from title and whole abstract when neither has a direction.",
-  "reason": "The title and the objective state what a trial hoped to show, so counting their cues turned trials that found harm or no effect into supporting ones.",
+  "summary": "For a claim that asserts no harm, the heuristic stance of a structured abstract comes from its conclusion, then from its results onward, both without open questions and calls for research, and only then from title and whole abstract.",
+  "reason": "The title and the objective state what a trial hoped to show, and a call for more research names the outcome without a finding, so counting their cues turned trials that found harm or no effect into supporting ones.",
   "files": [
     "internal/scengine/stance.go",
     "internal/scengine/stance_reported_findings_test.go"

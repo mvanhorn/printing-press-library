@@ -43,6 +43,40 @@ func TestStanceReadsReportedFindings(t *testing.T) {
 	}
 }
 
+// A conclusion that only asks for research names the outcome without a finding;
+// the results must decide then.
+func TestStanceSkipsOpenQuestions(t *testing.T) {
+	const (
+		claim = "Drug X reduces the risk of falls"
+		null  = "RESULTS: Drug X did not improve balance. There was no benefit. CONCLUSION: "
+		good  = "RESULTS: Drug X was effective and alleviated symptoms. CONCLUSION: "
+	)
+	tests := []struct {
+		name, abstract string
+		want           Stance
+	}{
+		{"trials needed", null + "Further trials are needed to determine efficacy.", StanceRefuting},
+		{"research warranted", null + "More research on the benefits and the efficacy of drug X is warranted.", StanceRefuting},
+		{"future studies should", null + "Future studies should examine protective effects.", StanceRefuting},
+		{"need for studies", null + "There is a need for larger studies of its efficacy.", StanceRefuting},
+		{"whether", null + "The question is whether drug X is effective.", StanceRefuting},
+		{"unclear", null + "The efficacy of drug X is unclear.", StanceRefuting},
+		{"remains to be proved", null + "The efficacy of drug X remains to be proved.", StanceRefuting},
+		{"open question about harm", good + "Studies of adverse effects and toxicity are required.", StanceSupporting},
+		{"finding before the request", null + "Drug X did not reduce falls. Trials of its efficacy and benefits are needed.", StanceRefuting},
+		{"finding and request in one sentence", "RESULTS: RR 0.70. CONCLUSION: Drug X was effective, but studies of adverse effects are needed.", StanceSupporting},
+		{"finding after the request", "RESULTS: RR 0.70. CONCLUSION: Larger trials are needed, although drug X was effective.", StanceSupporting},
+		{"the word study in a finding", "RESULTS: RR 1.01. CONCLUSION: In this study drug X did not reduce falls.", StanceRefuting},
+		{"recommendation to use", "RESULTS: RR 0.70. CONCLUSION: The evidence shows that drug X is effective and should be offered.", StanceSupporting},
+		{"evidence in a finding", "RESULTS: RR 0.70. CONCLUSION: The evidence shows that drug X is effective.", StanceSupporting},
+	}
+	for _, tc := range tests {
+		if got, conf := ClassifyStance("Drug X and falls", tc.abstract, claim); got != tc.want {
+			t.Errorf("%s: %s (%.2f), want %s", tc.name, got, conf, tc.want)
+		}
+	}
+}
+
 // A harm-asserting claim has its own path with framing and pairing gates; the
 // section rule must not reach it.
 func TestReportedFindingsLeaveHarmClaimsAlone(t *testing.T) {
