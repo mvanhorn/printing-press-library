@@ -117,30 +117,10 @@ var (
 	conclusionHeading = regexp.MustCompile(`(?i)\b(?:conclusions?|interpretation)(?:\s+and\s+\w+)?\s*:`)
 	resultsHeading    = regexp.MustCompile(`(?i)\b(?:results|findings)\s*:`)
 
-	// openQuestionCues mark a clause that asks for research or says that the
-	// answer is not known.
-	openQuestionCues = regexp.MustCompile(`(?i)\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|work|rcts?)\b.*\b(?:needed|required|warranted|necessary|merited|justified|would\s+be\s+(?:useful|helpful|valuable|of\s+interest)|should\s+(?:focus|examine|investigate|assess|determine|address|explore|evaluate|test|be\s+(?:conducted|done|performed|carried)))\b` +
-		`|\b(?:need|needs|call|calls)\s+for\b.*\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|rcts?)\b` +
-		`|\bwhether\b|\b(?:unclear|uncertain|unknown|inconclusive)\b|\bremains?\s+to\s+be\b|\bnot\s+(?:yet\s+)?been\s+(?:studied|established|determined|tested|investigated|evaluated|assessed)\b` +
-		`|\b(?:warrants?|merits?|deserves?|needs?|requires?)\s+(?:further|more|additional|larger)\b` +
-		`|\bshould\s+be\s+(?:(?:further|formally)\s+)?(?:studied|established|determined|tested|investigated|evaluated|assessed)\b|\bno\s+(?:firm\s+)?conclusions?\b` +
-		`|\b(?:know|known|clear|determine|assess|examine|investigate|test|explore|clarify|establish)\s+(?:if|how|which|what)\b`)
-
-	// clauseJoin marks where findingsIn may split a sentence, and clauseContrast
-	// the joins that can start a new statement after a question. "yet" needs its
-	// comma, or "has not yet been shown" would be split. A section label may
-	// stand before a purpose clause, because ":" ends no sentence.
-	clauseJoin        = regexp.MustCompile(`(?i),?\s+(?:but|however|although|though|while|whereas|and)\b|,\s+yet\b|,`)
-	clauseContrast    = regexp.MustCompile(`(?i)\b(?:but|however|although|though|while|whereas|yet)\b`)
-	leadingConcession = regexp.MustCompile(`(?i)^\W*(?:although|though|even\s+though|while|whereas)\b[^,]*,`)
-	purposeClause     = regexp.MustCompile(`(?i)^\W*(?:[a-z ]{1,30}:\W*)?(?:in\s+order\s+)?to\s`)
-	finiteVerb        = regexp.MustCompile(`(?i)\b(?:is|are|was|were|did|does|do|has|have|had|may|can|could|reduce[sd]?|improve[sd]?|prevent(?:s|ed)?|lower(?:s|ed)|increase[sd]|resulted|led|show(?:s|ed)|appear(?:s|ed)?|seem(?:s|ed)?)\b`)
-	// noSubject matches a phrase that opens with a verb, an adverb or a question
-	// word: it leans on the clause before it. listedVerb is the same for an item
-	// inside a list of verbs ("improves balance, is beneficial, and ...").
-	noSubject        = regexp.MustCompile(`(?i)^\W*(?:also|not|only|thereby|still|even|then|how|which|what|why|when|where|who|if|whether|to|without|\w+ing|is|are|was|were|did|does|do|has|have|had|may|can|could|reduce[sd]?|improve[sd]?|prevent(?:s|ed)?|lower(?:s|ed)|increase[sd])\b`)
-	listedVerb       = regexp.MustCompile(`(?i)^\s*(?:,|and\b)\s*(?:and\s+)?(?:is|are|was|were|has|have|had|may|can|could|reduces?|improves?|prevents?|lowers?|increases?)\b`)
-	embeddedQuestion = regexp.MustCompile(`(?i)\b(?:whether|if|how|to\s+\w+)\b`)
+	// openQuestionCues mark a sentence that asks for research or says that the
+	// answer is not known. The list may be broad: a sentence marked by mistake
+	// costs only the section rule, the stance is then read as without headings.
+	openQuestionCues = regexp.MustCompile(`(?i)\b(?:whether|unclear|uncertain|unknown|inconclusive|remains?|needed|required|warrant(?:s|ed)|necessary|merit(?:s|ed)|justified|should|further|future|need\s+for|call\s+for|if|not\s+(?:yet\s+)?(?:been|clear|known)|to\s+(?:determine|confirm|establish|assess|evaluate|clarify)|no\s+(?:firm\s+)?conclusions?|would\s+be)\b`)
 
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
@@ -249,9 +229,16 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 	if detectClaimDirection(claim) == claimHarm {
 		return classifyAgainstHarmClaim(hay, claim)
 	}
-	for _, findings := range reportedFindings(abstract) {
-		findings = dropOpenQuestions(strings.ToLower(normalizeText(findings)))
-		if stance, conf := baselineStance(findings); stance != StanceInconclusive {
+	for _, part := range reportedFindings(abstract) {
+		part = strings.ToLower(normalizeText(part))
+		settled, open := settledSentences(part)
+		stance, conf := baselineStance(settled)
+		if whole, _ := baselineStance(part); open && whole != stance {
+			// An open question names outcomes without a finding, and may share its
+			// sentence with one. A part decides only when both readings agree.
+			continue
+		}
+		if stance != StanceInconclusive {
 			return stance, conf
 		}
 	}
@@ -274,69 +261,23 @@ func reportedFindings(abstract string) []string {
 	return parts
 }
 
-// dropOpenQuestions removes the clauses that call for research or leave a
-// question open ("further trials are needed to determine efficacy"). They name
-// an outcome without a finding, so their cues must not decide the stance. A
-// finding in the same sentence stays ("drug X was effective, but its mechanism
-// remains unclear"). Each removed clause leaves a sentence break behind, so the
-// negation window of the text after it cannot reach the text before it.
-func dropOpenQuestions(hay string) string {
+// settledSentences returns hay without the sentences that ask for research or
+// leave a question open, and whether there were any.
+func settledSentences(hay string) (settled string, open bool) {
 	var kept strings.Builder
 	for start := 0; start < len(hay); {
 		_, end := sentenceBounds(hay, start)
 		if end <= start {
 			end = start + 1
 		}
-		kept.WriteString(findingsIn(hay[start:end]))
+		if openQuestionCues.MatchString(hay[start:end]) {
+			open = true
+		} else {
+			kept.WriteString(hay[start:end])
+		}
 		start = end
 	}
-	return kept.String()
-}
-
-// findingsIn returns clause without its open questions. It splits a sentence
-// only where the part it keeps is a statement of its own; a phrase that belongs
-// to the question ("to determine whether drug X improves balance while reducing
-// the risk of falls") goes with it. When in doubt the whole clause goes: the
-// results, which are read next, state the finding too.
-func findingsIn(clause string) string {
-	if !openQuestionCues.MatchString(clause) {
-		return clause
-	}
-	if at := leadingConcession.FindStringIndex(clause); at != nil {
-		first, rest := clause[:at[1]-1], clause[at[1]-1:]
-		if finiteVerb.MatchString(rest) {
-			if !finiteVerb.MatchString(first) {
-				first = ". "
-			}
-			return findingsIn(first) + findingsIn(rest)
-		}
-	}
-	for _, at := range clauseJoin.FindAllStringIndex(clause, -1) {
-		left, join, right := clause[:at[0]], clause[at[0]:at[1]], clause[at[1]:]
-		if openQuestionCues.MatchString(right) {
-			if finiteVerb.MatchString(left) && !purposeClause.MatchString(left) && !listedVerb.MatchString(left) {
-				return findingsIn(left) + findingsIn(join+right)
-			}
-		} else if statementAfterQuestion(left, join, right) {
-			return findingsIn(left) + join + right
-		}
-	}
-	return ". "
-}
-
-// statementAfterQuestion reports whether right, which follows the open question
-// left, states something of its own: it needs a contrast word before it, and a
-// subject and a verb in it. After an embedded question ("whether ...", "to
-// determine ...") a contrast without a comma continues that question, and so
-// does "while" even with one.
-func statementAfterQuestion(left, join, right string) bool {
-	if !clauseContrast.MatchString(join) || !finiteVerb.MatchString(right) || noSubject.MatchString(right) {
-		return false
-	}
-	if !embeddedQuestion.MatchString(left) {
-		return true
-	}
-	return strings.HasPrefix(join, ",") && !strings.Contains(join, "whil") && !strings.Contains(join, "whereas")
+	return kept.String(), open
 }
 
 // baselineStance is the claim-agnostic baseline over lowercased, normalized
