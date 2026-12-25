@@ -49,6 +49,7 @@ func TestStanceSkipsOpenQuestions(t *testing.T) {
 	const (
 		claim = "Drug X reduces the risk of falls"
 		null  = "RESULTS: Drug X did not improve balance. There was no benefit. CONCLUSION: "
+		harms = "RESULTS: Two adverse events and one adverse effect occurred. CONCLUSION: "
 		good  = "RESULTS: Drug X was effective and alleviated symptoms. CONCLUSION: "
 	)
 	tests := []struct {
@@ -67,7 +68,8 @@ func TestStanceSkipsOpenQuestions(t *testing.T) {
 		{"finding and request in one sentence", "RESULTS: RR 0.70. CONCLUSION: Drug X was effective, but studies of adverse effects are needed.", StanceSupporting},
 		{"finding after the request", "RESULTS: RR 0.70. CONCLUSION: Larger trials are needed, although drug X was effective.", StanceSupporting},
 		{"the word study in a finding", "RESULTS: RR 1.01. CONCLUSION: In this study drug X did not reduce falls.", StanceRefuting},
-		{"recommendation to use", "RESULTS: RR 0.70. CONCLUSION: The evidence shows that drug X is effective and should be offered.", StanceSupporting},
+		{"recommendation to use", harms + "The evidence shows that drug X is effective and should be offered.", StanceSupporting},
+		{"a need that is not research", harms + "Drug X is effective and a daily dose is needed.", StanceSupporting},
 		{"evidence in a finding", "RESULTS: RR 0.70. CONCLUSION: The evidence shows that drug X is effective.", StanceSupporting},
 	}
 	for _, tc := range tests {
