@@ -5,6 +5,7 @@ package scengine
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -125,6 +126,8 @@ func TestStanceKeepsFindingNextToOpenQuestion(t *testing.T) {
 				f.text + ", and " + q + ".",
 				f.text + ". " + q + ".",
 				q + ", but " + f.text + ".",
+				"it is unknown whether children benefit, but " + f.text + ".",
+				"the best dose is unknown but " + f.text + ".",
 				q + "; " + f.text + ".",
 				q + ", yet " + f.text + ".",
 				f.text + ", " + q + ".",
@@ -170,6 +173,48 @@ func TestStanceOpenQuestionAloneNeverDecides(t *testing.T) {
 			if got, conf := ClassifyStance("Drug X and falls", null+sentence, "Drug X reduces the risk of falls"); got != StanceRefuting {
 				t.Errorf("%q: %s (%.2f), want refuting from the results", sentence, got, conf)
 			}
+		}
+	}
+}
+
+// A phrase that belongs to an open question goes with it, whatever joins them.
+func TestStanceDropsTheWholeQuestion(t *testing.T) {
+	const null = "RESULTS: Drug X did not improve balance. There was no benefit. CONCLUSION: "
+	questions := []string{
+		"Further trials are needed to determine whether drug X improves balance",
+		"It is unclear whether drug X improves balance",
+		"Larger studies are required to show that drug X improves balance",
+		"Whether drug X improves balance is unknown",
+		"It is not clear if drug X improves balance",
+	}
+	tails := []string{
+		"while reducing the risk of falls", ", while reducing the risk of falls",
+		"while it reduces the risk of falls", ", while it reduces the risk of falls",
+		"and reduces the risk of falls", ", and prevents falls",
+		"but also prevents falls", "but does not prevent benefits",
+		", thereby reducing the risk of falls", ", reducing the risk of falls",
+		"although not improving strength", "whereas it improves strength", ", whereas it improves strength",
+		"but it prevents falls",
+		"without increased risk, and with protective effects",
+	}
+	for _, q := range questions {
+		for _, tail := range tails {
+			sentence := strings.Replace(q+" "+tail+".", " ,", ",", 1)
+			if got, conf := ClassifyStance("Drug X and falls", null+sentence, "Drug X reduces the risk of falls"); got != StanceRefuting {
+				t.Errorf("%q: %s (%.2f), want refuting from the results", sentence, got, conf)
+			}
+		}
+	}
+	for _, sentence := range []string{
+		"The efficacy but not the safety of drug X remains unclear.",
+		"While promising for effective prevention, its efficacy is unclear.",
+		"The best dose is unknown but with protective effects.",
+		"The best dose is unknown but may have benefits.",
+		"Whether drug X improves balance, is beneficial, and prevents falls remains to be established.",
+		"Although trials are needed, improving balance and preventing falls.",
+	} {
+		if got, conf := ClassifyStance("Drug X and falls", null+sentence, "Drug X reduces the risk of falls"); got != StanceRefuting {
+			t.Errorf("%q: %s (%.2f), want refuting from the results", sentence, got, conf)
 		}
 	}
 }

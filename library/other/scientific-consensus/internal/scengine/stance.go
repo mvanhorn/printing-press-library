@@ -123,10 +123,11 @@ var (
 		`|\b(?:need|needs|call|calls)\s+for\b.*\b(?:trials?|stud(?:y|ies)|research|investigations?|evidence|data|rcts?)\b` +
 		`|\bwhether\b|\b(?:unclear|uncertain|unknown|inconclusive)\b|\bremains?\s+to\s+be\b|\bnot\s+(?:yet\s+)?been\s+(?:studied|established|determined|tested|investigated|evaluated|assessed)\b` +
 		`|\b(?:warrants?|merits?|deserves?|needs?|requires?)\s+(?:further|more|additional|larger)\b` +
-		`|\bshould\s+be\s+(?:(?:further|formally)\s+)?(?:studied|established|determined|tested|investigated|evaluated|assessed)\b|\bno\s+(?:firm\s+)?conclusions?\b`)
+		`|\bshould\s+be\s+(?:(?:further|formally)\s+)?(?:studied|established|determined|tested|investigated|evaluated|assessed)\b|\bno\s+(?:firm\s+)?conclusions?\b` +
+		`|\b(?:know|known|clear|determine|assess|examine|investigate|test|explore|clarify|establish)\s+(?:if|how|which|what)\b`)
 
-	// clauseJoin marks where findingsIn may split a sentence; clauseContrast
-	// tells the joins that always separate two statements. "yet" needs its
+	// clauseJoin marks where findingsIn may split a sentence, and clauseContrast
+	// the joins that can start a new statement after a question. "yet" needs its
 	// comma, or "has not yet been shown" would be split. A section label may
 	// stand before a purpose clause, because ":" ends no sentence.
 	clauseJoin        = regexp.MustCompile(`(?i),?\s+(?:but|however|although|though|while|whereas|and)\b|,\s+yet\b|,`)
@@ -134,6 +135,12 @@ var (
 	leadingConcession = regexp.MustCompile(`(?i)^\W*(?:although|though|even\s+though|while|whereas)\b[^,]*,`)
 	purposeClause     = regexp.MustCompile(`(?i)^\W*(?:[a-z ]{1,30}:\W*)?(?:in\s+order\s+)?to\s`)
 	finiteVerb        = regexp.MustCompile(`(?i)\b(?:is|are|was|were|did|does|do|has|have|had|may|can|could|reduce[sd]?|improve[sd]?|prevent(?:s|ed)?|lower(?:s|ed)|increase[sd]|resulted|led|show(?:s|ed)|appear(?:s|ed)?|seem(?:s|ed)?)\b`)
+	// noSubject matches a phrase that opens with a verb, an adverb or a question
+	// word: it leans on the clause before it. listedVerb is the same for an item
+	// inside a list of verbs ("improves balance, is beneficial, and ...").
+	noSubject        = regexp.MustCompile(`(?i)^\W*(?:also|not|only|thereby|still|even|then|how|which|what|why|when|where|who|if|whether|to|without|\w+ing|is|are|was|were|did|does|do|has|have|had|may|can|could|reduce[sd]?|improve[sd]?|prevent(?:s|ed)?|lower(?:s|ed)|increase[sd])\b`)
+	listedVerb       = regexp.MustCompile(`(?i)^\s*(?:,|and\b)\s*(?:and\s+)?(?:is|are|was|were|has|have|had|may|can|could|reduces?|improves?|prevents?|lowers?|increases?)\b`)
+	embeddedQuestion = regexp.MustCompile(`(?i)\b(?:whether|if|how|to\s+\w+)\b`)
 
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
@@ -286,29 +293,50 @@ func dropOpenQuestions(hay string) string {
 	return kept.String()
 }
 
-// findingsIn returns clause without its open questions. It splits only where
-// both sides can stand alone: at a contrast word, after a leading "although
-// ...,", and at "and" or a comma when the right side is an open question by
-// itself and the left side has a verb. "The benefits and the efficacy remain
-// unclear" therefore stays one question.
+// findingsIn returns clause without its open questions. It splits a sentence
+// only where the part it keeps is a statement of its own; a phrase that belongs
+// to the question ("to determine whether drug X improves balance while reducing
+// the risk of falls") goes with it. When in doubt the whole clause goes: the
+// results, which are read next, state the finding too.
 func findingsIn(clause string) string {
 	if !openQuestionCues.MatchString(clause) {
 		return clause
 	}
-	if at := leadingConcession.FindStringIndex(clause); at != nil && at[1] < len(clause) {
-		return findingsIn(clause[:at[1]-1]) + findingsIn(clause[at[1]-1:])
+	if at := leadingConcession.FindStringIndex(clause); at != nil {
+		first, rest := clause[:at[1]-1], clause[at[1]-1:]
+		if finiteVerb.MatchString(rest) {
+			if !finiteVerb.MatchString(first) {
+				first = ". "
+			}
+			return findingsIn(first) + findingsIn(rest)
+		}
 	}
 	for _, at := range clauseJoin.FindAllStringIndex(clause, -1) {
-		left, right := clause[:at[0]], clause[at[0]:]
-		if strings.TrimSpace(left) == "" {
-			continue
-		}
-		contrast := clauseContrast.MatchString(clause[at[0]:at[1]])
-		if contrast || (openQuestionCues.MatchString(right) && finiteVerb.MatchString(left) && !purposeClause.MatchString(left)) {
-			return findingsIn(left) + findingsIn(right)
+		left, join, right := clause[:at[0]], clause[at[0]:at[1]], clause[at[1]:]
+		if openQuestionCues.MatchString(right) {
+			if finiteVerb.MatchString(left) && !purposeClause.MatchString(left) && !listedVerb.MatchString(left) {
+				return findingsIn(left) + findingsIn(join+right)
+			}
+		} else if statementAfterQuestion(left, join, right) {
+			return findingsIn(left) + join + right
 		}
 	}
 	return ". "
+}
+
+// statementAfterQuestion reports whether right, which follows the open question
+// left, states something of its own: it needs a contrast word before it, and a
+// subject and a verb in it. After an embedded question ("whether ...", "to
+// determine ...") a contrast without a comma continues that question, and so
+// does "while" even with one.
+func statementAfterQuestion(left, join, right string) bool {
+	if !clauseContrast.MatchString(join) || !finiteVerb.MatchString(right) || noSubject.MatchString(right) {
+		return false
+	}
+	if !embeddedQuestion.MatchString(left) {
+		return true
+	}
+	return strings.HasPrefix(join, ",") && !strings.Contains(join, "whil") && !strings.Contains(join, "whereas")
 }
 
 // baselineStance is the claim-agnostic baseline over lowercased, normalized
