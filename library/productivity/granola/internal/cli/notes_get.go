@@ -44,8 +44,9 @@ func newNotesGetCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 
+			noteID := publicNoteID(cmd.Context(), args[0])
 			path := "/v1/notes/{note_id}"
-			path = replacePathParam(path, "note_id", args[0])
+			path = replacePathParam(path, "note_id", noteID)
 			params := map[string]string{}
 			if flagInclude != "" {
 				params["include"] = fmt.Sprintf("%v", flagInclude)
@@ -55,11 +56,11 @@ func newNotesGetCmd(flags *rootFlags) *cobra.Command {
 			if err != nil && flagInclude == "transcript" && errors.As(err, &apiErr) && apiErr.StatusCode == 413 {
 				// Long meetings cannot embed their transcript in note detail.
 				// Retry detail without include, then follow the dedicated endpoint.
-				note, detailErr := granola.GetNote(c, args[0], false)
+				note, detailErr := granola.GetNote(c, noteID, false)
 				if detailErr != nil {
 					return classifyAPIError(detailErr, flags)
 				}
-				transcript, transcriptErr := granola.GetTranscriptAll(c, args[0], granola.TranscriptPageSizeMax)
+				transcript, transcriptErr := granola.GetTranscriptAll(c, noteID, granola.TranscriptPageSizeMax)
 				if transcriptErr != nil {
 					return classifyAPIError(transcriptErr, flags)
 				}

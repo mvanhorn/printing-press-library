@@ -60,8 +60,8 @@ markdown file (same shape as 'export'). Emits ndjson per meeting:
 			for _, id := range ids {
 				out := filepath.Join(outDir, "export_"+id+".md")
 				if skipExisting {
-					if _, err := os.Stat(out); err == nil {
-						_ = emitNDJSONLine(w, map[string]any{"id": id, "status": "skipped", "path": out})
+					if existing := existingFile(outDir, "export_", c.meetingIDs(id)); existing != "" {
+						_ = emitNDJSONLine(w, map[string]any{"id": id, "status": "skipped", "path": existing})
 						continue
 					}
 				}

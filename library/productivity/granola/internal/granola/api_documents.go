@@ -291,7 +291,8 @@ func loadLocalMeetingUpdatedAt(ctx context.Context, db *sql.DB) map[string]strin
 	if db == nil {
 		return out
 	}
-	rows, err := db.QueryContext(ctx, `SELECT id, COALESCE(updated_at, '') FROM meetings`)
+	// A row only the public API wrote says nothing about what this path has.
+	rows, err := db.QueryContext(ctx, `SELECT id, COALESCE(updated_at, '') FROM meetings WHERE row_source <> 'api' OR document_synced`)
 	if err != nil {
 		return out
 	}

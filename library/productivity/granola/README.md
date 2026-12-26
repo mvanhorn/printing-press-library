@@ -146,6 +146,8 @@ Recipes, panel templates, folders and folder membership hydrate on this tier too
 
 With a `GRANOLA_API_KEY`, `sync-api` hydrates public-API notes, generated summaries, owner-only private notes (when returned), folder membership, speaker attribution, and complete transcripts. Long transcripts use the dedicated paginated endpoint automatically when note detail is too large. `notes list --folder-id` applies Granola's server-side folder filter.
 
+`sync` identifies a meeting by its document UUID, `sync-api` by a `not_…` note id. A meeting both of them know is stored once, under the UUID, and either id works wherever a command takes a meeting id. If your store lists each meeting twice, run `sync-api` once: it merges the rows older versions left, keeping the longer transcript, your typed notes, and the attendees and folders of both.
+
 Live on the same session, needing no sync: AI panels (`panel get`, and the `--panel` inlining in `attendee brief` and `folder stream`) and workspaces (`workspaces list`). Both read from the API on each call. Note `panel get` has no local fallback, so a lapsed session breaks it where other commands degrade to stored data.
 
 Frozen but readable: AI chat threads (`chat list`, `chat get`). Granola exposes no chat endpoint, so those threads are whatever the last desktop-cache sync captured and no re-sync adds more. Store-served reads carry a `staleness` block saying whether a surface can advance and when it was last refreshed.

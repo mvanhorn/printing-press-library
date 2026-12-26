@@ -284,6 +284,9 @@ func transcriptCandidatesWithStore(ctx context.Context, db *sql.DB, cache *Cache
 				if err := rows.Scan(&id, &created, &updated); err != nil || id == "" || attempted[id] {
 					continue
 				}
+				if IsPublicNoteID(id) {
+					continue // the internal API answers these with a 500, which stops the backfill
+				}
 				if _, exists := byID[id]; exists {
 					continue
 				}

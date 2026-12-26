@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/mvanhorn/printing-press-library/library/productivity/granola/internal/granola"
@@ -63,7 +64,7 @@ duplicate found.`,
 			segs := c.TranscriptByID(id)
 			mic, sys := countSources(segs)
 			transcriptOK := mic >= 5 && sys >= 5
-			dupOf := findDuplicateFile(root, id, d.Title)
+			dupOf := findDuplicateFile(root, c.meetingIDs(id), d.Title)
 
 			res := map[string]any{
 				"id":    id,
@@ -102,9 +103,9 @@ func countSources(segs []granola.TranscriptSegment) (mic, sys int) {
 	return
 }
 
-// findDuplicateFile checks --root for a file containing the id, OR a
-// fuzzy title match (lowercased title substring).
-func findDuplicateFile(root, id, title string) string {
+// findDuplicateFile checks --root for a file whose name contains one of the
+// meeting's ids, OR a fuzzy title match (lowercased title substring).
+func findDuplicateFile(root string, ids []string, title string) string {
 	if root == "" {
 		return ""
 	}
@@ -118,7 +119,7 @@ func findDuplicateFile(root, id, title string) string {
 			return nil
 		}
 		name := info.Name()
-		if strings.Contains(name, id) {
+		if slices.ContainsFunc(ids, func(id string) bool { return strings.Contains(name, id) }) {
 			hit = path
 			return filepath.SkipDir
 		}
