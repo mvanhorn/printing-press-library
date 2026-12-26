@@ -1019,9 +1019,9 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 // from the public API weeks later pruned to a handful — still non-empty — and
 // the sync destroyed the complete local copy to store the remnant.
 //
-// Once both paths know a meeting, no write makes its transcript shorter: only
-// one copy is stored, so the owner's rows may be all that is left of the other
-// path's equally long one.
+// Once both paths, or two public notes, know a meeting, no write makes its
+// transcript shorter: only one copy is stored, so the owner's rows may be all
+// that is left of the other's equally long one.
 //
 // Otherwise there are four cases, in the order they are decided:
 //
@@ -1044,6 +1044,11 @@ func prepareSegmentRewrite(ctx context.Context, tx *sql.Tx, meetingID, owner str
 	shared, err := knownToBothPaths(ctx, tx, meetingID)
 	if err != nil {
 		return 0, err
+	}
+	if !shared {
+		if shared, err = severalNotes(ctx, tx, meetingID); err != nil {
+			return 0, err
+		}
 	}
 	if incoming == 0 {
 		if shared {
@@ -1323,12 +1328,16 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 		WHERE document_id = ? AND COALESCE(julianday(set_updated_at) >= julianday(?), 1))`, n.ID, n.UpdatedAt).Scan(&covered); err != nil {
 		return fmt.Errorf("read watermark for %s: %w", n.ID, err)
 	}
+	several, err := severalNotes(ctx, tx, n.ID)
+	if err != nil {
+		return err
+	}
 	// Without a calendar event the note only offers its created and updated
 	// times, and updated_at moves with every later edit. Once `sync` has read
 	// the document, its meeting times are at least as good, so they stay.
 	scheduledStart := n.CalendarEvent != nil && n.CalendarEvent.ScheduledStartTime != ""
 	scheduledEnd := n.CalendarEvent != nil && n.CalendarEvent.ScheduledEndTime != ""
-	_, err := tx.ExecContext(ctx, `INSERT INTO meetings(
+	_, err = tx.ExecContext(ctx, `INSERT INTO meetings(
 		id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 		calendar_event_id, deleted_at, notes_markdown, notes_plain, summary_markdown, summary_plain,
 		transcript_available, recipes_applied, creation_source, valid_meeting,
@@ -1346,12 +1355,12 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 		deleted_at           = '',
 		notes_markdown       = CASE
 			WHEN ? = 0 THEN meetings.notes_markdown
-			WHEN meetings.row_source = 'api' AND NOT meetings.document_synced THEN excluded.notes_markdown
+			WHEN meetings.row_source = 'api' AND NOT meetings.document_synced AND NOT ? THEN excluded.notes_markdown
 			ELSE COALESCE(NULLIF(excluded.notes_markdown,''), meetings.notes_markdown)
 		END,
 		notes_plain          = CASE
 			WHEN ? = 0 THEN meetings.notes_plain
-			WHEN meetings.row_source = 'api' AND NOT meetings.document_synced THEN excluded.notes_plain
+			WHEN meetings.row_source = 'api' AND NOT meetings.document_synced AND NOT ? THEN excluded.notes_plain
 			ELSE COALESCE(NULLIF(excluded.notes_plain,''), meetings.notes_plain)
 		END,
 		summary_markdown     = COALESCE(NULLIF(excluded.summary_markdown,''), meetings.summary_markdown),
@@ -1360,17 +1369,17 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 		valid_meeting        = MAX(meetings.valid_meeting, excluded.valid_meeting)`,
 		n.ID, title, n.CreatedAt, n.UpdatedAt, startedAt, endedAt,
 		calEventID, privateMarkdown, privatePlain, n.SummaryMarkdown, n.SummaryText, transcriptAvail, RowSourceAPI,
-		covered, covered, scheduledStart, covered, scheduledEnd, privateMarkdownProvided, privatePlainProvided,
+		covered, covered, scheduledStart, covered, scheduledEnd, privateMarkdownProvided, several, privatePlainProvided, several,
 	)
 	if err != nil {
 		return fmt.Errorf("upsert api meeting %s: %w", n.ID, err)
 	}
 	res.Meetings++
 
-	if err := upsertAPIAttendees(ctx, tx, n, res); err != nil {
+	if err := upsertAPIAttendees(ctx, tx, n, several, res); err != nil {
 		return err
 	}
-	return upsertAPIMemberships(ctx, tx, n, res)
+	return upsertAPIMemberships(ctx, tx, n, several, res)
 }
 
 // ReconcileMissingAPINotes soft-deletes API-owned meetings absent from a
@@ -1488,7 +1497,7 @@ func reconcileMissingAPINotesOnce(ctx context.Context, db *sql.DB, seen map[stri
 // PRIMARY KEY (meeting_id, email). Invitees carry email only; attendees carry
 // name and email, so the attendee record's name wins whenever both describe
 // the same address.
-func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResult) error {
+func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, several bool, res *APISyncResult) error {
 	byEmail := map[string]string{} // lowercased email -> best known name
 	order := []string{}
 	add := func(email, name string) {
@@ -1524,14 +1533,15 @@ func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyn
 	// Drop this path's stale rows so an attendee removed upstream does not
 	// linger. Scoped to row_source so cache-owned attendees survive, and to rows
 	// without an RSVP: only the document carries one, so `sync` knows that
-	// attendee too, and this path could not put the value back.
+	// attendee too, and this path could not put the value back. With several
+	// notes nothing is dropped: the attendee may be another note's.
 	listed, err := json.Marshal(order)
 	if err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM attendees WHERE meeting_id = ? AND row_source = ?
+	if _, err := tx.ExecContext(ctx, `DELETE FROM attendees WHERE meeting_id = ? AND row_source = ? AND NOT ?
 		AND COALESCE(response_status,'') = '' AND email NOT IN (SELECT value FROM json_each(?))`,
-		n.ID, RowSourceAPI, string(listed)); err != nil {
+		n.ID, RowSourceAPI, several, string(listed)); err != nil {
 		return fmt.Errorf("clear api attendees %s: %w", n.ID, err)
 	}
 
@@ -1555,9 +1565,9 @@ func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyn
 // upsertAPIMemberships writes folder_membership and space_membership entries
 // into folder_memberships. Both collections are container→note edges, and the
 // folder commands read them from the same table.
-func upsertAPIMemberships(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResult) error {
+func upsertAPIMemberships(ctx context.Context, tx *sql.Tx, n *APINote, several bool, res *APISyncResult) error {
 	if _, err := tx.ExecContext(ctx,
-		`DELETE FROM folder_memberships WHERE meeting_id = ? AND row_source = ?`, n.ID, RowSourceAPI); err != nil {
+		`DELETE FROM folder_memberships WHERE meeting_id = ? AND row_source = ? AND NOT ?`, n.ID, RowSourceAPI, several); err != nil {
 		return fmt.Errorf("clear api memberships %s: %w", n.ID, err)
 	}
 	seen := map[string]bool{}

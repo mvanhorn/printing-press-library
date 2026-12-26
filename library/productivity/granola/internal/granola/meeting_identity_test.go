@@ -511,6 +511,54 @@ func TestMeetingSyncStillHasIsNotDeletedByReconcile(t *testing.T) {
 	}
 }
 
+// Two public notes can point at one document. What one of them lacks is not a
+// removal, whichever is fetched last.
+func TestTwoNotesOfOneMeetingAreCombined(t *testing.T) {
+	full := planningAPINote(t)
+	typed := "Owner follow-up: send the milestone sheet."
+	full.PrivateNotesText, full.PrivateNotesMarkdown = &typed, &typed
+	empty := ""
+	bare := APINote{
+		ID: reviewNote, WebURL: full.WebURL, Title: full.Title, CreatedAt: full.CreatedAt, UpdatedAt: full.UpdatedAt,
+		PrivateNotesText: &empty, PrivateNotesMarkdown: &empty,
+		Attendees:        []APIPerson{{Name: "Cy Example", Email: "cy@example.com"}},
+		FolderMembership: []APIMembership{{ID: "fol_second_note", Name: "Second folder"}},
+		Transcript:       full.Transcript[:1],
+	}
+	for name, notes := range map[string][]APINote{
+		"full note last": {bare, full},
+		"bare note last": {full, bare},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db := openTestDB(t)
+			for range 2 {
+				for _, n := range notes {
+					syncNotes(t, db, n)
+				}
+			}
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE notes_plain='`+typed+`' AND notes_markdown='`+typed+`'`, 1, "typed notes")
+			assertCount(t, db, `SELECT COUNT(*) FROM attendees WHERE email IN ('bo@example.com','cy@example.com')`, 2, "attendees of both notes")
+			assertCount(t, db, `SELECT COUNT(*) FROM folder_memberships WHERE folder_id='fol_second_note'`, 1, "folder of the second note")
+			assertCount(t, db, `SELECT COUNT(*) > 1 FROM folder_memberships`, 1, "folders of the first note")
+			assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, len(full.Transcript), "the longer transcript")
+		})
+	}
+}
+
+func TestTranscriptOfAMeetingWithTwoNotesGoesWhenBothAreGone(t *testing.T) {
+	db := openTestDB(t)
+	second := planningAPINote(t)
+	second.ID, second.Transcript = reviewNote, nil
+	syncNotes(t, db, planningAPINote(t))
+	syncNotes(t, db, second)
+	assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, 3, "transcript segments")
+
+	if _, err := ReconcileMissingAPINotes(context.Background(), db, map[string]struct{}{}); err != nil {
+		t.Fatalf("ReconcileMissingAPINotes: %v", err)
+	}
+	assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, 0, "a removed meeting's transcript is still readable")
+}
+
 func TestReconcileNeedsEveryNoteOfAMeetingToBeGone(t *testing.T) {
 	db := openTestDB(t)
 	second := planningAPINote(t)
