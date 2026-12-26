@@ -1,4 +1,4 @@
-// Copyright 2026 Mike Snow and contributors. Licensed under Apache-2.0. See LICENSE.
+// Copyright 2026 mikesnowbie and contributors. Licensed under Apache-2.0. See LICENSE.
 // pp:data-source live
 // Reads the unapproved and uncategorized queues plus recent history from the
 // YNAB API on every call; suggestions are counted, not model-generated.

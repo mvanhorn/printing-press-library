@@ -1,4 +1,4 @@
-// Copyright 2026 Mike Snow and contributors. Licensed under Apache-2.0. See LICENSE.
+// Copyright 2026 mikesnowbie and contributors. Licensed under Apache-2.0. See LICENSE.
 // pp:data-source live
 // Reads YNAB's per-month category activity (which already includes split
 // transactions), so it matches the Spending Breakdown without pulling raw
@@ -19,17 +19,21 @@ import (
 	"github.com/mvanhorn/printing-press-library/library/other/ynab/internal/cliutil"
 )
 
+type ynabMonthCategory struct {
+	ID                string `json:"id"`
+	Name              string `json:"name"`
+	CategoryGroupID   string `json:"category_group_id"`
+	CategoryGroupName string `json:"category_group_name"`
+	Internal          bool   `json:"internal"`
+	Activity          int64  `json:"activity"`
+	Deleted           bool   `json:"deleted"`
+}
+
 type ynabMonthDetail struct {
 	Data struct {
 		Month struct {
-			Month      string `json:"month"`
-			Categories []struct {
-				ID                string `json:"id"`
-				Name              string `json:"name"`
-				CategoryGroupName string `json:"category_group_name"`
-				Activity          int64  `json:"activity"`
-				Deleted           bool   `json:"deleted"`
-			} `json:"categories"`
+			Month      string              `json:"month"`
+			Categories []ynabMonthCategory `json:"categories"`
 		} `json:"month"`
 	} `json:"data"`
 }
@@ -88,7 +92,7 @@ func aggregateMonths(details []ynabMonthDetail, by string, includeInternal bool)
 			month = month[:7]
 		}
 		for _, c := range d.Data.Month.Categories {
-			if c.Deleted || c.Activity == 0 || (!includeInternal && internalGroups[c.CategoryGroupName]) {
+			if c.Deleted || c.Activity == 0 || (!includeInternal && (c.Internal || internalGroups[c.CategoryGroupName])) {
 				continue
 			}
 			// Key by id: two groups can each hold a category with the same name.
@@ -139,6 +143,51 @@ func aggregateMonths(details []ynabMonthDetail, by string, includeInternal bool)
 		return out[i].Group < out[j].Group
 	})
 	return out, milliToCurrency(total)
+}
+
+// missingGroupNames reports whether any category came without its group name,
+// which the API schema allows.
+func missingGroupNames(details []ynabMonthDetail) bool {
+	for _, d := range details {
+		for _, c := range d.Data.Month.Categories {
+			if c.CategoryGroupName == "" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// fillGroupNames names each unnamed group from the category list, falling back
+// to the group id so unrelated groups are never merged.
+func fillGroupNames(details []ynabMonthDetail, categories json.RawMessage) error {
+	var env struct {
+		Data struct {
+			Groups []struct {
+				ID   string `json:"id"`
+				Name string `json:"name"`
+			} `json:"category_groups"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(ynabAsEnvelope(categories), &env); err != nil {
+		return fmt.Errorf("parsing categories response: %w", err)
+	}
+	names := map[string]string{}
+	for _, g := range env.Data.Groups {
+		names[g.ID] = g.Name
+	}
+	for _, d := range details {
+		for i := range d.Data.Month.Categories {
+			c := &d.Data.Month.Categories[i]
+			if c.CategoryGroupName != "" {
+				continue
+			}
+			if c.CategoryGroupName = names[c.CategoryGroupID]; c.CategoryGroupName == "" {
+				c.CategoryGroupName = c.CategoryGroupID
+			}
+		}
+	}
+	return nil
 }
 
 func newNovelCategoriesSpendingCmd(flags *rootFlags) *cobra.Command {
@@ -245,6 +294,16 @@ If some months cannot be read, the report prints and the command exits 6.
 			}
 			if len(details) == 0 && len(months) > 0 {
 				return fmt.Errorf("no month could be read: %s", strings.Join(res.FetchFailures, "; "))
+			}
+			if missingGroupNames(details) {
+				path := replacePathParam("/plans/{plan_id}/categories", "plan_id", plan)
+				raw, gerr := c.GetWithHeadersNoCache(ctx, path, nil, nil)
+				if gerr != nil {
+					return classifyAPIError(cmd.OutOrStdout(), gerr, flags)
+				}
+				if ferr := fillGroupNames(details, raw); ferr != nil {
+					return ferr
+				}
 			}
 			res.MonthsRead = len(details)
 			res.Rows, res.TotalSpent = aggregateMonths(details, by, flagIncludeInternal)

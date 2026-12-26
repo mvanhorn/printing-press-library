@@ -1,4 +1,4 @@
-// Copyright 2026 Mike Snow and contributors. Licensed under Apache-2.0. See LICENSE.
+// Copyright 2026 mikesnowbie and contributors. Licensed under Apache-2.0. See LICENSE.
 
 package cli
 
@@ -15,13 +15,7 @@ func monthWith(month string, cats ...[3]any) ynabMonthDetail {
 	var d ynabMonthDetail
 	d.Data.Month.Month = month
 	for _, c := range cats {
-		d.Data.Month.Categories = append(d.Data.Month.Categories, struct {
-			ID                string `json:"id"`
-			Name              string `json:"name"`
-			CategoryGroupName string `json:"category_group_name"`
-			Activity          int64  `json:"activity"`
-			Deleted           bool   `json:"deleted"`
-		}{Name: c[0].(string), CategoryGroupName: c[1].(string), Activity: c[2].(int64)})
+		d.Data.Month.Categories = append(d.Data.Month.Categories, ynabMonthCategory{Name: c[0].(string), CategoryGroupName: c[1].(string), Activity: c[2].(int64)})
 	}
 	return d
 }
@@ -229,5 +223,29 @@ func TestBuildTriageCountsRowsBeyondLimit(t *testing.T) {
 	groups, total := buildTriage(txns, nil, nil, "", 1)
 	if total != 2 || len(groups) != 1 || len(groups[0].Transactions) != 1 || groups[0].Transactions[0].ID != "2" {
 		t.Fatalf("groups = %+v total = %d, want newest row and a total of 2", groups, total)
+	}
+}
+
+func TestFillGroupNames(t *testing.T) {
+	d := []ynabMonthDetail{monthWith("2026-01-01", [3]any{"A", "", int64(-1000)}, [3]any{"B", "", int64(-2000)}, [3]any{"Card", "", int64(-4000)})}
+	cats := d[0].Data.Month.Categories
+	cats[0].CategoryGroupID, cats[1].CategoryGroupID, cats[2].CategoryGroupID = "g1", "g2", "g3"
+	if !missingGroupNames(d) {
+		t.Fatal("missing names not detected")
+	}
+	if err := fillGroupNames(d, json.RawMessage(`{"category_groups":[{"id":"g1","name":"Fixed"},{"id":"g3","name":"Credit Card Payments"}]}`)); err != nil {
+		t.Fatal(err)
+	}
+	rows, total := aggregateMonths(d, "group", false)
+	if len(rows) != 2 || rows[0].Key != "g2" || rows[1].Key != "Fixed" || total != 3 {
+		t.Fatalf("rows = %+v total = %v, want g2 and Fixed with card payments excluded", rows, total)
+	}
+}
+
+func TestAggregateMonthsSkipsInternalFlag(t *testing.T) {
+	d := monthWith("2026-01-01", [3]any{"Hidden", "Renamed Group", int64(-1000)})
+	d.Data.Month.Categories[0].Internal = true
+	if _, total := aggregateMonths([]ynabMonthDetail{d}, "category", false); total != 0 {
+		t.Fatalf("total = %v, want internal category excluded", total)
 	}
 }
