@@ -111,6 +111,17 @@ var (
 	// the same rule the support loop applies.
 	baselineNullExtra = regexp.MustCompile(`(?i)\b(?:does|do|did)(?:\s+not|n['\x{2019}]t)\s+(?:significantly\s+)?(?:improv|reduc|lower|prevent|protect|decreas|result in)`)
 
+	// conclusionHeading and resultsHeading match section headings of a
+	// structured abstract. The colon is required: the words themselves are
+	// ordinary prose.
+	conclusionHeading = regexp.MustCompile(`(?i)\b(?:conclusions?|interpretation)(?:\s+and\s+\w+)?\s*:`)
+	resultsHeading    = regexp.MustCompile(`(?i)\b(?:results|findings)\s*:`)
+
+	// openQuestionCues mark a sentence that asks for research or says that the
+	// answer is not known. The list may be broad: a sentence marked by mistake
+	// costs only the section rule, the stance is then read as without headings.
+	openQuestionCues = regexp.MustCompile(`(?i)\b(?:whether|unclear|uncertain|unknown|inconclusive|remains?|needed|required|warrant(?:s|ed)|necessary|merit(?:s|ed)|justified|should|further|future|need\s+for|call\s+for|if|not\s+(?:yet\s+)?(?:been|clear|known)|to\s+(?:determine|confirm|establish|assess|evaluate|clarify)|no\s+(?:firm\s+)?conclusions?|would\s+be)\b`)
+
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
 	// not a reported finding. Applied to the WHOLE enclosing sentence because
@@ -210,12 +221,68 @@ const (
 // ("X causes Y") counts a paper reporting the harm as supporting and a paper
 // reporting benefit or less of the harm as refuting. BENEFIT-asserting and
 // ambiguous claims (including the empty claim) keep the claim-agnostic
-// baseline: stance from the reported finding's polarity. confidence is 0..1.
+// baseline: stance from the reported finding's polarity, read from the first
+// part of a structured abstract that has a direction (reportedFindings) and
+// from title and abstract when none has. confidence is 0..1.
 func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 	hay := strings.ToLower(normalizeText(title + ". " + abstract))
 	if detectClaimDirection(claim) == claimHarm {
 		return classifyAgainstHarmClaim(hay, claim)
 	}
+	for _, part := range reportedFindings(abstract) {
+		part = strings.ToLower(normalizeText(part))
+		settled, open := settledSentences(part)
+		stance, conf := baselineStance(settled)
+		if whole, _ := baselineStance(part); open && whole != stance {
+			// An open question names outcomes without a finding, and may share its
+			// sentence with one. A part decides only when both readings agree.
+			continue
+		}
+		if stance != StanceInconclusive {
+			return stance, conf
+		}
+	}
+	return baselineStance(hay)
+}
+
+// reportedFindings returns the parts of a structured abstract that state what
+// the study found, most decisive first: the conclusion, then everything from
+// the results heading on. The title and the sections before the results state
+// the aim ("to reduce the risk of falls"), and the baseline read those cues as
+// findings. It returns nothing for an abstract without these headings.
+func reportedFindings(abstract string) []string {
+	var parts []string
+	if at := conclusionHeading.FindAllStringIndex(abstract, -1); len(at) > 0 {
+		parts = append(parts, abstract[at[len(at)-1][1]:])
+	}
+	if at := resultsHeading.FindStringIndex(abstract); at != nil {
+		parts = append(parts, abstract[at[1]:])
+	}
+	return parts
+}
+
+// settledSentences returns hay without the sentences that ask for research or
+// leave a question open, and whether there were any.
+func settledSentences(hay string) (settled string, open bool) {
+	var kept strings.Builder
+	for start := 0; start < len(hay); {
+		_, end := sentenceBounds(hay, start)
+		if end <= start {
+			end = start + 1
+		}
+		if openQuestionCues.MatchString(hay[start:end]) {
+			open = true
+		} else {
+			kept.WriteString(hay[start:end])
+		}
+		start = end
+	}
+	return kept.String(), open
+}
+
+// baselineStance is the claim-agnostic baseline over lowercased, normalized
+// text: support cues against null and harm cues.
+func baselineStance(hay string) (Stance, float64) {
 	// Count support matches, excluding "increas*" hits whose immediate context
 	// is a harm claim ("increased risk/mortality/..."). RE2 has no negative
 	// lookahead, so each match window is re-inspected instead.
