@@ -13913,9 +13913,9 @@
       "path": "library/productivity/granola",
       "release": {
         "cli_name": "granola-pp-cli",
-        "version": "2026.12.4",
-        "released_at": "2026-12-26T09:55:43Z",
-        "source_commit": "ce7ada8e8117ea8214a08c005ee5d930809d4250"
+        "version": "2026.12.5",
+        "released_at": "2026-12-26T10:04:35Z",
+        "source_commit": "cdaf251785d3fc93939f8368eb5b0d393c0f8589"
       },
       "printer": "dstevens",
       "printer_name": "Damien Stevens",
