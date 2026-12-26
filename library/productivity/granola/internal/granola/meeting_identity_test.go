@@ -5,6 +5,7 @@ package granola
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -189,6 +190,43 @@ func seedDuplicate(t *testing.T, db *sql.DB, sessionSegments, noteSegments int) 
 	}
 	for i := 0; i < noteSegments; i++ {
 		exec(`INSERT INTO transcript_segments(meeting_id,idx,source,text,speaker_name,row_source) VALUES (?,?,'microphone',?,'Ada Placeholder','api')`, planningNote, i, fmt.Sprintf("note line %d", i))
+	}
+}
+
+func TestNoteWithoutCalendarEventKeepsTheDocumentsMeetingTimes(t *testing.T) {
+	const start, end = "2026-07-01T15:00:00Z", "2026-07-01T16:00:00Z"
+	editedLater := planningAPINote(t)
+	editedLater.CalendarEvent = nil
+	editedLater.CreatedAt, editedLater.UpdatedAt = "2026-07-01T14:55:00Z", "2026-07-04T09:00:00Z"
+
+	for _, order := range []string{"SA", "ASA"} {
+		t.Run(order, func(t *testing.T) {
+			db := openTestDB(t)
+			for _, path := range order {
+				if path == 'A' {
+					syncNotes(t, db, editedLater)
+					continue
+				}
+				cache := cacheWithTranscript(planningDoc, 3)
+				cache.Documents[planningDoc] = Document{
+					ID: planningDoc, Title: "Quarterly planning sync",
+					CreatedAt: "2026-07-01T14:55:00Z", UpdatedAt: "2026-07-01T16:01:00Z",
+					GoogleCalendarEvent: &GoogleCalendarEvent{
+						Start: json.RawMessage(`{"dateTime":"` + start + `"}`),
+						End:   json.RawMessage(`{"dateTime":"` + end + `"}`),
+					},
+				}
+				if _, err := SyncFromCache(context.Background(), db, cache); err != nil {
+					t.Fatalf("cache sync: %v", err)
+				}
+			}
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='`+start+`' AND ended_at='`+end+`'`, 1, "a later edit of the note changed the meeting's times")
+
+			moved := editedLater
+			moved.CalendarEvent = &APICalendarEvent{ScheduledStartTime: "2026-07-02T15:00:00Z", ScheduledEndTime: "2026-07-02T15:30:00Z"}
+			syncNotes(t, db, moved)
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='2026-07-02T15:00:00Z' AND ended_at='2026-07-02T15:30:00Z'`, 1, "a rescheduled calendar event was ignored")
+		})
 	}
 }
 
