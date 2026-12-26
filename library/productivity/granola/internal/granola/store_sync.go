@@ -1483,13 +1483,6 @@ func reconcileMissingAPINotesOnce(ctx context.Context, db *sql.DB, seen map[stri
 // name and email, so the attendee record's name wins whenever both describe
 // the same address.
 func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResult) error {
-	// Drop this path's stale rows first so an attendee removed upstream does
-	// not linger. Scoped to row_source so cache-owned attendees survive.
-	if _, err := tx.ExecContext(ctx,
-		`DELETE FROM attendees WHERE meeting_id = ? AND row_source = ?`, n.ID, RowSourceAPI); err != nil {
-		return fmt.Errorf("clear api attendees %s: %w", n.ID, err)
-	}
-
 	byEmail := map[string]string{} // lowercased email -> best known name
 	order := []string{}
 	add := func(email, name string) {
@@ -1520,6 +1513,20 @@ func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyn
 	}
 	if n.CalendarEvent != nil {
 		add(n.CalendarEvent.OrganiserEmail(), n.CalendarEvent.OrganiserName())
+	}
+
+	// Drop this path's stale rows so an attendee removed upstream does not
+	// linger. Scoped to row_source so cache-owned attendees survive, and to rows
+	// without an RSVP: only the document carries one, so `sync` knows that
+	// attendee too, and this path could not put the value back.
+	listed, err := json.Marshal(order)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM attendees WHERE meeting_id = ? AND row_source = ?
+		AND COALESCE(response_status,'') = '' AND email NOT IN (SELECT value FROM json_each(?))`,
+		n.ID, RowSourceAPI, string(listed)); err != nil {
+		return fmt.Errorf("clear api attendees %s: %w", n.ID, err)
 	}
 
 	for _, email := range order {

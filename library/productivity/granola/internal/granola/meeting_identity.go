@@ -57,6 +57,25 @@ func PublicNoteID(ctx context.Context, q rowQuerier, id string) (string, error) 
 	return lookupID(ctx, q, `SELECT alias_id FROM meeting_aliases WHERE meeting_id = ? ORDER BY alias_id LIMIT 1`, id)
 }
 
+// PublicNoteIDs returns every public note id linked to a stored meeting. More
+// than one note can point at the same document.
+func PublicNoteIDs(ctx context.Context, db *sql.DB, id string) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `SELECT alias_id FROM meeting_aliases WHERE meeting_id = ? ORDER BY alias_id`, id)
+	if err != nil {
+		return nil, fmt.Errorf("list note ids of %s: %w", id, err)
+	}
+	defer rows.Close()
+	var notes []string
+	for rows.Next() {
+		var note string
+		if err := rows.Scan(&note); err != nil {
+			return nil, fmt.Errorf("list note ids of %s: %w", id, err)
+		}
+		notes = append(notes, note)
+	}
+	return notes, rows.Err()
+}
+
 func lookupID(ctx context.Context, q rowQuerier, query, id string) (string, error) {
 	other := id
 	err := q.QueryRowContext(ctx, query, id).Scan(&other)
