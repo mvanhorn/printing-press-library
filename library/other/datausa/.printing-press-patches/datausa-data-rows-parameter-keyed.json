@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "datausa-data-rows-parameter-keyed",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023211-e98347b5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Aggregated data rows are keyed by their normalized query and drilldown values, leaving measure values out of the key so revisions update the existing stored row instead of duplicating it.",
+  "reason": "Tesseract data rows have no entity ID field, and hashing measure values into the key turned upstream value revisions into duplicate local rows that inflated exports and SQL totals.",
+  "files": [
+    "internal/store/store.go",
+    "internal/store/datausa_keys.go",
+    "internal/cli/data_source.go",
+    "internal/cli/datausa_lib.go",
+    "internal/cli/sync.go"
+  ],
+  "validated_outcome": "TestUpsertBatchWithQuery_CorrectionUpdatesInPlaceWithoutDuplicates, TestUpsertBatchWithQuery_DistinctCubeOrCutStaysSeparate, and TestSyncResourceDataRespectsUserLimitPageSizeAndUpdatesRevisions verify updates happen in place without clobbering distinct queries."
+}

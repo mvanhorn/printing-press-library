@@ -1,0 +1,55 @@
+version: 2
+project_name: datausa-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: datausa-pp-cli
+    main: ./cmd/datausa-pp-cli
+    binary: datausa-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/other/datausa/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: datausa-pp-mcp
+    main: ./cmd/datausa-pp-mcp
+    binary: datausa-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: datausa-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "US population, income, housing and jobs data by place and year, with place-name resolution and cross-cube comparisons the raw API lacks."
+    install: |
+      bin.install "datausa-pp-cli"
+      bin.install "datausa-pp-mcp"

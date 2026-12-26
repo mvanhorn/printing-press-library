@@ -1,0 +1,245 @@
+{
+  "api_name": "datausa",
+  "base_url": "https://api.datausa.io",
+  "description": "US population, income, housing and jobs data by place and year, with place-name resolution and cross-cube comparisons the raw API lacks.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "cubes_get",
+      "description": "Show one cube's measures, dimensions, hierarchies and levels. Required: cube_name. Optional: show_all (default: false). Returns the TesseractCube.",
+      "method": "GET",
+      "path": "/tesseract/cubes/{cube_name}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "cube_name",
+          "type": "string",
+          "location": "path",
+          "description": "Cube name",
+          "required": true
+        },
+        {
+          "name": "show_all",
+          "type": "bool",
+          "location": "query",
+          "description": "Show all elements including non-visible ones. When false (default), show only visible elements. When true, show all elements."
+        }
+      ]
+    },
+    {
+      "name": "cubes_list",
+      "description": "List every data cube with its measures, dimensions, levels and source annotations. Optional: show_all (default: false). Returns the TesseractSchema.",
+      "method": "GET",
+      "path": "/tesseract/cubes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "show_all",
+          "type": "bool",
+          "location": "query",
+          "description": "Show all elements including non-visible ones. When false (default), show only visible elements. When true, show all elements."
+        }
+      ]
+    },
+    {
+      "name": "data_query",
+      "description": "Aggregate measures from a cube sliced by drilldown levels, with member include/exclude cuts, time restrictions, top-N, sorting, growth, ranking and measure filters. Required: cube, drilldowns, measures. Optional: alias, limit (default: 0), parents (plus 10 more). Returns array of DataQueryItem.",
+      "method": "GET",
+      "path": "/tesseract/data.jsonrecords",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "cube",
+          "type": "string",
+          "location": "query",
+          "description": "The name of the cube to work with.",
+          "required": true
+        },
+        {
+          "name": "drilldowns",
+          "type": "string",
+          "location": "query",
+          "description": "A list of the level names to slice the bulk of the aggregated data.",
+          "required": true
+        },
+        {
+          "name": "measures",
+          "type": "string",
+          "location": "query",
+          "description": "A list of the measure names to retrieve from the aggregated data.",
+          "required": true
+        },
+        {
+          "name": "alias",
+          "type": "string",
+          "location": "query",
+          "description": "Custom column aliases for levels or measures. Matching 'Column ID' headers are updated automatically when present. Multiple mappings are separated by semicolons (;) Format: Column:Alias;Column2:Alias2 - Column: The exact column label to rename (e.g., 'Exporter Country', 'Population') - Alias: The new label to use in the response Examples: 'Exporter Country:Country;Population:Pop"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "location": "query",
+          "description": "Controls how many results to return and from which position to start. Format: A single number (limit) or two numbers separated by comma (limit,offset) - limit: Maximum number of items to return - offset: Starting position (0-based index) in the full result set Examples: '10' returns first 10 items, '10,20' returns 10 items starting from position 20"
+        },
+        {
+          "name": "parents",
+          "type": "string",
+          "location": "query",
+          "description": "Include parent level information for drilldown dimensions Options: - 'true' or '1': Include parents for all drilldowns - 'false' or '0': Exclude all parents (default) - 'Level1,Level2': Include parents only for specified levels Examples: 'true', 'Country,State'"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "location": "query",
+          "description": "Additional properties to include for each dimension member"
+        },
+        {
+          "name": "ranking",
+          "type": "string",
+          "location": "query",
+          "description": "Add ranking numbers to measures in the results. Options: - 'true' or '1': Add rankings for all measures - 'false' or '0': No rankings (default) - 'Measure1,Measure2': Add rankings only for specified measures Use '-' prefix for descending order: '-Population' ranks Population in descending order. Equal values get the same rank, with gaps for ties."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Controls the order of results by measures or properties. Format: field or field.order - field: Name of the measure or property to sort by - order: 'asc' (ascending) or 'desc' (descending), defaults to 'asc' if not specified The system first looks for a measure with this name, then for a property. Examples: 'Population', 'Population.desc', 'Country.asc'"
+        },
+        {
+          "name": "sparse",
+          "type": "bool",
+          "location": "query",
+          "description": "Control whether to return only rows with data or all possible combinations. - true (default): Return only rows that have at least one non-null measure value - false: Return all possible dimension combinations for requested drilldowns (full cardinality). Measures without values will be null. Warning: Setting to false may return very large datasets, specially when many drilldowns are used."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "location": "query",
+          "description": "Filter data by time periods using various restriction types. Format: level.constraint - level: Time dimension level name as defined in the cube (e.g., 'Year', 'Month') or time scale ('year', 'quarter', 'month', 'day') - constraint: Time restriction type with parameters Constraint types (periods are defined by the time dimension level): - `complete`: Return all available time periods (only for 'year' and 'quarter' scales) - `latest.N`: Return the N most recent records, regardless of time continuity (e.g., 'latest.5' for last 5 records) - `oldest.N`: Return the N earliest records, regardless of time continuity (e.g., 'oldest.3' for first 3 records) - `trailing.N`: Return the records available in the last N periods (e.g., 'trailing.12' for records within the last 12 periods) - `leading.N`: Return the records available in the first N periods (e.g., 'leading.3' for records within the first 3 periods) - expr.condition: Custom time filtering using comparison operators (e.g., 'gt.2020', 'gte.2020.and.lt.2022') Examples: `Year.latest.5` (last 5 years), `Month.trailing.12` (last 12 months), `Quarter.complete` (all quarters)"
+        },
+        {
+          "name": "top",
+          "type": "string",
+          "location": "query",
+          "description": "Return only the top/bottom results grouped by specified levels. Format: amount.level[,level...].measure.order - amount: Number of top/bottom results to return (integer \u003e 0) - level[,level...]: One or more levels to group by (comma-separated) - measure: The measure to rank by - order: 'desc' for top results, 'asc' for bottom results Examples: `10.Country.Population.desc` (top 10 countries by population) or `5.State,City.Sales.asc` (bottom 5 state-city combinations by sales) This groups the data by the specified levels, then returns only the top or bottom results based on the measure value."
+        },
+        {
+          "name": "growth",
+          "type": "string",
+          "location": "query",
+          "description": "Calculate growth rates for measures over time. Format: time_level.measure.params - time_level: The time dimension level (e.g., 'Year', 'Month', 'Quarter') - measure: The measure to calculate growth for - params: Either `fixed.member_id` (compare to specific time period) or `period.amount` (compare consecutive periods) Examples: `Year.Population.fixed.2020` (growth compared to 2020) or `Month.Sales.period.1` (month-over-month growth) This adds period difference and growth percentage columns showing the change in measure values over time."
+        },
+        {
+          "name": "exclude",
+          "type": "string",
+          "location": "query",
+          "description": "Specifies which dimension members to exclude from the results. Format: LevelName:member1,member2;LevelName2:member3,member4 - LevelName: The name of the dimension level - member1,member2: Comma-separated list of member IDs to exclude Examples: `Country:XX,YY` or `Year:2020;Country:XX,YY`"
+        },
+        {
+          "name": "include",
+          "type": "string",
+          "location": "query",
+          "description": "Specifies which dimension members to include in the results. Format: LevelName:member1,member2;LevelName2:member3,member4 - LevelName: The name of the dimension level - member1,member2: Comma-separated list of member IDs to include Examples: `Country:US,CA,MX` or `Year:2020,2021;Country:US,CA` For backward compatibility, you can also use the level name directly as a parameter: `\u0026Country=US,CA,MX` is equivalent to `\u0026include=Country:US,CA,MX`. This is not recommended though, as it may cause confusion."
+        },
+        {
+          "name": "filters",
+          "type": "array",
+          "location": "query",
+          "description": "Apply filters to measure values in the results. Format: measure.operator.value or measure.operator1.value1.logic.operator2.value2 - measure: Name of the measure to filter - operator: gt, gte, eq, neq, lt, lte (comparisons) or in, nin (membership) or isnull, notnull (nullability) - value: Numeric value for comparisons, list for membership, none for nullability - logic: 'and', 'or', 'xor' (to combine multiple conditions) Examples: - `Population.gt.1000000` - `Sales.gte.1000.and.lt.5000` - `Revenue.in.100,200,300` - `Profit.isnull`"
+        }
+      ]
+    },
+    {
+      "name": "members_list",
+      "description": "List or search the members (IDs and captions) of one level in a cube, e.g. every State or Places matching 'Seattle'. Required: cube, level. Optional: limit (default: 0), parents (default: false), properties (default: []) (plus 1 more). Returns the MembersResponseModel.",
+      "method": "GET",
+      "path": "/tesseract/members",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "cube",
+          "type": "string",
+          "location": "query",
+          "description": "The name of the cube to work with.",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "location": "query",
+          "description": "The name of the level to get the members from.",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "location": "query",
+          "description": "Controls how many results to return and from which position to start. Format: A single number (limit) or two numbers separated by comma (limit,offset) - limit: Maximum number of items to return - offset: Starting position (0-based index) in the full result set Examples: '10' returns first 10 items, '10,20' returns 10 items starting from position 20"
+        },
+        {
+          "name": "parents",
+          "type": "bool",
+          "location": "query",
+          "description": "Include parent level information for the selected level."
+        },
+        {
+          "name": "properties",
+          "type": "array",
+          "location": "query",
+          "description": "The Properties to get for each of the members in the selected level."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Case-insensitive substring search over member key or caption."
+        }
+      ]
+    },
+    {
+      "name": "server_status",
+      "description": "Report Tesseract server module, version and health. Returns the ModuleStatus.",
+      "method": "GET",
+      "path": "/tesseract/",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Place resolver",
+      "command": "place find",
+      "description": "Turn a place name like Seattle into Data USA geo IDs across Place, County, MSA, State, Congressional District and Nation levels in one call."
+    },
+    {
+      "name": "Place profile",
+      "command": "place profile",
+      "description": "Headline facts for one place: population, median household income, median property value and wage Gini, latest year."
+    },
+    {
+      "name": "Place compare",
+      "command": "place compare",
+      "description": "Side-by-side table of headline measures for two or more places."
+    },
+    {
+      "name": "Place trend",
+      "command": "place trend",
+      "description": "One place's measure over the last N years with year-over-year change and CAGR."
+    },
+    {
+      "name": "Ranked screen",
+      "command": "rank",
+      "description": "Rank the counties or places inside a state by a headline measure, optionally keeping only rows above a threshold on a second measure."
+    },
+    {
+      "name": "Measure coverage",
+      "command": "measure find",
+      "description": "Find every cube that carries a measure, and which geography levels and dataset it covers."
+    }
+  ]
+}

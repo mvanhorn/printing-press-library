@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "datausa-tesseract-sync-paging",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023211-e98347b5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "sync walks all pages of Tesseract data and members resources using the packed limit=size,offset parameter, persists the numeric offset as a resumable cursor, and omits literal array defaults (filters=[], properties=[]).",
+  "reason": "Tesseract exposes no separate offset or cursor query parameter and returns HTTP 500 when filters=[] is sent as a literal query value; without these fixes, syncing a large cut such as Texas counties either 500s or stops after the first 100 rows.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/datausa_lib.go"
+  ],
+  "validated_outcome": "TestSyncResourceDataWalksAllPackedLimitPages, TestSyncResourceDataMaxPagesSavesAndResumesOffset, TestSyncResourceMembersWalksAllPackedLimitPagesAndResumes, and live sync of Texas counties confirm full 254-row paging and offset resume."
+}
