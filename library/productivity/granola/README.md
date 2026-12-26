@@ -146,7 +146,7 @@ Recipes, panel templates, folders and folder membership hydrate on this tier too
 
 With a `GRANOLA_API_KEY`, `sync-api` hydrates public-API notes, generated summaries, owner-only private notes (when returned), folder membership, speaker attribution, and complete transcripts. Long transcripts use the dedicated paginated endpoint automatically when note detail is too large. `notes list --folder-id` applies Granola's server-side folder filter.
 
-Live on the same session, needing no sync: AI panels (`panel get`, `recipes coverage`, and the `--panel` inlining in `attendee brief` and `folder stream`) and workspaces (`workspaces list`). `sync-api` does not fetch this data. `panel get` calls the API every time and has no local fallback, so it fails if the session lapses. `workspaces list` uses the desktop cache when it is readable and calls the API otherwise. `recipes coverage` also lists a meeting as missing when its panel request fails, so run `panel get <id>` on one listed meeting before trusting the list.
+Live on the same session: AI panels (`panel get`, `recipes coverage`, and the `--panel` inlining in `attendee brief` and `folder stream`) and workspaces (`workspaces list`). `panel get` and `workspaces list` need no synced data. `recipes coverage`, `attendee brief` and `folder stream` pick their meetings from synced data and fetch only the panels live, so run a sync first. `sync-api` does not fetch panels or workspaces. `panel get` calls the API every time and has no local fallback, so it fails if the session lapses. `workspaces list` uses the desktop cache when it is readable and calls the API otherwise. `recipes coverage` also lists a meeting as missing when its panel request fails, so run `panel get <id>` on one listed meeting before trusting the list.
 
 Frozen but readable: AI chat threads (`chat list`, `chat get`). Granola exposes no chat endpoint, so those threads are whatever the last desktop-cache sync captured and no re-sync adds more. The raw TipTap notes document (`tiptap extract --as json`) also exists only in the desktop cache. Store-served reads carry a `staleness` block saying whether a surface can advance and when it was last refreshed.
 
@@ -198,7 +198,7 @@ granola-pp-cli memo run --since 24h --to ~/Documents/Dev/meeting-transcripts --j
 # Every meeting with a given attendee in the last 60 days, oldest first.
 granola-pp-cli attendee timeline alice@example.com --since 60d --json --select id,title,started_at,recipes
 
-# Meetings missing the Discovery panel — the Friday retro gap. Needs a live session (`auth login`).
+# Meetings missing the Discovery panel — the Friday retro gap. Needs synced meetings and a live session (`auth login`).
 granola-pp-cli recipes coverage discovery --since 14d --json
 ```
 

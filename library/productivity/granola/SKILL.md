@@ -76,12 +76,12 @@ Transcripts backfill incrementally. There is no bulk transcript endpoint, so `sy
 - recipes and panel templates — `recipes list`, `recipes describe`
 - folders and folder membership — `folder list`, `folder stream`
 
-**Live on the same session, no sync needed:**
+**Live on the same session:**
 
 - AI panels — `panel get`, `recipes coverage`, and the `--panel` inlining in `attendee brief` and `folder stream`
 - workspaces — `workspaces list`
 
-They need no store rows, and `sync-api` does not fetch this data. `panel get` calls the API every time and has no local fallback, so it fails if the session lapses. `workspaces list` uses the desktop cache when it is readable and calls the API otherwise. `recipes coverage` also lists a meeting as missing when its panel request fails, so run `panel get <id>` on one listed meeting before trusting the list.
+`panel get` and `workspaces list` need no synced data. `recipes coverage`, `attendee brief` and `folder stream` pick their meetings from synced data and fetch only the panels live, so run a sync first. `sync-api` does not fetch panels or workspaces. `panel get` calls the API every time and has no local fallback, so it fails if the session lapses. `workspaces list` uses the desktop cache when it is readable and calls the API otherwise. `recipes coverage` also lists a meeting as missing when its panel request fails, so run `panel get <id>` on one listed meeting before trusting the list.
 
 **With a `GRANOLA_API_KEY`, hydrated by `sync-api`:** public-API notes, generated summaries, owner-only private notes when returned, folder membership, speaker attribution, and full transcripts. Long transcripts are retrieved through the paginated transcript endpoint when note detail returns HTTP 413.
 
