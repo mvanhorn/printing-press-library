@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "granola",
   "cli_name": "granola-pp-cli",
-  "version": "2026.12.4",
-  "released_at": "2026-12-26T09:55:43Z",
-  "source_commit": "58438c61148800c32dd8aafbea519c1a854fdb08",
+  "version": "2026.12.5",
+  "released_at": "2026-12-26T10:04:35Z",
+  "source_commit": "77ddfa29acc8301edb192fee9c23e024808e5a68",
   "printing_press_version": "4.4.0",
   "run_id": "20260511-211333",
   "changes": [
     {
-      "title": "docs(granola): correct panel and workspace availability",
-      "pr": 2712,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2712",
-      "commit": "58438c61148800c32dd8aafbea519c1a854fdb08"
+      "title": "fix(granola): store each meeting once when both sync paths run",
+      "pr": 2716,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2716",
+      "commit": "77ddfa29acc8301edb192fee9c23e024808e5a68"
     }
   ]
 }
