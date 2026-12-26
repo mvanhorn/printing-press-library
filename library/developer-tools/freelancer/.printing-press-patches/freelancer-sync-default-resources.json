@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "freelancer-sync-default-resources",
+  "applied_at": "2026-12-26",
+  "base_run_id": "20261226-002000",
+  "base_printing_press_version": "4.36.2",
+  "summary": "sync defaults to active projects, skills, categories and currencies.",
+  "reason": "The generated default is an empty list, so a bare sync copied nothing.",
+  "files": [
+    "internal/cli/sync.go"
+  ],
+  "markers": [
+    "projects-0-1-projects-active"
+  ]
+}

@@ -1,0 +1,1759 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Freelancer",
+  "version": "0.1",
+  "x-display-name": "Freelancer.com",
+  "x-website": "https://www.freelancer.com",
+  "description": "Read-only subset of the public Freelancer.com REST API: the endpoints that answer without an OAuth token. Projects, bids, skills, employers, contests and reference data.",
+  "x-pp-default-rate-limit": "auto",
+  "license": {
+   "name": "MIT"
+  }
+ },
+ "externalDocs": {
+  "url": "https://developers.freelancer.com"
+ },
+ "servers": [
+  {
+   "url": "https://www.freelancer.com/api"
+  }
+ ],
+ "tags": [
+  {
+   "name": "projects"
+  },
+  {
+   "name": "bids"
+  },
+  {
+   "name": "jobs"
+  },
+  {
+   "name": "users"
+  },
+  {
+   "name": "reviews"
+  },
+  {
+   "name": "contests"
+  },
+  {
+   "name": "reference"
+  }
+ ],
+ "paths": {
+  "/projects/0.1/projects/active/": {
+   "get": {
+    "operationId": "searchActiveProjects",
+    "tags": [
+     "projects"
+    ],
+    "summary": "Search projects that are open for bidding",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "description": "Free-text search over title and description",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "project_types[]",
+      "in": "query",
+      "description": "Project type: fixed or hourly",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "jobs[]",
+      "in": "query",
+      "description": "Skill (job) ids; see the jobs endpoints",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "languages[]",
+      "in": "query",
+      "description": "Project languages as two-letter codes, for example en, es, de",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "countries[]",
+      "in": "query",
+      "description": "Employer country codes",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "description": "Lowest budget minimum, fixed-price projects",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "description": "Highest budget maximum, fixed-price projects",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_avg_price",
+      "in": "query",
+      "description": "Lowest average bid, fixed-price projects",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_avg_price",
+      "in": "query",
+      "description": "Highest average bid, fixed-price projects",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_hourly_rate",
+      "in": "query",
+      "description": "Lowest hourly budget minimum",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_hourly_rate",
+      "in": "query",
+      "description": "Highest hourly budget maximum",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_avg_hourly_rate",
+      "in": "query",
+      "description": "Lowest average hourly bid",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_avg_hourly_rate",
+      "in": "query",
+      "description": "Highest average hourly bid",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "from_time",
+      "in": "query",
+      "description": "Only projects submitted at or after this Unix time",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "to_time",
+      "in": "query",
+      "description": "Only projects submitted at or before this Unix time",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sort_field",
+      "in": "query",
+      "description": "Sort key",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "time_submitted",
+        "time_updated",
+        "bid_count",
+        "bid_enddate",
+        "bid_avg_usd"
+       ]
+      }
+     },
+     {
+      "name": "reverse_sort",
+      "in": "query",
+      "description": "Reverse the sort order (oldest or lowest first)",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "or_search_query",
+      "in": "query",
+      "description": "Match any of these words instead of all",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "project_upgrades[]",
+      "in": "query",
+      "description": "Only projects with these upgrades, for example featured, urgent, NDA, sealed",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "project_ids[]",
+      "in": "query",
+      "description": "Restrict to these project ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "full_description",
+      "in": "query",
+      "description": "Return the full description instead of a preview",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "job_details",
+      "in": "query",
+      "description": "Include the skills (jobs) attached to each project",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "upgrade_details",
+      "in": "query",
+      "description": "Include upgrades (featured, sealed, NDA, pf_only and others)",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "owner_info",
+      "in": "query",
+      "description": "Include the employer's city, country, reputation and payment verification",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "qualification_details",
+      "in": "query",
+      "description": "Include qualifications a bidder must hold",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "location_details",
+      "in": "query",
+      "description": "Include the project location",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "attachment_details",
+      "in": "query",
+      "description": "Include attachment metadata",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Maximum number of results (the API caps this per endpoint)",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Number of results to skip",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Matching projects",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "projects": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Project"
+             }
+            },
+            "total_count": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/projects/{project_id}/": {
+   "get": {
+    "operationId": "getProject",
+    "tags": [
+     "projects"
+    ],
+    "summary": "Get one project with its description, budget, bid statistics and employer",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Project id"
+     },
+     {
+      "name": "full_description",
+      "in": "query",
+      "description": "Return the full description instead of a preview",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "job_details",
+      "in": "query",
+      "description": "Include the skills (jobs) attached to each project",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "upgrade_details",
+      "in": "query",
+      "description": "Include upgrades (featured, sealed, NDA, pf_only and others)",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "owner_info",
+      "in": "query",
+      "description": "Include the employer's city, country, reputation and payment verification",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "qualification_details",
+      "in": "query",
+      "description": "Include qualifications a bidder must hold",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "location_details",
+      "in": "query",
+      "description": "Include the project location",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "attachment_details",
+      "in": "query",
+      "description": "Include attachment metadata",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The project",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "$ref": "#/components/schemas/Project"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/projects/{project_id}/bids/": {
+   "get": {
+    "operationId": "listProjectBids",
+    "tags": [
+     "bids"
+    ],
+    "summary": "List the bids placed on a project",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Project id"
+     },
+     {
+      "name": "user_details",
+      "in": "query",
+      "description": "Include a users map with each bidder's profile",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "reputation",
+      "in": "query",
+      "description": "Include each bidder's reputation and review counts",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "user_country_details",
+      "in": "query",
+      "description": "Include bidder country",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Maximum number of results (the API caps this per endpoint)",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Number of results to skip",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Bids",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "bids": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Bid"
+             }
+            },
+            "users": {
+             "type": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/jobs/": {
+   "get": {
+    "operationId": "listJobs",
+    "tags": [
+     "jobs"
+    ],
+    "summary": "List skills (jobs), optionally by name, id or category",
+    "x-pp-pagination": "none",
+    "parameters": [
+     {
+      "name": "job_names[]",
+      "in": "query",
+      "description": "Exact skill names, for example WordPress",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "jobs[]",
+      "in": "query",
+      "description": "Skill ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "categories[]",
+      "in": "query",
+      "description": "Category ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "seo_urls[]",
+      "in": "query",
+      "description": "Skill URL slugs",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "active_project_count_details",
+      "in": "query",
+      "description": "Include the number of open projects per skill",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Skills",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Job"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/jobs/search/": {
+   "get": {
+    "operationId": "searchJobs",
+    "tags": [
+     "jobs"
+    ],
+    "summary": "Search skills (jobs) by text",
+    "x-pp-pagination": "none",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "description": "Text to match against skill names",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active_project_count_details",
+      "in": "query",
+      "description": "Include the number of open projects per skill",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Skills",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Job"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/categories/": {
+   "get": {
+    "operationId": "listCategories",
+    "tags": [
+     "reference"
+    ],
+    "summary": "List top-level work categories",
+    "x-pp-pagination": "none",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Categories",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "categories": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "integer"
+               },
+               "name": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/budgets/": {
+   "get": {
+    "operationId": "listBudgets",
+    "tags": [
+     "reference"
+    ],
+    "summary": "List the standard budget ranges per currency and project type",
+    "x-pp-pagination": "none",
+    "parameters": [
+     {
+      "name": "currency_ids[]",
+      "in": "query",
+      "description": "Currency ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "project_type",
+      "in": "query",
+      "description": "fixed or hourly",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fixed",
+        "hourly"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Budgets",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "budgets": {
+             "type": "array",
+             "items": {
+              "type": "object"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/currencies/": {
+   "get": {
+    "operationId": "listCurrencies",
+    "tags": [
+     "reference"
+    ],
+    "summary": "List currencies with their exchange rate to USD",
+    "x-pp-pagination": "none",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Currencies",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "currencies": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Currency"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/projects/0.1/reviews/": {
+   "get": {
+    "operationId": "listReviews",
+    "tags": [
+     "reviews"
+    ],
+    "summary": "List reviews given to users or left on projects",
+    "parameters": [
+     {
+      "name": "to_users[]",
+      "in": "query",
+      "description": "Users who received the reviews",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "from_users[]",
+      "in": "query",
+      "description": "Users who wrote the reviews",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "projects[]",
+      "in": "query",
+      "description": "Project ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "description": "Role of the reviewed user",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "freelancer",
+        "employer"
+       ]
+      }
+     },
+     {
+      "name": "review_types[]",
+      "in": "query",
+      "description": "project or contest",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Maximum number of results (the API caps this per endpoint)",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Number of results to skip",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Reviews",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "reviews": {
+             "type": "array",
+             "items": {
+              "type": "object"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-pp-example": "freelancer-pp-cli projects list-reviews --projects 40883604"
+   }
+  },
+  "/users/0.1/users/{user_id}/": {
+   "get": {
+    "operationId": "getUser",
+    "tags": [
+     "users"
+    ],
+    "summary": "Get a public user profile",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "User id"
+     },
+     {
+      "name": "reputation",
+      "in": "query",
+      "description": "Include freelancer reputation",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "employer_reputation",
+      "in": "query",
+      "description": "Include employer reputation",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "description": "Include verification status (payment, email, phone, identity)",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "jobs",
+      "in": "query",
+      "description": "Include the user's skills",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "profile_description",
+      "in": "query",
+      "description": "Include the profile text",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "country_details",
+      "in": "query",
+      "description": "Include country details",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The user",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "$ref": "#/components/schemas/User"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users/0.1/users/directory/": {
+   "get": {
+    "operationId": "searchFreelancers",
+    "tags": [
+     "users"
+    ],
+    "summary": "Search the freelancer directory",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "description": "Text to match",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobs[]",
+      "in": "query",
+      "description": "Skill ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "countries[]",
+      "in": "query",
+      "description": "Country names",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "hourly_rate_min",
+      "in": "query",
+      "description": "Lowest hourly rate",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "hourly_rate_max",
+      "in": "query",
+      "description": "Highest hourly rate",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "reputation",
+      "in": "query",
+      "description": "Include reputation",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Maximum number of results (the API caps this per endpoint)",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Number of results to skip",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Freelancers",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "users": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/User"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users/0.1/reputations/": {
+   "get": {
+    "operationId": "getReputations",
+    "tags": [
+     "users"
+    ],
+    "summary": "Get reputation figures for one or more users",
+    "x-pp-pagination": "none",
+    "parameters": [
+     {
+      "name": "users[]",
+      "in": "query",
+      "description": "User ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true,
+      "required": true
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "description": "Which reputation to return",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "freelancer",
+        "employer"
+       ]
+      }
+     },
+     {
+      "name": "job_history",
+      "in": "query",
+      "description": "Include job history",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "project_stats",
+      "in": "query",
+      "description": "Include project statistics",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Reputation keyed by user id",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-pp-example": "freelancer-pp-cli users get-reputations --users 1"
+   }
+  },
+  "/contests/0.1/contests/active/": {
+   "get": {
+    "operationId": "searchActiveContests",
+    "tags": [
+     "contests"
+    ],
+    "summary": "Search contests that are open for entries",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "description": "Free-text search",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobs[]",
+      "in": "query",
+      "description": "Skill ids",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "style": "form",
+      "explode": true
+     },
+     {
+      "name": "min_prize",
+      "in": "query",
+      "description": "Lowest prize",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_prize",
+      "in": "query",
+      "description": "Highest prize",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "job_details",
+      "in": "query",
+      "description": "Include skills",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "Maximum number of results (the API caps this per endpoint)",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Number of results to skip",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "description": "Leave null and empty fields out of the response",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Contests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "contests": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Contest"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/common/0.1/countries/": {
+   "get": {
+    "operationId": "listCountries",
+    "tags": [
+     "reference"
+    ],
+    "summary": "List countries",
+    "x-pp-pagination": "none",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Countries",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "countries": {
+             "type": "array",
+             "items": {
+              "type": "object"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/common/0.1/timezones/": {
+   "get": {
+    "operationId": "listTimezones",
+    "tags": [
+     "reference"
+    ],
+    "summary": "List timezones",
+    "x-pp-pagination": "none",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Timezones",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "result": {
+           "type": "object",
+           "properties": {
+            "timezones": {
+             "type": "array",
+             "items": {
+              "type": "object"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Currency": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "code": {
+      "type": "string"
+     },
+     "sign": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "exchange_rate": {
+      "type": "number",
+      "description": "Multiply an amount in this currency by this to get USD"
+     },
+     "country": {
+      "type": "string"
+     }
+    }
+   },
+   "Budget": {
+    "type": "object",
+    "properties": {
+     "minimum": {
+      "type": "number"
+     },
+     "maximum": {
+      "type": "number"
+     }
+    }
+   },
+   "BidStats": {
+    "type": "object",
+    "properties": {
+     "bid_count": {
+      "type": "integer"
+     },
+     "bid_avg": {
+      "type": "number"
+     }
+    }
+   },
+   "Job": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "seo_url": {
+      "type": "string"
+     },
+     "active_project_count": {
+      "type": "integer"
+     },
+     "category": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "name": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "Project": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "seo_url": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "fixed",
+       "hourly"
+      ]
+     },
+     "description": {
+      "type": "string"
+     },
+     "preview_description": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string"
+     },
+     "time_submitted": {
+      "type": "integer",
+      "description": "Unix time the project was posted"
+     },
+     "time_updated": {
+      "type": "integer"
+     },
+     "bidperiod": {
+      "type": "integer"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "budget": {
+      "$ref": "#/components/schemas/Budget"
+     },
+     "bid_stats": {
+      "$ref": "#/components/schemas/BidStats"
+     },
+     "jobs": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Job"
+      }
+     },
+     "upgrades": {
+      "type": "object",
+      "properties": {
+       "featured": {
+        "type": "boolean"
+       },
+       "sealed": {
+        "type": "boolean"
+       },
+       "urgent": {
+        "type": "boolean"
+       },
+       "NDA": {
+        "type": "boolean"
+       },
+       "pf_only": {
+        "type": "boolean",
+        "description": "Only Preferred Freelancers may bid"
+       },
+       "qualified": {
+        "type": "boolean"
+       }
+      }
+     },
+     "owner_info": {
+      "type": "object"
+     },
+     "frontend_project_status": {
+      "type": "string"
+     },
+     "featured": {
+      "type": "boolean"
+     },
+     "urgent": {
+      "type": "boolean"
+     },
+     "hireme": {
+      "type": "boolean"
+     },
+     "local": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Bid": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "bidder_id": {
+      "type": "integer"
+     },
+     "project_id": {
+      "type": "integer"
+     },
+     "amount": {
+      "type": "number"
+     },
+     "period": {
+      "type": "integer",
+      "description": "Days offered"
+     },
+     "description": {
+      "type": "string"
+     },
+     "time_submitted": {
+      "type": "integer"
+     },
+     "retracted": {
+      "type": "boolean"
+     },
+     "highlighted": {
+      "type": "boolean"
+     },
+     "sponsored": {
+      "type": "number"
+     },
+     "milestone_percentage": {
+      "type": "integer"
+     },
+     "reputation": {
+      "type": "object"
+     }
+    }
+   },
+   "User": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "username": {
+      "type": "string"
+     },
+     "display_name": {
+      "type": "string"
+     },
+     "public_name": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     },
+     "hourly_rate": {
+      "type": "number"
+     },
+     "registration_date": {
+      "type": "integer"
+     },
+     "location": {
+      "type": "object"
+     },
+     "status": {
+      "type": "object"
+     },
+     "reputation": {
+      "type": "object"
+     },
+     "employer_reputation": {
+      "type": "object"
+     }
+    }
+   },
+   "Contest": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "seo_url": {
+      "type": "string"
+     },
+     "prize": {
+      "type": "number"
+     },
+     "entry_count": {
+      "type": "integer"
+     },
+     "time_submitted": {
+      "type": "integer"
+     },
+     "time_ended": {
+      "type": "integer"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     }
+    }
+   }
+  }
+ }
+}

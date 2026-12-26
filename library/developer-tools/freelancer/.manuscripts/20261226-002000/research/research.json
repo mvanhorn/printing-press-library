@@ -1,0 +1,169 @@
+{
+  "api_name": "freelancer",
+  "novelty_score": 7,
+  "alternatives": [
+    {
+      "name": "freelancer-sdk-python",
+      "url": "https://github.com/freelancer/freelancer-sdk-python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "Freelancer.com website and mobile apps",
+      "url": "https://www.freelancer.com",
+      "language": "",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [
+    "The official SDK is a library, not a command-line tool, and its examples assume an OAuth token even for endpoints that answer without one.",
+    "Nothing answers 'what was posted in the last N minutes that fits my rule' in one call: the website needs a signed-in session and a saved search.",
+    "Bid timing on a posting (how fast the first bids arrive, how many are sealed) is not shown anywhere as numbers."
+  ],
+  "patterns": [
+    "The API wraps every response in {status, result, request_id} and pages with limit and offset.",
+    "Projections such as job_details and owner_info add fields to a listing without a second call."
+  ],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-25T21:00:00Z",
+  "novel_features": [
+    {
+      "name": "Fresh postings with a pass rule",
+      "command": "fresh",
+      "description": "List postings from the last N minutes, newest first, with age, bid count, average bid, budget and employer details, and keep only those that pass a rule: project type, budget range in USD, a share of the average bid, payment verified, bid count.",
+      "rationale": "The API has no 'new since' endpoint; this combines from_time, the undocumented time_submitted sort and client-side checks in USD.",
+      "example": "freelancer-pp-cli fresh --minutes 25 --type fixed --max-budget-usd 750 --payment-verified --json",
+      "why_it_matters": "Use it to watch the board without a signed-in session; add --explain to see which check each posting failed.",
+      "group": "Reading the board as it moves"
+    },
+    {
+      "name": "Search open postings",
+      "command": "find",
+      "description": "Search active postings by words, skills, language, type and budget with the same filters and output as fresh, without a time window.",
+      "rationale": "One command over the active-projects endpoint with the projections already chosen.",
+      "example": "freelancer-pp-cli find --query \"wordpress\" --type fixed --limit 5 --json",
+      "why_it_matters": "Use it when the question is about a topic instead of a moment.",
+      "group": "Reading the board as it moves"
+    },
+    {
+      "name": "One posting in full",
+      "command": "project",
+      "description": "Show one posting with its description, budget, bid count and average, the employer's country, reviews and payment verification, and whether only Preferred Freelancers may bid.",
+      "rationale": "The raw endpoint needs five projection flags to return these fields together.",
+      "example": "freelancer-pp-cli project 40883604 --json",
+      "why_it_matters": "Use it to read a posting found by fresh or find before deciding anything.",
+      "group": "Reading the board as it moves"
+    },
+    {
+      "name": "Bids on a posting, with timing",
+      "command": "bids",
+      "description": "List the bids on a posting with amount, minutes after posting and the bidder's reviews, plus average, median, lowest, highest, how many bids came in the first ten minutes and how many are sealed.",
+      "rationale": "Sealed bids come back with amount 0; they are counted and kept out of the price statistics.",
+      "example": "freelancer-pp-cli bids 40883604 --json",
+      "why_it_matters": "Use it to see how contested a posting already is.",
+      "group": "Reading the board as it moves"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Fresh postings with a pass rule",
+      "command": "fresh",
+      "description": "List postings from the last N minutes, newest first, with age, bid count, average bid, budget and employer details, and keep only those that pass a rule: project type, budget range in USD, a share of the average bid, payment verified, bid count.",
+      "rationale": "The API has no 'new since' endpoint; this combines from_time, the undocumented time_submitted sort and client-side checks in USD.",
+      "example": "freelancer-pp-cli fresh --minutes 25 --type fixed --max-budget-usd 750 --payment-verified --json",
+      "why_it_matters": "Use it to watch the board without a signed-in session; add --explain to see which check each posting failed.",
+      "group": "Reading the board as it moves"
+    },
+    {
+      "name": "Search open postings",
+      "command": "find",
+      "description": "Search active postings by words, skills, language, type and budget with the same filters and output as fresh, without a time window.",
+      "rationale": "One command over the active-projects endpoint with the projections already chosen.",
+      "example": "freelancer-pp-cli find --query \"wordpress\" --type fixed --limit 5 --json",
+      "why_it_matters": "Use it when the question is about a topic instead of a moment.",
+      "group": "Reading the board as it moves"
+    },
+    {
+      "name": "One posting in full",
+      "command": "project",
+      "description": "Show one posting with its description, budget, bid count and average, the employer's country, reviews and payment verification, and whether only Preferred Freelancers may bid.",
+      "rationale": "The raw endpoint needs five projection flags to return these fields together.",
+      "example": "freelancer-pp-cli project 40883604 --json",
+      "why_it_matters": "Use it to read a posting found by fresh or find before deciding anything.",
+      "group": "Reading the board as it moves"
+    },
+    {
+      "name": "Bids on a posting, with timing",
+      "command": "bids",
+      "description": "List the bids on a posting with amount, minutes after posting and the bidder's reviews, plus average, median, lowest, highest, how many bids came in the first ten minutes and how many are sealed.",
+      "rationale": "Sealed bids come back with amount 0; they are counted and kept out of the price statistics.",
+      "example": "freelancer-pp-cli bids 40883604 --json",
+      "why_it_matters": "Use it to see how contested a posting already is.",
+      "group": "Reading the board as it moves"
+    }
+  ],
+  "narrative": {
+    "display_name": "Freelancer.com",
+    "headline": "Read Freelancer.com from the command line: fresh postings, one posting in full, and how its bids arrived. Read only, no account.",
+    "value_prop": "A read-only CLI and MCP server over the public Freelancer.com REST API. It finds postings as they appear, applies a pass rule in one call, shows bid timing on a posting and keeps a local SQLite copy for offline search. It sends GET requests only and needs no sign-in or token.",
+    "auth_narrative": "No credential is needed. Every endpoint in this CLI answers without a token; endpoints that need one are left out.",
+    "quickstart": [
+      {
+        "command": "freelancer-pp-cli fresh --minutes 60 --json",
+        "comment": "Postings from the last hour, newest first"
+      },
+      {
+        "command": "freelancer-pp-cli project 40883604 --json",
+        "comment": "One posting in full"
+      },
+      {
+        "command": "freelancer-pp-cli bids 40883604 --json",
+        "comment": "Its bids and how fast they arrived"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 or a rate-limit message",
+        "fix": "The public API allows about 200 calls a minute and 1,000 an hour. Wait and retry; raise --interval when using fresh --follow."
+      },
+      {
+        "symptom": "A bid shows amount null",
+        "fix": "The bid is sealed. It is counted in sealed_bids and left out of the price statistics."
+      }
+    ],
+    "when_to_use": "Use this CLI to read public Freelancer.com data: new postings, a posting's details, the bids on it, skills, categories and currencies. It cannot bid, message, post a project or change an account.",
+    "anti_triggers": [
+      "Placing a bid, sending a message or posting a project: this CLI is read only.",
+      "Anything about your own Freelancer account: those endpoints need a token and are not included."
+    ],
+    "recipes": [
+      {
+        "title": "Postings that pass a rule",
+        "command": "freelancer-pp-cli fresh --minutes 25 --type fixed --max-budget-usd 750 --avg-share 0.65 --share-min-usd 60 --share-max-usd 250 --payment-verified --json",
+        "explanation": "Only passing postings come back; add --explain to see every posting with the checks it failed."
+      },
+      {
+        "title": "Search offline",
+        "command": "freelancer-pp-cli sync \u0026\u0026 freelancer-pp-cli search \"laravel\" --data-source local --json",
+        "explanation": "Copy open projects and skills into SQLite, then search without the network."
+      }
+    ],
+    "trigger_phrases": [
+      "new freelancer postings",
+      "freelancer.com projects",
+      "bids on a freelancer project",
+      "search freelancer jobs"
+    ]
+  },
+  "homepage": "https://www.freelancer.com"
+}
