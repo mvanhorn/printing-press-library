@@ -4,9 +4,11 @@ package cli
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/mvanhorn/printing-press-library/library/other/scientific-consensus/internal/scengine"
 	"github.com/spf13/cobra"
@@ -32,7 +34,7 @@ type workBrief struct {
 	// maxAbstractChars so downstream LLM prompts built from this JSON stay
 	// bounded. Empty string when the source has no abstract.
 	Abstract string `json:"abstract"`
-	// AbstractTruncated is true when Abstract was clipped and ends with "…".
+	// AbstractTruncated is true when Abstract was clipped; "…" marks each cut.
 	AbstractTruncated bool `json:"abstract_truncated,omitempty"`
 	// Retraction and RetractionNote are set only for works a retraction
 	// signal kept out of the score. They are omitempty so the JSON of an
@@ -76,17 +78,34 @@ type consensusOutput struct {
 }
 
 // maxAbstractChars bounds per-study abstract length in JSON output, in runes,
-// including the "…" marker a truncated abstract ends with.
+// including the "…" that marks each cut in a truncated abstract.
 const maxAbstractChars = 1500
 
 // abstractCutWindow is how far back from the cap clipAbstract looks for a
 // word boundary before falling back to a plain rune cut.
 const abstractCutWindow = 200
 
-// clipAbstract caps an abstract at maxAbstractChars runes. A truncated
-// abstract is cut at the last whitespace in the final abstractCutWindow runes
-// (or on a rune boundary when there is none) and ends with "…", so readers can
-// tell it from a complete one; the bool reports whether it was truncated.
+// maxConclusionChars bounds, in runes, how much of the cap the conclusion of a
+// clipped abstract may take, so the text before it keeps at least half.
+const maxConclusionChars = 750
+
+// minOpeningChars is how much of the opening, in runes, a clipped abstract
+// keeps when its results alone would fill the space before the conclusion.
+const minOpeningChars = 350
+
+// conclusionHeading and resultsHeading match section headings of a structured
+// abstract. The colon is required: the words themselves are ordinary prose.
+var (
+	conclusionHeading = regexp.MustCompile(`(?i)\b(?:authors['\x{2019}]\s+)?(?:conclusions?|interpretation)(?:\s+and\s+\w+)?\s*:`)
+	resultsHeading    = regexp.MustCompile(`(?i)\b(?:main\s+)?(?:results|findings)\s*:`)
+)
+
+// clipAbstract caps an abstract at maxAbstractChars runes. When a conclusion
+// heading starts past the cut, the middle is dropped instead of the end: the
+// clipped text is the opening, the results and the conclusion, with "…" at each
+// cut, because an abstract states its finding last. Without such a heading the
+// opening alone is kept and ends with "…". The bool reports whether anything
+// was removed.
 func clipAbstract(s string) (string, bool) {
 	if len(s) <= maxAbstractChars {
 		return s, false
@@ -95,13 +114,53 @@ func clipAbstract(s string) (string, bool) {
 	if len(r) <= maxAbstractChars {
 		return s, false
 	}
-	limit := maxAbstractChars - 1 // leave room for the marker
-	for i := limit; i >= limit-abstractCutWindow; i-- {
+	at := conclusionHeading.FindAllStringIndex(s, -1)
+	if len(at) == 0 {
+		return cutAtWord(r, maxAbstractChars), true
+	}
+	conclusionByte := at[len(at)-1][0]
+	start := utf8.RuneCountInString(s[:conclusionByte])
+	conclusion := cutAtWord(r[start:], maxConclusionChars)
+	room := maxAbstractChars - utf8.RuneCountInString(conclusion) - 1 // the joining space
+	if start <= room {
+		return cutAtWord(r, maxAbstractChars), true
+	}
+	return clipBeforeConclusion(s[:conclusionByte], room) + " " + conclusion, true
+}
+
+// clipBeforeConclusion caps the text before the conclusion at limit runes. The
+// results come first and the opening gets the rest, at least minOpeningChars;
+// what is dropped is the end of the opening, usually the methods.
+func clipBeforeConclusion(s string, limit int) string {
+	r := []rune(s)
+	at := resultsHeading.FindStringIndex(s)
+	if at == nil {
+		return cutAtWord(r, limit)
+	}
+	start := utf8.RuneCountInString(s[:at[0]])
+	openingRoom := max(limit-(len(r)-start)-1, minOpeningChars)
+	if start <= openingRoom {
+		return cutAtWord(r, limit)
+	}
+	opening := cutAtWord(r[:start], openingRoom)
+	results := cutAtWord(r[start:], limit-utf8.RuneCountInString(opening)-1)
+	return opening + " " + strings.TrimSpace(results)
+}
+
+// cutAtWord caps r at limit runes. Longer text is cut at the last whitespace in
+// the final abstractCutWindow runes (or on a rune boundary when there is none)
+// and ends with "…", which counts toward limit.
+func cutAtWord(r []rune, limit int) string {
+	if len(r) <= limit {
+		return string(r)
+	}
+	end := limit - 1 // leave room for the marker
+	for i := end; i >= end-abstractCutWindow; i-- {
 		if unicode.IsSpace(r[i]) {
-			return strings.TrimRightFunc(string(r[:i]), unicode.IsSpace) + "…", true
+			return strings.TrimRightFunc(string(r[:i]), unicode.IsSpace) + "…"
 		}
 	}
-	return string(r[:limit]) + "…", true
+	return string(r[:end]) + "…"
 }
 
 func newNovelConsensusCmd(flags *rootFlags) *cobra.Command {
