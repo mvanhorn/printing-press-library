@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.6 - 2026-12-26
+
+- fix(scientific-consensus): read the stance from the reported findings (#2709).
+
 ## 2026.12.5 - 2026-12-26
 
 - fix(scientific-consensus): keep the conclusion when an abstract is clipped (#2708).

@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.4 - 2026-12-26
+
+- docs(granola): correct panel and workspace availability (#2712).
+
 ## 2026.12.3 - 2026-12-15
 
 - fix(granola): distinguish the recorder from invitees in meeting lists (#2685).

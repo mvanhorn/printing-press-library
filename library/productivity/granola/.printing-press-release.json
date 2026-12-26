@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "granola",
   "cli_name": "granola-pp-cli",
-  "version": "2026.12.3",
-  "released_at": "2026-12-15T23:16:16Z",
-  "source_commit": "210cb73c0a09fa1a28ecc863b10b8f9b2bc351d9",
+  "version": "2026.12.4",
+  "released_at": "2026-12-26T09:55:43Z",
+  "source_commit": "58438c61148800c32dd8aafbea519c1a854fdb08",
   "printing_press_version": "4.4.0",
   "run_id": "20260511-211333",
   "changes": [
     {
-      "title": "fix(granola): distinguish the recorder from invitees in meeting lists",
-      "pr": 2685,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2685",
-      "commit": "210cb73c0a09fa1a28ecc863b10b8f9b2bc351d9"
+      "title": "docs(granola): correct panel and workspace availability",
+      "pr": 2712,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2712",
+      "commit": "58438c61148800c32dd8aafbea519c1a854fdb08"
     }
   ]
 }
