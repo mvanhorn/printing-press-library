@@ -180,8 +180,12 @@ func shouldSkipAutoRefresh(cmd *cobra.Command) bool {
 // default. That means a profile setting `no_refresh: false` cannot
 // override a truthy GRANOLA_NO_AUTO_REFRESH — env beats the explicit
 // "leave it on" profile value. Captured here so the doc matches the code.
+//
+// --dry-run opts out as well. A dry-run client answers every request with a
+// placeholder, and the sync would store that: an empty list means every note was
+// deleted, an empty detail that the meeting has no attendees.
 func autoRefreshOptedOut(flags *rootFlags) bool {
-	if flags.noRefresh {
+	if flags.noRefresh || flags.dryRun {
 		return true
 	}
 	if envBoolish(os.Getenv("GRANOLA_NO_AUTO_REFRESH")) {

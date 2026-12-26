@@ -246,19 +246,46 @@ func TestOldStoreCountsEachMeetingOnceAfterSync(t *testing.T) {
 	}
 }
 
-func TestAutoRefreshRepairsOldStoreInSteps(t *testing.T) {
-	api := &publicAPI{}
-	newIdentityEnv(t, api)
-	db := seedOldStore(t, api, 12)
-	// An earlier refresh finished, so this one lists only what changed since.
+// markRefreshed records an earlier auto-refresh, so the next one lists only what
+// changed since instead of everything.
+func markRefreshed(t *testing.T) {
+	t.Helper()
 	s, err := store.OpenWithContext(context.Background(), defaultDBPath("granola-pp-cli"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if err := s.SaveSyncState(autoRefreshHydrateCheckpoint, "", 12); err != nil {
+	if err := s.SaveSyncState(autoRefreshHydrateCheckpoint, "", 0); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestDryRunLeavesTheStoreAlone(t *testing.T) {
+	for _, refreshed := range []bool{false, true} {
+		t.Run(fmt.Sprintf("refreshed before=%v", refreshed), func(t *testing.T) {
+			api := &publicAPI{}
+			newIdentityEnv(t, api)
+			t.Setenv("GRANOLA_NO_AUTO_REFRESH", "")
+			db := seedOldStore(t, api, 2)
+			if refreshed {
+				markRefreshed(t)
+			}
+
+			mustRunRoot(t, "meetings", "delete", "abc", "--dry-run")
+
+			assertQueryCount(t, db, `SELECT COUNT(*) FROM meetings WHERE deleted_at=''`, 4)
+			assertQueryCount(t, db, `SELECT COUNT(*) FROM attendees`, 4)
+			assertQueryCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, 48)
+			assertQueryCount(t, db, `SELECT COUNT(*) FROM meeting_aliases`, 0)
+		})
+	}
+}
+
+func TestAutoRefreshRepairsOldStoreInSteps(t *testing.T) {
+	api := &publicAPI{}
+	newIdentityEnv(t, api)
+	db := seedOldStore(t, api, 12)
+	markRefreshed(t)
 
 	for _, left := range []int{2, 0} {
 		_ = captureProcessStdout(t, func() {
