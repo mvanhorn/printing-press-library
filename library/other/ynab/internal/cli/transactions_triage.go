@@ -15,6 +15,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// fullHistoryDate predates YNAB. The API returns only the last year when
+// since_date is omitted, which would hide older items still waiting for review.
+const fullHistoryDate = "2000-01-01"
+
 type triageRow struct {
 	ID                string  `json:"id"`
 	Date              string  `json:"date"`
@@ -80,7 +84,8 @@ func suggestFor(counts map[string]map[string]int, payee string) (string, string)
 }
 
 // buildTriage merges the two queues (a row in both is listed once) and groups
-// them by account with a suggestion per row.
+// them by account with a suggestion per row. The count returned is every row
+// waiting, including any that limit leaves out of the groups.
 func buildTriage(unapproved, uncategorized, history []ynabTxn, accountFilter string, limit int) ([]triageGroup, int) {
 	counts := payeeCategoryCounts(history)
 	seen := map[string]*triageRow{}
@@ -108,6 +113,7 @@ func buildTriage(unapproved, uncategorized, history []ynabTxn, accountFilter str
 		add(t, "uncategorized")
 	}
 	sort.SliceStable(order, func(i, j int) bool { return seen[order[i]].Date > seen[order[j]].Date })
+	waiting := len(order)
 	if limit > 0 && len(order) > limit {
 		order = order[:limit]
 	}
@@ -128,7 +134,7 @@ func buildTriage(unapproved, uncategorized, history []ynabTxn, accountFilter str
 	for _, n := range names {
 		out = append(out, *groups[n])
 	}
-	return out, len(order)
+	return out, waiting
 }
 
 func newNovelTransactionsTriageCmd(flags *rootFlags) *cobra.Command {
@@ -178,11 +184,11 @@ behind it. Suggestions are counts, not guesses, and nothing is changed.`,
 				}
 				return env.Data.Transactions, nil
 			}
-			unapproved, err := fetch(map[string]string{"type": "unapproved"})
+			unapproved, err := fetch(map[string]string{"type": "unapproved", "since_date": fullHistoryDate})
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			uncategorized, err := fetch(map[string]string{"type": "uncategorized"})
+			uncategorized, err := fetch(map[string]string{"type": "uncategorized", "since_date": fullHistoryDate})
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -198,6 +204,8 @@ behind it. Suggestions are counts, not guesses, and nothing is changed.`,
 			}
 			if total == 0 {
 				res.Note = "nothing to triage: no unapproved or uncategorized transactions"
+			} else if flagLimit > 0 && total > flagLimit {
+				res.Note = fmt.Sprintf("showing the newest %d of %d; raise --limit to see the rest", flagLimit, total)
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 				return printJSONFiltered(cmd.OutOrStdout(), res, flags)

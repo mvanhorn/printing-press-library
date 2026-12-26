@@ -75,6 +75,7 @@ func milliToCurrency(m int64) float64 { return float64(m) / 1000 }
 // negated activity, so refunds reduce a category and inflows show as negative.
 func aggregateMonths(details []ynabMonthDetail, by string, includeInternal bool) ([]spendingRow, float64) {
 	type acc struct {
+		name   string
 		group  string
 		milli  int64
 		months map[string]int64
@@ -90,16 +91,20 @@ func aggregateMonths(details []ynabMonthDetail, by string, includeInternal bool)
 			if c.Deleted || c.Activity == 0 || (!includeInternal && internalGroups[c.CategoryGroupName]) {
 				continue
 			}
-			key := c.Name
+			// Key by id: two groups can each hold a category with the same name.
+			key, name := c.ID, c.Name
+			if key == "" {
+				key = c.CategoryGroupName + "/" + c.Name
+			}
 			switch by {
 			case "group":
-				key = c.CategoryGroupName
+				key, name = c.CategoryGroupName, c.CategoryGroupName
 			case "month":
-				key = month
+				key, name = month, month
 			}
 			a := rows[key]
 			if a == nil {
-				a = &acc{group: c.CategoryGroupName, months: map[string]int64{}}
+				a = &acc{name: name, group: c.CategoryGroupName, months: map[string]int64{}}
 				rows[key] = a
 			}
 			a.milli -= c.Activity
@@ -108,8 +113,8 @@ func aggregateMonths(details []ynabMonthDetail, by string, includeInternal bool)
 		}
 	}
 	out := make([]spendingRow, 0, len(rows))
-	for k, a := range rows {
-		r := spendingRow{Key: k, Spent: milliToCurrency(a.milli), Months: len(a.months)}
+	for _, a := range rows {
+		r := spendingRow{Key: a.name, Spent: milliToCurrency(a.milli), Months: len(a.months)}
 		if by == "category" {
 			r.Group = a.group
 		}
@@ -128,7 +133,10 @@ func aggregateMonths(details []ynabMonthDetail, by string, includeInternal bool)
 		if out[i].Spent != out[j].Spent {
 			return out[i].Spent > out[j].Spent
 		}
-		return out[i].Key < out[j].Key
+		if out[i].Key != out[j].Key {
+			return out[i].Key < out[j].Key
+		}
+		return out[i].Group < out[j].Group
 	})
 	return out, milliToCurrency(total)
 }
@@ -150,7 +158,11 @@ select months, so a mid-month date includes that whole month.
 --by month gives one row per month, and --by payee sums raw transactions per
 payee instead (one transactions read, subtransactions expanded).
 Credit card payment and internal categories are left out unless
---include-internal is set.`,
+--include-internal is set. Payee mode also leaves out tracking accounts and,
+unless --include-internal is set, income.
+
+If some months cannot be read, the report prints and the command exits 6.
+--allow-partial-failure accepts it.`,
 		Example: "  ynab-pp-cli categories spending --since 2026-01-01 --until 2026-03-31 --by month --agent",
 		Annotations: map[string]string{
 			"pp:data-source": "live",
@@ -207,7 +219,7 @@ Credit card payment and internal categories are left out unless
 
 			res := spendingResult{PlanID: plan, Since: since.Format("2006-01-02"), Until: until.Format("2006-01-02"), By: by}
 			if by == "payee" {
-				return runPayeeSpending(cmd, flags, c, ctx, plan, since, until, &res)
+				return runPayeeSpending(cmd, flags, c, ctx, plan, since, until, flagIncludeInternal, &res)
 			}
 			details := make([]ynabMonthDetail, 0, len(months))
 			for _, m := range months {
@@ -244,7 +256,10 @@ Credit card payment and internal categories are left out unless
 			if len(res.Rows) == 0 {
 				res.Note = "no category activity in the selected months"
 			}
-			return emitSpending(cmd, flags, res)
+			if err := emitSpending(cmd, flags, res); err != nil {
+				return err
+			}
+			return spendingPartialErr(flags, len(res.FetchFailures), len(months))
 		},
 	}
 	cmd.Flags().StringVar(&flagSince, "since", "", "First day of the range, YYYY-MM-DD (default: first of this month); the whole month is included")
@@ -257,6 +272,15 @@ Credit card payment and internal categories are left out unless
 	return cmd
 }
 
+// spendingPartialErr fails a report that is missing months, after it has been
+// printed, so a script cannot take an incomplete total as complete.
+func spendingPartialErr(flags *rootFlags, failed, months int) error {
+	if failed == 0 || flags.allowPartialFailure {
+		return nil
+	}
+	return partialFailureErr(fmt.Errorf("%d of %d month reads failed; totals are incomplete (--allow-partial-failure accepts them)", failed, months))
+}
+
 func emitSpending(cmd *cobra.Command, flags *rootFlags, res spendingResult) error {
 	if !wantsHumanTable(cmd.OutOrStdout(), flags) {
 		return printJSONFiltered(cmd.OutOrStdout(), res, flags)
@@ -267,7 +291,11 @@ func emitSpending(cmd *cobra.Command, flags *rootFlags, res spendingResult) erro
 	}
 	rows := make([]map[string]any, 0, len(res.Rows))
 	for _, r := range res.Rows {
-		rows = append(rows, map[string]any{"name": r.Key, "spent": r.Spent})
+		row := map[string]any{"name": r.Key, "spent": r.Spent}
+		if res.By == "category" {
+			row["group"] = r.Group
+		}
+		rows = append(rows, row)
 	}
 	if err := printAutoTable(cmd.OutOrStdout(), rows); err != nil {
 		return err
@@ -280,7 +308,7 @@ func emitSpending(cmd *cobra.Command, flags *rootFlags, res spendingResult) erro
 // between on-budget accounts and uncategorized transfers are skipped.
 func runPayeeSpending(cmd *cobra.Command, flags *rootFlags, c interface {
 	GetWithHeadersNoCache(ctx context.Context, path string, params map[string]string, headers map[string]string) (json.RawMessage, error)
-}, ctx context.Context, plan string, since, until time.Time, res *spendingResult) error {
+}, ctx context.Context, plan string, since, until time.Time, includeInternal bool, res *spendingResult) error {
 	if cliutil.IsDogfoodEnv() {
 		// a one-month window keeps the live matrix inside its per-command timeout
 		since = time.Date(until.Year(), until.Month(), 1, 0, 0, 0, 0, time.UTC)
@@ -298,7 +326,16 @@ func runPayeeSpending(cmd *cobra.Command, flags *rootFlags, c interface {
 	if err := json.Unmarshal(ynabAsEnvelope(raw), &env); err != nil {
 		return fmt.Errorf("parsing transactions response: %w", err)
 	}
-	res.Rows, res.TotalSpent = aggregatePayees(env.Data.Transactions, since, until)
+	accountsPath := replacePathParam("/plans/{plan_id}/accounts", "plan_id", plan)
+	rawAccounts, err := c.GetWithHeadersNoCache(ctx, accountsPath, nil, nil)
+	if err != nil {
+		return classifyAPIError(cmd.OutOrStdout(), err, flags)
+	}
+	offBudget, err := offBudgetAccounts(rawAccounts)
+	if err != nil {
+		return err
+	}
+	res.Rows, res.TotalSpent = aggregatePayees(env.Data.Transactions, since, until, offBudget, includeInternal)
 	res.MonthsRead = 0
 	if len(res.Rows) == 0 {
 		res.Note = "no spending transactions in the selected range"

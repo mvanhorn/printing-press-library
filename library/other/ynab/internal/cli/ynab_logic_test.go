@@ -82,7 +82,7 @@ func TestAggregatePayeesExpandsSplitsAndSkipsTransfers(t *testing.T) {
 		{Date: "2026-02-07", Amount: -5000, PayeeName: "Late"},
 		{Date: "2026-01-08", Amount: -1000, PayeeName: "Gone", Deleted: true},
 	}
-	rows, total := aggregatePayees(txns, since, until)
+	rows, total := aggregatePayees(txns, since, until, nil, false)
 	if total != 50 {
 		t.Fatalf("total = %v, want 50", total)
 	}
@@ -177,5 +177,57 @@ func TestHandWrittenCommandsDeclareLiveSource(t *testing.T) {
 		if got := cmd.Annotations["pp:data-source"]; got != "live" {
 			t.Errorf("%s pp:data-source = %q, want live", cmd.CommandPath(), got)
 		}
+	}
+}
+
+func TestAggregateMonthsKeepsSameNamedCategoriesApart(t *testing.T) {
+	d := monthWith("2026-01-01", [3]any{"Other", "Fixed", int64(-1000)}, [3]any{"Other", "Fun", int64(-2000)})
+	d.Data.Month.Categories[0].ID = "c1"
+	d.Data.Month.Categories[1].ID = "c2"
+	rows, _ := aggregateMonths([]ynabMonthDetail{d}, "category", false)
+	if len(rows) != 2 || rows[0].Group != "Fun" || rows[0].Spent != 2 || rows[1].Key != "Other" || rows[1].Spent != 1 {
+		t.Fatalf("rows = %+v, want two separate Other rows", rows)
+	}
+}
+
+func TestAggregatePayeesSkipsIncomeAndTrackingAccounts(t *testing.T) {
+	day := time.Date(2026, 1, 5, 0, 0, 0, 0, time.UTC)
+	txns := []ynabTxn{
+		{Date: "2026-01-05", Amount: 3000000, PayeeName: "Employer", CategoryName: "Inflow: Ready to Assign"},
+		{Date: "2026-01-05", Amount: 500000, PayeeName: "Uncategorized Deposit"},
+		{Date: "2026-01-05", Amount: -100000, PayeeName: "Shop", CategoryName: "Groceries"},
+		{Date: "2026-01-05", Amount: 10000, PayeeName: "Shop", CategoryName: "Groceries"},
+		{Date: "2026-01-05", Amount: -70000, PayeeName: "Market Loss", AccountID: "track"},
+	}
+	rows, total := aggregatePayees(txns, day, day, map[string]bool{"track": true}, false)
+	if len(rows) != 1 || rows[0].Key != "Shop" || rows[0].Spent != 90 || total != 90 {
+		t.Fatalf("rows = %+v total = %v, want Shop 90 net of its refund", rows, total)
+	}
+}
+
+func TestOffBudgetAccounts(t *testing.T) {
+	got, err := offBudgetAccounts(json.RawMessage(`{"accounts":[{"id":"a","on_budget":true},{"id":"b","on_budget":false}]}`))
+	if err != nil || len(got) != 1 || !got["b"] {
+		t.Fatalf("offBudgetAccounts = %v, %v; want only b", got, err)
+	}
+}
+
+func TestSpendingPartialErr(t *testing.T) {
+	if err := spendingPartialErr(&rootFlags{}, 0, 2); err != nil {
+		t.Fatalf("complete report returned %v", err)
+	}
+	if err := spendingPartialErr(&rootFlags{}, 1, 2); ExitCode(err) != 6 {
+		t.Fatalf("incomplete report exit = %d, want 6", ExitCode(err))
+	}
+	if err := spendingPartialErr(&rootFlags{allowPartialFailure: true}, 1, 2); err != nil {
+		t.Fatalf("--allow-partial-failure returned %v", err)
+	}
+}
+
+func TestBuildTriageCountsRowsBeyondLimit(t *testing.T) {
+	txns := []ynabTxn{{ID: "1", Date: "2024-01-01", AccountName: "A"}, {ID: "2", Date: "2026-01-01", AccountName: "A"}}
+	groups, total := buildTriage(txns, nil, nil, "", 1)
+	if total != 2 || len(groups) != 1 || len(groups[0].Transactions) != 1 || groups[0].Transactions[0].ID != "2" {
+		t.Fatalf("groups = %+v total = %d, want newest row and a total of 2", groups, total)
 	}
 }

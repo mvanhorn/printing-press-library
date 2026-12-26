@@ -20,9 +20,10 @@
     }
   ],
   "auth_context": {
-    "type": "bearer_token"
+    "type": "bearer_token",
+    "api_key_available": true
   },
-  "source_fingerprint": "9b673bbe973e60a0bfc18fefc6bb9ebd055529d1003fc4d1654ae5b3b943a4fd",
+  "source_fingerprint": "15ae0c1bd3d5fbe4705483532c76c843196cbe3d944fa820c0961c6ce456cd8b",
   "source_files": {
     "cmd/ynab-pp-cli/main.go": "4cef5db204005189602b733b68f81997ae21bfc46ea707d911da58dc19fddcc4",
     "cmd/ynab-pp-mcp/http_auth_test.go": "36103b592e1828da4f4c01db919a76d1e9b4d14f3f144ddc68b264e62db978f9",
@@ -45,7 +46,7 @@
     "internal/cli/categories_create-category.go": "8407ab25da5941732a0e7e6dad7dee3e6c5e2cafb07ed17b2ad06f29ef7e4e84",
     "internal/cli/categories_get-category-by-id.go": "e716074e3a00de6dedbe244e850028a91dd5ad4c6b9e696af535d406b3649a93",
     "internal/cli/categories_get.go": "ef13f010d2fd57b791316ac8b26d2559919e549cf0138fa174e179ae5bdfee29",
-    "internal/cli/categories_spending.go": "940ba8bcbfe3743e9a6c93a68e762f7418c9426072fad6b0d545d0887c9d2401",
+    "internal/cli/categories_spending.go": "d44505989d34c8b9ae8aa6b5d8036e6602a5c98798bf06031ece4b9899f8f5bc",
     "internal/cli/categories_spending_test.go": "745649296fc57bf30d84eb16970f1ae0925ba689a6b45178a24631a92fea67a1",
     "internal/cli/categories_transactions.go": "9cdc442cb588491c0642e98c48a197b1d41d28a4aa35e3967dcd76f42857e2d8",
     "internal/cli/categories_transactions_get-by-category.go": "da7993e31daed1e2d8be9d6e6eadf37adad12448ea7126e74a7ca49ae669bed7",
@@ -139,7 +140,7 @@
     "internal/cli/transactions_get-by-id.go": "91a219b92db5ee4cff34cad6e1b1a6089dd94752ab82bf62158158b92f5297a7",
     "internal/cli/transactions_get.go": "ac38afa0a2cb71b292fb0379d75af1700ab7177e28c47db315aaa0d2c432b209",
     "internal/cli/transactions_import.go": "96bfe71d43cfb657c59ed2c25088a6416e5cc5259bfbf0f364e2ab2d9ea9cdc7",
-    "internal/cli/transactions_triage.go": "059caa3185f8713407a8722a0945e6064312cc0182b8db61452614638180407e",
+    "internal/cli/transactions_triage.go": "0f19afa64745fcb9206bb503f4d5053f08b69767170af9766aa34a71b26b819c",
     "internal/cli/transactions_triage_test.go": "1aa58a55f331daefe7f191fdac6bfd194d43ab97ec7e78dc7468926d8bec77e9",
     "internal/cli/transactions_update-plans.go": "06de09642170d771ee052fc1e13c45f92aea199b3df483e096bed6bd5890ae3f",
     "internal/cli/transactions_update.go": "1bcf8dc4897f57e5d511a33ac7e6630a478c85bf9a923e719f3f922c68a2b28b",
@@ -147,9 +148,9 @@
     "internal/cli/which.go": "0425f6b6aecaf1296f47e6df8569a736560e23b5e34c88050a86153ddaf535de",
     "internal/cli/which_test.go": "602c068ac7a357124e9f600a22a8dc8df61a106f59ebd7b9be85215227b8218d",
     "internal/cli/ynab_envelope.go": "51bd5b95c86407ce8d59411e6ab735c1038b3911b100d15d470fb2639679a9fb",
-    "internal/cli/ynab_logic_test.go": "da0dcad4fc04e3baaafdab9a856d89a6460da83acf39072f2326485bb5ff4b64",
+    "internal/cli/ynab_logic_test.go": "889760e35888d57fd06cb206808f92f5656d8579b377c434a6d2c49af96ef229",
     "internal/cli/ynab_plan.go": "fb5b75192e3d2897850d91ed22b625fe7069dfb7efe52aaa0e88e2436118e76c",
-    "internal/cli/ynab_txn.go": "b292d627c378ff708451bb2729187dc89346d400d450e3da22489a927fb0fbdb",
+    "internal/cli/ynab_txn.go": "3fc47ae46c55bfee4bb31f31dbc22687928b4115016304978daccbfb2358fe54",
     "internal/client/client.go": "b8d7c199438797585da65cf33ba084b8989fd2e3934e1985facec78ee151b337",
     "internal/client/client_test.go": "8f11a9a6fe727abce5ff124da9a54f24f43a1e82755a5e04109f8308119dd98b",
     "internal/client/client_verify_short_circuit_test.go": "6be9ca29bc58b39bc28c8367cff841531304c76a58f8faa132719ce59d725282",

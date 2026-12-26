@@ -1,7 +1,7 @@
 ---
 name: pp-ynab
 description: "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box. Trigger phrases: `how much did I spend on groceries`, `reconcile my account`, `what is in my YNAB queue`, `export balances to ProjectionLab`, `use ynab`, `run ynab`."
-author: "Mike Snow"
+author: "mikesnowbie"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
 allowed-tools: "Read Bash"
