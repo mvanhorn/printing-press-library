@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-09T12:42:37.982604Z",
+  "cli_dir": "\u003ccli-dir\u003e/chartquery-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-09T12:39:15.436426Z"
+  }
+}

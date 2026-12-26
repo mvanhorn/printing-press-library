@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "build-skips-only-when-output-still-matches-its-render",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261209-125942-b08b80e5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "build records the hash of each output it writes and skips a source only when the file on disk still has that hash; otherwise it rebuilds, restoring from the stored render for 0 credits when one exists.",
+  "reason": "Two sources built into one --out-dir share an output path; a source-hash-plus-file-exists check reported the first source unchanged while the file held the second diagram.",
+  "files": [
+    "internal/cli/build.go",
+    "internal/store/chartquery_migrations.go",
+    "internal/cli/chartquery_review_test.go"
+  ],
+  "validated_outcome": "TestBuildRestoresOutputOverwrittenByAnotherDiagram: rebuild restores the right diagram with 0 credits and no API call"
+}

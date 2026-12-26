@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "id": "chartquery-renderer-examples-and-happy-args",
+  "applied_at": "2026-12-09",
+  "base_run_id": "20261209-125942-b08b80e5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "chartquery: add Examples and pp:happy-args to the generated chart, diagram, label and jobs commands",
+  "reason": "The renderers answer binary images, so the generated examples could not run as written; each example now writes a file with --deliver file:<path> and the live matrix uses the same input.",
+  "files": [
+    "internal/cli/chart_create.go",
+    "internal/cli/chart_ai.go",
+    "internal/cli/chart_render.go",
+    "internal/cli/chart_view.go",
+    "internal/cli/diagram_create.go",
+    "internal/cli/diagram_ai.go",
+    "internal/cli/diagram_render.go",
+    "internal/cli/diagram_view.go",
+    "internal/cli/label_preview.go",
+    "internal/cli/label_compile.go",
+    "internal/cli/label_convert.go",
+    "internal/cli/label_parse.go",
+    "internal/cli/label_validate.go",
+    "internal/cli/label_render.go",
+    "internal/cli/label_view.go",
+    "internal/cli/promoted_chartquery-jobs.go"
+  ],
+  "validated_outcome": "dogfood --live --level full 184/184"
+}
