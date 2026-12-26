@@ -1334,9 +1334,9 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 	}
 	// Without a calendar event the note only offers its created and updated
 	// times, and updated_at moves with every later edit. Once `sync` has read
-	// the document, its meeting times are at least as good, so they stay.
-	scheduledStart := n.CalendarEvent != nil && n.CalendarEvent.ScheduledStartTime != ""
-	scheduledEnd := n.CalendarEvent != nil && n.CalendarEvent.ScheduledEndTime != ""
+	// the document, its meeting times are at least as good, so they stay. Start
+	// and end change together: one from each source can end before it starts.
+	scheduled := n.CalendarEvent != nil && n.CalendarEvent.ScheduledStartTime != "" && n.CalendarEvent.ScheduledEndTime != ""
 	_, err = tx.ExecContext(ctx, `INSERT INTO meetings(
 		id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 		calendar_event_id, deleted_at, notes_markdown, notes_plain, summary_markdown, summary_plain,
@@ -1348,9 +1348,10 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 		created_at           = COALESCE(NULLIF(excluded.created_at,''), meetings.created_at),
 		recording_json       = CASE WHEN ? OR excluded.updated_at = meetings.updated_at THEN meetings.recording_json END,
 		updated_at           = COALESCE(CASE WHEN ? THEN NULLIF(meetings.updated_at,'') END, NULLIF(excluded.updated_at,''), meetings.updated_at),
-		started_at           = COALESCE(CASE WHEN NOT ? AND (meetings.row_source <> 'api' OR meetings.document_synced)
+		started_at           = COALESCE(CASE WHEN ? OR (NOT ? AND (meetings.row_source <> 'api' OR meetings.document_synced))
 			THEN NULLIF(meetings.started_at,'') END, NULLIF(excluded.started_at,''), meetings.started_at),
-		ended_at             = COALESCE(CASE WHEN ? OR (NOT ? AND (meetings.row_source <> 'api' OR meetings.document_synced)) THEN NULLIF(meetings.ended_at,'') END, NULLIF(excluded.ended_at,''), meetings.ended_at),
+		ended_at             = COALESCE(CASE WHEN ? OR (NOT ? AND (meetings.row_source <> 'api' OR meetings.document_synced))
+			THEN NULLIF(meetings.ended_at,'') END, NULLIF(excluded.ended_at,''), meetings.ended_at),
 		calendar_event_id    = COALESCE(NULLIF(excluded.calendar_event_id,''), meetings.calendar_event_id),
 		deleted_at           = '',
 		notes_markdown       = CASE
@@ -1369,7 +1370,7 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 		valid_meeting        = MAX(meetings.valid_meeting, excluded.valid_meeting)`,
 		n.ID, title, n.CreatedAt, n.UpdatedAt, startedAt, endedAt,
 		calEventID, privateMarkdown, privatePlain, n.SummaryMarkdown, n.SummaryText, transcriptAvail, RowSourceAPI,
-		covered, covered, scheduledStart, covered, scheduledEnd, privateMarkdownProvided, several, privatePlainProvided, several,
+		covered, covered, covered, scheduled, covered, scheduled, privateMarkdownProvided, several, privatePlainProvided, several,
 	)
 	if err != nil {
 		return fmt.Errorf("upsert api meeting %s: %w", n.ID, err)

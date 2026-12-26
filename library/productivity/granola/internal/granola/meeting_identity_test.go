@@ -222,6 +222,11 @@ func TestNoteWithoutCalendarEventKeepsTheDocumentsMeetingTimes(t *testing.T) {
 			}
 			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='`+start+`' AND ended_at='`+end+`'`, 1, "a later edit of the note changed the meeting's times")
 
+			startOnly := editedLater
+			startOnly.CalendarEvent = &APICalendarEvent{ScheduledStartTime: "2026-07-02T15:00:00Z"}
+			syncNotes(t, db, startOnly)
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='`+start+`' AND ended_at='`+end+`'`, 1, "half a calendar window was mixed with the document's")
+
 			moved := editedLater
 			moved.CalendarEvent = &APICalendarEvent{ScheduledStartTime: "2026-07-02T15:00:00Z", ScheduledEndTime: "2026-07-02T15:30:00Z"}
 			syncNotes(t, db, moved)
