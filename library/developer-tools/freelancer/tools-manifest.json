@@ -1,0 +1,719 @@
+{
+  "api_name": "freelancer",
+  "base_url": "https://www.freelancer.com/api",
+  "description": "Read Freelancer.com from the command line: fresh postings, one posting in full, and how its bids arrived. Read only, no account.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "common_list-countries",
+      "description": "List countries. Returns the CommonListCountriesResponse.",
+      "method": "GET",
+      "path": "/common/0.1/countries/",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "common_list-timezones",
+      "description": "List timezones. Returns the CommonListTimezonesResponse.",
+      "method": "GET",
+      "path": "/common/0.1/timezones/",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "contests_search-active",
+      "description": "Search contests that are open for entries. Optional: query, jobs, min_prize (plus 5 more). Returns the ContestsSearchActiveResponse.",
+      "method": "GET",
+      "path": "/contests/0.1/contests/active/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Free-text search"
+        },
+        {
+          "name": "jobs",
+          "wire_name": "jobs[]",
+          "type": "array",
+          "location": "query",
+          "description": "Skill ids"
+        },
+        {
+          "name": "min_prize",
+          "type": "float",
+          "location": "query",
+          "description": "Lowest prize"
+        },
+        {
+          "name": "max_prize",
+          "type": "float",
+          "location": "query",
+          "description": "Highest prize"
+        },
+        {
+          "name": "job_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include skills"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (the API caps this per endpoint)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to skip"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    },
+    {
+      "name": "projects_get",
+      "description": "Get one project with its description, budget, bid statistics and employer. Required: project_id. Optional: full_description, job_details, upgrade_details (plus 5 more). Returns the ProjectsGetResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/projects/{project_id}/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project_id",
+          "type": "int",
+          "location": "path",
+          "description": "Project id",
+          "required": true
+        },
+        {
+          "name": "full_description",
+          "type": "bool",
+          "location": "query",
+          "description": "Return the full description instead of a preview"
+        },
+        {
+          "name": "job_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the skills (jobs) attached to each project"
+        },
+        {
+          "name": "upgrade_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include upgrades (featured, sealed, NDA, pf_only and others)"
+        },
+        {
+          "name": "owner_info",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the employer's city, country, reputation and payment verification"
+        },
+        {
+          "name": "qualification_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include qualifications a bidder must hold"
+        },
+        {
+          "name": "location_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the project location"
+        },
+        {
+          "name": "attachment_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include attachment metadata"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    },
+    {
+      "name": "projects_list-bids",
+      "description": "List the bids placed on a project. Required: project_id. Optional: user_details, reputation, user_country_details (plus 3 more). Returns the ProjectsListBidsResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/projects/{project_id}/bids/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project_id",
+          "type": "int",
+          "location": "path",
+          "description": "Project id",
+          "required": true
+        },
+        {
+          "name": "user_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include a users map with each bidder's profile"
+        },
+        {
+          "name": "reputation",
+          "type": "bool",
+          "location": "query",
+          "description": "Include each bidder's reputation and review counts"
+        },
+        {
+          "name": "user_country_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include bidder country"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (the API caps this per endpoint)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to skip"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    },
+    {
+      "name": "projects_list-budgets",
+      "description": "List the standard budget ranges per currency and project type. Optional: currency_ids, project_type. Returns the ProjectsListBudgetsResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/budgets/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "currency_ids",
+          "wire_name": "currency_ids[]",
+          "type": "array",
+          "location": "query",
+          "description": "Currency ids"
+        },
+        {
+          "name": "project_type",
+          "type": "string",
+          "location": "query",
+          "description": "fixed or hourly"
+        }
+      ]
+    },
+    {
+      "name": "projects_list-categories",
+      "description": "List top-level work categories. Returns the ProjectsListCategoriesResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/categories/",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "projects_list-currencies",
+      "description": "List currencies with their exchange rate to USD. Returns the ProjectsListCurrenciesResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/currencies/",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "projects_list-jobs",
+      "description": "List skills (jobs), optionally by name, id or category. Optional: job_names, jobs, categories (plus 2 more). Returns the ProjectsListJobsResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/jobs/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "job_names",
+          "wire_name": "job_names[]",
+          "type": "array",
+          "location": "query",
+          "description": "Exact skill names, for example WordPress"
+        },
+        {
+          "name": "jobs",
+          "wire_name": "jobs[]",
+          "type": "array",
+          "location": "query",
+          "description": "Skill ids"
+        },
+        {
+          "name": "categories",
+          "wire_name": "categories[]",
+          "type": "array",
+          "location": "query",
+          "description": "Category ids"
+        },
+        {
+          "name": "seo_urls",
+          "wire_name": "seo_urls[]",
+          "type": "array",
+          "location": "query",
+          "description": "Skill URL slugs"
+        },
+        {
+          "name": "active_project_count_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the number of open projects per skill"
+        }
+      ]
+    },
+    {
+      "name": "projects_list-reviews",
+      "description": "List reviews given to users or left on projects. Optional: to_users, from_users, projects (plus 5 more). Returns the ProjectsListReviewsResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/reviews/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "to_users",
+          "wire_name": "to_users[]",
+          "type": "array",
+          "location": "query",
+          "description": "Users who received the reviews"
+        },
+        {
+          "name": "from_users",
+          "wire_name": "from_users[]",
+          "type": "array",
+          "location": "query",
+          "description": "Users who wrote the reviews"
+        },
+        {
+          "name": "projects",
+          "wire_name": "projects[]",
+          "type": "array",
+          "location": "query",
+          "description": "Project ids"
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "location": "query",
+          "description": "Role of the reviewed user"
+        },
+        {
+          "name": "review_types",
+          "wire_name": "review_types[]",
+          "type": "array",
+          "location": "query",
+          "description": "project or contest"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (the API caps this per endpoint)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to skip"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    },
+    {
+      "name": "projects_search-active",
+      "description": "Search projects that are open for bidding. Optional: query, project_types, jobs (plus 27 more). Returns the ProjectsSearchActiveResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/projects/active/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Free-text search over title and description"
+        },
+        {
+          "name": "project_types",
+          "wire_name": "project_types[]",
+          "type": "array",
+          "location": "query",
+          "description": "Project type: fixed or hourly"
+        },
+        {
+          "name": "jobs",
+          "wire_name": "jobs[]",
+          "type": "array",
+          "location": "query",
+          "description": "Skill (job) ids; see the jobs endpoints"
+        },
+        {
+          "name": "languages",
+          "wire_name": "languages[]",
+          "type": "array",
+          "location": "query",
+          "description": "Project languages as two-letter codes, for example en, es, de"
+        },
+        {
+          "name": "countries",
+          "wire_name": "countries[]",
+          "type": "array",
+          "location": "query",
+          "description": "Employer country codes"
+        },
+        {
+          "name": "min_price",
+          "type": "float",
+          "location": "query",
+          "description": "Lowest budget minimum, fixed-price projects"
+        },
+        {
+          "name": "max_price",
+          "type": "float",
+          "location": "query",
+          "description": "Highest budget maximum, fixed-price projects"
+        },
+        {
+          "name": "min_avg_price",
+          "type": "float",
+          "location": "query",
+          "description": "Lowest average bid, fixed-price projects"
+        },
+        {
+          "name": "max_avg_price",
+          "type": "float",
+          "location": "query",
+          "description": "Highest average bid, fixed-price projects"
+        },
+        {
+          "name": "min_hourly_rate",
+          "type": "float",
+          "location": "query",
+          "description": "Lowest hourly budget minimum"
+        },
+        {
+          "name": "max_hourly_rate",
+          "type": "float",
+          "location": "query",
+          "description": "Highest hourly budget maximum"
+        },
+        {
+          "name": "min_avg_hourly_rate",
+          "type": "float",
+          "location": "query",
+          "description": "Lowest average hourly bid"
+        },
+        {
+          "name": "max_avg_hourly_rate",
+          "type": "float",
+          "location": "query",
+          "description": "Highest average hourly bid"
+        },
+        {
+          "name": "from_time",
+          "type": "int",
+          "location": "query",
+          "description": "Only projects submitted at or after this Unix time"
+        },
+        {
+          "name": "to_time",
+          "type": "int",
+          "location": "query",
+          "description": "Only projects submitted at or before this Unix time"
+        },
+        {
+          "name": "sort_field",
+          "type": "string",
+          "location": "query",
+          "description": "Sort key"
+        },
+        {
+          "name": "reverse_sort",
+          "type": "bool",
+          "location": "query",
+          "description": "Reverse the sort order (oldest or lowest first)"
+        },
+        {
+          "name": "or_search_query",
+          "type": "string",
+          "location": "query",
+          "description": "Match any of these words instead of all"
+        },
+        {
+          "name": "project_upgrades",
+          "wire_name": "project_upgrades[]",
+          "type": "array",
+          "location": "query",
+          "description": "Only projects with these upgrades, for example featured, urgent, NDA, sealed"
+        },
+        {
+          "name": "project_ids",
+          "wire_name": "project_ids[]",
+          "type": "array",
+          "location": "query",
+          "description": "Restrict to these project ids"
+        },
+        {
+          "name": "full_description",
+          "type": "bool",
+          "location": "query",
+          "description": "Return the full description instead of a preview"
+        },
+        {
+          "name": "job_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the skills (jobs) attached to each project"
+        },
+        {
+          "name": "upgrade_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include upgrades (featured, sealed, NDA, pf_only and others)"
+        },
+        {
+          "name": "owner_info",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the employer's city, country, reputation and payment verification"
+        },
+        {
+          "name": "qualification_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include qualifications a bidder must hold"
+        },
+        {
+          "name": "location_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the project location"
+        },
+        {
+          "name": "attachment_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include attachment metadata"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (the API caps this per endpoint)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to skip"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    },
+    {
+      "name": "projects_search-jobs",
+      "description": "Search skills (jobs) by text. Optional: query, active_project_count_details. Returns the ProjectsSearchJobsResponse.",
+      "method": "GET",
+      "path": "/projects/0.1/jobs/search/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Text to match against skill names"
+        },
+        {
+          "name": "active_project_count_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the number of open projects per skill"
+        }
+      ]
+    },
+    {
+      "name": "users_get",
+      "description": "Get a public user profile. Required: user_id. Optional: reputation, employer_reputation, status (plus 4 more). Returns the UsersGetResponse.",
+      "method": "GET",
+      "path": "/users/0.1/users/{user_id}/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "user_id",
+          "type": "int",
+          "location": "path",
+          "description": "User id",
+          "required": true
+        },
+        {
+          "name": "reputation",
+          "type": "bool",
+          "location": "query",
+          "description": "Include freelancer reputation"
+        },
+        {
+          "name": "employer_reputation",
+          "type": "bool",
+          "location": "query",
+          "description": "Include employer reputation"
+        },
+        {
+          "name": "status",
+          "type": "bool",
+          "location": "query",
+          "description": "Include verification status (payment, email, phone, identity)"
+        },
+        {
+          "name": "jobs",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the user's skills"
+        },
+        {
+          "name": "profile_description",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the profile text"
+        },
+        {
+          "name": "country_details",
+          "type": "bool",
+          "location": "query",
+          "description": "Include country details"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    },
+    {
+      "name": "users_get-reputations",
+      "description": "Get reputation figures for one or more users. Required: users. Optional: role, job_history, project_stats. Returns the UsersGetReputationsResponse.",
+      "method": "GET",
+      "path": "/users/0.1/reputations/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "users",
+          "wire_name": "users[]",
+          "type": "array",
+          "location": "query",
+          "description": "User ids",
+          "required": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "location": "query",
+          "description": "Which reputation to return"
+        },
+        {
+          "name": "job_history",
+          "type": "bool",
+          "location": "query",
+          "description": "Include job history"
+        },
+        {
+          "name": "project_stats",
+          "type": "bool",
+          "location": "query",
+          "description": "Include project statistics"
+        }
+      ]
+    },
+    {
+      "name": "users_search-freelancers",
+      "description": "Search the freelancer directory. Optional: query, jobs, countries (plus 6 more). Returns the UsersSearchFreelancersResponse.",
+      "method": "GET",
+      "path": "/users/0.1/users/directory/",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Text to match"
+        },
+        {
+          "name": "jobs",
+          "wire_name": "jobs[]",
+          "type": "array",
+          "location": "query",
+          "description": "Skill ids"
+        },
+        {
+          "name": "countries",
+          "wire_name": "countries[]",
+          "type": "array",
+          "location": "query",
+          "description": "Country names"
+        },
+        {
+          "name": "hourly_rate_min",
+          "type": "float",
+          "location": "query",
+          "description": "Lowest hourly rate"
+        },
+        {
+          "name": "hourly_rate_max",
+          "type": "float",
+          "location": "query",
+          "description": "Highest hourly rate"
+        },
+        {
+          "name": "reputation",
+          "type": "bool",
+          "location": "query",
+          "description": "Include reputation"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of results (the API caps this per endpoint)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results to skip"
+        },
+        {
+          "name": "compact",
+          "type": "bool",
+          "location": "query",
+          "description": "Leave null and empty fields out of the response"
+        }
+      ]
+    }
+  ]
+}

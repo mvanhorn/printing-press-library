@@ -1,0 +1,55 @@
+version: 2
+project_name: freelancer-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: freelancer-pp-cli
+    main: ./cmd/freelancer-pp-cli
+    binary: freelancer-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/developer-tools/freelancer/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: freelancer-pp-mcp
+    main: ./cmd/freelancer-pp-mcp
+    binary: freelancer-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: freelancer-pp-cli
+    repository:
+      owner: fellowship-dev
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Read Freelancer.com from the command line: fresh postings, one posting in full, and how its bids arrived. Read only, no account."
+    install: |
+      bin.install "freelancer-pp-cli"
+      bin.install "freelancer-pp-mcp"

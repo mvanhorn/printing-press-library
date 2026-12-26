@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/freelancer-pp-cli
+/freelancer-pp-cli.exe
+/freelancer-pp-mcp
+/freelancer-pp-mcp.exe
+/bin/
+/build/
+/dist/
