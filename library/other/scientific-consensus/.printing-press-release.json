@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "scientific-consensus",
   "cli_name": "scientific-consensus-pp-cli",
-  "version": "2026.12.4",
-  "released_at": "2026-12-23T09:54:17Z",
-  "source_commit": "dfbdc4836c1c2cb182b6a9fd46caebfa58d82e26",
+  "version": "2026.12.5",
+  "released_at": "2026-12-26T09:54:50Z",
+  "source_commit": "99f4447dac83004af6e9dada57f9a8638410518e",
   "printing_press_version": "4.24.0",
   "run_id": "20260620-165352-e55cec69",
   "changes": [
     {
-      "title": "chore(scientific-consensus): bump golang.org/x/net to v0.64.0",
-      "pr": 2704,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2704",
-      "commit": "dfbdc4836c1c2cb182b6a9fd46caebfa58d82e26"
+      "title": "fix(scientific-consensus): keep the conclusion when an abstract is clipped",
+      "pr": 2708,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2708",
+      "commit": "99f4447dac83004af6e9dada57f9a8638410518e"
     }
   ]
 }
