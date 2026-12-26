@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "dry-run-skips-auto-refresh",
+  "applied_at": "2026-12-26",
+  "base_run_id": "20260511-211333",
+  "base_printing_press_version": "4.4.0",
+  "summary": "--dry-run must opt out of auto-refresh. A dry-run client answers every request with a placeholder, and a sync that stores placeholders deletes data. The cli tests run under a throwaway HOME for the same reason: every command refreshes and migrates the store there before doing its own work.",
+  "reason": "With an API key set and no earlier refresh, any command run with --dry-run read the placeholder as an empty note list and tombstoned every meeting the public API had supplied, transcripts included. After an earlier refresh, the lookup of older notes emptied their attendees and folders instead.",
+  "files": [
+    "internal/cli/autorefresh.go",
+    "internal/cli/main_test.go"
+  ]
+}

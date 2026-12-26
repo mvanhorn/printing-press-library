@@ -419,7 +419,7 @@ When both are available, both refresh routines fire (cache first, then api). Whe
 
 **Failures are non-fatal.** A refresh that fails prints `cache=failed: <short reason>` on stderr and the command proceeds against whatever data is already in the store. Run `granola-pp-cli doctor` to investigate persistent refresh failures.
 
-**Opt out** (precedence: flag wins over env):
+**Opt out** (precedence: flag wins over env; `--dry-run` skips it too):
 
 ```bash
 # Single command:
