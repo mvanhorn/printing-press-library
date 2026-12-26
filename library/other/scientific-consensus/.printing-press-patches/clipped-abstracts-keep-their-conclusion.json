@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "clipped-abstracts-keep-their-conclusion",
+  "applied_at": "2026-12-25",
+  "base_run_id": "20260620-165352-e55cec69",
+  "base_printing_press_version": "4.24.0",
+  "summary": "When a study abstract is clipped for JSON output and its conclusion starts past the cut, the clipped text keeps the opening, the results and the conclusion and drops the methods between them, with an ellipsis at each cut and the same total cap.",
+  "reason": "An abstract states its finding last, so clipping only the end hands readers and the downstream LLM the methods without the result, and the study is then judged unclear or by its title.",
+  "files": [
+    "internal/cli/consensus.go",
+    "internal/cli/abstract_clip_conclusion_test.go"
+  ],
+  "validated_outcome": "On 66 PubMed abstracts over the cap, 57 with a conclusion heading: conclusions kept 0 before, 57 after; starts of the results kept 43 before, 55 after, none lost. The 9 without a heading are byte-identical."
+}
