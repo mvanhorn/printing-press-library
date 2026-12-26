@@ -506,3 +506,32 @@ func TestFilesNamedAfterEitherIDCountAsDone(t *testing.T) {
 		t.Errorf("export-all = %s, want skipped", out)
 	}
 }
+
+// Two notes can point at one document. A file named after either of them must
+// stop an extract that would write over it.
+func TestExtractKeepsAFileNamedAfterAnotherNote(t *testing.T) {
+	details := map[string]string{}
+	for _, note := range []string{planningNote, "not_SecondNote0001"} {
+		details[note] = noteDetail(note, planningDoc, "Planning", "2026-07-01T15:00:00Z", 12)
+	}
+	newIdentityEnv(t, &publicAPI{listed: []string{planningNote, "not_SecondNote0001"}, details: details})
+	mustRunRoot(t, "sync-api")
+
+	for note := range details {
+		for _, id := range []string{planningNote, "not_SecondNote0001", planningDoc} {
+			t.Run(note+" by "+id, func(t *testing.T) {
+				dir := t.TempDir()
+				file := filepath.Join(dir, "full_"+note+".md")
+				if err := os.WriteFile(file, []byte("earlier run"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := runRoot(t, "extract", id, "--out", dir, "--data-source", "local"); ExitCode(err) != 3 {
+					t.Errorf("extract = %v, want the duplicate exit code", err)
+				}
+				if got, _ := os.ReadFile(file); string(got) != "earlier run" {
+					t.Error("the earlier file was overwritten")
+				}
+			})
+		}
+	}
+}

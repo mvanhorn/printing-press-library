@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -269,15 +270,21 @@ func (v *granolaRead) meetingID(id string) string {
 	return stored
 }
 
-// meetingIDs returns every id a meeting is known by, the stored one first.
-// Files written by an earlier run can be named after any of them.
+// meetingIDs returns every id a meeting is known by, the stored one first and
+// the given one always among them. Files written by an earlier run can be named
+// after any of them.
 func (v *granolaRead) meetingIDs(id string) []string {
 	ids := []string{v.meetingID(id)}
-	if v == nil || v.store == nil {
-		return ids
+	others := []string{id}
+	if v != nil && v.store != nil {
+		if notes, err := granola.PublicNoteIDs(v.ctx, v.store.DB(), ids[0]); err == nil {
+			others = append(notes, id)
+		}
 	}
-	if note, err := granola.PublicNoteID(v.ctx, v.store.DB(), ids[0]); err == nil && note != ids[0] {
-		ids = append(ids, note)
+	for _, other := range others {
+		if !slices.Contains(ids, other) {
+			ids = append(ids, other)
+		}
 	}
 	return ids
 }

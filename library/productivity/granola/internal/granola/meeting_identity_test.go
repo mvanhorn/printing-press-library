@@ -116,10 +116,11 @@ func TestMeetingSyncedByBothPathsIsStoredOnce(t *testing.T) {
 		"API then session":           "AS",
 		"alternating, session first": "SASA",
 		"alternating, API first":     "ASAS",
+		"API last again":             "ASA",
 		"each path twice":            "AASS",
 	}
 	var reference string
-	for _, name := range []string{"session then API", "API then session", "alternating, session first", "alternating, API first", "each path twice"} {
+	for _, name := range []string{"session then API", "API then session", "alternating, session first", "alternating, API first", "API last again", "each path twice"} {
 		t.Run(name, func(t *testing.T) {
 			db := openTestDB(t)
 			for _, path := range orders[name] {
@@ -147,6 +148,20 @@ func TestMeetingSyncedByBothPathsIsStoredOnce(t *testing.T) {
 				t.Errorf("the stored meeting depends on the sync order:\n%s\nwant:\n%s", got, reference)
 			}
 		})
+	}
+}
+
+func TestAttendeeThePublicAPIDropsStaysWhenTheDocumentHasIt(t *testing.T) {
+	db := openTestDB(t)
+	syncNotes(t, db, planningAPINote(t))
+	syncPlanningSession(t, db, 3)
+	note := planningAPINote(t)
+	note.Attendees, note.CalendarEvent = nil, nil
+
+	syncNotes(t, db, note)
+
+	if got := queryString(t, db, `SELECT group_concat(email || ' ' || response_status) FROM attendees`); got != "bo@example.com accepted" {
+		t.Errorf("attendees = %q, want only the one the document has", got)
 	}
 }
 
