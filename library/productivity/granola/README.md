@@ -2,7 +2,7 @@
 
 **Granola notes, transcripts, audit events, and webhooks — plus offline SQLite cross-meeting search, attendee timelines, and a MEMO pipeline runner.**
 
-granola-pp-cli hydrates a local SQLite store from Granola — via the public REST API on current desktop builds, or via the desktop's own cache on pre-migration builds — and adds the queries Granola.ai’s web app and existing community CLIs cannot answer. Reads serve from the local store first, so memo run, memo queue, attendee timeline, recipes coverage, calendar overlay, and talktime are offline local-data joins no per-meeting tool produces. Agent-native JSON by default.
+granola-pp-cli hydrates a local SQLite store from Granola — via the public REST API on current desktop builds, or via the desktop's own cache on pre-migration builds — and adds the queries Granola.ai’s web app and existing community CLIs cannot answer. Reads serve from the local store first, so memo run, memo queue, attendee timeline, calendar overlay, and talktime are offline local-data joins no per-meeting tool produces. Agent-native JSON by default.
 
 Created by [@dstevens](https://github.com/dstevens) (Damien Stevens).
 Contributors: [@jeffreydebolt](https://github.com/jeffreydebolt) (Jeff DeBolt), [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn), [@giuseppebisemi](https://github.com/giuseppebisemi) (Giuseppe Bisemi), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
@@ -146,9 +146,9 @@ Recipes, panel templates, folders and folder membership hydrate on this tier too
 
 With a `GRANOLA_API_KEY`, `sync-api` hydrates public-API notes, generated summaries, owner-only private notes (when returned), folder membership, speaker attribution, and complete transcripts. Long transcripts use the dedicated paginated endpoint automatically when note detail is too large. `notes list --folder-id` applies Granola's server-side folder filter.
 
-Live on the same session, needing no sync: AI panels (`panel get`, and the `--panel` inlining in `attendee brief` and `folder stream`) and workspaces (`workspaces list`). Both read from the API on each call. Note `panel get` has no local fallback, so a lapsed session breaks it where other commands degrade to stored data.
+Live on the same session: AI panels (`panel get`, `recipes coverage`, and the `--panel` inlining in `attendee brief` and `folder stream`) and workspaces (`workspaces list`). `panel get` and `workspaces list` need no synced data. `recipes coverage`, `attendee brief` and `folder stream` pick their meetings from synced data and fetch only the panels live, so run a sync first. `sync-api` does not fetch panels or workspaces. `panel get` calls the API every time and has no local fallback, so it fails if the session lapses. `workspaces list` uses the desktop cache when it is readable and calls the API otherwise. `recipes coverage` also lists a meeting as missing when its panel request fails, so run `panel get <id>` on one listed meeting before trusting the list.
 
-Frozen but readable: AI chat threads (`chat list`, `chat get`). Granola exposes no chat endpoint, so those threads are whatever the last desktop-cache sync captured and no re-sync adds more. Store-served reads carry a `staleness` block saying whether a surface can advance and when it was last refreshed.
+Frozen but readable: AI chat threads (`chat list`, `chat get`). Granola exposes no chat endpoint, so those threads are whatever the last desktop-cache sync captured and no re-sync adds more. The raw TipTap notes document (`tiptap extract --as json`) also exists only in the desktop cache. Store-served reads carry a `staleness` block saying whether a surface can advance and when it was last refreshed.
 
 ## Authentication
 
@@ -198,8 +198,8 @@ granola-pp-cli memo run --since 24h --to ~/Documents/Dev/meeting-transcripts --j
 # Every meeting with a given attendee in the last 60 days, oldest first.
 granola-pp-cli attendee timeline alice@example.com --since 60d --json --select id,title,started_at,recipes
 
-# Meetings missing the Discovery panel — the Friday retro gap. Pre-migration installs only.
-granola-pp-cli recipes coverage --since 14d --json
+# Meetings missing the Discovery panel — the Friday retro gap. Needs synced meetings and a live session (`auth login`).
+granola-pp-cli recipes coverage discovery --since 14d --json
 ```
 
 ### Audit and webhooks
@@ -451,8 +451,8 @@ Local store: `~/.local/share/granola-pp-cli/data.db` (SQLite). Querying it direc
 
 - **`sync` fails naming an entitlement-gated keychain group** — This is the upstream Granola key migration, not a misconfiguration. No Keychain approval, re-sign-in, or re-run can recover the key. Set `GRANOLA_API_KEY` and hydrate with `sync-api` instead. Data already in the local store stays readable.
 - **doctor reports cache file not found** — Make sure Granola is installed and you’ve opened it at least once. Override the path with GRANOLA_CACHE_PATH=/custom/path/cache-v6.json. Not needed at all if you use the API path.
-- **`panel get` / `workspaces list` return nothing** — Those two are cache-only and have no public-API source. On a migrated install they are unavailable; see the capability split above.
-- **`recipes list` / `chat list` look out of date** — They serve what the last desktop-cache `sync` wrote to the local store, which is the only readable copy once the cache stops decrypting. Both report that sync's timestamp alongside the data, and `chat list` also reports that the thread set can never be refreshed: Granola's internal API exposes no chat endpoint.
+- **`panel get` / `workspaces list` return nothing** — Both work on a migrated install with a CLI-owned session: run `granola-pp-cli auth login`. `sync-api` and a `GRANOLA_API_KEY` do not provide this data.
+- **`recipes list` / `chat list` look out of date** — Both serve from the local store once the cache stops decrypting, and report when the data was last refreshed. Recipes refresh over the API: run `granola-pp-cli auth login`, then `granola-pp-cli sync`. Chat threads are what the last desktop-cache `sync` stored and can never be refreshed, because Granola's internal API exposes no chat endpoint.
 - **WorkOS token expired warning** — Open the Granola desktop app once — it refreshes the token. On a migrated install this path is gone entirely; use `GRANOLA_API_KEY` with `sync-api`.
 - **memo run --since reports duplicate_of** — A file with the same title-date-attendees fingerprint already exists in --to. Pick a different `--to` directory, remove the existing file, or `mv` it out of the way.
 - **Transcript missing for a recent meeting** — Granola hasn’t flushed it yet. Run warm <id> <q> --launch to bring it forward in the GUI, wait 30 s, then re-run preflight.
