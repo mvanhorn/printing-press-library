@@ -13913,9 +13913,9 @@
       "path": "library/productivity/granola",
       "release": {
         "cli_name": "granola-pp-cli",
-        "version": "2026.12.3",
-        "released_at": "2026-12-15T23:16:16Z",
-        "source_commit": "b85fa1da094529224fa9a77b8313c36d0c9d88c6"
+        "version": "2026.12.4",
+        "released_at": "2026-12-26T09:55:43Z",
+        "source_commit": "ce7ada8e8117ea8214a08c005ee5d930809d4250"
       },
       "printer": "dstevens",
       "printer_name": "Damien Stevens",
@@ -28667,9 +28667,9 @@
       "path": "library/other/scientific-consensus",
       "release": {
         "cli_name": "scientific-consensus-pp-cli",
-        "version": "2026.12.5",
-        "released_at": "2026-12-26T09:54:50Z",
-        "source_commit": "f8d33eac35964d6e0d92d390c3c88490115480e1"
+        "version": "2026.12.6",
+        "released_at": "2026-12-26T09:55:43Z",
+        "source_commit": "ce7ada8e8117ea8214a08c005ee5d930809d4250"
       },
       "printer": "laci141",
       "printer_name": "laci141",
