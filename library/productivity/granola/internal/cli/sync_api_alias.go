@@ -42,9 +42,12 @@ Two stages run in order:
      'attendee', 'folder', 'talktime', 'transcript', and 'memo' work from
      API-sourced data.
 
-API-sourced rows and desktop-cache rows coexist: each sync path only clears
-the rows it owns, so running this command and the top-level 'sync' command
-against the same store is safe in either order.`
+A meeting that the top-level 'sync' command also stores keeps one row, under
+its document UUID, with the fields of both; its public API note id (not_...)
+still works wherever a meeting id is accepted. The two commands can run in any
+order. Stores written by older versions, which kept two rows for such a
+meeting, are repaired by this command, with or without --since; that costs one
+extra request per meeting, once.`
 	// The generated Example block advertises resources from the generator's
 	// boilerplate ("channels,messages") and spells the command "sync", which
 	// on this CLI is the cache-hydration command. Replace it with the real

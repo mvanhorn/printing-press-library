@@ -65,7 +65,11 @@ func IsUUID(s string) bool {
 // PATCH(granola-api-v1-5-and-webhooks): bumped 4 -> 5 to keep owner-written
 // private notes separate from generated summaries and to retain public API
 // speaker attribution on transcript segments.
-const StoreSchemaVersion = 5
+//
+// PATCH(one-row-per-meeting): bumped 5 -> 6 for meeting_aliases. A pre-bump
+// binary does not know that a note id can belong to a meeting stored under its
+// document id, so its next sync-api would store every meeting twice again.
+const StoreSchemaVersion = 6
 
 const resourcesFTSCreateSQL = `CREATE VIRTUAL TABLE IF NOT EXISTS resources_fts USING fts5(
 	id, resource_type, content, tokenize='porter unicode61'

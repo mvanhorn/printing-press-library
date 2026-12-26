@@ -66,10 +66,16 @@ func runExtract(ctx context.Context, id, outDir, panelTemplate string, allowLive
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return res, ioErr(err)
 	}
-	fullPath := filepath.Join(outDir, "full_"+id+".md")
-	if _, err := os.Stat(fullPath); err == nil {
-		return res, &cliError{code: 3, err: fmt.Errorf("full_%s.md already exists in %s", id, outDir)}
+	c, err := openGranolaRead(ctx)
+	if err != nil {
+		return res, err
 	}
+	ids := c.meetingIDs(id)
+	c.Close()
+	if existing := existingFile(outDir, "full_", ids); existing != "" {
+		return res, &cliError{code: 3, err: fmt.Errorf("%s already exists in %s", filepath.Base(existing), outDir)}
+	}
+	fullPath := filepath.Join(outDir, "full_"+id+".md")
 	a, err := buildArtifacts(ctx, id, allowLive, panelTemplate)
 	if err != nil {
 		return res, err
@@ -100,6 +106,17 @@ func runExtract(ctx context.Context, id, outDir, panelTemplate string, allowLive
 		res.Bytes += len(kv.content)
 	}
 	return res, nil
+}
+
+// existingFile returns the first <prefix><id>.md in dir, or "".
+func existingFile(dir, prefix string, ids []string) string {
+	for _, id := range ids {
+		path := filepath.Join(dir, prefix+id+".md")
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	return ""
 }
 
 func composeSummaryMarkdown(a *meetingArtifacts) string {

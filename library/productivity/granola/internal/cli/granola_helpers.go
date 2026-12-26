@@ -257,9 +257,34 @@ func (v *granolaRead) Documents() map[string]granola.Document {
 	return docs
 }
 
+// meetingID returns the id a meeting is stored under, given any of its ids.
+func (v *granolaRead) meetingID(id string) string {
+	if v == nil || v.store == nil || !granola.IsPublicNoteID(id) {
+		return id
+	}
+	stored, err := granola.ResolveMeetingID(v.ctx, v.store.DB(), id)
+	if err != nil {
+		return id
+	}
+	return stored
+}
+
+// meetingIDs returns every id a meeting is known by, the stored one first.
+// Files written by an earlier run can be named after any of them.
+func (v *granolaRead) meetingIDs(id string) []string {
+	ids := []string{v.meetingID(id)}
+	if v == nil || v.store == nil {
+		return ids
+	}
+	if note, err := granola.PublicNoteID(v.ctx, v.store.DB(), ids[0]); err == nil && note != ids[0] {
+		ids = append(ids, note)
+	}
+	return ids
+}
+
 // DocumentByID returns the merged document for id, or nil.
 func (v *granolaRead) DocumentByID(id string) *granola.Document {
-	d, ok := v.Documents()[id]
+	d, ok := v.Documents()[v.meetingID(id)]
 	if !ok {
 		return nil
 	}
@@ -387,6 +412,7 @@ func (v *granolaRead) transcriptWithSource(id string) ([]granola.TranscriptSegme
 	if v == nil {
 		return nil, ""
 	}
+	id = v.meetingID(id)
 	if segs := v.storeTranscript(id); len(segs) > 0 {
 		return segs, "store"
 	}
@@ -459,6 +485,7 @@ func (v *granolaRead) MeetingMetadataByID(id string) *granola.MeetingMetadata {
 	if v == nil {
 		return nil
 	}
+	id = v.meetingID(id)
 	if md := v.storeMeetingMetadata(id); md != nil {
 		return md
 	}

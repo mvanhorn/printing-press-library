@@ -42,6 +42,8 @@ func buildArtifacts(ctx context.Context, id string, allowLive bool, panelTemplat
 	if d == nil {
 		return nil, notFoundErr(fmt.Errorf("meeting %s not in cache", id))
 	}
+	id = c.meetingID(id)
+	allowLive = allowLive && !granola.IsPublicNoteID(id) // the internal API does not know it
 	a := &meetingArtifacts{Doc: d, Metadata: c.MeetingMetadataByID(id)}
 
 	// Stream 1: human notes.

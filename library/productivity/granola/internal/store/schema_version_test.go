@@ -805,3 +805,14 @@ func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {
 		}
 	}
 }
+
+// meetingIdentitySchemaVersion is the version that added meeting_aliases.
+const meetingIdentitySchemaVersion = 6
+
+// TestSchemaVersion_CoversMeetingAliases pins the bump that locks out binaries
+// that would store a linked meeting a second time under its note id.
+func TestSchemaVersion_CoversMeetingAliases(t *testing.T) {
+	if StoreSchemaVersion < meetingIdentitySchemaVersion {
+		t.Fatalf("StoreSchemaVersion = %d, want >= %d", StoreSchemaVersion, meetingIdentitySchemaVersion)
+	}
+}

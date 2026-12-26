@@ -193,7 +193,8 @@ func loadMeetings(ctx context.Context, from, to time.Time, participant, query st
 	return out, rows.Err()
 }
 
-// newMeetingsLiveClient is a test seam for --data-source live on meetings list.
+// newMeetingsLiveClient is a test seam for the commands that call the internal
+// API about one or more meetings.
 var newMeetingsLiveClient = granola.NewInternalClient
 
 func loadMeetingsLive(ctx context.Context, from, to time.Time, participant, query string, includeDeleted bool, limit, offset int) ([]meetingRow, error) {
@@ -392,8 +393,10 @@ func newMeetingsGetCmd(flags *rootFlags) *cobra.Command {
 			// merged document keeps the cache's richness (TipTap notes,
 			// calendar event) when a cache is readable, and still answers
 			// from the meetings table when it is not.
+			stored := id
 			c, err := openGranolaRead(cmd.Context())
 			if err == nil {
+				stored = c.meetingID(id)
 				var out map[string]any
 				if d := c.DocumentByID(id); d != nil {
 					out = flattenDocForJSON(c.MeetingMetadataByID(id), d)
@@ -411,7 +414,7 @@ func newMeetingsGetCmd(flags *rootFlags) *cobra.Command {
 				rows, err := loadMeetings(cmd.Context(), time.Time{}, time.Time{}, "", "", true, 0, 0)
 				if err == nil {
 					for _, r := range rows {
-						if r.ID == id {
+						if r.ID == stored {
 							return emitJSON(cmd, flags, r)
 						}
 					}
@@ -419,9 +422,13 @@ func newMeetingsGetCmd(flags *rootFlags) *cobra.Command {
 			}
 			// Fallback: live.
 			if flags.dataSource != "local" {
-				ic, ierr := granola.NewInternalClient()
+				docID, err := documentID(cmd.Context(), flags, id)
+				if err != nil {
+					return err
+				}
+				ic, ierr := newMeetingsLiveClient()
 				if ierr == nil {
-					docs, derr := ic.GetDocumentsBatch([]string{id})
+					docs, derr := ic.GetDocumentsBatch([]string{docID})
 					if derr == nil && len(docs) > 0 {
 						return emitJSON(cmd, flags, flattenDocForJSON(nil, &docs[0]))
 					}
@@ -449,7 +456,14 @@ func newMeetingsFetchBatchCmd(flags *rootFlags) *cobra.Command {
 				return nil
 			}
 			ids := splitAndTrim(idsCSV)
-			ic, err := granola.NewInternalClient()
+			for i, id := range ids {
+				docID, err := documentID(cmd.Context(), flags, id)
+				if err != nil {
+					return err
+				}
+				ids[i] = docID
+			}
+			ic, err := newMeetingsLiveClient()
 			if err != nil {
 				return authErr(err)
 			}
@@ -486,11 +500,15 @@ func newMeetingsDeleteCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.OutOrStdout(), `{"verify":true,"action":"delete","id":%q}`+"\n", id)
 				return nil
 			}
-			ic, err := granola.NewInternalClient()
+			docID, err := documentID(cmd.Context(), flags, id)
+			if err != nil {
+				return err
+			}
+			ic, err := newMeetingsLiveClient()
 			if err != nil {
 				return authErr(err)
 			}
-			if err := ic.DeleteDocument(id); err != nil {
+			if err := ic.DeleteDocument(docID); err != nil {
 				return apiErr(err)
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), `{"deleted":true,"id":%q}`+"\n", id)
@@ -517,11 +535,15 @@ func newMeetingsRestoreCmd(flags *rootFlags) *cobra.Command {
 				fmt.Fprintf(cmd.OutOrStdout(), `{"verify":true,"action":"restore","id":%q}`+"\n", id)
 				return nil
 			}
-			ic, err := granola.NewInternalClient()
+			docID, err := documentID(cmd.Context(), flags, id)
+			if err != nil {
+				return err
+			}
+			ic, err := newMeetingsLiveClient()
 			if err != nil {
 				return authErr(err)
 			}
-			if err := ic.RestoreDocument(id); err != nil {
+			if err := ic.RestoreDocument(docID); err != nil {
 				return apiErr(err)
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), `{"restored":true,"id":%q}`+"\n", id)
