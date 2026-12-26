@@ -371,10 +371,10 @@ func runCacheSyncWithMode(ctx context.Context, transcriptBudget int, isAutoRefre
 		DocumentSetWatermarks: docWatermarks,
 	}
 	if degraded {
-		// Transcripts on this path came from the API, not the cache. Label them
-		// accordingly so provenance stays honest and the cross-source retention
-		// check compares real counts.
-		syncOpts.TranscriptOwner = granola.RowSourceAPI
+		// Transcripts on this path came from the internal API, not the cache.
+		// Label them accordingly so provenance stays honest and the
+		// cross-source retention check compares real counts.
+		syncOpts.TranscriptOwner = granola.RowSourceSession
 		// Same for the catalog rows this run creates. Ownership decides which
 		// path is allowed to retire a row later, so a folder or recipe the API
 		// created must not be filed under the cache path that can no longer

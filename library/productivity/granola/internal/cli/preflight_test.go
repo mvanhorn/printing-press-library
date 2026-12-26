@@ -27,13 +27,13 @@ func TestCountSources(t *testing.T) {
 func TestFindDuplicateFile(t *testing.T) {
 	tmp := t.TempDir()
 	os.WriteFile(filepath.Join(tmp, "full_abc.md"), []byte("x"), 0o644)
-	got := findDuplicateFile(tmp, "abc", "Anything")
+	got := findDuplicateFile(tmp, []string{"abc"}, "Anything")
 	if got == "" {
 		t.Errorf("expected hit on abc, got empty")
 	}
 	// Title-fuzzy match
 	os.WriteFile(filepath.Join(tmp, "the_big_meeting.md"), []byte("x"), 0o644)
-	got = findDuplicateFile(tmp, "zzz", "the big meeting")
+	got = findDuplicateFile(tmp, []string{"zzz"}, "the big meeting")
 	if got == "" {
 		t.Errorf("expected fuzzy hit, got empty")
 	}

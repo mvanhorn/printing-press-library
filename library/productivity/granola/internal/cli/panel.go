@@ -5,7 +5,6 @@ package cli
 import (
 	"fmt"
 
-	"github.com/mvanhorn/printing-press-library/library/productivity/granola/internal/granola"
 	"github.com/spf13/cobra"
 )
 
@@ -38,11 +37,15 @@ whole map is returned.`,
 				return nil
 			}
 			id := args[0]
-			ic, err := granola.NewInternalClient()
+			docID, err := documentID(cmd.Context(), flags, id)
+			if err != nil {
+				return err
+			}
+			ic, err := newMeetingsLiveClient()
 			if err != nil {
 				return authErr(err)
 			}
-			panels, err := ic.GetDocumentPanels(id)
+			panels, err := ic.GetDocumentPanels(docID)
 			if err != nil {
 				return apiErr(err)
 			}

@@ -213,7 +213,7 @@ sqlite3 ~/.local/share/granola-pp-cli/data.db \
   "select row_source, count(*) from meetings group by row_source;"
 ```
 
-The main tables: `meetings`, `attendees`, `transcript_segments`, `folders` + `folder_memberships`, `panel_templates`, `recipes` + `recipes_usage`, `chat_threads` + `chat_messages`, and `sync_state`. Since schema v4, `row_source` (= cache|api) marks provenance on the catalog tables too — folders, panel templates, recipes — not just meetings, and folders carry `description` and `is_favourited`. `db schema` is the authoritative list; this paragraph is the orientation. Treat the store as read-only from SQL — writes belong to `sync` and `sync-api`.
+The main tables: `meetings`, `meeting_aliases` (note id → `meetings.id`), `attendees`, `transcript_segments`, `folders` + `folder_memberships`, `panel_templates`, `recipes` + `recipes_usage`, `chat_threads` + `chat_messages`, and `sync_state`. Since schema v4, `row_source` (= cache|api) marks provenance on the catalog tables too — folders, panel templates, recipes — not just meetings, and folders carry `description` and `is_favourited`. `db schema` is the authoritative list; this paragraph is the orientation. Treat the store as read-only from SQL — writes belong to `sync` and `sync-api`.
 
 ### Pipeline hygiene
 - **`duplicates scan`** — Hash (title, date-bucket, attendee-email-set) across the cache and a meeting-transcripts repo to surface duplicates at scale.
@@ -336,7 +336,11 @@ Run `granola-pp-cli sync-api`. It pages the notes list, then fetches each note's
 
 The two sync paths do not clobber each other. Each clears only the rows it owns, so running `sync` and `sync-api` against the same store is safe in either order.
 
-Transcripts get one extra guard. Granola applies transcript retention upstream, so an older meeting can come back from the API pruned to a handful of segments while this store still holds the full recording from the cache path. A sync never replaces a transcript with a **smaller** copy from the other source — it keeps what is stored, skips that meeting, and reports it as `preserved_transcripts` in the sync summary plus a `warning:` line naming the meetings. A path rewriting its own earlier transcript is unaffected, whatever the size change.
+A meeting both paths know is stored once, under its document UUID, with the fields of both. The public API's `not_…` note id still works wherever a command takes a meeting id. If that id has never been synced and no API key is set, the commands that call the internal API (such as `panel get`) exit 3 and say so.
+
+**Upgrading a store that lists each meeting twice.** Older versions kept one row per id. The next `sync-api` merges them, with or without `--since`, at one extra request per meeting, and reports `merged_duplicates`. Auto-refresh also does this, ten meetings at a time. Each merge keeps the longer transcript, your typed notes, and the attendees and folders of both rows. An older binary refuses to open the upgraded store.
+
+Transcripts get one extra guard. Granola applies transcript retention upstream, so an older meeting can come back from the API pruned to a handful of segments while this store still holds the full recording from the cache path. A sync never replaces a transcript with a **smaller** copy from the other source — it keeps what is stored, skips that meeting, and reports it as `preserved_transcripts` in the sync summary plus a `warning:` line naming the meetings. Once both paths know a meeting, neither shortens its transcript, whichever of them wrote it. For a meeting only one path knows, that path may still rewrite its own transcript at any size.
 
 ### 3. Read with no key
 
@@ -415,7 +419,7 @@ When both are available, both refresh routines fire (cache first, then api). Whe
 
 **Failures are non-fatal.** A refresh that fails prints `cache=failed: <short reason>` on stderr and the command proceeds against whatever data is already in the store. Run `granola-pp-cli doctor` to investigate persistent refresh failures.
 
-**Opt out** (precedence: flag wins over env):
+**Opt out** (precedence: flag wins over env; `--dry-run` skips it too):
 
 ```bash
 # Single command:

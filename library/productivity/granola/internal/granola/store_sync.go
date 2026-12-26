@@ -43,6 +43,13 @@ var granolaSchemaSQL = []string{
 	`CREATE INDEX IF NOT EXISTS idx_meetings_created ON meetings(created_at)`,
 	`CREATE INDEX IF NOT EXISTS idx_meetings_workspace ON meetings(workspace_id)`,
 
+	// See meeting_identity.go.
+	`CREATE TABLE IF NOT EXISTS meeting_aliases (
+		alias_id TEXT PRIMARY KEY,
+		meeting_id TEXT NOT NULL
+	)`,
+	`CREATE INDEX IF NOT EXISTS idx_meeting_aliases_meeting ON meeting_aliases(meeting_id)`,
+
 	`CREATE TABLE IF NOT EXISTS attendees (
 		meeting_id TEXT NOT NULL,
 		email TEXT NOT NULL,
@@ -192,6 +199,11 @@ const (
 	RowSourceCache = "cache"
 	// RowSourceAPI marks rows hydrated from the public REST API.
 	RowSourceAPI = "api"
+	// RowSourceSession marks transcripts `sync` fetched from the internal API
+	// with the CLI's own session. They need their own marker because the public
+	// API writes the same meeting: under a shared one, whichever path ran last
+	// would replace the other's longer transcript as if it were its own.
+	RowSourceSession = "session"
 )
 
 // granolaAddedColumns is the additive-migration list for columns introduced
@@ -239,6 +251,10 @@ var granolaAddedColumns = []struct{ table, column, decl string }{
 	{"meetings", "summary_markdown", "TEXT"},
 	{"meetings", "summary_plain", "TEXT"},
 	{"meetings", "recording_json", "TEXT"},
+	// Set once `sync` has read the meeting's own document. A row the public API
+	// created keeps row_source 'api' after that, so row_source alone cannot say
+	// that both paths know the meeting.
+	{"meetings", "document_synced", "INTEGER NOT NULL DEFAULT 0"},
 }
 
 // EnsureSchema runs the additive Granola-specific migrations. Idempotent.
@@ -571,8 +587,25 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 	var badTimestamps timestampFailures
 	var keptTranscripts transcriptPreservations
 
+	// Writing first takes the write lock before anything is read, so another
+	// process cannot link a note between the read and the write below.
+	if err := markSuccessfulSync(ctx, tx); err != nil {
+		return res, err
+	}
+
 	// meetings + attendees + transcripts
 	for id, doc := range cache.Documents {
+		if doc.FromStore && IsPublicNoteID(id) {
+			// Read back from the store before the note was linked. Writing it
+			// again would bring the duplicate back.
+			stored, err := ResolveMeetingID(ctx, tx, id)
+			if err != nil {
+				return res, err
+			}
+			if stored != id {
+				continue
+			}
+		}
 		recipesJSON, _ := json.Marshal([]string{}) // filled below if usage info exists
 		startedAt, endedAt := meetingTimeWindow(&doc, cache.TranscriptByID(id))
 		transcriptAvail := 0
@@ -607,8 +640,8 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 			calendar_event_id, deleted_at, notes_markdown, notes_plain,
 			transcript_available, recipes_applied, creation_source, valid_meeting,
-			row_source, recording_json
-		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+			row_source, recording_json, document_synced
+		) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		ON CONFLICT(id) DO UPDATE SET
 			title                = COALESCE(NULLIF(excluded.title, ''), meetings.title),
 			created_at           = COALESCE(NULLIF(excluded.created_at, ''), meetings.created_at),
@@ -617,7 +650,11 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 			ended_at             = COALESCE(NULLIF(excluded.ended_at, ''), meetings.ended_at),
 			workspace_id         = COALESCE(NULLIF(excluded.workspace_id, ''), meetings.workspace_id),
 			calendar_event_id    = COALESCE(NULLIF(excluded.calendar_event_id, ''), meetings.calendar_event_id),
-			deleted_at           = COALESCE(NULLIF(excluded.deleted_at, ''), meetings.deleted_at),
+			-- A tombstone set before this path saw the document only means the
+			-- public API stopped listing the note.
+			deleted_at           = CASE
+				WHEN meetings.row_source = 'api' AND excluded.document_synced > meetings.document_synced THEN excluded.deleted_at
+				ELSE COALESCE(NULLIF(excluded.deleted_at, ''), meetings.deleted_at) END,
 			notes_markdown       = COALESCE(NULLIF(excluded.notes_markdown, ''), meetings.notes_markdown),
 			notes_plain          = COALESCE(NULLIF(excluded.notes_plain, ''), meetings.notes_plain),
 			transcript_available = MAX(excluded.transcript_available, meetings.transcript_available),
@@ -630,11 +667,12 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
                 AND COALESCE(excluded.deleted_at,'') = '' AND json_valid(meetings.recording_json)
                 AND (meetings.recording_json = 'null' OR json_extract(meetings.recording_json,'$.recorder_email') = ?)
                 THEN meetings.recording_json ELSE excluded.recording_json END,
-			valid_meeting        = MAX(excluded.valid_meeting, meetings.valid_meeting)`,
+			valid_meeting        = MAX(excluded.valid_meeting, meetings.valid_meeting),
+			document_synced      = MAX(excluded.document_synced, meetings.document_synced)`,
 			id, doc.Title, doc.CreatedAt, doc.UpdatedAt, startedAt, endedAt,
 			doc.WorkspaceID, calEvent, deletedAt, doc.NotesMarkdown, doc.NotesPlain,
 			transcriptAvail, string(recipesJSON), doc.CreationSource, valid,
-			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts), rebuilt, doc.recordingCreator(),
+			RowSourceCache, recordingJSON(id, doc, cache.TranscriptByID(id), opts), !doc.FromStore, rebuilt, doc.recordingCreator(),
 		)
 		if err != nil {
 			return res, fmt.Errorf("upsert meeting %s: %w", id, err)
@@ -952,9 +990,6 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 		}
 	}
 
-	if err := markSuccessfulSync(ctx, tx); err != nil {
-		return res, err
-	}
 	if err := tx.Commit(); err != nil {
 		return res, err
 	}
@@ -971,7 +1006,7 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 // delete half of that decision.
 //
 // The return value is the number of segments preserved: 0 means "go ahead and
-// write", and any positive value means the store already holds a LARGER
+// write", and any positive value means the store already holds a better
 // transcript from the other path, nothing was deleted, and the caller must
 // skip this meeting entirely.
 //
@@ -984,7 +1019,11 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 // from the public API weeks later pruned to a handful — still non-empty — and
 // the sync destroyed the complete local copy to store the remnant.
 //
-// Three cases, in the order they are decided:
+// Once both paths know a meeting, no write makes its transcript shorter: only
+// one copy is stored, so the owner's rows may be all that is left of the other
+// path's equally long one.
+//
+// Otherwise there are four cases, in the order they are decided:
 //
 //   - incoming == 0: nothing to write, so only this path's own stale rows are
 //     retired and the other path's transcript survives untouched. Unchanged.
@@ -993,6 +1032,8 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 //     caller skips its own smaller write, because writing it on top would
 //     either collide on the (meeting_id, idx) primary key or leave one
 //     meeting's transcript interleaved across two sources.
+//   - the other path holds as many segments and names the speakers, which only
+//     the public API can do: preserve, or every session sync would strip them.
 //   - otherwise (incoming is at least as complete, or the other path holds
 //     nothing at all): take ownership of the meeting and rewrite it, exactly as
 //     before. A path replacing its OWN earlier transcript always lands here
@@ -1000,21 +1041,30 @@ func SyncFromCacheWithOptions(ctx context.Context, db *sql.DB, cache *Cache, opt
 //     source — a shrinking same-source rewrite is a normal upstream edit, not
 //     a cross-source conflict.
 func prepareSegmentRewrite(ctx context.Context, tx *sql.Tx, meetingID, owner string, incoming int) (int, error) {
+	shared, err := knownToBothPaths(ctx, tx, meetingID)
+	if err != nil {
+		return 0, err
+	}
 	if incoming == 0 {
+		if shared {
+			return 0, nil
+		}
 		if _, err := tx.ExecContext(ctx,
 			`DELETE FROM transcript_segments WHERE meeting_id = ? AND row_source = ?`, meetingID, owner); err != nil {
 			return 0, fmt.Errorf("clear segments %s: %w", meetingID, err)
 		}
 		return 0, nil
 	}
-	var other int
-	if err := tx.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM transcript_segments WHERE meeting_id = ? AND row_source <> ?`,
-		meetingID, owner).Scan(&other); err != nil {
-		return 0, fmt.Errorf("count foreign segments %s: %w", meetingID, err)
+	replaceable := owner
+	if shared {
+		replaceable = ""
 	}
-	if other > incoming {
-		return other, nil
+	kept, err := storedTranscript(ctx, tx, meetingID, replaceable)
+	if err != nil {
+		return 0, err
+	}
+	if kept.betterThan(transcriptCopy{segments: incoming, speakers: owner == RowSourceAPI}) {
+		return kept.segments, nil
 	}
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM transcript_segments WHERE meeting_id = ?`, meetingID); err != nil {
@@ -1039,8 +1089,12 @@ type transcriptPreservations struct {
 }
 
 // record notes one preserved meeting: kept is the segment count that stayed in
-// the store, incoming the smaller count this path did not write.
+// the store, incoming the smaller count this path did not write. Copies of the
+// same length are not worth a warning: nothing upstream was pruned.
 func (p *transcriptPreservations) record(meetingID string, kept, incoming int) {
+	if kept <= incoming {
+		return
+	}
 	p.meetings = append(p.meetings, meetingID)
 	p.kept += kept
 	p.skipped += incoming
@@ -1064,7 +1118,7 @@ func (p *transcriptPreservations) warning() string {
 		ids = ids[:preservationWarningMaxIDs]
 		more = fmt.Sprintf(" (+%d more)", len(p.meetings)-preservationWarningMaxIDs)
 	}
-	return fmt.Sprintf("%d transcript(s) were kept as stored because the other sync source holds a larger copy: "+
+	return fmt.Sprintf("%d transcript(s) were kept as stored because the incoming copy is shorter: "+
 		"%d stored segment(s) preserved, %d incoming segment(s) not written. "+
 		"This is expected when upstream transcript retention has pruned a meeting this store still has in full. "+
 		"Meetings: %s%s", len(p.meetings), p.kept, p.skipped, strings.Join(ids, ", "), more)
@@ -1079,6 +1133,9 @@ type APISyncResult struct {
 	Memberships int `json:"folder_memberships"`
 	Summaries   int `json:"summaries"`
 	Events      int `json:"calendar_events"`
+
+	// MergedDuplicates counts meetings that had one row per id and now have one.
+	MergedDuplicates int `json:"merged_duplicates,omitempty"`
 
 	// UnparsedTimestamps / TimestampWarning carry the same accounting
 	// SyncResult does — see those fields and timestampFailures.
@@ -1107,7 +1164,22 @@ type APISyncResult struct {
 // Row ownership: every row written here is stamped row_source='api', and the
 // only DELETEs are scoped to that marker (or to a meeting this call is
 // actively rewriting). Cache-sourced rows survive.
+//
+// Identity: rows go under the note's document id when the detail names one, so
+// a meeting both paths know has one row. See meeting_identity.go.
 func SyncFromAPI(ctx context.Context, db *sql.DB, notes []APINote) (APISyncResult, error) {
+	return SyncFromAPIWithOptions(ctx, db, notes, APISyncOptions{})
+}
+
+// APISyncOptions controls how SyncFromAPIWithOptions writes into the store.
+type APISyncOptions struct {
+	// WithoutTranscripts says the details were fetched without transcripts, so
+	// an empty one means "not asked for" and stored segments are left alone.
+	WithoutTranscripts bool
+}
+
+// SyncFromAPIWithOptions is SyncFromAPI with explicit options.
+func SyncFromAPIWithOptions(ctx context.Context, db *sql.DB, notes []APINote, opts APISyncOptions) (APISyncResult, error) {
 	var res APISyncResult
 	if err := EnsureSchema(ctx, db); err != nil {
 		return res, err
@@ -1125,19 +1197,32 @@ func SyncFromAPI(ctx context.Context, db *sql.DB, notes []APINote) (APISyncResul
 
 	var badTimestamps timestampFailures
 	var keptTranscripts transcriptPreservations
-	for i := range notes {
-		n := &notes[i]
+	if err := markSuccessfulSync(ctx, tx); err != nil {
+		return res, err
+	}
+	for _, n := range notes {
 		if n.ID == "" {
 			continue
 		}
-		if err := upsertAPINote(ctx, tx, n, &res, &badTimestamps, &keptTranscripts); err != nil {
+		id, merged, err := adoptNote(ctx, tx, &n)
+		if err != nil {
+			return res, err
+		}
+		if merged {
+			res.MergedDuplicates++
+		}
+		n.ID = id
+		if err := upsertAPINote(ctx, tx, &n, &res); err != nil {
+			return res, err
+		}
+		if opts.WithoutTranscripts {
+			continue
+		}
+		if err := upsertAPITranscript(ctx, tx, &n, &res, &badTimestamps, &keptTranscripts); err != nil {
 			return res, err
 		}
 	}
 
-	if err := markSuccessfulSync(ctx, tx); err != nil {
-		return res, err
-	}
 	if err := tx.Commit(); err != nil {
 		return res, err
 	}
@@ -1184,8 +1269,9 @@ func StoreHasData(ctx context.Context, db *sql.DB) (bool, error) {
 	return count > 0, nil
 }
 
-// upsertAPINote writes one note's detail across every domain table.
-func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResult, bad *timestampFailures, kept *transcriptPreservations) error {
+// upsertAPINote writes one note's detail, except its transcript, across the
+// domain tables.
+func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResult) error {
 	startedAt, endedAt := apiTimeWindow(n)
 	calEventID := ""
 	if n.CalendarEvent != nil {
@@ -1227,6 +1313,16 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 		privatePlain = *n.PrivateNotesText
 		privatePlainProvided = 1
 	}
+
+	// The session path's updated_at is the document's own and can be older than
+	// the API's for the same revision. When its watermark covers this revision
+	// there is nothing newer to record: keep what it derived from the document,
+	// or the two paths would undo each other's values on every sync.
+	var covered bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM document_set_watermarks
+		WHERE document_id = ? AND COALESCE(julianday(set_updated_at) >= julianday(?), 1))`, n.ID, n.UpdatedAt).Scan(&covered); err != nil {
+		return fmt.Errorf("read watermark for %s: %w", n.ID, err)
+	}
 	_, err := tx.ExecContext(ctx, `INSERT INTO meetings(
 		id, title, created_at, updated_at, started_at, ended_at, workspace_id,
 		calendar_event_id, deleted_at, notes_markdown, notes_plain, summary_markdown, summary_plain,
@@ -1236,28 +1332,29 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 	ON CONFLICT(id) DO UPDATE SET
 		title                = COALESCE(NULLIF(excluded.title,''), meetings.title),
 		created_at           = COALESCE(NULLIF(excluded.created_at,''), meetings.created_at),
-		recording_json       = CASE WHEN excluded.updated_at = meetings.updated_at THEN meetings.recording_json END,
-		updated_at           = COALESCE(NULLIF(excluded.updated_at,''), meetings.updated_at),
+		recording_json       = CASE WHEN ? OR excluded.updated_at = meetings.updated_at THEN meetings.recording_json END,
+		updated_at           = COALESCE(CASE WHEN ? THEN NULLIF(meetings.updated_at,'') END, NULLIF(excluded.updated_at,''), meetings.updated_at),
 		started_at           = COALESCE(NULLIF(excluded.started_at,''), meetings.started_at),
-		ended_at             = COALESCE(NULLIF(excluded.ended_at,''), meetings.ended_at),
+		ended_at             = COALESCE(CASE WHEN ? THEN NULLIF(meetings.ended_at,'') END, NULLIF(excluded.ended_at,''), meetings.ended_at),
 		calendar_event_id    = COALESCE(NULLIF(excluded.calendar_event_id,''), meetings.calendar_event_id),
 		deleted_at           = '',
 		notes_markdown       = CASE
 			WHEN ? = 0 THEN meetings.notes_markdown
-			WHEN meetings.row_source = 'api' THEN excluded.notes_markdown
+			WHEN meetings.row_source = 'api' AND NOT meetings.document_synced THEN excluded.notes_markdown
 			ELSE COALESCE(NULLIF(excluded.notes_markdown,''), meetings.notes_markdown)
 		END,
 		notes_plain          = CASE
 			WHEN ? = 0 THEN meetings.notes_plain
-			WHEN meetings.row_source = 'api' THEN excluded.notes_plain
+			WHEN meetings.row_source = 'api' AND NOT meetings.document_synced THEN excluded.notes_plain
 			ELSE COALESCE(NULLIF(excluded.notes_plain,''), meetings.notes_plain)
 		END,
 		summary_markdown     = COALESCE(NULLIF(excluded.summary_markdown,''), meetings.summary_markdown),
 		summary_plain        = COALESCE(NULLIF(excluded.summary_plain,''), meetings.summary_plain),
-		transcript_available = MAX(meetings.transcript_available, excluded.transcript_available)`,
+		transcript_available = MAX(meetings.transcript_available, excluded.transcript_available),
+		valid_meeting        = MAX(meetings.valid_meeting, excluded.valid_meeting)`,
 		n.ID, title, n.CreatedAt, n.UpdatedAt, startedAt, endedAt,
 		calEventID, privateMarkdown, privatePlain, n.SummaryMarkdown, n.SummaryText, transcriptAvail, RowSourceAPI,
-		privateMarkdownProvided, privatePlainProvided,
+		covered, covered, covered, privateMarkdownProvided, privatePlainProvided,
 	)
 	if err != nil {
 		return fmt.Errorf("upsert api meeting %s: %w", n.ID, err)
@@ -1267,15 +1364,14 @@ func upsertAPINote(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResu
 	if err := upsertAPIAttendees(ctx, tx, n, res); err != nil {
 		return err
 	}
-	if err := upsertAPIMemberships(ctx, tx, n, res); err != nil {
-		return err
-	}
-	return upsertAPITranscript(ctx, tx, n, res, bad, kept)
+	return upsertAPIMemberships(ctx, tx, n, res)
 }
 
 // ReconcileMissingAPINotes soft-deletes API-owned meetings absent from a
 // complete unfiltered list. Incremental/windowed syncs must never call this:
 // absence from a partial response says nothing about upstream existence.
+// seen holds the public API's note ids. A meeting whose document `sync` has read
+// is left alone: that path still sees it and records its deletion.
 func ReconcileMissingAPINotes(ctx context.Context, db *sql.DB, seen map[string]struct{}) (int, error) {
 	return reconcileMissingAPINotes(ctx, db, seen, nil)
 }
@@ -1321,20 +1417,21 @@ func reconcileMissingAPINotesOnce(ctx context.Context, db *sql.DB, seen map[stri
 		return 0, err
 	}
 	defer tx.Rollback()
-	rows, err := tx.QueryContext(ctx, `SELECT id FROM meetings WHERE row_source='api' AND COALESCE(deleted_at, '')=''`)
+	rows, err := tx.QueryContext(ctx, `SELECT m.id, COALESCE(a.alias_id, m.id) FROM meetings m
+		LEFT JOIN meeting_aliases a ON a.meeting_id = m.id
+		WHERE m.row_source='api' AND NOT m.document_synced AND COALESCE(m.deleted_at, '')=''`)
 	if err != nil {
 		return 0, fmt.Errorf("list API-owned meetings for reconciliation: %w", err)
 	}
-	var missing []string
+	listed := map[string]bool{} // true when any of the meeting's notes is
 	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
+		var id, noteID string
+		if err := rows.Scan(&id, &noteID); err != nil {
 			rows.Close()
 			return 0, err
 		}
-		if _, ok := seen[id]; !ok {
-			missing = append(missing, id)
-		}
+		_, ok := seen[noteID]
+		listed[id] = listed[id] || ok
 	}
 	if err := rows.Err(); err != nil {
 		rows.Close()
@@ -1342,6 +1439,12 @@ func reconcileMissingAPINotesOnce(ctx context.Context, db *sql.DB, seen map[stri
 	}
 	if err := rows.Close(); err != nil {
 		return 0, err
+	}
+	var missing []string
+	for id, ok := range listed {
+		if !ok {
+			missing = append(missing, id)
+		}
 	}
 	if len(missing) == 0 {
 		return 0, nil
@@ -1380,13 +1483,6 @@ func reconcileMissingAPINotesOnce(ctx context.Context, db *sql.DB, seen map[stri
 // name and email, so the attendee record's name wins whenever both describe
 // the same address.
 func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyncResult) error {
-	// Drop this path's stale rows first so an attendee removed upstream does
-	// not linger. Scoped to row_source so cache-owned attendees survive.
-	if _, err := tx.ExecContext(ctx,
-		`DELETE FROM attendees WHERE meeting_id = ? AND row_source = ?`, n.ID, RowSourceAPI); err != nil {
-		return fmt.Errorf("clear api attendees %s: %w", n.ID, err)
-	}
-
 	byEmail := map[string]string{} // lowercased email -> best known name
 	order := []string{}
 	add := func(email, name string) {
@@ -1417,6 +1513,20 @@ func upsertAPIAttendees(ctx context.Context, tx *sql.Tx, n *APINote, res *APISyn
 	}
 	if n.CalendarEvent != nil {
 		add(n.CalendarEvent.OrganiserEmail(), n.CalendarEvent.OrganiserName())
+	}
+
+	// Drop this path's stale rows so an attendee removed upstream does not
+	// linger. Scoped to row_source so cache-owned attendees survive, and to rows
+	// without an RSVP: only the document carries one, so `sync` knows that
+	// attendee too, and this path could not put the value back.
+	listed, err := json.Marshal(order)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM attendees WHERE meeting_id = ? AND row_source = ?
+		AND COALESCE(response_status,'') = '' AND email NOT IN (SELECT value FROM json_each(?))`,
+		n.ID, RowSourceAPI, string(listed)); err != nil {
+		return fmt.Errorf("clear api attendees %s: %w", n.ID, err)
 	}
 
 	for _, email := range order {

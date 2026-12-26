@@ -74,6 +74,9 @@ const (
 	// made an ordinary read command walk an unlimited account-wide result set
 	// before its actual work began.
 	autoRefreshListMaxPages = 5
+	// autoRefreshMaxLinks bounds the one-off repair of notes stored by older
+	// versions, which costs one request each.
+	autoRefreshMaxLinks = 10
 
 	// autoRefreshHydrateOverlap is re-scanned on every run. updated_after is
 	// evaluated against the API's clock while the checkpoint is local wall
@@ -210,6 +213,7 @@ func runApiSync(ctx context.Context, flags *rootFlags) (ApiSyncResult, error) {
 		UpdatedAfter: hydrateSince,
 		DBPath:       dbPath,
 		MaxPages:     autoRefreshHydrateMaxPages,
+		MaxLinks:     autoRefreshMaxLinks,
 	})
 	out.DomainRecords = hyd.domainRows()
 	out.Duration = time.Since(started)

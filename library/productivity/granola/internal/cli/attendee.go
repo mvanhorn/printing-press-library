@@ -48,8 +48,7 @@ func newAttendeeTimelineCmd(flags *rootFlags) *cobra.Command {
 			defer s.Close()
 			q := `SELECT m.id, m.title, m.started_at, m.calendar_event_id, m.creation_source
 				FROM meetings m
-				JOIN attendees a ON a.meeting_id = m.id
-				WHERE (a.email LIKE ? OR a.name LIKE ?)`
+				WHERE m.id IN (SELECT meeting_id FROM attendees WHERE email LIKE ? OR name LIKE ?)`
 			args2 := []any{"%" + strings.ToLower(key) + "%", "%" + key + "%"}
 			if since != "" {
 				t, err := parseSinceOrDate(since, timeNow())
@@ -137,8 +136,7 @@ func newAttendeeBriefCmd(flags *rootFlags) *cobra.Command {
 			defer s.Close()
 			rows, err := s.DB().Query(`SELECT m.id, m.title, m.started_at
 				FROM meetings m
-				JOIN attendees a ON a.meeting_id = m.id
-				WHERE (a.email LIKE ? OR a.name LIKE ?)
+				WHERE m.id IN (SELECT meeting_id FROM attendees WHERE email LIKE ? OR name LIKE ?)
 				ORDER BY m.started_at DESC
 				LIMIT ?`,
 				"%"+strings.ToLower(key)+"%", "%"+key+"%", last)

@@ -41,7 +41,7 @@ func TestMemoQueue_FilterByDuplicate(t *testing.T) {
 			continue
 		}
 		d := c.DocumentByID(id)
-		if dup := findDuplicateFile(root, id, d.Title); dup != "" {
+		if dup := findDuplicateFile(root, []string{id}, d.Title); dup != "" {
 			continue
 		}
 		emitted = append(emitted, id)
