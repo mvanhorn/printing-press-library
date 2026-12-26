@@ -28667,9 +28667,9 @@
       "path": "library/other/scientific-consensus",
       "release": {
         "cli_name": "scientific-consensus-pp-cli",
-        "version": "2026.12.4",
-        "released_at": "2026-12-23T09:54:17Z",
-        "source_commit": "8132df9d02bf4970b5f8abf86e9858c2a9b5045c"
+        "version": "2026.12.5",
+        "released_at": "2026-12-26T09:54:50Z",
+        "source_commit": "f8d33eac35964d6e0d92d390c3c88490115480e1"
       },
       "printer": "laci141",
       "printer_name": "laci141",
