@@ -1,0 +1,181 @@
+// Copyright 2026 Mike Snow and contributors. Licensed under Apache-2.0. See LICENSE.
+
+package cli
+
+import (
+	"encoding/json"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/other/ynab/internal/cliutil/testenv"
+)
+
+func monthWith(month string, cats ...[3]any) ynabMonthDetail {
+	var d ynabMonthDetail
+	d.Data.Month.Month = month
+	for _, c := range cats {
+		d.Data.Month.Categories = append(d.Data.Month.Categories, struct {
+			ID                string `json:"id"`
+			Name              string `json:"name"`
+			CategoryGroupName string `json:"category_group_name"`
+			Activity          int64  `json:"activity"`
+			Deleted           bool   `json:"deleted"`
+		}{Name: c[0].(string), CategoryGroupName: c[1].(string), Activity: c[2].(int64)})
+	}
+	return d
+}
+
+func TestMonthStarts(t *testing.T) {
+	got := monthStarts(time.Date(2026, 1, 20, 0, 0, 0, 0, time.UTC), time.Date(2026, 3, 2, 0, 0, 0, 0, time.UTC))
+	if len(got) != 3 || got[0].Month() != time.January || got[2].Month() != time.March {
+		t.Fatalf("monthStarts = %v, want Jan..Mar", got)
+	}
+	if n := len(monthStarts(time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC), time.Date(2026, 5, 31, 0, 0, 0, 0, time.UTC))); n != 1 {
+		t.Fatalf("single month = %d, want 1", n)
+	}
+}
+
+func TestAggregateMonthsByCategory(t *testing.T) {
+	d := []ynabMonthDetail{
+		monthWith("2026-01-01", [3]any{"Alpha", "Fixed", int64(-50000)}, [3]any{"Beta", "Fun", int64(-10000)}, [3]any{"Card", "Credit Card Payments", int64(-90000)}),
+		monthWith("2026-02-01", [3]any{"Alpha", "Fixed", int64(-30000)}, [3]any{"Beta", "Fun", int64(2500)}),
+	}
+	rows, total := aggregateMonths(d, "category", false)
+	if len(rows) != 2 || rows[0].Key != "Alpha" || rows[0].Spent != 80 {
+		t.Fatalf("rows = %+v, want Alpha 80 first", rows)
+	}
+	if rows[1].Spent != 7.5 {
+		t.Fatalf("Beta spent = %v, want 7.5 (refund nets against spend)", rows[1].Spent)
+	}
+	if total != 87.5 {
+		t.Fatalf("total = %v, want 87.5 with credit card payments excluded", total)
+	}
+	_, withInternal := aggregateMonths(d, "category", true)
+	if withInternal != 177.5 {
+		t.Fatalf("total with internal = %v, want 177.5", withInternal)
+	}
+}
+
+func TestAggregateMonthsByMonthAndEmpty(t *testing.T) {
+	d := []ynabMonthDetail{
+		monthWith("2026-02-01", [3]any{"A", "G", int64(-1000)}),
+		monthWith("2026-01-01", [3]any{"A", "G", int64(-2000)}),
+	}
+	rows, _ := aggregateMonths(d, "month", false)
+	if len(rows) != 2 || rows[0].Key != "2026-01" {
+		t.Fatalf("by month rows = %+v, want sorted ascending", rows)
+	}
+	rows, total := aggregateMonths(nil, "category", false)
+	if rows == nil || len(rows) != 0 || total != 0 {
+		t.Fatalf("empty input = %v, %v; want empty non-nil slice and 0", rows, total)
+	}
+}
+
+func TestAggregatePayeesExpandsSplitsAndSkipsTransfers(t *testing.T) {
+	since := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	until := time.Date(2026, 1, 31, 0, 0, 0, 0, time.UTC)
+	txns := []ynabTxn{
+		{Date: "2026-01-05", Amount: -20000, PayeeName: "Shop"},
+		{Date: "2026-01-06", Amount: -30000, PayeeName: "Split Store", Subs: []ynabSubtxn{{Amount: -10000}, {Amount: -20000, PayeeName: "Other"}}},
+		{Date: "2026-01-07", Amount: -99000, PayeeName: "Xfer", TransferID: "acct"},
+		{Date: "2026-02-07", Amount: -5000, PayeeName: "Late"},
+		{Date: "2026-01-08", Amount: -1000, PayeeName: "Gone", Deleted: true},
+	}
+	rows, total := aggregatePayees(txns, since, until)
+	if total != 50 {
+		t.Fatalf("total = %v, want 50", total)
+	}
+	got := map[string]float64{}
+	for _, r := range rows {
+		got[r.Key] = r.Spent
+	}
+	if got["Shop"] != 20 || got["Split Store"] != 10 || got["Other"] != 20 {
+		t.Fatalf("payee sums = %v", got)
+	}
+	if _, bad := got["Xfer"]; bad {
+		t.Fatalf("transfer counted: %v", got)
+	}
+}
+
+func TestTriageSuggestsMostFrequentCategory(t *testing.T) {
+	history := []ynabTxn{
+		{PayeeName: "Shop", CategoryName: "Groceries"}, {PayeeName: "Shop", CategoryName: "Groceries"},
+		{PayeeName: "Shop", CategoryName: "Fun"}, {PayeeName: "Shop", CategoryName: "Uncategorized"},
+	}
+	un := []ynabTxn{{ID: "1", Date: "2026-01-02", PayeeName: "Shop", AccountName: "Acct A", Amount: -1000}}
+	uncat := []ynabTxn{{ID: "1", Date: "2026-01-02", PayeeName: "Shop", AccountName: "Acct A", Amount: -1000}, {ID: "2", Date: "2026-01-03", PayeeName: "Nobody", AccountName: "Acct B"}}
+	groups, total := buildTriage(un, uncat, history, "", 0)
+	if total != 2 || len(groups) != 2 {
+		t.Fatalf("total=%d groups=%d, want 2 and 2", total, len(groups))
+	}
+	r := groups[0].Transactions[0]
+	if r.SuggestedCategory != "Groceries" || r.SuggestionBasis != "2 of 3 prior transactions" || r.Reason != "unapproved+uncategorized" {
+		t.Fatalf("row = %+v", r)
+	}
+	if groups[1].Transactions[0].SuggestedCategory != "" {
+		t.Fatalf("payee with no history got a suggestion: %+v", groups[1].Transactions[0])
+	}
+}
+
+func TestTriageEmptyAndFilter(t *testing.T) {
+	groups, total := buildTriage(nil, nil, nil, "", 10)
+	if total != 0 || len(groups) != 0 {
+		t.Fatalf("empty = %v, %d", groups, total)
+	}
+	un := []ynabTxn{{ID: "1", AccountName: "A"}, {ID: "2", AccountName: "B"}}
+	if _, n := buildTriage(un, nil, nil, "B", 0); n != 1 {
+		t.Fatalf("account filter kept %d, want 1", n)
+	}
+}
+
+func TestEnvelopeNormalization(t *testing.T) {
+	for _, in := range []string{`{"data":{"x":1}}`, `{"x":1}`} {
+		var out struct {
+			Data struct {
+				X int `json:"x"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(ynabAsEnvelope(json.RawMessage(in)), &out); err != nil || out.Data.X != 1 {
+			t.Fatalf("%s -> %+v, %v", in, out, err)
+		}
+	}
+}
+
+// TestStoredPlanFollowsRelocatedHome keeps `plans use` inside the directory
+// that YNAB_HOME points at, so a relocated run never touches the real config.
+func TestStoredPlanFollowsRelocatedHome(t *testing.T) {
+	testenv.Isolate(t)
+	home := t.TempDir()
+	t.Setenv("YNAB_CONFIG_DIR", "")
+	t.Setenv("YNAB_HOME", home)
+	path, err := writeStoredPlanID("example-plan-id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(home, "config", "default-plan.json"); path != want {
+		t.Fatalf("path = %q, want %q", path, want)
+	}
+	if got := resolvePlanID("last-used"); got != "example-plan-id" {
+		t.Fatalf("resolvePlanID = %q, want the stored id", got)
+	}
+}
+
+// TestHandWrittenCommandsDeclareLiveSource keeps --agent envelopes from
+// labelling a live fetch as local data.
+func TestHandWrittenCommandsDeclareLiveSource(t *testing.T) {
+	testenv.Isolate(t)
+	root := RootCmd()
+	for _, path := range [][]string{
+		{"accounts", "reconcile"}, {"categories", "spending"}, {"export", "balances"},
+		{"payees", "profile"}, {"plans", "use"}, {"transactions", "triage"},
+	} {
+		cmd, _, err := root.Find(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := cmd.Annotations["pp:data-source"]; got != "live" {
+			t.Errorf("%s pp:data-source = %q, want live", cmd.CommandPath(), got)
+		}
+	}
+}

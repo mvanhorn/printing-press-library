@@ -1,4 +1,4 @@
-// Copyright 2026 mikesnowbie and contributors. Licensed under Apache-2.0. See LICENSE.
+// Copyright 2026 Mike Snow and contributors. Licensed under Apache-2.0. See LICENSE.
 // Novel command scaffold. Implement the RunE body before shipping.
 // generate --force preserves implemented bodies; untouched TODO scaffolds may refresh.
 // pp:data-source live
@@ -57,7 +57,7 @@ func newNovelExportBalancesCmd(flags *rootFlags) *cobra.Command {
 		Use:         "balances",
 		Short:       "One-shot export of current account balances reshaped into ProjectionLab's expected schema",
 		Example:     "  ynab-pp-cli export balances --format projectionlab --agent",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"pp:data-source": "live", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
 				return writeDryRun(cmd.OutOrStdout(), flags, "export balances")
@@ -73,6 +73,7 @@ func newNovelExportBalancesCmd(flags *rootFlags) *cobra.Command {
 
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
+			flagPlan = resolvePlanID(flagPlan)
 
 			c, err := flags.newClient()
 			if err != nil {
@@ -83,11 +84,11 @@ func newNovelExportBalancesCmd(flags *rootFlags) *cobra.Command {
 			path = replacePathParam(path, "plan_id", flagPlan)
 			raw, err := c.GetWithHeadersNoCache(ctx, path, nil, nil)
 			if err != nil {
-				return classifyAPIError(err, flags)
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 
 			var envelope ynabAccountsEnvelope
-			if err := json.Unmarshal(raw, &envelope); err != nil {
+			if err := json.Unmarshal(ynabAsEnvelope(raw), &envelope); err != nil {
 				return fmt.Errorf("parsing accounts response: %w", err)
 			}
 

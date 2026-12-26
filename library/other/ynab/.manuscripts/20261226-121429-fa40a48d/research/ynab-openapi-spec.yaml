@@ -1,4 +1,3 @@
-# learn no-entities escape: categories/payees/accounts are fully per-user dynamic data, not a fixed cross-user catalog known at generation time
 openapi: 3.1.1
 info:
   title: YNAB API Endpoints
@@ -6,7 +5,7 @@ info:
     Our API uses a REST based design, leverages the JSON data format, and relies upon HTTPS for transport. We respond with meaningful HTTP response codes and if an error occurs, we include error details in the response body.
 
     Read the [API Documentation](https://api.ynab.com) for more information about the API, including how to obtain an access token and how to use it to make requests.
-  version: 1.86.0
+  version: 1.95.0
 servers:
   - url: https://api.ynab.com/v1
 security:
@@ -761,6 +760,58 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
       x-codegen-request-body-name: data
+    delete:
+      tags:
+        - Payees
+      summary: Delete a payee
+      description: Deletes a payee.  Its transactions, scheduled transactions, rename
+        rules and locations move to the replacement payee, or, without one, are left
+        with no payee and its rename rules and locations are deleted.  Transfer
+        payees and the Starting Balance and balance adjustment payees cannot be
+        deleted.
+      operationId: deletePayee
+      parameters:
+        - name: plan_id
+          in: path
+          description: 'The id of the plan. "last-used" can be used to specify the last
+            used plan and "default" can be used if default plan selection is
+            enabled (see: https://api.ynab.com/#oauth-default-plan).'
+          required: true
+          schema:
+            type: string
+        - name: payee_id
+          in: path
+          description: The id of the payee
+          required: true
+          schema:
+            type: string
+        - name: replacement_payee_id
+          in: query
+          description: The id of the payee to move the deleted payee's transactions
+            to.  It cannot be a transfer payee.
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The payee was successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavePayeeResponse"
+        "400":
+          description: The replacement payee is not valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: The payee was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /plans/{plan_id}/payee_locations:
     get:
       tags:
@@ -1232,14 +1283,13 @@ paths:
       tags:
         - Transactions
       summary: Import transactions
-      description: Imports available transactions on all linked accounts for the given
-        plan.  Linked accounts allow transactions to be imported directly from a
-        specified financial institution and this endpoint initiates that
-        import.  Sending a request to this endpoint is the equivalent of
-        clicking "Import" on each account in the web application or tapping the
-        "New Transactions" banner in the mobile applications.  The response for
-        this endpoint contains the transaction ids that have been imported.
+      description: "DEPRECATED: This endpoint is no longer needed because YNAB now
+        automatically imports transactions on linked accounts.  Requests are
+        still accepted for backwards compatibility but no import is performed
+        and the response will always contain an empty list of transaction ids."
       operationId: importTransactions
+      x-scalar-ignore: true
+      deprecated: true
       parameters:
         - name: plan_id
           in: path
@@ -1251,13 +1301,7 @@ paths:
             type: string
       responses:
         "200":
-          description: The request was successful but there were no transactions to import
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/TransactionsImportResponse"
-        "201":
-          description: One or more transactions were imported successfully
+          description: The request was successful.  No transactions are imported.
           content:
             application/json:
               schema:
@@ -1997,7 +2041,7 @@ components:
             accounts:
               type: array
               items:
-                $ref: "#/components/schemas/AccountBase"
+                $ref: "#/components/schemas/Account"
             payees:
               type: array
               items:
@@ -2029,11 +2073,11 @@ components:
             scheduled_transactions:
               type: array
               items:
-                $ref: "#/components/schemas/ScheduledTransactionSummaryBase"
+                $ref: "#/components/schemas/ScheduledTransactionDetail"
             scheduled_subtransactions:
               type: array
               items:
-                $ref: "#/components/schemas/ScheduledSubTransactionBase"
+                $ref: "#/components/schemas/ScheduledSubTransaction"
     PlanSettingsResponse:
       required:
         - data
@@ -2658,6 +2702,9 @@ components:
         - deleted
         - id
         - name
+        - hidden
+        - categorization
+        - default_category_id
       type: object
       properties:
         id:
@@ -2675,6 +2722,30 @@ components:
           type: boolean
           description: Whether or not the payee has been deleted.  Deleted payees will
             only be included in delta requests.
+        hidden:
+          type: boolean
+          description: Whether or not the payee is hidden.  Hidden payees are not
+            suggested when entering transactions.
+        categorization:
+          $ref: "#/components/schemas/PayeeCategorization"
+        default_category_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: The category new transactions for this payee are assigned, or null
+            if they are not auto-categorized.  It can change without the payee
+            being included in a delta request, for example when that category is
+            hidden or deleted.
+    PayeeCategorization:
+      type: string
+      enum:
+        - history
+        - fixed
+        - none
+      description: 'How new transactions for this payee are categorized.  "history"
+        uses the category from the payee''s recent transactions, "fixed" always uses
+        the category chosen for the payee, and "none" leaves them uncategorized.'
     PayeeLocationsResponse:
       required:
         - data
@@ -3196,7 +3267,9 @@ components:
           type: string
           nullable: false
           maxLength: 500
-          description: The name of the payee.
+          description: 'The name of the payee.  It must not match another payee''s
+            name, ignoring case, or start with "Transfer : ", "Starting Balance",
+            "Manual Balance Adjustment" or "Reconciliation Balance Adjustment".'
     PatchPayeeWrapper:
       required:
         - payee
@@ -3211,7 +3284,25 @@ components:
           type: string
           nullable: false
           maxLength: 500
-          description: The name of the payee.
+          description: 'The name of the payee.  It must not match another payee''s
+            name, ignoring case, or start with "Transfer : ", "Starting Balance",
+            "Manual Balance Adjustment" or "Reconciliation Balance Adjustment".
+            Transfer payees cannot be renamed.'
+        hidden:
+          type: boolean
+          description: Whether or not the payee is hidden.  Transfer payees cannot be
+            hidden.
+        categorization:
+          $ref: "#/components/schemas/PayeeCategorization"
+        default_category_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: The category to always use.  Only used when categorization is
+            "fixed", and required then unless the payee already has one.  It must
+            be Ready to Assign or a visible category that is not a credit card
+            payment category.
     PostCategoryGroupWrapper:
       required:
         - category_group
@@ -3272,20 +3363,27 @@ components:
           description: The goal target amount in milliunits format.  If value is specified
             and goal has not already been configured for category, a monthly goal
             will be created for the category with this target amount.  If goal_type is
-            not specified, it will default to 'NEED' or 'MF' for Credit Card Payment categories.
-            When updating a category, passing null removes any existing target.
+            not specified, it will default to 'NEED', or to 'MF' for Credit Card Payment categories and
+            'DEBT' for categories paired to a loan account.
+            Must not be negative.
+            When updating a category, passing null removes any existing target. Passing 0 does too, except for a
+            Credit Card Payment category's 'TBD' (Pay Off Balance by Date) target, where 0 is a valid amount
+            because the card's balance sets it. Use null to remove that target.
           format: int64
         goal_target_date:
           type:
             - string
             - "null"
-          description: The goal target date in ISO format (e.g. 2016-12-01).
+          description: The goal target date in ISO format (e.g. 2016-12-01). Not supported for categories
+            paired to a loan account. When combined with a goal_frequency of 'monthly' or 'yearly', this is the
+            date the recurring target is next due. Required for yearly targets, so it cannot be removed from one.
           format: date
         goal_needs_whole_amount:
           type:
             - boolean
             - "null"
-          description: Whether the goal requires the full target amount each period. Only supported for 'NEED' goals.
+          description: Whether the goal requires the full target amount each period. Only supported for 'NEED' goals,
+            and not supported for Credit Card Payment categories or categories paired to a loan account.
             When true, the goal is configured as 'Set aside another...'.
             When false, the goal is configured as 'Refill up to...'.
         goal_frequency:
@@ -3295,8 +3393,11 @@ components:
             - weekly
             - yearly
           description: When specified, configures a recurring 'NEED' target of goal_target that repeats at this
-            frequency, replacing any existing target. Requires goal_target. Cannot be combined with goal_target_date
-            and is not supported for Credit Card Payment categories. Omit to leave an existing target's cadence unchanged.
+            frequency, replacing any existing target. Requires goal_target. 'yearly' also requires goal_target_date,
+            the date the target is next due. 'monthly' accepts an optional goal_target_date, and 'weekly' cannot be
+            combined with goal_target_date. Not supported for Credit Card Payment categories or categories paired to
+            a loan account.
+            Omit to leave an existing target's cadence unchanged.
     ExistingCategory:
       allOf:
         - $ref: "#/components/schemas/SaveCategory"

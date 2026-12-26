@@ -1,4 +1,4 @@
-// Copyright 2026 mikesnowbie and contributors. Licensed under Apache-2.0. See LICENSE.
+// Copyright 2026 Mike Snow and contributors. Licensed under Apache-2.0. See LICENSE.
 // cli-printing-press: novel-scaffold-test
 // Novel command scaffold tests. Keep the wiring smoke test and add behavior cases as needed.
 
@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/mvanhorn/printing-press-library/library/other/ynab/internal/cliutil/testenv"
 )
 
 // TestNovelExportBalancesHelpWires smoke-tests that the export balances command
@@ -15,6 +17,7 @@ import (
 // regressions (missing AddCommand, panicking RunE on --help, etc.) before
 // review. Keep this smoke test when adding behavior-specific cases.
 func TestNovelExportBalancesHelpWires(t *testing.T) {
+	testenv.Isolate(t)
 	cmd := RootCmd()
 	cmd.SetArgs([]string{"export", "balances", "--help"})
 	var out bytes.Buffer
