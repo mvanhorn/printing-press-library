@@ -19607,6 +19607,53 @@
       }
     },
     {
+      "name": "meetup",
+      "category": "social-and-messaging",
+      "api": "Meetup",
+      "description": "Search, sync, and track public Meetup.com events and groups from one Go binary — no Meetup Pro API key required, with fake-online filtering, local SQLite drift tracking, and iCalendar export.",
+      "homepage": "https://www.meetup.com",
+      "search_terms": [
+        "meetup",
+        "meetup-pp-cli",
+        "Search, sync, and track public Meetup.com events and groups from one Go binary — no Meetup Pro API key required, with fake-online filtering, local SQLite drift tracking, and iCalendar export.",
+        "Multi-query deduplicated agenda",
+        "agenda",
+        "Fetch, deduplicate, filter (including catching fake-PHYSICAL online/Zoom events), and sort upcoming events across multiple keywords and Meetup groups in one call.",
+        "Local SQLite event mirror",
+        "sync",
+        "Sync upcoming Meetup events for cities, keywords, and groups into a local SQLite database for offline search and historical tracking.",
+        "Drift / new-since-last-sync watcher",
+        "watch",
+        "Compare the latest sync against prior runs to surface newly posted and rescheduled Meetup events.",
+        "Offline local search",
+        "local",
+        "Query synced Meetup events offline from SQLite with substring and in-person filters.",
+        "iCalendar (.ics) export",
+        "ics",
+        "Export live or locally synced Meetup events to a standard RFC 5545 .ics calendar file."
+      ],
+      "path": "library/social-and-messaging/meetup",
+      "printer": "praburajasekaran",
+      "printer_name": "praburajasekaran",
+      "creator": {
+        "handle": "praburajasekaran",
+        "name": "praburajasekaran"
+      },
+      "mcp": {
+        "binary": "meetup-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 10,
+        "public_tool_count": 10,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "mercury",
       "category": "payments",
       "api": "Mercury",
@@ -37866,16 +37913,25 @@
       "search_terms": [
         "ynab",
         "ynab-pp-cli",
-        "Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual.",
+        "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box.",
+        "Category spending report",
+        "categories spending",
+        "Split-aware spending totals by category over a date range, with an optional monthly trend or payee grouping.",
         "Export balances (ProjectionLab-shaped)",
         "export balances",
-        "One-shot export of current account balances reshaped into ProjectionLab's expected schema, ready to sync into a net-worth projection tool.",
+        "One-shot export of current account balances reshaped into ProjectionLab's import schema.",
         "Reconciliation helper",
         "accounts reconcile",
-        "Diff the local cleared-transaction total against a bank statement balance and surface the transaction(s) most likely responsible for the gap.",
+        "Diff the cleared-transaction total against a bank statement balance and surface the likely culprits.",
         "Payee spend profile",
         "payees profile",
-        "Aggregated monthly spend stats, average transaction size, and typical categories for a single payee."
+        "Monthly spend, average transaction size and typical categories for one payee.",
+        "Default plan setting",
+        "plans use",
+        "Store a validated default plan so commands stop guessing with last-used when you have several plans.",
+        "Transaction triage queue",
+        "transactions triage",
+        "Unapproved and uncategorized transactions grouped by account, each with the payee's most frequent prior category."
       ],
       "path": "library/other/ynab",
       "release": {
@@ -37893,13 +37949,14 @@
       "mcp": {
         "binary": "ynab-pp-mcp",
         "transports": [
-          "stdio"
+          "stdio",
+          "http"
         ],
-        "tool_count": 44,
+        "tool_count": 45,
         "public_tool_count": 0,
         "auth_type": "bearer_token",
         "env_vars": [
-          "PRINTING_PRESS_CLIENT_PROFILE"
+          "YNAB_API_TOKEN"
         ],
         "mcp_ready": "full",
         "spec_format": "openapi3"
