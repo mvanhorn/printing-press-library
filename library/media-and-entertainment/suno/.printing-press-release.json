@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "suno",
   "cli_name": "suno-pp-cli",
-  "version": "2026.12.2",
-  "released_at": "2026-12-10T10:02:23Z",
-  "source_commit": "0d484548cbca96edfcc9e1768b7857c0022c2945",
+  "version": "2026.12.3",
+  "released_at": "2026-12-27T10:08:31Z",
+  "source_commit": "50ccb34c83d8fd780a2cb1f6cd04c2deeaeab3bc",
   "printing_press_version": "4.14.0",
   "run_id": "20260528-222057",
   "changes": [
     {
-      "title": "fix(cli): return every row from Store.List for a non-positive limit (10 CLIs on the govulncheck dep floors)",
-      "pr": 2666,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2666",
-      "commit": "0d484548cbca96edfcc9e1768b7857c0022c2945"
+      "title": "suno: add v6 generation models (v6.1, v6, v6-mini and wild variants)",
+      "pr": 2723,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2723",
+      "commit": "50ccb34c83d8fd780a2cb1f6cd04c2deeaeab3bc"
     }
   ]
 }
