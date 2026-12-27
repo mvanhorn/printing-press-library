@@ -53,8 +53,8 @@ func FormatICS(events []Event, calName string) string {
 		}
 		if e.Description != "" {
 			d := e.Description
-			if len(d) > 400 {
-				d = d[:400] + "..."
+			if runes := []rune(d); len(runes) > 400 {
+				d = string(runes[:400]) + "..."
 			}
 			descParts = append(descParts, d)
 		}

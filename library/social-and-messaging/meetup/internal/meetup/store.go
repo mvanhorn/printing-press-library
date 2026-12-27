@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -24,25 +25,17 @@ type EventStore struct {
 }
 
 // DefaultDBPath resolves data-meetup.db inside the shared Printing Press data directory
-// so MEETUP_DATA_DIR, MEETUP_HOME, --home, and `local-data purge` all stay aligned.
-func DefaultDBPath(homeOverride string) (string, error) {
-	var dataDir string
-	if strings.TrimSpace(homeOverride) != "" {
-		dataDir = filepath.Join(strings.TrimSpace(homeOverride), "data")
-	} else {
-		var err error
-		dataDir, err = cliutil.DataDir()
-		if err != nil {
-			return "", err
-		}
-	}
-	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+// without touching the filesystem, so --dry-run creates zero directories and combined
+// --home + MEETUP_DATA_DIR overrides follow the exact same precedence ladder as `local-data purge`.
+func DefaultDBPath() (string, error) {
+	dataDir, err := cliutil.DataDir()
+	if err != nil {
 		return "", err
 	}
 	return filepath.Join(dataDir, "data-meetup.db"), nil
 }
 
-// OpenEventStore opens (and initializes) the local Meetup SQLite database.
+// OpenEventStore opens (and initializes) the local Meetup SQLite database for writes.
 func OpenEventStore(dbPath string) (*EventStore, error) {
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o700); err != nil {
 		return nil, err
@@ -57,6 +50,22 @@ func OpenEventStore(dbPath string) (*EventStore, error) {
 		return nil, err
 	}
 	return s, nil
+}
+
+// OpenEventStoreReadOnly opens an existing local Meetup SQLite database without creating
+// directories or empty database files when no sync has run yet.
+func OpenEventStoreReadOnly(dbPath string) (*EventStore, error) {
+	if _, err := os.Stat(dbPath); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("no synced Meetup data at %s; run `meetup-pp-cli sync` first", dbPath)
+		}
+		return nil, err
+	}
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		return nil, err
+	}
+	return &EventStore{db: db, path: dbPath}, nil
 }
 
 func (s *EventStore) Close() error {

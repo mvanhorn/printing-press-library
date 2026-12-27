@@ -6,9 +6,11 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestIsLikelyOnline(t *testing.T) {
@@ -211,15 +213,37 @@ func TestSortEventsByTimeCrossTimezone(t *testing.T) {
 }
 
 func TestDefaultDBPathRespectsDataDir(t *testing.T) {
-	tmp := t.TempDir()
+	tmp := filepath.Join(t.TempDir(), "nested-data")
 	t.Setenv("MEETUP_DATA_DIR", tmp)
-	p, err := DefaultDBPath("")
+	p, err := DefaultDBPath()
 	if err != nil {
 		t.Fatalf("DefaultDBPath: %v", err)
 	}
 	want := filepath.Join(tmp, "data-meetup.db")
 	if p != want {
 		t.Fatalf("DefaultDBPath() = %q, want %q", p, want)
+	}
+	if _, err := os.Stat(tmp); !os.IsNotExist(err) {
+		t.Fatalf("DefaultDBPath must not create directory on disk, stat err = %v", err)
+	}
+}
+
+func TestFormatICSMultiByteUTF8Truncation(t *testing.T) {
+	// 399 ASCII bytes followed by multi-byte 'é' (2 bytes) and '₹' (3 bytes) + extra runes > 400
+	desc := strings.Repeat("a", 399) + "é₹" + strings.Repeat("b", 20)
+	ics := FormatICS([]Event{
+		{
+			ID:          "utf8-test",
+			Title:       "UTF-8 Truncation Check",
+			Description: desc,
+			DateTime:    "2027-01-08T18:30:00+05:30",
+		},
+	}, "Cal")
+	if !utf8.ValidString(ics) {
+		t.Fatal("FormatICS produced invalid UTF-8 when truncating multi-byte runes")
+	}
+	if !strings.Contains(ics, "é...") {
+		t.Fatalf("expected truncation at 400th rune ('é...'), got:\n%s", ics)
 	}
 }
 

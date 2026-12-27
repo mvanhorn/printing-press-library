@@ -600,10 +600,13 @@ func newMeetupAgendaCmd(flags *rootFlags) *cobra.Command {
 		Use:         "agenda",
 		Short:       "Build a deduplicated, chronological digest across multiple keywords and groups",
 		Example:     "  meetup-pp-cli agenda --city Chennai --queries founders,business,marketing,ai --in-person --strict --days 21 --json",
-		Annotations: map[string]string{"mcp:read-only": "true", "mcp:read-only-unless-flags": "save", "pp:data-source": "live"},
+		Annotations: map[string]string{"mcp:read-only-unless-flags": "save", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := validateDataSourceStrategy(flags, "live"); err != nil {
 				return err
+			}
+			if save && localDataDisabled() && !flags.dryRun {
+				return fmt.Errorf("agenda --save is disabled while %s=1: it would save API data to the local store", noLocalDataEnvVar)
 			}
 			qList := parseCSVList(queries)
 			gList := parseCSVList(groups)
@@ -631,7 +634,7 @@ func newMeetupAgendaCmd(flags *rootFlags) *cobra.Command {
 
 			var syncRes *meetup.SyncSummary
 			if save {
-				dbPath, err := meetup.DefaultDBPath(flags.homePath)
+				dbPath, err := meetup.DefaultDBPath()
 				if err != nil {
 					return err
 				}
@@ -711,7 +714,7 @@ func newMeetupSyncCmd(flags *rootFlags) *cobra.Command {
 				return fmt.Errorf("provide --queries and/or --groups to sync")
 			}
 			if flags.dryRun {
-				dbPath, _ := meetup.DefaultDBPath(flags.homePath)
+				dbPath, _ := meetup.DefaultDBPath()
 				return emitDryRunPreview(cmd, flags, "sync", map[string]any{
 					"endpoint":  meetup.DefaultEndpoint,
 					"db_path":   dbPath,
@@ -729,7 +732,7 @@ func newMeetupSyncCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			dbPath, err := meetup.DefaultDBPath(flags.homePath)
+			dbPath, err := meetup.DefaultDBPath()
 			if err != nil {
 				return err
 			}
@@ -775,14 +778,14 @@ func newMeetupWatchCmd(flags *rootFlags) *cobra.Command {
 			if err := validateDataSourceStrategy(flags, "local"); err != nil {
 				return err
 			}
-			dbPath, err := meetup.DefaultDBPath(flags.homePath)
+			dbPath, err := meetup.DefaultDBPath()
 			if err != nil {
 				return err
 			}
 			if flags.dryRun {
 				return emitDryRunPreview(cmd, flags, "watch", map[string]any{"db_path": dbPath})
 			}
-			st, err := meetup.OpenEventStore(dbPath)
+			st, err := meetup.OpenEventStoreReadOnly(dbPath)
 			if err != nil {
 				return err
 			}
@@ -827,7 +830,7 @@ func newMeetupLocalCmd(flags *rootFlags) *cobra.Command {
 			if err := validateDataSourceStrategy(flags, "local"); err != nil {
 				return err
 			}
-			dbPath, err := meetup.DefaultDBPath(flags.homePath)
+			dbPath, err := meetup.DefaultDBPath()
 			if err != nil {
 				return err
 			}
@@ -838,7 +841,7 @@ func newMeetupLocalCmd(flags *rootFlags) *cobra.Command {
 					"in_person": inPerson,
 				})
 			}
-			st, err := meetup.OpenEventStore(dbPath)
+			st, err := meetup.OpenEventStoreReadOnly(dbPath)
 			if err != nil {
 				return err
 			}
@@ -880,20 +883,19 @@ func newMeetupICSCmd(flags *rootFlags) *cobra.Command {
 		Use:         "ics",
 		Short:       "Export Meetup events (live or locally synced) to iCalendar (.ics) format",
 		Example:     "  meetup-pp-cli ics --local --in-person --out chennai-meetups.ics",
-		Annotations: map[string]string{"mcp:read-only": "true", "mcp:read-only-unless-flags": "out"},
+		Annotations: map[string]string{"mcp:read-only-unless-flags": "out"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if localOnly {
-				if err := validateDataSourceStrategy(flags, "local"); err != nil {
-					return err
-				}
-			} else {
-				if err := validateDataSourceStrategy(flags, "live"); err != nil {
-					return err
-				}
+			dsExplicit := cmd.Flags().Changed("data-source") || strings.TrimSpace(os.Getenv(dataSourceEnvVar)) != ""
+			useLocal := localOnly || flags.dataSource == "local"
+			if localOnly && dsExplicit && flags.dataSource == "live" {
+				return unsupportedDataSourceError("local", flags.dataSource)
+			}
+			if !localOnly && cmd.Flags().Changed("city") && flags.dataSource == "local" {
+				return unsupportedDataSourceError("live", flags.dataSource)
 			}
 			if flags.dryRun {
 				return emitDryRunPreview(cmd, flags, "ics", map[string]any{
-					"local":     localOnly,
+					"local":     useLocal,
 					"city":      city,
 					"queries":   queries,
 					"query":     query,
@@ -902,12 +904,12 @@ func newMeetupICSCmd(flags *rootFlags) *cobra.Command {
 				})
 			}
 			var events []meetup.Event
-			if localOnly {
-				dbPath, err := meetup.DefaultDBPath(flags.homePath)
+			if useLocal {
+				dbPath, err := meetup.DefaultDBPath()
 				if err != nil {
 					return err
 				}
-				st, err := meetup.OpenEventStore(dbPath)
+				st, err := meetup.OpenEventStoreReadOnly(dbPath)
 				if err != nil {
 					return err
 				}
