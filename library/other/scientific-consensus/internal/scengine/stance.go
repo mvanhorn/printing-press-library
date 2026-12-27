@@ -265,13 +265,14 @@ var presupposingQuestion = regexp.MustCompile(`(?i)\b(why|how (do|does|did|can|c
 // yesNoQuestion matches the opening of a yes/no question, at the start of the
 // title or after a sentence or heading. "Does X reduce Y, and if so, why?"
 // leaves the effect open although it asks why.
-var yesNoQuestion = regexp.MustCompile(`(?i)(^|[.:;?!-] )\W*(do|does|did|is|are|was|were|can|could|will|would|should|has|have|may|might)\b`)
+var yesNoQuestion = regexp.MustCompile(`(?i)(^|[.:;!-] )\W*(do|does|did|is|are|was|were|can|could|will|would|should|has|have|may|might)\b`)
 
-// asksOpenQuestion reports whether the title ends in a question it does not
-// answer. Text after the question ("... Improve Outcomes? Yes.") may answer it.
+// asksOpenQuestion reports whether the title is one question it does not answer.
+// Text after a question ("... Improve Outcomes? Yes, but why?") may answer it, so
+// such a title keeps its reading.
 func asksOpenQuestion(title string) bool {
 	title = strings.TrimRight(strings.Join(strings.Fields(title), " "), " .])")
-	if !strings.HasSuffix(title, "?") {
+	if !strings.HasSuffix(title, "?") || strings.Count(title, "?") > 1 {
 		return false
 	}
 	at := presupposingQuestion.FindStringIndex(title)
