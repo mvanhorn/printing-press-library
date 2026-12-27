@@ -24,6 +24,14 @@ func TestQuestionTitleIsNotAFinding(t *testing.T) {
 		{"answered question", "Can screening improve outcomes? Yes.", "", StanceSupporting},
 		{"why takes the effect for granted", "Why does vitamin D reduce the risk of fracture?", "", StanceSupporting},
 		{"how does takes the effect for granted", "How does vitamin D reduce the risk of fracture?", "", StanceSupporting},
+		{"why after a yes/no question", "Does vitamin D reduce the risk of fracture, and if so, why?", "", StanceInconclusive},
+		{"how does after a heading and a yes/no question", "Vitamin D: does it reduce the risk of fracture, and how does it work?", "", StanceInconclusive},
+		{"why after a statement", "Vitamin D reduces the risk of fracture, but why?", "", StanceSupporting},
+		{"why after a statement with is", "Vitamin D is effective for fractures, but why?", "", StanceSupporting},
+		{"yes/no question after why", "Why does vitamin D reduce the risk of fracture: is it the calcium?", "", StanceSupporting},
+		{"trailing newline", "Does vitamin D reduce the risk of fracture?\n", "", StanceInconclusive},
+		{"trailing tab and no-break space", "Does vitamin D reduce the risk of fracture?\t\u00a0", "", StanceInconclusive},
+		{"line break inside how does", "How\n  does vitamin D reduce the risk of fracture?", "", StanceSupporting},
 		{"how effective is open", "How effective is vitamin D for fractures?", "", StanceInconclusive},
 	}
 	for _, c := range cases {

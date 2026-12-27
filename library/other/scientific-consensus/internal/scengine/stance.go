@@ -262,11 +262,20 @@ var maskedEmail = regexp.MustCompile(`(?i)\[email\s*\x{00a0}?protected\]`)
 // "Why does X reduce Y?" states that it does.
 var presupposingQuestion = regexp.MustCompile(`(?i)\b(why|how (do|does|did|can|could))\b`)
 
+// yesNoQuestion matches the opening of a yes/no question, at the start of the
+// title or after a sentence or heading. "Does X reduce Y, and if so, why?"
+// leaves the effect open although it asks why.
+var yesNoQuestion = regexp.MustCompile(`(?i)(^|[.:;?!-] )\W*(do|does|did|is|are|was|were|can|could|will|would|should|has|have|may|might)\b`)
+
 // asksOpenQuestion reports whether the title ends in a question it does not
 // answer. Text after the question ("... Improve Outcomes? Yes.") may answer it.
 func asksOpenQuestion(title string) bool {
-	title = strings.TrimRight(title, " .])")
-	return strings.HasSuffix(title, "?") && !presupposingQuestion.MatchString(title)
+	title = strings.TrimRight(strings.Join(strings.Fields(title), " "), " .])")
+	if !strings.HasSuffix(title, "?") {
+		return false
+	}
+	at := presupposingQuestion.FindStringIndex(title)
+	return at == nil || yesNoQuestion.MatchString(title[:at[0]])
 }
 
 // reportedFindings returns the parts of a structured abstract that state what
