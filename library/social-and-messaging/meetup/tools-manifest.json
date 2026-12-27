@@ -1,0 +1,171 @@
+{
+  "api_name": "meetup",
+  "base_url": "https://api.meetup.com",
+  "description": "Public read-only Meetup.",
+  "mcp_ready": "full",
+  "http_transport": "browser-chrome",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "gql-ext-event_get-event",
+      "description": "Get full details for a Meetup event by ID. Required: id. Returns the new GqlExtEventGetEventResponse.",
+      "method": "POST",
+      "path": "/gql-ext#event",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "Numeric Meetup event ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "gql-ext-event-search_search-events",
+      "description": "Search upcoming public Meetup events. Required: query. Optional: city, lat, lon (plus 3 more). Returns the new GqlExtEventSearchSearchEventsResponse.",
+      "method": "POST",
+      "path": "/gql-ext#eventSearch",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search keyword (e.g. founders, marketing, ai)",
+          "required": true
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "location": "query",
+          "description": "City name to search near (e.g. Chennai, India)"
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude in decimal degrees"
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude in decimal degrees"
+        },
+        {
+          "name": "radius",
+          "type": "int",
+          "location": "query",
+          "description": "Search radius in miles (default 25)"
+        },
+        {
+          "name": "eventType",
+          "type": "string",
+          "location": "query",
+          "description": "Event attendance mode (PHYSICAL or ONLINE)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of events to return (1-50)"
+        }
+      ]
+    },
+    {
+      "name": "gql-ext-group-by-urlname_get-group",
+      "description": "Get a Meetup group profile by urlname. Required: urlname. Returns the new GqlExtGroupByUrlnameGetGroupResponse.",
+      "method": "POST",
+      "path": "/gql-ext#groupByUrlname",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "urlname",
+          "type": "string",
+          "location": "query",
+          "description": "Group URL slug (e.g. makers-tribe)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "gql-ext-group-events_list-group-events",
+      "description": "List upcoming or past events for a Meetup group. Required: urlname. Optional: status (default: ACTIVE), limit (default: 20). Returns the new GqlExtGroupEventsListGroupEventsResponse.",
+      "method": "POST",
+      "path": "/gql-ext#groupEvents",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "urlname",
+          "type": "string",
+          "location": "query",
+          "description": "Group URL slug (e.g. makers-tribe)",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "location": "query",
+          "description": "Event status (ACTIVE or PAST)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of events to return"
+        }
+      ]
+    },
+    {
+      "name": "gql-ext-group-search_search-groups",
+      "description": "Search public Meetup groups. Required: query. Optional: city, lat, lon (plus 2 more). Returns the new GqlExtGroupSearchSearchGroupsResponse.",
+      "method": "POST",
+      "path": "/gql-ext#groupSearch",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search keyword",
+          "required": true
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "location": "query",
+          "description": "City name to search near"
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude in decimal degrees"
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude in decimal degrees"
+        },
+        {
+          "name": "radius",
+          "type": "int",
+          "location": "query",
+          "description": "Search radius in miles"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum number of groups to return"
+        }
+      ]
+    }
+  ]
+}
