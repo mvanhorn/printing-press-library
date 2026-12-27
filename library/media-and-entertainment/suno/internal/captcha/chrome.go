@@ -17,8 +17,11 @@ package captcha
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net"
+	"os"
+	"path/filepath"
 	"time"
 
 	cdpbrowser "github.com/chromedp/cdproto/browser"
@@ -54,6 +57,35 @@ type chromedpBrowser struct {
 	runCtx      context.Context
 }
 
+// clearCrashRestore resets Chrome's crash flag in the profile's Preferences.
+// The CLI tears its managed Chrome down abruptly, which leaves exit_type at
+// "Crashed"; the next launch then opens on a "Restore pages?" bubble that
+// covers the page, so hCaptcha never loads and every solve times out.
+func clearCrashRestore(userDataDir string) {
+	if userDataDir == "" {
+		return
+	}
+	path := filepath.Join(userDataDir, "Default", "Preferences")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	var prefs map[string]any
+	if json.Unmarshal(raw, &prefs) != nil {
+		return
+	}
+	profile, ok := prefs["profile"].(map[string]any)
+	if !ok {
+		profile = map[string]any{}
+		prefs["profile"] = profile
+	}
+	profile["exit_type"] = "Normal"
+	profile["exited_cleanly"] = true
+	if out, err := json.Marshal(prefs); err == nil {
+		_ = os.WriteFile(path, out, 0o600)
+	}
+}
+
 // openBrowser reconnects to a running managed Chrome on opts.CDPPort, or
 // launches a new offscreen one bound to that port + opts.UserDataDir.
 func openBrowser(parent context.Context, opts Options, visible bool) (*chromedpBrowser, error) {
@@ -64,6 +96,7 @@ func openBrowser(parent context.Context, opts Options, visible bool) (*chromedpB
 		allocCtx, allocCancel = chromedp.NewRemoteAllocator(parent,
 			fmt.Sprintf("http://127.0.0.1:%d", opts.CDPPort))
 	} else {
+		clearCrashRestore(opts.UserDataDir)
 		execOpts := append(chromedp.DefaultExecAllocatorOptions[:],
 			chromedp.Flag("headless", false),
 			chromedp.UserDataDir(opts.UserDataDir),
@@ -72,6 +105,8 @@ func openBrowser(parent context.Context, opts Options, visible bool) (*chromedpB
 			chromedp.Flag("no-first-run", true),
 			chromedp.Flag("no-default-browser-check", true),
 			chromedp.Flag("disable-search-engine-choice-screen", true),
+			chromedp.Flag("hide-crash-restore-bubble", true),
+			chromedp.Flag("disable-session-crashed-bubble", true),
 		)
 		// Position once based on visibility: a visible solve sits at 0,0; a
 		// hidden one parks fully off-screen. (Previously set twice, with the
