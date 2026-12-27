@@ -420,6 +420,7 @@ func noticeBriefs(works []scWork) []workBrief {
 		out = append(out, workBrief{
 			Title: w.Title, Year: w.Year, DOI: w.DOI, CitedBy: w.CitedBy,
 			Abstract: abstract, AbstractTruncated: truncated,
+			Authors: w.Authors, Journal: w.Venue,
 			Notice: w.Notice, NoticeNote: w.Notice.Label(),
 		})
 	}

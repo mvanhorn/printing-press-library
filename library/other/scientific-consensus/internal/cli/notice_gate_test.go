@@ -126,6 +126,25 @@ func TestFilterNoticesDoesNotMutateInput(t *testing.T) {
 	}
 }
 
+// A notice stays citable: the study list keeps its bibliographic fields.
+func TestNoticeBriefsKeepCitationDetails(t *testing.T) {
+	_, excluded := filterNotices([]scWork{{
+		Title: "Correction: Vitamin D reduces fractures", Authors: []string{"A. One", "B. Two"},
+		Venue: "Bone", Year: 2021, DOI: "10.1000/x", CitedBy: 7, Abstract: "Table 2 was wrong.",
+	}})
+	got := noticeBriefs(excluded)
+	if len(got) != 1 {
+		t.Fatalf("got %d briefs, want 1", len(got))
+	}
+	b := got[0]
+	if strings.Join(b.Authors, "|") != "A. One|B. Two" || b.Journal != "Bone" {
+		t.Errorf("authors = %q, journal = %q: citation details were dropped", b.Authors, b.Journal)
+	}
+	if b.Year != 2021 || b.DOI != "10.1000/x" || b.CitedBy != 7 || b.Abstract != "Table 2 was wrong." {
+		t.Errorf("year, doi, citations or abstract were dropped: %+v", b)
+	}
+}
+
 func TestConsensusNoteNotices(t *testing.T) {
 	cases := []struct {
 		studyCount, retracted, notices, dropped int
