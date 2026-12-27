@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "generation-models-follow-suno-billing-list",
+  "applied_at": "2026-12-27",
+  "base_run_id": "20260528-222057",
+  "base_printing_press_version": "4.14.0",
+  "summary": "Generation model CLI names and mv wire keys must follow Suno's current billing model list, not a frozen snapshot from print time. A reprint must re-discover the live keys. The default generate model stays whatever the published CLI already uses unless a later change deliberately moves it. Captcha Chrome launches must also clear the managed profile's crash-restore flag and hide the restore-pages bubble so hCaptcha can load after an abrupt teardown.",
+  "reason": "Suno's billing endpoint dropped the older generation models; generate then failed with HTTP 403 for accounts that only have the current v6 family. The CLI's managed Chrome is torn down abruptly, which leaves the profile marked crashed, so the next launch opened a restore bubble that covered the page and every captcha solve timed out.",
+  "files": [
+    "internal/cli/suno_generate_types.go",
+    "internal/cli/suno_generate_types_test.go",
+    "internal/cli/suno_generate.go",
+    "internal/cli/suno_describe.go",
+    "internal/cli/suno_extend.go",
+    "internal/cli/suno_cover.go",
+    "internal/captcha/chrome.go",
+    "internal/captcha/chrome_crash_test.go"
+  ],
+  "validated_outcome": "TestResolveModel covers v6-mini and v6.1. TestClearCrashRestoreResetsExitType and TestClearCrashRestoreMissingFileIsNoop cover the captcha profile reset."
+}
