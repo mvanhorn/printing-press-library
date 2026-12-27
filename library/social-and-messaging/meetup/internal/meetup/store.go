@@ -9,9 +9,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/social-and-messaging/meetup/internal/cliutil"
 	_ "modernc.org/sqlite"
 )
 
@@ -21,23 +23,23 @@ type EventStore struct {
 	path string
 }
 
-// DefaultDBPath returns ~/.meetup-pp-cli/meetup.db (or $MEETUP_HOME/meetup.db).
+// DefaultDBPath resolves data-meetup.db inside the shared Printing Press data directory
+// so MEETUP_DATA_DIR, MEETUP_HOME, --home, and `local-data purge` all stay aligned.
 func DefaultDBPath(homeOverride string) (string, error) {
-	base := strings.TrimSpace(homeOverride)
-	if base == "" {
-		base = strings.TrimSpace(os.Getenv("MEETUP_HOME"))
-	}
-	if base == "" {
-		home, err := os.UserHomeDir()
+	var dataDir string
+	if strings.TrimSpace(homeOverride) != "" {
+		dataDir = filepath.Join(strings.TrimSpace(homeOverride), "data")
+	} else {
+		var err error
+		dataDir, err = cliutil.DataDir()
 		if err != nil {
 			return "", err
 		}
-		base = filepath.Join(home, ".meetup-pp-cli")
 	}
-	if err := os.MkdirAll(base, 0o700); err != nil {
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "meetup.db"), nil
+	return filepath.Join(dataDir, "data-meetup.db"), nil
 }
 
 // OpenEventStore opens (and initializes) the local Meetup SQLite database.
@@ -195,7 +197,7 @@ ON CONFLICT(id) DO UPDATE SET
 	fee_currency = excluded.fee_currency,
 	source_query = CASE WHEN excluded.source_query != '' THEN excluded.source_query ELSE meetup_events.source_query END,
 	last_seen_at = excluded.last_seen_at,
-	prev_date_time = CASE WHEN excluded.prev_date_time != '' THEN excluded.prev_date_time ELSE meetup_events.prev_date_time END,
+	prev_date_time = excluded.prev_date_time,
 	raw_json = excluded.raw_json
 `, e.ID, e.Title, e.Description, e.DateTime, e.EndTime, e.EventURL, e.EventType, e.Status,
 			vName, vAddr, vCity, gName, gSlug, feeAmt, feeCur, e.SourceQuery, firstSeen, now, prevDate, string(raw))
@@ -294,7 +296,18 @@ ORDER BY date_time ASC
 			report.Rescheduled = append(report.Rescheduled, se)
 		}
 	}
+	sortStoredEvents(report.NewEvents)
+	sortStoredEvents(report.Rescheduled)
 	return report, nil
+}
+
+func sortStoredEvents(events []StoredEvent) {
+	sort.Slice(events, func(i, j int) bool {
+		if cmp := CompareEventTime(events[i].DateTime, events[j].DateTime); cmp != 0 {
+			return cmp < 0
+		}
+		return events[i].ID < events[j].ID
+	})
 }
 
 // QueryLocalEvents searches locally synced upcoming events with optional text filter.
@@ -339,5 +352,6 @@ ORDER BY date_time ASC
 			PrevDateTime: prevDate,
 		})
 	}
+	sortStoredEvents(out)
 	return out, nil
 }

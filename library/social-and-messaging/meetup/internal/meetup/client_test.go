@@ -4,6 +4,8 @@ package meetup
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -162,6 +164,62 @@ func TestEventStoreSyncAndWatch(t *testing.T) {
 	}
 	if len(rep.Rescheduled) != 1 || rep.Rescheduled[0].ID != "317929582" {
 		t.Fatalf("unexpected Watch rescheduled events: %+v", rep.Rescheduled)
+	}
+
+	// Third sync with unchanged time B must clear prev_date_time so Watch does not repeat A -> B.
+	sum3, err := st.UpsertEvents(ctx, []Event{ev1Moved, ev2}, "Chennai", "founders")
+	if err != nil {
+		t.Fatalf("third UpsertEvents: %v", err)
+	}
+	if sum3.NewCount != 0 || sum3.RescheduledCount != 0 {
+		t.Fatalf("unexpected third sync summary: %+v", sum3)
+	}
+	rep3, err := st.Watch(ctx)
+	if err != nil {
+		t.Fatalf("Watch after unchanged sync: %v", err)
+	}
+	if len(rep3.Rescheduled) != 0 {
+		t.Fatalf("expected 0 rescheduled events after unchanged sync, got %+v", rep3.Rescheduled)
+	}
+}
+
+func TestDoGraphQLErrorAndNullData(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"data":null,"errors":[{"message":"service unavailable"}]}`))
+	}))
+	defer srv.Close()
+
+	c := NewClient()
+	c.Endpoint = srv.URL
+	var out map[string]any
+	err := c.doGraphQL(context.Background(), "query { event(id: \"1\") { id } }", nil, &out)
+	if err == nil || !strings.Contains(err.Error(), "service unavailable") {
+		t.Fatalf("expected graphql error for null data + errors, got %v", err)
+	}
+}
+
+func TestSortEventsByTimeCrossTimezone(t *testing.T) {
+	events := []Event{
+		{ID: "utc", DateTime: "2027-01-09T09:00:00Z"},
+		{ID: "ist", DateTime: "2027-01-09T10:00:00+05:30"}, // 04:30Z — earlier than 09:00Z
+	}
+	SortEventsByTime(events)
+	if events[0].ID != "ist" || events[1].ID != "utc" {
+		t.Fatalf("expected IST instant before UTC instant, got %+v", events)
+	}
+}
+
+func TestDefaultDBPathRespectsDataDir(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("MEETUP_DATA_DIR", tmp)
+	p, err := DefaultDBPath("")
+	if err != nil {
+		t.Fatalf("DefaultDBPath: %v", err)
+	}
+	want := filepath.Join(tmp, "data-meetup.db")
+	if p != want {
+		t.Fatalf("DefaultDBPath() = %q, want %q", p, want)
 	}
 }
 

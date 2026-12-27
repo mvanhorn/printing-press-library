@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -29,13 +30,58 @@ type Client struct {
 
 // NewClient constructs a Client with sensible timeouts.
 func NewClient() *Client {
+	return NewClientWithTimeout(20 * time.Second)
+}
+
+// NewClientWithTimeout constructs a Client using the caller's timeout when positive.
+func NewClientWithTimeout(timeout time.Duration) *Client {
+	if timeout <= 0 {
+		timeout = 20 * time.Second
+	}
 	return &Client{
 		Endpoint: DefaultEndpoint,
 		HTTPClient: &http.Client{
-			Timeout: 20 * time.Second,
+			Timeout: timeout,
 		},
 		UserAgent: DefaultUserAgent,
 	}
+}
+
+// ParseEventTime parses an RFC3339 event timestamp into a time.Time instant.
+func ParseEventTime(raw string) (time.Time, bool) {
+	if t, err := time.Parse(time.RFC3339, raw); err == nil {
+		return t, true
+	}
+	if t, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+		return t, true
+	}
+	return time.Time{}, false
+}
+
+// CompareEventTime compares two event timestamp strings by parsed instant, falling back to string order.
+func CompareEventTime(a, b string) int {
+	ta, oka := ParseEventTime(a)
+	tb, okb := ParseEventTime(b)
+	if oka && okb {
+		if ta.Before(tb) {
+			return -1
+		}
+		if ta.After(tb) {
+			return 1
+		}
+		return 0
+	}
+	return strings.Compare(a, b)
+}
+
+// SortEventsByTime sorts events chronologically by parsed timestamp instant.
+func SortEventsByTime(events []Event) {
+	sort.Slice(events, func(i, j int) bool {
+		if cmp := CompareEventTime(events[i].DateTime, events[j].DateTime); cmp != 0 {
+			return cmp < 0
+		}
+		return events[i].ID < events[j].ID
+	})
 }
 
 type Venue struct {
@@ -256,11 +302,24 @@ func (c *Client) doGraphQL(ctx context.Context, query string, variables map[stri
 	if err := json.Unmarshal(body, &env); err != nil {
 		return fmt.Errorf("decode meetup response: %w", err)
 	}
-	if len(env.Errors) > 0 && len(env.Data) == 0 {
-		return fmt.Errorf("meetup graphql error: %s", env.Errors[0].Message)
+	if len(env.Errors) > 0 {
+		msgs := make([]string, 0, len(env.Errors))
+		for _, ge := range env.Errors {
+			if ge.Message != "" {
+				msgs = append(msgs, ge.Message)
+			}
+		}
+		if len(msgs) == 0 {
+			return fmt.Errorf("meetup graphql returned errors")
+		}
+		return fmt.Errorf("meetup graphql error: %s", strings.Join(msgs, "; "))
 	}
-	if out != nil && len(env.Data) > 0 {
-		if err := json.Unmarshal(env.Data, out); err != nil {
+	trimmed := bytes.TrimSpace(env.Data)
+	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
+		return fmt.Errorf("meetup graphql returned empty data")
+	}
+	if out != nil {
+		if err := json.Unmarshal(trimmed, out); err != nil {
 			return fmt.Errorf("decode meetup data: %w", err)
 		}
 	}
@@ -357,6 +416,7 @@ query ($filter: EventSearchFilter!, $first: Int) {
       node {
         id
         title
+        description
         dateTime
         endTime
         eventUrl
@@ -583,6 +643,7 @@ query ($urlname: String!, $first: Int, $status: EventStatus) {
         node {
           id
           title
+          description
           dateTime
           endTime
           eventUrl

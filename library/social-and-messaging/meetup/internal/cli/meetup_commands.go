@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"sort"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -39,8 +38,25 @@ func registerMeetupCommands(root *cobra.Command, flags *rootFlags) {
 	addNovelCommandIfAbsent(root, newMeetupICSCmd(flags))
 }
 
-func newMeetupClient() *meetup.Client {
-	return meetup.NewClient()
+func newMeetupClient(flags *rootFlags) *meetup.Client {
+	var timeout time.Duration
+	if flags != nil {
+		timeout = flags.timeout
+	}
+	return meetup.NewClientWithTimeout(timeout)
+}
+
+func emitDryRunPreview(cmd *cobra.Command, flags *rootFlags, action string, details map[string]any) error {
+	payload := map[string]any{
+		"dry_run": true,
+		"action":  action,
+		"details": details,
+	}
+	if flags != nil && flags.asJSON {
+		return writeMeetupJSON(cmd.OutOrStdout(), payload, flags)
+	}
+	fmt.Fprintf(cmd.OutOrStdout(), "[dry-run] %s: %v (no network call or write performed)\n", action, details)
+	return nil
 }
 
 func parseCSVList(raw string) []string {
@@ -159,12 +175,29 @@ func newMeetupEventsCmd(flags *rootFlags) *cobra.Command {
 		Use:         "search",
 		Short:       "Search upcoming public Meetup events by keyword and location",
 		Example:     "  meetup-pp-cli events search --query founders --city Chennai --in-person --strict --days 21 --json",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
 			if strings.TrimSpace(query) == "" {
 				return fmt.Errorf("--query is required (e.g. --query founders)")
 			}
-			c := newMeetupClient()
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "events search", map[string]any{
+					"endpoint":  meetup.DefaultEndpoint,
+					"query":     query,
+					"city":      city,
+					"lat":       lat,
+					"lon":       lon,
+					"in_person": inPerson,
+					"online":    online,
+					"strict":    strict,
+					"category":  category,
+					"days":      days,
+				})
+			}
+			c := newMeetupClient(flags)
 			eventType := ""
 			if inPerson && !online {
 				eventType = "PHYSICAL"
@@ -249,9 +282,18 @@ func newMeetupEventsCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Get full details for a single Meetup event by numeric ID",
 		Example:     "  meetup-pp-cli events get 317929582 --json",
 		Args:        cobra.ExactArgs(1),
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			c := newMeetupClient()
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "events get", map[string]any{
+					"endpoint": meetup.DefaultEndpoint,
+					"event_id": args[0],
+				})
+			}
+			c := newMeetupClient(flags)
 			ev, err := c.GetEvent(cmd.Context(), args[0])
 			if err != nil {
 				return err
@@ -304,12 +346,24 @@ func newMeetupGroupsCmd(flags *rootFlags) *cobra.Command {
 		Use:         "search",
 		Short:       "Search public Meetup groups by keyword and location",
 		Example:     "  meetup-pp-cli groups search --query startup --city Chennai --json",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
 			if strings.TrimSpace(query) == "" {
 				return fmt.Errorf("--query is required (e.g. --query startup)")
 			}
-			c := newMeetupClient()
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "groups search", map[string]any{
+					"endpoint": meetup.DefaultEndpoint,
+					"query":    query,
+					"city":     city,
+					"lat":      lat,
+					"lon":      lon,
+				})
+			}
+			c := newMeetupClient(flags)
 			groups, geo, err := c.SearchGroups(cmd.Context(), meetup.SearchGroupsParams{
 				Query:  query,
 				City:   city,
@@ -345,9 +399,18 @@ func newMeetupGroupsCmd(flags *rootFlags) *cobra.Command {
 		Short:       "Get a Meetup group's profile by urlname",
 		Example:     "  meetup-pp-cli groups get makers-tribe --json",
 		Args:        cobra.ExactArgs(1),
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			c := newMeetupClient()
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "groups get", map[string]any{
+					"endpoint": meetup.DefaultEndpoint,
+					"urlname":  args[0],
+				})
+			}
+			c := newMeetupClient(flags)
 			g, _, err := c.GetGroupWithEvents(cmd.Context(), args[0], false, 1)
 			if err != nil {
 				return err
@@ -377,9 +440,20 @@ func newMeetupGroupsCmd(flags *rootFlags) *cobra.Command {
 		Short:       "List upcoming or past events for a Meetup group",
 		Example:     "  meetup-pp-cli groups events makers-tribe --in-person --json",
 		Args:        cobra.ExactArgs(1),
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			c := newMeetupClient()
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "groups events", map[string]any{
+					"endpoint":  meetup.DefaultEndpoint,
+					"urlname":   args[0],
+					"past":      past,
+					"in_person": inPerson,
+				})
+			}
+			c := newMeetupClient(flags)
 			g, events, err := c.GetGroupWithEvents(cmd.Context(), args[0], past, evLimit)
 			if err != nil {
 				return err
@@ -501,9 +575,7 @@ func fetchAgendaEvents(
 	for _, e := range seen {
 		out = append(out, e)
 	}
-	sort.Slice(out, func(i, j int) bool {
-		return out[i].DateTime < out[j].DateTime
-	})
+	meetup.SortEventsByTime(out)
 	return out, nil
 }
 
@@ -528,14 +600,30 @@ func newMeetupAgendaCmd(flags *rootFlags) *cobra.Command {
 		Use:         "agenda",
 		Short:       "Build a deduplicated, chronological digest across multiple keywords and groups",
 		Example:     "  meetup-pp-cli agenda --city Chennai --queries founders,business,marketing,ai --in-person --strict --days 21 --json",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "mcp:read-only-unless-flags": "save", "pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
 			qList := parseCSVList(queries)
 			gList := parseCSVList(groups)
 			if len(qList) == 0 && len(gList) == 0 {
 				return fmt.Errorf("provide --queries and/or --groups (e.g. --city Chennai --queries founders,marketing)")
 			}
-			c := newMeetupClient()
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "agenda", map[string]any{
+					"endpoint":  meetup.DefaultEndpoint,
+					"city":      city,
+					"queries":   qList,
+					"groups":    gList,
+					"in_person": inPerson,
+					"strict":    strict,
+					"category":  category,
+					"days":      days,
+					"save":      save,
+				})
+			}
+			c := newMeetupClient(flags)
 			events, err := fetchAgendaEvents(cmd.Context(), c, city, lat, lon, radius, qList, gList, parseCSVList(exclude), parseCSVList(category), inPerson, strict, days, limit)
 			if err != nil {
 				return err
@@ -609,16 +697,34 @@ func newMeetupSyncCmd(flags *rootFlags) *cobra.Command {
 	)
 
 	cmd := &cobra.Command{
-		Use:     "sync",
-		Short:   "Sync upcoming Meetup events into local SQLite for offline search and drift tracking",
-		Example: "  meetup-pp-cli sync --city Chennai --queries founders,business,marketing,ai --in-person --strict --days 21 --json",
+		Use:         "sync",
+		Short:       "Sync upcoming Meetup events into local SQLite for offline search and drift tracking",
+		Example:     "  meetup-pp-cli sync --city Chennai --queries founders,business,marketing,ai --in-person --strict --days 21 --json",
+		Annotations: map[string]string{"pp:data-source": "live"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDataSourceStrategy(flags, "live"); err != nil {
+				return err
+			}
 			qList := parseCSVList(queries)
 			gList := parseCSVList(groups)
 			if len(qList) == 0 && len(gList) == 0 {
 				return fmt.Errorf("provide --queries and/or --groups to sync")
 			}
-			c := newMeetupClient()
+			if flags.dryRun {
+				dbPath, _ := meetup.DefaultDBPath(flags.homePath)
+				return emitDryRunPreview(cmd, flags, "sync", map[string]any{
+					"endpoint":  meetup.DefaultEndpoint,
+					"db_path":   dbPath,
+					"city":      city,
+					"queries":   qList,
+					"groups":    gList,
+					"in_person": inPerson,
+					"strict":    strict,
+					"category":  category,
+					"days":      days,
+				})
+			}
+			c := newMeetupClient(flags)
 			events, err := fetchAgendaEvents(cmd.Context(), c, city, lat, lon, radius, qList, gList, parseCSVList(exclude), parseCSVList(category), inPerson, strict, days, limit)
 			if err != nil {
 				return err
@@ -664,11 +770,17 @@ func newMeetupWatchCmd(flags *rootFlags) *cobra.Command {
 		Use:         "watch",
 		Short:       "Show newly added and rescheduled events since the previous local sync",
 		Example:     "  meetup-pp-cli watch --json",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDataSourceStrategy(flags, "local"); err != nil {
+				return err
+			}
 			dbPath, err := meetup.DefaultDBPath(flags.homePath)
 			if err != nil {
 				return err
+			}
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "watch", map[string]any{"db_path": dbPath})
 			}
 			st, err := meetup.OpenEventStore(dbPath)
 			if err != nil {
@@ -710,11 +822,21 @@ func newMeetupLocalCmd(flags *rootFlags) *cobra.Command {
 		Use:         "local",
 		Short:       "Query locally synced Meetup events offline from SQLite",
 		Example:     "  meetup-pp-cli local --query founders --in-person --json",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "pp:data-source": "local"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := validateDataSourceStrategy(flags, "local"); err != nil {
+				return err
+			}
 			dbPath, err := meetup.DefaultDBPath(flags.homePath)
 			if err != nil {
 				return err
+			}
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "local", map[string]any{
+					"db_path":   dbPath,
+					"query":     query,
+					"in_person": inPerson,
+				})
 			}
 			st, err := meetup.OpenEventStore(dbPath)
 			if err != nil {
@@ -758,8 +880,27 @@ func newMeetupICSCmd(flags *rootFlags) *cobra.Command {
 		Use:         "ics",
 		Short:       "Export Meetup events (live or locally synced) to iCalendar (.ics) format",
 		Example:     "  meetup-pp-cli ics --local --in-person --out chennai-meetups.ics",
-		Annotations: map[string]string{"mcp:read-only": "true"},
+		Annotations: map[string]string{"mcp:read-only": "true", "mcp:read-only-unless-flags": "out"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if localOnly {
+				if err := validateDataSourceStrategy(flags, "local"); err != nil {
+					return err
+				}
+			} else {
+				if err := validateDataSourceStrategy(flags, "live"); err != nil {
+					return err
+				}
+			}
+			if flags.dryRun {
+				return emitDryRunPreview(cmd, flags, "ics", map[string]any{
+					"local":     localOnly,
+					"city":      city,
+					"queries":   queries,
+					"query":     query,
+					"in_person": inPerson,
+					"out":       outFile,
+				})
+			}
 			var events []meetup.Event
 			if localOnly {
 				dbPath, err := meetup.DefaultDBPath(flags.homePath)
@@ -786,7 +927,7 @@ func newMeetupICSCmd(flags *rootFlags) *cobra.Command {
 				if len(qList) == 0 {
 					return fmt.Errorf("pass --local or --city + --queries")
 				}
-				c := newMeetupClient()
+				c := newMeetupClient(flags)
 				var err error
 				events, err = fetchAgendaEvents(cmd.Context(), c, city, 0, 0, 25, qList, nil, nil, nil, inPerson, false, days, 20)
 				if err != nil {
