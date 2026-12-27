@@ -13913,9 +13913,9 @@
       "path": "library/productivity/granola",
       "release": {
         "cli_name": "granola-pp-cli",
-        "version": "2026.12.5",
-        "released_at": "2026-12-26T10:04:35Z",
-        "source_commit": "cdaf251785d3fc93939f8368eb5b0d393c0f8589"
+        "version": "2026.12.6",
+        "released_at": "2026-12-27T10:00:15Z",
+        "source_commit": "79ea1cee57dedf9c8a20030685467769e09f0918"
       },
       "printer": "dstevens",
       "printer_name": "Damien Stevens",
@@ -19633,6 +19633,12 @@
         "Export live or locally synced Meetup events to a standard RFC 5545 .ics calendar file."
       ],
       "path": "library/social-and-messaging/meetup",
+      "release": {
+        "cli_name": "meetup-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-27T10:00:15Z",
+        "source_commit": "79ea1cee57dedf9c8a20030685467769e09f0918"
+      },
       "printer": "praburajasekaran",
       "printer_name": "praburajasekaran",
       "creator": {
@@ -37936,9 +37942,9 @@
       "path": "library/other/ynab",
       "release": {
         "cli_name": "ynab-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-27T10:00:15Z",
+        "source_commit": "79ea1cee57dedf9c8a20030685467769e09f0918"
       },
       "printer": "mikesnowbie",
       "printer_name": "Mike Snow",
