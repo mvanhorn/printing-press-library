@@ -1,0 +1,192 @@
+// Copyright 2026 praburajasekaran and contributors. Licensed under Apache-2.0. See LICENSE.
+
+package meetup
+
+import (
+	"context"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestIsLikelyOnline(t *testing.T) {
+	cases := []struct {
+		name string
+		ev   Event
+		want bool
+	}{
+		{
+			name: "real physical event",
+			ev: Event{
+				Title:     "Founders Connect - Third Edition",
+				EventType: "PHYSICAL",
+				Venue:     &Venue{Name: "Makers Tribe", City: "Chennai"},
+			},
+			want: false,
+		},
+		{
+			name: "tagged online",
+			ev: Event{
+				Title:     "AI Builder Roundtable",
+				EventType: "ONLINE",
+			},
+			want: true,
+		},
+		{
+			name: "fake physical with online in title",
+			ev: Event{
+				Title:     "Primewise Founders Club - Chennai (Online)",
+				EventType: "PHYSICAL",
+			},
+			want: true,
+		},
+		{
+			name: "fake physical with zoom venue",
+			ev: Event{
+				Title:     "Startup Pitch Night",
+				EventType: "PHYSICAL",
+				Venue:     &Venue{Name: "https://zoom.us/j/12345"},
+			},
+			want: true,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := IsLikelyOnline(tc.ev); got != tc.want {
+				t.Fatalf("IsLikelyOnline() = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestMatchesExclude(t *testing.T) {
+	ev := Event{
+		Title: "Chennaipy Python Workshop",
+		Group: &Group{Name: "Chennai Python Group"},
+	}
+	if !MatchesExclude(ev, []string{"kubernetes", "python"}) {
+		t.Fatal("expected python exclude to match")
+	}
+	if MatchesExclude(ev, []string{"kubernetes", "women-only"}) {
+		t.Fatal("expected non-matching excludes to return false")
+	}
+}
+
+func TestMatchesQueryStrictAndCategories(t *testing.T) {
+	founders := Event{
+		Title: "Founders Connect - Third Edition",
+		Group: &Group{
+			Name:          "Makers Tribe",
+			TopicCategory: &TopicCategory{ID: "405", Name: "Career & Business", URLKey: "career-business"},
+		},
+	}
+	poker := Event{
+		Title: "Texas Holdem",
+		Group: &Group{
+			Name:          "Chennai Poker House Game",
+			TopicCategory: &TopicCategory{ID: "535", Name: "Games", URLKey: "games"},
+		},
+	}
+
+	if !MatchesQueryStrict(founders, "founders") {
+		t.Fatal("expected founders event to match strict query")
+	}
+	if MatchesQueryStrict(poker, "founders") {
+		t.Fatal("expected poker backfill event to fail strict query")
+	}
+	if !MatchesCategories(founders, []string{"Career & Business", "Technology"}) {
+		t.Fatal("expected Career & Business category to match")
+	}
+	if MatchesCategories(poker, []string{"Career & Business", "Technology"}) {
+		t.Fatal("expected Games category not to match Career & Business")
+	}
+}
+
+func TestEventStoreSyncAndWatch(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "meetup.db")
+	st, err := OpenEventStore(dbPath)
+	if err != nil {
+		t.Fatalf("OpenEventStore: %v", err)
+	}
+	defer st.Close()
+
+	ctx := context.Background()
+	ev1 := Event{
+		ID:        "317929582",
+		Title:     "Founders Connect - Third Edition",
+		DateTime:  "2027-01-08T18:30:00+05:30",
+		EndTime:   "2027-01-08T20:00:00+05:30",
+		EventURL:  "https://www.meetup.com/makers-tribe/events/317929582/",
+		EventType: "PHYSICAL",
+		Status:    "ACTIVE",
+		Venue:     &Venue{Name: "Makers Tribe", City: "Chennai"},
+		Group:     &Group{ID: "31607356", Name: "Makers Tribe", URLName: "makers-tribe"},
+	}
+
+	sum1, err := st.UpsertEvents(ctx, []Event{ev1}, "Chennai", "founders")
+	if err != nil {
+		t.Fatalf("first UpsertEvents: %v", err)
+	}
+	if sum1.NewCount != 1 || sum1.RescheduledCount != 0 {
+		t.Fatalf("unexpected first sync summary: %+v", sum1)
+	}
+
+	// Second sync reschedules ev1 and adds ev2
+	ev1Moved := ev1
+	ev1Moved.DateTime = "2027-01-09T18:30:00+05:30"
+	ev2 := Event{
+		ID:        "317930265",
+		Title:     "Freelancers Get Together",
+		DateTime:  "2027-01-09T18:00:00+05:30",
+		EventURL:  "https://www.meetup.com/makers-tribe/events/317930265/",
+		EventType: "PHYSICAL",
+		Status:    "ACTIVE",
+		Venue:     &Venue{Name: "Takaro Turf", City: "Chennai"},
+	}
+
+	sum2, err := st.UpsertEvents(ctx, []Event{ev1Moved, ev2}, "Chennai", "founders")
+	if err != nil {
+		t.Fatalf("second UpsertEvents: %v", err)
+	}
+	if sum2.NewCount != 1 || sum2.RescheduledCount != 1 {
+		t.Fatalf("unexpected second sync summary: %+v", sum2)
+	}
+
+	rep, err := st.Watch(ctx)
+	if err != nil {
+		t.Fatalf("Watch: %v", err)
+	}
+	if len(rep.NewEvents) != 1 || rep.NewEvents[0].ID != "317930265" {
+		t.Fatalf("unexpected Watch new events: %+v", rep.NewEvents)
+	}
+	if len(rep.Rescheduled) != 1 || rep.Rescheduled[0].ID != "317929582" {
+		t.Fatalf("unexpected Watch rescheduled events: %+v", rep.Rescheduled)
+	}
+}
+
+func TestFormatICS(t *testing.T) {
+	ics := FormatICS([]Event{
+		{
+			ID:        "317929582",
+			Title:     "Founders Connect, Edition 3",
+			DateTime:  "2027-01-08T18:30:00+05:30",
+			EndTime:   "2027-01-08T20:00:00+05:30",
+			EventURL:  "https://www.meetup.com/makers-tribe/events/317929582/",
+			EventType: "PHYSICAL",
+			Venue:     &Venue{Name: "Makers Tribe", City: "Chennai"},
+		},
+	}, "Chennai Meetups")
+
+	for _, want := range []string{
+		"BEGIN:VCALENDAR",
+		"UID:meetup-317929582@meetup-pp-cli",
+		"SUMMARY:Founders Connect\\, Edition 3",
+		"LOCATION:Makers Tribe\\, Chennai",
+		"END:VCALENDAR",
+	} {
+		if !strings.Contains(ics, want) {
+			t.Fatalf("ICS missing %q:\n%s", want, ics)
+		}
+	}
+}
