@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.6 - 2026-12-27
+
+- fix(granola): keep meeting times and combine notes that share a meeting (#2717).
+
 ## 2026.12.5 - 2026-12-26
 
 - fix(granola): store each meeting once when both sync paths run (#2716).
