@@ -5,6 +5,7 @@ package granola
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -189,6 +190,48 @@ func seedDuplicate(t *testing.T, db *sql.DB, sessionSegments, noteSegments int) 
 	}
 	for i := 0; i < noteSegments; i++ {
 		exec(`INSERT INTO transcript_segments(meeting_id,idx,source,text,speaker_name,row_source) VALUES (?,?,'microphone',?,'Ada Placeholder','api')`, planningNote, i, fmt.Sprintf("note line %d", i))
+	}
+}
+
+func TestNoteWithoutCalendarEventKeepsTheDocumentsMeetingTimes(t *testing.T) {
+	const start, end = "2026-07-01T15:00:00Z", "2026-07-01T16:00:00Z"
+	editedLater := planningAPINote(t)
+	editedLater.CalendarEvent = nil
+	editedLater.CreatedAt, editedLater.UpdatedAt = "2026-07-01T14:55:00Z", "2026-07-04T09:00:00Z"
+
+	for _, order := range []string{"SA", "ASA"} {
+		t.Run(order, func(t *testing.T) {
+			db := openTestDB(t)
+			for _, path := range order {
+				if path == 'A' {
+					syncNotes(t, db, editedLater)
+					continue
+				}
+				cache := cacheWithTranscript(planningDoc, 3)
+				cache.Documents[planningDoc] = Document{
+					ID: planningDoc, Title: "Quarterly planning sync",
+					CreatedAt: "2026-07-01T14:55:00Z", UpdatedAt: "2026-07-01T16:01:00Z",
+					GoogleCalendarEvent: &GoogleCalendarEvent{
+						Start: json.RawMessage(`{"dateTime":"` + start + `"}`),
+						End:   json.RawMessage(`{"dateTime":"` + end + `"}`),
+					},
+				}
+				if _, err := SyncFromCache(context.Background(), db, cache); err != nil {
+					t.Fatalf("cache sync: %v", err)
+				}
+			}
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='`+start+`' AND ended_at='`+end+`'`, 1, "a later edit of the note changed the meeting's times")
+
+			startOnly := editedLater
+			startOnly.CalendarEvent = &APICalendarEvent{ScheduledStartTime: "2026-07-02T15:00:00Z"}
+			syncNotes(t, db, startOnly)
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='`+start+`' AND ended_at='`+end+`'`, 1, "half a calendar window was mixed with the document's")
+
+			moved := editedLater
+			moved.CalendarEvent = &APICalendarEvent{ScheduledStartTime: "2026-07-02T15:00:00Z", ScheduledEndTime: "2026-07-02T15:30:00Z"}
+			syncNotes(t, db, moved)
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE started_at='2026-07-02T15:00:00Z' AND ended_at='2026-07-02T15:30:00Z'`, 1, "a rescheduled calendar event was ignored")
+		})
 	}
 }
 
@@ -471,6 +514,54 @@ func TestMeetingSyncStillHasIsNotDeletedByReconcile(t *testing.T) {
 			assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, 3, "transcript segments")
 		})
 	}
+}
+
+// Two public notes can point at one document. What one of them lacks is not a
+// removal, whichever is fetched last.
+func TestTwoNotesOfOneMeetingAreCombined(t *testing.T) {
+	full := planningAPINote(t)
+	typed := "Owner follow-up: send the milestone sheet."
+	full.PrivateNotesText, full.PrivateNotesMarkdown = &typed, &typed
+	empty := ""
+	bare := APINote{
+		ID: reviewNote, WebURL: full.WebURL, Title: full.Title, CreatedAt: full.CreatedAt, UpdatedAt: full.UpdatedAt,
+		PrivateNotesText: &empty, PrivateNotesMarkdown: &empty,
+		Attendees:        []APIPerson{{Name: "Cy Example", Email: "cy@example.com"}},
+		FolderMembership: []APIMembership{{ID: "fol_second_note", Name: "Second folder"}},
+		Transcript:       full.Transcript[:1],
+	}
+	for name, notes := range map[string][]APINote{
+		"full note last": {bare, full},
+		"bare note last": {full, bare},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db := openTestDB(t)
+			for range 2 {
+				for _, n := range notes {
+					syncNotes(t, db, n)
+				}
+			}
+			assertCount(t, db, `SELECT COUNT(*) FROM meetings WHERE notes_plain='`+typed+`' AND notes_markdown='`+typed+`'`, 1, "typed notes")
+			assertCount(t, db, `SELECT COUNT(*) FROM attendees WHERE email IN ('bo@example.com','cy@example.com')`, 2, "attendees of both notes")
+			assertCount(t, db, `SELECT COUNT(*) FROM folder_memberships WHERE folder_id='fol_second_note'`, 1, "folder of the second note")
+			assertCount(t, db, `SELECT COUNT(*) > 1 FROM folder_memberships`, 1, "folders of the first note")
+			assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, len(full.Transcript), "the longer transcript")
+		})
+	}
+}
+
+func TestTranscriptOfAMeetingWithTwoNotesGoesWhenBothAreGone(t *testing.T) {
+	db := openTestDB(t)
+	second := planningAPINote(t)
+	second.ID, second.Transcript = reviewNote, nil
+	syncNotes(t, db, planningAPINote(t))
+	syncNotes(t, db, second)
+	assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, 3, "transcript segments")
+
+	if _, err := ReconcileMissingAPINotes(context.Background(), db, map[string]struct{}{}); err != nil {
+		t.Fatalf("ReconcileMissingAPINotes: %v", err)
+	}
+	assertCount(t, db, `SELECT COUNT(*) FROM transcript_segments`, 0, "a removed meeting's transcript is still readable")
 }
 
 func TestReconcileNeedsEveryNoteOfAMeetingToBeGone(t *testing.T) {

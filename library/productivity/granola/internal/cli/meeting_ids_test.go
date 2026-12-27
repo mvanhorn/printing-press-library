@@ -299,22 +299,22 @@ func TestAutoRefreshRepairsOldStoreInSteps(t *testing.T) {
 }
 
 func TestOneUnreadableNoteDoesNotStopTheRepair(t *testing.T) {
-	const newest = "not_SyntheticNote03" // asked first
+	const unreadable = "not_SyntheticNote03"
 	for _, tc := range []struct {
 		name  string
 		spoil func(*publicAPI)
 		again int // requests a second run makes
 	}{
-		{"gone", func(a *publicAPI) { delete(a.details, newest) }, 0},
-		{"forbidden", func(a *publicAPI) { a.status = map[string]int{newest: http.StatusForbidden} }, 0},
-		{"rejected", func(a *publicAPI) { a.status = map[string]int{newest: http.StatusBadRequest} }, 0},
-		{"garbled answer", func(a *publicAPI) { a.details[newest] = `{"id":7}` }, 1},
+		{"gone", func(a *publicAPI) { delete(a.details, unreadable) }, 0},
+		{"forbidden", func(a *publicAPI) { a.status = map[string]int{unreadable: http.StatusForbidden} }, 0},
+		{"rejected", func(a *publicAPI) { a.status = map[string]int{unreadable: http.StatusBadRequest} }, 0},
+		{"garbled answer", func(a *publicAPI) { a.details[unreadable] = `{"id":7}` }, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			api := &publicAPI{}
 			newIdentityEnv(t, api)
 			db := seedOldStore(t, api, 3)
-			readable := api.details[newest]
+			readable := api.details[unreadable]
 			tc.spoil(api)
 
 			mustRunRoot(t, "sync-api", "--since", "1d")
@@ -326,10 +326,31 @@ func TestOneUnreadableNoteDoesNotStopTheRepair(t *testing.T) {
 				t.Errorf("requests of a second run = %v, want %d", got, tc.again)
 			}
 
-			api.details[newest], api.status, api.listed = readable, nil, []string{newest}
+			api.details[unreadable], api.status, api.listed = readable, nil, []string{unreadable}
 			mustRunRoot(t, "sync-api", "--since", "1d")
 			assertQueryCount(t, db, `SELECT COUNT(*) FROM meetings`, 3)
 		})
+	}
+}
+
+// The repair gives up after three failures. Notes that fail every time must not
+// use those up in every run and keep it from the rest.
+func TestNotesThatAlwaysFailDoNotBlockTheRepair(t *testing.T) {
+	api := &publicAPI{}
+	newIdentityEnv(t, api)
+	db := seedOldStore(t, api, 6)
+	for _, note := range []string{"not_SyntheticNote04", "not_SyntheticNote05", "not_SyntheticNote06"} {
+		api.details[note] = `{"id":"` + note + `","title":0}`
+	}
+	left := -1
+	for run := 0; run < 100 && left != 3; run++ {
+		mustRunRoot(t, "sync-api", "--since", "1d")
+		if err := db.QueryRow(`SELECT COUNT(*) FROM meetings WHERE id LIKE 'not%'`).Scan(&left); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if left != 3 {
+		t.Errorf("%d duplicates left, want only the 3 whose notes cannot be read", left)
 	}
 }
 

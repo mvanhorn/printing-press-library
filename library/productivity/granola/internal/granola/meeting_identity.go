@@ -86,9 +86,10 @@ func lookupID(ctx context.Context, q rowQuerier, query, id string) (string, erro
 }
 
 // UnlinkedNoteIDs lists live meetings stored under a public note id whose
-// document id was never looked up, newest first. Versions before the alias
-// table left one for every meeting `sync` had also stored. limit <= 0 means
-// all of them.
+// document id was never looked up. Versions before the alias table left one for
+// every meeting `sync` had also stored. limit <= 0 means all of them. The order
+// is random because the caller gives up after a few failures: in a fixed order,
+// notes that always fail would keep it from ever reaching the others.
 func UnlinkedNoteIDs(ctx context.Context, db *sql.DB, limit int) ([]string, error) {
 	if limit <= 0 {
 		limit = -1
@@ -96,7 +97,7 @@ func UnlinkedNoteIDs(ctx context.Context, db *sql.DB, limit int) ([]string, erro
 	rows, err := db.QueryContext(ctx, `SELECT id FROM meetings
 		WHERE id LIKE 'not\_%' ESCAPE '\' AND COALESCE(deleted_at,'') = ''
 		AND id NOT IN (SELECT alias_id FROM meeting_aliases)
-		ORDER BY created_at DESC, id LIMIT ?`, limit)
+		ORDER BY random() LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list unlinked notes: %w", err)
 	}
@@ -161,10 +162,12 @@ func mergeMeeting(ctx context.Context, tx *sql.Tx, note, doc string, keepNotes b
 		return nil
 	}
 
-	// Older versions labelled session transcripts 'api'. Until this link the
-	// public API never wrote under the document id, so any such row is one.
-	if err := exec(`UPDATE transcript_segments SET row_source = ? WHERE meeting_id = ? AND row_source = ?`,
-		RowSourceSession, doc, RowSourceAPI); err != nil {
+	// Older versions labelled session transcripts 'api'. Before a document's
+	// first link the public API never wrote under its id, so any such row is one.
+	// With a second note linked, the rows can be the first note's own.
+	if err := exec(`UPDATE transcript_segments SET row_source = ? WHERE meeting_id = ? AND row_source = ?
+		AND (SELECT COUNT(*) FROM meeting_aliases WHERE meeting_id = ?) = 1`,
+		RowSourceSession, doc, RowSourceAPI, doc); err != nil {
 		return false, err
 	}
 	noteCopy, err := storedTranscript(ctx, tx, note, "")
@@ -221,6 +224,17 @@ func mergeMeeting(ctx context.Context, tx *sql.Tx, note, doc string, keepNotes b
 	}
 	n, err := removed.RowsAffected()
 	return n > 0, err
+}
+
+// severalNotes reports whether more than one public note points at a meeting.
+// Each note's detail then describes only part of what is stored, so a value it
+// lacks is not a removal.
+func severalNotes(ctx context.Context, tx *sql.Tx, meetingID string) (bool, error) {
+	var several bool
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) > 1 FROM meeting_aliases WHERE meeting_id = ?`, meetingID).Scan(&several); err != nil {
+		return false, fmt.Errorf("count notes of %s: %w", meetingID, err)
+	}
+	return several, nil
 }
 
 // knownToBothPaths reports whether `sync` and `sync-api` have each stored this
