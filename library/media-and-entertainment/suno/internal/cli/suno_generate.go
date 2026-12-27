@@ -128,7 +128,7 @@ description-driven (non-custom) generation, use the 'generate describe' command 
 	cmd.Flags().StringVar(&exclude, "exclude", "", "Styles to exclude from the generation (comma-separated; sent as negative_tags)")
 	cmd.Flags().StringVar(&lyrics, "lyrics", "", "Lyrics for the song")
 	cmd.Flags().StringVar(&lyricsFile, "lyrics-file", "", "Read lyrics from this file")
-	cmd.Flags().StringVar(&model, "model", defaultGenerateModel, "Model: v5.5, v5, v4.5+, v4.5, v4, v3.5, v3, v2")
+	cmd.Flags().StringVar(&model, "model", defaultGenerateModel, "Model: v6.1, v6.1-wild, v6, v6-wild, v6-mini, v5.5, v5, v4.5+, v4.5, v4, v3.5, v3, v2")
 	cmd.Flags().StringVar(&vocal, "vocal", "", "Vocal preference: male or female (appended to tags)")
 	cmd.Flags().IntVar(&weirdness, "weirdness", 0, "Weirdness/creativity 0-100 (control_sliders.weirdness_constraint)")
 	cmd.Flags().IntVar(&styleInfluence, "style-influence", 0, "Style influence 0-100 (control_sliders.style_weight)")
