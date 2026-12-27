@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "scientific-consensus",
   "cli_name": "scientific-consensus-pp-cli",
-  "version": "2026.12.6",
-  "released_at": "2026-12-26T09:55:43Z",
-  "source_commit": "9fa055c4e763452db2e9d9f279ba12a04e4141c1",
+  "version": "2026.12.7",
+  "released_at": "2026-12-27T09:59:17Z",
+  "source_commit": "6adfbab2e7fdf8772420171946b09a9960f22cae",
   "printing_press_version": "4.24.0",
   "run_id": "20260620-165352-e55cec69",
   "changes": [
     {
-      "title": "fix(scientific-consensus): read the stance from the reported findings",
-      "pr": 2709,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2709",
-      "commit": "9fa055c4e763452db2e9d9f279ba12a04e4141c1"
+      "title": "fix(scientific-consensus): do not read an open-question title as a finding",
+      "pr": 2722,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2722",
+      "commit": "6adfbab2e7fdf8772420171946b09a9960f22cae"
     }
   ]
 }
