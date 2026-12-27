@@ -11,7 +11,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "6dca190aafaba3516b0c462a70985db1dd5a2a9fd1bedd2161b65c5d9cde0183",
+  "source_fingerprint": "67fb766e5b7068cd926d05150e8a8f335925c57184f79066c9eeccc1abef6ad6",
   "source_files": {
     "cmd/meetup-pp-cli/main.go": "2e0938e57663b1413f164ee43fa2cf34b76a4d48003c145f873be0a67665b332",
     "cmd/meetup-pp-mcp/http_auth_test.go": "fae0703c87b0dc83a43a3359c57eeee4ea27070bea0a952706c87606578bf809",
@@ -36,7 +36,7 @@
     "internal/cli/learnings_stats.go": "88d9f613a002d26a387e32ae797a718bf8c6abdc5e0d4355dfd00d68f522ee3e",
     "internal/cli/learnings_stats_test.go": "682608edfc9ac03393c7b52446d494ccb8c6aa55ef8b08148b224661f99d58ac",
     "internal/cli/local_data.go": "f1f117f7fb7ac06e4d0d1dad970bee808eccf87ec530ac02988ad78a789ce48f",
-    "internal/cli/meetup_commands.go": "1c7b22991aca7a3ab8affc5528893a3c68f3dfc72a54b43f25c61144555d48c8",
+    "internal/cli/meetup_commands.go": "283b05b46841a11b864eeb64161b946192ec5feea6dfff3b694c427143357191",
     "internal/cli/pagecursor.go": "d3a35785b9d22a79371beb9a8371e5ffecbff5c5a9b23d87c52ff048214276a3",
     "internal/cli/platform_cli_test.go": "7ded6f09052489ca35d7ab81855c9cd01f37013e5ea4bc066d52c7e1270ca47f",
     "internal/cli/platform_client.go": "3393fd91ac3216c116f6756383538f3a718afd2f3c7bbcf45c6925290cd542b6",
@@ -52,7 +52,7 @@
     "internal/cli/promoted_gql-ext-group-events.go": "7113d4af0e470136980f4113291e1c904c39e471f12ef5ee23d05c608f54a2e7",
     "internal/cli/promoted_gql-ext-group-search.go": "0cc7114e3b11e5ca80df9c36b12a3fe44a58bac14b3d8ba36804ceef6f4fec03",
     "internal/cli/resource_paths.go": "13192c0643cc671ccb05ad42a07ab7e1aa6554c38893e8d26fa291dd90a27b1a",
-    "internal/cli/root.go": "72c2b72b52843746279b8307135151f760d0914f85928428e20de8373d269d12",
+    "internal/cli/root.go": "eef64f267f868825da36c98655462c8889197d311d2df2c61afdee250c06d89f",
     "internal/cli/root_test.go": "9bbd5b8a8e3367862fd502a9ce818700f9ec8d23fe773e6b23c36e96b90bcb1c",
     "internal/cli/tail.go": "88cf206272961ee35ca3eb3bd6a29712ccc4cd7a822e40817a028220218e7ebf",
     "internal/cli/teach.go": "bcea0a03ac293db5c0d349e19d0580a56468122c91d446ae23d2dde318f004f9",
@@ -161,7 +161,7 @@
     "internal/meetup/client.go": "cc7293c94e1beda2c929c37b636e5a16ada00721d13b30eddbfd445c2991b0ac",
     "internal/meetup/client_test.go": "e901731a8a6eb1889a239d481334e665548501b708a23e809dc3bcdcb060ffe7",
     "internal/meetup/ics.go": "580f6a3a969bf25e5636794e96bf56dd1c5b0bdfba853f9b4abde1b7fcece4c9",
-    "internal/meetup/store.go": "e8e0e2ada3a427d7a2b1fad9c1f51f663bbbe06aaa214d26d58643ec666dc7e8",
+    "internal/meetup/store.go": "4c3b8f718c38d09fbf889082fa99325bbff7b134a0e70ff4846e464d9248af66",
     "internal/platform/conformance_test.go": "93048c611eb3c00ddf33c303e31a845f18fde419b7a2dd61c181e0c454102407",
     "internal/platform/doctor.go": "a4c201843db22e9044026a16cbf26bbff4c959b3f8fc2ef8e8cc7a0f423ebf5c",
     "internal/platform/gate.go": "454b5495fccd678b148f8ce2ca58ce1babbf859797f23a515106f352ad5d7069",

@@ -321,6 +321,15 @@ func sortStoredEvents(events []StoredEvent) {
 
 // QueryLocalEvents searches locally synced upcoming events with optional text filter.
 func (s *EventStore) QueryLocalEvents(ctx context.Context, textFilter string, inPersonOnly bool) ([]StoredEvent, error) {
+	var keywords []string
+	if strings.TrimSpace(textFilter) != "" {
+		keywords = []string{strings.TrimSpace(textFilter)}
+	}
+	return s.QueryLocalEventsMulti(ctx, keywords, inPersonOnly)
+}
+
+// QueryLocalEventsMulti searches locally synced upcoming events matching any of the provided keywords.
+func (s *EventStore) QueryLocalEventsMulti(ctx context.Context, keywords []string, inPersonOnly bool) ([]StoredEvent, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT raw_json, first_seen_at, last_seen_at, prev_date_time
 FROM meetup_events
@@ -331,7 +340,12 @@ ORDER BY date_time ASC
 	}
 	defer rows.Close()
 
-	needle := strings.ToLower(strings.TrimSpace(textFilter))
+	needles := make([]string, 0, len(keywords))
+	for _, kw := range keywords {
+		if n := strings.ToLower(strings.TrimSpace(kw)); n != "" {
+			needles = append(needles, n)
+		}
+	}
 	out := []StoredEvent{}
 	for rows.Next() {
 		var raw, firstSeen, lastSeen, prevDate string
@@ -345,12 +359,19 @@ ORDER BY date_time ASC
 		if inPersonOnly && IsLikelyOnline(e) {
 			continue
 		}
-		if needle != "" {
+		if len(needles) > 0 {
 			hay := strings.ToLower(e.Title + " " + e.Description + " " + e.VenueSummary())
 			if e.Group != nil {
 				hay += " " + strings.ToLower(e.Group.Name)
 			}
-			if !strings.Contains(hay, needle) {
+			matched := false
+			for _, needle := range needles {
+				if strings.Contains(hay, needle) {
+					matched = true
+					break
+				}
+			}
+			if !matched {
 				continue
 			}
 		}

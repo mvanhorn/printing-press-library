@@ -593,8 +593,29 @@ func commandMayWriteStore(cmd *cobra.Command) bool {
 		return false
 	}
 	ann := cmd.Annotations
-	if ann["mcp:read-only"] == "true" {
+	if ann["mcp:read-only"] == "true" || ann["pp:no-store-write"] == "true" {
 		return false
+	}
+	if raw := strings.TrimSpace(ann["mcp:read-only-unless-flags"]); raw != "" {
+		anyWriteFlag := false
+		for _, part := range strings.FieldsFunc(raw, func(r rune) bool {
+			return r == ',' || r == ';' || r == ' ' || r == '\t'
+		}) {
+			name := strings.TrimPrefix(strings.TrimSpace(part), "--")
+			if name == "" {
+				continue
+			}
+			if f := cmd.Flags().Lookup(name); f != nil && f.Changed {
+				val := strings.ToLower(strings.TrimSpace(f.Value.String()))
+				if val != "" && val != "false" {
+					anyWriteFlag = true
+					break
+				}
+			}
+		}
+		if !anyWriteFlag {
+			return false
+		}
 	}
 	if ann["pp:parent-group"] == "true" || ann["pp:api-resource"] == "true" {
 		return false

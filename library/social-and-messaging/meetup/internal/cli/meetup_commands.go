@@ -883,7 +883,7 @@ func newMeetupICSCmd(flags *rootFlags) *cobra.Command {
 		Use:         "ics",
 		Short:       "Export Meetup events (live or locally synced) to iCalendar (.ics) format",
 		Example:     "  meetup-pp-cli ics --local --in-person --out chennai-meetups.ics",
-		Annotations: map[string]string{"mcp:read-only-unless-flags": "out"},
+		Annotations: map[string]string{"mcp:read-only-unless-flags": "out", "pp:no-store-write": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dsExplicit := cmd.Flags().Changed("data-source") || strings.TrimSpace(os.Getenv(dataSourceEnvVar)) != ""
 			useLocal := localOnly || flags.dataSource == "local"
@@ -914,7 +914,11 @@ func newMeetupICSCmd(flags *rootFlags) *cobra.Command {
 					return err
 				}
 				defer st.Close()
-				rows, err := st.QueryLocalEvents(cmd.Context(), query, inPerson)
+				localKeywords := parseCSVList(queries)
+				if strings.TrimSpace(query) != "" {
+					localKeywords = append(localKeywords, strings.TrimSpace(query))
+				}
+				rows, err := st.QueryLocalEventsMulti(cmd.Context(), localKeywords, inPerson)
 				if err != nil {
 					return err
 				}
