@@ -242,7 +242,41 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 			return stance, conf
 		}
 	}
-	return baselineStance(hay)
+	stance, conf := baselineStance(hay)
+	if asksOpenQuestion(title) {
+		// The question names the outcome under study, not a finding, so it cannot
+		// be the only thing that gives a work its direction.
+		body := strings.ToLower(normalizeText(maskedEmail.ReplaceAllString(abstract, "")))
+		if s, c := baselineStance(body); s == StanceInconclusive {
+			return s, c
+		}
+	}
+	return stance, conf
+}
+
+// maskedEmail is the placeholder publishers' pages leave for an e-mail address;
+// its last word reads as a support cue.
+var maskedEmail = regexp.MustCompile(`(?i)\[email\s*\x{00a0}?protected\]`)
+
+// presupposingQuestion matches a question that takes its answer for granted:
+// "Why does X reduce Y?" states that it does.
+var presupposingQuestion = regexp.MustCompile(`(?i)\b(why|how (do|does|did|can|could))\b`)
+
+// yesNoQuestion matches the opening of a yes/no question, at the start of the
+// title or after a sentence or heading. "Does X reduce Y, and if so, why?"
+// leaves the effect open although it asks why.
+var yesNoQuestion = regexp.MustCompile(`(?i)(^|[.:;!-] )\W*(do|does|did|is|are|was|were|can|could|will|would|should|has|have|may|might)\b`)
+
+// asksOpenQuestion reports whether the title is one question it does not answer.
+// Text after a question ("... Improve Outcomes? Yes, but why?") may answer it, so
+// such a title keeps its reading.
+func asksOpenQuestion(title string) bool {
+	title = strings.TrimRight(strings.Join(strings.Fields(title), " "), " .])")
+	if !strings.HasSuffix(title, "?") || strings.Count(title, "?") > 1 {
+		return false
+	}
+	at := presupposingQuestion.FindStringIndex(title)
+	return at == nil || yesNoQuestion.MatchString(title[:at[0]])
 }
 
 // reportedFindings returns the parts of a structured abstract that state what
