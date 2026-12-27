@@ -242,7 +242,31 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 			return stance, conf
 		}
 	}
-	return baselineStance(hay)
+	stance, conf := baselineStance(hay)
+	if asksOpenQuestion(title) {
+		// The question names the outcome under study, not a finding, so it cannot
+		// be the only thing that gives a work its direction.
+		body := strings.ToLower(normalizeText(maskedEmail.ReplaceAllString(abstract, "")))
+		if s, c := baselineStance(body); s == StanceInconclusive {
+			return s, c
+		}
+	}
+	return stance, conf
+}
+
+// maskedEmail is the placeholder publishers' pages leave for an e-mail address;
+// its last word reads as a support cue.
+var maskedEmail = regexp.MustCompile(`(?i)\[email\s*\x{00a0}?protected\]`)
+
+// presupposingQuestion matches a question that takes its answer for granted:
+// "Why does X reduce Y?" states that it does.
+var presupposingQuestion = regexp.MustCompile(`(?i)\b(why|how (do|does|did|can|could))\b`)
+
+// asksOpenQuestion reports whether the title ends in a question it does not
+// answer. Text after the question ("... Improve Outcomes? Yes.") may answer it.
+func asksOpenQuestion(title string) bool {
+	title = strings.TrimRight(title, " .])")
+	return strings.HasSuffix(title, "?") && !presupposingQuestion.MatchString(title)
 }
 
 // reportedFindings returns the parts of a structured abstract that state what
