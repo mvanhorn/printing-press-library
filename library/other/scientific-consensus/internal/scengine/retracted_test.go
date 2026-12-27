@@ -197,23 +197,22 @@ func TestRetractionSignalIsNotAStance(t *testing.T) {
 	}
 }
 
-// TestKnownGapRetractionNoticesAreNotDetected documents what this detector
-// deliberately does NOT catch: the retraction notice itself is a separate
-// indexed work, titled e.g. "Retraction Note: ...". "retraction" is not
-// "retracted", so the pattern misses it by design. Such notices are not
-// evidence either and should eventually be filtered, but that is a different
-// rule with its own measurement. The gap is asserted rather than logged, so a
-// change that starts catching notices fails here and has to update this test
-// on purpose instead of widening the rule unnoticed.
-func TestKnownGapRetractionNoticesAreNotDetected(t *testing.T) {
+// TestRetractionNoticesAreNoticesNotRetractedPapers: the retraction notice is a
+// separate indexed work, titled e.g. "Retraction Note: ...". It is not a
+// retracted paper, so DetectRetraction misses it by design and DetectNotice
+// catches it. Both halves are asserted, so neither rule can drift into the
+// other unnoticed.
+func TestRetractionNoticesAreNoticesNotRetractedPapers(t *testing.T) {
 	notices := []string{
 		"Retraction Note: efficacy of vitamin C for the prevention and treatment of upper respiratory tract infection",
 		"Retraction: Extra Dose of Vitamin C Based on a Daily Supplementation Shortens the Common Cold",
 	}
 	for _, n := range notices {
 		if got := DetectRetraction(n, false); got != NotRetracted {
-			t.Errorf("DetectRetraction(%q, false) = %q; the known gap changed, update this test and its rule together",
-				n, got)
+			t.Errorf("DetectRetraction(%q, false) = %q, want %q", n, got, NotRetracted)
+		}
+		if got := DetectNotice(n); got != NoticeEditorial {
+			t.Errorf("DetectNotice(%q) = %q, want %q", n, got, NoticeEditorial)
 		}
 	}
 }

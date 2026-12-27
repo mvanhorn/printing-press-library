@@ -57,7 +57,7 @@ func TestConsensusNote(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := consensusNote(tc.studyCount, tc.retracted, tc.dropped, tc.verdict)
+			got := consensusNote(tc.studyCount, tc.retracted, 0, tc.dropped, tc.verdict)
 			if got != tc.want {
 				t.Fatalf("consensusNote(%d, %d, %d, %q) =\n  %q\nwant\n  %q",
 					tc.studyCount, tc.retracted, tc.dropped, tc.verdict, got, tc.want)
@@ -69,7 +69,7 @@ func TestConsensusNote(t *testing.T) {
 // A study count of zero with retractions must never claim no works were found:
 // a retracted work passed the relevance gate first, so works were found.
 func TestConsensusNoteEmptyScoreWithRetractionsDoesNotSayNoWorksFound(t *testing.T) {
-	got := consensusNote(0, 5, 0, scengine.VerdictInsufficient)
+	got := consensusNote(0, 5, 0, 0, scengine.VerdictInsufficient)
 	if strings.Contains(got, "no works found") {
 		t.Fatalf("note contradicts itself: %q", got)
 	}
@@ -78,7 +78,7 @@ func TestConsensusNoteEmptyScoreWithRetractionsDoesNotSayNoWorksFound(t *testing
 // The joined form must use exactly one separator between adjacent fragments —
 // the drift the old two-stage assembly kept re-introducing.
 func TestConsensusNoteFragmentSeparators(t *testing.T) {
-	got := consensusNote(5, 2, 3, scengine.VerdictInsufficient)
+	got := consensusNote(5, 2, 0, 3, scengine.VerdictInsufficient)
 	if n := strings.Count(got, "; "); n != 3 {
 		t.Fatalf("want 3 %q separators (one inside the preliminary fragment, two joins), got %d in %q", "; ", n, got)
 	}
