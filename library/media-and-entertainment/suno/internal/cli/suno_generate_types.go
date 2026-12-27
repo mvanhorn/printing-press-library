@@ -19,18 +19,23 @@ import (
 
 // Generate model keys: CLI value -> mv wire value.
 var sunoGenerateModels = map[string]string{
-	"v5.5":  "chirp-fenix",
-	"v5":    "chirp-crow",
-	"v4.5+": "chirp-bluejay",
-	"v4.5":  "chirp-auk",
-	"v4":    "chirp-v4",
-	"v3.5":  "chirp-v3-5",
-	"v3":    "chirp-v3-0",
-	"v2":    "chirp-v2-xxl-alpha",
+	"v6.1":      "chirp-junco",
+	"v6.1-wild": "chirp-junco-wild",
+	"v6":        "chirp-hawk",
+	"v6-wild":   "chirp-hawk-wild",
+	"v6-mini":   "chirp-goose",
+	"v5.5":      "chirp-fenix",
+	"v5":        "chirp-crow",
+	"v4.5+":     "chirp-bluejay",
+	"v4.5":      "chirp-auk",
+	"v4":        "chirp-v4",
+	"v3.5":      "chirp-v3-5",
+	"v3":        "chirp-v3-0",
+	"v2":        "chirp-v2-xxl-alpha",
 }
 
 // sunoGenerateModelOrder preserves a stable display order for the models table.
-var sunoGenerateModelOrder = []string{"v5.5", "v5", "v4.5+", "v4.5", "v4", "v3.5", "v3", "v2"}
+var sunoGenerateModelOrder = []string{"v6.1", "v6.1-wild", "v6", "v6-wild", "v6-mini", "v5.5", "v5", "v4.5+", "v4.5", "v4", "v3.5", "v3", "v2"}
 
 // Remaster model keys: CLI value -> mv wire value.
 var sunoRemasterModels = map[string]string{

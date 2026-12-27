@@ -198,6 +198,14 @@ func TestResolveModel(t *testing.T) {
 	if err != nil || mv != "chirp-crow" {
 		t.Errorf("v5 = %q (err %v), want chirp-crow", mv, err)
 	}
+	mv, err = resolveModel("v6-mini", sunoGenerateModels, sunoGenerateModelOrder)
+	if err != nil || mv != "chirp-goose" {
+		t.Errorf("v6-mini = %q (err %v), want chirp-goose", mv, err)
+	}
+	mv, err = resolveModel("v6.1", sunoGenerateModels, sunoGenerateModelOrder)
+	if err != nil || mv != "chirp-junco" {
+		t.Errorf("v6.1 = %q (err %v), want chirp-junco", mv, err)
+	}
 	if _, err := resolveModel("v9", sunoGenerateModels, sunoGenerateModelOrder); err == nil {
 		t.Errorf("expected error for unknown model v9")
 	}
