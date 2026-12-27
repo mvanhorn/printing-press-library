@@ -165,6 +165,27 @@ func TestSyncArchivesOnlineOrders(t *testing.T) {
 	}
 }
 
+func TestSyncSucceedsWithoutOnlineOrders(t *testing.T) {
+	flags := fakeCostco(t, 0, "")
+	var out bytes.Buffer
+	cmd := newSyncCmd(flags)
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"--db", filepath.Join(t.TempDir(), "archive.db")})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		Fetched int            `json:"fetched"`
+		Orders  map[string]int `json:"orders"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if fetched, ok := got.Orders["fetched"]; got.Fetched != 1 || !ok || fetched != 0 {
+		t.Fatalf("sync output = %s, want 1 receipt and 0 orders", out.String())
+	}
+}
+
 func TestSyncKeepsReceiptsWhenOrdersFail(t *testing.T) {
 	flags := fakeCostco(t, 0, "fail")
 	db := filepath.Join(t.TempDir(), "archive.db")
