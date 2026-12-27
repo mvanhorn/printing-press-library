@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "default-sync-skips-endpoints-that-need-parameters",
+  "applied_at": "2026-12-27",
+  "base_run_id": "20260511-114028",
+  "base_printing_press_version": "4.3.0",
+  "summary": "A plain sync only calls list endpoints that answer without caller input, and auth status counts every credential the client can send.",
+  "reason": "Reported in #537. Jira rejects group/member, user/search, user/bulk/migration and unbounded JQL without a parameter, search is removed (410), config/fieldschemes is 404 on some sites, and auth status ignored API-token auth that doctor accepted.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/auth.go",
+    "internal/cli/auth_status_sync_defaults_test.go"
+  ]
+}
