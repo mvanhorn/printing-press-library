@@ -1,0 +1,2986 @@
+{
+  "cli_dir": "<cli-dir>/<workspace>/library/ynab",
+  "fresh_dir": "<runstate>/cli-printing-press-4daacaca/runs/20261226-121429-fa40a48d/working/ynab-pp-cli",
+  "applied": false,
+  "files": [
+    {
+      "path": "cmd/ynab-pp-cli/main.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "cmd/ynab-pp-mcp/http_auth_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "cmd/ynab-pp-mcp/main.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "main": {
+            "published": "func main() {\n\tif err := cli.BindMCPServerProfile(); err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"MCP client-profile bind fail...",
+            "fresh": "func main() {\n\t_ = os.Setenv(\"YNAB_LEARN_SURFACE\", \"mcp\")\n\tif err := cli.BindMCPServerProfile(); err != nil {\n\t\tfmt.Fpri..."
+          },
+          "var:version": {
+            "published": "var version = \"2026.9.1\"",
+            "fresh": "var version = \"0.0.0-dev\""
+          }
+        }
+      }
+    },
+    {
+      "path": "go.mod",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "go.sum",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cache/cache.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/accounts.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/accounts_create.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newAccountsCreateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/accounts_get-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newAccountsGetByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/accounts_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newAccountsGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/accounts_reconcile.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newNovelAccountsReconcileCmd": {
+            "published": "func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {\n\tvar flagStatementBalance string\n\tvar flagSinceDate...",
+            "fresh": "func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {\n\tvar flagStatementBalance string\n\tvar flagSinceDate..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/accounts_reconcile_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestNovelAccountsReconcileHelpWires": {
+            "published": "func TestNovelAccountsReconcileHelpWires(t *testing.T) {\n\tcmd := RootCmd()\n\tcmd.SetArgs([]string{\"accounts\", \"reconcile\"...",
+            "fresh": "func TestNovelAccountsReconcileHelpWires(t *testing.T) {\n\ttestenv.Isolate(t)\n\tcmd := RootCmd()\n\tcmd.SetArgs([]string{\"ac..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/accounts_transactions.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/accounts_transactions_get-by-account.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newAccountsTransactionsGetByAccountCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/agent_context.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "buildAgentContext": {
+            "published": "func buildAgentContext(rootCmd *cobra.Command) agentContext {\n\tenvVars := []agentContextAuthEnvVar{\n\t\t{\n\t\t\tName:        ...",
+            "fresh": "func buildAgentContext(rootCmd *cobra.Command) agentContext {\n\tenvVars := []agentContextAuthEnvVar{\n\t\t{\n\t\t\tName:        ..."
+          },
+          "newAgentContextCmd": {
+            "published": "func newAgentContextCmd(rootCmd *cobra.Command) *cobra.Command {\n\tvar pretty bool\n\tcmd := \u0026cobra.Command{\n\t\tUse:        ...",
+            "fresh": "func newAgentContextCmd(rootCmd *cobra.Command) *cobra.Command {\n\tvar pretty bool\n\tcmd := \u0026cobra.Command{\n\t\tUse:        ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/api_discovery.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newAPICmd": {
+            "published": "func newAPICmd(flags *rootFlags) *cobra.Command {\n\tcmd := \u0026cobra.Command{\n\t\tUse:         \"api [interface]\",\n\t\tShort:    ...",
+            "fresh": "func newAPICmd(flags *rootFlags) *cobra.Command {\n\tcmd := \u0026cobra.Command{\n\t\tUse:         \"api [interface]\",\n\t\tShort:    ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/auth.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newAuthSetTokenCmd": [
+            "ExactArgs"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/categories.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/categories_create-category.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoriesCreateCategoryCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/categories_get-category-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoriesGetCategoryByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/categories_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoriesGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/categories_spending.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/categories_spending_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/categories_transactions.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/categories_transactions_get-by-category.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoriesTransactionsGetByCategoryCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/categories_update-category.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoriesUpdateCategoryCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/category-groups.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/category-groups_create.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoryGroupsCreateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/category-groups_update.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newCategoryGroupsUpdateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/channel_workflow.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/data_source.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "resolveLocal": [
+            "List",
+            "TrimRight",
+            "TrimSpace",
+            "append",
+            "string"
+          ],
+          "resolvePaginatedReadWithStrategyAndJSONGuard": [
+            "Errorf"
+          ],
+          "resolveReadWithStrategyResponsePathAndJSONGuard": [
+            "Errorf"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/deliver.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "deliverFile": [
+            "Errorf",
+            "MkdirAll",
+            "Rename",
+            "WriteFile"
+          ],
+          "deliverWebhook": [
+            "Do",
+            "Getenv"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/deliver_download_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/deliver_spacefast.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/deliver_spacefast_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/doctor.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newDoctorCmd": [
+            "Contains",
+            "Get",
+            "green",
+            "red",
+            "yellow"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/export.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newNovelExportCmd": {
+            "published": "func newNovelExportCmd(flags *rootFlags) *cobra.Command {\n\tcmd := \u0026cobra.Command{\n\t\tUse:         \"export\",\n\t\tShort:     ...",
+            "fresh": "func newNovelExportCmd(flags *rootFlags) *cobra.Command {\n\tcmd := \u0026cobra.Command{\n\t\tUse:         \"export\",\n\t\tShort:     ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/export_balances.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newNovelExportBalancesCmd": {
+            "published": "func newNovelExportBalancesCmd(flags *rootFlags) *cobra.Command {\n\tvar flagFormat string\n\tvar flagPlan string\n\tvar flagI...",
+            "fresh": "func newNovelExportBalancesCmd(flags *rootFlags) *cobra.Command {\n\tvar flagFormat string\n\tvar flagPlan string\n\tvar flagI..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/export_balances_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestNovelExportBalancesHelpWires": {
+            "published": "func TestNovelExportBalancesHelpWires(t *testing.T) {\n\tcmd := RootCmd()\n\tcmd.SetArgs([]string{\"export\", \"balances\", \"--h...",
+            "fresh": "func TestNovelExportBalancesHelpWires(t *testing.T) {\n\ttestenv.Isolate(t)\n\tcmd := RootCmd()\n\tcmd.SetArgs([]string{\"expor..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/feedback.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newFeedbackCmd": {
+            "published": "func newFeedbackCmd(flags *rootFlags) *cobra.Command {\n\tvar useStdin bool\n\tvar send bool\n\tcmd := \u0026cobra.Command{\n\t\tUse: ...",
+            "fresh": "func newFeedbackCmd(flags *rootFlags) *cobra.Command {\n\tvar useStdin bool\n\tvar send bool\n\tcmd := \u0026cobra.Command{\n\t\tUse: ..."
+          },
+          "newFeedbackListCmd": {
+            "published": "func newFeedbackListCmd(flags *rootFlags) *cobra.Command {\n\tvar limit int\n\tcmd := \u0026cobra.Command{\n\t\tUse:   \"list\",\n\t\tSho...",
+            "fresh": "func newFeedbackListCmd(flags *rootFlags) *cobra.Command {\n\tvar limit int\n\tcmd := \u0026cobra.Command{\n\t\tUse:   \"list\",\n\t\tSho..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/helpers.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "unwrapYNABEnvelope"
+        ],
+        "in_fresh_not_published": [
+          "(*mirrorWriter).EscapesTerminalControls",
+          "(*mirrorWriter).TerminalOverride",
+          "(*mirrorWriter).Write",
+          "(*noopWriteError).Error",
+          "(*noopWriteError).Unwrap",
+          "(*terminalStreamFilter).Write",
+          "(jsonFixedFloat).MarshalJSON",
+          "MCPStorePath",
+          "_",
+          "adoptLegacyScopedStore",
+          "adoptLegacyScopedStoreLocked",
+          "applyHTMLPayloadClassifier",
+          "applyListPageMeta",
+          "applyListPageMetaMap",
+          "attachSeparateCollectionTotal",
+          "booleanNoValueFlags",
+          "booleanSpaceFormPositionalErr",
+          "claimLegacyUnscopedDB",
+          "classifyAPIErrorOnly",
+          "classifyHTMLPayload",
+          "classifyHTMLTransportError",
+          "collectionItemsForOutput",
+          "commandDataSourceAnnotation",
+          "compactFieldsKeep",
+          "compactJSONCell",
+          "compactMarkerMaxObjectKeys",
+          "compactMarkerMaxRunes",
+          "compactMarkerStringOK",
+          "compactPresenceFlagNames",
+          "compactPresenceMarkerKeys",
+          "configureDefaultDBScope",
+          "csvDeclaredHeader",
+          "csvFormulaLead",
+          "csvPlainNumber",
+          "csvSafeCell",
+          "currentDefaultDBClaimSuppressed",
+          "currentDefaultDBScope",
+          "cursorFromNextURL",
+          "cursorTokenFromMaybeURL",
+          "declaredAgentSource",
+          "decodeJWTPayloadSegment",
+          "decodeStdinJSON",
+          "defaultDBPathInDir",
+          "defaultDBScopeHashLen",
+          "defaultDBScopeState",
+          "dryRunValidationErr",
+          "emitPaginatedGetRepeatedPageWarning",
+          "emptyTabularResultMarker",
+          "endpointArgsUsageErr",
+          "endpointPositionalArgs",
+          "endpointUsageLine",
+          "envelopeSource",
+          "escapesTerminalControls",
+          "fetchedPageItemCount",
+          "filterFieldsChecked",
+          "formatJWTExpiryHorizon",
+          "formatJWTExpiryLine",
+          "formatTabularCell",
+          "harnessRefusalResult",
+          "hasMoreFieldIsNextLink",
+          "hasMoreReading",
+          "hashDefaultDBScope",
+          "htmlEvidenceFromTransportError",
+          "htmlLooksLikeAuthFailure",
+          "isCompactGravityField",
+          "isCompactMarkerScalar",
+          "isCompactMarkerValue",
+          "isCompactPresenceFlagName",
+          "isCompactPresenceMarker",
+          "isFollowableNextURL",
+          "isProtoJSONEmptyListEnvelope",
+          "isUnderscoreMetadataKey",
+          "joinPlainFields",
+          "jsonFixedFloat",
+          "jsonFixedNumbers",
+          "jsonNonNegativeInt",
+          "jwtCredentialExpiry",
+          "jwtExpiry",
+          "jwtExpiryFromCandidate",
+          "jwtExpirySource",
+          "jwtNumericDateUnix",
+          "legacyStoreAdoptPaths",
+          "legacyStoreSidecarSuffixes",
+          "listPageContext",
+          "listPageFields",
+          "listPageFieldsFrom",
+          "listPageSlot",
+          "listPageSlotFrom",
+          "listPageSlotKey",
+          "markCompletedDryRun",
+          "maxSecretFromStdin",
+          "mergeCommandMeta",
+          "metaSourceAxis",
+          "metaSourceString",
+          "mirrorWriter",
+          "nextCursorFromLinks",
+          "nextCursorFromPaging",
+          "nextCursorFromTopLevelURL",
+          "noopWriteError",
+          "novelAuthHeader",
+          "objectEnvelopeRows",
+          "offsetAdvancePageSize",
+          "pageWalkBlocked",
+          "pageWalkBlockedCursorPath",
+          "paginatedItemsEqual",
+          "paginationLinkURL",
+          "pathParamSegmentValue",
+          "preserveWrapperSource",
+          "printJSONFilteredKeep",
+          "printOutputWithFlagsMetaAndKeep",
+          "printQuiet",
+          "protoJSONPaginationMetadataKeys",
+          "publishStoreFile",
+          "quietRowValue",
+          "quietScalar",
+          "rawJSONNull",
+          "readHasMoreField",
+          "readSecretFromStdin",
+          "rememberListPage",
+          "removeDestinationIfSameStoreFile",
+          "removeSameStoreFile",
+          "removeSourceIfSameStoreFile",
+          "replaceURLIDPathParam",
+          "reportedCollectionTotal",
+          "reportedCollectionTotalAtDepth",
+          "requiredInputWaived",
+          "resolveAgentOutputSource",
+          "resolvePaginatedNextCursor",
+          "responseCollectionCount",
+          "responsePageSizeCount",
+          "retainCLIQueryParams",
+          "retainExplicitQueryParams",
+          "selectErrorForDryRun",
+          "setDefaultDBScopeIdentity",
+          "setLegacyDBClaimSuppressed",
+          "splitResultsMetaEnvelope",
+          "stdinBodyChild",
+          "stdinBodyRat",
+          "stdinBodyRatFromText",
+          "stdinBodySet",
+          "stdinBodyValuesEqual",
+          "storePublishExists",
+          "storePublishFailed",
+          "storePublishMissing",
+          "storePublishReady",
+          "storeScopeLabel",
+          "successfulNoop",
+          "synthesizeProtoJSONOmittedList",
+          "tabularObjectRows",
+          "terminalStreamFilter",
+          "terminalText",
+          "topLevelNextIsFollowable",
+          "topLevelNextIsNull",
+          "walkCollectionSize",
+          "writeCSVRow",
+          "writeCSVRows",
+          "writeEncodedJSON",
+          "writeHarnessRefusal",
+          "writeListPageMeta"
+        ]
+      }
+    },
+    {
+      "path": "internal/cli/learn_init.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/learn_init_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/learnings_candidates.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newLearningsCandidatesCmd": [
+            "OpenWithContext"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/learnings_candidates_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/learnings_stats.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newLearningsStatsCmd": [
+            "Fprintf",
+            "OpenWithContext",
+            "PruneLearnEvents",
+            "formatStatRate",
+            "isTerminal",
+            "printJSONFiltered"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/learnings_stats_test.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "TestLearningsStats_PrunesBeforeReporting"
+        ],
+        "in_fresh_not_published": [
+          "TestLearningsStats_DoesNotPrune"
+        ]
+      }
+    },
+    {
+      "path": "internal/cli/local_data.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/months.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/months_categories.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/months_categories_get-month-category-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsCategoriesGetMonthCategoryByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/months_categories_update-month-category.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsCategoriesUpdateMonthCategoryCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/months_get-plan-plans.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsGetPlanPlansCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/months_get-plan.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsGetPlanCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/months_money-movement-groups.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/months_money-movement-groups_get-by-month.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsMoneyMovementGroupsGetByMonthCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/months_money-movements.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/months_money-movements_get-by-month.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsMoneyMovementsGetByMonthCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/months_transactions.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/months_transactions_get-by-month.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMonthsTransactionsGetByMonthCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/pagecursor.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/payee-locations.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/payee-locations_get-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeeLocationsGetByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payee-locations_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeeLocationsGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/payees_create.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeesCreateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_delete.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/payees_get-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeesGetByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeesGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_payee-locations.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/payees_payee-locations_get-by-payee.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeesPayeeLocationsGetByPayeeCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_profile.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newNovelPayeesProfileCmd": {
+            "published": "func newNovelPayeesProfileCmd(flags *rootFlags) *cobra.Command {\n\tvar flagPeriod string\n\tvar flagPlan string\n\tcmd := \u0026co...",
+            "fresh": "func newNovelPayeesProfileCmd(flags *rootFlags) *cobra.Command {\n\tvar flagPeriod string\n\tvar flagPlan string\n\tcmd := \u0026co..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_profile_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestNovelPayeesProfileHelpWires": {
+            "published": "func TestNovelPayeesProfileHelpWires(t *testing.T) {\n\tcmd := RootCmd()\n\tcmd.SetArgs([]string{\"payees\", \"profile\", \"--hel...",
+            "fresh": "func TestNovelPayeesProfileHelpWires(t *testing.T) {\n\ttestenv.Isolate(t)\n\tcmd := RootCmd()\n\tcmd.SetArgs([]string{\"payees..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_transactions.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/payees_transactions_get-by-payee.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeesTransactionsGetByPayeeCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/payees_update.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPayeesUpdateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/plans.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/plans_get-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPlansGetByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/plans_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPlansGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/plans_use.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/plans_use_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/platform_cli_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestPlatformMigrationAdoptsOnlyVerifiedTenantDatabase": {
+            "published": "func TestPlatformMigrationAdoptsOnlyVerifiedTenantDatabase(t *testing.T) {\n\tt.Setenv(\"XDG_CONFIG_HOME\", t.TempDir())\n\tt....",
+            "fresh": "func TestPlatformMigrationAdoptsOnlyVerifiedTenantDatabase(t *testing.T) {\n\tt.Setenv(\"XDG_CONFIG_HOME\", t.TempDir())\n\tt...."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/platform_client.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newPlatformClientListCmd": {
+            "published": "func newPlatformClientListCmd(flags *rootFlags) *cobra.Command {\n\treturn \u0026cobra.Command{Use: \"list\", Short: \"List client...",
+            "fresh": "func newPlatformClientListCmd(flags *rootFlags) *cobra.Command {\n\treturn \u0026cobra.Command{Use: \"list\", Short: \"List client..."
+          },
+          "platformCommandNeedsGate": {
+            "published": "func platformCommandNeedsGate(cmd *cobra.Command) bool {\n\tif registeredPlatformSource == nil || cmd == nil {\n\t\treturn fa...",
+            "fresh": "func platformCommandNeedsGate(cmd *cobra.Command) bool {\n\tif registeredPlatformSource == nil || cmd == nil {\n\t\treturn fa..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/platform_window.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/platform_window_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/playbook_init.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/playbook_init_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestPlaybookInit_ReseedPreservesFirstInsertAmend": {
+            "published": "func TestPlaybookInit_ReseedPreservesFirstInsertAmend(t *testing.T) {\n\tdir := t.TempDir()\n\tdbPath := filepath.Join(dir, ...",
+            "fresh": "func TestPlaybookInit_ReseedPreservesFirstInsertAmend(t *testing.T) {\n\tdir := t.TempDir()\n\tdbPath := filepath.Join(dir, ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/playbooks/embed.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/profile.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "profileStorePath": [
+            "Errorf",
+            "MkdirAll"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/promoted_money-movement-groups.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMoneyMovementGroupsPromotedCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/promoted_money-movements.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newMoneyMovementsPromotedCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/promoted_settings.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newSettingsPromotedCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/promoted_user.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newUserPromotedCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/root.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "Execute": [
+            "Bytes",
+            "Deliver",
+            "MultiWriter"
+          ],
+          "newRootCmd": [
+            "MultiWriter"
+          ],
+          "writeCredentialSaveErrorEnvelope": [
+            "Encode",
+            "NewEncoder"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/root_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestDeclaredAPISurfaceReachable": {
+            "published": "func TestDeclaredAPISurfaceReachable(t *testing.T) {\n\texpected := []string{\n\t\t\"accounts\",\n\t\t\"accounts create\",\n\t\t\"accoun...",
+            "fresh": "func TestDeclaredAPISurfaceReachable(t *testing.T) {\n\texpected := []string{\n\t\t\"accounts\",\n\t\t\"accounts create\",\n\t\t\"accoun..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/scheduled-transactions.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/scheduled-transactions_create.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newScheduledTransactionsCreateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/scheduled-transactions_delete.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newScheduledTransactionsDeleteCmd": [
+            "DeleteWithParams",
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/scheduled-transactions_get-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newScheduledTransactionsGetByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/scheduled-transactions_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newScheduledTransactionsGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/scheduled-transactions_update.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newScheduledTransactionsUpdateCmd": [
+            "PutWithParams",
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/store_adopt_darwin.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/store_adopt_linux.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/store_adopt_other.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/store_adopt_windows.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/teach.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newLearningsListCmd": [
+            "OpenWithContext"
+          ],
+          "newTeachCmd": [
+            "Changed"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/teach_playbook.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newPlaybookListCmd": [
+            "OpenWithContext"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/teach_playbook_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/teach_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestLearnEvents_AliasMediatedRecallCreditsTaughtRowID": {
+            "published": "func TestLearnEvents_AliasMediatedRecallCreditsTaughtRowID(t *testing.T) {\n\thome := withTempLearnHome(t)\n\tdbPath := file...",
+            "fresh": "func TestLearnEvents_AliasMediatedRecallCreditsTaughtRowID(t *testing.T) {\n\thome := withTempLearnHome(t)\n\tdbPath := file..."
+          },
+          "TestTeachCommand_JSONOutputRespectsExplicitQuiet": {
+            "published": "func TestTeachCommand_JSONOutputRespectsExplicitQuiet(t *testing.T) {\n\ttests := []struct {\n\t\tname       string\n\t\tquietAr...",
+            "fresh": "func TestTeachCommand_JSONOutputRespectsExplicitQuiet(t *testing.T) {\n\ttests := []struct {\n\t\tname         string\n\t\tquiet..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/transactions_create.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsCreateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions_delete.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsDeleteCmd": [
+            "DeleteWithParams",
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions_get-by-id.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsGetByIdCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions_get.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsGetCmd": [
+            "filterFields",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions_import.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsImportCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions_triage.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/transactions_triage_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/transactions_update-plans.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsUpdatePlansCmd": [
+            "PutWithParams",
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/transactions_update.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newTransactionsUpdateCmd": [
+            "filterFields",
+            "printOutputWithFlags",
+            "unwrapYNABEnvelope"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/version.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "newVersionCmd": [
+            "Printf"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cli/which.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/which_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/ynab_envelope.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/ynab_logic_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/ynab_plan.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cli/ynab_txn.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/client/client.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "(*Client).cacheKeyFor": [
+            "AuthHeader"
+          ],
+          "(*Client).doInternal": [
+            "Close",
+            "Encode",
+            "Getenv",
+            "ReadAll",
+            "truncateBody"
+          ],
+          "(*Client).validateCachedRequestAuth": [
+            "AuthHeader"
+          ],
+          "(*Client).writeCacheWithHeaders": [
+            "Chmod"
+          ],
+          "newHTTPClient": [
+            "Clone"
+          ],
+          "pathWithQueryValues": [
+            "Encode"
+          ],
+          "truncateBody": [
+            "ToValidUTF8",
+            "len",
+            "string"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/client/client_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestGetWithHeadersValuesPreservesRepeatedQueryParams": {
+            "published": "func TestGetWithHeadersValuesPreservesRepeatedQueryParams(t *testing.T) {\n\tt.Parallel()\n\tserver := httptest.NewServer(ht...",
+            "fresh": "func TestGetWithHeadersValuesPreservesRepeatedQueryParams(t *testing.T) {\n\tt.Parallel()\n\tserver := httptest.NewServer(ht..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/client/client_verify_short_circuit_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "newClientWithRecorder": {
+            "published": "func newClientWithRecorder(t *testing.T) (*Client, *recordingRoundTripper) {\n\tt.Helper()\n\trec := \u0026recordingRoundTripper{...",
+            "fresh": "func newClientWithRecorder(t *testing.T) (*Client, *recordingRoundTripper) {\n\tt.Helper()\n\trec := \u0026recordingRoundTripper{..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/client/platform_budget_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/client/platform_rate_limit_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/cliutil_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestAdaptiveLimiter_NilSafeMethods": {
+            "published": "func TestAdaptiveLimiter_NilSafeMethods(t *testing.T) {\n\tvar l *AdaptiveLimiter\n\tl.Wait()\n\tl.OnSuccess()\n\tl.OnRateLimit(...",
+            "fresh": "func TestAdaptiveLimiter_NilSafeMethods(t *testing.T) {\n\tvar l *AdaptiveLimiter\n\tif err := l.Wait(context.Background());..."
+          },
+          "TestAdaptiveLimiter_WaitEnforcesPacing": {
+            "published": "func TestAdaptiveLimiter_WaitEnforcesPacing(t *testing.T) {\n\tl := NewAdaptiveLimiter(10.0)\n\tl.Wait()\n\tstart := time.Now(...",
+            "fresh": "func TestAdaptiveLimiter_WaitEnforcesPacing(t *testing.T) {\n\tl := NewAdaptiveLimiter(10.0)\n\tif err := l.Wait(context.Bac..."
+          },
+          "TestAuthErrorHelpers": {
+            "published": "func TestAuthErrorHelpers(t *testing.T) {\n\tif !LooksLikeAuthError(\"HTTP 400: missing api_key\") {\n\t\tt.Fatal(\"expected mis...",
+            "fresh": "func TestAuthErrorHelpers(t *testing.T) {\n\tif !LooksLikeAuthError(\"HTTP 400: missing api_key\") {\n\t\tt.Fatal(\"expected mis..."
+          },
+          "TestParseStoredTime": {
+            "published": "func TestParseStoredTime(t *testing.T) {\n\tcases := []struct {\n\t\tname string\n\t\tin   string\n\t\twant time.Time\n\t}{\n\t\t{\n\t\t\tna...",
+            "fresh": "func TestParseStoredTime(t *testing.T) {\n\tcases := []struct {\n\t\tname         string\n\t\tin           string\n\t\twant        ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/credentials.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "loadCredentials"
+        ],
+        "in_fresh_not_published": [
+          "(*credentialTrustError).Error",
+          "(CredentialRefusal).Error",
+          "CredentialLoadStatus",
+          "CredentialOriginsMatch",
+          "CredentialRefusal",
+          "LoadCredentialsForConfigWithStatus",
+          "LoadCredentialsWithStatus",
+          "NormalizeCredentialOrigin",
+          "OpenedConfig",
+          "ReadExplicitCredentialBytes",
+          "RemoveExplicitCredentials",
+          "ReportCredentialRefusal",
+          "ResolveConfigFilePath",
+          "SaveExplicitCredentials",
+          "WriteExplicitCredentialBytes",
+          "configReadHook",
+          "confirmPinnedDataDir",
+          "credentialReadHook",
+          "credentialTrustError",
+          "credentialsBytesHaveValues",
+          "explicitCredentialParts",
+          "explicitCredentialPinnedHook",
+          "explicitCredentialPublishHook",
+          "explicitCredentialTempHook",
+          "explicitTempName",
+          "loadCredentialsWithStatus",
+          "openExistingDataDir",
+          "openExplicitProfile",
+          "openNoFollowRegular",
+          "openWritableDataDir",
+          "pinDataDir",
+          "refuseLinkedCredentialFile",
+          "renameInRoot",
+          "verifyPinnedDataDir",
+          "writeExplicitCredentialFile"
+        ]
+      }
+    },
+    {
+      "path": "internal/cliutil/credentials_perms_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestLoadCredentials_RefusesOverPermissiveFileOnRead": {
+            "published": "func TestLoadCredentials_RefusesOverPermissiveFileOnRead(t *testing.T) {\n\tisolateCredsHome(t)\n\tif err := SaveCredentials...",
+            "fresh": "func TestLoadCredentials_RefusesOverPermissiveFileOnRead(t *testing.T) {\n\tisolateCredsHome(t)\n\tresetCredsPermsWarnings()..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/credentials_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestExplicitConfigFallsBackToGlobalCredentialsWhenSiblingEmpty": {
+            "published": "func TestExplicitConfigFallsBackToGlobalCredentialsWhenSiblingEmpty(t *testing.T) {\n\thome, _ := resetCredentialEnv(t)\n\te...",
+            "fresh": "func TestExplicitConfigFallsBackToGlobalCredentialsWhenSiblingEmpty(t *testing.T) {\n\thome, globalConfig := resetCredenti..."
+          },
+          "TestExplicitConfigFallsBackToGlobalCredentialsWhenSiblingMissing": {
+            "published": "func TestExplicitConfigFallsBackToGlobalCredentialsWhenSiblingMissing(t *testing.T) {\n\thome, _ := resetCredentialEnv(t)\n...",
+            "fresh": "func TestExplicitConfigFallsBackToGlobalCredentialsWhenSiblingMissing(t *testing.T) {\n\thome, globalConfig := resetCreden..."
+          },
+          "resetCredentialEnv": {
+            "published": "func resetCredentialEnv(t *testing.T) (home, configPath string) {\n\tt.Helper()\n\tif restore, err := cliutil.SetHomeOverrid...",
+            "fresh": "func resetCredentialEnv(t *testing.T) (home, configPath string) {\n\tt.Helper()\n\tif restore, err := cliutil.SetHomeOverrid..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/creds_perms_eval.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "ownerAllowed"
+        ],
+        "in_fresh_not_published": [
+          "aceListRe",
+          "daclACEList",
+          "daclFlagsRe",
+          "evalCredsSecurityResolved",
+          "sddlAliasResolver",
+          "sidAllowed",
+          "sidAuthenticatedUsers",
+          "sidBuiltinAdministrators",
+          "sidBuiltinGuests",
+          "sidBuiltinUsers",
+          "sidEveryone",
+          "sidInteractive",
+          "sidLocalSystem",
+          "sidNetwork",
+          "trusteeSID",
+          "wellKnownTrusteeSIDs"
+        ]
+      }
+    },
+    {
+      "path": "internal/cliutil/creds_perms_eval_test.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "TestEvalCredsSecurity": [
+            "evalCredsSecurity"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/creds_perms_unix.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "VerifyCredsPerms": [
+            "Mode",
+            "Perm"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/creds_perms_windows.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "VerifyCredsPerms": [
+            "evalCredsSecurity"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/creds_perms_windows_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/darwin_acl.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/darwin_acl_darwin.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/darwin_acl_live_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/darwin_acl_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/duration.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/duration_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/envassign.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/envassign_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/extractnumber.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/extractnumber_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/fanout.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/filelock.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/filelock_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/filelock_unix.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/filelock_windows.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/jwtshape.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/jwtshape_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/odata_date.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/odata_date_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/paths.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/paths_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/probe.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/query.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/query_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/ratelimit.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "(*AdaptiveLimiter).Wait": [
+            "Sleep"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/testenv/sandbox_unix.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/testenv/sandbox_windows.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/testenv/testenv.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "var:clearedVars": {
+            "published": "var clearedVars = []string{\n\t\"YNAB_CONFIG\",\n\t\"YNAB_CONFIG_DIR\",\n\t\"YNAB_DATA_DIR\",\n\t\"YNAB_STATE_DIR\",\n\t\"YNAB_CACHE_DIR\",\n...",
+            "fresh": "var clearedVars = []string{\n\t\"YNAB_CONFIG\",\n\t\"YNAB_CONFIG_DIR\",\n\t\"YNAB_DATA_DIR\",\n\t\"YNAB_STATE_DIR\",\n\t\"YNAB_CACHE_DIR\",\n..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/text.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "EscapePathParam": [
+            "Join",
+            "Split"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/cliutil/verifyenv.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/cliutil/windows_account.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/config/config.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "applyAuthFormat"
+        ],
+        "in_fresh_not_published": [
+          "(*Config).CredentialRefusalError",
+          "(*Config).CredentialRefusalSummaries",
+          "(*Config).CredentialRouteBlocked",
+          "(*Config).CurrentAuthSource",
+          "(*Config).ExplicitFile",
+          "(*Config).HasCredentialRefusals",
+          "(*Config).MarkCredentialsExplicit",
+          "(*Config).SetCACert",
+          "(*Config).SetTLSServerName",
+          "(*Config).StoreScopeCredential",
+          "(*Config).StoreScopeLegacyCredential",
+          "(*Config).acceptOpenedConfig",
+          "(*Config).addCredentialRefusal",
+          "(*Config).allowsGlobalCredential",
+          "(*Config).applyStoredCredentials",
+          "(*Config).credentialRouteBlocked",
+          "(*Config).credentialSavePlan",
+          "(*Config).credentialTargetURL",
+          "(*Config).credentialsFilePath",
+          "(*Config).dropUntrustedRouting",
+          "(*Config).dropUntrustedTLSSettings",
+          "(*Config).envHasCredential",
+          "(*Config).globalCredentialOriginError",
+          "(*Config).legacyStoreScopeCredential",
+          "(*Config).noteBlockedCredentialFiles",
+          "(*Config).originWithoutRecord",
+          "(*Config).readDefaultConfig",
+          "(*Config).readExplicitConfig",
+          "(*Config).retargetExplicitConfig",
+          "(*Config).saveCredentialsThenConfig",
+          "(*Config).saveCredentialsThenConfigLocked",
+          "(*Config).saveExplicitCredentialsThenConfig",
+          "(*Config).stampAuthSource",
+          "(*Config).trustedGlobalCredentialOrigin",
+          "(*Config).withCredentialFileLock",
+          "StoreScopeIdentity",
+          "authSourceMu",
+          "baseURLFromConfigBytes",
+          "builtinBaseURL",
+          "credentialSaveBeforeLockHook",
+          "credentialsSnapshot",
+          "explicitProfileLockPath",
+          "legacyServerUnchecked",
+          "openDefaultConfig",
+          "restoreCredentialsFile",
+          "restoreExplicitCredentials",
+          "snapshotCredentialsFile",
+          "snapshotExplicitCredentials",
+          "usableBuiltinOrigin"
+        ]
+      }
+    },
+    {
+      "path": "internal/config/config_perms_test.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "clearCredEnv"
+        ],
+        "in_fresh_not_published": [
+          "TestLoad_DoesNotRecordRefusalForCredentialFreeLooseConfig",
+          "TestLoad_LooseConfigDoesNotSteerStoredCredentialOrHeaders",
+          "TestLoad_LooseDifferentBaseURLDoesNotApplyEnvCredential",
+          "TestLoad_TrustedConfigKeepsCustomRoute",
+          "grantWorld",
+          "isolateCredentials",
+          "writeCredentialFreeConfig",
+          "writePermsConfig"
+        ]
+      }
+    },
+    {
+      "path": "internal/learn/derive.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "DeriveFlagCorrections": [
+            "Close",
+            "DeriveCandidate",
+            "Errorf",
+            "LoadJournalOffset",
+            "Marshal",
+            "Now",
+            "ReadJournalFrom",
+            "StoreJournalOffset",
+            "UTC",
+            "flagCorrectionSignature",
+            "len",
+            "openStore",
+            "pairFlagCorrections",
+            "sessionRecallFamiliesBeforeBatch",
+            "string"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/learn/derive_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/doc.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/entities/config.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/entities/config_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/entities/extract.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/entities/extract_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/journal.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "JournalSessionKey": {
+            "published": "func JournalSessionKey() string {\n\tif v := strings.TrimSpace(os.Getenv(journalSessionEnvVar)); v != \"\" {\n\t\treturn v\n\t}\n\t...",
+            "fresh": "func JournalSessionKey() string {\n\tif v := strings.TrimSpace(os.Getenv(journalSessionEnvVar)); v != \"\" {\n\t\treturn v\n\t}\n\t..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/journal_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "withJournalHome": {
+            "published": "func withJournalHome(t *testing.T) string {\n\tt.Helper()\n\tdir := testenv.Isolate(t, cliutil.StateDir)\n\tt.Setenv(\"PRINTING...",
+            "fresh": "func withJournalHome(t *testing.T) string {\n\tt.Helper()\n\tdir := testenv.Isolate(t, cliutil.StateDir)\n\tt.Setenv(\"PRINTING..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/lookups/seeds.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/lookups/seeds_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/lookups/store.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/lookups/store_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/match.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/match_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestEnvelopeWarningCodesStable": {
+            "published": "func TestEnvelopeWarningCodesStable(t *testing.T) {\n\tt.Parallel()\n\tcases := []struct {\n\t\tname string\n\t\tgot  string\n\t\twan...",
+            "fresh": "func TestEnvelopeWarningCodesStable(t *testing.T) {\n\tt.Parallel()\n\tcases := []struct {\n\t\tname string\n\t\tgot  string\n\t\twan..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/normalize.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/normalize_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/apply.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/apply_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/doc.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/extract.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/extract_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/store.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/patterns/store_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/playbooks.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/playbooks_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/preseed.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/preseed_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/promote.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/promote_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/protocol.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "const:RecallFirstProtocol": {
+            "published": "const RecallFirstProtocol = `1. Recall first: before answering a domain query, run recall \"\u003cquestion\u003e\" --agent and apply...",
+            "fresh": "const RecallFirstProtocol = `1. Recall first: before answering a domain query, pass the question as an argv or MCP argum..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/recall.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "Recall": {
+            "published": "func Recall(ctx context.Context, db *sql.DB, query string, opts Opts) (Result, error) {\n\tcfg := opts.EntityConfig\n\tif cf...",
+            "fresh": "func Recall(ctx context.Context, db *sql.DB, query string, opts Opts) (Result, error) {\n\tcfg := opts.EntityConfig\n\tif cf..."
+          },
+          "type:Result": {
+            "published": "type Result struct {\n\tQuery         string            `json:\"query\"`\n\tFamily        string            `json:\"-\"`\n\tNormal...",
+            "fresh": "type Result struct {\n\tQuery         string              `json:\"query\"`\n\tFamily        string              `json:\"-\"`\n\tNo..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/recall_canonical_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestRecall_PlaybookNotesOnly": {
+            "published": "func TestRecall_PlaybookNotesOnly(t *testing.T) {\n\tt.Parallel()\n\tdb := openRecallCanonicalTestDB(t)\n\tcfg := canonicalTes...",
+            "fresh": "func TestRecall_PlaybookNotesOnly(t *testing.T) {\n\tt.Parallel()\n\tdb := openRecallCanonicalTestDB(t)\n\tcfg := canonicalTes..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/recall_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/synthesize.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/synthesize_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/learn/teach.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "ValidateResourceShape": [
+            "Extract"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/learn/teach_log.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "AppendTeachLogWarning": {
+            "published": "func AppendTeachLogWarning(action, query string, w Warning) error {\n\tif w.Code == \"\" {\n\t\treturn fmt.Errorf(\"teach log: w...",
+            "fresh": "func AppendTeachLogWarning(action, query string, w Warning) error {\n\tif w.Code == \"\" {\n\t\treturn fmt.Errorf(\"teach log: w..."
+          },
+          "appendTeachLogEntry": {
+            "published": "func appendTeachLogEntry(entry TeachLogEntry) error {\n\tp, err := TeachLogPath()\n\tif err != nil {\n\t\treturn err\n\t}\n\tline, ...",
+            "fresh": "func appendTeachLogEntry(entry TeachLogEntry) error {\n\tp, err := TeachLogPath()\n\tif err != nil {\n\t\treturn err\n\t}\n\tline, ..."
+          },
+          "type:TeachLogEntry": {
+            "published": "type TeachLogEntry struct {\n\tTS        string `json:\"ts\"`\n\tAction    string `json:\"action\"`\n\tQuery     string `json:\"que...",
+            "fresh": "type TeachLogEntry struct {\n\tTS         string `json:\"ts\"`\n\tAction     string `json:\"action\"`\n\tQuery      string `json:\"..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/teach_log_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestAppendTeachLogWarning_JSONShape": {
+            "published": "func TestAppendTeachLogWarning_JSONShape(t *testing.T) {\n\twithTempHomeForLog(t)\n\tw := Warning{\n\t\tCode:      \"no_entity_o...",
+            "fresh": "func TestAppendTeachLogWarning_JSONShape(t *testing.T) {\n\twithTempHomeForLog(t)\n\tw := Warning{\n\t\tCode:      \"no_entity_o..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/learn/teach_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/bound/bound.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "boundedSingleArrayPageObject": [
+            "TrimSpace",
+            "Unmarshal",
+            "boundedPageListEnvelope",
+            "decodeEndpointCursor",
+            "extractStringPath",
+            "len",
+            "string"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/bound/bound_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/cobratree/classify.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "classify": [
+            "annotationIsTrue"
+          ],
+          "positionalWriteSinkIndexes": [
+            "FieldsFunc"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/cobratree/cli_path.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "SiblingCLIPath": [
+            "Executable",
+            "LookPath",
+            "Stat",
+            "cliExecutableName",
+            "siblingCLICandidates"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/cobratree/names.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/cobratree/shellout.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "RunCLICommand": [
+            "CommandContext",
+            "Errorf",
+            "Run",
+            "String",
+            "Text",
+            "TrimSpace",
+            "newCappedCapture"
+          ],
+          "cliArgsFromMCP": [
+            "Join"
+          ],
+          "positionalArgsFromMCP": [
+            "FormatBool",
+            "FormatFloat",
+            "HasPrefix",
+            "Sprintf",
+            "TrimSpace"
+          ],
+          "shellOutToCLI": [
+            "NewToolResultText",
+            "RunCLICommand",
+            "Text"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/cobratree/shellout_test.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "toolResultText": [
+            "len"
+          ],
+          "writeArgvHelper": [
+            "CombinedOutput",
+            "Command",
+            "Fatalf",
+            "Join",
+            "TempDir",
+            "WriteFile"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/cobratree/typemap.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "blockedStructuredArgsForCommand": {
+            "published": "func blockedStructuredArgsForCommand(cmd *cobra.Command) map[string]bool {\n\tblocked := map[string]bool{}\n\tfor name := ra...",
+            "fresh": "func blockedStructuredArgsForCommand(cmd *cobra.Command) map[string]bool {\n\tblocked := map[string]bool{}\n\tfor name := ra..."
+          },
+          "positionalArgsForCommand": {
+            "published": "func positionalArgsForCommand(cmd *cobra.Command, blocked map[string]bool) []positionalArg {\n\tif cmd == nil {\n\t\treturn n...",
+            "fresh": "func positionalArgsForCommand(cmd *cobra.Command, blocked map[string]bool) []positionalArg {\n\tif cmd == nil {\n\t\treturn n..."
+          },
+          "toolOptionForFlag": {
+            "published": "func toolOptionForFlag(flag *pflag.Flag) mcplib.ToolOption {\n\tpropOpts := []mcplib.PropertyOption{mcplib.Description(fla...",
+            "fresh": "func toolOptionForFlag(flag *pflag.Flag) mcplib.ToolOption {\n\tpropOpts := []mcplib.PropertyOption{mcplib.Description(fla..."
+          },
+          "toolOptionForPositional": {
+            "published": "func toolOptionForPositional(positional positionalArg) mcplib.ToolOption {\n\tpropOpts := []mcplib.PropertyOption{mcplib.D...",
+            "fresh": "func toolOptionForPositional(positional positionalArg) mcplib.ToolOption {\n\tdesc := \"Positional argument \" + positional...."
+          },
+          "toolOptionsForFlags": {
+            "published": "func toolOptionsForFlags(cmd *cobra.Command, blocked map[string]bool, positionals []positionalArg) []mcplib.ToolOption {...",
+            "fresh": "func toolOptionsForFlags(cmd *cobra.Command, blocked map[string]bool, positionals []positionalArg) []mcplib.ToolOption {..."
+          },
+          "type:positionalArg": {
+            "published": "type positionalArg struct {\n\tInputName string\n\tDisplay   string\n\tRequired  bool\n}",
+            "fresh": "type positionalArg struct {\n\tInputName string\n\tDisplay   string\n\tRequired  bool\n\tVariadic  bool\n}"
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/cobratree/walker.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "RegisterAll": [
+            "GetTool"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/intents.go",
+      "verdict": "PUBLISHED-ONLY-TEMPLATED",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/mirror_property_names_test.go",
+      "verdict": "NEW-TEMPLATE-EMISSION",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/platform_gate.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "requireFreshTenantGate": {
+            "published": "func requireFreshTenantGate(s *server.MCPServer, next server.ToolHandlerFunc) server.ToolHandlerFunc {\n\treturn func(ctx ...",
+            "fresh": "func requireFreshTenantGate(s *server.MCPServer, next server.ToolHandlerFunc) server.ToolHandlerFunc {\n\treturn func(ctx ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/mcp/platform_gate_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/tools.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/mcp/tools_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestMCPPathResolutionMatchesCLIResolverWithHomeEnv": {
+            "published": "func TestMCPPathResolutionMatchesCLIResolverWithHomeEnv(t *testing.T) {\n\tresetMCPPathEnv(t)\n\troot := filepath.Join(t.Tem...",
+            "fresh": "func TestMCPPathResolutionMatchesCLIResolverWithHomeEnv(t *testing.T) {\n\tresetMCPPathEnv(t)\n\troot := filepath.Join(t.Tem..."
+          },
+          "TestMCPPathResolutionMatchesCLIResolverWithPlatformDefaults": {
+            "published": "func TestMCPPathResolutionMatchesCLIResolverWithPlatformDefaults(t *testing.T) {\n\thome := resetMCPPathEnv(t)\n\tcfg, err :...",
+            "fresh": "func TestMCPPathResolutionMatchesCLIResolverWithPlatformDefaults(t *testing.T) {\n\thome := resetMCPPathEnv(t)\n\tcfg, err :..."
+          },
+          "TestMCPSQLDomainTableMismatchIsActionable": {
+            "published": "func TestMCPSQLDomainTableMismatchIsActionable(t *testing.T) {\n\tresetMCPPathEnv(t)\n\tpath, err := mcpDBPath()\n\tif err != ...",
+            "fresh": "func TestMCPSQLDomainTableMismatchIsActionable(t *testing.T) {\n\tconst missingTable = \"pp-missing-table\"\n\tresetMCPPathEnv..."
+          },
+          "TestMCPSQLEmptyStoreReturnsActionableEnvelope": {
+            "published": "func TestMCPSQLEmptyStoreReturnsActionableEnvelope(t *testing.T) {\n\tresetMCPPathEnv(t)\n\tpath, err := mcpDBPath()\n\tif err...",
+            "fresh": "func TestMCPSQLEmptyStoreReturnsActionableEnvelope(t *testing.T) {\n\tresetMCPPathEnv(t)\n\tpath, err := mcpDBPath()\n\tif err..."
+          },
+          "TestMCPSQLMissingStoreIsActionable": {
+            "published": "func TestMCPSQLMissingStoreIsActionable(t *testing.T) {\n\tresetMCPPathEnv(t)\n\tresult, err := handleSQL(context.Background...",
+            "fresh": "func TestMCPSQLMissingStoreIsActionable(t *testing.T) {\n\tresetMCPPathEnv(t)\n\tresult, err := handleSQL(context.Background..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/platform/conformance_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/doctor.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/gate.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/metadata.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/migration.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/perms_unix.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "verifyPrivatePerms": {
+            "published": "func verifyPrivatePerms(path string, info os.FileInfo, label string) error {\n\tif perm := info.Mode().Perm(); perm\u00260o077 ...",
+            "fresh": "func verifyPrivatePerms(path string, info os.FileInfo, label string) error {\n\tif perm := info.Mode().Perm(); perm\u00260o077 ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/platform/perms_windows.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/profile.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/ratelimit.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/platform/receipt.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/store/candidates.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "(*Store).ConfirmCandidate": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).ConfirmCandidateWithPlaybook": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).ConfirmCandidateWithPlaybookNote": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).DeriveCandidate": [
+            "Exec",
+            "Format",
+            "Lock",
+            "Now",
+            "TrimSpace",
+            "UTC",
+            "Unlock"
+          ],
+          "(*Store).ExpireCandidates": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).PurgeCandidates": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).RejectCandidate": [
+            "Lock",
+            "Unlock"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/store/candidates_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/store/events.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "(*Store).DeleteLearnEventsByFamilyHash": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).InsertLearnEvent": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).PruneLearnEvents": [
+            "Lock",
+            "Unlock"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/store/events_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestLearnEvent_SurfaceDetection": {
+            "published": "func TestLearnEvent_SurfaceDetection(t *testing.T) {\n\tt.Cleanup(func() { SetLearnEventSurface(\"\") })\n\tSetLearnEventSurfa...",
+            "fresh": "func TestLearnEvent_SurfaceDetection(t *testing.T) {\n\tt.Cleanup(func() { SetLearnEventSurface(\"\") })\n\tSetLearnEventSurfa..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/store/extras.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/store/learnings.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "(*Store).ForgetLearnings": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).UpsertLearning": [
+            "Lock",
+            "Unlock"
+          ],
+          "normalizeAndTokens": [
+            "queryCharTokens"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/store/learnings_test.go",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    },
+    {
+      "path": "internal/store/playbooks.go",
+      "verdict": "TEMPLATED-BODY-DRIFT",
+      "applied": false,
+      "body_drift": {
+        "functions": {
+          "(*Store).AppendPlaybookNotes": [
+            "Lock",
+            "Unlock"
+          ],
+          "(*Store).UpsertPlaybook": [
+            "Lock",
+            "Unlock"
+          ]
+        }
+      }
+    },
+    {
+      "path": "internal/store/playbooks_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestAppendPlaybookNotes_AppendsToExisting": {
+            "published": "func TestAppendPlaybookNotes_AppendsToExisting(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tif _, _, e...",
+            "fresh": "func TestAppendPlaybookNotes_AppendsToExisting(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tif _, _, e..."
+          },
+          "TestAppendPlaybookNotes_ConcurrentNoLoss": {
+            "published": "func TestAppendPlaybookNotes_ConcurrentNoLoss(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tif _, _, er...",
+            "fresh": "func TestAppendPlaybookNotes_ConcurrentNoLoss(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tif _, _, er..."
+          },
+          "TestAppendPlaybookNotes_InsertsWhenAbsent": {
+            "published": "func TestAppendPlaybookNotes_InsertsWhenAbsent(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tid, insert...",
+            "fresh": "func TestAppendPlaybookNotes_InsertsWhenAbsent(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tid, insert..."
+          },
+          "TestUpsertPlaybook_Happy": {
+            "published": "func TestUpsertPlaybook_Happy(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tid, inserted, err := s.Upse...",
+            "fresh": "func TestUpsertPlaybook_Happy(t *testing.T) {\n\tt.Parallel()\n\ts := openTestPlaybooksStore(t)\n\tid, inserted, err := s.Upse..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/store/schema_version_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestHardenSQLiteFilesSkipsSymlinkSidecars": {
+            "published": "func TestHardenSQLiteFilesSkipsSymlinkSidecars(t *testing.T) {\n\tif runtime.GOOS == \"windows\" {\n\t\tt.Skip(\"Windows does no...",
+            "fresh": "func TestHardenSQLiteFilesSkipsSymlinkSidecars(t *testing.T) {\n\tif runtime.GOOS == \"windows\" {\n\t\tt.Skip(\"Windows does no..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_AccountsTransactions": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_AccountsTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_AccountsTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_CategoriesTransactions": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_CategoriesTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_CategoriesTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_MonthsCategories": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_MonthsCategories(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_MonthsCategories(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_MonthsMoneyMovementGroups": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_MonthsMoneyMovementGroups(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"d...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_MonthsMoneyMovementGroups(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"d..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_MonthsMoneyMovements": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_MonthsMoneyMovements(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_MonthsMoneyMovements(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_MonthsTransactions": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_MonthsTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\"...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_MonthsTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\"..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_PayeesPayeeLocations": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_PayeesPayeeLocations(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_PayeesPayeeLocations(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_PayeesTransactions": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_PayeesTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\"...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_PayeesTransactions(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\"..."
+          },
+          "TestMigrate_AddsColumnsOnUpgrade_SyncState": {
+            "published": "func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\traw, e...",
+            "fresh": "func TestMigrate_AddsColumnsOnUpgrade_SyncState(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\traw, e..."
+          },
+          "TestMigrate_ResourcesFTSContentSchemaVersionNoRebuild": {
+            "published": "func TestMigrate_ResourcesFTSContentSchemaVersionNoRebuild(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d...",
+            "fresh": "func TestMigrate_ResourcesFTSContentSchemaVersionNoRebuild(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.d..."
+          },
+          "TestMigrate_V4ToV9AdditiveNoFTSContentRewrite": {
+            "published": "func TestMigrate_V4ToV9AdditiveNoFTSContentRewrite(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\traw...",
+            "fresh": "func TestMigrate_V4ToV9AdditiveNoFTSContentRewrite(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\traw..."
+          },
+          "TestMigrate_V8ToV9AddsCandidatesAndEvents": {
+            "published": "func TestMigrate_V8ToV9AddsCandidatesAndEvents(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\traw, er...",
+            "fresh": "func TestMigrate_V8ToV9AddsCandidatesAndEvents(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\traw, er..."
+          },
+          "TestOpenAppliesPragmas": {
+            "published": "func TestOpenAppliesPragmas(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\ts, err := Open(dbPath)\n\tif...",
+            "fresh": "func TestOpenAppliesPragmas(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\ts, err := Open(dbPath)\n\tif..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/store/store.go",
+      "verdict": "TEMPLATED-WITH-ADDITIONS",
+      "applied": false,
+      "decl_set_delta": {
+        "in_published_not_fresh": [
+          "(*Store).ensureColumn",
+          "ftsMatchQuery",
+          "rejectNewerSchemaBeforeWAL"
+        ],
+        "in_fresh_not_published": [
+          "(*Store).BindSyncScope",
+          "(*Store).ClearSyncScopeIfCurrent",
+          "(*Store).ListRange",
+          "(*Store).ListScan",
+          "(*Store).ListTypedRange",
+          "(*Store).MarkSyncAttemptIncompleteIfCurrent",
+          "(*Store).ReadSyncScope",
+          "(*Store).ReconcileAll",
+          "(*Store).RenameResourceType",
+          "(*Store).SaveSyncProgressInScope",
+          "(*Store).SaveSyncStateAtInScope",
+          "(*Store).SaveSyncStateInScope",
+          "(*Store).SearchContext",
+          "(*Store).TypedListScan",
+          "(*Store).TypedPartitionComplete",
+          "(*Store).UpsertBatchDetailed",
+          "(*Store).lockForWrite",
+          "(*Store).mergeIncomingResourceData",
+          "(*Store).migrateCanonicalNumericIDs",
+          "(*Store).migrateParentKeyStorageIDs",
+          "(*Store).readSyncScope",
+          "(*Store).reconcileUnseen",
+          "(*Store).typedNewestFirstOrder",
+          "(*Store).unlockAfterWrite",
+          "(*Store).updateSyncCheckpointInScope",
+          "CanonicalResourceID",
+          "FTSMatchQuery",
+          "FlattenMapKeyedCollection",
+          "FlattenMapKeyedCollectionWithMetadata",
+          "FlattenSoleMapKeyedSibling",
+          "MapKeyIDField",
+          "ResolveStorageID",
+          "TypedListIncompleteHint",
+          "TypedListTable",
+          "addColumn",
+          "applyCanonicalNumericResource",
+          "applyLeftoverTypedNumericID",
+          "applyParentKeyLegacyRow",
+          "arrayItemIdentity",
+          "arrayItemIdentitySep",
+          "backfillStats",
+          "backfillStatsKey",
+          "canonicalArrayIdentityField",
+          "canonicalCompositeIDFromOverride",
+          "canonicalGenericIDField",
+          "canonicalIDFromKey",
+          "canonicalIDFromOverride",
+          "canonicalNumericStorageID",
+          "canonicalScalarIDFromKey",
+          "classifyStoredNumericID",
+          "collectNumericIDSubstitutions",
+          "columnNeedsBackfill",
+          "contextWithBackfillStats",
+          "decodeJSONValue",
+          "encodeCompositeResourceIDPart",
+          "ensureParentKeyLegacyIndex",
+          "ensureSQLiteJournalPrivate",
+          "escapeLikePattern",
+          "execMovedOneRow",
+          "fieldKeySpellings",
+          "fingerprintScalar",
+          "flattenMapKeyedCollection",
+          "ftsLikeBM25TermSQL",
+          "ftsLikeClause",
+          "ftsLikeRankExpr",
+          "ftsNeedsLikeFallback",
+          "ftsTrigramMinRunes",
+          "hardenOwnDataDir",
+          "hasMapKeyedPagingSignal",
+          "identityFieldKey",
+          "identityKeyPresent",
+          "identitySuffixStem",
+          "indexObjectArrayByIdentity",
+          "injectedParentIDKeys",
+          "isEmptyJSONObject",
+          "isInjectedParentIDKey",
+          "isJSONContainer",
+          "isJSONEmpty",
+          "isJSONObjectPayload",
+          "isVolatileParameterKey",
+          "itemIdentKind",
+          "itemIdentLocalID",
+          "itemIdentNone",
+          "itemIdentOwn",
+          "itemIdentSharedID",
+          "itemKeyIdentityKind",
+          "itemKeyLooksLikeOwnIdentity",
+          "joinCompositeResourceID",
+          "legacyCompositeID",
+          "legacyFloatID",
+          "legacyFormOfCanonicalID",
+          "loadNumericIDResourceBatch",
+          "loadParentKeyLegacyBatch",
+          "looksLikeRecordKey",
+          "lookupRawDottedFieldValue",
+          "lookupRawFieldValue",
+          "lookupRawFlatFieldValue",
+          "mapKeyDateRE",
+          "mapKeyHasDigitRE",
+          "mapKeyIDFallback",
+          "mapKeyNumericRE",
+          "mapKeyOpaqueRE",
+          "mapKeyPrefixedRE",
+          "mapKeyUUIDRE",
+          "mapKeyedEntries",
+          "mapKeyedEntry",
+          "mapKeyedListMetadataKeys",
+          "mapKeyedMaxDepth",
+          "mapKeyedPagingSignalKeys",
+          "markColumnPresent",
+          "mergeKeepRicherArray",
+          "mergeKeepRicherJSON",
+          "mergeKeepRicherObject",
+          "mergeKeepRicherValue",
+          "migrateParentKeyTypedID",
+          "migrateParentKeyTypedTableID",
+          "moveResourceTypeRow",
+          "noteBackfillAlter",
+          "noteBackfillProbe",
+          "numericIDCanonicalSchemaVersion",
+          "numericIDColumn",
+          "numericIDExponentPresent",
+          "numericIDLegacyBatchSize",
+          "numericIDResourceProbe",
+          "numericIDResourceRow",
+          "numericIDRowsAffected",
+          "numericIDSub",
+          "numericIDTextColumns",
+          "numericIDTypedTable",
+          "openReadOnlySQLite",
+          "overrideIdentityPresent",
+          "parameterFingerprintFields",
+          "parameterKeyedResources",
+          "parameterSnapshotID",
+          "parentKeyBareIDsExist",
+          "parentKeyLegacyBareWhere",
+          "parentKeyLegacyBatchSize",
+          "parentKeyLegacyIndexName",
+          "parentKeyLegacyIndexSQL",
+          "parentKeyLegacyRow",
+          "qualifyArrayItemIdentity",
+          "quoteNumericIDIdent",
+          "quoteNumericIDTable",
+          "quoteSQLIdent",
+          "quoteSQLQual",
+          "readOnlyOpenNeedsImmutableFallback",
+          "rebuildResourcesFTSAfterNumericIDs",
+          "rejectNewerSchemaBeforeJournalMode",
+          "relocateNumericResource",
+          "relocateTypedNumericID",
+          "renameResourceTypeBatch",
+          "replaceParentKeyResourceFTS",
+          "resourceTypeRenameBatchSize",
+          "resourcesFTSTokenizerSchemaVersion",
+          "rewriteLeftoverTypedNumericIDs",
+          "rewriteLeftoverTypedTable",
+          "rewriteNumericIDResourceRows",
+          "rewriteParentIDJSON",
+          "rewriteResourceFTS",
+          "rewriteTypedParentIDColumns",
+          "scanResourceRows",
+          "scanSearchData",
+          "sharedForeignKeyStem",
+          "snapshotTableColumns",
+          "splitResourceIDFieldOverride",
+          "stampMapKeyID",
+          "suffixIDFieldAndName",
+          "suffixIdentityFromItemKeys",
+          "suffixIdentityKeyPresent",
+          "typedListTableByResource",
+          "typedNumericDataColumn",
+          "typedNumericIDExponentPresent",
+          "unusableResourceID",
+          "updateNumericResourceData",
+          "updateTypedNumericData"
+        ]
+      }
+    },
+    {
+      "path": "internal/store/upsert_batch_test.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "TestUpsertBatch_GenericFallbackList": {
+            "published": "func TestUpsertBatch_GenericFallbackList(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\ts, err := Ope...",
+            "fresh": "func TestUpsertBatch_GenericFallbackList(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\ts, err := Ope..."
+          },
+          "TestUpsertBatch_UnwrapsIDBearingEnvelopeItems": {
+            "published": "func TestUpsertBatch_UnwrapsIDBearingEnvelopeItems(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\ts, ...",
+            "fresh": "func TestUpsertBatch_UnwrapsIDBearingEnvelopeItems(t *testing.T) {\n\tdbPath := filepath.Join(t.TempDir(), \"data.db\")\n\ts, ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "internal/types/types.go",
+      "verdict": "TEMPLATED-VALUE-DRIFT",
+      "applied": false,
+      "value_drift": {
+        "decls": {
+          "type:Payee": {
+            "published": "type Payee struct {\n\tDeleted           bool   `json:\"deleted\"`\n\tId                string `json:\"id\"`\n\tName              ...",
+            "fresh": "type Payee struct {\n\tCategorization    string `json:\"categorization\"`\n\tDefaultCategoryId string `json:\"default_category_..."
+          },
+          "type:SavePayee": {
+            "published": "type SavePayee struct {\n\tName string `json:\"name\"`\n}",
+            "fresh": "type SavePayee struct {\n\tCategorization    string `json:\"categorization\"`\n\tDefaultCategoryId string `json:\"default_categ..."
+          }
+        }
+      }
+    },
+    {
+      "path": "spec.yaml",
+      "verdict": "TEMPLATED-CLEAN",
+      "applied": false
+    }
+  ],
+  "go_mod": {
+    "merged": false,
+    "preserved_module_path": "ynab-pp-cli"
+  },
+  "both_sides_note": "no base tree: a shared declaration changed in the published tree cannot be distinguished from a template change"
+}

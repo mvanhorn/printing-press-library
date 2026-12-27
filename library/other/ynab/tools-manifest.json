@@ -1,18 +1,18 @@
 {
   "api_name": "ynab",
   "base_url": "https://api.ynab.com/v1",
-  "description": "Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual.",
+  "description": "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box.",
   "mcp_ready": "full",
   "http_transport": "standard",
   "auth": {
     "type": "bearer_token",
     "header": "Authorization",
     "env_vars": [
-      "YNAB_TOKEN"
+      "YNAB_API_TOKEN"
     ],
     "env_var_specs": [
       {
-        "name": "YNAB_TOKEN",
+        "name": "YNAB_API_TOKEN",
         "kind": "per_call",
         "required": true,
         "sensitive": true,
@@ -85,7 +85,7 @@
     },
     {
       "name": "accounts_get-by-id",
-      "description": "Get a single account by id. Required: plan_id, account_id. Returns the account's name, type, on_budget/closed flags, and cleared/uncleared/available balances (both raw milliunits and currency-formatted). Use this when you already have the account id; use accounts_get to list all accounts and find the id first.",
+      "description": "Returns a single account. Required: plan_id, account_id.",
       "method": "GET",
       "path": "/plans/{plan_id}/accounts/{account_id}",
       "params": [
@@ -177,28 +177,28 @@
           "wire_name": "category.goal_frequency",
           "type": "string",
           "location": "body",
-          "description": "When specified, configures a recurring 'NEED' target of goal_target that repeats at this frequency, replacing any existing target. Requires goal_target. Cannot be combined with goal_target_date and is not supported for Credit Card Payment categories. Omit to leave an existing target's cadence unchanged."
+          "description": "When specified, configures a recurring 'NEED' target of goal_target that repeats at this frequency, replacing any existing target. Requires goal_target. 'yearly' also requires goal_target_date, the date the target is next due. 'monthly' accepts an optional goal_target_date, and 'weekly' cannot be combined with goal_target_date. Not supported for Credit Card Payment categories or categories paired to a loan account. Omit to leave an existing target's cadence unchanged."
         },
         {
           "name": "category-goal-needs-whole-amount",
           "wire_name": "category.goal_needs_whole_amount",
           "type": "bool",
           "location": "body",
-          "description": "Whether the goal requires the full target amount each period. Only supported for 'NEED' goals. When true, the goal is configured as 'Set aside another...'. When false, the goal is configured as 'Refill up to...'."
+          "description": "Whether the goal requires the full target amount each period. Only supported for 'NEED' goals, and not supported for Credit Card Payment categories or categories paired to a loan account. When true, the goal is configured as 'Set aside another...'. When false, the goal is configured as 'Refill up to...'."
         },
         {
           "name": "category-goal-target",
           "wire_name": "category.goal_target",
           "type": "int",
           "location": "body",
-          "description": "The goal target amount in milliunits format. If value is specified and goal has not already been configured for category, a monthly goal will be created for the category with this target amount. If goal_type is not specified, it will default to 'NEED' or 'MF' for Credit Card Payment categories. When updating a category, passing null removes any existing target."
+          "description": "The goal target amount in milliunits format. If value is specified and goal has not already been configured for category, a monthly goal will be created for the category with this target amount. If goal_type is not specified, it will default to 'NEED', or to 'MF' for Credit Card Payment categories and 'DEBT' for categories paired to a loan account. Must not be negative. When updating a category, passing null removes any existing target. Passing 0 does too, except for a Credit Card Payment category's 'TBD' (Pay Off Balance by Date) target, where 0 is a valid amount because the card's balance sets it. Use null to remove that target."
         },
         {
           "name": "category-goal-target-date",
           "wire_name": "category.goal_target_date",
           "type": "string",
           "location": "body",
-          "description": "The goal target date in ISO format (e.g. 2016-12-01)."
+          "description": "The goal target date in ISO format (e.g. 2016-12-01). Not supported for categories paired to a loan account. When combined with a goal_frequency of 'monthly' or 'yearly', this is the date the recurring target is next due. Required for yearly targets, so it cannot be removed from one."
         },
         {
           "name": "category-name",
@@ -292,28 +292,28 @@
           "wire_name": "category.goal_frequency",
           "type": "string",
           "location": "body",
-          "description": "When specified, configures a recurring 'NEED' target of goal_target that repeats at this frequency, replacing any existing target. Requires goal_target. Cannot be combined with goal_target_date and is not supported for Credit Card Payment categories. Omit to leave an existing target's cadence unchanged."
+          "description": "When specified, configures a recurring 'NEED' target of goal_target that repeats at this frequency, replacing any existing target. Requires goal_target. 'yearly' also requires goal_target_date, the date the target is next due. 'monthly' accepts an optional goal_target_date, and 'weekly' cannot be combined with goal_target_date. Not supported for Credit Card Payment categories or categories paired to a loan account. Omit to leave an existing target's cadence unchanged."
         },
         {
           "name": "category-goal-needs-whole-amount",
           "wire_name": "category.goal_needs_whole_amount",
           "type": "bool",
           "location": "body",
-          "description": "Whether the goal requires the full target amount each period. Only supported for 'NEED' goals. When true, the goal is configured as 'Set aside another...'. When false, the goal is configured as 'Refill up to...'."
+          "description": "Whether the goal requires the full target amount each period. Only supported for 'NEED' goals, and not supported for Credit Card Payment categories or categories paired to a loan account. When true, the goal is configured as 'Set aside another...'. When false, the goal is configured as 'Refill up to...'."
         },
         {
           "name": "category-goal-target",
           "wire_name": "category.goal_target",
           "type": "int",
           "location": "body",
-          "description": "The goal target amount in milliunits format. If value is specified and goal has not already been configured for category, a monthly goal will be created for the category with this target amount. If goal_type is not specified, it will default to 'NEED' or 'MF' for Credit Card Payment categories. When updating a category, passing null removes any existing target."
+          "description": "The goal target amount in milliunits format. If value is specified and goal has not already been configured for category, a monthly goal will be created for the category with this target amount. If goal_type is not specified, it will default to 'NEED', or to 'MF' for Credit Card Payment categories and 'DEBT' for categories paired to a loan account. Must not be negative. When updating a category, passing null removes any existing target. Passing 0 does too, except for a Credit Card Payment category's 'TBD' (Pay Off Balance by Date) target, where 0 is a valid amount because the card's balance sets it. Use null to remove that target."
         },
         {
           "name": "category-goal-target-date",
           "wire_name": "category.goal_target_date",
           "type": "string",
           "location": "body",
-          "description": "The goal target date in ISO format (e.g. 2016-12-01)."
+          "description": "The goal target date in ISO format (e.g. 2016-12-01). Not supported for categories paired to a loan account. When combined with a goal_frequency of 'monthly' or 'yearly', this is the date the recurring target is next due. Required for yearly targets, so it cannot be removed from one."
         },
         {
           "name": "category-name",
@@ -432,7 +432,7 @@
     },
     {
       "name": "money-movement-groups_get",
-      "description": "List money movement groups for a plan. Required: plan_id. Returns each group's id, month, group_created_at, optional note, and performed_by_user_id, plus server_knowledge for delta sync. Each group aggregates one or more individual money movements (see money-movements_get) that share a money_movement_group_id — use this to see movements batched by the action that created them.",
+      "description": "Returns all money movement groups. Required: plan_id.",
       "method": "GET",
       "path": "/plans/{plan_id}/money_movement_groups",
       "params": [
@@ -447,7 +447,7 @@
     },
     {
       "name": "money-movements_get",
-      "description": "List money movements for a plan. Required: plan_id. A money movement is a record of funds reassigned between budget categories (not a transaction). Returns each movement's id, month, amount (milliunits and currency-formatted), from_category_id, to_category_id, optional note, moved_at timestamp, and money_movement_group_id, plus server_knowledge for delta sync.",
+      "description": "Returns all money movements. Required: plan_id.",
       "method": "GET",
       "path": "/plans/{plan_id}/money_movements",
       "params": [
@@ -661,7 +661,7 @@
     },
     {
       "name": "payee-locations_get",
-      "description": "List payee locations for a plan. Required: plan_id. Returns each location's id, payee_id, latitude, longitude, and deleted flag — the geo-coordinates YNAB's mobile apps record when a transaction's payee is entered near a physical location. Use to correlate transactions with where they were made.",
+      "description": "Returns all payee locations. Required: plan_id.",
       "method": "GET",
       "path": "/plans/{plan_id}/payee_locations",
       "params": [
@@ -714,8 +714,36 @@
           "wire_name": "payee.name",
           "type": "string",
           "location": "body",
-          "description": "The name of the payee.",
+          "description": "The name of the payee. It must not match another payee's name, ignoring case, or start with 'Transfer : ', 'Starting Balance', 'Manual Balance Adjustment' or 'Reconciliation Balance Adjustment'.",
           "required": true
+        }
+      ]
+    },
+    {
+      "name": "payees_delete",
+      "description": "Deletes a payee. Its transactions, scheduled transactions, rename rules and locations move to the replacement payee, or, without one, are left with no payee and its rename rules and locations are deleted. Transfer payees and the Starting Balance and balance adjustment payees cannot be deleted. Required: plan_id, payee_id. Optional: replacement_payee_id. Returns the SavePayeeResponse. Destructive.",
+      "method": "DELETE",
+      "path": "/plans/{plan_id}/payees/{payee_id}",
+      "params": [
+        {
+          "name": "plan_id",
+          "type": "string",
+          "location": "path",
+          "description": "The id of the plan. 'last-used' can be used to specify the last used plan and 'default' can...",
+          "required": true
+        },
+        {
+          "name": "payee_id",
+          "type": "string",
+          "location": "path",
+          "description": "The id of the payee",
+          "required": true
+        },
+        {
+          "name": "replacement_payee_id",
+          "type": "string",
+          "location": "query",
+          "description": "The id of the payee to move the deleted payee's transactions to. It cannot be a transfer payee."
         }
       ]
     },
@@ -742,7 +770,7 @@
     },
     {
       "name": "payees_get-by-id",
-      "description": "Get a single payee by id. Required: plan_id, payee_id. Returns the payee's name, transfer_account_id (set only if this is a transfer payee), and deleted flag. Use this when you already have the payee id; use payees_get to list all payees and find the id first.",
+      "description": "Returns a single payee. Required: plan_id, payee_id.",
       "method": "GET",
       "path": "/plans/{plan_id}/payees/{payee_id}",
       "params": [
@@ -783,11 +811,32 @@
           "required": true
         },
         {
+          "name": "payee-categorization",
+          "wire_name": "payee.categorization",
+          "type": "string",
+          "location": "body",
+          "description": "How new transactions for this payee are categorized. 'history' uses the category from the payee's recent transactions, 'fixed' always uses the category chosen for the payee, and 'none' leaves them uncategorized."
+        },
+        {
+          "name": "payee-default-category-id",
+          "wire_name": "payee.default_category_id",
+          "type": "string",
+          "location": "body",
+          "description": "The category to always use. Only used when categorization is 'fixed', and required then unless the payee already has one. It must be Ready to Assign or a visible category that is not a credit card payment category."
+        },
+        {
+          "name": "payee-hidden",
+          "wire_name": "payee.hidden",
+          "type": "bool",
+          "location": "body",
+          "description": "Whether or not the payee is hidden. Transfer payees cannot be hidden."
+        },
+        {
           "name": "payee-name",
           "wire_name": "payee.name",
           "type": "string",
           "location": "body",
-          "description": "The name of the payee."
+          "description": "The name of the payee. It must not match another payee's name, ignoring case, or start with 'Transfer : ', 'Starting Balance', 'Manual Balance Adjustment' or 'Reconciliation Balance Adjustment'. Transfer payees cannot be renamed."
         }
       ]
     },
@@ -1128,7 +1177,7 @@
     },
     {
       "name": "settings_get-plan-by-id",
-      "description": "Get a plan's display settings. Required: plan_id. Returns date_format and currency_format (symbol, decimal digits/separator, group separator, ISO code, example format) — the formatting rules YNAB's web and mobile apps use to render dates and amounts for this plan. Use before formatting raw amounts/dates yourself so output matches the user's plan configuration.",
+      "description": "Returns settings for a plan. Required: plan_id.",
       "method": "GET",
       "path": "/plans/{plan_id}/settings",
       "params": [
@@ -1331,7 +1380,7 @@
     },
     {
       "name": "transactions_import",
-      "description": "Imports available transactions on all linked accounts for the given plan. Linked accounts allow transactions to be imported directly from a specified financial institution and this endpoint initiates that import. Sending a request to this endpoint is the equivalent of clicking 'Import' on each account in the web application or tapping the 'New Transactions' banner in the mobile applications. The response for this endpoint contains the transaction ids that have been imported. Required: plan_id. Returns the new TransactionsImportResponse.",
+      "description": "DEPRECATED: This endpoint is no longer needed because YNAB now automatically imports transactions on linked accounts. Requests are still accepted for backwards compatibility but no import is performed and the response will always contain an empty list of transaction ids. Required: plan_id. Returns the new TransactionsImportResponse.",
       "method": "POST",
       "path": "/plans/{plan_id}/transactions/import",
       "params": [
@@ -1467,10 +1516,42 @@
     },
     {
       "name": "user_get",
-      "description": "Get the authenticated user's id. No parameters. Returns a single uuid identifying the YNAB account the configured token belongs to. Use to confirm which user/token is active, e.g. before an operation whose scope depends on the caller's identity.",
+      "description": "Returns authenticated user information.",
       "method": "GET",
       "path": "/user",
       "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Category spending report",
+      "command": "categories spending",
+      "description": "Split-aware spending totals by category over a date range, with an optional monthly trend or payee grouping."
+    },
+    {
+      "name": "Export balances (ProjectionLab-shaped)",
+      "command": "export balances",
+      "description": "One-shot export of current account balances reshaped into ProjectionLab's import schema."
+    },
+    {
+      "name": "Reconciliation helper",
+      "command": "accounts reconcile",
+      "description": "Diff the cleared-transaction total against a bank statement balance and surface the likely culprits."
+    },
+    {
+      "name": "Payee spend profile",
+      "command": "payees profile",
+      "description": "Monthly spend, average transaction size and typical categories for one payee."
+    },
+    {
+      "name": "Default plan setting",
+      "command": "plans use",
+      "description": "Store a validated default plan so commands stop guessing with last-used when you have several plans."
+    },
+    {
+      "name": "Transaction triage queue",
+      "command": "transactions triage",
+      "description": "Unapproved and uncategorized transactions grouped by account, each with the payee's most frequent prior category."
     }
   ]
 }

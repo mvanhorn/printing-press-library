@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/mvanhorn/printing-press-library/library/other/ynab/internal/cliutil/testenv"
 )
 
 // TestNovelAccountsReconcileHelpWires smoke-tests that the accounts reconcile command
@@ -15,6 +17,7 @@ import (
 // regressions (missing AddCommand, panicking RunE on --help, etc.) before
 // review. Keep this smoke test when adding behavior-specific cases.
 func TestNovelAccountsReconcileHelpWires(t *testing.T) {
+	testenv.Isolate(t)
 	cmd := RootCmd()
 	cmd.SetArgs([]string{"accounts", "reconcile", "--help"})
 	var out bytes.Buffer
