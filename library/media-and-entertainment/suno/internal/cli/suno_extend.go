@@ -75,7 +75,7 @@ pick an account, or pass a pre-solved --token to skip the browser.`,
 	cmd.Flags().Float64Var(&at, "at", 0, "Continue from this time offset in seconds")
 	cmd.Flags().StringVar(&lyrics, "lyrics", "", "Lyrics for the continuation")
 	cmd.Flags().StringVar(&tags, "tags", "", "Style tags (comma-separated)")
-	cmd.Flags().StringVar(&model, "model", defaultGenerateModel, "Model: v5.5, v5, v4.5+, v4.5, v4, v3.5, v3, v2")
+	cmd.Flags().StringVar(&model, "model", defaultGenerateModel, "Model: v6.1, v6.1-wild, v6, v6-wild, v6-mini, v5.5, v5, v4.5+, v4.5, v4, v3.5, v3, v2")
 	cmd.Flags().StringVar(&token, "token", "", "hCaptcha token (required unless --no-captcha)")
 	cmd.Flags().BoolVar(&noCaptcha, "no-captcha", false, "Bypass the hCaptcha requirement")
 	cmd.Flags().StringVar(&captchaProfileFlag, "captcha-profile", "", "Solver profile (Chrome account) to use when the gate trips")
