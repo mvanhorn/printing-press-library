@@ -3,7 +3,6 @@ package cli
 import (
 	"errors"
 	"fmt"
-	"net/http"
 	"testing"
 )
 
@@ -16,31 +15,43 @@ func pagingOrders(page, n int) []observedOrderSummary {
 }
 
 func TestHomeDepotOrderPaging(t *testing.T) {
-	boom := errors.New("upstream")
-	// sizes[i] is the length of page i+1; -N means fail with HTTP status N.
+	const fail = -1 // the request for this page fails
+	type page struct{ rows, count int }
 	for _, tc := range []struct {
 		name    string
-		sizes   []int
+		pages   []page // fetching past the end of this list fails the test
 		want    int
 		wantErr bool
 	}{
-		{"short page then 500 is the end", []int{6, -http.StatusInternalServerError}, 6, false},
-		{"full, short, then 500 is the end", []int{20, 3, -http.StatusInternalServerError}, 23, false},
-		{"empty page still ends", []int{6, 0}, 6, false},
-		{"500 on first page fails", []int{-http.StatusInternalServerError}, 0, true},
-		{"500 after full page fails", []int{20, -http.StatusInternalServerError}, 0, true},
-		{"401 after short page fails", []int{6, -http.StatusUnauthorized}, 0, true},
+		{"short page with the total ends without another request", []page{{17, 17}}, 17, false},
+		{"full then short", []page{{20, 23}, {3, 23}}, 23, false},
+		{"full last page then empty page with the total", []page{{20, 40}, {20, 40}, {0, 40}}, 40, false},
+		{"no orders", []page{{0, 0}}, 0, false},
+		{"per-page counts scan to an empty page", []page{{20, 20}, {3, 3}, {0, 0}}, 23, false},
+		{"first page empty with a positive count fails", []page{{0, 1}}, 0, true},
+		{"empty page before the total fails", []page{{20, 45}, {0, 45}}, 0, true},
+		{"short page below the total then failure fails", []page{{20, 45}, {5, 45}, {fail, 0}}, 0, true},
+		{"failure on first page fails", []page{{fail, 0}}, 0, true},
+		{"failure after full page fails", []page{{20, 23}, {fail, 0}}, 0, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := collectHomeDepotOrderPages(20, 50, func(page int) ([]observedOrderSummary, int, error) {
-				n := tc.sizes[page-1]
-				if n < 0 {
-					return nil, -n, boom
+			fetched := 0
+			got, err := collectHomeDepotOrderPages(20, 50, func(n int) ([]observedOrderSummary, int, error) {
+				if n > len(tc.pages) {
+					t.Fatalf("requested page %d after the end", n)
 				}
-				return pagingOrders(page, n), http.StatusOK, nil
+				fetched = n
+				p := tc.pages[n-1]
+				if p.rows == fail {
+					return nil, 0, errors.New("upstream")
+				}
+				return pagingOrders(n, p.rows), p.count, nil
 			})
 			if (err != nil) != tc.wantErr || len(got) != tc.want {
 				t.Fatalf("got %d orders, err %v; want %d, error %v", len(got), err, tc.want, tc.wantErr)
+			}
+			if fetched != len(tc.pages) {
+				t.Fatalf("fetched %d pages, want %d", fetched, len(tc.pages))
 			}
 		})
 	}

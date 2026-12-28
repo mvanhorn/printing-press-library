@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "homedepot-history-never-requests-a-page-past-the-last-order",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20261010-123538-829a1650",
+  "base_printing_press_version": "4.33.4",
+  "summary": "Order-history paging stops at a short page that reaches orderCount, accepts an empty page after an exactly full last page, and treats every HTTP error as a failure; order requests send an IANA timezone name, never Go's \"Local\".",
+  "reason": "Home Depot answers HTTP 500 for a page that starts past the last order, and an empty page that still reports the total when the last page was full. Either one failed the whole listing.",
+  "files": [
+    "internal/cli/novel_homedepot_orders_live.go",
+    "internal/cli/novel_homedepot_paging_test.go",
+    "internal/cli/novel_homedepot_test.go",
+    "internal/cli/novel_homedepot_session.go"
+  ],
+  "validated_outcome": "Live read-only history requests list completely for a short last page, an exactly full last page and an empty range."
+}

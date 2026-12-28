@@ -6,14 +6,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"net/http"
 	"os"
 	"strings"
 	"time"
-
-	"github.com/mvanhorn/printing-press-library/library/commerce/homedepot/internal/client"
 )
 
 type observedOrderSummary struct {
@@ -104,37 +100,32 @@ func listHomeDepotOrders(ctx context.Context, flags *rootFlags, start, end time.
 		}}
 		raw, status, err := c.PostQueryWithParamsAndHeaders(ctx, requestPath, nil, body, headers)
 		if err != nil {
-			var provider *client.APIError
-			if errors.As(err, &provider) {
-				status = provider.StatusCode
-			}
-			return nil, status, homeDepotRequestError("read Home Depot order history", status, err)
+			return nil, 0, homeDepotRequestError("read Home Depot order history", status, err)
 		}
-		pageOrders, _, err := decodeHomeDepotHistory(raw, creds.UserID, creds.CustomerAccountID)
-		return pageOrders, status, err
+		return decodeHomeDepotHistory(raw, creds.UserID, creds.CustomerAccountID)
 	})
 }
 
-// collectHomeDepotOrderPages reads pages until an empty one. For some accounts
-// Home Depot answers HTTP 500, not an empty page, when asked for the page after
-// the last. Accept that as the end only when the previous page was short; after
-// a full page more orders may exist, so the error is returned.
+// collectHomeDepotOrderPages reads pages until the history is complete. fetch
+// returns a page's orders and the response's orderCount, normally the total for
+// the whole date range. Home Depot answers HTTP 500 ("fromIndex(20) >
+// toIndex(17)") for a page that starts past the last order, so a short page that
+// reaches the total ends the scan without another request.
 func collectHomeDepotOrderPages(pageSize, maxPages int, fetch func(page int) ([]observedOrderSummary, int, error)) ([]observedOrderSummary, error) {
 	orders := make([]observedOrderSummary, 0)
 	seenPages := map[[32]byte]bool{}
-	lastPageLen := pageSize
 	for page := 1; page <= maxPages; page++ {
-		pageOrders, status, err := fetch(page)
+		pageOrders, total, err := fetch(page)
 		if err != nil {
-			if status == http.StatusInternalServerError && page > 1 && lastPageLen < pageSize {
-				return orders, nil
-			}
 			return nil, err
 		}
-		lastPageLen = len(pageOrders)
-		// orderCount is page-specific and can count grouped purchases differently
-		// from the returned summaries. An authenticated empty page is the end.
+		// After an exactly full last page comes an empty one that still reports
+		// the total. orderCount has also been seen as a per-page count, which is
+		// zero here.
 		if len(pageOrders) == 0 {
+			if total != 0 && total != len(orders) {
+				return nil, fmt.Errorf("order history returned %d of %d orders; results are incomplete", len(orders), total)
+			}
 			return orders, nil
 		}
 
@@ -151,7 +142,10 @@ func collectHomeDepotOrderPages(pageSize, maxPages int, fetch func(page int) ([]
 		}
 
 		orders = append(orders, pageOrders...)
-
+		// A full page never ends the scan: a per-page count would match it too.
+		if len(pageOrders) < pageSize && len(orders) == total {
+			return orders, nil
+		}
 	}
 	return nil, fmt.Errorf("Home Depot order history exceeded --max-scan-pages=%d; widen that limit or narrow the date range", maxPages)
 }
@@ -249,9 +243,6 @@ func decodeHomeDepotHistory(raw []byte, userID, accountID string) ([]observedOrd
 	}
 	if result.Orders == nil {
 		result.Orders = make([]observedOrderSummary, 0)
-	}
-	if *result.Count > 0 && len(result.Orders) == 0 {
-		return nil, 0, fmt.Errorf("order history has a positive count but no orders; results are incomplete")
 	}
 	return result.Orders, *result.Count, nil
 }
