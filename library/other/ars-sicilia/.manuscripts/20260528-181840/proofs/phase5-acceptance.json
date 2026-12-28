@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "666751ffdd007274a7c228cb6ce5a0c27f9cf2679ff6fbd35af1836349952b9d",
+  "source_fingerprint": "17f36ab2c5e9bd018b85d92b45a64e8d95944f0d55ae827aeab6b4e87676b5ba",
   "source_files": {
     "cmd/ars-sicilia-pp-cli/main.go": "379b8bcb6ee773f6d6415e656000989129f8f403cea848c99df89b9226cacf03",
     "cmd/ars-sicilia-pp-mcp/main.go": "89c2d7fefa5d243b12679be3e9d8227ad0e6e13061b57688ff4968c6b4cd7c9b",
@@ -54,8 +54,8 @@
     "internal/cli/ddl_iter_parse_test.go": "092df15296c2fb65c7820992dd377bb789183b3cc50d8b973bd466c9abc55d3f",
     "internal/cli/ddl_iter_test.go": "9a4d393bf153da2afba578b2aacc09dfb7d53392276493e1511aec8ec37dee48",
     "internal/cli/ddl_materie.go": "4a9cba7e36afb29a3f119000807e0b68d4c75e86c7d2cc230661498ff6c3795d",
-    "internal/cli/ddl_omonimi.go": "05a24f86578b1d484c182b8a238b4963a23b653466b682727afe5f645bbd299f",
-    "internal/cli/ddl_omonimi_test.go": "04a9d00ec6942a4c69f226a1d46a673022d6c27bb90548782b9b7133545fcf51",
+    "internal/cli/ddl_omonimi.go": "85dae994ad8299df6a931e9dc6dc68d20c047029d7e12880080370ccef9ab5be",
+    "internal/cli/ddl_omonimi_test.go": "bca67272851af7de9f7dc53fd9bc2a79db566e59a37bc7d036c8a28ebc5f9fa3",
     "internal/cli/ddl_stralci.go": "8af842f32491eff63c1d6c731217941db48a865f723aa2d5d690b4d1782edcc9",
     "internal/cli/ddl_stralci_test.go": "09cf87addb6863a2e428e0a1493c5fa8fed982441344b8251ff40d4bf5a60445",
     "internal/cli/deliver.go": "1ea58a34784991ee6e2b7800b9a6365ad312665a0f5e8b95c2ca24ab1ebffd83",
@@ -116,7 +116,7 @@
     "internal/cli/select_hint_test.go": "38a9858594e9931812454fb7a892a0cea1c628650ba348737f1373a1da631249",
     "internal/cli/select_ignoto_test.go": "4f3b5470810ee423fb597ebb0b2a13753fd1ed01aee34fb7ae4d8189c3d42d32",
     "internal/cli/sync.go": "da05e9b6f151c8f76794c6455e3c4223635e4e02e6122a96574cbea0e9389227",
-    "internal/cli/sync_ars_sicilia.go": "43857b6bead3bd71e8e30e15471bd8e8fe6b666cd81f583134fe41350a256437",
+    "internal/cli/sync_ars_sicilia.go": "125dfb817d3552e2cc08e22c8fd152aa55fb8254e937fdcd4cc444a2b598a74b",
     "internal/cli/sync_coverage.go": "bd2edf80f3b42e2289eea21c7d214eb47450719ef2d886770d7e996fab2f8ae3",
     "internal/cli/sync_coverage_test.go": "9ecef763fa05f69324569a2b27f9a329fc5a62e0296e4801988e80e0819ccbe4",
     "internal/cli/sync_hint.go": "3219df8df1c323e2379967c67161f374bce922912a8a002c619708bb93e167a7",

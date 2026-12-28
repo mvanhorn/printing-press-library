@@ -87,10 +87,8 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			continue
 		}
 
-		var suffissi map[int]string
 		if arc.Slug == "ddl" {
 			recs = senzaSegnaposto(recs)
-			suffissi = suffissiDistinti(recs)
 		}
 		count := 0
 		for i, r := range recs {
@@ -98,8 +96,11 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			if id == "" || id == "-" {
 				continue
 			}
-			if s := suffissi[i]; s != "" {
-				id += s
+			if arc.Slug == "ddl" {
+				var salva bool
+				if id, salva = chiaveDdl(id, r, ddlSalvato(db)); !salva {
+					continue
+				}
 				flat["id"] = id
 			}
 			// Deep enrichment (ddl only): the short-list carries neither firmatari
@@ -159,6 +160,24 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 		return printJSONFiltered(out, results, flags)
 	}
 	return nil
+}
+
+// ddlSalvato legge dallo store titolo e data del ddl con quella chiave.
+func ddlSalvato(db *store.Store) func(string) (string, string, bool) {
+	return func(id string) (string, string, bool) {
+		raw, err := db.Get("ddl", id)
+		if err != nil {
+			return "", "", false
+		}
+		var d struct {
+			Title string `json:"title"`
+			Data  string `json:"data"`
+		}
+		if json.Unmarshal(raw, &d) != nil {
+			return "", "", false
+		}
+		return d.Title, d.Data, true
+	}
 }
 
 // flattenRecord produce la mappa flat (stessa forma di emitRecords) e l'ID stabile.

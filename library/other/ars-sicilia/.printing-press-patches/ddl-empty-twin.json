@@ -14,5 +14,5 @@
     "internal/cli/icaro_helpers.go",
     "internal/cli/sync_ars_sicilia.go"
   ],
-  "validated_outcome": "Live: 18/1251 goes from 1 to 18 events, and 18/824 and 18/805 open the real bill; 18/1145 reports two distinct acts, `--data 2026-06-03` opens the second, and `sync --legisl 18` stores both; 850, 1163, 3031 and 6030 open the same document as before. Six bills with a single document are unchanged apart from `permalink`."
+  "validated_outcome": "Live: 18/1251 goes from 1 to 18 events, and 18/824 and 18/805 open the real bill; 18/1145 reports two distinct acts, `--data 2026-06-03` opens the second, and `sync --legisl 18` stores both; 850, 1163, 3031 and 6030 open the same document as before. Six bills with a single document are unchanged apart from `permalink`. The store key of an act does not depend on the pages fetched: after a 13-page sync, a 12-page one that ends between the two 1145 leaves both in place, and a store filled by 2026.12.1 gains the missing one."
 }

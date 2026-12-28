@@ -99,13 +99,56 @@ func TestDdlIterApreLaSchedaConIter(t *testing.T) {
 	}
 }
 
-func TestSuffissiDistinti(t *testing.T) {
+// La chiave non deve dipendere da quante pagine si scaricano: ogni sequenza di
+// sync, lunga o breve e in qualunque ordine, tiene i due atti e non ne scambia
+// le chiavi.
+func TestChiaveDdlNonDipendeDallePagine(t *testing.T) {
 	museo, registro := rigaDdl("Museo Alessi", "16.06.26"), rigaDdl("Registro operatori", "3.06.26")
-	if got := suffissiDistinti([]icaro.Record{museo, registro}); len(got) != 1 || got[0] != "-2026-06-16" {
-		t.Errorf("atti distinti: %v, atteso il suffisso sul solo più recente", got)
+	vuoto := rigaDdl("Documento n. 1", "16.06.26")
+	casi := map[string][][]icaro.Record{
+		"completa poi breve":        {{museo, registro}, {museo}},
+		"breve poi completa":        {{museo}, {museo, registro}},
+		"solo il secondo poi tutto": {{registro}, {museo, registro}, {museo}},
+		"scheda vuota prima":        {{vuoto}, {museo, registro}},
+		"scheda vuota dopo":         {{museo, registro}, {vuoto}},
 	}
-	if got := suffissiDistinti([]icaro.Record{museo, rigaDdl("MUSEO Alessi.", "16.06.26")}); len(got) != 0 {
-		t.Errorf("due versioni tengono la stessa chiave, ottenuto %v", got)
+	for nome, sync := range casi {
+		store := map[string]icaro.Record{}
+		salvato := func(id string) (string, string, bool) {
+			r, ok := store[id]
+			return r.Title, r.Fields["Data"], ok
+		}
+		chiavi := map[string]string{}
+		for _, recs := range sync {
+			for _, r := range recs {
+				id, salva := chiaveDdl("18-1", r, salvato)
+				if !salva {
+					continue
+				}
+				if prima, ok := chiavi[r.Title]; ok && prima != id {
+					t.Errorf("%s: «%s» passa da %s a %s", nome, r.Title, prima, id)
+				}
+				store[id], chiavi[r.Title] = r, id
+			}
+		}
+		titoli := map[string]bool{}
+		for _, r := range store {
+			titoli[r.Title] = true
+		}
+		if len(store) != 2 || !titoli[museo.Title] || !titoli[registro.Title] {
+			t.Errorf("%s: nello store %v, attesi i due atti", nome, store)
+		}
+	}
+}
+
+// Un titolo corretto dalla fonte, o una versione con un'altra data, è sempre lo
+// stesso atto.
+func TestChiaveDdlStessoAtto(t *testing.T) {
+	salvato := func(id string) (string, string, bool) { return "Museo Alessi", "16.06.26", id == "18-1" }
+	for _, r := range []icaro.Record{rigaDdl("Museo Alessi di Enna", "16.06.26"), rigaDdl("MUSEO Alessi.", "20.06.26")} {
+		if id, salva := chiaveDdl("18-1", r, salvato); id != "18-1" || !salva {
+			t.Errorf("%q %s: %s %v, attesa la stessa chiave", r.Title, r.Fields["Data"], id, salva)
+		}
 	}
 }
 
@@ -115,7 +158,7 @@ func TestDataPresentazione(t *testing.T) {
 			t.Errorf("%q: %q %v, atteso %q", v, got, err, vuole)
 		}
 	}
-	for _, v := range []string{"garbage", "2026-13-45", "2026"} {
+	for _, v := range []string{"garbage", "2026-13-45", "2026-02-31", "31.02.26", "2026"} {
 		if got, err := dataPresentazione(v); err == nil {
 			t.Errorf("%q accettata come %q", v, got)
 		}

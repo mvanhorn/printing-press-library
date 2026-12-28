@@ -117,23 +117,34 @@ func senzaSegnaposto(recs []icaro.Record) []icaro.Record {
 	return out
 }
 
-// suffissiDistinti dà la coda da aggiungere alla chiave dello store quando sotto
-// lo stesso numero ci sono atti distinti: senza, ne resta uno solo. La chiave
-// nuda va all'ultimo della lista, il più vecchio: è quello che la teneva già,
-// perché vince chi scrive per ultimo, e un omonimo che arriva dopo non la sposta.
-func suffissiDistinti(recs []icaro.Record) map[int]string {
-	ultimo := map[string]string{}
-	for _, r := range recs {
-		ultimo[r.Fields["Legisl."]+"/"+r.Fields["Numero"]] = soloLettere(r.Title)
-	}
-	out := map[int]string{}
-	for i, r := range recs {
-		iso := dataISO(r.Fields["Data"])
-		if soloLettere(r.Title) != ultimo[r.Fields["Legisl."]+"/"+r.Fields["Numero"]] && iso != "" {
-			out[i] = "-" + iso
+// chiaveDdl decide sotto quale chiave salvare un ddl nello store, e se salvarlo.
+// La chiave è legislatura+numero, ma sotto un numero possono stare atti distinti:
+// la chiave nuda è di chi l'ha presa per primo, l'altro porta in coda la data.
+//
+// Si guarda ciò che lo store ha già e non le altre righe scaricate: quelle
+// dipendono da --max-pages, e una sync breve che si ferma fra i due atti
+// darebbe all'uno la chiave dell'altro, sovrascrivendolo.
+//
+// Due righe sono atti distinti se differiscono sia il titolo sia la data. Una
+// scheda vuota non prende il posto di un ddl, e un ddl prende il posto di una
+// scheda vuota.
+func chiaveDdl(base string, r icaro.Record, salvato func(id string) (titolo, data string, ok bool)) (string, bool) {
+	iso := dataISO(r.Fields["Data"])
+	if iso != "" {
+		if _, _, ok := salvato(base + "-" + iso); ok {
+			return base + "-" + iso, !titoloSegnaposto(r.Title)
 		}
 	}
-	return out
+	titolo, data, ok := salvato(base)
+	switch {
+	case !ok || titoloSegnaposto(titolo):
+		return base, true
+	case titoloSegnaposto(r.Title):
+		return base, false
+	case iso != "" && dataISO(data) != iso && soloLettere(titolo) != soloLettere(r.Title):
+		return base + "-" + iso, true
+	}
+	return base, true
 }
 
 // dataPresentazione legge il valore di --data e lo torna in ISO; "" se il flag
@@ -147,8 +158,10 @@ func dataPresentazione(v string) (string, error) {
 		return v, nil
 	}
 	// Anche come la scrive il portale («3.06.26»): è quella che si copia
-	// dall'output.
-	if iso := dataISO(v); len(iso) == 10 {
+	// dall'output. dataISO guarda la forma, non il calendario: 31.02.26 passerebbe
+	// e la ricerca a vuoto direbbe che l'atto non c'è.
+	iso := dataISO(v)
+	if _, err := time.Parse("2006-01-02", iso); err == nil {
 		return iso, nil
 	}
 	return "", usageErr(fmt.Errorf("--data %q non è una data valida: usa YYYY-MM-DD", v))
