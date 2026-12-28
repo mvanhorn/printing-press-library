@@ -223,7 +223,10 @@ func validateHomeDepotOrderDetail(raw []byte, detail observedOrderDetail, order 
 		return apiErr(fmt.Errorf("invalid Home Depot order details"))
 	}
 	failed := (len(detail.Error) > 0 && string(detail.Error) != "null") || (len(detail.Errors) > 0 && string(detail.Errors) != "null")
-	if failed || detail.CustomerAccountID != accountID || detail.UserID != userID {
+	// In-store details omit customerAccountId. The user ID still has to match,
+	// and so do the receipt's own numbers below.
+	accountOK := detail.CustomerAccountID == accountID || (detail.CustomerAccountID == "" && order.OrderOrigin != "online")
+	if failed || !accountOK || detail.UserID != userID {
 		return apiErr(fmt.Errorf("Home Depot did not return details for the signed-in account"))
 	}
 	if len(detail.SalesDate) < 10 || detail.FulfillmentGroups == nil || shape["grandTotalAmount"] == nil || string(shape["grandTotalAmount"]) == "null" {

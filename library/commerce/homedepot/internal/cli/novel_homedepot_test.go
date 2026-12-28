@@ -250,6 +250,38 @@ func TestHomeDepotOrderDetailValidation(t *testing.T) {
 	}
 }
 
+// In-store details omit customerAccountId; online details include it.
+func TestHomeDepotOrderDetailAccountID(t *testing.T) {
+	inStore := observedOrderSummary{OrderOrigin: "InStore", SalesDate: "2030-01-01", StoreNumber: "1", RegisterNumber: "2", TransactionID: "3"}
+	online := observedOrderSummary{OrderOrigin: "online", OrderNumber: "W1"}
+	const rest = `"salesDate":"2030-01-01","storeNumber":1,"registerNumber":2,"transactionId":3,"orderNumber":"W1","statusDescription":"Done","grandTotalAmount":0,"fulfillmentGroups":[]}`
+	for _, tc := range []struct {
+		name  string
+		order observedOrderSummary
+		ids   string
+		valid bool
+	}{
+		{"in-store without account", inStore, `"userId":"u",`, true},
+		{"in-store with account", inStore, `"userId":"u","customerAccountId":"a",`, true},
+		{"in-store with another account", inStore, `"userId":"u","customerAccountId":"other",`, false},
+		{"in-store with another user", inStore, `"userId":"other",`, false},
+		{"in-store without any identity", inStore, ``, false},
+		{"online with account", online, `"userId":"u","customerAccountId":"a",`, true},
+		{"online without account", online, `"userId":"u",`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := []byte("{" + tc.ids + rest)
+			var detail observedOrderDetail
+			if err := json.Unmarshal(raw, &detail); err != nil {
+				t.Fatal(err)
+			}
+			if err := validateHomeDepotOrderDetail(raw, detail, tc.order, "u", "a"); (err == nil) != tc.valid {
+				t.Fatalf("valid=%v error=%v", tc.valid, err)
+			}
+		})
+	}
+}
+
 func TestHomeDepotChromeDuplicateExpiredIdentity(t *testing.T) {
 	cookie := fakeHomeDepotCookie()
 	now := time.Now()
