@@ -40,14 +40,15 @@ func newNovelDdlDriftCmd(flags *rootFlags) *cobra.Command {
 }
 
 type driftItem struct {
-	Numero string `json:"numero"`
-	Legisl string `json:"legisl,omitempty"`
-	Titolo string `json:"titolo,omitempty"`
-	IterDa string `json:"iter_da,omitempty"`
-	IterA  string `json:"iter_a,omitempty"`
-	DataDa string `json:"data_da,omitempty"`
-	DataA  string `json:"data_a,omitempty"`
-	URL    string `json:"url,omitempty"`
+	Numero    string `json:"numero"`
+	Legisl    string `json:"legisl,omitempty"`
+	Titolo    string `json:"titolo,omitempty"`
+	IterDa    string `json:"iter_da,omitempty"`
+	IterA     string `json:"iter_a,omitempty"`
+	DataDa    string `json:"data_da,omitempty"`
+	DataA     string `json:"data_a,omitempty"`
+	URL       string `json:"url,omitempty"`
+	Permalink string `json:"permalink,omitempty"`
 }
 
 type driftReport struct {
@@ -94,7 +95,8 @@ func runDdlDrift(cmd *cobra.Command, flags *rootFlags, since, dbPath string) err
 		       json_extract(prev.data, '$.iter'),
 		       json_extract(cur.data, '$.data'),
 		       json_extract(prev.data, '$.data'),
-		       json_extract(cur.data, '$.url')
+		       json_extract(cur.data, '$.url'),
+		       json_extract(cur.data, '$.permalink')
 		FROM resources cur
 		LEFT JOIN resources_history prev
 		   ON prev.id = (
@@ -117,19 +119,20 @@ func runDdlDrift(cmd *cobra.Command, flags *rootFlags, since, dbPath string) err
 	defer rows.Close()
 
 	for rows.Next() {
-		var numero, legisl, titolo, iter, iterPrev, data, dataPrev, url sql.NullString
-		if err := rows.Scan(&numero, &legisl, &titolo, &iter, &iterPrev, &data, &dataPrev, &url); err != nil {
+		var numero, legisl, titolo, iter, iterPrev, data, dataPrev, url, permalink sql.NullString
+		if err := rows.Scan(&numero, &legisl, &titolo, &iter, &iterPrev, &data, &dataPrev, &url, &permalink); err != nil {
 			continue
 		}
 		it := driftItem{
-			Numero: numero.String,
-			Legisl: legisl.String,
-			Titolo: titolo.String,
-			IterA:  iter.String,
-			IterDa: iterPrev.String,
-			DataA:  data.String,
-			DataDa: dataPrev.String,
-			URL:    url.String,
+			Numero:    numero.String,
+			Legisl:    legisl.String,
+			Titolo:    titolo.String,
+			IterA:     iter.String,
+			IterDa:    iterPrev.String,
+			DataA:     data.String,
+			DataDa:    dataPrev.String,
+			URL:       url.String,
+			Permalink: permalink.String,
 		}
 		if iterPrev.Valid {
 			report.Mossi = append(report.Mossi, it)

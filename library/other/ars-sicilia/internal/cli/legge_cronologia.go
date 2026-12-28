@@ -190,6 +190,7 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 						URL:       r.URL,
 						ArchiveID: arcDdl.ID,
 						DocID:     r.DocID,
+						Permalink: permalinkRiga(*arcDdl, r),
 					})
 					originario := len(report.Eventi) - 1
 					// 3. I passaggi parlamentari veri, letti dall'iter del ddl
@@ -206,7 +207,9 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 					// "<numero> <parola> <4 cifre>" quando il taglio di fine
 					// iter non li esclude.
 					if doc, gerr := c2.GetDoc(ctx, *arcDdl, r.DocID); gerr == nil {
-						report.Eventi[originario].Permalink = doc.Permalink
+						if doc.Permalink != "" {
+							report.Eventi[originario].Permalink = doc.Permalink
+						}
 						// Le stesse letture della coppia seduta↔data di
 						// `ddl iter`: gli eventi sono letti dallo stesso iter e
 						// portano gli stessi tranelli. Senza, la cronologia

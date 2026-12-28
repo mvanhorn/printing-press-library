@@ -362,7 +362,12 @@ Passare il numero come testo libero aggancia invece **ogni documento che lo cita
 ars-sicilia-pp-cli mozioni cerca --legisl 18 --numero 143 --json
 ```
 
-Un numero però non sempre aggancia **un** documento: il portale ne tiene di distinti sotto lo stesso numero, di norma versioni diverse della stessa pratica. Sul ddl 6030 sono due — uno col testo del ddl e l'iter aggiornato, l'altro la sola scheda ferma a due settimane prima — identici in ogni campo della lista, titolo e data comprese. Quando succede, `cerca` e `get` lo dicono con un hint: `get` apre il primo e ne riporta il `docno`.
+Un numero però non sempre aggancia **un** documento: il portale ne tiene di distinti sotto lo stesso numero, di norma versioni diverse della stessa pratica. Sul ddl 6030 sono due — uno col testo del ddl e l'iter aggiornato, l'altro la sola scheda ferma a due settimane prima — identici in ogni campo della lista, titolo e data comprese. Quando succede, `cerca` e `get` lo dicono con un hint: `get` ne apre uno e ne riporta il `docno`.
+
+Sui ddl il secondo documento può essere anche altro, e la nota di `ddl get` e `ddl iter` dice quale caso è:
+
+- **una scheda vuota** («Documento n. 1», o senza titolo) accanto al ddl vero: la CLI la scarta e apre quello con l'iter (`ddl iter 18 1251`, la finanziaria 2027-2029);
+- **un atto distinto** con lo stesso numero (`18 1145`: il museo Alessi di Enna e il registro degli operatori in discipline bio-naturali). Senza altro si apre il primo: controlla che il titolo sia quello che cerchi, e per l'altro aggiungi la data di presentazione, `ddl iter 18 1145 --data 2026-06-03` (vale anche per `ddl get`). Il ddl sul museo Alessi c'è anche come 1154: quel 1145 è probabilmente un refuso della fonte.
 
 ### Un atto senza numero, ma con la data di una seduta: passa dai sommari
 
@@ -378,13 +383,15 @@ ars-sicilia-pp-cli ddl iter 18 780 --agent
 
 Quando `ddl cerca` esce troncato su una ricerca a testo libero, l'hint nomina questa strada.
 
-### `docno` e `permalink`: l'unico URL che si può conservare
+### `permalink`: l'unico URL che si può conservare
 
 Sugli archivi Icaro — tutti tranne `resoconti`, `sommari` e `convocazioni` — `doc_id` e `url` **non identificano il documento**: `icaDocId` è la posizione nella short list della sessione corrente, quindi con un'altra query lo stesso valore apre un altro atto, e fuori sessione l'URL risponde 302. Non citarli e non salvarli.
 
-`get` restituisce anche `docno` — il numero di documento interno del portale, stabile — e `permalink`, che riapre quel documento in una sessione nuova. Sono quelli da conservare in una nota o in un articolo. `ddl iter` dà lo stesso `permalink` nella radice del report, accanto a `titolo`.
+**Da citare è `permalink`**, che riapre l'atto in una sessione nuova. Lo porta ogni atto: su `cerca` (JSON e CSV), `get`, `ddl stralci`, `ddl drift`, `deputato profilo`, `commissione dossier` e `novita`, e nella radice di `ddl iter` e `legge cronologia`, dove l'evento `ddl_originario` ha anche quello del ddl. Non costa richieste in più. Gli altri eventi dell'iter non lo ripetono: vale quello della radice.
 
-Le leggi fanno eccezione: la loro scheda non porta il `docno`, quindi `leggi get` non dà né `docno` né `permalink`. Il link da citare lo dà `legge cronologia`, nella radice: è la ricerca per legislatura, numero e anno, e apre l'elenco degli articoli di quella legge. L'evento `ddl_originario` porta il `permalink` del ddl d'origine.
+- Con `get`, `ddl iter` e `ddl_originario` il link usa il `docno`, il numero interno del portale, e apre quel documento.
+- Sulle righe di ricerca, e su `leggi get` e `pareri get`, dove il `docno` non c'è, è la ricerca per legislatura e numero, più l'anno per le leggi e la data per ddl e risoluzioni. Una legge si apre quindi sull'elenco dei suoi articoli, e un ddl con più versioni della stessa data le mostra tutte.
+- `biblioteca` non ha un numero d'atto e non dà `permalink`. Uno store sincronizzato prima di questa versione lo riceve al `sync` successivo.
 
 ```bash
 ars-sicilia-pp-cli ddl get 18 6030 --agent --select docno,permalink
@@ -460,10 +467,12 @@ Alle domande su ciò che il portale **non pubblica** risponde con il motivo, non
 ### Sync iniziale completo XVIII legislatura
 
 ```bash
-ars-sicilia-pp-cli sync --max-pages 0 --resources ddl,leggi,interrogazioni,mozioni,interpellanze,odg,risoluzioni,pareri,resoconti,convocazioni,sommari
+ars-sicilia-pp-cli sync --max-pages 0 --legisl 18 --resources ddl,leggi,interrogazioni,mozioni,interpellanze,odg,risoluzioni,pareri,resoconti,convocazioni,sommari
 ```
 
-Prima sincronizzazione di tutti gli archivi politici della XVIII legislatura — i dati restano in `~/.local/share/ars-sicilia-pp-cli/store.db`.
+Prima sincronizzazione di tutti gli archivi politici della XVIII legislatura — i dati restano in `~/.local/share/ars-sicilia-pp-cli/data.db`.
+
+Senza `--legisl` scarica l'archivio intero, dal 1947: 40.000 righe di legge, 30.000 interrogazioni. Fino alla 2026.12.1 senza `--legisl` ne arrivava solo una parte, in silenzio (273 pareri su 2.733): se uno store è stato riempito così, `search` e `analytics` danno risultati incompleti e il `sync` va rifatto.
 
 ### Iter completo di un DDL con output narrowing
 

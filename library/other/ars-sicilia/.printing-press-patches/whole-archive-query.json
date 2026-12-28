@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "whole-archive-query",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "A query with no criteria asks for `docno(1/9999999)` instead of `all`, so `sync` without `--legisl` and an unfiltered `cerca` see the whole archive.",
+  "reason": "The ISIS engine reads `all` as a search term, so only documents containing that word came back, with no warning: `sync` stored 40% of law rows and 10% of opinions.",
+  "files": [
+    "internal/icaroclient/query.go",
+    "internal/icaroclient/query_test.go",
+    "internal/cli/sync_ars_sicilia.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Counts declared by the portal, `all` against the new query: leggi 16009/40484, ddl 8742/9565 (the sum of legislatures 10 to 18), pareri 273/2733, interrogazioni 28726/29647, mozioni 2653/3734, odg 3027/4808, biblioteca 1535/82757."
+}

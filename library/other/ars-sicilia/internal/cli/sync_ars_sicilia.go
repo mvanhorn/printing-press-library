@@ -1,5 +1,5 @@
 // Implementazione del sync per i 12 archivi ARS Sicilia.
-// Usa icaroclient.Search (query "all") e salva i record nel DB locale via store.Upsert.
+// Usa icaroclient.Search (query su tutto l'archivio) e salva i record nel DB locale via store.Upsert.
 // analytics e ddl drift leggono dalla tabella generica `resources`, quindi basta
 // store.Upsert (nessun dispatch per-tipo necessario).
 
@@ -87,11 +87,20 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			continue
 		}
 
+		var suffissi map[int]string
+		if arc.Slug == "ddl" {
+			recs = senzaSegnaposto(recs)
+			suffissi = suffissiDistinti(recs)
+		}
 		count := 0
 		for i, r := range recs {
 			id, flat := flattenRecord(arc, r)
 			if id == "" || id == "-" {
 				continue
+			}
+			if s := suffissi[i]; s != "" {
+				id += s
+				flat["id"] = id
 			}
 			// Deep enrichment (ddl only): the short-list carries neither firmatari
 			// nor iter state, so fetch each record's detail page and lift them out.
@@ -165,6 +174,9 @@ func flattenRecord(arc icaro.Archive, r icaro.Record) (id string, flat map[strin
 	// usa doc_id per nessun archivio, quindi la chiave del record non cambia.
 	if r.DocID > 0 {
 		flat["doc_id"] = r.DocID
+	}
+	if p := permalinkRiga(arc, r); p != "" {
+		flat["permalink"] = p
 	}
 	for k, v := range r.Fields {
 		flat[strings.ToLower(strings.TrimSuffix(k, "."))] = v

@@ -8,12 +8,19 @@ import (
 	"unicode"
 )
 
+// tuttiIDocumenti prende l'archivio intero: ogni documento ha un `docno`. Qui
+// c'era `all`, che per il motore non è un selettore ma una parola, e tornava solo
+// i documenti che la contengono («dall'articolo», «all'esame»): misurato il
+// 2026-12-28, 16.009 righe di legge su 40.484, 273 pareri su 2.733, 1.535 schede
+// di biblioteca su 82.757. Un intervallo sulla legislatura quasi basterebbe, ma
+// lascia fuori i refusi della fonte («Legisl. 710») e la biblioteca non l'ha.
+const tuttiIDocumenti = "docno(1/9999999)"
+
 // BuildQuery turns a friendly param map (CLI flag values) into the ISIS query
 // expression the Icaro engine accepts. The shape mirrors what the JSP form
 // produces server-side after a POST: `(<v>.<FIELD> E <v>.<FIELD>) E (<free>)`.
 //
-// Empty params produce the universal selector `all`, matching every record
-// in the archive. Unknown flag names (not in arc.FieldMap) are passed through
+// Empty params match every record in the archive (see tuttiIDocumenti). Unknown flag names (not in arc.FieldMap) are passed through
 // as free-text search terms.
 //
 // When isisRaw is non-empty it overrides everything: the caller has its own
@@ -84,7 +91,7 @@ func BuildQuery(arc Archive, params map[string]string, isisRaw string) string {
 	var expr string
 	switch len(parts) {
 	case 0:
-		expr = "all"
+		expr = tuttiIDocumenti
 	case 1:
 		expr = parts[0]
 	default:

@@ -279,6 +279,9 @@ func runCommissioneDossier(cmd *cobra.Command, flags *rootFlags, arg string, leg
 			if r.DocID > 0 {
 				row["doc_id"] = r.DocID
 			}
+			if p := permalinkRiga(*arc, r); p != "" {
+				row["permalink"] = p
+			}
 			s.Risultati = append(s.Risultati, row)
 		}
 		report.Sezioni = append(report.Sezioni, s)

@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
 )
 
 type portaleFinto func(*http.Request) string
@@ -129,5 +131,30 @@ func provaLeggeCronologia(t *testing.T, data string, args []string, permalink st
 	}
 	if len(got.Eventi) != eventi {
 		t.Errorf("eventi = %d, attesi %d: %s", len(got.Eventi), eventi, out.String())
+	}
+}
+
+func TestPermalinkRiga(t *testing.T) {
+	const base = "https://dati.ars.sicilia.it/icaro/default.jsp?"
+	casi := []struct {
+		nome, archivio string
+		campi          map[string]string
+		vuole          string
+	}{
+		{"ddl", "ddl", map[string]string{"Legisl.": "18", "Numero": "1153"}, base + "icaDB=221&icaQuery=%2818.LEGISL+E+1153.NUMDDL%29"},
+		{"ddl con data", "ddl", map[string]string{"Legisl.": "18", "Numero": "1145", "Data": "3.06.26"}, base + "icaDB=221&icaQuery=%28260603.DATPRE+E+18.LEGISL+E+1145.NUMDDL%29"},
+		{"parere", "pareri", map[string]string{"Legisl.": "18", "Numero": "176"}, base + "icaDB=226&icaQuery=%2818.LEGISL+E+176.NUMISC%29"},
+		{"legge con anno", "leggi", map[string]string{"Legisl.": "18", "Atto": "L.R. 26", "Data": "10.06.2025"}, base + "icaDB=201&icaQuery=%282025.LEGANN+E+18.LEGISL+E+26.LEGNUM%29"},
+		{"legge senza data", "leggi", map[string]string{"Legisl.": "18", "Atto": "L.R. 26"}, ""},
+		{"risoluzione con data", "risoluzioni", map[string]string{"Legisl.": "18", "Numero": "1", "Data": "02.04.25"}, base + "icaDB=238&icaQuery=%28250402.DATPRE+E+18.LEGISL+E+1.NUMORD%29"},
+		{"risoluzione senza data", "risoluzioni", map[string]string{"Legisl.": "18", "Numero": "1"}, ""},
+		{"senza numero", "ddl", map[string]string{"Legisl.": "18"}, ""},
+		{"backend /bd/", "resoconti", map[string]string{"Legisl.": "18", "Numero": "268"}, ""},
+		{"biblioteca", "biblioteca", map[string]string{"Autore": "Sciascia"}, ""},
+	}
+	for _, tc := range casi {
+		if got := permalinkRiga(*icaro.BySlug(tc.archivio), icaro.Record{Fields: tc.campi}); got != tc.vuole {
+			t.Errorf("%s: %q, atteso %q", tc.nome, got, tc.vuole)
+		}
 	}
 }

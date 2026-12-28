@@ -55,11 +55,12 @@ type profileItem struct {
 	Archivio string `json:"archivio"`
 	// omitempty perché i record del backend /bd/ (resoconti) non hanno un
 	// DocID Icaro: meglio assente che un fuorviante doc_id: 0 (vedi emitRecords).
-	DocID  int    `json:"doc_id,omitempty"`
-	Numero string `json:"numero,omitempty"`
-	Data   string `json:"data,omitempty"`
-	Titolo string `json:"titolo"`
-	URL    string `json:"url,omitempty"`
+	DocID     int    `json:"doc_id,omitempty"`
+	Numero    string `json:"numero,omitempty"`
+	Data      string `json:"data,omitempty"`
+	Titolo    string `json:"titolo"`
+	URL       string `json:"url,omitempty"`
+	Permalink string `json:"permalink,omitempty"`
 }
 
 type profileReport struct {
@@ -189,13 +190,14 @@ func runDeputatoProfilo(cmd *cobra.Command, flags *rootFlags, name string, legis
 		archivesContacted++
 		for _, r := range recs {
 			report.Atti = append(report.Atti, profileItem{
-				Tipo:     slug,
-				Archivio: arc.ID,
-				DocID:    r.DocID,
-				Numero:   r.Fields["Numero"],
-				Data:     r.Fields["Data"],
-				Titolo:   r.Title,
-				URL:      r.URL,
+				Tipo:      slug,
+				Archivio:  arc.ID,
+				DocID:     r.DocID,
+				Numero:    r.Fields["Numero"],
+				Data:      r.Fields["Data"],
+				Titolo:    r.Title,
+				URL:       r.URL,
+				Permalink: permalinkRiga(*arc, r),
 			})
 			report.Conteggio[slug]++
 		}

@@ -20,7 +20,7 @@ const DefaultBaseURL = "https://dati.ars.sicilia.it"
 
 // DefaultUserAgent is sent with every request so the portal team can identify
 // the CLI in their logs.
-const DefaultUserAgent = "ars-sicilia-pp-cli/0.1.0 (+https://github.com/aborruso/ars-trasparente)"
+const DefaultUserAgent = "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/0.1.0 (+https://github.com/aborruso/ars-trasparente)"
 
 // HTTPRateLimitError is returned by the icaroclient when the portal
 // responds with HTTP 429 Too Many Requests. Callers can check for this

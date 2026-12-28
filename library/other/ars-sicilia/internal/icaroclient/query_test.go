@@ -14,8 +14,8 @@ func TestBuildQuery_EmptyParams(t *testing.T) {
 		},
 	}
 	got := BuildQuery(arc, nil, "")
-	if got != "all" {
-		t.Errorf("BuildQuery(empty) = %q, want %q", got, "all")
+	if got != "docno(1/9999999)" {
+		t.Errorf("BuildQuery(empty) = %q, want %q", got, "docno(1/9999999)")
 	}
 }
 
@@ -199,7 +199,7 @@ func TestBuildQuery_Escludi(t *testing.T) {
 func TestBuildQuery_EscludiOnly(t *testing.T) {
 	arc := Archive{Slug: "ddl", FieldMap: map[string]string{}}
 	got := BuildQuery(arc, map[string]string{"escludi": "regole"}, "")
-	want := "(all) NOT (regole)"
+	want := "(docno(1/9999999)) NOT (regole)"
 	if got != want {
 		t.Errorf("BuildQuery(escludi only) = %q, want %q", got, want)
 	}

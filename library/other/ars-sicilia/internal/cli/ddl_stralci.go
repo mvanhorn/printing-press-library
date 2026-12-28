@@ -116,14 +116,16 @@ type stralcioRow struct {
 	Titolo         string `json:"titolo,omitempty"`
 	BaseDichiarata bool   `json:"base_dichiarata"`
 	URL            string `json:"url,omitempty"`
+	Permalink      string `json:"permalink,omitempty"`
 }
 
 type stralciReport struct {
-	Legisl  int           `json:"legisl"`
-	Numero  int           `json:"numero"`
-	Titolo  string        `json:"titolo,omitempty"`
-	Stralci []stralcioRow `json:"stralci"`
-	Note    string        `json:"note,omitempty"`
+	Legisl    int           `json:"legisl"`
+	Numero    int           `json:"numero"`
+	Titolo    string        `json:"titolo,omitempty"`
+	Permalink string        `json:"permalink,omitempty"`
+	Stralci   []stralcioRow `json:"stralci"`
+	Note      string        `json:"note,omitempty"`
 }
 
 // runDdlStralci trova gli stralci con una sola ricerca: il riferimento che ogni
@@ -198,6 +200,7 @@ func runDdlStralci(cmd *cobra.Command, flags *rootFlags, legisl, numero int, suf
 	for _, n := range ordine {
 		r := migliori[n]
 		if n == numero {
+			report.Permalink = permalinkRiga(*arc, r)
 			report.Titolo = r.Title // il ddl base: dà il titolo, non è uno stralcio di sé
 			continue
 		}
@@ -225,6 +228,7 @@ func runDdlStralci(cmd *cobra.Command, flags *rootFlags, legisl, numero int, suf
 			Titolo:         r.Title,
 			BaseDichiarata: dichiarata,
 			URL:            r.URL,
+			Permalink:      permalinkRiga(*arc, r),
 		})
 	}
 	// Data, poi numero: a parità di data il portale restituisce gli stralci in

@@ -26,6 +26,7 @@ import (
 )
 
 func newNovelDdlIterCmd(flags *rootFlags) *cobra.Command {
+	var flagData string
 	cmd := &cobra.Command{
 		Use:     "iter <legisl> <numero>",
 		Short:   "Ricostruisce la cronologia completa di un disegno di legge: presentazione, commissione, aula, eventuale legge.",
@@ -57,12 +58,17 @@ func newNovelDdlIterCmd(flags *rootFlags) *cobra.Command {
 				}
 				return errN
 			}
-			if dryRunOK(flags) {
-				return emitDdlIterDryRun(cmd, legisl, numero)
+			data, err := dataPresentazione(flagData)
+			if err != nil {
+				return err
 			}
-			return runDdlIter(cmd, flags, legisl, numero)
+			if dryRunOK(flags) {
+				return emitDdlIterDryRun(cmd, legisl, numero, data)
+			}
+			return runDdlIter(cmd, flags, legisl, numero, data)
 		},
 	}
+	cmd.Flags().StringVar(&flagData, "data", "", "Data di presentazione (YYYY-MM-DD), per scegliere fra atti distinti con lo stesso numero.")
 	return cmd
 }
 
@@ -145,7 +151,7 @@ type iterReport struct {
 	Note         string       `json:"note,omitempty"`
 }
 
-func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int) error {
+func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int, data string) error {
 	ctx := cmd.Context()
 	if ctx == nil {
 		ctx = context.Background()
@@ -164,38 +170,50 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int) error 
 		return emitIter(cmd, flags, report)
 	}
 	recs, err := c.Search(ctx, *arc, icaro.SearchOptions{
-		Params: ddlIterSearchParams(legisl, numero),
-		Limit:  1,
+		Params: ddlIterSearchParams(legisl, numero, data),
+		Limit:  maxOmonimi,
 	})
 	if err != nil {
 		return fmt.Errorf("ricerca ddl: %w", err)
 	}
 	if len(recs) == 0 {
 		report.Note = fmt.Sprintf("DDL %d non trovato nell'archivio della legislatura %d. Verifica legisl e numero con `ars-sicilia-pp-cli ddl cerca`.", numero, legisl)
+		if data != "" {
+			report.Note = fmt.Sprintf("DDL %d con data di presentazione %s non trovato nell'archivio della legislatura %d. Le date sotto quel numero sono in `ars-sicilia-pp-cli ddl cerca --legisl %d --numero %d`.", numero, data, legisl, legisl, numero)
+		}
 		return emitIter(cmd, flags, report)
 	}
-	report.Titolo = recs[0].Title
-	report.URL = recs[0].URL
+	doc, aperto, derr := apriDdl(ctx, c, *arc, recs)
+	rec := recs[aperto]
+	if avviso := notaOmonimiDdl(recs, aperto, legisl, numero, doc.DocNo); avviso != "" {
+		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
+		report.Note = uniscoNote(report.Note, avviso)
+	}
+	report.Titolo = rec.Title
+	report.URL = rec.URL
+	report.Permalink = permalinkRiga(*arc, rec)
 	// Se il ddl è uno stralcio, dirlo prima della cronologia: l'iter di uno
 	// stralcio comincia a metà storia, e senza il rimando al ddl base si legge
 	// come un atto nato dal nulla.
-	report.Stralcio = stralcioDaTesti(numero, recs[0].Excerpt)
+	report.Stralcio = stralcioDaTesti(numero, rec.Excerpt)
 	report.Eventi = append(report.Eventi, iterEvent{
 		Fase:      "presentazione",
-		Data:      recs[0].Fields["Data"],
+		Data:      rec.Fields["Data"],
 		Sede:      "Assemblea (presentazione DDL)",
-		Titolo:    recs[0].Title,
-		URL:       recs[0].URL,
+		Titolo:    rec.Title,
+		URL:       rec.URL,
 		ArchiveID: arc.ID,
-		DocID:     recs[0].DocID,
+		DocID:     rec.DocID,
 	})
 
 	// 2. Iter reale: preferisce il blocco HTML etichettato "Iter" che il
 	// portale rende separato dal testo del disegno di legge (doc.Fields),
 	// con fallback sul corpo del documento solo se quel campo manca. Vedi
 	// docIterEvents.
-	if doc, derr := c.GetDoc(ctx, *arc, recs[0].DocID); derr == nil {
-		report.Permalink = doc.Permalink
+	if derr == nil {
+		if doc.Permalink != "" {
+			report.Permalink = doc.Permalink // `docno`: apre quel documento, non le sue versioni
+		}
 		// La scheda porta "Riferimenti", più affidabile dell'excerpt della
 		// short-list (che il portale a volte restituisce vuoto).
 		if s := stralcioDaTesti(numero, doc.Fields["Riferimenti"]); s != nil {
@@ -208,9 +226,9 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int) error 
 		incoerenti, avviso := marcaEventiIncoerenti(cmd, ctx, c, legisl, evs)
 		report.Note = uniscoNote(report.Note, avviso)
 		for _, ev := range evs {
-			ev.URL = recs[0].URL
+			ev.URL = rec.URL
 			ev.ArchiveID = arc.ID
-			ev.DocID = recs[0].DocID
+			ev.DocID = rec.DocID
 			// Solo l'Aula ha resoconti: i lavori di commissione producono
 			// sommari, che stanno su un altro archivio e non su questa rotta.
 			// La discriminante è il marcatore del portale (sedutaAula), NON la
@@ -248,16 +266,20 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int) error 
 // a diagnostic as the rest of the CLI.
 // ddlIterSearchParams sono i parametri con cui si aggancia il ddl, in un posto
 // solo: anteprima e ricerca vera devono partire dagli stessi.
-func ddlIterSearchParams(legisl, numero int) map[string]string {
-	return map[string]string{"legisl": itoa(legisl), "numero": itoa(numero)}
+func ddlIterSearchParams(legisl, numero int, data string) map[string]string {
+	params := map[string]string{"legisl": itoa(legisl), "numero": itoa(numero)}
+	if data != "" {
+		params["data"] = aammgg(data)
+	}
+	return params
 }
 
-func emitDdlIterDryRun(cmd *cobra.Command, legisl, numero int) error {
+func emitDdlIterDryRun(cmd *cobra.Command, legisl, numero int, data string) error {
 	arc := icaro.BySlug("ddl")
 	if arc == nil {
 		return fmt.Errorf("archivio ddl non disponibile")
 	}
-	expr := icaro.BuildQuery(*arc, ddlIterSearchParams(legisl, numero), "")
+	expr := icaro.BuildQuery(*arc, ddlIterSearchParams(legisl, numero, data), "")
 	out := map[string]any{
 		"archive":     arc.Slug,
 		"archive_id":  arc.ID,
