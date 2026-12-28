@@ -58,6 +58,9 @@ These capabilities aren't available in any other tool for this API.
   ```
 
 ### Audio artifact workflows
+
+The voice in these examples, Eldrin, needs a paid ElevenLabs plan over the API. It is also the default for `tts render`. On a free plan, pass a voice your account can use with `--voice`, or `--cast` for `dialogue cast`.
+
 - **`tts render`** — Render text to an audio file and print a structured manifest with file path, byte count, model, and voice.
 
   _Agents get a durable audio artifact plus machine-readable metadata in one step._
