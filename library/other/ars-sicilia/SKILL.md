@@ -472,7 +472,11 @@ ars-sicilia-pp-cli sync --max-pages 0 --legisl 18 --resources ddl,leggi,interrog
 
 Prima sincronizzazione di tutti gli archivi politici della XVIII legislatura — i dati restano in `~/.local/share/ars-sicilia-pp-cli/data.db`.
 
-Senza `--legisl` scarica l'archivio intero, dal 1947: 40.000 righe di legge, 30.000 interrogazioni. Fino alla 2026.12.1 senza `--legisl` ne arrivava solo una parte, in silenzio (273 pareri su 2.733): se uno store è stato riempito così, `search` e `analytics` danno risultati incompleti e il `sync` va rifatto.
+Senza `--legisl` scarica l'archivio intero, dal 1947: 40.000 righe di legge, 30.000 interrogazioni. Fino alla 2026.12.1 senza `--legisl` ne arrivava solo una parte, in silenzio (273 pareri su 2.733): e in ogni caso gli atti con lo stesso numero si sovrascrivevano (di 48 risoluzioni ne restavano 19, di ogni legge un solo articolo). Uno store riempito fino a quella versione va risincronizzato, o `search` e `analytics` danno risultati incompleti.
+
+**Quasi tutto funziona senza `sync`**: servono i dati locali solo a `search`, `ddl drift`, `sync stale` e `analytics --group-by cofirmatari`. Se `search` non trova un atto, prima di dire che non esiste cercalo dal vivo con il `cerca` del suo archivio.
+
+**Se una richiesta cade, l'output lo dice**: `non_raggiunti` in `commissione dossier` e `deputato profilo`, `note` in `ddl iter` e `legge cronologia`. Una sezione elencata lì manca, non è vuota: ripeti il comando prima di trarre conclusioni.
 
 ### Iter completo di un DDL con output narrowing
 

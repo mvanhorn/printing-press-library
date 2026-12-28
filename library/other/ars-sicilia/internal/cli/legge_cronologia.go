@@ -172,11 +172,14 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 	// titolo, non vincolata alla data, agganciava leggi omonime di altri anni
 	// (la stabilità 2024 finiva collegata ai ddl di stabilità del 2026).
 	arcDdl := icaro.BySlug("ddl")
+	var errOrigine error // la ricerca del ddl o della sua scheda è fallita
 	if arcDdl != nil && annoLegge > 0 {
 		c2, cerr := icaro.New(nil)
+		errOrigine = cerr
 		if cerr == nil {
 			expr := fmt.Sprintf("alr adj %d.P010,P012 sfrase nlr adj %d.P010,P012", annoLegge, numero)
 			ddls, derr := c2.Search(ctx, *arcDdl, icaro.SearchOptions{ISISRaw: expr, Limit: 5, MaxPages: 1})
+			errOrigine = derr
 			if derr == nil {
 				for _, r := range ddls {
 					if n, aerr := strconv.Atoi(strings.TrimSpace(r.Fields["Numero"])); aerr == nil {
@@ -241,12 +244,20 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 							}
 							report.Eventi = append(report.Eventi, ev)
 						}
+					} else {
+						errOrigine = gerr
 					}
 				}
 			}
 		}
 	}
-	if len(report.Eventi) == 1 {
+	if errOrigine != nil {
+		// Senza questo ramo una richiesta caduta usciva come «nessun ddl
+		// collegato», cioè come un fatto della fonte.
+		avviso := fmt.Sprintf("il ddl d'origine non si è potuto leggere per intero (%v): la cronologia è incompleta. Riprova.", errOrigine)
+		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
+		report.Note = uniscoNote(report.Note, avviso)
+	} else if len(report.Eventi) == 1 {
 		report.Note = uniscoNote(report.Note, fmt.Sprintf("Nessun DDL d'origine collegato alla L.R. %d/%d nell'archivio: il portale non espone il legame (campi P010/P012) per questo atto.", numero, annoLegge))
 	}
 

@@ -25,6 +25,43 @@ Aiutami a consultare gli atti dell’ARS con ars-sicilia-pp-cli.
 5. Chiedimi quale atto o argomento voglio cercare. Se fra le tue skill non c’è già `pp-ars-sicilia` (facoltativa) e `npx` è disponibile, offrimi di aggiungerla con `npx -y @mvanhorn/printing-press-library install ars-sicilia --skill-only`, solo con il mio consenso.
 ```
 
+## Come funziona, in parole semplici
+
+Questo strumento fa le ricerche sul sito dell'ARS al posto tuo. Gli chiedi una cosa, lui va a leggerla sul portale e ti riporta il risultato, con il link per controllare la fonte.
+
+**Per quasi tutto non devi preparare niente.** Installi e chiedi. Funzionano subito, con i dati del portale in quel momento:
+
+- cercare disegni di legge, leggi, interrogazioni, mozioni, resoconti e gli altri atti;
+- seguire la storia di un disegno di legge o risalire da una legge al disegno di legge da cui nasce;
+- vedere cosa ha fatto un deputato, chi sta in un gruppo, cosa ha in mano una commissione;
+- sapere cosa è uscito di nuovo negli ultimi giorni.
+
+**Per qualche domanda serve prima una copia sul tuo computer.** Alcune domande riguardano molti atti insieme, e chiederli al portale uno per uno sarebbe troppo lento. Per queste si scarica prima una copia degli atti, con il comando `sync`:
+
+| Vuoi... | Ti serve la copia? |
+|---|---|
+| cercare o leggere un atto | no |
+| cercare una parola in tutti gli archivi insieme (`search`) | sì |
+| sapere quali deputati firmano spesso insieme (`analytics --group-by cofirmatari`) | sì, con `--deep` |
+| vedere quali disegni di legge si sono mossi da una volta all'altra (`ddl drift`) | sì, con `--deep`, in due momenti diversi |
+
+Per scaricare leggi e disegni di legge della legislatura in corso, la XVIII:
+
+```bash
+ars-sicilia-pp-cli sync --resources leggi,ddl --legisl 18 --max-pages 0
+```
+
+**Quattro cose utili da sapere sulla copia:**
+
+- **Non si aggiorna da sola.** È una fotografia del giorno in cui l'hai fatta. Per aggiornarla ripeti lo stesso comando: i dati nuovi si aggiungono, quelli cambiati si correggono.
+- **Contiene solo ciò che hai scaricato.** Se `search` non trova un atto, può essere che manchi dalla copia. Prima di concludere che non esiste, cercalo sul portale con il comando del suo archivio, per esempio `ddl cerca`.
+- **Indica sempre la legislatura**, con `--legisl 18`. Senza, scarica tutto dal 1947 e ci vuole molto di più.
+- **Senza `--max-pages 0` ne scarichi solo una parte**, le prime 5 pagine di ogni archivio.
+
+Con `--deep` legge anche la scheda di ogni disegno di legge, per avere firmatari e stato di avanzamento: ci mette di più, qualche minuto in più per una legislatura.
+
+**Se un atto recente non si trova**, spesso è il portale che non l'ha ancora pubblicato. `ars-sicilia-pp-cli sync coverage` dice fino a che giorno arriva ogni archivio.
+
 ## Install
 
 The recommended path installs both the `ars-sicilia-pp-cli` binary and the `pp-ars-sicilia` agent skill (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents supported by the upstream [`skills`](https://github.com/vercel-labs/skills) CLI) in one shot:
@@ -137,13 +174,14 @@ Nessuna credenziale richiesta: il portale ARS è pubblico. La sessione `JSESSION
 # Verifica raggiungibilità del portale e stato del database locale.
 ars-sicilia-pp-cli doctor
 
-# Sincronizza in locale leggi e DDL della XVIII legislatura in SQLite (qualche minuto).
+# Facoltativo: scarica una copia di leggi e DDL della XVIII legislatura (qualche minuto).
+# Serve solo a `search`, `ddl drift` e a parte di `analytics`.
 ars-sicilia-pp-cli sync --resources leggi,ddl --legisl 18 --max-pages 0
 
 # Cerca i DDL della XVIII legislatura presentati nel 2024.
 ars-sicilia-pp-cli ddl cerca --anno 2024 --legisl 18 --json
 
-# Ricerca full-text cross-archivio sui documenti già sincronizzati.
+# Cerca una frase in tutti gli atti scaricati con `sync`.
 ars-sicilia-pp-cli search "bilancio sanitario" --limit 20
 
 # Timeline completa del DDL 1153 della XVIII legislatura.
@@ -167,7 +205,8 @@ ars-sicilia-pp-cli gruppi elenco --legisl 18 --deputato "Cracolici" --json
 
 - **HTTP error exit codes**: Non-429 HTTP errors from the Icaro portal (404, 5xx) exit with code 1 rather than a typed exit code such as 3 for not-found. Rate-limit responses (HTTP 429) correctly return exit 7. Scripts that branch on specific exit codes should use `ars-sicilia-pp-cli doctor` to check connectivity first.
 - **Result `url` and `doc_id` are session-scoped, not citable** ⚠️: on the Icaro archives `icaDocId` is the row's position in the *current session's* short list, not the document's identity. Run a different query and the same `icaDocId` opens a different act (`(18.LEGISL E 738.NUMDDL)` → `icaDocId=1` is `docno(9037)`, not the one you saw before); outside a session the URL answers 302. Do not store or cite them. **Cite `permalink` instead**: it reopens the act in a fresh session, and every act carries one, on `cerca` (JSON and CSV), `get`, `ddl stralci`, `ddl drift`, `deputato profilo`, `commissione dossier`, `novita` and the local store, and at the report root of `ddl iter` and `legge cronologia` (whose `ddl_originario` event also carries the bill's). It costs no extra request. `get` and the two timelines use the portal's own stable number, also returned by `get` as `docno`. Search rows do not have it (their markup only has `showDoc(N)`), and neither do the pages of `leggi` and `pareri`: there the link is a search by legislature and number, plus the year for laws and the date for bills and resolutions, where one number can cover distinct acts. So a law's link opens its list of articles, and a bill filed in several versions on the same date opens all of them. Two gaps: `biblioteca` has no act number, hence no `permalink`, and stores synced before this change get the field at the next `sync`. The `/bd/` archives (`resoconti`, `sommari`, `convocazioni`) already return a stable `url`.
-- **`sync` without `--legisl` now downloads the whole archive** ⚠️ *(behaviour change)*: it used to ask the portal for `all`, which the engine reads as a word, not as a wildcard, so only the documents containing it came back: 16,009 law rows out of 40,484, 273 opinions out of 2,733, 8,742 bills out of 9,565. Nothing said so. **Run the sync again** if a local store was filled without `--legisl`; one filled with it was complete. The same applied to a `cerca` with no filter at all. `sync` still reads 5 pages per archive by default: use `--max-pages 0` for everything, and `--legisl` to keep it short, since `leggi` starts from 1947.
+- **`sync` without `--legisl` now downloads the whole archive** ⚠️ *(behaviour change)*: it used to ask the portal for `all`, which the engine reads as a word, not as a wildcard, so only the documents containing it came back: 16,009 law rows out of 40,484, 273 opinions out of 2,733, 8,742 bills out of 9,565. Nothing said so. A second loss hit every store: acts sharing a number overwrote each other, so of 48 resolutions 19 were kept, of 194 opinions 173, and of each law a single article, with laws of the same number from different years replacing one another. Every act is now kept, whatever the length of the sync, and `leggi` stores one row per article. **Run the sync again** on any store filled up to 2026.12.1. The same applied to a `cerca` with no filter at all. `sync` still reads 5 pages per archive by default: use `--max-pages 0` for everything, and `--legisl` to keep it short, since `leggi` starts from 1947.
+- **A failed request is declared, not shown as an empty answer** ⚠️ *(behaviour change)*: when the bill page does not open, `ddl iter` says the timeline is only the first event; `legge cronologia` says the history is incomplete instead of claiming that no bill is linked to the law; `commissione dossier` lists the missing sections in `non_raggiunti`; `sync --deep` counts the pages it could not read and keeps what the store already had. `--data` with a date that is not valid (`2026-02-31`, `garbage`) is now an error on every archive, instead of an empty result.
 - **One number can match more than one document** ℹ️: the portal keeps distinct documents under the same legislature+number, usually successive versions of the same file. Ddl 6030 has two — `docno(9513)` with the bill text and the iter up to 4 Aug 2026, and `docno(9390)`, scheda-only and stuck at 14 Jul — identical in every list field, title and date included. `cerca` flags it with a hint and `get` says which one it opened (with its `docno`) instead of silently taking the first. On bills the twin can also be an **empty record** (`Documento n. 1`, or no title) or a **distinct act**: `ddl get` and `ddl iter` open the first document that has a timeline and say in the note what else is there, and `sync` skips the empty record. Ddl 1251, the 2027-2029 budget bill, used to come out of `ddl iter` as an empty record with one event; ddl 1145 is two unrelated bills, told apart with `--data` (`ddl iter 18 1145 --data 2026-06-03`) and kept as two records by `sync`. One of them, on the Museo Alessi in Enna, is also filed as ddl 1154, so its 1145 is probably a typo in the source. The `cerca` hint counts inside the window it downloaded, so a tight `--limit` can hide the second row and silence it — that case is covered by `troncato`/the truncation hint, which always speaks. Neither hint fires on `leggi` (indexed per article) or `resoconti` (indexed per agenda item), where repeated numbers are the norm.
 - **`legge cronologia` needs `--anno` when the number repeats** ⚠️: the same law number recurs in different years of one legislature — the XVIII has two L.R. 26 (7 Oct 2024, 10 Jun 2025). The archive returns one row and the command takes it, so without `--anno` you can get a perfectly coherent timeline for the wrong act. A stderr hint names the law it picked (`uso la L.R. 26 promulgata il 7.10.2024`): check that date, or pin `--anno`. The report's root carries `ddl_originari`, the numbers of the bills the law came from (more than one when they were merged) — the direct handle for `ddl iter`. In the other direction, when a `ddl iter` timeline ends at the Assembly vote with no Gazzetta event, the report says so in `note`: the two archives publish at different lags, so a freshly approved law may simply not be indexed yet.
 - **`legge cronologia` date filtering**: The sommari search finds committee meetings that mention the law number in free text without a date ceiling. A committee meeting held after the law's promulgation date may appear in the timeline if it references the same number. Filter results by the `data` field when you need only pre-promulgation events.

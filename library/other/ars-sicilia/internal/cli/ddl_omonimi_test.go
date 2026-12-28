@@ -4,15 +4,12 @@ package cli
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"net/http"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
-	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/store"
 )
 
 func rigaDdl(titolo, data string) icaro.Record {
@@ -49,18 +46,6 @@ func TestNotaOmonimiDdl(t *testing.T) {
 		if (tc.vuole == "") != (got == "") || !strings.Contains(got, tc.vuole) {
 			t.Errorf("%s: %q, atteso %q", tc.nome, got, tc.vuole)
 		}
-	}
-}
-
-// Nello store vince l'ultima riga con lo stesso numero: una scheda vuota che
-// segue il ddl lo cancellerebbe. Da sola, invece, resta.
-func TestSenzaSegnaposto(t *testing.T) {
-	vero, vuoto := rigaDdl("Museo Alessi", "16.06.26"), rigaDdl("Documento n. 2", "16.06.26")
-	if got := senzaSegnaposto([]icaro.Record{vero, vuoto}); len(got) != 1 || got[0].Title != vero.Title {
-		t.Errorf("atteso il solo ddl vero, ottenuto %v", got)
-	}
-	if got := senzaSegnaposto([]icaro.Record{vuoto}); len(got) != 1 {
-		t.Errorf("una scheda senza alternativa va tenuta, ottenuto %v", got)
 	}
 }
 
@@ -102,55 +87,6 @@ func TestDdlIterApreLaSchedaConIter(t *testing.T) {
 	}
 }
 
-// La chiave non deve dipendere da quante pagine si scaricano né da ciò che la
-// fonte corregge: ogni sequenza di sync tiene i due atti, una volta ciascuno.
-// Passa dallo store vero, perché metà della regola è la ricerca delle chiavi.
-func TestChiaveDdlTieneOgniAttoUnaVolta(t *testing.T) {
-	museo, registro := rigaDdl("Museo Alessi", "16.06.26"), rigaDdl("Registro operatori", "3.06.26")
-	vuoto := rigaDdl("Documento n. 1", "16.06.26")
-	casi := map[string][][]icaro.Record{
-		"completa poi breve":         {{museo, registro}, {museo}},
-		"breve poi completa":         {{museo}, {museo, registro}},
-		"solo il secondo poi tutto":  {{registro}, {museo, registro}, {museo}},
-		"scheda vuota prima":         {{vuoto}, {museo, registro}},
-		"scheda vuota dopo":          {{museo, registro}, {vuoto}},
-		"cambia la data del secondo": {{museo, registro}, {museo, rigaDdl("Registro operatori", "4.06.26")}},
-		"cambia la data del primo":   {{museo, registro}, {rigaDdl("Museo Alessi", "17.06.26"), registro}},
-		"cambia il titolo":           {{museo, registro}, {museo, rigaDdl("Registro degli operatori", "3.06.26")}},
-		"titolo, poi data":           {{museo, registro}, {rigaDdl("Registro degli operatori", "3.06.26")}, {rigaDdl("Registro degli operatori", "5.06.26")}},
-	}
-	for nome, sync := range casi {
-		t.Run(nome, func(t *testing.T) {
-			ctx := context.Background()
-			db, err := store.OpenWithContext(ctx, filepath.Join(t.TempDir(), "data.db"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer db.Close()
-			// Un numero che comincia allo stesso modo non deve entrare nel conto.
-			if err := db.Upsert("ddl", "18-11", json.RawMessage(`{"title":"Altro","data":"3.06.26"}`)); err != nil {
-				t.Fatal(err)
-			}
-			for _, recs := range sync {
-				for _, r := range recs {
-					id, salva := chiaveDdl("18-1", r, ddlSalvati(ctx, db, "18-1"))
-					if !salva {
-						continue
-					}
-					data, _ := json.Marshal(map[string]string{"title": r.Title, "data": r.Fields["Data"]})
-					if err := db.Upsert("ddl", id, data); err != nil {
-						t.Fatal(err)
-					}
-				}
-			}
-			got := ddlSalvati(ctx, db, "18-1")
-			if len(got) != 2 || strings.HasPrefix(got[0].Titolo, "Museo") == strings.HasPrefix(got[1].Titolo, "Museo") {
-				t.Errorf("nello store %+v, attesi i due atti una volta ciascuno", got)
-			}
-		})
-	}
-}
-
 func TestDataPresentazione(t *testing.T) {
 	for v, vuole := range map[string]string{"": "", "2026-06-03": "2026-06-03", "3.06.26": "2026-06-03"} {
 		if got, err := dataPresentazione(v); err != nil || got != vuole {
@@ -164,5 +100,19 @@ func TestDataPresentazione(t *testing.T) {
 	}
 	if got := ddlIterSearchParams(18, 1145, "2026-06-03")["data"]; got != "260603" {
 		t.Errorf("data = %q, attesa 260603", got)
+	}
+}
+
+func TestControllaData(t *testing.T) {
+	ddl := *icaro.BySlug("ddl")
+	for _, v := range []string{"", "2026-06-03", "260603", "2026-01-01:2026-06-30", "260101/260630"} {
+		if err := controllaData(ddl, v); err != nil {
+			t.Errorf("%q rifiutata: %v", v, err)
+		}
+	}
+	for _, v := range []string{"garbage", "2026-02-31", "260231", "2026-01-01:", ":2026-01-01", "2026-01-01:boh"} {
+		if controllaData(ddl, v) == nil {
+			t.Errorf("%q accettata", v)
+		}
 	}
 }

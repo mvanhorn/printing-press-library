@@ -251,6 +251,12 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int, data s
 		}
 	}
 
+	if derr != nil {
+		avviso := fmt.Sprintf("la scheda del ddl non si è aperta (%v): l'iter qui sotto è la sola presentazione, non tutta la storia. Riprova.", derr)
+		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
+		report.Note = uniscoNote(report.Note, avviso)
+	}
+
 	// Sort events by ISO date when parseable.
 	sort.SliceStable(report.Eventi, func(i, j int) bool {
 		return iterDateKey(report.Eventi[i].Data) < iterDateKey(report.Eventi[j].Data)

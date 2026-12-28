@@ -159,6 +159,9 @@ func runDeputatoProfilo(cmd *cobra.Command, flags *rootFlags, name string, legis
 	archivesContacted := 0
 
 	// Archivi con FIRMAT.
+	if err := controllaData(*icaro.BySlug("ddl"), data); err != nil {
+		return err
+	}
 	for _, slug := range profiloFirmaArchives {
 		arc := icaro.BySlug(slug)
 		if arc == nil {

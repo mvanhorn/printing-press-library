@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "store-key-per-act",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "`sync` keeps every act: rows sharing a number are matched to the stored ones and the others get their own key; `leggi` stores one row per article, keyed by year too.",
+  "reason": "The key was legislature plus number, which several acts can share (resolutions restart in every committee, one opinion covers nine appointments, law numbers restart every year), so each row overwrote the previous one.",
+  "files": [
+    "internal/cli/sync_chiavi.go",
+    "internal/cli/sync_chiavi_test.go",
+    "internal/cli/sync_ars_sicilia.go",
+    "internal/cli/ddl_drift.go"
+  ],
+  "validated_outcome": "Live on legislature 18, rows downloaded against rows stored: risoluzioni 48/48 (19 before), pareri 194/194 (173), sommari 120/120 (118), leggi 300/300; a shorter sync afterwards changes nothing. Nineteen sequences in the unit test, on a real store. The lookup uses the primary key index."
+}

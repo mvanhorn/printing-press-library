@@ -87,22 +87,20 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			continue
 		}
 
-		if arc.Slug == "ddl" {
-			recs = senzaSegnaposto(recs)
+		chiavi, kerr := chiaviSync(cmd.Context(), db, arc, recs)
+		if kerr != nil {
+			fmt.Fprintf(os.Stderr, "  errore store %s: %v\n", arc.Slug, kerr)
+			results = append(results, archiveResult{Archivio: arc.Slug, Errore: kerr.Error()})
+			continue
 		}
-		count := 0
+		count, senzaScheda := 0, 0
 		for i, r := range recs {
-			id, flat := flattenRecord(arc, r)
-			if id == "" || id == "-" {
+			id := chiavi[i]
+			if id == "" {
 				continue
 			}
-			if arc.Slug == "ddl" {
-				var salva bool
-				if id, salva = chiaveDdl(id, r, ddlSalvati(cmd.Context(), db, id)); !salva {
-					continue
-				}
-				flat["id"] = id
-			}
+			_, flat := flattenRecord(arc, r)
+			flat["id"] = id
 			// Deep enrichment (ddl only): the short-list carries neither firmatari
 			// nor iter state, so fetch each record's detail page and lift them out.
 			// This is what makes `analytics --group-by cofirmatari` and `ddl drift`
@@ -116,6 +114,13 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 					}
 					if iter := currentIterState(doc); iter != "" {
 						flat["iter"] = iter
+					}
+				} else {
+					// Senza la scheda mancano firmatari e iter: se il record c'è
+					// già si lascia com'è, invece di svuotarlo.
+					senzaScheda++
+					if _, gerr := db.Get(arc.Slug, id); gerr == nil {
+						continue
 					}
 				}
 				if !flags.asJSON && (i+1)%25 == 0 {
@@ -138,7 +143,17 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 					arc.Slug, id, json.RawMessage(data), time.Now().UTC().Format(time.RFC3339),
 				)
 			}
+			if arc.Slug == "leggi" {
+				// Fino alla 2026.12.1 la chiave era legislatura+atto, senza anno
+				// né articolo: di ogni legge restava una riga, e le omonime di
+				// anni diversi si cancellavano a vicenda.
+				_, _ = db.DB().ExecContext(cmd.Context(), `DELETE FROM resources WHERE resource_type = 'leggi' AND id = ?`,
+					fmt.Sprintf("%v-%v", flat["legisl"], flat["atto"]))
+			}
 			count++
+		}
+		if senzaScheda > 0 {
+			fmt.Fprintf(os.Stderr, "  %s: %d schede non lette, firmatari e iter mancano o restano quelli della sync precedente: ripeti il comando\n", arc.Slug, senzaScheda)
 		}
 
 		if serr := db.SaveSyncState(arc.Slug, "", count); serr != nil {
@@ -160,26 +175,6 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 		return printJSONFiltered(out, results, flags)
 	}
 	return nil
-}
-
-// ddlSalvati legge dallo store i ddl sotto quella chiave, nuda o con la data in
-// coda.
-func ddlSalvati(ctx context.Context, db *store.Store, base string) []ddlSalvato {
-	rows, err := db.DB().QueryContext(ctx,
-		`SELECT id, COALESCE(json_extract(data, '$.title'), ''), COALESCE(json_extract(data, '$.data'), '')
-		 FROM resources WHERE resource_type = 'ddl' AND (id = ? OR id LIKE ? || '-____-__-__') ORDER BY id`, base, base)
-	if err != nil {
-		return nil
-	}
-	defer rows.Close()
-	var out []ddlSalvato
-	for rows.Next() {
-		var d ddlSalvato
-		if rows.Scan(&d.ID, &d.Titolo, &d.Data) == nil {
-			out = append(out, d)
-		}
-	}
-	return out
 }
 
 // flattenRecord produce la mappa flat (stessa forma di emitRecords) e l'ID stabile.
@@ -219,8 +214,9 @@ func deriveSyncID(slug string, flat map[string]any) string {
 	}
 	switch slug {
 	case "leggi":
-		// Columns: Legisl., Atto, Docum., Data, Titolo
-		return fmt.Sprintf("%s-%s", get("legisl"), get("atto"))
+		// Columns: Legisl., Atto, Docum., Data, Titolo. Una riga per articolo,
+		// e il numero riparte ogni anno.
+		return fmt.Sprintf("%s-%s-%s-%s", get("legisl"), get("atto"), dataISO(get("data")), get("docum"))
 	case "convocazioni":
 		// Columns: Legisl., Data, Numero (N.Foglio), <blank>, ODG e Commissione.
 		// N.Foglio isn't confirmed globally unique across commissions, so

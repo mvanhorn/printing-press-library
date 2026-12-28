@@ -61,6 +61,9 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 	if cliIsVerify() {
 		return emitDryRun(cmd, *arc, p)
 	}
+	if err := controllaData(*arc, p.Params["data"]); err != nil {
+		return err
+	}
 	// Default MaxPages: if Limit is set and small, one page is enough; if
 	// caller asked for >50, fan out multiple pages (Icaro paginates ~10/pg).
 	maxPages := p.MaxPages

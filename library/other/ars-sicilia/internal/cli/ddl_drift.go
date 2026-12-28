@@ -89,7 +89,7 @@ func runDdlDrift(cmd *cobra.Command, flags *rootFlags, since, dbPath string) err
 	cutoff := time.Now().Add(-window).UTC().Format(time.RFC3339)
 	// Tentativo con tabella resources_history (potrebbe non esistere).
 	rows, err := db.DB().QueryContext(ctx, `
-		SELECT cur.id, json_extract(cur.data, '$.legisl'),
+		SELECT json_extract(cur.data, '$.numero'), json_extract(cur.data, '$.legisl'),
 		       json_extract(cur.data, '$.title'),
 		       json_extract(cur.data, '$.iter'),
 		       json_extract(prev.data, '$.iter'),
