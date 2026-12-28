@@ -40,7 +40,7 @@ func newViewsQueriesGetViewQueryResultsCmd(flags *rootFlags) *cobra.Command {
 			data, prov, err := resolvePaginatedRead(cmd.Context(), c, flags, "queries", path, map[string]string{
 				"start_cursor": fmt.Sprintf("%v", flagStartCursor),
 				"page_size":    fmt.Sprintf("%v", flagPageSize),
-			}, nil, flagAll, "", "", "has_more")
+			}, nil, flagAll, "start_cursor", "next_cursor", "has_more")
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

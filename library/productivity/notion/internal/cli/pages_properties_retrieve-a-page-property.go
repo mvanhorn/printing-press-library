@@ -40,7 +40,7 @@ func newPagesPropertiesRetrieveAPagePropertyCmd(flags *rootFlags) *cobra.Command
 			data, prov, err := resolvePaginatedRead(cmd.Context(), c, flags, "properties", path, map[string]string{
 				"start_cursor": fmt.Sprintf("%v", flagStartCursor),
 				"page_size":    fmt.Sprintf("%v", flagPageSize),
-			}, nil, flagAll, "", "", "")
+			}, nil, flagAll, "start_cursor", "next_cursor", "has_more")
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
