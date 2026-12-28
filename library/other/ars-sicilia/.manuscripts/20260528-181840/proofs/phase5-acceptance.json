@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "92377c98dc20221e215b15db16834893c1feb928aca5f6c284671fa83ca4e11c",
+  "source_fingerprint": "7504b7de53bca8aecc04cf0ba4903c87370bcf7db92448a03f715ed999cdf36a",
   "source_files": {
     "cmd/ars-sicilia-pp-cli/main.go": "379b8bcb6ee773f6d6415e656000989129f8f403cea848c99df89b9226cacf03",
     "cmd/ars-sicilia-pp-mcp/main.go": "89c2d7fefa5d243b12679be3e9d8227ad0e6e13061b57688ff4968c6b4cd7c9b",
@@ -117,9 +117,9 @@
     "internal/cli/select_hint_test.go": "38a9858594e9931812454fb7a892a0cea1c628650ba348737f1373a1da631249",
     "internal/cli/select_ignoto_test.go": "4f3b5470810ee423fb597ebb0b2a13753fd1ed01aee34fb7ae4d8189c3d42d32",
     "internal/cli/sync.go": "da05e9b6f151c8f76794c6455e3c4223635e4e02e6122a96574cbea0e9389227",
-    "internal/cli/sync_ars_sicilia.go": "1f34f09091d711d729e68c07eef0f7e4032b42c34c8c71fddc0ab4e3bd221f62",
-    "internal/cli/sync_chiavi.go": "feaaf40833c8035ea0f54364c341c6fd897e9e8566a047b05a3c104bbfd65bf3",
-    "internal/cli/sync_chiavi_test.go": "b199d02eb72a79602b1e7b9a296f09deee66081eef0f5340f66f2260eaabd368",
+    "internal/cli/sync_ars_sicilia.go": "7a3bee9015f7554187f870460e5f7e12a44608536a39b4c7756502f19072db29",
+    "internal/cli/sync_chiavi.go": "66b2ed079db8d2120a69f20a2bba7166b8df83a0cf1e81631bd3b3ab0eb6e9f5",
+    "internal/cli/sync_chiavi_test.go": "ca18732c46769319c2ee8bc78825211521a58e68640f3982863216462457ba61",
     "internal/cli/sync_coverage.go": "bd2edf80f3b42e2289eea21c7d214eb47450719ef2d886770d7e996fab2f8ae3",
     "internal/cli/sync_coverage_test.go": "9ecef763fa05f69324569a2b27f9a329fc5a62e0296e4801988e80e0819ccbe4",
     "internal/cli/sync_hint.go": "3219df8df1c323e2379967c67161f374bce922912a8a002c619708bb93e167a7",

@@ -4,6 +4,9 @@ package cli
 
 import (
 	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -185,4 +188,54 @@ func chiaviSync(ctx context.Context, db *store.Store, arc icaro.Archive, recs []
 		}
 	}
 	return out, nil
+}
+
+// migraChiaviLeggi sposta sotto la chiave nuova le leggi salvate fino alla
+// 2026.12.1, che avevano per chiave legislatura+atto, senza anno né articolo.
+// Ogni riga si sposta da sé, qualunque cosa la sync stia scaricando: toglierla
+// all'arrivo di un altro articolo della stessa legge la perderebbe.
+func migraChiaviLeggi(ctx context.Context, db *store.Store) error {
+	rows, err := db.DB().QueryContext(ctx,
+		`SELECT id, data FROM resources WHERE resource_type = 'leggi'
+		 AND id = json_extract(data, '$.legisl') || '-' || json_extract(data, '$.atto')`)
+	if err != nil {
+		return err
+	}
+	vecchie := map[string]string{}
+	for rows.Next() {
+		var id, data string
+		if err := rows.Scan(&id, &data); err != nil {
+			rows.Close()
+			return err
+		}
+		vecchie[id] = data
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for vecchia, data := range vecchie {
+		var flat map[string]any
+		if err := json.Unmarshal([]byte(data), &flat); err != nil {
+			return err
+		}
+		nuova := deriveSyncID("leggi", flat)
+		// Se quell'articolo c'è già con la chiave nuova, è più recente.
+		if _, err := db.Get("leggi", nuova); errors.Is(err, sql.ErrNoRows) {
+			flat["id"] = nuova
+			agg, err := json.Marshal(flat)
+			if err != nil {
+				return err
+			}
+			if err := db.Upsert("leggi", nuova, agg); err != nil {
+				return err
+			}
+		} else if err != nil {
+			return err
+		}
+		if _, err := db.DB().ExecContext(ctx, `DELETE FROM resources WHERE resource_type = 'leggi' AND id = ?`, vecchia); err != nil {
+			return err
+		}
+	}
+	return nil
 }

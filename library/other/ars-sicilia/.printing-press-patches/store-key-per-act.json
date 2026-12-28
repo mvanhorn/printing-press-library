@@ -12,5 +12,5 @@
     "internal/cli/sync_ars_sicilia.go",
     "internal/cli/ddl_drift.go"
   ],
-  "validated_outcome": "Live on legislature 18, rows downloaded against rows stored: risoluzioni 48/48 (19 before), pareri 194/194 (173), sommari 120/120 (118), leggi 300/300; a shorter sync afterwards changes nothing. Nineteen sequences in the unit test, on a real store. The lookup uses the primary key index."
+  "validated_outcome": "Live on legislature 18, rows downloaded against rows stored: risoluzioni 48/48 (19 before), pareri 194/194 (173), sommari 120/120 (118), leggi 300/300; a shorter sync afterwards changes nothing. Nineteen sequences in the unit test, on a real store. The lookup uses the primary key index. Law rows saved under the old key are moved to the new one, never dropped."
 }

@@ -115,3 +115,50 @@ func TestSyncTieneOgniAttoUnaVolta(t *testing.T) {
 		}
 	}
 }
+
+// Uno store della 2026.12.1 tiene di ogni legge l'ultimo articolo, sotto una
+// chiave senza anno. Passare alle chiavi nuove non deve costare nessuna riga,
+// neanche se la sync che segue è breve e quell'articolo non lo scarica.
+func TestMigraChiaviLeggi(t *testing.T) {
+	ctx := context.Background()
+	db, err := store.OpenWithContext(ctx, filepath.Join(t.TempDir(), "data.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	arc := *icaro.BySlug("leggi")
+	salva := func(id string, r icaro.Record) {
+		_, flat := flattenRecord(arc, r)
+		flat["id"] = id
+		data, _ := json.Marshal(flat)
+		if err := db.Upsert("leggi", id, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	salva("18-L.R. 26", articolo("L.R. 26", "Art. 19", "7.10.2024"))
+	salva("18-L.R. 5", articolo("L.R. 5", "Art. 6", "13.03.2026"))
+	for range 2 { // la seconda volta non deve cambiare niente
+		if err := migraChiaviLeggi(ctx, db); err != nil {
+			t.Fatal(err)
+		}
+		recs := []icaro.Record{articolo("L.R. 26", "Art. 1", "7.10.2024"), articolo("L.R. 26", "Art. 1", "10.06.2025")}
+		chiavi, err := chiaviSync(ctx, db, arc, recs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, r := range recs {
+			salva(chiavi[i], r)
+		}
+		for _, id := range []string{"18-L.R. 26-2024-10-07-Art. 19", "18-L.R. 5-2026-03-13-Art. 6", "18-L.R. 26-2024-10-07-Art. 1", "18-L.R. 26-2025-06-10-Art. 1"} {
+			if _, err := db.Get("leggi", id); err != nil {
+				t.Errorf("manca %s: %v", id, err)
+			}
+		}
+		if righe, _ := db.List("leggi", 0); len(righe) != 4 {
+			t.Errorf("nello store %d righe, attese 4", len(righe))
+		}
+	}
+	if trovate, _ := db.Search("testo", 10); len(trovate) != 4 {
+		t.Errorf("la ricerca trova %d righe, attese 4", len(trovate))
+	}
+}

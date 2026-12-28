@@ -87,7 +87,14 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			continue
 		}
 
-		chiavi, kerr := chiaviSync(cmd.Context(), db, arc, recs)
+		var kerr error
+		if arc.Slug == "leggi" {
+			kerr = migraChiaviLeggi(cmd.Context(), db)
+		}
+		var chiavi []string
+		if kerr == nil {
+			chiavi, kerr = chiaviSync(cmd.Context(), db, arc, recs)
+		}
 		if kerr != nil {
 			fmt.Fprintf(os.Stderr, "  errore store %s: %v\n", arc.Slug, kerr)
 			results = append(results, archiveResult{Archivio: arc.Slug, Errore: kerr.Error()})
@@ -142,13 +149,6 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 					 VALUES (?, ?, ?, ?)`,
 					arc.Slug, id, json.RawMessage(data), time.Now().UTC().Format(time.RFC3339),
 				)
-			}
-			if arc.Slug == "leggi" {
-				// Fino alla 2026.12.1 la chiave era legislatura+atto, senza anno
-				// né articolo: di ogni legge restava una riga, e le omonime di
-				// anni diversi si cancellavano a vicenda.
-				_, _ = db.DB().ExecContext(cmd.Context(), `DELETE FROM resources WHERE resource_type = 'leggi' AND id = ?`,
-					fmt.Sprintf("%v-%v", flat["legisl"], flat["atto"]))
 			}
 			count++
 		}
