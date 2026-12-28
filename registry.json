@@ -6934,9 +6934,9 @@
       "path": "library/commerce/costco",
       "release": {
         "cli_name": "costco-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-06T08:57:51Z",
-        "source_commit": "123b7985015808313b22cea206356b145de49b51"
+        "version": "2026.12.2",
+        "released_at": "2026-12-28T09:57:02Z",
+        "source_commit": "0b86286f17bf19cf6290055b6f2ffa99dbc0b983"
       },
       "printer": "richie305",
       "printer_name": "David Richie",
