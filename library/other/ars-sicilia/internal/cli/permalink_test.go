@@ -60,13 +60,34 @@ func TestDdlIterDaIlPermalink(t *testing.T) {
 
 // La scheda di una legge non porta il `docno`: il permalink è la ricerca per
 // legislatura, numero e anno. L'anno viene dalla promulgazione quando manca
-// --anno, o il link aprirebbe tutte le leggi con quel numero.
+// --anno, o il link aprirebbe tutte le leggi con quel numero; se non lo dà
+// nemmeno la promulgazione, il permalink non esce.
 func TestLeggeCronologiaDaIPermalink(t *testing.T) {
+	const link = "https://dati.ars.sicilia.it/icaro/default.jsp?icaDB=201&icaQuery=%282025.LEGANN+E+18.LEGISL+E+26.LEGNUM%29"
+	casi := []struct {
+		nome, data string
+		args       []string
+		permalink  string
+		eventi     int
+	}{
+		{"anno dalla promulgazione", "10.06.2025", []string{"18", "26"}, link, 2},
+		{"data assente con --anno", "", []string{"18", "26", "--anno", "2025"}, link, 2},
+		{"anno sconosciuto", "", []string{"18", "26"}, "", 1},
+	}
+	for _, tc := range casi {
+		t.Run(tc.nome, func(t *testing.T) {
+			provaLeggeCronologia(t, tc.data, tc.args, tc.permalink, tc.eventi)
+		})
+	}
+}
+
+func provaLeggeCronologia(t *testing.T, data string, args []string, permalink string, eventi int) {
+	t.Helper()
 	prima := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = prima })
-	riga := func(numero, data string) string {
+	riga := func(numero, presentato string) string {
 		return `<html><body><ul id="shortListTable"><li class="intestazione">h</li>` +
-			`<li href="javascript: showDoc(1)"><div>18</div><div>` + numero + `</div><div>` + data + `</div><div><h3>Titolo</h3></div></li>` +
+			`<li href="javascript: showDoc(1)"><div>18</div><div>` + numero + `</div><div>` + presentato + `</div><div><h3>Titolo</h3></div></li>` +
 			`</ul><div class="pagination"><span class="pagina_di">Pagina 1 di 1</span></div></body></html>`
 	}
 	archivio := ""
@@ -79,7 +100,7 @@ func TestLeggeCronologiaDaIPermalink(t *testing.T) {
 			return `<html><body><script>var u = "icaQuery=docno(9191)";</script></body></html>`
 		case archivio == "201":
 			return `<html><body><ul id="shortListTable"><li class="intestazione">h</li>` +
-				`<li href="javascript: showDoc(1)"><div>18</div><div>L.R. 26</div><div>Art. 1</div><div>10.06.2025</div><div><h3>Titolo</h3></div></li>` +
+				`<li href="javascript: showDoc(1)"><div>18</div><div>L.R. 26</div><div>Art. 1</div><div>` + data + `</div><div><h3>Titolo</h3></div></li>` +
 				`</ul><div class="pagination"><span class="pagina_di">Pagina 1 di 1</span></div></body></html>`
 		default:
 			return riga("933", "20.02.25")
@@ -89,7 +110,7 @@ func TestLeggeCronologiaDaIPermalink(t *testing.T) {
 	var out bytes.Buffer
 	cmd := newNovelLeggeCronologiaCmd(&rootFlags{asJSON: true})
 	cmd.SetOut(&out)
-	cmd.SetArgs([]string{"18", "26"})
+	cmd.SetArgs(args)
 	if err := cmd.Execute(); err != nil {
 		t.Fatal(err)
 	}
@@ -97,8 +118,8 @@ func TestLeggeCronologiaDaIPermalink(t *testing.T) {
 	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
 		t.Fatalf("%v: %s", err, out.String())
 	}
-	if want := "https://dati.ars.sicilia.it/icaro/default.jsp?icaDB=201&icaQuery=%282025.LEGANN+E+18.LEGISL+E+26.LEGNUM%29"; got.Permalink != want {
-		t.Errorf("permalink = %q, atteso %q", got.Permalink, want)
+	if got.Permalink != permalink {
+		t.Errorf("permalink = %q, atteso %q", got.Permalink, permalink)
 	}
 	for _, e := range got.Eventi {
 		vuole := e.Fase == "ddl_originario"
@@ -106,7 +127,7 @@ func TestLeggeCronologiaDaIPermalink(t *testing.T) {
 			t.Errorf("evento %s: permalink = %q", e.Fase, e.Permalink)
 		}
 	}
-	if len(got.Eventi) != 2 {
-		t.Errorf("eventi = %d, attesi 2: %s", len(got.Eventi), out.String())
+	if len(got.Eventi) != eventi {
+		t.Errorf("eventi = %d, attesi %d: %s", len(got.Eventi), eventi, out.String())
 	}
 }

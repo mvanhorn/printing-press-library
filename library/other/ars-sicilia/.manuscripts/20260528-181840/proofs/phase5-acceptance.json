@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "05bab3d1749f957b425afe87b3b04652017816120866229922b04faaf744c94d",
+  "source_fingerprint": "e3a2b2354b7670f9c8d396226c74dae5e838f98507bfd03135cbc5cd6a70d40c",
   "source_files": {
     "cmd/ars-sicilia-pp-cli/main.go": "379b8bcb6ee773f6d6415e656000989129f8f403cea848c99df89b9226cacf03",
     "cmd/ars-sicilia-pp-mcp/main.go": "89c2d7fefa5d243b12679be3e9d8227ad0e6e13061b57688ff4968c6b4cd7c9b",
@@ -98,7 +98,7 @@
     "internal/cli/pareri.go": "6075dfc285cda858ac7e92989ebb3ccc5c6a9622a2506ce2c94b1a06a56be8a1",
     "internal/cli/pareri_cerca.go": "a8352f0600759b1d9336edc59ec646659fa242649833dfe3dca4d8866b5f2bb5",
     "internal/cli/pareri_get.go": "2d5cbe98be5323d74b34c9e7dc8eedc74fbd0ac1e0e96a182042826c6bf09194",
-    "internal/cli/permalink_test.go": "65671809d1500fab3da7f568d44f2d26d8cf14e8c47e2eb80eb9a14dc4d0ec81",
+    "internal/cli/permalink_test.go": "95cff2b42c4670230e72e883f42b801fde4cd48e59d25f38bb620e4e733bd3e2",
     "internal/cli/profile.go": "46809a21abb6cbc6304c48e6eec7331973ef991fb7cf573b0641aa97b025ad07",
     "internal/cli/resoconti.go": "6ff110e006cffb36e27cfc1df4ac14dc4b237065338fe01b97c47753c294704c",
     "internal/cli/resoconti_cerca.go": "972e0758cca3215f41cdaacfa3d15269134deb2aaf630189c1dcee21601f5c24",
