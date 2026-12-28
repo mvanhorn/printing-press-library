@@ -282,6 +282,22 @@ func TestHomeDepotOrderDetailAccountID(t *testing.T) {
 	}
 }
 
+func TestHomeDepotLineItemQuantity(t *testing.T) {
+	for raw, want := range map[string]float64{
+		`{"orginalOrderedQuantity":4}`:                                           4, // in-store
+		`{"orginalOrderedQuantity":4,"currentQuantity":3,"cancelledQuantity":1}`: 2,
+		`{"orginalOrderedQuantity":4,"currentQuantity":0,"cancelledQuantity":0}`: 0,
+	} {
+		var item observedLineItem
+		if err := json.Unmarshal([]byte(raw), &item); err != nil {
+			t.Fatal(err)
+		}
+		if got := item.quantity(); got != want {
+			t.Errorf("%s: quantity %v, want %v", raw, got, want)
+		}
+	}
+}
+
 func TestHomeDepotChromeDuplicateExpiredIdentity(t *testing.T) {
 	cookie := fakeHomeDepotCookie()
 	now := time.Now()

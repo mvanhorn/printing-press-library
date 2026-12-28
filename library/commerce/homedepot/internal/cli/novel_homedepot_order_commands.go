@@ -91,7 +91,7 @@ func printHomeDepotOrderDetail(cmd *cobra.Command, flags *rootFlags, o observedO
 	items := make([]safeItem, 0)
 	for _, group := range detail.FulfillmentGroups {
 		for _, item := range group.LineItems {
-			items = append(items, safeItem{item.Description, item.CurrentQuantity - item.CancelledQuantity, item.TotalPrice})
+			items = append(items, safeItem{item.Description, item.quantity(), item.TotalPrice})
 		}
 	}
 	return printJSONFilteredKeep(cmd.OutOrStdout(), map[string]any{"reference": o.reference(), "date": detail.SalesDate, "status": detail.StatusDescription, "subtotal": detail.SubTotalAmount, "tax": detail.TaxTotalAmount, "total": detail.GrandTotalAmount, "items": items}, flags, "description")
