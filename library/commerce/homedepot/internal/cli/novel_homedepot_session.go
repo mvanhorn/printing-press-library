@@ -262,7 +262,7 @@ func verifyHomeDepotSession(ctx context.Context, flags *rootFlags, cookies []hom
 		return err
 	}
 	now := time.Now().Format("2006-01-02")
-	body := map[string]any{"orderHistoryRequest": map[string]any{"customerAccountId": creds.CustomerAccountID, "pageSize": 1, "pageNumber": 1, "startDate": now, "endDate": now, "sortBy": "salesDate", "sortOrder": "desc", "searchType": "ORDERS", "resultsFilter": "allOrders", "timezone": time.Now().Location().String(), "searchValue": ""}}
+	body := map[string]any{"orderHistoryRequest": map[string]any{"customerAccountId": creds.CustomerAccountID, "pageSize": 1, "pageNumber": 1, "startDate": now, "endDate": now, "sortBy": "salesDate", "sortOrder": "desc", "searchType": "ORDERS", "resultsFilter": "allOrders", "timezone": homeDepotTimezone(), "searchValue": ""}}
 	raw, status, err := c.PostQueryWithParamsAndHeaders(ctx, "/oms/customer/order/v1/user/"+url.PathEscape(creds.UserID)+"/orderhistory", nil, body, homeDepotOrderHeaders())
 	if err != nil {
 		return authErr(fmt.Errorf("signed-in session check failed; sign in and import again"))

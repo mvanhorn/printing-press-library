@@ -6,9 +6,14 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
+	"os"
 	"strings"
 	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/commerce/homedepot/internal/client"
 )
 
 type observedOrderSummary struct {
@@ -89,24 +94,44 @@ func listHomeDepotOrders(ctx context.Context, flags *rootFlags, start, end time.
 	c.NoCache = true
 	headers := homeDepotOrderHeaders()
 	const pageSize = 20
-	orders := make([]observedOrderSummary, 0)
-	seenPages := map[[32]byte]bool{}
-	for page := 1; page <= maxPages; page++ {
+	return collectHomeDepotOrderPages(pageSize, maxPages, func(page int) ([]observedOrderSummary, int, error) {
 		body := map[string]any{"orderHistoryRequest": map[string]any{
 			"pageSize": pageSize, "pageNumber": page,
 			"startDate": start.Format("2006-01-02"), "endDate": end.Format("2006-01-02"),
 			"customerAccountId": creds.CustomerAccountID,
 			"sortBy":            "salesDate", "sortOrder": "desc", "searchType": "ORDERS",
-			"resultsFilter": "allOrders", "timezone": time.Now().Location().String(), "searchValue": "",
+			"resultsFilter": "allOrders", "timezone": homeDepotTimezone(), "searchValue": "",
 		}}
 		raw, status, err := c.PostQueryWithParamsAndHeaders(ctx, requestPath, nil, body, headers)
 		if err != nil {
-			return nil, homeDepotRequestError("read Home Depot order history", status, err)
+			var provider *client.APIError
+			if errors.As(err, &provider) {
+				status = provider.StatusCode
+			}
+			return nil, status, homeDepotRequestError("read Home Depot order history", status, err)
 		}
 		pageOrders, _, err := decodeHomeDepotHistory(raw, creds.UserID, creds.CustomerAccountID)
+		return pageOrders, status, err
+	})
+}
+
+// collectHomeDepotOrderPages reads pages until an empty one. For some accounts
+// Home Depot answers HTTP 500, not an empty page, when asked for the page after
+// the last. Accept that as the end only when the previous page was short; after
+// a full page more orders may exist, so the error is returned.
+func collectHomeDepotOrderPages(pageSize, maxPages int, fetch func(page int) ([]observedOrderSummary, int, error)) ([]observedOrderSummary, error) {
+	orders := make([]observedOrderSummary, 0)
+	seenPages := map[[32]byte]bool{}
+	lastPageLen := pageSize
+	for page := 1; page <= maxPages; page++ {
+		pageOrders, status, err := fetch(page)
 		if err != nil {
+			if status == http.StatusInternalServerError && page > 1 && lastPageLen < pageSize {
+				return orders, nil
+			}
 			return nil, err
 		}
+		lastPageLen = len(pageOrders)
 		// orderCount is page-specific and can count grouped purchases differently
 		// from the returned summaries. An authenticated empty page is the end.
 		if len(pageOrders) == 0 {
@@ -143,7 +168,7 @@ func getHomeDepotOrder(ctx context.Context, flags *rootFlags, order observedOrde
 	request := map[string]any{
 		"customerAccountId":     creds.CustomerAccountID,
 		"groupAndSortBy":        map[string]any{"groupBy": "fulfillmentType", "filterResponse": true},
-		"requestOriginatedFrom": "purchaseHistory", "timezone": time.Now().Location().String(),
+		"requestOriginatedFrom": "purchaseHistory", "timezone": homeDepotTimezone(),
 	}
 	if order.OrderOrigin == "online" {
 		numbers := order.numbers()
@@ -190,6 +215,20 @@ func getHomeDepotOrder(ctx context.Context, flags *rootFlags, order observedOrde
 		return observedOrderDetail{}, err
 	}
 	return detail, nil
+}
+
+// homeDepotTimezone returns an IANA zone name. Location().String() is "Local"
+// unless TZ is set, which is not a zone Home Depot can look up.
+func homeDepotTimezone() string {
+	if name := time.Now().Location().String(); name != "Local" && name != "" {
+		return name
+	}
+	if target, err := os.Readlink("/etc/localtime"); err == nil {
+		if _, name, ok := strings.Cut(target, "zoneinfo/"); ok {
+			return name
+		}
+	}
+	return "America/New_York"
 }
 
 func homeDepotOrderHeaders() map[string]string {
