@@ -1,0 +1,397 @@
+
+=== verify ===
+warning: request body for PATCH "/api/recipes" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/recipes" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/households/cookbooks" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/households/mealplans/reorder" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/households/shopping/items" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: POST "/api/recipes/{slug}/assets": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: request body for POST "/api/households/shopping/items/create-bulk" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: POST "/api/recipes/{slug}/assets/url": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: request body for POST "/api/groups/ai-providers/providers/{provider_id}/test" contains oneOf/anyOf; emitting --body-json fallback
+warning: request body for PUT "/api/households/shopping/lists/{item_id}/label-settings" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for POST "/api/households/shopping/lists/{item_id}/recipe" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for POST "/api/households/shopping/lists/{item_id}/recipe/{recipe_id}" contains oneOf/anyOf; emitting --body-json fallback
+warning: request body for POST "/api/households/shopping/lists/{item_id}/recipe/{recipe_id}/delete" contains oneOf/anyOf; emitting --body-json fallback
+warning: pagination_undeterminable: resource "recipes-suggestions" declares page-size parameter "limit" without a cursor, page, or offset parameter; sync cannot page beyond the first request
+warning: pagination_undeterminable: resource "recipes-suggestions" declares page-size parameter "limit" without a cursor, page, or offset parameter; sync cannot page beyond the first request
+Runtime Verification: <runstate>/cli-printing-press-52f1852b/runs/20261228-093339-c2518e89/working/mealie-pp-cli/mealie-pp-cli
+Mode: mock
+
+COMMAND                        KIND         HELP   DRY-RUN  EXEC     SCORE
+resource-path:tail             static       PASS   PASS     PASS     3/3
+resource-path:export           static       PASS   PASS     PASS     3/3
+resource-path:import           static       PASS   PASS     PASS     3/3
+admin-ai                       read         PASS   PASS     PASS     3/3
+admin-backups                  read         PASS   PASS     PASS     3/3
+admin-groups                   read         PASS   PASS     PASS     3/3
+admin-households               read         PASS   PASS     PASS     3/3
+admin-maintenance              read         PASS   PASS     PASS     3/3
+admin-system                   read         PASS   PASS     PASS     3/3
+admin-users                    read         PASS   PASS     PASS     3/3
+agent-context                  write        PASS   PASS     PASS     3/3
+ai-prompts                     read         PASS   PASS     PASS     3/3
+ai-providers                   read         PASS   PASS     PASS     3/3
+analytics                      data-layer   PASS   PASS     PASS     3/3
+api                            local        PASS   PASS     PASS     3/3
+api-tokens                     read         PASS   PASS     PASS     3/3
+app                            read         PASS   PASS     PASS     3/3
+auth                           local        PASS   PASS     PASS     3/3
+backup                         write        PASS   PASS     FAIL     2/3
+categories                     read         PASS   PASS     PASS     3/3
+comments                       read         PASS   PASS     PASS     3/3
+cook                           write        PASS   PASS     FAIL     2/3
+cookbooks                      read         PASS   PASS     PASS     3/3
+doctor                         local        PASS   PASS     PASS     3/3
+dupes                          write        PASS   PASS     FAIL     2/3
+explore                        read         PASS   PASS     PASS     3/3
+export                         data-layer   PASS   PASS     PASS     3/3
+feedback                       write        PASS   PASS     PASS     3/3
+foods                          read         PASS   PASS     PASS     3/3
+groups                         read         PASS   PASS     PASS     3/3
+households                     read         PASS   PASS     PASS     3/3
+import                         data-layer   PASS   PASS     PASS     3/3
+invitations                    read         PASS   PASS     PASS     3/3
+labels                         read         PASS   PASS     PASS     3/3
+learnings                      read         PASS   PASS     PASS     3/3
+local-data                     write        PASS   PASS     PASS     3/3
+made                           write        PASS   PASS     FAIL     2/3
+meal-plan-ical                 read         PASS   PASS     PASS     3/3
+meal-plan-rules                read         PASS   PASS     PASS     3/3
+meal-plans                     read         PASS   PASS     PASS     3/3
+mealie-auth                    read         PASS   PASS     PASS     3/3
+media                          read         PASS   PASS     PASS     3/3
+migrations                     write        PASS   PASS     FAIL     2/3
+notifications                  read         PASS   PASS     PASS     3/3
+parser                         read         PASS   PASS     PASS     3/3
+plan                           write        PASS   PASS     PASS     3/3
+playbook                       write        PASS   PASS     PASS     3/3
+profile                        write        PASS   PASS     PASS     3/3
+recall                         read         PASS   PASS     PASS     3/3
+recipe-actions                 read         PASS   PASS     PASS     3/3
+recipe-assets                  read         PASS   PASS     PASS     3/3
+recipe-bulk                    read         PASS   PASS     PASS     3/3
+recipe-exports                 read         PASS   PASS     PASS     3/3
+recipe-images                  read         PASS   PASS     PASS     3/3
+recipes                        read         PASS   PASS     PASS     3/3
+rediscover                     write        PASS   PASS     FAIL     2/3
+reports                        read         PASS   PASS     PASS     3/3
+scale                          write        PASS   PASS     FAIL     2/3
+search                         data-layer   PASS   PASS     PASS     3/3
+shared-links                   read         PASS   PASS     PASS     3/3
+shopping                       write        PASS   PASS     PASS     3/3
+shopping-items                 read         PASS   PASS     PASS     3/3
+shopping-lists                 read         PASS   PASS     PASS     3/3
+sync                           data-layer   PASS   PASS     PASS     3/3
+tags                           read         PASS   PASS     PASS     3/3
+tail                           data-layer   PASS   PASS     PASS     3/3
+teach                          write        PASS   PASS     PASS     3/3
+teach-lookup                   write        PASS   PASS     PASS     3/3
+teach-pattern                  write        PASS   PASS     PASS     3/3
+teach-playbook                 write        PASS   PASS     PASS     3/3
+timeline                       read         PASS   PASS     PASS     3/3
+tonight                        write        PASS   PASS     FAIL     2/3
+tools                          read         PASS   PASS     PASS     3/3
+units                          read         PASS   PASS     PASS     3/3
+unparsed                       write        PASS   PASS     FAIL     2/3
+users                          read         PASS   PASS     PASS     3/3
+utils                          write        PASS   PASS     PASS     3/3
+webhooks                       read         PASS   PASS     PASS     3/3
+which                          read         PASS   PASS     PASS     3/3
+workflow                       read         PASS   PASS     PASS     3/3
+
+Path-Param Probes (nested commands with <positional> args):
+  PASS admin-ai create-provider
+  PASS admin-ai delete-provider
+  PASS admin-ai get-provider
+  PASS admin-ai prompts
+  PASS admin-ai reset-prompt
+  PASS admin-ai update-prompt
+  PASS admin-ai update-provider
+  PASS admin-backups delete
+  PASS admin-backups get
+  PASS admin-backups restore
+  PASS admin-groups delete
+  PASS admin-groups get
+  PASS admin-groups update
+  PASS admin-households delete
+  PASS admin-households get
+  PASS admin-households update
+  PASS admin-system debug-ai
+  PASS admin-users delete
+  PASS admin-users get
+  PASS admin-users update
+  PASS ai-prompts reset
+  PASS ai-prompts update
+  PASS ai-providers delete
+  PASS ai-providers get
+  PASS ai-providers test-saved
+  PASS ai-providers update
+  PASS api-tokens tokens-delete
+  PASS categories by-slug
+  PASS categories delete
+  PASS categories get
+  PASS categories update
+  PASS comments delete
+  PASS comments get
+  PASS comments update
+  PASS cookbooks delete
+  PASS cookbooks get
+  PASS cookbooks pdf
+  PASS cookbooks update
+  PASS explore categories
+  PASS explore category
+  PASS explore cookbook
+  PASS explore cookbooks
+  PASS explore food
+  PASS explore foods
+  PASS explore household
+  PASS explore households
+  PASS explore label
+  PASS explore labels
+  PASS explore recipe
+  PASS explore recipes
+  PASS explore suggest
+  PASS explore tag
+  PASS explore tags
+  PASS explore tool
+  PASS explore tools
+  PASS foods delete
+  PASS foods get
+  PASS foods update
+  PASS groups household
+  PASS groups member
+  PASS households recipe
+  PASS labels delete
+  PASS labels get
+  PASS labels update
+  PASS learnings confirm
+  PASS learnings forget
+  PASS learnings reject
+  PASS meal-plan-ical feed
+  PASS meal-plan-rules delete
+  PASS meal-plan-rules get
+  PASS meal-plan-rules update
+  PASS meal-plans delete
+  PASS meal-plans get
+  PASS meal-plans update
+  PASS media recipe-asset
+  PASS media recipe-image
+  PASS media timeline-image
+  PASS media user-image
+  PASS notifications delete
+  PASS notifications get
+  PASS notifications test
+  PASS notifications update
+  PASS plan add
+  PASS profile delete
+  PASS profile save
+  PASS profile show
+  PASS profile use
+  PASS recipe-actions delete
+  PASS recipe-actions get
+  PASS recipe-actions trigger
+  PASS recipe-actions update
+  PASS recipe-assets fetch
+  PASS recipe-assets upload
+  PASS recipe-bulk download
+  PASS recipe-exports get
+  PASS recipe-exports pdf
+  PASS recipe-images delete
+  PASS recipe-images fetch
+  PASS recipe-images upload
+  PASS recipes comments
+  PASS recipes delete
+  PASS recipes duplicate
+  PASS recipes get
+  PASS recipes ingest
+  PASS recipes last-made
+  PASS recipes note
+  PASS recipes organize
+  PASS recipes parse-ingredients
+  PASS recipes patch
+  PASS recipes update
+  PASS reports delete
+  PASS reports get
+  PASS shared-links delete
+  PASS shared-links get
+  PASS shared-links view
+  PASS shared-links view-zip
+  PASS shopping add
+  PASS shopping check
+  PASS shopping-items delete
+  PASS shopping-items get
+  PASS shopping-items update
+  PASS shopping-lists add-recipe
+  PASS shopping-lists add-recipes
+  PASS shopping-lists delete
+  PASS shopping-lists get
+  PASS shopping-lists remove-recipe
+  PASS shopping-lists set-label-order
+  PASS shopping-lists update
+  PASS tags by-slug
+  PASS tags delete
+  PASS tags get
+  PASS tags update
+  PASS timeline delete
+  PASS timeline get
+  PASS timeline set-image
+  PASS timeline update
+  PASS tools by-slug
+  PASS tools delete
+  PASS tools get
+  PASS tools update
+  PASS units delete
+  PASS units get
+  PASS units update
+  PASS users add-favorite
+  PASS users favorites
+  PASS users my-rating
+  PASS users rate
+  PASS users ratings
+  PASS users remove-favorite
+  PASS users update
+  PASS users upload-avatar
+  PASS webhooks delete
+  PASS webhooks get
+  PASS webhooks test
+  PASS webhooks update
+
+Data Pipeline: PASS: sync completed (sql unavailable, table validation skipped) [sync --resources admin_groups]
+Pass Rate: 100% (235/235 passed, 0 critical)
+Verdict: PASS
+
+=== validate-narrative ===
+OK: 4 narrative commands resolved and full examples passed
+
+=== dogfood ===
+dogfood: using spec <runstate>/cli-printing-press-52f1852b/runs/20261228-093339-c2518e89/working/mealie-pp-cli/spec.json (bundled)
+dogfood: caller --spec=<runstate>/cli-printing-press-52f1852b/runs/20261228-093339-c2518e89/research/mealie-openapi-named.json overridden by bundled <runstate>/cli-printing-press-52f1852b/runs/20261228-093339-c2518e89/working/mealie-pp-cli/spec.json
+warning: request body for PATCH "/api/recipes" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/recipes" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/households/cookbooks" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/households/mealplans/reorder" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for PUT "/api/households/shopping/items" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: POST "/api/recipes/{slug}/assets": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: request body for POST "/api/households/shopping/items/create-bulk" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: POST "/api/recipes/{slug}/assets/url": response-schema ID fallback chose display field "name"; add x-resource-id if the API exposes a stable identifier
+warning: request body for POST "/api/groups/ai-providers/providers/{provider_id}/test" contains oneOf/anyOf; emitting --body-json fallback
+warning: request body for PUT "/api/households/shopping/lists/{item_id}/label-settings" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for POST "/api/households/shopping/lists/{item_id}/recipe" is a bare top-level array; emitting --body-json fallback + array-body marker
+warning: request body for POST "/api/households/shopping/lists/{item_id}/recipe/{recipe_id}" contains oneOf/anyOf; emitting --body-json fallback
+warning: request body for POST "/api/households/shopping/lists/{item_id}/recipe/{recipe_id}/delete" contains oneOf/anyOf; emitting --body-json fallback
+warning: pagination_undeterminable: resource "recipes-suggestions" declares page-size parameter "limit" without a cursor, page, or offset parameter; sync cannot page beyond the first request
+dogfood: synced README.md (Unique Features) from novel_features_built
+dogfood: synced SKILL.md (Unique Capabilities) from novel_features_built
+dogfood: synced internal/cli/which.go (whichIndex) from novel_features_built
+dogfood: synced README.md (Quick Start) from research.json narrative
+dogfood: synced SKILL.md (Auth Setup) from research.json narrative
+dogfood: synced README.md (Troubleshooting) from research.json narrative
+Dogfood Report: mealie-pp-cli
+================================
+
+Path Validity:     8/8 valid (PASS)
+
+Auth Protocol:     MATCH
+  Spec: bearer token format (expects "Bearer " prefix)
+  Generated: Uses "Bearer" prefix
+  Detail: spec and generated client both use "Bearer"
+
+OAuth Scope Cover: 0/0 endpoints covered (SKIP)
+  Detail: no OAuth-scoped endpoints in spec
+
+Dead Flags:        0 dead (PASS)
+
+Dead Functions:    0 dead (PASS)
+
+Data Pipeline:     GOOD
+  Sync: calls domain-specific Upsert methods (GOOD)
+  Search: calls domain-specific Search methods (GOOD)
+  Domain tables: 4
+
+Examples:          4/4 commands have examples (PASS)
+
+Novel Features:    8/8 survived (PASS)
+
+MCP Surface:       PASS (MCP surface mirrors the Cobra tree at runtime)
+
+Verdict: PASS
+
+=== workflow-verify ===
+Workflow Verification: mealie-pp-cli
+================================
+
+Overall Verdict: workflow-pass
+  - no workflow manifest found, skipping
+
+=== apify-audit ===
+Apify Actor Audit
+=================
+
+No Apify actor references found.
+
+Verdict: pass
+  - no Apify actor references found, skipping
+
+=== verify-skill ===
+=== mealie-pp-cli ===
+  ✓ All checks passed (flag-names, flag-commands, positional-args, shell-var-quotes, unknown-command)
+  ✓ canonical-sections passed
+
+=== scorecard ===
+Quality Scorecard: mealie
+
+  Output Modes         10/10
+  Auth                 10/10
+  Error Handling       10/10
+  Terminal UX          10/10
+  README               8/10
+  Doctor               10/10
+  Agent Native         10/10
+  MCP Quality          8/10
+  MCP Desc Quality     N/A
+  MCP Token Efficiency N/A
+  MCP Remote Transport 10/10
+  MCP Tool Design      10/10
+  MCP Surface Strategy 10/10
+  Local Cache          10/10
+  Cache Freshness      10/10
+  Breadth              10/10
+  Vision               10/10
+  Workflows            10/10
+  Insight              10/10
+  Agent Workflow       9/10
+
+  Domain Correctness
+  Path Validity           9/10
+  Auth Protocol           10/10
+  Data Pipeline Integrity 10/10
+  Sync Correctness        10/10
+  Live API Verification   N/A
+  Type Fidelity           5/5
+  Dead Code               5/5
+
+  Total: 97/100 - Grade A
+  Denominator: infrastructure 180, domain 50
+  Note: omitted from denominator: mcp_description_quality, mcp_token_efficiency, live_api_verification
+
+Sample Output Probe (live command sample)
+  Binary refresh: rebuilt (staged binary was older than Go sources)
+  Review: pass
+  Passed: 5/5  (100% pass rate, 3 skipped)
+
+Gaps:
+  - MCP: 288 tools (39 public, 249 auth-required) — readiness: full
+
+Shipcheck Summary
+=================
+  LEG               RESULT  EXIT      ELAPSED
+  verify            PASS    0         23.737s
+  validate-narrative  PASS    0         93ms
+  dogfood           PASS    0         5.387s
+  workflow-verify   PASS    0         30ms
+  apify-audit       PASS    0         95ms
+  verify-skill      PASS    0         7.125s
+  scorecard         PASS    0         11.037s
+
+Verdict: PASS (7/7 legs passed)

@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-28T16:11:43.394059677Z",
+  "printing_press_version": "4.36.3",
+  "api_name": "mealie",
+  "display_name": "Mealie",
+  "cli_name": "mealie-pp-cli",
+  "creator": {
+    "handle": "aaronkyriesenbach",
+    "name": "Aaron Ky-Riesenbach"
+  },
+  "owner": "aaronkyriesenbach",
+  "printer": "aaronkyriesenbach",
+  "printer_name": "Aaron Ky-Riesenbach",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:7041647d39351601686b4fab2571395eb1723c1370b5333b7385c41f440fbacc",
+  "run_id": "20261228-093339-c2518e89",
+  "category": "food-and-dining",
+  "description": "Manage a Mealie library from a terminal or an agent: recipes, meal plans, shopping lists and administration",
+  "homepage": "https://mealie.io",
+  "mcp_binary": "mealie-pp-mcp",
+  "mcp_tool_count": 288,
+  "mcp_public_tool_count": 39,
+  "mcp_ready": "full",
+  "api_version": "v3.33.0",
+  "auth_type": "bearer_token",
+  "auth_preference": "bearerAuth",
+  "auth_env_vars": [
+    "MEALIE_API_TOKEN"
+  ],
+  "novel_features": [
+    {
+      "name": "Import and tidy",
+      "command": "recipes ingest",
+      "description": "Import a recipe from a URL once, with ingredients parsed and tags applied."
+    },
+    {
+      "name": "Tonight card",
+      "command": "tonight",
+      "description": "See what is planned today with ingredients and steps in one view."
+    },
+    {
+      "name": "Duplicate finder",
+      "command": "dupes",
+      "description": "Find foods, units, tags, categories, kitchen tools and recipes that look like duplicates."
+    },
+    {
+      "name": "Recipe scaling",
+      "command": "scale",
+      "description": "Scale a recipe to any number of servings; use --factor when it records none. Lines without quantities stay unchanged."
+    },
+    {
+      "name": "Cooked it",
+      "command": "made",
+      "description": "Record that a recipe was cooked, by name, with an optional note."
+    },
+    {
+      "name": "Rediscover",
+      "command": "rediscover",
+      "description": "Surface good recipes you have not planned or cooked lately."
+    },
+    {
+      "name": "Unparsed queue",
+      "command": "unparsed",
+      "description": "List recipes whose ingredients are not linked to foods yet."
+    },
+    {
+      "name": "Backup and fetch",
+      "command": "backup",
+      "description": "Create a server backup, download it and prune old local copies. Requires an admin token."
+    }
+  ]
+}
