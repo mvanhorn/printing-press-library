@@ -54,7 +54,7 @@ These capabilities aren't available in any other tool for this API.
   _Agents can validate generation choices cheaply before spending quota on audio._
 
   ```bash
-  elevenlabs-pp-cli tts resolve --voice JBFqnCBsd6RMkjVDRZzb --model auto --agent
+  elevenlabs-pp-cli tts resolve --voice 6WwXjDDEMyNmFG95zycZ --model auto --agent
   ```
 
 ### Audio artifact workflows
@@ -63,14 +63,14 @@ These capabilities aren't available in any other tool for this API.
   _Agents get a durable audio artifact plus machine-readable metadata in one step._
 
   ```bash
-  elevenlabs-pp-cli tts render --voice JBFqnCBsd6RMkjVDRZzb --text 'Hello from ElevenLabs.' --out hello.mp3 --agent
+  elevenlabs-pp-cli tts render --voice 6WwXjDDEMyNmFG95zycZ --text 'Hello from ElevenLabs.' --out hello.mp3 --agent
   ```
 - **`dialogue cast`** — Render speaker-labelled dialogue lines by resolving speaker-to-voice assignments and saving audio.
 
   _Agents can generate multi-speaker dialogue from scripts without manually constructing JSON voice-id payloads._
 
   ```bash
-  elevenlabs-pp-cli dialogue cast --line narrator='Welcome.' --cast narrator=JBFqnCBsd6RMkjVDRZzb --out dialogue.mp3 --agent
+  elevenlabs-pp-cli dialogue cast --line narrator='Welcome.' --cast narrator=6WwXjDDEMyNmFG95zycZ --out dialogue.mp3 --agent
   ```
 
 ## Command Reference

@@ -12,7 +12,9 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const defaultElevenLabsVoiceID = "JBFqnCBsd6RMkjVDRZzb"
+// Eldrin, the replacement ElevenLabs lists for George, a Default voice that expires on December 31, 2026.
+// It is a Voice Library voice, so it needs a paid plan over the API.
+const defaultElevenLabsVoiceID = "6WwXjDDEMyNmFG95zycZ"
 
 type elevenVoice struct {
 	VoiceID  string         `json:"voice_id"`
