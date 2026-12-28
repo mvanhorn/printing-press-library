@@ -63,7 +63,7 @@ Per cercare, leggere e collegare atti dell'Assemblea Regionale Siciliana (ARS): 
 | Cosa è successo nella seduta d'aula N? Chi ha parlato? | `resoconti get <L> N`; il testo: `--con-testo` |
 | Com'è finito un voto? Quanti sì e quanti no? | se hai solo il tema, prima il numero con `ddl cerca --testo`; poi la seduta da `ddl iter` o da `fields` di `mozioni get`, poi `resoconti get <L> <seduta> --con-testo`, cercando `favorevoli` nel testo |
 | C'è un'interrogazione, mozione, legge su un tema? | `<archivio> cerca --legisl <L> --testo "..."` |
-| Quanti atti di un tipo? | `<archivio> cerca --legisl <L> --limit 1 --envelope`, e leggi `totale` |
+| Quanti atti di un tipo? | `<archivio> cerca --legisl <L> --limit 1 --envelope`, e leggi `totale`. `leggi` e le sedute non lo danno (assente vuol dire ignoto, non zero): alza `--limit` finché `troncato` è `false` e conta le righe |
 | Cosa è uscito di nuovo? | `novita --since 7d` (`m` sono mesi) |
 | Fin dove arriva il portale? | `sync coverage --resources ddl` |
 | Chi presenta più ddl? Quale gruppo? | `analytics --type ddl --group-by proponente` (o `gruppo`) |
@@ -87,10 +87,11 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 - **Ogni criterio è un flag**: i comandi `cerca` non prendono argomenti posizionali.
 - **Se conosci il numero usa `--numero`**, mai `--testo`: come testo aggancia ogni atto che lo cita.
 - **`--testo "a b"`** vuole le due parole ovunque nel documento; **`--frase "a b"`** le vuole vicine e in ordine. Se escono risultati fuori tema prova `--frase`. Su `resoconti`, `sommari` e `convocazioni` c'è solo `--testo`.
+- **Il nome di un deputato** va scritto come lo registra il portale, che può differire da quello d'uso: Antonello Cracolici è `Cracolici Antonino`. Prendilo da `ddl firmatari --legisl <L> --search "Cognome"` prima di `deputato profilo` o `--firmatario`; il solo cognome funziona ma mescola gli omonimi. «Nessun atto trovato» su un nome non verificato non vuol dire che non abbia fatto nulla.
 - **I valori dei filtri si chiedono, non si indovinano**: uno inventato dà zero risultati, non un errore. `ddl materie`, `ddl firmatari --legisl <L> --search "Cognome"`, `ddl iniziative`. I ddl del Governo: `ddl cerca --firmatario Governativa`.
 - **`ddl cerca --iter "..."`** trova i ddl *passati* da quello stato, anche se ora sono oltre. Scrivi lo stato come lo scrive il portale (`"Approvato dall'Assemblea"`). Sui ddl recenti l'indice è in ritardo: controlla con `ddl iter`.
 - **Date**: `--data AAAA-MM-GG` o `INIZIO:FINE` su quasi tutti gli archivi. `leggi` ha solo `--anno`; `pareri` e `biblioteca` nessuno dei due. Su `ddl` non usare insieme `--data` e `--anno`. Per ordinare usa `data_iso`.
-- **Sedute (`resoconti`, `sommari`, `convocazioni`)**: chiedi poche righe, perché il portale taglia le risposte grandi. Prima `--numero`, poi `--data` o `--anno`, poi la commissione.
+- **Sedute (`resoconti`, `sommari`, `convocazioni`)**: chiedi poche righe, perché il portale taglia le risposte grandi. Su `resoconti` e `sommari` parti da `--numero`, poi `--data` o `--anno`. Su `convocazioni` `--numero` non c'è: usa `--data`, `--anno` o la commissione.
 - **Hai la data di una seduta ma non il numero dell'atto?** `commissioni sommari --legisl <L> --data <giorno>` nomina gli atti discussi; poi `ddl iter`.
 - **I titoli negli elenchi sono tagliati a 256 caratteri**: se il termine non compare, apri l'atto prima di scartarlo.
 - **`leggi cerca`** dà una riga per legge e può metterci fino a 100 s per un anno intero. Con `--articoli` dice in quale articolo ricorre il termine.
@@ -141,4 +142,4 @@ Metti sempre `--legisl`, o scarica tutto dal 1947, e `--max-pages 0`, o si ferma
 
 ## Uso diretto
 
-Con `$ARGUMENTS`: vuoto o `help`, mostra `ars-sicilia-pp-cli --help`; `install`, vedi i prerequisiti; `install mcp`, `claude mcp add ars-sicilia-pp-mcp -- ars-sicilia-pp-mcp`; altrimenti scegli il comando dalla tabella ed eseguilo con `--agent`. Nel dubbio su un flag: `ars-sicilia-pp-cli <comando> --help`.
+Con `$ARGUMENTS`: vuoto o `help`, mostra `ars-sicilia-pp-cli --help`; `install`, vedi i prerequisiti; `install mcp`, prima `go install github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/cmd/ars-sicilia-pp-mcp@latest`, poi `claude mcp add ars-sicilia-pp-mcp -- ars-sicilia-pp-mcp`; altrimenti scegli il comando dalla tabella ed eseguilo con `--agent`. Nel dubbio su un flag: `ars-sicilia-pp-cli <comando> --help`.
