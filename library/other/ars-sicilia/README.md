@@ -64,27 +64,35 @@ Con `--deep` legge anche la scheda di ogni disegno di legge, per avere firmatari
 
 ## Installazione
 
-Il modo consigliato installa insieme il programma `ars-sicilia-pp-cli` e la skill `pp-ars-sicilia`, cioè le istruzioni che insegnano a un agente AI a usarlo (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot e gli altri supportati da [`skills`](https://github.com/vercel-labs/skills)). Servono Node e Go 1.26.12 o successivo.
+Il modo consigliato installa insieme il programma `ars-sicilia-pp-cli` e la skill `pp-ars-sicilia`, cioè le istruzioni che insegnano a un assistente AI a usarlo. Servono Node e Go 1.26.12 o successivo.
 
 ```bash
 npx -y @mvanhorn/printing-press-library install ars-sicilia
 ```
 
-Solo il programma, o solo la skill (anche per aggiornarla):
+Così la skill va a tutti gli assistenti supportati che trova. Per installarla solo nel tuo, aggiungi `--agent`:
+
+| Usi... | Comando |
+|---|---|
+| Claude Code (Anthropic) | `npx -y @mvanhorn/printing-press-library install ars-sicilia --agent claude-code` |
+| Codex (OpenAI) | `npx -y @mvanhorn/printing-press-library install ars-sicilia --agent codex` |
+| Gemini CLI (Google) | `npx -y @mvanhorn/printing-press-library install ars-sicilia --agent gemini-cli` |
+| Pi | `npx -y @mvanhorn/printing-press-library install ars-sicilia --agent pi` |
+
+Per gli altri cambia solo il nome: `github-copilot`, `cursor`, `opencode`, `windsurf`, `openclaw`, `hermes-agent` e [tutti quelli supportati](https://github.com/vercel-labs/skills). Per più assistenti ripeti `--agent`.
+
+Poi apri il tuo assistente e chiedi, per esempio: «a che punto è il ddl 1153 all'ARS?».
+
+Per installare o aggiornare una cosa sola, il programma o la skill:
 
 ```bash
 npx -y @mvanhorn/printing-press-library install ars-sicilia --cli-only
 npx -y @mvanhorn/printing-press-library install ars-sicilia --skill-only
 ```
 
-La skill solo per certi agenti:
-
-```bash
-npx -y @mvanhorn/printing-press-library install ars-sicilia --agent claude-code --agent codex
-```
-
 Se dopo l'installazione il comando non si trova, aggiungi al `PATH` la cartella indicata dall'installer (di solito `~/.local/bin`).
 
+<!-- pp-hermes-install-anchor -->
 ### Senza Node
 
 Con Go 1.26.12 o successivo. Installa solo il programma, senza skill:
@@ -97,30 +105,9 @@ go install github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/
 
 Scarica il programma già pronto per il tuo sistema dall'[ultima versione pubblicata](https://github.com/mvanhorn/printing-press-library/releases/tag/ars-sicilia-current). Su macOS sbloccalo con `xattr -d com.apple.quarantine <file>`; su macOS e Linux rendilo eseguibile con `chmod +x <file>`.
 
-<!-- pp-hermes-install-anchor -->
-### Hermes e OpenClaw
+## Collegarlo come server MCP
 
-Da terminale, con Hermes:
-
-```bash
-hermes skills install mvanhorn/printing-press-library/cli-skills/pp-ars-sicilia --force
-```
-
-In una chat di Hermes:
-
-```bash
-/skills install mvanhorn/printing-press-library/cli-skills/pp-ars-sicilia --force
-```
-
-Con OpenClaw, scrivi al tuo agente:
-
-```
-Installa la skill pp-ars-sicilia da https://github.com/mvanhorn/printing-press-library/tree/main/cli-skills/pp-ars-sicilia. La skill spiega come installare il programma che le serve.
-```
-
-## Usarlo da un assistente AI (MCP)
-
-È la strada più comoda per chi non usa il terminale: si fanno domande a parole («quali ddl sulla sanità nella XVIII legislatura?») e l'assistente chiama i comandi. Funziona con Claude Desktop, Claude Code, Cursor, VS Code, Codex, Gemini CLI e con gli altri [programmi compatibili con MCP](https://modelcontextprotocol.io/clients).
+Serve per i programmi con finestra, come Claude Desktop, Cursor o VS Code, e per chi preferisce i server MCP alle skill. Si fanno domande a parole («quali ddl sulla sanità nella XVIII legislatura?») e l'assistente chiama i comandi. Se da terminale hai già installato la skill, puoi saltare questa parte.
 
 **1. Installa il server**, un programma separato (serve Go 1.26.12 o successivo):
 
@@ -130,11 +117,14 @@ go install github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/
 
 Finisce in `$(go env GOPATH)/bin`, che deve essere nel `PATH`.
 
-**2. Collegalo al tuo programma.** Con Claude Code:
+**2. Collegalo al tuo programma.** Da riga di comando:
 
-```bash
-claude mcp add ars-sicilia -- ars-sicilia-pp-mcp
-```
+| Usi... | Comando |
+|---|---|
+| Claude Code | `claude mcp add --scope user ars-sicilia -- ars-sicilia-pp-mcp` |
+| Codex | `codex mcp add ars-sicilia -- ars-sicilia-pp-mcp` |
+| Gemini CLI | `gemini mcp add --scope user ars-sicilia ars-sicilia-pp-mcp` |
+| Pi | `pi mcp add ars-sicilia -- ars-sicilia-pp-mcp` |
 
 Quasi tutti gli altri accettano questa configurazione:
 
@@ -148,7 +138,7 @@ Quasi tutti gli altri accettano questa configurazione:
 }
 ```
 
-Il file in cui metterla cambia: `claude_desktop_config.json` per Claude Desktop, `.cursor/mcp.json` per Cursor, `mcp.json` per VS Code, `~/.gemini/settings.json` per Gemini CLI. Codex usa la stessa voce in formato TOML, `[mcp_servers.ars-sicilia]` in `config.toml`. Istruzioni ufficiali: [guida MCP](https://modelcontextprotocol.io/docs/develop/connect-local-servers), [Claude Code](https://docs.claude.com/en/docs/claude-code/mcp), [Cursor](https://docs.cursor.com/context/model-context-protocol), [VS Code](https://code.visualstudio.com/docs/copilot/chat/mcp-servers). Se il programma non trova il comando, scrivi il percorso completo del file in `command`.
+Il file in cui metterla cambia: `claude_desktop_config.json` per Claude Desktop, `.cursor/mcp.json` per Cursor, `mcp.json` per VS Code. Istruzioni ufficiali: [guida MCP](https://modelcontextprotocol.io/docs/develop/connect-local-servers), [Claude Code](https://docs.claude.com/en/docs/claude-code/mcp), [Cursor](https://docs.cursor.com/context/model-context-protocol), [VS Code](https://code.visualstudio.com/docs/copilot/chat/mcp-servers). Se il programma non trova il comando, scrivi il percorso completo del file in `command`.
 
 Non servono password né chiavi: il portale dell'ARS è pubblico.
 
