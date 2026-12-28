@@ -9,6 +9,22 @@ Learn more at [ARS Sicilia](https://dati.ars.sicilia.it).
 Printed by [@aborruso](https://github.com/aborruso) (aborruso).
 Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
+## Agent quickstart
+
+Copia questo prompt nel tuo agente per consultare un primo atto dell’Assemblea regionale siciliana.
+
+```text
+Aiutami a consultare gli atti dell’ARS con ars-sicilia-pp-cli.
+1. Prova `ars-sicilia-pp-cli --help`. Se mostra i comandi, la CLI è pronta: passa al punto 3.
+2. Se manca, chiedimi il permesso prima di installare qualsiasi cosa.
+   - Se ci sono sia `npx` sia Go (`go version`), usa `npx -y @mvanhorn/printing-press-library install ars-sicilia --cli-only`: compila la CLI, può richiedere qualche minuto.
+   - Se manca uno dei due, proponimi il binario precompilato per il mio sistema: https://github.com/mvanhorn/printing-press-library/releases/tag/ars-sicilia-current
+   Poi verifica con `ars-sicilia-pp-cli --help`. Se il comando non si trova, la cartella di installazione non è nel PATH: usa il percorso completo stampato dall’installer, anche nei comandi successivi, e dimmi come aggiungerla al PATH.
+3. Leggi `ars-sicilia-pp-cli ddl iter --help`, poi esegui `ars-sicilia-pp-cli ddl iter 18 1153 --agent`. Se nel risultato manca `permalink`, la CLI è una versione precedente: ricavalo con `ars-sicilia-pp-cli ddl get 18 1153 --agent --select permalink`.
+4. Mostrami di cosa tratta il disegno di legge, quando è stato presentato e a quali commissioni è stato assegnato, distinguendo esame e parere. Come link alla fonte usa solo `permalink`: i campi `url` di questo disegno di legge valgono solo nella sessione della CLI e nel browser danno errore.
+5. Chiedimi quale atto o argomento voglio cercare. Se fra le tue skill non c’è già `pp-ars-sicilia` (facoltativa) e `npx` è disponibile, offrimi di aggiungerla con `npx -y @mvanhorn/printing-press-library install ars-sicilia --skill-only`, solo con il mio consenso.
+```
+
 ## Install
 
 The recommended path installs both the `ars-sicilia-pp-cli` binary and the `pp-ars-sicilia` agent skill (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents supported by the upstream [`skills`](https://github.com/vercel-labs/skills) CLI) in one shot:
@@ -38,7 +54,7 @@ npx -y @mvanhorn/printing-press-library install ars-sicilia --agent claude-code 
 
 ### Without Node
 
-If `npx` isn't available (no Node, offline), install the CLI directly via Go (requires Go 1.26.10 or newer):
+If `npx` isn't available (no Node, offline), install the CLI directly via Go (requires Go 1.26.12 or newer):
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/cmd/ars-sicilia-pp-cli@latest
@@ -79,7 +95,7 @@ Every command of this CLI is also an MCP tool, served over stdio by the `ars-sic
 
 ### 1. Install the server binary
 
-The `npx` installer and the pre-built binaries above ship the **CLI** only. Install the MCP binary with Go (1.26.10 or newer, matching this module's `go` directive) — same command on Linux, macOS, and Windows:
+The `npx` installer and the pre-built binaries above ship the **CLI** only. Install the MCP binary with Go (1.26.12 or newer, matching this module's `go` directive) — same command on Linux, macOS, and Windows:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/cmd/ars-sicilia-pp-mcp@latest
@@ -150,7 +166,7 @@ ars-sicilia-pp-cli gruppi elenco --legisl 18 --deputato "Cracolici" --json
 ## Known Gaps
 
 - **HTTP error exit codes**: Non-429 HTTP errors from the Icaro portal (404, 5xx) exit with code 1 rather than a typed exit code such as 3 for not-found. Rate-limit responses (HTTP 429) correctly return exit 7. Scripts that branch on specific exit codes should use `ars-sicilia-pp-cli doctor` to check connectivity first.
-- **Result `url` and `doc_id` are session-scoped, not citable** ⚠️: on the Icaro archives `icaDocId` is the row's position in the *current session's* short list, not the document's identity. Run a different query and the same `icaDocId` opens a different act (`(18.LEGISL E 738.NUMDDL)` → `icaDocId=1` is `docno(9037)`, not the one you saw before); outside a session the URL answers 302. Do not store or cite them. `get` also returns `docno` — the portal's own stable document number — and `permalink`, which reopens exactly that document in a fresh session: those are the ones to keep. The short list does not carry `docno` (its markup only has `showDoc(N)`), so search rows cannot expose it without one detail fetch per row.
+- **Result `url` and `doc_id` are session-scoped, not citable** ⚠️: on the Icaro archives `icaDocId` is the row's position in the *current session's* short list, not the document's identity. Run a different query and the same `icaDocId` opens a different act (`(18.LEGISL E 738.NUMDDL)` → `icaDocId=1` is `docno(9037)`, not the one you saw before); outside a session the URL answers 302. Do not store or cite them. `get` also returns `docno` — the portal's own stable document number — and `permalink`, which reopens exactly that document in a fresh session: those are the ones to keep. `ddl iter` carries the same `permalink` at the report root. Laws are the exception: their page has no `docno`, so `leggi get` returns neither field. `legge cronologia` gives the link to cite at the report root, a search by legislature, number and year that opens that law's list of articles, and its `ddl_originario` event carries the originating bill's `permalink`. The short list does not carry `docno` (its markup only has `showDoc(N)`), so search rows cannot expose it without one detail fetch per row.
 - **One number can match more than one document** ℹ️: the portal keeps distinct documents under the same legislature+number, usually successive versions of the same file. Ddl 6030 has two — `docno(9513)` with the bill text and the iter up to 4 Aug 2026, and `docno(9390)`, scheda-only and stuck at 14 Jul — identical in every list field, title and date included. `cerca` flags it with a hint and `get` says which one it opened (with its `docno`) instead of silently taking the first. The `cerca` hint counts inside the window it downloaded, so a tight `--limit` can hide the second row and silence it — that case is covered by `troncato`/the truncation hint, which always speaks. Neither hint fires on `leggi` (indexed per article) or `resoconti` (indexed per agenda item), where repeated numbers are the norm.
 - **`legge cronologia` needs `--anno` when the number repeats** ⚠️: the same law number recurs in different years of one legislature — the XVIII has two L.R. 26 (7 Oct 2024, 10 Jun 2025). The archive returns one row and the command takes it, so without `--anno` you can get a perfectly coherent timeline for the wrong act. A stderr hint names the law it picked (`uso la L.R. 26 promulgata il 7.10.2024`): check that date, or pin `--anno`. The report's root carries `ddl_originari`, the numbers of the bills the law came from (more than one when they were merged) — the direct handle for `ddl iter`. In the other direction, when a `ddl iter` timeline ends at the Assembly vote with no Gazzetta event, the report says so in `note`: the two archives publish at different lags, so a freshly approved law may simply not be indexed yet.
 - **`legge cronologia` date filtering**: The sommari search finds committee meetings that mention the law number in free text without a date ceiling. A committee meeting held after the law's promulgation date may appear in the timeline if it references the same number. Filter results by the `data` field when you need only pre-promulgation events.

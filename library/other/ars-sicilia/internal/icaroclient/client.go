@@ -474,9 +474,16 @@ func (c *Client) GetDoc(ctx context.Context, arc Archive, docID int) (Doc, error
 // `docno(N)` che il portale mette dietro il proprio bottone «Link diretto al
 // documento», e riapre quel documento in una sessione nuova.
 func PermalinkURL(baseURL, archiveID string, docNo int) string {
+	return QueryURL(baseURL, archiveID, fmt.Sprintf("docno(%d)", docNo))
+}
+
+// QueryURL costruisce il link che riesegue una ricerca in una sessione nuova.
+// Serve da permalink dove il portale non dà un `docno`: la scheda di una legge
+// non lo porta, ma legislatura, numero e anno la individuano da soli.
+func QueryURL(baseURL, archiveID, expr string) string {
 	q := url.Values{}
 	q.Set("icaDB", archiveID)
-	q.Set("icaQuery", fmt.Sprintf("docno(%d)", docNo))
+	q.Set("icaQuery", expr)
 	return baseURL + "/icaro/default.jsp?" + q.Encode()
 }
 

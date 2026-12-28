@@ -1,6 +1,6 @@
 ---
 name: pp-ars-sicilia
-description: "L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca Trigger phrases: `ars sicilia`, `assemblea regionale siciliana`, `disegni di legge sicilia`, `interrogazioni ars`, `mozioni siciliane`, `resoconti aula sicilia`, `use ars-sicilia`, `run ars-sicilia`."
+description: "Cerca e consulta gli atti dell'Assemblea Regionale Siciliana (ARS): disegni di legge e loro iter, leggi regionali, interrogazioni, interpellanze, mozioni, ordini del giorno, resoconti d'aula, lavori delle commissioni, deputati e gruppi parlamentari. Trigger phrases: `ars sicilia`, `assemblea regionale siciliana`, `disegni di legge sicilia`, `interrogazioni ars`, `mozioni siciliane`, `resoconti aula sicilia`, `use ars-sicilia`, `run ars-sicilia`."
 author: "aborruso"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
@@ -25,7 +25,7 @@ This skill drives the `ars-sicilia-pp-cli` binary. **You must verify the CLI is 
 2. Verify: `ars-sicilia-pp-cli --version`
 3. Ensure the reported install directory is on `$PATH` for the agent/runtime that will invoke this skill.
 
-If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.10 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
+If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.11 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/cmd/ars-sicilia-pp-cli@latest
@@ -382,7 +382,9 @@ Quando `ddl cerca` esce troncato su una ricerca a testo libero, l'hint nomina qu
 
 Sugli archivi Icaro — tutti tranne `resoconti`, `sommari` e `convocazioni` — `doc_id` e `url` **non identificano il documento**: `icaDocId` è la posizione nella short list della sessione corrente, quindi con un'altra query lo stesso valore apre un altro atto, e fuori sessione l'URL risponde 302. Non citarli e non salvarli.
 
-`get` restituisce anche `docno` — il numero di documento interno del portale, stabile — e `permalink`, che riapre quel documento in una sessione nuova. Sono quelli da conservare in una nota o in un articolo.
+`get` restituisce anche `docno` — il numero di documento interno del portale, stabile — e `permalink`, che riapre quel documento in una sessione nuova. Sono quelli da conservare in una nota o in un articolo. `ddl iter` dà lo stesso `permalink` nella radice del report, accanto a `titolo`.
+
+Le leggi fanno eccezione: la loro scheda non porta il `docno`, quindi `leggi get` non dà né `docno` né `permalink`. Il link da citare lo dà `legge cronologia`, nella radice: è la ricerca per legislatura, numero e anno, e apre l'elenco degli articoli di quella legge. L'evento `ddl_originario` porta il `permalink` del ddl d'origine.
 
 ```bash
 ars-sicilia-pp-cli ddl get 18 6030 --agent --select docno,permalink

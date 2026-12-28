@@ -157,6 +157,13 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 		}
 	}
 
+	// Senza anno lo stesso numero può indicare leggi diverse: meglio nessun
+	// permalink che uno che ne apre un'altra.
+	if annoLegge > 0 {
+		report.Permalink = icaro.QueryURL(c.BaseURL, arcLeggi.ID,
+			icaro.BuildQuery(*arcLeggi, leggeSearchParams(legisl, numero, annoLegge), ""))
+	}
+
 	// 2. Risali al DDL originario seguendo il collegamento del PORTALE, non
 	// indovinandolo dal titolo. Ogni scheda-legge espone un link "DDL ed
 	// Iter" che interroga l'archivio DDL sui campi P010/P012, dove il ddl
@@ -184,6 +191,7 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 						ArchiveID: arcDdl.ID,
 						DocID:     r.DocID,
 					})
+					originario := len(report.Eventi) - 1
 					// 3. I passaggi parlamentari veri, letti dall'iter del ddl
 					// d'origine — preferendo il blocco HTML etichettato "Iter"
 					// (doc.Fields, via docIterEvents) al corpo del documento.
@@ -198,6 +206,7 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 					// "<numero> <parola> <4 cifre>" quando il taglio di fine
 					// iter non li esclude.
 					if doc, gerr := c2.GetDoc(ctx, *arcDdl, r.DocID); gerr == nil {
+						report.Eventi[originario].Permalink = doc.Permalink
 						// Le stesse letture della coppia seduta↔data di
 						// `ddl iter`: gli eventi sono letti dallo stesso iter e
 						// portano gli stessi tranelli. Senza, la cronologia

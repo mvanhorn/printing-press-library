@@ -104,7 +104,11 @@ type iterEvent struct {
 	// Il numero di seduta è l'id della scheda del resoconto (verificato su
 	// leg. XVII e XVIII; una seduta inesistente risponde 404, non una pagina
 	// vuota), quindi l'URL si costruisce senza una richiesta in più.
-	URL       string `json:"url,omitempty"`
+	URL string `json:"url,omitempty"`
+	// Permalink riapre in una sessione nuova il ddl d'origine di una legge: lo
+	// porta il solo evento `ddl_originario` di `legge cronologia`, l'unico che
+	// introduce un atto diverso da quello della radice del report.
+	Permalink string `json:"permalink,omitempty"`
 	ArchiveID string `json:"archive_id,omitempty"`
 	DocID     int    `json:"doc_id,omitempty"`
 	// sedutaAula distingue la seduta d'Aula da quella di commissione: le due
@@ -124,6 +128,11 @@ type iterReport struct {
 	// evento, ripetuta identica, e nella radice del report — dove uno la
 	// cerca — non c'era.
 	URL string `json:"url,omitempty"`
+	// Permalink riapre l'atto in una sessione nuova: URL qui sopra vale solo
+	// nella sessione che lo ha prodotto. Per un ddl è il `docno` letto dalla
+	// scheda; per una legge, che il `docno` non ce l'ha, è la ricerca per
+	// legislatura, numero e anno, che apre l'elenco dei suoi articoli.
+	Permalink string `json:"permalink,omitempty"`
 	// DdlOriginari sono i numeri dei disegni di legge da cui la legge nasce,
 	// popolati dalla sola `legge cronologia`. Il numero c'era già, ma dentro la
 	// frase `sede` dell'evento ddl_originario ("Disegno di legge n. 239"):
@@ -186,6 +195,7 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int) error 
 	// con fallback sul corpo del documento solo se quel campo manca. Vedi
 	// docIterEvents.
 	if doc, derr := c.GetDoc(ctx, *arc, recs[0].DocID); derr == nil {
+		report.Permalink = doc.Permalink
 		// La scheda porta "Riferimenti", più affidabile dell'excerpt della
 		// short-list (che il portale a volte restituisce vuoto).
 		if s := stralcioDaTesti(numero, doc.Fields["Riferimenti"]); s != nil {
