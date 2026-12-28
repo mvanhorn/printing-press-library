@@ -84,14 +84,15 @@ func ScaleIngredients(items []Ingredient, factor float64) []ScaledLine {
 	for _, item := range items {
 		line := ScaledLine{Section: item.Title, Note: item.Note}
 		quantity := item.Quantity * factor
-		if item.Quantity > 0 {
+		named := item.Food != nil || item.ReferencedRecipe != nil || strings.TrimSpace(item.Note) != ""
+		if item.Quantity > 0 && named {
 			line.Quantity = math.Round(quantity*100) / 100
 			line.Scaled = true
 		}
 		line.Unit = UnitLabel(item.Unit, quantity)
 		line.Food = FoodLabel(item.Food, item.Unit, quantity)
 		switch {
-		case factor == 1 || item.Quantity <= 0:
+		case factor == 1 || !line.Scaled:
 			line.Display = LineText(item)
 		default:
 			name := line.Food

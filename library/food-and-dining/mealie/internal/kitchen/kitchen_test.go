@@ -80,6 +80,13 @@ func TestScaleIngredients(t *testing.T) {
 	}
 }
 
+func TestScaleKeepsNameKnownOnlyFromText(t *testing.T) {
+	got := ScaleIngredients([]Ingredient{{Quantity: 2, Display: "2 eggs", OriginalText: "2 eggs"}}, 2)
+	if len(got) != 1 || got[0].Display != "2 eggs" || got[0].Scaled || got[0].Quantity != 0 {
+		t.Errorf("got %+v", got)
+	}
+}
+
 func TestFind(t *testing.T) {
 	candidates := []Candidate{
 		{ID: "1", Slug: "tomato", Name: "Tomato"},

@@ -163,11 +163,11 @@ func newExploreRecipesCmd(flags *rootFlags) *cobra.Command {
 			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, liveMeta, map[string]bool{"createdAt": true, "groupId": true, "householdId": true, "id": true, "name": true, "orgURL": true, "rating": true, "slug": true, "updatedAt": true, "userId": true})
 		},
 	}
-	cmd.Flags().StringVar(&flagCategories, "categories", "", "Categories")
-	cmd.Flags().StringVar(&flagTags, "tags", "", "Tags")
-	cmd.Flags().StringVar(&flagTools, "tools", "", "Tools")
-	cmd.Flags().StringVar(&flagFoods, "foods", "", "Foods")
-	cmd.Flags().StringVar(&flagHouseholds, "households", "", "Households")
+	cmd.Flags().Var(listFlag(&flagCategories), "categories", "Category ID or slug (repeatable or comma-separated)")
+	cmd.Flags().Var(listFlag(&flagTags), "tags", "Tag ID or slug (repeatable or comma-separated)")
+	cmd.Flags().Var(listFlag(&flagTools), "tools", "Kitchen tool ID or slug (repeatable or comma-separated)")
+	cmd.Flags().Var(listFlag(&flagFoods), "foods", "Food ID (repeatable or comma-separated)")
+	cmd.Flags().Var(listFlag(&flagHouseholds), "households", "Household ID or slug (repeatable or comma-separated)")
 	cmd.Flags().StringVar(&flagOrderBy, "order-by", "", "Order by")
 	cmd.Flags().StringVar(&flagOrderByNullPosition, "order-by-null-position", "", "Order by null position")
 	cmd.Flags().StringVar(&flagOrderDirection, "order-direction", "", "Order direction (one of: asc, desc) (default: desc)")

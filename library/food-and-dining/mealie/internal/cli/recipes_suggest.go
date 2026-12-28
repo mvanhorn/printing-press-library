@@ -133,8 +133,8 @@ func newRecipesSuggestCmd(flags *rootFlags) *cobra.Command {
 			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, liveMeta, nil)
 		},
 	}
-	cmd.Flags().StringVar(&flagFoods, "foods", "", "Foods")
-	cmd.Flags().StringVar(&flagTools, "tools", "", "Tools")
+	cmd.Flags().Var(listFlag(&flagFoods), "foods", "Food ID (repeatable or comma-separated)")
+	cmd.Flags().Var(listFlag(&flagTools), "tools", "Kitchen tool ID (repeatable or comma-separated)")
 	cmd.Flags().StringVar(&flagOrderBy, "order-by", "", "Order by")
 	cmd.Flags().StringVar(&flagOrderByNullPosition, "order-by-null-position", "", "Order by null position")
 	cmd.Flags().StringVar(&flagOrderDirection, "order-direction", "", "Order direction (one of: asc, desc) (default: desc)")

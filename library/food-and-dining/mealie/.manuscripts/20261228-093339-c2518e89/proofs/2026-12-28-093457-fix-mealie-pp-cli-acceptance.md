@@ -15,4 +15,7 @@ Fixtures and results (one recipe, one imported recipe, one tag, one server backu
 - Streaming endpoint --dry-run --json prints no action.
 - Live runner treats a destination flag named --output as an output format.
 
+## After PR review
+Four review findings fixed (array filters, live-read caching, scaling of text-only ingredients, per-server local store). The full run with real writes was repeated: 441/441.
+
 Gate: PASS

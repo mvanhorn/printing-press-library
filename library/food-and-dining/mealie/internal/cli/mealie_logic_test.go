@@ -1,6 +1,9 @@
 package cli
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -57,6 +60,45 @@ func TestParseKeepsRecordedQuantityAndUnit(t *testing.T) {
 	kept := keepRecorded(kitchen.Ingredient{Food: &kitchen.Food{Name: "flour"}}, recorded)
 	if kept.Quantity != 2 || kept.Unit == nil || kept.Unit.Name != "cup" {
 		t.Errorf("keepRecorded lost data: %+v", kept)
+	}
+}
+
+func TestListFiltersAreSentAsSeparateValues(t *testing.T) {
+	var received url.Values
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
+		received = request.URL.Query()
+	}))
+	defer server.Close()
+	var joined string
+	flag := listFlag(&joined)
+	for _, value := range []string{"a,b", "c"} {
+		if err := flag.Set(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	caller := &http.Client{Transport: listQueryTransport{next: http.DefaultTransport}}
+	response, err := caller.Get(server.URL + "/api/recipes/suggestions?foods=" + url.QueryEscape(joined) + "&search=x,y")
+	if err != nil {
+		t.Fatal(err)
+	}
+	response.Body.Close()
+	if !reflect.DeepEqual(received["foods"], []string{"a", "b", "c"}) || received.Get("search") != "x,y" {
+		t.Errorf("query = %v", received)
+	}
+}
+
+func TestStoreScopeDiffersPerServer(t *testing.T) {
+	scope := func(baseURL string) string {
+		setDefaultDBScopeIdentity("same-token", "", baseURL)
+		hash, _, _ := currentDefaultDBScope()
+		return hash
+	}
+	t.Cleanup(func() { setDefaultDBScopeIdentity("", "", "") })
+	if scope("https://a.example.com") == scope("https://b.example.com") {
+		t.Error("two servers with one token must not share a store")
+	}
+	if scope("https://a.example.com") != scope("https://a.example.com/") {
+		t.Error("a trailing slash must not change the store")
 	}
 }
 

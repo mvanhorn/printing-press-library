@@ -5268,10 +5268,16 @@ func configureDefaultDBScope(configPath string) {
 func setDefaultDBScopeIdentity(credential, legacyCredential, baseURL string) {
 	credential = strings.TrimSpace(credential)
 	legacyCredential = strings.TrimSpace(legacyCredential)
-	scopeHash := hashDefaultDBScope(credential)
+	perServer := func(value string) string {
+		if value == "" {
+			return ""
+		}
+		return value + "\n" + strings.TrimRight(strings.TrimSpace(baseURL), "/")
+	}
+	scopeHash := hashDefaultDBScope(perServer(credential))
 	legacyHash := ""
 	if legacyCredential != "" && legacyCredential != credential {
-		if hashed := hashDefaultDBScope(legacyCredential); hashed != "" && hashed != scopeHash {
+		if hashed := hashDefaultDBScope(perServer(legacyCredential)); hashed != "" && hashed != scopeHash {
 			legacyHash = hashed
 		}
 	}

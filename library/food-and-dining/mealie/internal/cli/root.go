@@ -1166,7 +1166,7 @@ func (f *rootFlags) newClient() (*client.Client, error) {
 		c.SetTimeoutExplicit(true)
 	}
 	c.DryRun = f.dryRun
-	c.NoCache = f.noCache
+	c.NoCache = f.noCache || f.dataSource == "live"
 	if err := bindPlatformClient(c, f); err != nil {
 		return nil, err
 	}
