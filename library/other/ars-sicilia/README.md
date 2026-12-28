@@ -4,7 +4,7 @@
 
 Sostituisce le 12 maschere JSP del portale ufficiale con una CLI agent-native. Sync in SQLite locale per query SQL, ricerca full-text cross-archivio, e novel commands come `ddl iter` (timeline completa di un disegno di legge) e `deputato profilo` (tutta l'attività di un parlamentare in un'unica chiamata).
 
-Learn more at [ARS Sicilia](https://dati.ars.sicilia.it).
+I dati vengono dal portale pubblico dell'Assemblea. Per vederlo nel browser: [ricerca dei disegni di legge](https://dati.ars.sicilia.it/home/cerca/221.jsp), [ricerca delle leggi regionali](https://dati.ars.sicilia.it/home/cerca/201.jsp), [sito dell'ARS](https://www.ars.sicilia.it).
 
 Printed by [@aborruso](https://github.com/aborruso) (aborruso).
 Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
