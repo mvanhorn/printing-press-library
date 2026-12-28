@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.8 - 2026-12-28
+
+- fix(scientific-consensus): keep notices and replies out of the consensus score (#2724).
+
 ## 2026.12.7 - 2026-12-27
 
 - fix(scientific-consensus): do not read an open-question title as a finding (#2722).

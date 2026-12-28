@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "scientific-consensus",
   "cli_name": "scientific-consensus-pp-cli",
-  "version": "2026.12.7",
-  "released_at": "2026-12-27T09:59:17Z",
-  "source_commit": "6adfbab2e7fdf8772420171946b09a9960f22cae",
+  "version": "2026.12.8",
+  "released_at": "2026-12-28T09:56:00Z",
+  "source_commit": "e8c8cc617784a1918eb37c2f74cc9d3354a73ca2",
   "printing_press_version": "4.24.0",
   "run_id": "20260620-165352-e55cec69",
   "changes": [
     {
-      "title": "fix(scientific-consensus): do not read an open-question title as a finding",
-      "pr": 2722,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2722",
-      "commit": "6adfbab2e7fdf8772420171946b09a9960f22cae"
+      "title": "fix(scientific-consensus): keep notices and replies out of the consensus score",
+      "pr": 2724,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2724",
+      "commit": "e8c8cc617784a1918eb37c2f74cc9d3354a73ca2"
     }
   ]
 }
