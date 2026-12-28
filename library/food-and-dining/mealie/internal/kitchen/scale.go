@@ -4,6 +4,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 type ScaledLine struct {
@@ -79,12 +80,36 @@ func joinParts(parts ...string) string {
 	return strings.Join(kept, " ")
 }
 
+func words(text string) []string {
+	return strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) })
+}
+
+func noteCarriesName(item Ingredient) bool {
+	if strings.TrimSpace(item.Note) == "" {
+		return false
+	}
+	rebuilt := []string{item.Note}
+	if unit := item.Unit; unit != nil {
+		rebuilt = append(rebuilt, unit.Name, unit.PluralName, unit.Abbreviation, unit.PluralAbbreviation)
+	}
+	known := map[string]bool{}
+	for _, word := range words(strings.Join(rebuilt, " ")) {
+		known[word] = true
+	}
+	for _, word := range words(item.Display + " " + item.OriginalText) {
+		if !known[word] {
+			return false
+		}
+	}
+	return true
+}
+
 func ScaleIngredients(items []Ingredient, factor float64) []ScaledLine {
 	lines := make([]ScaledLine, 0, len(items))
 	for _, item := range items {
 		line := ScaledLine{Section: item.Title, Note: item.Note}
 		quantity := item.Quantity * factor
-		named := item.Food != nil || item.ReferencedRecipe != nil || strings.TrimSpace(item.Note) != ""
+		named := item.Food != nil || item.ReferencedRecipe != nil || noteCarriesName(item)
 		if item.Quantity > 0 && named {
 			line.Quantity = math.Round(quantity*100) / 100
 			line.Scaled = true

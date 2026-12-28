@@ -17,5 +17,6 @@ Fixtures and results (one recipe, one imported recipe, one tag, one server backu
 
 ## After PR review
 Four review findings fixed (array filters, live-read caching, scaling of text-only ingredients, per-server local store). The full run with real writes was repeated: 441/441.
+A follow-up finding (unlinked ingredient lines could still lose their name when scaled) was fixed and the run repeated again.
 
 Gate: PASS

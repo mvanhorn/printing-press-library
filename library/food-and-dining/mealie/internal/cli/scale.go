@@ -84,7 +84,7 @@ func newNovelScaleCmd(flags *rootFlags) *cobra.Command {
 					}
 				}
 				if result.Unscaled > 0 {
-					lines = append(lines, "* not scaled: no quantity recorded")
+					lines = append(lines, "* not scaled: no quantity, or the ingredient name could not be kept safely")
 				}
 				return lines
 			})

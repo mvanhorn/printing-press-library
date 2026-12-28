@@ -12,20 +12,20 @@
   "live_happy_path_runs": [
     {
       "command": "backup",
-      "source_fingerprint": "7bb5240ea584d2521913938fa316bf121013a96cb65470d7f1d168f50e7edf14",
-      "ran_at": "2026-12-28T16:32:44.814648733Z",
+      "source_fingerprint": "fbff5202297210851dd18430dadfa7d2819aeda015a2c4d1b9e1903496531cf0",
+      "ran_at": "2026-12-28T16:47:35.346956083Z",
       "reused": true
     },
     {
       "command": "made",
-      "source_fingerprint": "7bb5240ea584d2521913938fa316bf121013a96cb65470d7f1d168f50e7edf14",
-      "ran_at": "2026-12-28T16:32:44.814648733Z",
+      "source_fingerprint": "fbff5202297210851dd18430dadfa7d2819aeda015a2c4d1b9e1903496531cf0",
+      "ran_at": "2026-12-28T16:47:35.346956083Z",
       "reused": true
     },
     {
       "command": "recipes ingest",
-      "source_fingerprint": "7bb5240ea584d2521913938fa316bf121013a96cb65470d7f1d168f50e7edf14",
-      "ran_at": "2026-12-28T16:32:44.814648733Z",
+      "source_fingerprint": "fbff5202297210851dd18430dadfa7d2819aeda015a2c4d1b9e1903496531cf0",
+      "ran_at": "2026-12-28T16:47:35.346956083Z",
       "reused": true
     }
   ],
@@ -33,7 +33,7 @@
     "type": "bearer_token",
     "api_key_available": true
   },
-  "source_fingerprint": "7bb5240ea584d2521913938fa316bf121013a96cb65470d7f1d168f50e7edf14",
+  "source_fingerprint": "fbff5202297210851dd18430dadfa7d2819aeda015a2c4d1b9e1903496531cf0",
   "source_files": {
     "cmd/mealie-pp-cli/main.go": "66bead597ca3360c0938101b10f1b6737808a501add11a4d059684a0973279c8",
     "cmd/mealie-pp-mcp/http_auth_test.go": "220daf1520497a9689039c6dac7bd5bcf0de671f89c1e5d80a2bbe6e5ec5fc64",
@@ -344,7 +344,7 @@
     "internal/cli/resource_paths.go": "87dab8478857b552f36c2e446492c15d01a77d96e129d52cb4cdb4ef048ed70a",
     "internal/cli/root.go": "c4143d779b44ea177c296d40ce1a7f163e083460f5009fd4eb8283d1cccec554",
     "internal/cli/root_test.go": "24f30019b34047b98ceaec1a31bf1c7229c28468ac6effd5cff16a43ca60f79a",
-    "internal/cli/scale.go": "9ed149eddea5c2991b25e580c631710f3db23fb2fad42da1c095c8cabfaee6c3",
+    "internal/cli/scale.go": "f552c0bfc13ecf48a6b94866350ae8965b442cd12ee4b6a04b98b93000c14273",
     "internal/cli/scale_test.go": "586f1eb200ce0451421f808dc407557161af390224a16e039f72364f48f291c3",
     "internal/cli/search.go": "2bfa6d79c378975b19bb488e83dd8be5741e545228b6421572c19a3fab5572d1",
     "internal/cli/shared_links.go": "f4dc123a692f951131c4b1ef70bb7506fcd6476f2e298586725e89e36d00beb7",
@@ -500,10 +500,10 @@
     "internal/config/config.go": "83249f9cd2f29f228dea5ebd8586c1d7fe8bdb0c5ff1a134b1af07aba472b4f4",
     "internal/config/config_perms_test.go": "25c821b0b26f4d7e742a9d66579cbc5f4733686d28ade443ecd60c0cff8eef12",
     "internal/kitchen/cleanup.go": "2ca2102f66a07aec5002076373efdfadc6f3ca212cf0e0cc3b536e50c482146b",
-    "internal/kitchen/kitchen_test.go": "1f3b7b04b222d5a6df2732255382b8396f58e2410734d7aea8cbb6a7ef94c86a",
+    "internal/kitchen/kitchen_test.go": "ecc88cc8b2bbc0ece6a6458170b355bc9ddfe4d36d79936dfb039daa8284db5e",
     "internal/kitchen/match.go": "62c0710ff428052e0143def68ca315d56c117f9733b0222721ca3c13a42930fb",
     "internal/kitchen/plan.go": "99b4ccbeb31a31d9433b9c7b5872c897c0b88cdbc1590a5d309789c77ef0dcd4",
-    "internal/kitchen/scale.go": "f3b91eadedccac1e1e1c4ae76785c5aed7092ca64d5ade68d39ed3ead81a5f31",
+    "internal/kitchen/scale.go": "0c45737a60422218abd384458cd853409567ba1166498095559dceb54a5bb99a",
     "internal/kitchen/types.go": "304ce6b0d765d1197d40fe3ad4c93b70b809fb5c889b9d4901f426909fbef1d6",
     "internal/learn/derive.go": "e41e9aac4e54d10af971200e8b5bac5dbc622921dbadb3d62726301dbbaf46d6",
     "internal/learn/derive_test.go": "955da47a7d854a15e55602ee3ea01d639b89cd503154fd0e03a3ff04eb849326",

@@ -87,6 +87,26 @@ func TestScaleKeepsNameKnownOnlyFromText(t *testing.T) {
 	}
 }
 
+func TestScaleUnlinkedLines(t *testing.T) {
+	cup := &Unit{Name: "cup", PluralName: "cups"}
+	cases := []struct {
+		item   Ingredient
+		want   string
+		scaled bool
+	}{
+		{Ingredient{Quantity: 2, Note: "large", OriginalText: "2 large eggs", Display: "2 large"}, "2 large", false},
+		{Ingredient{Quantity: 2, Note: "beaten", Display: "2 eggs, beaten"}, "2 eggs, beaten", false},
+		{Ingredient{Quantity: 1.5, Unit: cup, Note: "flour, sifted", Display: "1 ½ cups flour, sifted"}, "3 cups flour, sifted", true},
+		{Ingredient{Quantity: 2, Note: "eggs", Display: "2 eggs"}, "4 eggs", true},
+	}
+	for _, tc := range cases {
+		got := ScaleIngredients([]Ingredient{tc.item}, 2)
+		if len(got) != 1 || got[0].Display != tc.want || got[0].Scaled != tc.scaled {
+			t.Errorf("%+v: got %+v", tc.item, got)
+		}
+	}
+}
+
 func TestFind(t *testing.T) {
 	candidates := []Candidate{
 		{ID: "1", Slug: "tomato", Name: "Tomato"},
