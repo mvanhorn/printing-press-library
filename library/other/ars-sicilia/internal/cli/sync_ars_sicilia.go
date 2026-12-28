@@ -98,7 +98,7 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			}
 			if arc.Slug == "ddl" {
 				var salva bool
-				if id, salva = chiaveDdl(id, r, ddlSalvato(db)); !salva {
+				if id, salva = chiaveDdl(id, r, ddlSalvati(cmd.Context(), db, id)); !salva {
 					continue
 				}
 				flat["id"] = id
@@ -162,22 +162,24 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 	return nil
 }
 
-// ddlSalvato legge dallo store titolo e data del ddl con quella chiave.
-func ddlSalvato(db *store.Store) func(string) (string, string, bool) {
-	return func(id string) (string, string, bool) {
-		raw, err := db.Get("ddl", id)
-		if err != nil {
-			return "", "", false
-		}
-		var d struct {
-			Title string `json:"title"`
-			Data  string `json:"data"`
-		}
-		if json.Unmarshal(raw, &d) != nil {
-			return "", "", false
-		}
-		return d.Title, d.Data, true
+// ddlSalvati legge dallo store i ddl sotto quella chiave, nuda o con la data in
+// coda.
+func ddlSalvati(ctx context.Context, db *store.Store, base string) []ddlSalvato {
+	rows, err := db.DB().QueryContext(ctx,
+		`SELECT id, COALESCE(json_extract(data, '$.title'), ''), COALESCE(json_extract(data, '$.data'), '')
+		 FROM resources WHERE resource_type = 'ddl' AND (id = ? OR id LIKE ? || '-____-__-__') ORDER BY id`, base, base)
+	if err != nil {
+		return nil
 	}
+	defer rows.Close()
+	var out []ddlSalvato
+	for rows.Next() {
+		var d ddlSalvato
+		if rows.Scan(&d.ID, &d.Titolo, &d.Data) == nil {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // flattenRecord produce la mappa flat (stessa forma di emitRecords) e l'ID stabile.

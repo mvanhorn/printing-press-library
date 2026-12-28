@@ -117,34 +117,48 @@ func senzaSegnaposto(recs []icaro.Record) []icaro.Record {
 	return out
 }
 
+// ddlSalvato è un ddl già nello store sotto un certo numero.
+type ddlSalvato struct{ ID, Titolo, Data string }
+
 // chiaveDdl decide sotto quale chiave salvare un ddl nello store, e se salvarlo.
 // La chiave è legislatura+numero, ma sotto un numero possono stare atti distinti:
-// la chiave nuda è di chi l'ha presa per primo, l'altro porta in coda la data.
+// la chiave nuda è di chi l'ha presa per primo, gli altri portano in coda la data
+// che avevano la prima volta.
 //
-// Si guarda ciò che lo store ha già e non le altre righe scaricate: quelle
-// dipendono da --max-pages, e una sync breve che si ferma fra i due atti
-// darebbe all'uno la chiave dell'altro, sovrascrivendolo.
+// Si guarda ciò che lo store ha già sotto quel numero e non le altre righe
+// scaricate: quelle dipendono da --max-pages, e una sync breve che si ferma fra
+// due atti darebbe all'uno la chiave dell'altro, sovrascrivendolo.
 //
-// Due righe sono atti distinti se differiscono sia il titolo sia la data. Una
-// scheda vuota non prende il posto di un ddl, e un ddl prende il posto di una
-// scheda vuota.
-func chiaveDdl(base string, r icaro.Record, salvato func(id string) (titolo, data string, ok bool)) (string, bool) {
-	iso := dataISO(r.Fields["Data"])
-	if iso != "" {
-		if _, _, ok := salvato(base + "-" + iso); ok {
-			return base + "-" + iso, !titoloSegnaposto(r.Title)
+// È lo stesso atto se ha lo stesso titolo, o in mancanza la stessa data: così la
+// fonte può correggere l'uno o l'altra senza che l'atto si sdoppi. Una scheda
+// vuota non si aggiunge a un ddl, e un ddl ne prende il posto.
+func chiaveDdl(base string, r icaro.Record, salvati []ddlSalvato) (string, bool) {
+	iso, titolo := dataISO(r.Fields["Data"]), soloLettere(r.Title)
+	var veri []ddlSalvato
+	baseLibera := true
+	for _, s := range salvati {
+		if !titoloSegnaposto(s.Titolo) {
+			veri = append(veri, s)
+			baseLibera = baseLibera && s.ID != base
 		}
 	}
-	titolo, data, ok := salvato(base)
-	switch {
-	case !ok || titoloSegnaposto(titolo):
-		return base, true
-	case titoloSegnaposto(r.Title):
-		return base, false
-	case iso != "" && dataISO(data) != iso && soloLettere(titolo) != soloLettere(r.Title):
-		return base + "-" + iso, true
+	if titoloSegnaposto(r.Title) {
+		return base, len(veri) == 0
 	}
-	return base, true
+	for _, s := range veri {
+		if soloLettere(s.Titolo) == titolo {
+			return s.ID, true
+		}
+	}
+	for _, s := range veri {
+		if iso != "" && dataISO(s.Data) == iso {
+			return s.ID, true
+		}
+	}
+	if baseLibera || iso == "" {
+		return base, true
+	}
+	return base + "-" + iso, true
 }
 
 // dataPresentazione legge il valore di --data e lo torna in ISO; "" se il flag

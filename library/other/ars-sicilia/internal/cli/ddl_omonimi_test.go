@@ -4,12 +4,15 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
+	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/store"
 )
 
 func rigaDdl(titolo, data string) icaro.Record {
@@ -99,56 +102,52 @@ func TestDdlIterApreLaSchedaConIter(t *testing.T) {
 	}
 }
 
-// La chiave non deve dipendere da quante pagine si scaricano: ogni sequenza di
-// sync, lunga o breve e in qualunque ordine, tiene i due atti e non ne scambia
-// le chiavi.
-func TestChiaveDdlNonDipendeDallePagine(t *testing.T) {
+// La chiave non deve dipendere da quante pagine si scaricano né da ciò che la
+// fonte corregge: ogni sequenza di sync tiene i due atti, una volta ciascuno.
+// Passa dallo store vero, perché metà della regola è la ricerca delle chiavi.
+func TestChiaveDdlTieneOgniAttoUnaVolta(t *testing.T) {
 	museo, registro := rigaDdl("Museo Alessi", "16.06.26"), rigaDdl("Registro operatori", "3.06.26")
 	vuoto := rigaDdl("Documento n. 1", "16.06.26")
 	casi := map[string][][]icaro.Record{
-		"completa poi breve":        {{museo, registro}, {museo}},
-		"breve poi completa":        {{museo}, {museo, registro}},
-		"solo il secondo poi tutto": {{registro}, {museo, registro}, {museo}},
-		"scheda vuota prima":        {{vuoto}, {museo, registro}},
-		"scheda vuota dopo":         {{museo, registro}, {vuoto}},
+		"completa poi breve":         {{museo, registro}, {museo}},
+		"breve poi completa":         {{museo}, {museo, registro}},
+		"solo il secondo poi tutto":  {{registro}, {museo, registro}, {museo}},
+		"scheda vuota prima":         {{vuoto}, {museo, registro}},
+		"scheda vuota dopo":          {{museo, registro}, {vuoto}},
+		"cambia la data del secondo": {{museo, registro}, {museo, rigaDdl("Registro operatori", "4.06.26")}},
+		"cambia la data del primo":   {{museo, registro}, {rigaDdl("Museo Alessi", "17.06.26"), registro}},
+		"cambia il titolo":           {{museo, registro}, {museo, rigaDdl("Registro degli operatori", "3.06.26")}},
+		"titolo, poi data":           {{museo, registro}, {rigaDdl("Registro degli operatori", "3.06.26")}, {rigaDdl("Registro degli operatori", "5.06.26")}},
 	}
 	for nome, sync := range casi {
-		store := map[string]icaro.Record{}
-		salvato := func(id string) (string, string, bool) {
-			r, ok := store[id]
-			return r.Title, r.Fields["Data"], ok
-		}
-		chiavi := map[string]string{}
-		for _, recs := range sync {
-			for _, r := range recs {
-				id, salva := chiaveDdl("18-1", r, salvato)
-				if !salva {
-					continue
-				}
-				if prima, ok := chiavi[r.Title]; ok && prima != id {
-					t.Errorf("%s: «%s» passa da %s a %s", nome, r.Title, prima, id)
-				}
-				store[id], chiavi[r.Title] = r, id
+		t.Run(nome, func(t *testing.T) {
+			ctx := context.Background()
+			db, err := store.OpenWithContext(ctx, filepath.Join(t.TempDir(), "data.db"))
+			if err != nil {
+				t.Fatal(err)
 			}
-		}
-		titoli := map[string]bool{}
-		for _, r := range store {
-			titoli[r.Title] = true
-		}
-		if len(store) != 2 || !titoli[museo.Title] || !titoli[registro.Title] {
-			t.Errorf("%s: nello store %v, attesi i due atti", nome, store)
-		}
-	}
-}
-
-// Un titolo corretto dalla fonte, o una versione con un'altra data, è sempre lo
-// stesso atto.
-func TestChiaveDdlStessoAtto(t *testing.T) {
-	salvato := func(id string) (string, string, bool) { return "Museo Alessi", "16.06.26", id == "18-1" }
-	for _, r := range []icaro.Record{rigaDdl("Museo Alessi di Enna", "16.06.26"), rigaDdl("MUSEO Alessi.", "20.06.26")} {
-		if id, salva := chiaveDdl("18-1", r, salvato); id != "18-1" || !salva {
-			t.Errorf("%q %s: %s %v, attesa la stessa chiave", r.Title, r.Fields["Data"], id, salva)
-		}
+			defer db.Close()
+			// Un numero che comincia allo stesso modo non deve entrare nel conto.
+			if err := db.Upsert("ddl", "18-11", json.RawMessage(`{"title":"Altro","data":"3.06.26"}`)); err != nil {
+				t.Fatal(err)
+			}
+			for _, recs := range sync {
+				for _, r := range recs {
+					id, salva := chiaveDdl("18-1", r, ddlSalvati(ctx, db, "18-1"))
+					if !salva {
+						continue
+					}
+					data, _ := json.Marshal(map[string]string{"title": r.Title, "data": r.Fields["Data"]})
+					if err := db.Upsert("ddl", id, data); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			got := ddlSalvati(ctx, db, "18-1")
+			if len(got) != 2 || strings.HasPrefix(got[0].Titolo, "Museo") == strings.HasPrefix(got[1].Titolo, "Museo") {
+				t.Errorf("nello store %+v, attesi i due atti una volta ciascuno", got)
+			}
+		})
 	}
 }
 
