@@ -18,7 +18,9 @@ func newSearchCmd(flags *rootFlags) *cobra.Command {
 		Short: "Search synced line items by description or UPC",
 		Long: strings.Trim(`
 Search the local archive's line items by description or UPC (case-insensitive
-substring), newest first. Run 'sync' first to populate the archive.`, "\n"),
+substring), newest first. Online order lines have no UPC and match on description;
+check their status, because a cancelled line was not bought. Run 'sync' first to
+populate the archive.`, "\n"),
 		Example:     "  costco-pp-cli search organic --json",
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
