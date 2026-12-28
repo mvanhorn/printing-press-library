@@ -50,11 +50,11 @@ type observedLineItem struct {
 	TotalPrice        float64  `json:"totalPrice"`
 }
 
-// quantity falls back to the original quantity when currentQuantity is absent,
-// as it is on in-store receipts.
+// quantity is currentQuantity, which already excludes cancelled units. In-store
+// receipts omit it, so fall back to the original quantity.
 func (i observedLineItem) quantity() float64 {
 	if i.CurrentQuantity != nil {
-		return *i.CurrentQuantity - i.CancelledQuantity
+		return *i.CurrentQuantity
 	}
 	return i.OriginalQuantity - i.CancelledQuantity
 }

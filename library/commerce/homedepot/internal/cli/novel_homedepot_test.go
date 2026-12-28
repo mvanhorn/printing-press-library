@@ -285,8 +285,9 @@ func TestHomeDepotOrderDetailAccountID(t *testing.T) {
 func TestHomeDepotLineItemQuantity(t *testing.T) {
 	for raw, want := range map[string]float64{
 		`{"orginalOrderedQuantity":4}`:                                           4, // in-store
-		`{"orginalOrderedQuantity":4,"currentQuantity":3,"cancelledQuantity":1}`: 2,
-		`{"orginalOrderedQuantity":4,"currentQuantity":0,"cancelledQuantity":0}`: 0,
+		`{"orginalOrderedQuantity":4,"currentQuantity":3,"cancelledQuantity":1}`: 3,
+		`{"orginalOrderedQuantity":1,"currentQuantity":0,"cancelledQuantity":1}`: 0, // cancelled
+		`{"orginalOrderedQuantity":1,"currentQuantity":0,"cancelledQuantity":0}`: 0, // returned
 	} {
 		var item observedLineItem
 		if err := json.Unmarshal([]byte(raw), &item); err != nil {
