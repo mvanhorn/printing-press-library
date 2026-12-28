@@ -36,9 +36,11 @@ type scWork struct {
 	// Retraction is the derived retraction status, set by filterRetracted.
 	// Empty (scengine.NotRetracted) for every work with no signal, so the
 	// field is absent from JSON for the overwhelming majority of works.
-	Retraction  scengine.Retraction `json:"retraction,omitempty"`
-	PubTypes    []string            `json:"-"`
-	FirstAuthor string              `json:"first_author,omitempty"`
+	Retraction scengine.Retraction `json:"retraction,omitempty"`
+	// Notice is set by filterNotices; empty for every ordinary work.
+	Notice      scengine.Notice `json:"notice,omitempty"`
+	PubTypes    []string        `json:"-"`
+	FirstAuthor string          `json:"first_author,omitempty"`
 	// Authors is every authorship display name in the order OpenAlex
 	// returned them. Empty when the work has no authorships.
 	Authors []string `json:"authors,omitempty"`
@@ -405,6 +407,24 @@ func filterRetracted(works []scWork) (kept, excluded []scWork) {
 	propagateRetractionToTwins(detected)
 	for _, w := range detected {
 		if w.Retraction.ExcludeFromScore() {
+			excluded = append(excluded, w)
+			continue
+		}
+		kept = append(kept, w)
+	}
+	return kept, excluded
+}
+
+// filterNotices partitions works by scengine.DetectNotice: a retraction notice,
+// a correction or a reply is published about another paper and is not a study.
+// Run it after filterRetracted, so a work that carries a retraction status keeps
+// that reason. Like filterRetracted it does not mutate its input and returns the
+// excluded works, which stay visible in the study list with their reason.
+func filterNotices(works []scWork) (kept, excluded []scWork) {
+	kept = make([]scWork, 0, len(works))
+	for _, w := range works {
+		w.Notice = scengine.DetectNotice(w.Title)
+		if w.Notice != scengine.NotNotice {
 			excluded = append(excluded, w)
 			continue
 		}

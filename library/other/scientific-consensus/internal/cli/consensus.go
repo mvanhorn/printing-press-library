@@ -42,6 +42,10 @@ type workBrief struct {
 	// exclusion existed.
 	Retraction     scengine.Retraction `json:"retraction,omitempty"`
 	RetractionNote string              `json:"retraction_note,omitempty"`
+	// Notice and NoticeNote are set only for works kept out of the score
+	// because they are a notice about, or a reply to, another paper.
+	Notice     scengine.Notice `json:"notice,omitempty"`
+	NoticeNote string          `json:"notice_note,omitempty"`
 }
 
 type consensusOutput struct {
@@ -61,8 +65,11 @@ type consensusOutput struct {
 	// RetractedExcluded counts works kept out of the score by a retraction
 	// signal. Reported separately from StudyCount so a reader can see that
 	// works were dropped and why, rather than inferring it from a gap.
-	RetractedExcluded int    `json:"retracted_excluded,omitempty"`
-	Method            string `json:"stance_method"`
+	RetractedExcluded int `json:"retracted_excluded,omitempty"`
+	// NoticesExcluded counts notices and replies kept out of the score. They
+	// are not retracted papers, so they have a count of their own.
+	NoticesExcluded int    `json:"notices_excluded,omitempty"`
+	Method          string `json:"stance_method"`
 	// RelevanceGate names the gate that filtered the works: pico,
 	// llm_split:<provider> or token_overlap. Empty when nothing was fetched.
 	RelevanceGate string      `json:"relevance_gate,omitempty"`
@@ -70,9 +77,10 @@ type consensusOutput struct {
 	TopRefuting   []workBrief `json:"top_refuting"`
 	// AllStudies lists every analyzed work (post relevance gate) in fetch
 	// (relevance) order, so content-aware consumers can re-filter by
-	// abstract instead of trusting the top lists alone. Retraction-excluded
-	// works are appended at the end carrying their reason, because a work
-	// dropped from the score must remain visible to the reader.
+	// abstract instead of trusting the top lists alone. Works excluded as
+	// retracted, then notices and replies, are appended at the end carrying
+	// their reason, because a work dropped from the score must remain visible
+	// to the reader.
 	AllStudies []workBrief `json:"all_studies"`
 	Note       string      `json:"note,omitempty"`
 }
@@ -234,6 +242,8 @@ func newNovelConsensusCmd(flags *rootFlags) *cobra.Command {
 			// dropped before enrichment and scoring. The excluded works are
 			// kept in retracted for the study list, with their reason.
 			works, retracted := filterRetracted(works)
+			// Notices and replies are not studies; same treatment.
+			works, notices := filterNotices(works)
 
 			if enrich {
 				enrichPubTypes(ctx, works, 50)
@@ -256,13 +266,15 @@ func newNovelConsensusCmd(flags *rootFlags) *cobra.Command {
 				Inconclusive: result.Inconclusive, TotalCitations: result.TotalCitations,
 				NearUnanimous:     result.NearUnanimous,
 				RetractedExcluded: len(retracted),
+				NoticesExcluded:   len(notices),
 				Method:            stanceMethodLabel(stances),
 				RelevanceGate:     gate,
 			}
 			out.TopSupporting = topByStance(stances, scengine.StanceSupporting, 3)
 			out.TopRefuting = topByStance(stances, scengine.StanceRefuting, 3)
 			out.AllStudies = append(allStudyBriefs(stances), retractedBriefs(retracted)...)
-			out.Note = consensusNote(result.StudyCount, len(retracted), dropped, result.Verdict)
+			out.AllStudies = append(out.AllStudies, noticeBriefs(notices)...)
+			out.Note = consensusNote(result.StudyCount, len(retracted), len(notices), dropped, result.Verdict)
 
 			return emit(cmd, flags, out, func(w io.Writer) { renderConsensus(w, out) })
 		},
@@ -280,10 +292,21 @@ func newNovelConsensusCmd(flags *rootFlags) *cobra.Command {
 // excluded as retracted. So retracted works are described as "relevant" and
 // dropped works as "fetched" or "off-topic" — and an empty score with
 // retractions is never reported as "no works found", because works were
-// found. Every branch lives here so the wording cannot drift between stages.
-func consensusNote(studyCount, retracted, dropped int, verdict scengine.Verdict) string {
+// found. The same holds for notices, which also passed the relevance gate.
+// Every branch lives here so the wording cannot drift between stages.
+func consensusNote(studyCount, retracted, notices, dropped int, verdict scengine.Verdict) string {
 	if studyCount == 0 {
 		switch {
+		case notices > 0:
+			var parts []string
+			if retracted > 0 {
+				parts = append(parts, fmt.Sprintf("%d relevant work(s) were excluded as retracted", retracted))
+			}
+			parts = append(parts, fmt.Sprintf("%d relevant work(s) were excluded as notices or replies", notices))
+			if dropped > 0 {
+				parts = append(parts, fmt.Sprintf("%d off-topic work(s) were excluded by the relevance gate", dropped))
+			}
+			return "no scorable works remained; " + strings.Join(parts, ", ")
 		case retracted > 0 && dropped > 0:
 			return fmt.Sprintf("no scorable works remained; %d relevant work(s) were excluded as retracted and %d off-topic work(s) were excluded by the relevance gate", retracted, dropped)
 		case retracted > 0:
@@ -304,6 +327,9 @@ func consensusNote(studyCount, retracted, dropped int, verdict scengine.Verdict)
 	}
 	if retracted > 0 {
 		frags = append(frags, fmt.Sprintf("%d retracted work(s) excluded from the score", retracted))
+	}
+	if notices > 0 {
+		frags = append(frags, fmt.Sprintf("%d notice(s) or replies excluded from the score", notices))
 	}
 	return strings.Join(frags, "; ")
 }
@@ -386,6 +412,21 @@ func retractedBriefs(works []scWork) []workBrief {
 	return out
 }
 
+// noticeBriefs is retractedBriefs for the works filterNotices excluded.
+func noticeBriefs(works []scWork) []workBrief {
+	out := make([]workBrief, 0, len(works))
+	for _, w := range works {
+		abstract, truncated := clipAbstract(w.Abstract)
+		out = append(out, workBrief{
+			Title: w.Title, Year: w.Year, DOI: w.DOI, CitedBy: w.CitedBy,
+			Abstract: abstract, AbstractTruncated: truncated,
+			Authors: w.Authors, Journal: w.Venue,
+			Notice: w.Notice, NoticeNote: w.Notice.Label(),
+		})
+	}
+	return out
+}
+
 func renderConsensus(w io.Writer, o consensusOutput) {
 	fmt.Fprintf(w, "Claim: %s\n\n", o.Claim)
 	fmt.Fprintf(w, "  Verdict:           %s\n", o.Verdict)
@@ -400,6 +441,9 @@ func renderConsensus(w io.Writer, o consensusOutput) {
 	fmt.Fprintf(w, "  Total citations:   %d\n", o.TotalCitations)
 	if o.RetractedExcluded > 0 {
 		fmt.Fprintf(w, "  Retracted:         %d excluded from the score\n", o.RetractedExcluded)
+	}
+	if o.NoticesExcluded > 0 {
+		fmt.Fprintf(w, "  Notices/replies:   %d excluded from the score\n", o.NoticesExcluded)
 	}
 	fmt.Fprintf(w, "  Stance method:     %s\n", o.Method)
 	if o.RelevanceGate != "" {

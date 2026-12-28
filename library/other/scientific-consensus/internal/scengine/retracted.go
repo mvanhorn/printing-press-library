@@ -78,8 +78,7 @@ const (
 //     ordinary titles that merely start with the word.
 //
 // Deliberately NOT matched: "Retraction Note: ..." — the notice is a separate
-// indexed work, "retraction" is not "retracted", and filtering notices is a
-// different rule needing its own measurement.
+// indexed work and "retraction" is not "retracted". DetectNotice covers it.
 var retractionMarkerRe = regexp.MustCompile(`(?i)^\s*\[?\s*(retracted|withdrawn)\b(?:[^:\]]{0,20}[:\]]|(?:\s+(?:article|paper|publication|manuscript|chapter))?\s+[-\x{2013}\x{2014}]\s)`)
 
 // DetectRetraction reports a work's retraction status from its title and the
