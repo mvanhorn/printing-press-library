@@ -678,6 +678,11 @@ func newNovelExposedCmd(flags *rootFlags) *cobra.Command {
 					}
 					return apiErr(fmt.Errorf("could not fetch %d advisories to check aliases; exposure unknown", len(failures)))
 				}
+				noun := "advisories"
+				if len(failures) == 1 {
+					noun = "advisory"
+				}
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: could not fetch %d %s to check aliases; more dependencies may be exposed\n", len(failures), noun)
 			}
 			return printOSVReport(cmd.OutOrStdout(), out, hits, flags, "dep_source", "reason", "error", "matched_id")
 		},

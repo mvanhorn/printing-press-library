@@ -845,3 +845,68 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 		t.Fatalf("exposed --quiet = %q, want \"regex\"", expQuiet)
 	}
 }
+
+// A direct hit must not hide that another dependency's advisory could not be
+// checked: the row formats drop fetch_failures, so stderr has to say it.
+func TestExposedWarnsWhenAliasLookupFails(t *testing.T) {
+	testenv.Isolate(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/querybatch":
+			var req struct {
+				Queries []struct {
+					Package struct{ Name string } `json:"package"`
+				} `json:"queries"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&req)
+			results := make([]map[string]any, len(req.Queries))
+			for i, q := range req.Queries {
+				id := "RUSTSEC-FAIL"
+				if q.Package.Name == "regex" {
+					id = "RUSTSEC-2022-0013"
+				}
+				results[i] = map[string]any{"vulns": []map[string]string{{"id": id}}}
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"results": results})
+		case "/v1/vulns/RUSTSEC-2022-0013":
+			_ = json.NewEncoder(w).Encode(map[string]any{"id": "RUSTSEC-2022-0013"})
+		default:
+			http.Error(w, "bad request", http.StatusBadRequest)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("OSV_BASE_URL", srv.URL)
+	lockPath := filepath.Join(t.TempDir(), "Cargo.lock")
+	lock := `
+version = 3
+
+[[package]]
+name = "regex"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+[[package]]
+name = "serde"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`
+	if err := os.WriteFile(lockPath, []byte(lock), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, format := range []string{"--csv", "--plain", "--quiet", "--json"} {
+		cmd := RootCmd()
+		var out, errBuf bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&errBuf)
+		cmd.SetArgs([]string{"exposed", "RUSTSEC-2022-0013", lockPath, format})
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("%s: %v\nstderr=%s", format, err, errBuf.String())
+		}
+		if !strings.Contains(out.String(), "regex") {
+			t.Fatalf("%s lost the confirmed hit: %q", format, out.String())
+		}
+		if !strings.Contains(errBuf.String(), "could not fetch 1 advisory") {
+			t.Fatalf("%s missing the failed lookup on stderr: %q", format, errBuf.String())
+		}
+	}
+}
