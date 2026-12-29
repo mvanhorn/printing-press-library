@@ -9384,6 +9384,12 @@
         "handle": "cathrynlavery",
         "name": "Cathryn Lavery"
       },
+      "contributors": [
+        {
+          "handle": "aivoicedb-dev",
+          "name": "AIVoiceDB"
+        }
+      ],
       "mcp": {
         "binary": "elevenlabs-pp-mcp",
         "transports": [
@@ -15040,6 +15046,10 @@
         {
           "handle": "gregmushen",
           "name": "Greg Mushen"
+        },
+        {
+          "handle": "matthauck",
+          "name": "Matt Hauck"
         }
       ],
       "mcp": {
