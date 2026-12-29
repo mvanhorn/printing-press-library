@@ -38,14 +38,16 @@ func TestNovelTargetDrugsHelpWires(t *testing.T) {
 	}
 }
 
-func TestTargetDrugsMinPhaseFiltersKnownAndSeparatesUnverifiedOnBatchFailure(t *testing.T) {
-	testenv.Isolate(t)
-
-	var mechOrderBy []string
+// serveTargetDrugsBatchFailure serves 55 mechanisms whose second molecule batch
+// fails: 2 drugs at phase 4, 48 at phase 2 and 5 with no phase to check. It
+// returns the order_by values the /mechanism request sent.
+func serveTargetDrugsBatchFailure(t *testing.T) *[]string {
+	t.Helper()
+	mechOrderBy := &[]string{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.URL.Path == "/mechanism":
-			mechOrderBy = append([]string(nil), r.URL.Query()["order_by"]...)
+			*mechOrderBy = append([]string(nil), r.URL.Query()["order_by"]...)
 			// 55 distinct parent drugs forces 2 molecule-detail batches (50 + 5).
 			mechs := make([]map[string]any, 0, 55)
 			for i := 1; i <= 55; i++ {
@@ -92,8 +94,15 @@ func TestTargetDrugsMinPhaseFiltersKnownAndSeparatesUnverifiedOnBatchFailure(t *
 			http.NotFound(w, r)
 		}
 	}))
-	defer srv.Close()
+	t.Cleanup(srv.Close)
 	t.Setenv("CHEMBL_BASE_URL", srv.URL)
+	return mechOrderBy
+}
+
+func TestTargetDrugsMinPhaseFiltersKnownAndSeparatesUnverifiedOnBatchFailure(t *testing.T) {
+	testenv.Isolate(t)
+
+	sent := serveTargetDrugsBatchFailure(t)
 
 	cmd := RootCmd()
 	cmd.SetArgs([]string{"target", "drugs", "CHEMBL203", "--min-phase", "4", "--json", "--no-cache"})
@@ -104,6 +113,7 @@ func TestTargetDrugsMinPhaseFiltersKnownAndSeparatesUnverifiedOnBatchFailure(t *
 		t.Fatalf("target drugs failed: %v\nstderr: %s", err, stderr.String())
 	}
 
+	mechOrderBy := *sent
 	if len(mechOrderBy) != 1 || mechOrderBy[0] != "mec_id" {
 		t.Fatalf("expected /mechanism order_by=[mec_id], got %v", mechOrderBy)
 	}
@@ -131,6 +141,47 @@ func TestTargetDrugsMinPhaseFiltersKnownAndSeparatesUnverifiedOnBatchFailure(t *
 	}
 	if !strings.Contains(view.Note, "unverified_drugs") {
 		t.Fatalf("expected note to explain unverified_drugs, got %q", view.Note)
+	}
+}
+
+// Row output picks the only nonempty collection, so with no drug at the
+// requested phase it used to print the unchecked ones as the result.
+func TestTargetDrugsRowOutputNeverPrintsUnverifiedDrugs(t *testing.T) {
+	for _, tc := range []struct {
+		minPhase string
+		args     []string
+		want     int
+	}{
+		{"4", []string{"--csv"}, 2},
+		{"5", []string{"--csv"}, 0},
+		{"5", []string{"--plain"}, 0},
+		{"5", []string{"--quiet"}, 0},
+		{"5", []string{"--csv", "--select", "drugs.molecule_chembl_id"}, 0},
+	} {
+		t.Run(tc.minPhase+strings.Join(tc.args, " "), func(t *testing.T) {
+			testenv.Isolate(t)
+			serveTargetDrugsBatchFailure(t)
+			cmd := RootCmd()
+			cmd.SetArgs(append([]string{"target", "drugs", "CHEMBL203", "--min-phase", tc.minPhase, "--no-cache"}, tc.args...))
+			var stdout, stderr bytes.Buffer
+			cmd.SetOut(&stdout)
+			cmd.SetErr(&stderr)
+			if err := cmd.Execute(); err != nil {
+				t.Fatalf("target drugs failed: %v\nstderr: %s", err, stderr.String())
+			}
+			rows := 0
+			for _, line := range strings.Split(stdout.String(), "\n") {
+				if strings.Contains(line, "CHEMBL1") {
+					rows++
+				}
+			}
+			if rows != tc.want || strings.Contains(stdout.String(), "CHEMBL105") {
+				t.Fatalf("want %d checked drugs and no unchecked ones, got:\n%s", tc.want, stdout.String())
+			}
+			if !strings.Contains(stderr.String(), "5 drug(s) could not be checked") {
+				t.Fatalf("stderr does not say 5 drugs went unchecked: %s", stderr.String())
+			}
+		})
 	}
 }
 

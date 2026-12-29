@@ -171,6 +171,14 @@ func newNovelTargetDrugsCmd(flags *rootFlags) *cobra.Command {
 				view.Note = "molecule detail fetch failed; names and phases are incomplete"
 			}
 			if !wantsHumanTable(cmd.OutOrStdout(), flags) {
+				if flags.csv || flags.plain || flags.quiet {
+					// Row output prints one collection, so give it only the drugs
+					// that passed the filter; stderr already names the unchecked count.
+					if flags.selectFields == "" {
+						return printJSONFiltered(cmd.OutOrStdout(), view.Drugs, flags)
+					}
+					view.UnverifiedDrugs = nil
+				}
 				return printJSONFiltered(cmd.OutOrStdout(), view, flags)
 			}
 			if len(view.Drugs) == 0 {
