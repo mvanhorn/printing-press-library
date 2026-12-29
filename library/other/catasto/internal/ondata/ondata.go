@@ -189,7 +189,14 @@ func (c *Client) LookupParcel(ctx context.Context, comuneCode, sezione, foglio, 
 	particellasToTry := normalizeNumericForms(particella, 0)
 	sezione = strings.TrimSpace(sezione)
 
-	rows, err := readParquet[parcelKey](path)
+	// Row numbers are only valid within one file: keep it open for the whole
+	// lookup, since another process may replace the cached copy meanwhile.
+	f, pf, err := openParquet(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", file, err)
+	}
+	defer f.Close()
+	rows, err := readRows[parcelKey](pf)
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", file, err)
 	}
@@ -221,7 +228,7 @@ func (c *Client) LookupParcel(ctx context.Context, comuneCode, sezione, foglio, 
 	}
 	switch {
 	case len(matches) > 0:
-		parcels, err := readParcels(path, matches)
+		parcels, err := readParcels(pf, matches)
 		if err != nil {
 			return nil, fmt.Errorf("read %s: %w", file, err)
 		}
@@ -230,7 +237,7 @@ func (c *Client) LookupParcel(ctx context.Context, comuneCode, sezione, foglio, 
 			ComuneName: idx.name(),
 			CODISTAT:   idx.CODISTAT,
 			File:       file,
-			Release:    cachedRelease(path),
+			Release:    fileRelease(pf),
 			Parcels:    parcels,
 		}, nil
 	case len(otherSezioni) > 0:
@@ -270,12 +277,7 @@ func noDataError(idx *IndexEntry) error {
 }
 
 // readParcels decodes the geometry of the given rows only.
-func readParcels(path string, rows []int64) ([]Parcel, error) {
-	f, pf, err := openParquet(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
+func readParcels(pf *parquet.File, rows []int64) ([]Parcel, error) {
 	reader := parquet.NewGenericReader[ParcelRow](pf)
 	defer reader.Close()
 	out := make([]Parcel, 0, len(rows))
@@ -506,12 +508,17 @@ func validateDownloadedParquet(path, fileName string) (err error) {
 		}
 	}
 	if fileName == IndexFileName {
-		return validateParquetRows[IndexEntry](pf)
+		return validateParquetRows[IndexEntry](pf, nil)
 	}
-	return validateParquetRows[ParcelRow](pf)
+	return validateParquetRows(pf, func(r *ParcelRow) error {
+		if _, _, err := parseGeometry(r.Geometry); err != nil {
+			return fmt.Errorf("%s: %w", r.InspireID, err)
+		}
+		return nil
+	})
 }
 
-func validateParquetRows[T any](pf *parquet.File) error {
+func validateParquetRows[T any](pf *parquet.File, check func(*T) error) error {
 	reader := parquet.NewGenericReader[T](pf)
 	defer reader.Close()
 	rows := make([]T, 1024)
@@ -519,6 +526,11 @@ func validateParquetRows[T any](pf *parquet.File) error {
 	for {
 		n, err := reader.Read(rows)
 		total += n
+		for i := 0; check != nil && i < n; i++ {
+			if err := check(&rows[i]); err != nil {
+				return err
+			}
+		}
 		if err == io.EOF {
 			break
 		}
@@ -553,16 +565,21 @@ func openParquet(path string) (*os.File, *parquet.File, error) {
 	return f, pf, nil
 }
 
-// cachedRelease returns the release date recorded in a parcel file's metadata,
-// or "" when it is missing or the file is unreadable.
+// fileRelease returns the release date recorded in a parcel file's metadata,
+// or "" when it is missing.
+func fileRelease(pf *parquet.File) string {
+	release, _ := pf.Lookup("rilascio")
+	return release
+}
+
+// cachedRelease is fileRelease for a path, or "" when the file is unreadable.
 func cachedRelease(path string) string {
 	f, pf, err := openParquet(path)
 	if err != nil {
 		return ""
 	}
 	defer f.Close()
-	release, _ := pf.Lookup("rilascio")
-	return release
+	return fileRelease(pf)
 }
 
 // readParquet reads the columns of T from an entire Parquet file.
@@ -572,6 +589,10 @@ func readParquet[T any](path string) ([]T, error) {
 		return nil, err
 	}
 	defer f.Close()
+	return readRows[T](pf)
+}
+
+func readRows[T any](pf *parquet.File) ([]T, error) {
 	reader := parquet.NewGenericReader[T](pf)
 	defer reader.Close()
 	out := make([]T, reader.NumRows())

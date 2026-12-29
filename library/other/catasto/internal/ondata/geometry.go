@@ -20,21 +20,9 @@ type Geometry struct {
 // decodeGeometry parses a WKB Polygon or MultiPolygon and returns it as
 // GeoJSON together with a representative point guaranteed to fall inside it.
 func decodeGeometry(raw []byte) (*Geometry, float64, float64, error) {
-	g, err := wkb.Unmarshal(raw)
+	out, polygons, err := parseGeometry(raw)
 	if err != nil {
-		return nil, 0, 0, fmt.Errorf("decode parcel geometry: %w", err)
-	}
-	var polygons [][][]geom.Coord
-	out := &Geometry{}
-	switch g := g.(type) {
-	case *geom.Polygon:
-		out.Type, out.Coordinates = "Polygon", g.Coords()
-		polygons = [][][]geom.Coord{g.Coords()}
-	case *geom.MultiPolygon:
-		out.Type, out.Coordinates = "MultiPolygon", g.Coords()
-		polygons = g.Coords()
-	default:
-		return nil, 0, 0, fmt.Errorf("unsupported parcel geometry %T", g)
+		return nil, 0, 0, err
 	}
 	var lon, lat, width float64
 	for _, p := range polygons {
@@ -47,6 +35,25 @@ func decodeGeometry(raw []byte) (*Geometry, float64, float64, error) {
 	}
 	// The source has 8 decimals (about 1mm); drop interpolation noise beyond that.
 	return out, math.Round(lon*1e8) / 1e8, math.Round(lat*1e8) / 1e8, nil
+}
+
+// parseGeometry parses a WKB Polygon or MultiPolygon as GeoJSON and as a list
+// of polygons.
+func parseGeometry(raw []byte) (*Geometry, [][][]geom.Coord, error) {
+	g, err := wkb.Unmarshal(raw)
+	if err != nil {
+		return nil, nil, fmt.Errorf("decode parcel geometry: %w", err)
+	}
+	switch g := g.(type) {
+	case *geom.Polygon:
+		c := g.Coords()
+		return &Geometry{Type: "Polygon", Coordinates: c}, [][][]geom.Coord{c}, nil
+	case *geom.MultiPolygon:
+		c := g.Coords()
+		return &Geometry{Type: "MultiPolygon", Coordinates: c}, c, nil
+	default:
+		return nil, nil, fmt.Errorf("unsupported parcel geometry %T", g)
+	}
 }
 
 // pointOnSurface returns the midpoint of the widest interior span along a

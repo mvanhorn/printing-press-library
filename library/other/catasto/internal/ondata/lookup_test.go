@@ -8,6 +8,8 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -95,6 +97,7 @@ type dataset struct {
 	release   string
 	downloads int
 	notMod    int
+	badWKB    bool
 }
 
 func newDataset(t *testing.T) *dataset {
@@ -123,6 +126,12 @@ func newDataset(t *testing.T) *dataset {
 				parcelKey: parcelKey{InspireID: "id", Sezione: sezione, Foglio: "0002", Particella: "7"},
 				Geometry:  wkbBytes(t, geom.NewPolygon(geom.XY).MustSetCoords([][]geom.Coord{square(x, 40, 2)})),
 			}
+		}
+		if d.badWKB {
+			bad := row(nil, 1)
+			bad.Geometry = []byte("not WKB")
+			_, _ = w.Write(parquetBytes(t, []ParcelRow{row(nil, 1), bad}, parquet.KeyValueMetadata("rilascio", d.release)))
+			return
 		}
 		other := row(ptr("A"), 1)
 		other.Particella = "8"
@@ -204,5 +213,47 @@ func TestParcelFileIsRevalidatedAndFollowsReleases(t *testing.T) {
 	c.CacheTTL = time.Hour
 	if _, err := c.fetch(context.Background(), d.URL+"/x/A001_particelle.parquet", "2027-09-23"); err != nil || d.downloads != 3 {
 		t.Fatalf("downloads=%d err=%v, want a fresh copy of another release replaced", d.downloads, err)
+	}
+}
+
+func TestRefreshWithBrokenGeometryKeepsCachedParcels(t *testing.T) {
+	d := newDataset(t)
+	c := &Client{HTTP: d.Client(), CacheDir: t.TempDir(), SourceURL: d.URL, CacheTTL: time.Nanosecond}
+	if _, err := c.LookupParcel(context.Background(), "A001", "A", "2", "7"); err != nil {
+		t.Fatal(err)
+	}
+	d.release, d.badWKB = "2027-03-23", true
+	res, err := c.LookupParcel(context.Background(), "A001", "A", "2", "7")
+	if err != nil || d.downloads != 2 {
+		t.Fatalf("downloads=%d err=%v, want the refresh attempted and the cached copy used", d.downloads, err)
+	}
+	if res.Release != "2026-09-23" || res.Parcels[0].Lon != 11 {
+		t.Fatalf("want the previous release, got %s %+v", res.Release, res.Parcels)
+	}
+}
+
+// Another process can refresh the shared cache in the middle of a lookup.
+func TestParcelReadsSurviveCacheReplacement(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "A001_particelle.parquet")
+	write := func(id string, x float64) {
+		t.Helper()
+		row := ParcelRow{parcelKey: parcelKey{InspireID: id}, Geometry: wkbBytes(t, geom.NewPolygon(geom.XY).MustSetCoords([][]geom.Coord{square(x, 40, 2)}))}
+		if err := os.WriteFile(path+".new", parquetBytes(t, []ParcelRow{row}), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Rename(path+".new", path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("old", 10)
+	f, pf, err := openParquet(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	write("new", 14)
+	parcels, err := readParcels(pf, []int64{0})
+	if err != nil || parcels[0].InspireID != "old" || parcels[0].Lon != 11 {
+		t.Fatalf("got %+v, %v; want the row from the file the lookup opened", parcels, err)
 	}
 }
