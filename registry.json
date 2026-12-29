@@ -19550,6 +19550,63 @@
       }
     },
     {
+      "name": "mealie",
+      "category": "food-and-dining",
+      "api": "Mealie",
+      "description": "Manage a Mealie library from a terminal or an agent: recipes, meal plans, shopping lists and administration",
+      "homepage": "https://mealie.io",
+      "search_terms": [
+        "mealie",
+        "mealie-pp-cli",
+        "Manage a Mealie library from a terminal or an agent: recipes, meal plans, shopping lists and administration",
+        "Import and tidy",
+        "recipes ingest",
+        "Import a recipe from a URL once, with ingredients parsed and tags applied.",
+        "Tonight card",
+        "tonight",
+        "See what is planned today with ingredients and steps in one view.",
+        "Duplicate finder",
+        "dupes",
+        "Find foods, units, tags, categories, kitchen tools and recipes that look like duplicates.",
+        "Recipe scaling",
+        "scale",
+        "Scale a recipe to any number of servings; use --factor when it records none. Lines without quantities stay unchanged.",
+        "Cooked it",
+        "made",
+        "Record that a recipe was cooked, by name, with an optional note.",
+        "Rediscover",
+        "Surface good recipes you have not planned or cooked lately.",
+        "Unparsed queue",
+        "unparsed",
+        "List recipes whose ingredients are not linked to foods yet.",
+        "Backup and fetch",
+        "backup",
+        "Create a server backup, download it and prune old local copies. Requires an admin token."
+      ],
+      "path": "library/food-and-dining/mealie",
+      "printer": "aaronkyriesenbach",
+      "printer_name": "Aaron Ky-Riesenbach",
+      "creator": {
+        "handle": "aaronkyriesenbach",
+        "name": "Aaron Ky-Riesenbach"
+      },
+      "mcp": {
+        "binary": "mealie-pp-mcp",
+        "transports": [
+          "stdio",
+          "http"
+        ],
+        "tool_count": 288,
+        "public_tool_count": 39,
+        "auth_type": "bearer_token",
+        "env_vars": [
+          "MEALIE_API_TOKEN"
+        ],
+        "mcp_ready": "full",
+        "spec_format": "openapi3"
+      }
+    },
+    {
       "name": "medium-reader",
       "category": "media-and-entertainment",
       "api": "Medium Reader",
