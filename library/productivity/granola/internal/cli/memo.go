@@ -115,7 +115,7 @@ func runOneMemo(ctx context.Context, id, outDir, root string, allowLive bool) me
 		rec.Status = "missing_transcript"
 		return rec
 	}
-	if dup := findDuplicateFile(root, id, d.Title); dup != "" {
+	if dup := findDuplicateFile(root, c.meetingIDs(id), d.Title); dup != "" {
 		rec.Status = "duplicate"
 		rec.DuplicateOf = dup
 		return rec
@@ -129,7 +129,7 @@ func runOneMemo(ctx context.Context, id, outDir, root string, allowLive bool) me
 				rec.Status = "missing_transcript"
 			case 3:
 				rec.Status = "duplicate"
-				rec.DuplicateOf = "full_" + id + ".md (in --out dir)"
+				rec.DuplicateOf = filepath.Base(existingFile(outDir, "full_", c.meetingIDs(id))) + " (in --out dir)"
 			default:
 				rec.Status = "error"
 			}
@@ -184,7 +184,7 @@ func newMemoQueueCmd(flags *rootFlags) *cobra.Command {
 				if d == nil {
 					continue
 				}
-				if dup := findDuplicateFile(root, id, d.Title); dup != "" {
+				if dup := findDuplicateFile(root, c.meetingIDs(id), d.Title); dup != "" {
 					continue
 				}
 				_ = emitNDJSONLine(w, map[string]any{

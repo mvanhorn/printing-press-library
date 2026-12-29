@@ -11,12 +11,13 @@ import (
 func newPlaylistsVideosCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "videos",
-		Short:       "Add and remove videos for playlists",
+		Short:       "Add, update, and remove videos for playlists",
 		Annotations: map[string]string{"mcp:read-only": "true", "pp:parent-group": "true", "pp:typed-exit-codes": "0,2"},
 		RunE:        parentNoSubcommandRunE(flags),
 	}
 
 	cmd.AddCommand(newPlaylistsVideosAddToPlaylistCmd(flags))
 	cmd.AddCommand(newPlaylistsVideosRemoveFromPlaylistCmd(flags))
+	cmd.AddCommand(newPlaylistsVideosUpdatePlaylistAccessCmd(flags))
 	return cmd
 }

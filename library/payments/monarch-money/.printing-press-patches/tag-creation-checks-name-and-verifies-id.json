@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "tag-creation-checks-name-and-verifies-id",
+  "applied_at": "2026-12-21",
+  "base_run_id": "manual-plan-20260509",
+  "base_printing_press_version": "4.2.1",
+  "summary": "Keep tags create separate from transaction tagging. Preview by default and require --yes to create a tag.",
+  "reason": "Avoid duplicate household tags by checking names without regard to case. Verify the returned ID, name and color against a fresh tag list before reporting success.",
+  "files": [
+    "internal/cli/tags.go",
+    "internal/cli/tags_test.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Tests reject duplicate names and mismatched tag details. A live creation returned the new tag and a second preview rejected its name."
+}

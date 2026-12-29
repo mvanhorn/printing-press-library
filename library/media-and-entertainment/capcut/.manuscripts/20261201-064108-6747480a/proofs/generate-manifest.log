@@ -1,0 +1,3 @@
+warning: novel feature command "workflow" would shadow framework cobra command "workflow" at runtime (every printed CLI registers `<cli> workflow` as a built-in); skipping novel stub. Rename the feature — e.g. "capcut_workflow"
+agentcookie: skipping capcut (cookie-only or no env-var auth)
+Generated capcut at <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/baseline

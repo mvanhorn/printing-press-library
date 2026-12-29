@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (marketing) (#2659).
+
 ## 2026.12.1 - 2026-12-03
 
 - feat(meta-ads): add --fields/--limit defaults and surface creative url_tags and destination URLs (#2519).

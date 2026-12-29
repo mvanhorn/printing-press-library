@@ -96,5 +96,9 @@ func newAccountPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	// Wire sibling endpoints and sub-resources as subcommands
 
+	cmd.AddCommand(newAccountGetCmd(flags))
+	cmd.AddCommand(newAccountGetVideoDefaultsCmd(flags))
+	cmd.AddCommand(newAccountRequestWorkspaceMembershipCmd(flags))
+	cmd.AddCommand(newAccountUpdateVideoDefaultsCmd(flags))
 	return cmd
 }

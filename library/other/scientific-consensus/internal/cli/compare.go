@@ -41,6 +41,7 @@ func computeConsensus(ctx context.Context, c apiGetter, claim string, limit, yea
 	// would let a retracted work set the evidence tier of one side of a
 	// comparison while the standalone command excluded it.
 	works, retracted := filterRetracted(works)
+	works, notices := filterNotices(works)
 	if enrich {
 		enrichPubTypes(ctx, works, 50)
 	}
@@ -52,12 +53,14 @@ func computeConsensus(ctx context.Context, c apiGetter, claim string, limit, yea
 		Supporting: r.Supporting, Refuting: r.Refuting, Mixed: r.Mixed, Inconclusive: r.Inconclusive,
 		TotalCitations: r.TotalCitations, NearUnanimous: r.NearUnanimous,
 		RetractedExcluded: len(retracted),
+		NoticesExcluded:   len(notices),
 		Method:            stanceMethodLabel(stances),
 		RelevanceGate:     gate,
 		TopSupporting:     topByStance(stances, scengine.StanceSupporting, 2),
 		TopRefuting:       topByStance(stances, scengine.StanceRefuting, 2),
 		AllStudies:        append(allStudyBriefs(stances), retractedBriefs(retracted)...),
 	}
+	out.AllStudies = append(out.AllStudies, noticeBriefs(notices)...)
 	return out, nil
 }
 
@@ -126,34 +129,49 @@ func newNovelCompareCmd(flags *rootFlags) *cobra.Command {
 // still has RetractedExcluded and AllStudies populated, and those works
 // already passed the relevance gate. The wording matches consensusNote —
 // retracted works are "relevant work(s) ... excluded as retracted" — so the
-// note cannot contradict the retracted studies in the same result.
+// note cannot contradict the retracted studies in the same result. A side left
+// empty by notices and replies is worded the same way.
 func compareNote(a, b consensusOutput) string {
 	if a.StudyCount > 0 && b.StudyCount > 0 {
 		return ""
 	}
-	aRetracted := emptyDueToRetraction(a)
-	bRetracted := emptyDueToRetraction(b)
-	aMissing := a.StudyCount == 0 && !aRetracted
-	bMissing := b.StudyCount == 0 && !bRetracted
+	aRetracted, aNotices := emptyDueToRetraction(a), emptyDueToNotices(a)
+	bRetracted, bNotices := emptyDueToRetraction(b), emptyDueToNotices(b)
+	aMissing := a.StudyCount == 0 && !aRetracted && !aNotices
+	bMissing := b.StudyCount == 0 && !bRetracted && !bNotices
+	why := "retracted"
+	switch retracted, notices := aRetracted || bRetracted, aNotices || bNotices; {
+	case retracted && notices:
+		why = "retracted, notices or replies"
+	case notices:
+		why = "notices or replies"
+	}
+	excluded := aRetracted || bRetracted || aNotices || bNotices
 	switch {
-	case (aRetracted || bRetracted) && (aMissing || bMissing):
-		return "one claim returned no works and the other had all fetched work(s) excluded as retracted; comparison may be unreliable"
-	case aRetracted || bRetracted:
-		return "one or both claims had all fetched work(s) excluded as retracted; comparison may be unreliable"
+	case excluded && (aMissing || bMissing):
+		return "one claim returned no works and the other had all fetched work(s) excluded as " + why + "; comparison may be unreliable"
+	case excluded:
+		return "one or both claims had all fetched work(s) excluded as " + why + "; comparison may be unreliable"
 	default:
 		return "one or both claims returned no works; comparison may be unreliable"
 	}
 }
 
 // emptyDueToRetraction reports that a side has no scorable studies because
-// every relevant work was excluded as retracted. RetractedExcluded is the
-// primary signal; AllStudies is the fallback when the count was not set but
-// the retracted works are still listed.
+// relevant works were excluded as retracted. RetractedExcluded is the primary
+// signal; AllStudies is the fallback when no exclusion count was set but the
+// retracted works are still listed.
 func emptyDueToRetraction(o consensusOutput) bool {
 	if o.StudyCount != 0 {
 		return false
 	}
-	return o.RetractedExcluded > 0 || len(o.AllStudies) > 0
+	return o.RetractedExcluded > 0 || (o.NoticesExcluded == 0 && len(o.AllStudies) > 0)
+}
+
+// emptyDueToNotices reports that a side has no scorable studies and that
+// notices or replies were among the works excluded from it.
+func emptyDueToNotices(o consensusOutput) bool {
+	return o.StudyCount == 0 && o.NoticesExcluded > 0
 }
 
 // gateLabel renders a relevance gate for text output; it is empty when no

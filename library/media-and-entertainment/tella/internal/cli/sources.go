@@ -19,9 +19,13 @@ func newSourcesCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newSourcesCreateCmd(flags))
 	cmd.AddCommand(newSourcesGetCmd(flags))
 	cmd.AddCommand(newSourcesBeatsCmd(flags))
+	cmd.AddCommand(newSourcesCompleteSourceUploadCmd(flags))
+	cmd.AddCommand(newSourcesCompleteCmd(flags))
 	cmd.AddCommand(newSourcesStoryboardCmd(flags))
 	cmd.AddCommand(newSourcesThumbnailCmd(flags))
 	cmd.AddCommand(newSourcesTranscriptCmd(flags))
+	cmd.AddCommand(newSourcesUploadPartsGetSourceCmd(flags))
+	cmd.AddCommand(newSourcesUploadPartsCmd(flags))
 	cmd.AddCommand(newSourcesWaveformCmd(flags))
 	cmd.AddCommand(newSourcesUploadFileCmd(flags))
 	return cmd

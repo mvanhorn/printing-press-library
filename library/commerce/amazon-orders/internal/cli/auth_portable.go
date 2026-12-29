@@ -154,6 +154,7 @@ func newAuthImportCmd(flags *rootFlags) *cobra.Command {
 	var input string
 	var fromStdin bool
 	var rawCookies bool
+	var validate bool
 
 	cmd := &cobra.Command{
 		Use:   "import",
@@ -166,6 +167,9 @@ Three modes:
   --stdin           — read JSON from standard input (use with 'op read', curl, etc.)
   --raw-cookies     — treat input as a raw "k=v; k=v" cookie string instead of JSON
 
+Pass --validate to probe Amazon's order-history endpoint with the imported
+cookies and write browser-session-proof.json so 'doctor' passes end-to-end.
+
 The accepted JSON schema is "amazon-orders-session/v1" produced by
 'auth export'. Older / handwritten payloads with just a "cookies" key
 also work. AMAZON_COOKIES env var is also auto-detected when neither
@@ -176,10 +180,10 @@ pipes a stashed session into stdin. The cookie value never enters an
 LLM's context window or shell variable. See SKILL.md "Headless agent
 setup with 1Password" for the full roundtrip and refresh recipe.`,
 		Example: `  # From a 1Password document (recommended, op:// URI form):
-  op read "op://Agent/amazon-orders-session/file" | amazon-orders-pp-cli auth import --stdin
+  op read "op://Agent/amazon-orders-session/file" | amazon-orders-pp-cli auth import --stdin --validate
 
   # From a 1Password document (long form):
-  op document get amazon-orders-session --vault Agent | amazon-orders-pp-cli auth import --stdin
+  op document get amazon-orders-session --vault Agent | amazon-orders-pp-cli auth import --stdin --validate
 
   # From a file:
   amazon-orders-pp-cli auth import --input ./session.json
@@ -187,8 +191,8 @@ setup with 1Password" for the full roundtrip and refresh recipe.`,
   # From AMAZON_COOKIES env var (one-shot containers):
   AMAZON_COOKIES="$(op read 'op://Agent/amazon-orders-session/file')" amazon-orders-pp-cli auth import
 
-  # From a raw "k=v; k=v" cookie string (e.g. browser DevTools):
-  amazon-orders-pp-cli auth import --stdin --raw-cookies <<< "session-id=...; ubid-main=..."`,
+  # From a raw "k=v; k=v" cookie string (e.g. browser DevTools or CDP):
+  amazon-orders-pp-cli auth import --stdin --raw-cookies --validate <<< "session-id=...; ubid-main=..."`,
 		Annotations: map[string]string{"mcp:read-only": "false"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if dryRunOK(flags) {
@@ -207,7 +211,7 @@ setup with 1Password" for the full roundtrip and refresh recipe.`,
 					return fmt.Errorf("reading %s: %w", input, err)
 				}
 			case fromStdin:
-				blob, err = io.ReadAll(bufio.NewReader(os.Stdin))
+				blob, err = io.ReadAll(bufio.NewReader(cmd.InOrStdin()))
 				if err != nil {
 					return fmt.Errorf("reading stdin: %w", err)
 				}
@@ -237,27 +241,68 @@ setup with 1Password" for the full roundtrip and refresh recipe.`,
 				cookies = session.Cookies
 				importedDomain = session.Domain
 			}
+			envCookies := strings.TrimSpace(os.Getenv("AMAZON_COOKIES"))
+			conflictingEnv := (input != "" || fromStdin) && envCookies != "" && envCookies != cookies
+			if conflictingEnv && validate {
+				return authErr(fmt.Errorf("AMAZON_COOKIES is set in the environment with different cookies and overrides saved config; unset AMAZON_COOKIES before running 'auth import --validate' with --input or --stdin"))
+			}
 			cfg, err := config.Load(flags.configPath)
 			if err != nil {
 				return configErr(err)
 			}
-			if importedDomain != "" {
+			if importedDomain != "" && os.Getenv("AMAZON_ORDERS_BASE_URL") == "" {
 				domain, err := normalizeAmazonCookieDomain(importedDomain)
 				if err != nil {
 					return authErr(err)
 				}
 				cfg.BaseURL = baseURLForCookieDomain(domain)
 			}
+			// Clear any stale proof and higher-priority in-memory auth fields so
+			// cfg.AuthHeader() and subsequent validation use the newly imported jar.
+			_ = clearBrowserSessionProof(cfg)
+			cfg.AmazonCookies = ""
+			cfg.AuthHeaderVal = ""
+			cfg.AuthSource = "config"
 			if err := cfg.SaveTokens("", "", cookies, "", time.Time{}); err != nil {
 				return configErr(fmt.Errorf("saving cookies: %w", err))
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Imported session into %s\n", cfg.Path)
-			fmt.Fprintln(cmd.OutOrStdout(), "Run 'auth status' to validate, or any other command to use the new session.")
+			if conflictingEnv {
+				fmt.Fprintln(cmd.OutOrStdout(), "Note: AMAZON_COOKIES is set in the environment and will override saved config cookies until unset.")
+			}
+			if validate {
+				if !validateBrowserSessionOrWarn(cmd.OutOrStdout(), cfg, func() error {
+					return validateAndWriteBrowserSessionProof(cfg, flags)
+				}) {
+					return authErr(fmt.Errorf("imported cookies failed live browser session validation"))
+				}
+				fmt.Fprintf(cmd.OutOrStdout(), "Browser session proof written to %s\n", browserSessionProofPath(cfg))
+				return nil
+			}
+			var verifyHint string
+			switch {
+			case input != "":
+				if rawCookies {
+					verifyHint = fmt.Sprintf("amazon-orders-pp-cli auth import --input %q --raw-cookies --validate", input)
+				} else {
+					verifyHint = fmt.Sprintf("amazon-orders-pp-cli auth import --input %q --validate", input)
+				}
+			case fromStdin:
+				if rawCookies {
+					verifyHint = "amazon-orders-pp-cli auth import --stdin --raw-cookies --validate < <cookie-file>"
+				} else {
+					verifyHint = "amazon-orders-pp-cli auth import --stdin --validate < session.json"
+				}
+			default:
+				verifyHint = "amazon-orders-pp-cli auth import --validate"
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "To write browser-session-proof.json for 'doctor', re-run with --validate:\n  %s\n", verifyHint)
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&input, "input", "", "File to read JSON from (default: stdin or AMAZON_COOKIES env var).")
 	cmd.Flags().BoolVar(&fromStdin, "stdin", false, "Read JSON from standard input.")
 	cmd.Flags().BoolVar(&rawCookies, "raw-cookies", false, "Treat input as a raw 'k=v; k=v' cookie string instead of session JSON.")
+	cmd.Flags().BoolVar(&validate, "validate", false, "Validate imported cookies against Amazon order history and write browser-session-proof.json.")
 	return cmd
 }

@@ -12,34 +12,25 @@ import (
 )
 
 func newSubmissionsPromotedCmd(flags *rootFlags) *cobra.Command {
-
+	var cikArgument string
 	cmd := &cobra.Command{
-		Use:         "submissions <cik>",
+		Use:         "submissions [cik]",
 		Short:       "Get full submissions history for a filer by 10-digit zero-padded CIK",
 		Long:        "Shortcut for 'submissions get'. Get full submissions history for a filer by 10-digit zero-padded CIK",
-		Example:     "  sec-edgar-pp-cli submissions 0000320193",
+		Example:     "  sec-edgar-pp-cli submissions 0000320193\n  sec-edgar-pp-cli submissions --cik 320193",
 		Annotations: map[string]string{"pp:endpoint": "submissions.get", "pp:method": "GET", "pp:path": "/submissions/CIK{cik}.json", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			cik, err := resolveCIKArgument(cmd, args, flags)
+			if err != nil {
+				return err
+			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err
 			}
 
 			path := "/submissions/CIK{cik}.json"
-			if len(args) < 1 {
-				// JSON envelope: {error, usage}. Written first; the
-				// usageErr return preserves exit code 2 across modes.
-				if flags.asJSON {
-					if printErr := printJSONFiltered(cmd.OutOrStdout(), map[string]any{
-						"error": "cik is required",
-						"usage": fmt.Sprintf("%s <%s>", cmd.CommandPath(), "cik"),
-					}, flags); printErr != nil {
-						return printErr
-					}
-				}
-				return usageErr(fmt.Errorf("cik is required\nUsage: %s <%s>", cmd.CommandPath(), "cik"))
-			}
-			path = replacePathParam(path, "cik", args[0])
+			path = replacePathParam(path, "cik", cik)
 			params := map[string]string{}
 			data, prov, err := resolveRead(cmd.Context(), c, flags, "submissions", false, path, params, nil)
 			if err != nil {
@@ -96,5 +87,6 @@ func newSubmissionsPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	// Wire sibling endpoints and sub-resources as subcommands
 
+	cmd.Flags().StringVar(&cikArgument, "cik", "", "Company CIK (alternative to the positional argument)")
 	return cmd
 }

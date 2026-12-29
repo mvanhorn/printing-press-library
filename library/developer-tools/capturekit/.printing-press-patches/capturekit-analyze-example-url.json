@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-07",
+  "base_run_id": "20261205-161709-5bf86976",
+  "base_printing_press_version": "4.36.2",
+  "id": "capturekit-analyze-example-url",
+  "summary": "The analyze example and happy-path URL is https://capturekit.dev instead of https://tailwindcss.com, in the spec (parameter example and x-pp-example), the generated command, README and SKILL; .printing-press.json spec_checksum updated to the edited spec.",
+  "reason": "Live dogfood on 2026-12-07: GET /v1/analyze for https://tailwindcss.com answered HTTP 500 {\"error\":\"Failed to process content\"} on both calls, while content, capture and website succeeded on https://capturekit.dev in the same run.",
+  "files": [
+    "spec.json",
+    "internal/cli/promoted_analyze.go",
+    "README.md",
+    "SKILL.md",
+    ".printing-press.json"
+  ],
+  "call_sites": [
+    "--url=https://capturekit.dev",
+    "analyze --url https://capturekit.dev --select data.summary,data.categories"
+  ]
+}

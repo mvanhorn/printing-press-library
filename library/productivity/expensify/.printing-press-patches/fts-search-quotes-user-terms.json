@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "fts-search-quotes-user-terms",
+  "applied_at": "2026-12-10",
+  "base_run_id": "20260622-180206",
+  "base_printing_press_version": "4.25.0",
+  "summary": "expense search quotes each user search term before it reaches FTS5 MATCH, so punctuation is searched as text and never parsed as FTS5 query syntax.",
+  "reason": "Raw user text in MATCH lets FTS5 read characters like '-' and ':' as operators; a hyphenated merchant such as Chick-fil-A failed with 'no such column: fil' because '-fil' parses as a column filter.",
+  "files": [
+    "internal/store/store.go",
+    "internal/store/search_fts_test.go"
+  ]
+}

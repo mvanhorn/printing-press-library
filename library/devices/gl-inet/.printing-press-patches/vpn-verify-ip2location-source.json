@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "vpn-verify-ip2location-source",
+  "applied_at": "2026-12-15",
+  "base_run_id": "20260622-185850",
+  "base_printing_press_version": "4.25.0",
+  "summary": "vpn verify cross-checks the egress IP and country against IP2Location.io (https://api.ip2location.io/) as one more independent, TLS-only geolocation source.",
+  "reason": "The egress consensus is only as good as the sources that answer; any one provider can be rate limited or unreachable (ipapi.co returned an empty answer on a test run), so an extra independent source keeps the cross-check meaningful. A refusal from IP2Location.io arrives as an error object and must count as no answer, not as an empty IP. Transport failures include the request URL, so a set IP2LOCATION_API_KEY is removed before that error is stored or printed.",
+  "files": [
+    "internal/cli/vpn_verify.go",
+    "internal/cli/vpn_verify_test.go"
+  ],
+  "validated_outcome": "A live run listed ip2location.io with the same IPv6 egress and country (MY) as ifconfig.co; parser tests cover a normal answer, an error object and a response without an IP."
+}

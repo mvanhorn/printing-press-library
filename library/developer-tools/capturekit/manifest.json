@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "capturekit-pp-mcp",
+  "display_name": "CaptureKit",
+  "version": "1.0.0",
+  "description": "Screenshots, PDFs, page content and AI page analysis for any URL, plus visual diffs, Markdown corpora and a local history that stops you paying twice for the same capture.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/capturekit-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/capturekit-pp-mcp",
+      "args": [],
+      "env": {
+        "CAPTUREKIT_API_KEY": "${user_config.capturekit_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "capturekit_api_key": {
+      "type": "string",
+      "title": "CAPTUREKIT_API_KEY",
+      "description": "Sets CAPTUREKIT_API_KEY for the CaptureKit MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

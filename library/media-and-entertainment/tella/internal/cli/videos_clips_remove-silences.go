@@ -87,6 +87,8 @@ func newVideosClipsRemoveSilencesCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
+			data = labelSeams(data, "remove-silences")
+			clipSeams{args[1], readSeams(data)}.warn(cmd, flags)
 			// Inspect the mutate response body for a partial-failure-shaped
 			// field (e.g. Google Ads `partialFailureError`). Several Google
 			// APIs return 200 OK with a partial-failure field when some
@@ -190,7 +192,7 @@ func newVideosClipsRemoveSilencesCmd(flags *rootFlags) *cobra.Command {
 					filtered, selectErr = filterFieldsChecked(filtered, flags.selectFields)
 					selectErr = selectErrorForDryRun(selectErr, flags, data)
 				} else if flags.compact {
-					filtered = compactFields(filtered, nil)
+					filtered = compactFieldsKeep(filtered, []string{"timeMs", "issues", "trimToPauseBefore", "trimToPauseAfter"}, nil)
 				}
 				if len(filtered) > 0 {
 					var parsed any

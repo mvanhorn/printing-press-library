@@ -4,7 +4,9 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"sort"
 	"strings"
 
@@ -23,13 +25,15 @@ func newNovelEntitiesResolveCmd(flags *rootFlags) *cobra.Command {
   lda-gov-pp-cli entities resolve Boeing --agent --limit 10
   lda-gov-pp-cli entities resolve "Akin Gump" --db ./lda.db --json`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true"},
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			// pp:data-source local
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would search local registrants, clients, and lobbyists")
+				if _, err := fmt.Fprintln(cmd.OutOrStdout(), "would search local registrants, clients, and lobbyists"); err != nil {
+					return err
+				}
 				return nil
 			}
 			if len(args) == 0 {
@@ -49,7 +53,7 @@ func newNovelEntitiesResolveCmd(flags *rootFlags) *cobra.Command {
 			if db == nil {
 				return writeLDARows(cmd, flags, []map[string]any{}, []string{"kind", "id", "name", "score"})
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 
 			rows := make([]map[string]any, 0)
 			addMatches := func(kind, resource string, records []ldaRecord) {

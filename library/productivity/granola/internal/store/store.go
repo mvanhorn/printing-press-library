@@ -65,7 +65,11 @@ func IsUUID(s string) bool {
 // PATCH(granola-api-v1-5-and-webhooks): bumped 4 -> 5 to keep owner-written
 // private notes separate from generated summaries and to retain public API
 // speaker attribution on transcript segments.
-const StoreSchemaVersion = 5
+//
+// PATCH(one-row-per-meeting): bumped 5 -> 6 for meeting_aliases. A pre-bump
+// binary does not know that a note id can belong to a meeting stored under its
+// document id, so its next sync-api would store every meeting twice again.
+const StoreSchemaVersion = 6
 
 const resourcesFTSCreateSQL = `CREATE VIRTUAL TABLE IF NOT EXISTS resources_fts USING fts5(
 	id, resource_type, content, tokenize='porter unicode61'
@@ -734,13 +738,14 @@ func (s *Store) Get(resourceType, id string) (json.RawMessage, error) {
 }
 
 func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) {
-	if limit <= 0 {
-		limit = 200
+	// PATCH(store-list-zero-unbounded): limit <= 0 returns every row (callers pass 0 for "all"), as generator v4.23.0 (#2757) does.
+	query := `SELECT data FROM resources WHERE resource_type = ? ORDER BY updated_at DESC`
+	args := []any{resourceType}
+	if limit > 0 {
+		query += ` LIMIT ?`
+		args = append(args, limit)
 	}
-	rows, err := s.db.Query(
-		`SELECT data FROM resources WHERE resource_type = ? ORDER BY updated_at DESC LIMIT ?`,
-		resourceType, limit,
-	)
+	rows, err := s.db.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}

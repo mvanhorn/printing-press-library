@@ -1,6 +1,6 @@
 {
-  "dir": "\u003ccli-dir\u003e/flow",
-  "research_dir": "\u003ccli-dir\u003e/20260829-151601-99f635ea",
+  "dir": "\u003ccli-dir\u003e/flow-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261221-141547-8abd17d7",
   "verdict": "pass",
   "actors": null,
   "issues": [

@@ -6,6 +6,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -58,7 +59,7 @@ func feedbackAutoSend() bool {
 	return v == "1" || v == "true" || v == "yes"
 }
 
-func appendFeedback(entry FeedbackEntry) error {
+func appendFeedback(entry FeedbackEntry) (cleanupResult0 error) {
 	p, err := feedbackFilePath()
 	if err != nil {
 		return err
@@ -67,11 +68,11 @@ func appendFeedback(entry FeedbackEntry) error {
 	if err != nil {
 		return fmt.Errorf("opening feedback ledger: %w", err)
 	}
-	defer f.Close()
+	defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(f)
 	return json.NewEncoder(f).Encode(entry)
 }
 
-func postFeedback(url string, entry FeedbackEntry) error {
+func postFeedback(url string, entry FeedbackEntry) (cleanupResult0 error) {
 	body, err := json.Marshal(entry)
 	if err != nil {
 		return err
@@ -87,7 +88,7 @@ func postFeedback(url string, entry FeedbackEntry) error {
 	if err != nil {
 		return fmt.Errorf("posting feedback: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(resp.Body)
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("feedback endpoint returned %s", resp.Status)
 	}
@@ -143,7 +144,9 @@ maintainer sees it.`,
 			upstreamResult := map[string]any{"sent": false}
 			if endpoint := feedbackEndpoint(); endpoint != "" && (send || feedbackAutoSend()) {
 				if err := postFeedback(endpoint, entry); err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "warning: feedback upstream POST failed: %v\n", err)
+					if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "warning: feedback upstream POST failed: %v\n", err); err != nil {
+						return err
+					}
 					upstreamResult["sent"] = false
 					upstreamResult["error"] = err.Error()
 				} else {
@@ -160,14 +163,18 @@ maintainer sees it.`,
 					"entry":     entry,
 				}, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "feedback recorded locally (%d chars%s)\n", len(text), func() string {
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "feedback recorded locally (%d chars%s)\n", len(text), func() string {
 				if truncated {
 					return ", truncated"
 				}
 				return ""
-			}())
+			}()); err != nil {
+				return err
+			}
 			if sent, _ := upstreamResult["sent"].(bool); sent {
-				fmt.Fprintf(cmd.OutOrStdout(), "upstream POST: %v\n", upstreamResult["endpoint"])
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "upstream POST: %v\n", upstreamResult["endpoint"]); err != nil {
+					return err
+				}
 			}
 			return nil
 		},

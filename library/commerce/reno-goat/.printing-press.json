@@ -5,6 +5,12 @@
   "api_name": "reno-goat",
   "display_name": "Reno Goat",
   "cli_name": "reno-goat-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "h179922",
   "printer": "H179922",
   "printer_name": "H179922",

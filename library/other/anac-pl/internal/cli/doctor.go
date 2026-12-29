@@ -146,6 +146,9 @@ func newDoctorCmd(flags *rootFlags) *cobra.Command {
   anac-pl-pp-cli doctor --json
   anac-pl-pp-cli doctor --fail-on warn`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would check config, auth and API reachability")
+			}
 			report := map[string]any{}
 
 			// Check config

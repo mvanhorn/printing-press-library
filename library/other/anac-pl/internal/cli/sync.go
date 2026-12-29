@@ -104,6 +104,9 @@ Resource scoping:
 			if err != nil {
 				return usageErr(err)
 			}
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would sync resources into the local store")
+			}
 
 			c, err := flags.newClient()
 			if err != nil {

@@ -9,6 +9,12 @@
     "handle": "hnshah",
     "name": "Hiten Shah"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "hiten-shah",
   "printer_name": "Hiten Shah",
   "spec_path": "/Users/bobshah/printing-press/.runstate/cli-printing-press-a236dae8/runs/20260509T153152Z-d4554011/research/openapi.yaml",

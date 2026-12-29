@@ -9,6 +9,12 @@
     "handle": "dave-agent-cerebro",
     "name": "Dave Fano"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "mvanhorn",
   "printer": "dave-agent-cerebro",
   "printer_name": "Dave Fano",

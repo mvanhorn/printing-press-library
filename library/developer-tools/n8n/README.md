@@ -1,8 +1,8 @@
 # n8n CLI
 
-**Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.**
+**Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.**
 
-Manage workflows, executions, credentials, data tables, projects, and more on any self-hosted or cloud n8n instance. Sync once and get offline search, failure triage with 'executions failures', cross-workflow usage lookups with 'workflows uses', and node-level diffs between instances with 'workflows diff'.
+Manage workflows, executions, credentials, data tables, projects, and more on any self-hosted or cloud n8n instance. Reads go straight to the live API and write no local mirror. Compare workflows node by node across instances with 'workflows diff'.
 
 Learn more at [n8n](https://n8n.io).
 
@@ -135,12 +135,147 @@ n8n-pp-cli doctor --dry-run
 # Confirm the API key works and see your workflows
 n8n-pp-cli workflows list --agent --select data.id,data.name,data.active
 
-# Build the local mirror the cross-workflow commands read from
-n8n-pp-cli sync --resources workflows,executions,credentials --since 7d
+# See the latest failed executions, live
+n8n-pp-cli executions list --status error --limit 5 --agent --select id,workflowId,status,startedAt
 
-# See what broke recently, grouped by workflow and node
-n8n-pp-cli executions failures --since 24h
+```
 
+## Read-Only Troubleshooting Quickstart
+
+Tested against `n8n-pp-cli 2026.10.2` (OpenAPI `1.1.1` / n8n `2.44.4` spec; commands and flags also verified on `2026.10.1`). Examples below use fictional IDs against `https://n8n.example.com` and are strictly read-only: do not automatically rerun executions or write back to n8n during triage.
+
+### Check exit status before parsing stdout
+
+Never pipe `n8n-pp-cli` directly into a JSON parser before checking its exit code:
+
+- **Command or request failure (non-zero exit):** Stop immediately and read stderr; do not invoke the parser. Exit codes are `2` (usage, unknown flag, or unmatched `--select`), `3` (404 not found), `4` (401/403 auth), `5` (API/transport error), `7` (429 rate limit), and `10` (config error). Flag-parsing errors write nothing to stdout, whereas missing-argument errors under `--json`/`--agent`, unmatched `--select` filters, and API errors can still write JSON to stdout (`{"code": <n>, "error": "..."}`, a usage error object, or the unfiltered response) while exiting non-zero — ignore stdout after any non-zero exit.
+- **Valid empty result (exit `0`):** The JSON provenance envelope parses cleanly and its expected container is empty (for example, `"results": []` for list endpoints).
+- **Parse error or unexpected JSON shape (exit `0`, parser fails):** Stdout is not valid JSON or does not match the expected `.results` type/fields.
+
+Collection commands unwrap the n8n API's `data` array into `.results`, so `--select` targets item fields directly (for example, `id,name`, not `data.id`).
+
+### 1. List a few data-table rows
+
+The row-listing subcommand is `list-data-table` (alias `get`), not `list`. Use `--json --no-input --no-color` to keep custom columns on wide tables (`--agent` enables `--compact`, which trims wide rows to `id`, `createdAt`, and `updatedAt` unless you also pass `--select`).
+
+Expected JSON shape (`results` is `[]` when the table is empty):
+
+```json
+{
+  "meta": { "source": "live" },
+  "results": [
+    {
+      "id": 1,
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "updatedAt": "2026-01-15T10:05:00.000Z",
+      "slug": "welcome-guide",
+      "status": "published"
+    }
+  ]
+}
+```
+
+```bash
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+n8n-pp-cli data-tables rows list-data-table dtDemo0000000001 --limit 5 --json --no-input --no-color >"$tmp" || exit "$?"
+
+jq -er '
+  if (.results | type) != "array" then
+    error("unexpected JSON shape: expected .results array")
+  elif (.results | length) == 0 then
+    "empty: 0 rows"
+  else
+    .results
+  end
+' "$tmp"
+```
+
+### 2. Inspect workflow metadata without unnecessary payload
+
+Pass `--exclude-pinned-data true` and `--select` to omit pinned test payloads, node parameters, and connection graphs. To find a workflow ID first without heavy payloads, run `n8n-pp-cli workflows list --limit 5 --exclude-pinned-data true --data-source live --agent --select id,name,active,updatedAt`.
+
+Expected JSON shape (`nodes` is `[]` on a workflow with no nodes):
+
+```json
+{
+  "meta": { "source": "live" },
+  "results": {
+    "id": "wfDemo0000000001",
+    "name": "Example Sync Workflow",
+    "active": true,
+    "updatedAt": "2026-01-15T09:30:00.000Z",
+    "nodes": [
+      { "name": "Schedule Trigger", "type": "n8n-nodes-base.scheduleTrigger" }
+    ]
+  }
+}
+```
+
+```bash
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+n8n-pp-cli workflows get wfDemo0000000001 --exclude-pinned-data true --data-source live --agent --select id,name,active,updatedAt,nodes.name,nodes.type >"$tmp" || exit "$?"
+
+jq -er '
+  if (.results | type) != "object" or (.results.id | type) != "string" or (.results.name | type) != "string" then
+    error("unexpected JSON shape: expected workflow object in .results")
+  elif ((.results.nodes // []) | length) == 0 then
+    {id: .results.id, name: .results.name, active: .results.active, updatedAt: .results.updatedAt, nodeCount: 0}
+  else
+    {id: .results.id, name: .results.name, active: .results.active, updatedAt: .results.updatedAt, nodes: .results.nodes}
+  end
+' "$tmp"
+```
+
+### 3. Inspect a single failed execution
+
+To locate the most recent failed execution ID without triggering retries, run `n8n-pp-cli executions list --status error --limit 1 --data-source live --agent --select id,workflowId,status,startedAt,stoppedAt` (`results` is `[]` when none match). Then inspect that single execution with `--include-data true` and `--select` to return only summary fields and the failing node/message rather than full node `runData`.
+
+Expected JSON shape (`data.resultData` may be `{}` if no structured error object was recorded):
+
+```json
+{
+  "meta": { "source": "live" },
+  "results": {
+    "id": "9001",
+    "workflowId": "wfDemo0000000001",
+    "status": "error",
+    "startedAt": "2026-01-15T12:00:00.000Z",
+    "stoppedAt": "2026-01-15T12:00:03.000Z",
+    "data": {
+      "resultData": {
+        "lastNodeExecuted": "Fetch Rows",
+        "error": { "message": "The service received too many requests from you" }
+      }
+    }
+  }
+}
+```
+
+```bash
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+n8n-pp-cli executions get 9001 --include-data true --data-source live --agent --select id,workflowId,status,startedAt,stoppedAt,data.resultData.lastNodeExecuted,data.resultData.error.message >"$tmp" || exit "$?"
+
+jq -er '
+  if (.results | type) != "object" or (.results.id == null) or (.results.status | type) != "string" then
+    error("unexpected JSON shape: expected execution object in .results")
+  else
+    {
+      id: .results.id,
+      workflowId: .results.workflowId,
+      status: .results.status,
+      startedAt: .results.startedAt,
+      stoppedAt: .results.stoppedAt,
+      lastNodeExecuted: (.results.data.resultData.lastNodeExecuted // null),
+      errorMessage: (.results.data.resultData.error.message // null)
+    }
+  end
+' "$tmp"
 ```
 
 ## Unique Features
@@ -582,7 +717,7 @@ Operations about workflows
 - **`n8n-pp-cli executions wait`** - Block until an execution finishes and exit non-zero if it failed, with the failing node and message.
 - **`n8n-pp-cli credentials usage`** - List unused credentials, credentials many workflows depend on, and workflow references to credentials that no longer exist.
 
-The local-store commands (`workflows uses`, `workflows stale`, `credentials usage`, `executions failures`) read the synced mirror: run `n8n-pp-cli sync --resources workflows,executions,credentials` first.
+`sync`, `search`, `analytics`, `workflows uses`, `workflows stale`, `credentials usage`, and `executions failures` use an optional local SQLite mirror. Nothing creates or refreshes it by default. Mirroring execution history can take many gigabytes, so do not run `sync` for routine work; use the live recipes instead. Build a mirror only when the user asks for offline or bulk analysis, then pass `--data-source local`. See the Recipes section of `SKILL.md` for the live equivalents.
 
 
 ### Self-learning loop
@@ -633,7 +768,7 @@ This CLI is designed for AI agent consumption:
 - **Explicit retries** - add `--idempotent` to create retries and add `--ignore-missing` to delete retries when a no-op success is acceptable
 - **Explicit confirmation** - `--agent` does not imply `--yes`; pass `--yes` separately only after the target, arguments, and side effects are clear
 - **Piped input** - write commands can accept structured input when their help lists `--stdin`
-- **Offline-friendly** - sync/search commands can use the local SQLite store when available
+- **Live by default** - reads call the API and write no local mirror; the mirror is opt-in
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
 Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `6` partial failure, `7` rate limited, `10` config error.
@@ -642,11 +777,11 @@ Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API
 
 ## Freshness
 
-This CLI owns bounded freshness for registered store-backed read command paths. In `--data-source auto` mode, covered commands check the local SQLite store before serving results; stale or missing resources trigger a bounded refresh, and refresh failures fall back to the existing local data with a warning. `--data-source local` never refreshes, and `--data-source live` reads the API without mutating the local store.
+Reads default to `--data-source live`: they call the API and never create, refresh, or write the local mirror. The mirror is opt-in. `--data-source auto` also calls the API, but refreshes stale mirrored resources first, stores what it reads, and falls back to the mirror when the API is unreachable. `--data-source local` reads only data you already synced.
 
-Set `N8N_NO_AUTO_REFRESH=1` to disable the pre-read freshness hook while preserving the selected data source.
+Set `N8N_NO_AUTO_REFRESH=1` to skip the refresh in `auto` mode.
 
-Covered command paths:
+Paths `auto` mode may refresh:
 - `n8n-pp-cli community-packages`
 - `n8n-pp-cli credential-type-policies`
 - `n8n-pp-cli credentials`
@@ -722,7 +857,7 @@ If you use agentcookie to sync secrets across machines, this CLI auto-adopts age
 - **401 Unauthorized** — Set N8N_API_KEY to a key from Settings > n8n API on the same instance as N8N_BASE_URL
 - **404 on every request** — N8N_BASE_URL must end in /api/v1 (for example https://n8n.example.com/api/v1); or set N8N_URL to the bare instance root and /api/v1 is added for you
 - **403 with a license message** — That resource needs an n8n Enterprise or Pro license; use the community-edition resources instead
-- **workflows uses, workflows stale, credentials usage, or executions failures returns nothing** — Run n8n-pp-cli sync --resources workflows,executions,credentials first
+- **workflows uses, workflows stale, credentials usage, or executions failures rejects `live`** — These read the opt-in local mirror. Use the live recipes in `SKILL.md`, or pass `--data-source local` if you already synced
 
 ## Sources & Inspiration
 

@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "facts-taxonomy-defaults-to-us-gaap",
+  "applied_at": "2026-12-09",
+  "base_run_id": "20260511-180534",
+  "base_printing_press_version": "4.2.2",
+  "summary": "facts get and facts frame default --taxonomy to us-gaap, the same default cross-section uses; only an explicitly empty value is rejected.",
+  "reason": "The spec marks taxonomy as a required path parameter with no default, so the generated commands failed with a usage error when it was omitted. With stderr redirected in a script that error reads as an empty result, and it was inconsistent with cross-section.",
+  "files": [
+    "internal/cli/facts_get.go",
+    "internal/cli/facts_frame.go",
+    "internal/cli/facts_taxonomy_default_test.go"
+  ]
+}

@@ -5,6 +5,12 @@
   "api_name": "airbyte-admin",
   "display_name": "Airbyte Admin",
   "cli_name": "airbyte-admin-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "sdhilip200",
   "printer": "sdhilip200",
   "printer_name": "Dhilip Subramanian",

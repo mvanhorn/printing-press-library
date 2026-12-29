@@ -97,6 +97,7 @@ func newNovelPayeesProfileCmd(flags *rootFlags) *cobra.Command {
 		// request (which gracefully returns zero transactions) instead of
 		// being skipped for lacking required positional input.
 		Annotations: map[string]string{
+			"pp:data-source":         "live",
 			"mcp:read-only":          "true",
 			"pp:no-error-path-probe": "true",
 			"pp:happy-args":          "<payee-id>=00000000-0000-0000-0000-000000000000",
@@ -123,6 +124,7 @@ func newNovelPayeesProfileCmd(flags *rootFlags) *cobra.Command {
 
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
+			flagPlan = resolvePlanID(flagPlan)
 
 			c, err := flags.newClient()
 			if err != nil {
@@ -136,11 +138,11 @@ func newNovelPayeesProfileCmd(flags *rootFlags) *cobra.Command {
 			params := map[string]string{"since_date": sinceDate}
 			raw, err := c.GetWithHeadersNoCache(ctx, path, params, nil)
 			if err != nil {
-				return classifyAPIError(err, flags)
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 
 			var envelope ynabPayeeTransactionsEnvelope
-			if err := json.Unmarshal(raw, &envelope); err != nil {
+			if err := json.Unmarshal(ynabAsEnvelope(raw), &envelope); err != nil {
 				return fmt.Errorf("parsing transactions response: %w", err)
 			}
 

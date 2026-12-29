@@ -3,7 +3,7 @@
 schema_version = 2
 name = "ynab-pp-cli"
 display_name = "YNAB"
-description = "Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual."
+description = "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box."
 project_kind = "cli"
 
 [secrets.file]
@@ -14,4 +14,3 @@ default = false
 
 [sync.keys]
 YNAB_API_TOKEN = true
-YNAB_ENDPOINTS_TOKEN = true

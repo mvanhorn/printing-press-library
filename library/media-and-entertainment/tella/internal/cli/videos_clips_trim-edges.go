@@ -50,6 +50,7 @@ func newVideosClipsTrimEdgesCmd(flags *rootFlags) *cobra.Command {
 			// Read path needs real data under --dry-run; gate the POSTs
 			// ourselves below.
 			c.DryRun = false
+			c.NoCache = true
 
 			clipDurationMs, err := fetchClipDurationMs(cmd.Context(), c, videoID, clipID)
 			if err != nil {
@@ -97,26 +98,33 @@ func newVideosClipsTrimEdgesCmd(flags *rootFlags) *cobra.Command {
 				Error  string `json:"error,omitempty"`
 			}
 			applied := []appliedCut{}
-			succeeded, failed := 0, 0
-			for _, p := range planned {
-				_, status, postErr := c.Post(cmd.Context(),
-					fmt.Sprintf("/v1/videos/%s/clips/%s/cut", videoID, clipID),
-					map[string]any{"fromMs": p.FromMs, "toMs": p.ToMs},
-				)
-				ac := appliedCut{FromMs: p.FromMs, ToMs: p.ToMs, Reason: p.Reason}
-				if postErr != nil {
-					failed++
-					ac.Error = postErr.Error()
-				} else {
-					succeeded++
-					ac.Status = status
+			succeeded := 0
+			var report seamReport
+			if len(planned) > 0 {
+				var cuts []cleanRange
+				for _, p := range planned {
+					cuts = append(cuts, cleanRange{FromMs: p.FromMs, ToMs: p.ToMs})
 				}
-				applied = append(applied, ac)
+				var edit cutEdit
+				raw, status, postErr := edit.post(cmd.Context(), c, videoID, clipID, "cut", map[string]any{"cuts": mergeCleanRanges(cuts)})
+				if postErr != nil {
+					return classifyAPIError(cmd.OutOrStdout(), postErr, flags)
+				}
+				result["snapshot"] = edit.path
+				report.add(clipID, raw)
+				for _, p := range planned {
+					applied = append(applied, appliedCut{FromMs: p.FromMs, ToMs: p.ToMs, Reason: p.Reason, Status: status})
+				}
+				succeeded = len(planned)
 			}
 			result["applied"] = true
 			result["applied_ops"] = succeeded
-			result["failed_ops"] = failed
+			result["failed_ops"] = 0
 			result["cuts"] = applied
+			if len(report) > 0 {
+				result["seams"] = report[0].Seams
+				report.warn(cmd, flags)
+			}
 			return printJSONFiltered(cmd.OutOrStdout(), result, flags)
 		},
 	}

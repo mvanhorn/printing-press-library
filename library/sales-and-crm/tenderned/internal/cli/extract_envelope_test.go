@@ -51,7 +51,7 @@ func TestExtractSingleObjectArraySibling(t *testing.T) {
 		{
 			name: "single object array with null sibling",
 			envelope: map[string]json.RawMessage{
-				"results":  mustRaw(`[{"id":"r-1"}]`),
+				"results": mustRaw(`[{"id":"r-1"}]`),
 				"next":    mustRaw(`null`),
 			},
 			wantOK:  true,

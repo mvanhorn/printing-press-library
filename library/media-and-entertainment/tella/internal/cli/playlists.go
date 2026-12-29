@@ -22,6 +22,7 @@ func newPlaylistsCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newPlaylistsListCmd(flags))
 	cmd.AddCommand(newPlaylistsUpdateCmd(flags))
 	cmd.AddCommand(newPlaylistsVideosCmd(flags))
+	cmd.AddCommand(newPlaylistsViewsCmd(flags))
 	cmd.AddCommand(newPlaylistsEditPassCmd(flags))
 	return cmd
 }

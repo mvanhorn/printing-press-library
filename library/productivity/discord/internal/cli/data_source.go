@@ -235,7 +235,10 @@ func resolvePaginatedReadWithStrategyAndJSONGuard(ctx context.Context, c *client
 	if err := validateDataSourceStrategy(flags, strategy); err != nil {
 		return nil, DataProvenance{}, err
 	}
-	if flags != nil && flags.dryRun {
+	// Snowflake lists keep --all on dry runs so the preview applies the same
+	// cursor checks and seed as a real walk; the pager stops after the first
+	// (dry-run) request.
+	if flags != nil && flags.dryRun && paginationType != paginationTypeSnowflake {
 		fetchAll = false
 	}
 	if strategy == "local" {

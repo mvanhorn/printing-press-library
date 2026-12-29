@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "digg",
   "cli_name": "digg-pp-cli",
-  "version": "2026.11.2",
-  "released_at": "2026-11-21T22:08:52Z",
-  "source_commit": "e57f35cbc2b992304b6feb17aad35e3bfb021c87",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "854573484be22d83b46f3db91f429be1dbeedad6",
   "printing_press_version": "4.0.6",
   "run_id": "20260508-234057",
   "changes": [
     {
-      "title": "feat(digg): feed pages Digg's feed as resumable JSON lines",
-      "pr": 2480,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2480",
-      "commit": "e57f35cbc2b992304b6feb17aad35e3bfb021c87"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (media-and-entertainment)",
+      "pr": 2660,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2660",
+      "commit": "854573484be22d83b46f3db91f429be1dbeedad6"
     }
   ]
 }

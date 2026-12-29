@@ -23,7 +23,7 @@ import (
 )
 
 // version preserved from published library on reprint; post-merge workflow stamps next release.
-var version = "2026.9.1"
+var version = "2026.12.1"
 
 type rootFlags struct {
 	asJSON     bool

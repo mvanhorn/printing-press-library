@@ -149,7 +149,7 @@ func Text(n *html.Node) string {
 		}
 		return true
 	})
-	return cliutil.CleanText(sb.String())
+	return strings.Join(strings.Fields(cliutil.CleanText(sb.String())), " ")
 }
 
 // FirstByTag returns the first child (or descendant) element of given tag, or nil.

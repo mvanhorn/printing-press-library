@@ -36,7 +36,7 @@ func newVideosTimelineCmd(flags *rootFlags) *cobra.Command {
 				}
 				return printLessonTimeline(cmd, timeline)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), jsonRawToAny(data), flags)
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), data, flags, map[string]any{"source": "live"})
 		},
 	}
 	cmd.Flags().StringVar(&include, "include", "", "Comma-separated details: all, settings, chapters, cuts, layouts, zooms, transcript, words, and other timeline resources")

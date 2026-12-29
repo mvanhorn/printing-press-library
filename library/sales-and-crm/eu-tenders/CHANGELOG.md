@@ -2,6 +2,14 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-23
+
+- fix(eu-tenders): suggest raising a cap only when a cap ended the sync (#2705).
+
+## 2026.12.1 - 2026-12-22
+
+- fix(eu-tenders): stop sync from missing notices while paging (#2700).
+
 ## 2026.10.1 - 2026-10-06
 
 - feat(eu-tenders): add eu-tenders (#2270).

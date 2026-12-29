@@ -202,7 +202,7 @@ func newWatchlistItemsCmd(flags *rootFlags) *cobra.Command {
 	return cmd
 }
 
-func loadCIKWatchlist(filePath, csv string) ([]string, error) {
+func loadCIKWatchlist(filePath, csv string) (result []string, resultErr error) {
 	ciks := []string{}
 	for _, raw := range parseCSV(csv) {
 		p, err := padCIK(raw)
@@ -216,7 +216,7 @@ func loadCIKWatchlist(filePath, csv string) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("opening watchlist %q: %w", filePath, err)
 		}
-		defer f.Close()
+		defer closeInto(f, &resultErr)
 		sc := bufio.NewScanner(f)
 		for sc.Scan() {
 			line := strings.TrimSpace(sc.Text())
@@ -285,9 +285,11 @@ func newInsiderClusterCmd(flags *rootFlags) *cobra.Command {
 			// lands, fail loudly to stderr so users don't silently get
 			// unfiltered results.
 			if code != "" {
-				fmt.Fprintf(cmd.ErrOrStderr(),
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(),
 					"warning: --code=%s is not applied in v1 (Form 4 XML fetching not implemented); results are unfiltered by transaction code.\n",
-					code)
+					code); err != nil {
+					return err
+				}
 			}
 			sinceTime, err := parseSince(since, now)
 			if err != nil {
@@ -303,9 +305,11 @@ func newInsiderClusterCmd(flags *rootFlags) *cobra.Command {
 			windowHours := now.Sub(withinDuration).Hours()
 			windowDays := int(windowHours / 24)
 			if windowDays < 1 {
-				fmt.Fprintf(cmd.ErrOrStderr(),
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(),
 					"warning: --within=%s parses to %.1fh (< 24h); rounding up to 1 day for the clustering window.\n",
-					within, windowHours)
+					within, windowHours); err != nil {
+					return err
+				}
 				windowDays = 1
 			}
 			// PATCH(greptile P1): delegate paginated EFTS fetch to the shared
@@ -320,9 +324,11 @@ func newInsiderClusterCmd(flags *rootFlags) *cobra.Command {
 				return classifyAPIError(err, flags)
 			}
 			if truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(),
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(),
 					"warning: insider-cluster fetched %d of %d available Form 4 filings in --since=%s; clustering may omit issuers. Narrow --since to reduce truncation.\n",
-					len(hits), totalAvailable, since)
+					len(hits), totalAvailable, since); err != nil {
+					return err
+				}
 			}
 			// Group filings by issuer. EFTS Form 4 returns one row per filing
 			// with `ciks` listing every CIK on the filing (issuer + every
@@ -498,7 +504,9 @@ func newWatchCmd(flags *rootFlags) *cobra.Command {
 			}
 			// Verify-env safety: in mock test mode, do not actually poll.
 			if isVerifyEnv() {
-				fmt.Fprintln(cmd.OutOrStdout(), `{"watch":"would poll Atom feed","verify_env":true}`)
+				if _, err := fmt.Fprintln(cmd.OutOrStdout(), `{"watch":"would poll Atom feed","verify_env":true}`); err != nil {
+					return err
+				}
 				return nil
 			}
 			c, err := flags.newClient()
@@ -597,7 +605,9 @@ func newWatchCmd(flags *rootFlags) *cobra.Command {
 						continue
 					}
 					out, _ := json.Marshal(e)
-					fmt.Fprintln(cmd.OutOrStdout(), string(out))
+					if _, err := fmt.Fprintln(cmd.OutOrStdout(), string(out)); err != nil {
+						return err
+					}
 					emitted++
 					batchMatches++
 				}
@@ -610,7 +620,9 @@ func newWatchCmd(flags *rootFlags) *cobra.Command {
 							"polled_at": time.Now().UTC().Format(time.RFC3339),
 							"note":      "no entries matched the filters in this poll",
 						})
-						fmt.Fprintln(cmd.OutOrStdout(), string(summary))
+						if _, err := fmt.Fprintln(cmd.OutOrStdout(), string(summary)); err != nil {
+							return err
+						}
 					}
 					return nil
 				}
@@ -691,9 +703,11 @@ func newIndustryBenchCmd(flags *rootFlags) *cobra.Command {
 			// lands, fail loudly to stderr so users don't silently get
 			// frame-wide percentiles when they asked for an SIC slice.
 			if sicCSV != "" {
-				fmt.Fprintf(cmd.ErrOrStderr(),
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(),
 					"warning: --sic=%s is not applied in v1 (XBRL frame does not include SIC; per-CIK lookup is too costly); results span the entire frame.\n",
-					sicCSV)
+					sicCSV); err != nil {
+					return err
+				}
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -1071,9 +1085,11 @@ func newRestatementsCmd(flags *rootFlags) *cobra.Command {
 					fmt.Sprintf("8-K non-reliance (%d of %d)", len(eightK), eightKTotal))
 			}
 			if len(truncatedForms) > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(),
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(),
 					"warning: restatements truncated EFTS results for [%s] in --since=%s; results may omit filings. Narrow --since to reduce truncation.\n",
-					strings.Join(truncatedForms, ", "), since)
+					strings.Join(truncatedForms, ", "), since); err != nil {
+					return err
+				}
 			}
 			sort.SliceStable(rows, func(i, j int) bool {
 				di, _ := rows[i]["file_date"].(string)
@@ -1167,9 +1183,11 @@ func newLateFilersCmd(flags *rootFlags) *cobra.Command {
 				rows = append(rows, hitToRow(h, "late_filing_notice"))
 			}
 			if truncated {
-				fmt.Fprintf(cmd.ErrOrStderr(),
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(),
 					"warning: late-filers fetched %d of %d available NT filings in --since=%s; results may omit filings. Narrow --since to reduce truncation.\n",
-					len(fetched), totalAvailable, since)
+					len(fetched), totalAvailable, since); err != nil {
+					return err
+				}
 			}
 			sort.SliceStable(rows, func(i, j int) bool {
 				di, _ := rows[i]["file_date"].(string)

@@ -47,7 +47,7 @@ emits ndjson for meetings where the slug is missing.`,
 			for _, id := range ids {
 				d := c.DocumentByID(id)
 				var panels map[string]string
-				if ierr == nil {
+				if ierr == nil && !granola.IsPublicNoteID(id) {
 					panels, _ = ic.GetDocumentPanels(id)
 				}
 				if _, has := panels[slug]; has {

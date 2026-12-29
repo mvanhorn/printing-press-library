@@ -7,6 +7,7 @@ OfferUp's web scrapers all dump a one-shot listing array and forget it. This CLI
 Learn more at [OfferUp](https://offerup.com).
 
 Created by [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

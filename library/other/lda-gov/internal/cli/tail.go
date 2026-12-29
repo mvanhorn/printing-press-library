@@ -77,12 +77,16 @@ native streaming instead of polling.`,
 			enc := json.NewEncoder(os.Stdout)
 
 			if follow {
-				fmt.Fprintf(os.Stderr, "Tailing %s every %s (Ctrl+C to stop)\n", resource, interval)
+				if _, err := fmt.Fprintf(os.Stderr, "Tailing %s every %s (Ctrl+C to stop)\n", resource, interval); err != nil {
+					return err
+				}
 			}
 
 			// Initial fetch
 			if err := fetchAndEmit(cmd.Context(), c, path, enc); err != nil {
-				fmt.Fprintf(os.Stderr, "warning: initial fetch failed: %v\n", err)
+				if _, err := fmt.Fprintf(os.Stderr, "warning: initial fetch failed: %v\n", err); err != nil {
+					return err
+				}
 			}
 			if !follow {
 				return nil
@@ -94,11 +98,15 @@ native streaming instead of polling.`,
 			for {
 				select {
 				case <-sig:
-					fmt.Fprintln(os.Stderr, "\nShutting down gracefully...")
+					if _, err := fmt.Fprintln(os.Stderr, "\nShutting down gracefully..."); err != nil {
+						return err
+					}
 					return nil
 				case <-ticker.C:
 					if err := fetchAndEmit(cmd.Context(), c, path, enc); err != nil {
-						fmt.Fprintf(os.Stderr, "warning: poll failed: %v\n", err)
+						if _, err := fmt.Fprintf(os.Stderr, "warning: poll failed: %v\n", err); err != nil {
+							return err
+						}
 					}
 				}
 			}

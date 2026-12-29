@@ -116,5 +116,7 @@ func newTellaPublicAnalyticsPromotedCmd(flags *rootFlags) *cobra.Command {
 
 	// Wire sibling endpoints and sub-resources as subcommands
 
+	cmd.AddCommand(newTellaPublicAnalyticsGetWorkspaceCmd(flags))
+	cmd.AddCommand(newTellaPublicAnalyticsListWorkspaceViewsCmd(flags))
 	return cmd
 }

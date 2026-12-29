@@ -7,6 +7,7 @@ craigslist-pp-cli wraps Craigslist's own undocumented JSON endpoints (sapi, rapi
 Learn more at [Craigslist](https://www.craigslist.org).
 
 Created by [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

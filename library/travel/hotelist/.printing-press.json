@@ -9,6 +9,12 @@
     "handle": "dbryson",
     "name": "David Bryson"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "dbryson",
   "printer": "dbryson",
   "printer_name": "David Bryson",

@@ -18,6 +18,7 @@ func newVideosExportsVideoCmd(flags *rootFlags) *cobra.Command {
 	var bodyGranularity string
 	var bodyResolution string
 	var bodySpeed string
+	var bodySpeedUpMusic bool
 	var bodySubtitles bool
 	var stdinBody bool
 
@@ -82,6 +83,9 @@ func newVideosExportsVideoCmd(flags *rootFlags) *cobra.Command {
 				}
 				if cmd.Flags().Changed("speed") || bodySpeed != "" {
 					bodyMap["speed"] = bodySpeed
+				}
+				if cmd.Flags().Changed("speed-up-music") {
+					bodyMap["speedUpMusic"] = bodySpeedUpMusic
 				}
 				if cmd.Flags().Changed("subtitles") {
 					bodyMap["subtitles"] = bodySubtitles
@@ -245,6 +249,7 @@ func newVideosExportsVideoCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyGranularity, "granularity", "", "Export granularity: video (full video), clips (one composed file per clip)")
 	cmd.Flags().StringVar(&bodyResolution, "resolution", "", "Export resolution. Default is 1080p. 4K requires the video creator's paid plan and is not available during a free trial.")
 	cmd.Flags().StringVar(&bodySpeed, "speed", "", "Playback speed multiplier.")
+	cmd.Flags().BoolVar(&bodySpeedUpMusic, "speed-up-music", false, "Play background music at the export's speed too. By default a sped-up or slowed-down export keeps its music at 1x.")
 	cmd.Flags().BoolVar(&bodySubtitles, "subtitles", false, "Burn subtitles into the video")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 

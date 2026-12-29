@@ -64,7 +64,7 @@ func TestWorkflowsUsesBehavior(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cmd := RootCmd()
-			args := append(append([]string{}, tc.args...), "--db", dbPath, "--json")
+			args := append(append([]string{}, tc.args...), "--data-source", "local", "--db", dbPath, "--json")
 			cmd.SetArgs(args)
 			var out bytes.Buffer
 			cmd.SetOut(&out)

@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "substack-reader",
   "cli_name": "substack-reader-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-28T18:24:18Z",
-  "source_commit": "8c0f67abd91d1c7c94707a743bcf55dde1d97a05",
+  "version": "2026.12.1",
+  "released_at": "2026-12-24T09:53:47Z",
+  "source_commit": "4afc8ebdfca626ebca13a6964bbeb909b7819707",
   "printing_press_version": "4.34.2",
   "run_id": "20261028-125048-1717acec",
   "changes": [
     {
-      "title": "feat(substack-reader): reprint on press 4.34.2: Markdown bodies, paced batch reads, read keeps the corpus",
-      "pr": 2393,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2393",
-      "commit": "8c0f67abd91d1c7c94707a743bcf55dde1d97a05"
+      "title": "fix(substack-reader): page the archive by cursor",
+      "pr": 2706,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2706",
+      "commit": "4afc8ebdfca626ebca13a6964bbeb909b7819707"
     }
   ]
 }

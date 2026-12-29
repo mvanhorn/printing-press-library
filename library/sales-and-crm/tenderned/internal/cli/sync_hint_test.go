@@ -6,13 +6,14 @@ package cli
 import (
 	"bytes"
 	"context"
+	"io"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/spf13/cobra"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/store"
+	"github.com/spf13/cobra"
 )
 
 func newSyncHintTestStore(t *testing.T) *store.Store {
@@ -21,7 +22,7 @@ func newSyncHintTestStore(t *testing.T) *store.Store {
 	if err != nil {
 		t.Fatalf("open store: %v", err)
 	}
-	t.Cleanup(func() { db.Close() })
+	t.Cleanup(func() { closeTestResource(t, db) })
 	return db
 }
 
@@ -171,5 +172,12 @@ func TestHintIfStale_ResourceFilterUsesRequestedResource(t *testing.T) {
 	}
 	if got := stderr.String(); !strings.Contains(got, "has not been synced yet") {
 		t.Fatalf("stderr = %q, want unsynced comments hint", got)
+	}
+}
+
+func closeTestResource(t *testing.T, closer io.Closer) {
+	t.Helper()
+	if err := closer.Close(); err != nil {
+		t.Errorf("closing test resource: %v", err)
 	}
 }

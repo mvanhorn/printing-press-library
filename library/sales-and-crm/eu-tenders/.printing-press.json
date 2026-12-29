@@ -9,6 +9,12 @@
     "handle": "m91michel",
     "name": "Mathias Michel"
   },
+  "contributors": [
+    {
+      "handle": "imssurya",
+      "name": "Suryaprakash"
+    }
+  ],
   "owner": "mathias-michel",
   "printer": "m91michel",
   "printer_name": "Mathias Michel",

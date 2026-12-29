@@ -3371,6 +3371,7 @@ func isCompactMarkerValue(value any) bool {
 // and nested documents stay on the frequency and gravity rules.
 func compactListFields(items []map[string]any, keep []string, documentedFields ...map[string]bool) json.RawMessage {
 	keepFields := map[string]bool{
+		"seams": true, "clip_id": true, "operation": true, "timeMs": true, "issues": true, "wordBefore": true, "wordAfter": true, "trimToPauseBefore": true, "trimToPauseAfter": true,
 		// Identity
 		"id": true, "name": true, "title": true, "identifier": true,
 		"code": true, "slug": true, "key": true,

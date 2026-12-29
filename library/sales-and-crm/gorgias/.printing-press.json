@@ -7,6 +7,12 @@
   "description": "Gorgias support CLI with offline sync, local search, read-only SQL, and MCP tools for agent-native support workflows.",
   "homepage": "https://www.gorgias.com",
   "cli_name": "gorgias-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "chrisyoungcooks",
   "printer": "chrisyoungcooks",
   "printer_name": "Chris Young",

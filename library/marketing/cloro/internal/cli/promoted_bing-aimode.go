@@ -23,7 +23,7 @@ func newBingAimodePromotedCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "bing-aimode",
 		Short:       "Extract structured data from Bing AI Mode: answer text, cited sources and citation pills",
-		Long:        "Extract structured data from Bing AI Mode: answer text, cited sources and citation pills.\n\nThe prompt can have a maximum of 3,500 characters after URL encoding, so fewer characters for non-Latin scripts. Costs 4 credits, plus 2 for a sync request and 2 for a US state.",
+		Long:        "Extract structured data from Bing AI Mode: answer text, cited sources and citation pills.\n\nThe prompt can have a maximum of 3,500 characters after URL encoding, so fewer characters for non-Latin scripts. Costs 4 credits, plus 2 for a US state.",
 		Example:     "  cloro-pp-cli bing-aimode --prompt \"best running shoes for flat feet\" --country US",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "bing-aimode.bing_aimode", "pp:method": "POST", "pp:path": "/v1/monitor/bing/aimode", "mcp:read-only": "true", "pp:requires-input": "true"},

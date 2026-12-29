@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "meetup-pp-mcp",
+  "display_name": "Meetup",
+  "version": "0.1.0",
+  "description": "Public read-only Meetup.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/meetup-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/meetup-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

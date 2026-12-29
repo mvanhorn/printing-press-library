@@ -48,3 +48,35 @@ func TestPersistProvvedimentiConservaTestoEMetadati(t *testing.T) {
 		t.Errorf("metadati persi: %+v", dopo.Meta)
 	}
 }
+
+// Una card senza ECLI non ha piu' nemmeno idprovv: prima la chiave era vuota,
+// lo store la scartava e corpus build scriveva tutte queste card nello stesso
+// file. Ora la chiave sono le coordinate del documento, la stessa nello store,
+// in watch run e nei nomi dei file.
+func TestCardSenzaECLIHaUnaChiaveStabile(t *testing.T) {
+	st, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+
+	a := gaclient.Provvedimento{Schema: "tar_na", Nrg: "202102978", NomeFile: "202106765_01.html", Snippet: "a"}
+	b := gaclient.Provvedimento{Schema: "tar_na", Nrg: "202102979", NomeFile: "202106766_01.html", Snippet: "b"}
+	if provID(a) == "" || provID(a) == provID(b) {
+		t.Fatalf("chiavi non distinte: %q %q", provID(a), provID(b))
+	}
+	if sanitizeFilename(provID(a)) == sanitizeFilename(provID(b)) {
+		t.Errorf("stesso nome di file per due card diverse: %q", sanitizeFilename(provID(a)))
+	}
+	persistProvvedimenti(st, []gaclient.Provvedimento{a, b})
+	for _, p := range []gaclient.Provvedimento{a, b} {
+		raw, err := st.Get("provvedimenti", provID(p))
+		if err != nil || len(raw) == 0 {
+			t.Fatalf("card %q assente dallo store: %v", provID(p), err)
+		}
+		var got gaclient.Provvedimento
+		if err := json.Unmarshal(raw, &got); err != nil || got.Snippet != p.Snippet {
+			t.Errorf("card %q letta male: %+v", provID(p), got)
+		}
+	}
+}

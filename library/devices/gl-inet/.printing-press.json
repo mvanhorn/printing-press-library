@@ -8,6 +8,12 @@
     "handle": "paulbockewitz",
     "name": "Paul Bockewitz"
   },
+  "contributors": [
+    {
+      "handle": "kim-ip2location",
+      "name": "Kim Loong"
+    }
+  ],
   "description": "The first maintained CLI for GL.iNet travel routers — named config profiles, travel macros, and version-aware diagnostics no other GL.iNet tool ships.",
   "homepage": "https://www.gl-inet.com",
   "display_name": "GL.iNet",

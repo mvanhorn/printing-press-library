@@ -4,11 +4,14 @@ package cli
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/productivity/granola/internal/client"
 	"github.com/mvanhorn/printing-press-library/library/productivity/granola/internal/granola"
 )
 
@@ -49,6 +52,9 @@ type apiHydrateOptions struct {
 	// transcript is by far the largest part of a note payload, so this exists
 	// for callers that only need metadata.
 	SkipTranscripts bool
+	// MaxLinks bounds how many notes left unlinked by older versions one run
+	// looks up; 0 means all of them. See linkOlderNotes.
+	MaxLinks int
 }
 
 // apiHydrateResult is the summary the sync-api command reports.
@@ -65,6 +71,7 @@ type apiHydrateResult struct {
 	Summaries   int
 	Events      int
 	Deleted     int
+	Merged      int // meetings that had one row per id and now have one
 	Warnings    []string
 	Duration    time.Duration
 
@@ -138,11 +145,8 @@ func runAPIHydrate(ctx context.Context, flags *rootFlags, opts apiHydrateOptions
 	var pending []granola.APINote
 	seenIDs := map[string]struct{}{}
 	listComplete := false
-	flush := func(flushCtx context.Context) error {
-		if len(pending) == 0 {
-			return nil
-		}
-		sres, syncErr := granola.SyncFromAPI(flushCtx, s.DB(), pending)
+	save := func(ctx context.Context, notes []granola.APINote, withoutTranscripts bool) error {
+		sres, err := granola.SyncFromAPIWithOptions(ctx, s.DB(), notes, granola.APISyncOptions{WithoutTranscripts: withoutTranscripts})
 		res.Meetings += sres.Meetings
 		res.Attendees += sres.Attendees
 		res.Segments += sres.Segments
@@ -150,6 +154,7 @@ func runAPIHydrate(ctx context.Context, flags *rootFlags, opts apiHydrateOptions
 		res.Memberships += sres.Memberships
 		res.Summaries += sres.Summaries
 		res.Events += sres.Events
+		res.Merged += sres.MergedDuplicates
 		res.UnparsedTimestamps += sres.UnparsedTimestamps
 		if sres.TimestampWarning != "" {
 			res.Warnings = append(res.Warnings, sres.TimestampWarning)
@@ -158,10 +163,17 @@ func runAPIHydrate(ctx context.Context, flags *rootFlags, opts apiHydrateOptions
 		if sres.PreservationWarning != "" {
 			res.Warnings = append(res.Warnings, sres.PreservationWarning)
 		}
-		if syncErr == nil {
-			pending = pending[:0]
+		return err
+	}
+	flush := func(flushCtx context.Context) error {
+		if len(pending) == 0 {
+			return nil
 		}
-		return syncErr
+		if err := save(flushCtx, pending, opts.SkipTranscripts); err != nil {
+			return err
+		}
+		pending = pending[:0]
+		return nil
 	}
 	flushBeforeAbort := func(cause error) error {
 		flushCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -244,8 +256,62 @@ func runAPIHydrate(ctx context.Context, flags *rootFlags, opts apiHydrateOptions
 		}
 		res.Deleted = deleted
 	}
+	if err := linkOlderNotes(ctx, c, s.DB(), opts.MaxLinks, save); err != nil {
+		res.Warnings = append(res.Warnings, err.Error())
+	}
 	res.Duration = time.Since(started)
 	return res, nil
+}
+
+// linkOlderNotes repairs stores written before a note was linked to its
+// document. There `sync` and `sync-api` left one row each for a meeting, and a
+// windowed run never lists the old notes again. Only the note's detail names
+// the document, so each one costs a request, without its transcript, once.
+//
+// A note the API refuses is not asked about again, or it would use up a place in
+// every bounded run; a full sync-api, which lists it, still links it. The run's
+// own notes are already saved, so the error returned is only worth a warning.
+func linkOlderNotes(ctx context.Context, c granola.APIGetter, db *sql.DB, limit int, save func(context.Context, []granola.APINote, bool) error) error {
+	ids, err := granola.UnlinkedNoteIDs(ctx, db, limit)
+	if err != nil {
+		return err
+	}
+	const maxFailures = 3
+	var refused, failed int
+	var lastErr error
+	for _, id := range ids {
+		note, err := granola.GetNoteContext(ctx, c, id, false)
+		if err == nil {
+			if err := save(ctx, []granola.APINote{*note}, true); err != nil {
+				return fmt.Errorf("link older note %s to its meeting: %w", id, err)
+			}
+			continue
+		}
+		status := 0
+		var httpErr *client.APIError
+		if errors.As(err, &httpErr) {
+			status = httpErr.StatusCode
+		}
+		runWide := status == http.StatusUnauthorized || status == http.StatusTooManyRequests || ctx.Err() != nil
+		if status >= 400 && status < 500 && !runWide {
+			if err := granola.MarkNoteUnlinkable(ctx, db, id); err != nil {
+				return err
+			}
+			if status != http.StatusNotFound {
+				refused, lastErr = refused+1, err
+			}
+			continue
+		}
+		failed, lastErr = failed+1, err
+		if runWide || failed == maxFailures {
+			break
+		}
+	}
+	if lastErr == nil {
+		return nil
+	}
+	return fmt.Errorf("could not link every older note to its meeting, so some meetings may still be listed twice "+
+		"(%d refused, %d failed); a full `granola-pp-cli sync-api`, without --since, tries again: %w", refused, failed, lastErr)
 }
 
 // skippableNoteError reports whether a per-note detail failure is a verdict
@@ -296,6 +362,9 @@ func writeAPIHydrateSummary(w io.Writer, res apiHydrateResult) error {
 		"summaries":           res.Summaries,
 		"calendar_events":     res.Events,
 		"deleted":             res.Deleted,
+	}
+	if res.Merged > 0 {
+		summary["merged_duplicates"] = res.Merged
 	}
 	if res.UnparsedTimestamps > 0 {
 		summary["unparsed_timestamps"] = res.UnparsedTimestamps

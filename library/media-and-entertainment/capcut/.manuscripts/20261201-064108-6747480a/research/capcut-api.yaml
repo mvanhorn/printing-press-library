@@ -1,0 +1,39 @@
+name: capcut
+description: "Search CapCut templates and prepare production inputs from the terminal"
+version: "0.1.0"
+category: media-and-entertainment
+base_url: https://www.capcut.com
+health_check_path: /.well-known/oauth-protected-resource/api/external_mcp
+http_transport: standard
+auth:
+  type: oauth2
+  header: Authorization
+  in: header
+  oauth2_grant: authorization_code
+  authorization_url: https://www.capcut.com/api/external_mcp/oauth/authorize
+  token_url: https://www.capcut.com/api/external_mcp/oauth/token
+  scopes: ["capcut:mcp"]
+mcp:
+  transport: [stdio]
+learn:
+  disabled: true
+# The CapCut Creation API uses MCP JSON-RPC over Streamable HTTP. The two
+# genuine REST-style metadata reads are generated; MCP commands use a Go MCP client.
+resources:
+  oauth:
+    description: Read CapCut's published OAuth metadata
+    endpoints:
+      resource:
+        method: GET
+        path: /.well-known/oauth-protected-resource/api/external_mcp
+        description: Show the CapCut OAuth resource and scopes
+        no_auth: true
+        response:
+          type: object
+      server:
+        method: GET
+        path: /.well-known/oauth-authorization-server/api/external_mcp/oauth
+        description: Show the CapCut OAuth server metadata
+        no_auth: true
+        response:
+          type: object

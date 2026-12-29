@@ -172,3 +172,87 @@ func (f *fakeTranscriptClient) GetDocumentTranscript(id string) ([]TranscriptSeg
 	}
 	return f.segs[id], nil
 }
+
+func TestHydrateTranscriptsStagedCommitsAtomicallyAndRepairsOrphans(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+
+	// Seed an existing meeting in SQLite (not present in the incremental delta)
+	// plus an orphaned transcript_fetch_state row claiming 42 segments when
+	// transcript_segments has 0 rows, and a legitimate empty-transcript row (0).
+	if _, err := db.ExecContext(ctx, `INSERT INTO meetings(id, title, created_at, updated_at, started_at, ended_at, transcript_available, row_source) VALUES
+		('orphan-1', 'Orphaned Meeting', '2026-12-10T19:00:00Z', '2026-12-10T19:30:00Z', '2026-12-10T19:00:00Z', '2026-12-10T19:30:00Z', 0, 'cache'),
+		('empty-1', 'No Recording', '2026-12-10T18:00:00Z', '2026-12-10T18:30:00Z', '2026-12-10T18:00:00Z', '2026-12-10T18:30:00Z', 0, 'cache')`); err != nil {
+		t.Fatalf("seed meetings: %v", err)
+	}
+	if err := EnsureTranscriptFetchState(ctx, db); err != nil {
+		t.Fatalf("EnsureTranscriptFetchState: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO transcript_fetch_state(meeting_id, fetched_at, segment_count) VALUES
+		('orphan-1', '2026-12-10T19:35:00Z', 42),
+		('empty-1', '2026-12-10T18:35:00Z', 0)`); err != nil {
+		t.Fatalf("seed transcript_fetch_state: %v", err)
+	}
+
+	repaired, err := RepairOrphanedTranscriptFetchState(ctx, db)
+	if err != nil {
+		t.Fatalf("RepairOrphanedTranscriptFetchState: %v", err)
+	}
+	if repaired != 1 {
+		t.Fatalf("repaired = %d, want 1 (orphan-1 only)", repaired)
+	}
+
+	// Incremental delta contains only 'new-1'; 'orphan-1' lives only in SQLite.
+	cache := &Cache{
+		Documents: map[string]Document{
+			"new-1": {ID: "new-1", Title: "Brand New", CreatedAt: "2026-12-11T18:00:00Z", UpdatedAt: "2026-12-11T18:30:00Z"},
+		},
+	}
+	client := newFakeTranscriptClient(map[string][]TranscriptSegment{
+		"new-1":    {{Text: "hello new", Source: "microphone"}},
+		"orphan-1": {{Text: "recovered segment", Source: "system"}},
+	})
+
+	res, staged, err := HydrateTranscriptsFromAPIStaged(ctx, db, cache, client, 10, true)
+	if err != nil {
+		t.Fatalf("HydrateTranscriptsFromAPIStaged: %v", err)
+	}
+	if res.Fetched != 2 || res.WithSegments != 2 {
+		t.Fatalf("got fetched=%d withSegments=%d, want 2/2", res.Fetched, res.WithSegments)
+	}
+	// Crucial invariant: staged mode MUST NOT commit transcript_fetch_state yet.
+	attemptedBefore, err := transcriptAttemptedIDs(ctx, db)
+	if err != nil {
+		t.Fatalf("transcriptAttemptedIDs before commit: %v", err)
+	}
+	if attemptedBefore["new-1"] || attemptedBefore["orphan-1"] {
+		t.Fatalf("staged hydrate prematurely wrote transcript_fetch_state: %v", attemptedBefore)
+	}
+	if !attemptedBefore["empty-1"] {
+		t.Fatal("RepairOrphanedTranscriptFetchState must preserve legitimate segment_count=0 rows")
+	}
+
+	// Committing SyncFromCacheWithOptions writes both meetings, segments (including
+	// orphan-1 not in cache.Documents), and transcript_fetch_state atomically.
+	sres, err := SyncFromCacheWithOptions(ctx, db, cache, SyncOptions{
+		Degraded:           true,
+		TranscriptOwner:    RowSourceAPI,
+		TranscriptAttempts: staged,
+	})
+	if err != nil {
+		t.Fatalf("SyncFromCacheWithOptions: %v", err)
+	}
+	if sres.Segments != 2 {
+		t.Fatalf("committed segments = %d, want 2 (new-1 + orphan-1)", sres.Segments)
+	}
+	attemptedAfter, _ := transcriptAttemptedIDs(ctx, db)
+	if !attemptedAfter["new-1"] || !attemptedAfter["orphan-1"] {
+		t.Fatalf("transcript_fetch_state missing committed attempts: %v", attemptedAfter)
+	}
+	var orphanSegs, orphanAvail int
+	_ = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM transcript_segments WHERE meeting_id='orphan-1'`).Scan(&orphanSegs)
+	_ = db.QueryRowContext(ctx, `SELECT transcript_available FROM meetings WHERE id='orphan-1'`).Scan(&orphanAvail)
+	if orphanSegs != 1 || orphanAvail != 1 {
+		t.Fatalf("orphan-1 segments=%d available=%d, want 1/1", orphanSegs, orphanAvail)
+	}
+}

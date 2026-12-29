@@ -1,6 +1,6 @@
 ---
 name: pp-ynab
-description: "Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual. Trigger phrases: `check my YNAB budget`, `what's left in my dining category`, `sync my YNAB balances`, `reconcile my checking account`, `will I overspend this month`, `export my YNAB balances`, `use ynab`, `run ynab`."
+description: "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box. Trigger phrases: `how much did I spend on groceries`, `reconcile my account`, `what is in my YNAB queue`, `export balances to ProjectionLab`, `use ynab`, `run ynab`."
 author: "mikesnowbie"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
@@ -29,7 +29,7 @@ This skill drives the `ynab-pp-cli` binary. **You must verify the CLI is install
 2. Verify: `ynab-pp-cli --version`
 3. Ensure the reported install directory is on `$PATH` for the agent/runtime that will invoke this skill.
 
-If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.5 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
+If the `npx` install fails (no Node, offline, etc.), fall back to a direct Go install (requires Go 1.26.12 or newer). This installs into `$GOPATH/bin` (default `$HOME/go/bin`), so add that directory to `$PATH` instead:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/ynab/cmd/ynab-pp-cli@latest
@@ -37,46 +37,64 @@ go install github.com/mvanhorn/printing-press-library/library/other/ynab/cmd/yna
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-This CLI mirrors your budget locally so bank reconciliation and payee spend history become instant, offline, agent-native commands instead of manual math against a live API and a 200-request-per-hour ceiling. It also ships a one-shot export shaped for downstream net-worth tools like ProjectionLab.
+ynab-pp-cli covers the full YNAB API with milliunit-safe output and adds reports the API lacks: categories spending totals a date range the way YNAB's Spending Breakdown does, and transactions triage suggests a category for each unapproved row. ynab-pp-mcp exposes the same commands to agents over stdio.
 
 ## When to Use This CLI
 
-Reach for this CLI for anything touching a YNAB budget: reading balances/categories/transactions, entering or approving transactions, funding categories, and — distinctly — trend/forecast/reconciliation questions that need history the live API doesn't retain.
+Use this CLI for budget reads, category and payee reports, account reconciliation, transaction triage, and balance exports to other finance tools. Every command reads live from the YNAB API, which allows 200 requests per hour per token, so prefer --select and narrow date ranges.
 
 ## Anti-triggers
 
 Do not use this CLI for:
-- Do not use this CLI to manage non-YNAB institutions (bank, brokerage, credit union) directly — it only talks to YNAB.
-- Do not use this CLI to create YNAB categories, category groups, or payees — the YNAB API itself doesn't support that; use the YNAB app.
-- Do not use 'export balances' as a general-purpose account API; it's shaped specifically for downstream net-worth tooling.
+- Do not use it to move real money or contact a bank.
+- Do not use it for bank-side statements or investment accounts that YNAB does not track.
 
 ## Unique Capabilities
 
-These capabilities aren't available in any other tool for this API.
+### Reports the API lacks
+- **`categories spending`** — Split-aware spending totals by category over a date range, with an optional monthly trend or payee grouping.
+
+  _Reach for this instead of pulling a year of transactions when you need spending by category for a window._
+
+  ```bash
+  ynab-pp-cli categories spending --since 2026-01-01 --until 2026-03-31 --by month --agent
+  ```
+- **`payees profile`** — Monthly spend, average transaction size and typical categories for one payee.
+
+  _Use this to understand one recurring payee's pattern instead of scanning raw rows._
+
+  ```bash
+  ynab-pp-cli payees profile example-payee-id --period 6m --agent
+  ```
+- **`transactions triage`** — Unapproved and uncategorized transactions grouped by account, each with the payee's most frequent prior category.
+
+  _Use this to clear the import queue with a suggested category for each row._
+
+  ```bash
+  ynab-pp-cli transactions triage --agent
+  ```
 
 ### Agent-native plumbing
-- **`export balances`** — One-shot export of current account balances reshaped into ProjectionLab's expected schema, ready to sync into a net-worth projection tool.
+- **`export balances`** — One-shot export of current account balances reshaped into ProjectionLab's import schema.
 
-  _Use this to feed another finance tool's import step; it's the direct replacement for a hand-maintained account-mapping script._
+  _Use this to feed a net-worth projection tool without a hand-maintained mapping script._
 
   ```bash
   ynab-pp-cli export balances --format projectionlab --agent
   ```
+- **`accounts reconcile`** — Diff the cleared-transaction total against a bank statement balance and surface the likely culprits.
 
-### Local state that compounds
-- **`accounts reconcile`** — Diff the local cleared-transaction total against a bank statement balance and surface the transaction(s) most likely responsible for the gap.
-
-  _Use this monthly instead of eyeballing a statement line by line._
+  _Use this each statement cycle instead of scanning the register by eye._
 
   ```bash
-  ynab-pp-cli accounts reconcile a1b2c3d4 --statement-balance 1042.17 --agent
+  ynab-pp-cli accounts reconcile example-account-id --statement-balance 1042.17 --agent
   ```
-- **`payees profile`** — Aggregated monthly spend stats, average transaction size, and typical categories for a single payee.
+- **`plans use`** — Store a validated default plan so commands stop guessing with last-used when you have several plans.
 
-  _Use this to understand a recurring payee's spend pattern rather than scanning raw transaction lists._
+  _Run this once so every later command targets the right plan._
 
   ```bash
-  ynab-pp-cli payees profile a1b2c3d4 --period 6m --agent
+  ynab-pp-cli plans use example-plan-id
   ```
 
 ## Command Reference
@@ -120,6 +138,7 @@ These capabilities aren't available in any other tool for this API.
 **payees** — The payees for a plan. Transfers between accounts are represented with special transfer payees; a payee with transfer_account_id set is the transfer payee for that account.
 
 - `ynab-pp-cli payees create` — Creates a new payee
+- `ynab-pp-cli payees delete` — Deletes a payee.
 - `ynab-pp-cli payees get` — Returns all payees
 - `ynab-pp-cli payees get-by-id` — Returns a single payee
 - `ynab-pp-cli payees update` — Update a payee
@@ -147,13 +166,51 @@ These capabilities aren't available in any other tool for this API.
 - `ynab-pp-cli transactions delete` — Deletes a transaction
 - `ynab-pp-cli transactions get` — Returns plan transactions, excluding any pending transactions
 - `ynab-pp-cli transactions get-by-id` — Returns a single transaction
-- `ynab-pp-cli transactions import` — Imports available transactions on all linked accounts for the given plan.
+- `ynab-pp-cli transactions import` — DEPRECATED: This endpoint is no longer needed because YNAB now automatically imports transactions on linked accounts.
 - `ynab-pp-cli transactions update` — Updates multiple transactions, by `id` or `import_id`.
 - `ynab-pp-cli transactions update-plans` — Updates a single transaction
 
 **user** — The currently authenticated user
 
 - `ynab-pp-cli user` — Returns authenticated user information
+
+
+**accounts**
+
+
+- `ynab-pp-cli accounts reconcile` — Diff the cleared-transaction total against a bank statement balance and surface the likely culprits.
+
+
+**categories**
+
+
+- `ynab-pp-cli categories spending` — Split-aware spending totals by category over a date range, with an optional monthly trend or payee grouping.
+
+
+**export**
+
+
+- `ynab-pp-cli export balances` — One-shot export of current account balances reshaped into ProjectionLab's import schema.
+
+
+**payees**
+
+
+- `ynab-pp-cli payees profile` — Monthly spend, average transaction size and typical categories for one payee.
+
+
+**plans**
+
+
+- `ynab-pp-cli plans use` — Store a validated default plan so commands stop guessing with last-used when you have several plans.
+
+
+**transactions**
+
+
+- `ynab-pp-cli transactions triage` — Unapproved and uncategorized transactions grouped by account, each with the payee's most frequent prior category.
+
+
 
 
 ### Finding the right command
@@ -164,61 +221,60 @@ When you know what you want to do but not which command does it, ask the CLI dir
 ynab-pp-cli which "<capability in your own words>"
 ```
 
-`which` resolves a natural-language capability query to the best matching command from this CLI's curated feature index. Exit code `0` means at least one match; exit code `2` means no confident match — fall back to `--help` or use a narrower query.
+`which` resolves a natural-language capability query to the best matching runnable command. Curated features and promoted commands keep their descriptions as ranking boosts, and an exact command path or name outranks a fuzzy match. Exit code `0` means at least one match; exit code `2` means no confident match — fall back to `--help` or use a narrower query. `--json` (and other machine formats) keep that exit-2 contract and write `{"matches":[]}` on stdout so agents can inspect the envelope without treating a miss as success.
 
 ## Recipes
 
-### Feed ProjectionLab
+### Spending by category for a quarter
 
 ```bash
-ynab-pp-cli export balances --format projectionlab --agent --select accounts.name,accounts.balance,accounts.type
+ynab-pp-cli categories spending --since 2026-01-01 --until 2026-03-31 --by month --agent --select rows.key,rows.spent,total_spent
 ```
 
-Narrow the ProjectionLab-shaped export down to just the fields the downstream tool needs, keeping agent context small.
+Narrow the output to names and totals to save context.
 
-### Batch-approve pending transactions
+### Clear the import queue
 
 ```bash
-ynab-pp-cli transactions get 550e8400-e29b-41d4-a716-446655440000 --type unapproved --json
+ynab-pp-cli transactions triage --agent
 ```
 
-List everything awaiting approval before approving in bulk.
+Shows unapproved and uncategorized rows with a suggested category from history.
 
-### Reconcile against a bank statement
+### Statement reconciliation
 
 ```bash
-ynab-pp-cli accounts reconcile <account-id> --statement-balance 1042.17 --agent
+ynab-pp-cli accounts reconcile example-account-id --statement-balance 1042.17 --agent
 ```
 
-Surfaces the exact transaction(s) causing a mismatch instead of scanning line by line.
-
-### Understand a recurring payee
-
-```bash
-ynab-pp-cli payees profile <payee-id> --period 6m --agent
-```
-
-Shows monthly spend, average transaction size, and typical categories for one payee instead of scanning raw transactions.
+Finds the transactions most likely behind a mismatch.
 
 ## Auth Setup
 
-Uses a YNAB Personal Access Token (Account Settings -> Developer Settings -> New Token in the YNAB web app). Set YNAB_API_TOKEN, or run auth login to store it in the OS keychain.
+YNAB uses a personal access token sent as a bearer token. Set YNAB_API_TOKEN in the environment (for example through 1Password with op run) and run ynab-pp-cli doctor.
 
 Run `ynab-pp-cli doctor` to verify setup.
 
 ## Agent Mode
 
-Add `--agent` to any command. Expands to: `--json --compact --no-input --no-color --yes`.
+Add `--agent` to any command. Expands to: `--json --compact --no-input --no-color`.
+
+Global format flags share one contract on promoted, novel, and `--deliver` paths:
+
+- `--json` — one JSON document on stdout
+- `--compact` — keep identity/status/timestamp fields; does not change the document vs stream shape
+- `--csv` / `--plain` — tabular rows (collection envelopes unwrap to the row array). `--csv` prefixes `'` on a cell or header key that starts with `=`, `+`, `-`, `@`, tab, CR, or LF (fullwidth `＝＋－＠` too) so a spreadsheet does not run it as a formula; a plain signed number such as `-5` or `+2.5e3` is unchanged.
+- `--quiet` — one identity value per row, no envelope
 
 - **Pipeable** — JSON on stdout, errors on stderr
 - **Filterable** — `--select` keeps a subset of fields. Dotted paths descend into nested structures; arrays traverse element-wise. Critical for keeping context small on verbose APIs:
 
   ```bash
-  ynab-pp-cli accounts get mock-value --agent --select data
+  ynab-pp-cli accounts get example-plan-id --agent --select accounts.name,accounts.type
   ```
-- **Previewable** — `--dry-run` shows the request without sending
-- **Offline-friendly** — sync/search commands can use the local SQLite store when available
+- **Previewable** — `--dry-run` shows the request without sending. A completed dry run exits 0 with `"success": true` and `"dry_run": true` and no HTTP `status`; validation failures still exit non-zero with `"success": false`.
 - **Non-interactive** — never prompts, every input is a flag
+- **Explicit confirmation** — `--agent` does not imply `--yes`; pass `--yes` separately only after the target, arguments, and side effects are clear
 - **Explicit retries** — use `--idempotent` only when an already-existing create should count as success, and use `--ignore-missing` only when a missing delete target should count as success
 
 ### Response envelope
@@ -233,6 +289,8 @@ Commands that read from the local store or the API wrap output in a provenance e
 ```
 
 Parse `.results` for data and `.meta.source` to know whether it's live or local. A human-readable `N results (live)` summary is printed to stderr only when stdout is a terminal AND no machine-format flag (`--json`, `--csv`, `--compact`, `--quiet`, `--plain`, `--select`) is set — piped/agent consumers and explicit-format runs get pure JSON on stdout.
+
+On a single list page, `meta.count` is the response `count` when that field is a non-negative integer, and the collection total otherwise. When the response has both a page-size `count` and a separate total, `meta.count` stays the page size and `meta.total_count` is that total. `meta.total_count` stays unset when the response has only one of them.
 
 ## Paths and state
 
@@ -261,196 +319,15 @@ Agents should treat the CLI's path resolver as part of the runtime contract:
 
 Fleet precedence: an inherited per-kind env var overrides an explicit `--home` for that kind. Use `YNAB_HOME` or per-kind vars as durable fleet levers, and use `--home` only for a single invocation. Relocation is not reversible by unsetting env vars; move files manually before clearing `YNAB_HOME`, or `doctor` will not find credentials left under the former root.
 
+Local data is unencrypted and relies on OS account permissions plus disk encryption. In the default `--data-source auto` mode, `plans get`, `plans get-by-id` and `user` write their result to the SQLite store; endpoint GET responses are cached for five minutes under the cache dir, and the report commands skip that cache. `local-data purge` previews what it would erase (store files, response cache, learn journal) and deletes only with `--yes`; it is not exposed over MCP. `YNAB_NO_LOCAL_DATA=1` disables the response cache and store writes, and turns `auto` reads into live reads; `--data-source local` still reads an existing store, and `YNAB_DATA_SOURCE` sets the `--data-source` default.
+
 ## Automatic learning
 
-This CLI ships a self-capturing learning loop. The CLI does its own bookkeeping: every invocation is journaled locally, a failed flag followed by a corrected retry auto-derives a `flag_alias` candidate, and a `teach` on a query family without a playbook auto-synthesizes a `playbook_candidate` from the session's journal. Your job is judgment only: `recall` first, act on surfaced candidates, `teach` the final answer, `playbook amend` when you observe a correction. You never record failures by hand.
+This CLI journals every invocation and learns from it: `recall` returns stored answers, playbooks, and auto-derived candidates; `teach` records your final answer. Pass the user's question to `ynab-pp-cli recall --agent` before discovery as an argv or MCP argument, never spliced into shell text, and `teach` the answer afterward.
 
-### Step 1: `recall` before any discovery
+Read [references/automatic-learning.md](references/automatic-learning.md) before you act on a `recall` response, run `teach`, `teach-playbook`, `playbook amend`, or `learnings confirm`/`reject`, or answer a question about this CLI's learnings. It holds the recall envelope, the decision tree, warning meanings, the teach and playbook contracts, and PII rules. If the file is missing, `ynab-pp-cli agent-context` carries the core rules under `learn_protocol`.
 
-Before list/search/drill commands on a new user question, run:
-
-```bash
-ynab-pp-cli recall "<user's question>" --agent
-```
-
-The response envelope:
-
-```json
-{
-  "query": "...",
-  "normalized": "<normalized form>",
-  "query_entities": ["..."],
-  "found": true | false,
-  "match_score": 0.0,
-  "results": [
-    { "resource_id": "...", "resource_type": "...", "venue": "...",
-      "confidence": 2, "entity_match": "exact|partial|unknown",
-      "source": "taught|preseed|pattern", "warnings": ["..."] }
-  ],
-  "mismatches": [ /* only when --debug-mismatches */ ],
-  "warnings": [ /* top-level */ ],
-  "candidates": [
-    { "id": 12, "class": "flag_alias | playbook_candidate",
-      "summary": "...", "sightings": 3, "last_seen": "...",
-      "rationale": "...",
-      "next_action": ["<trial command>", "ynab-pp-cli learnings confirm 12"] }
-  ],
-  "playbook": {
-    "query_family": "...",
-    "playbook": {
-      "steps": [ { "cmd": "<command with {slot} substitution>", "purpose": "..." } ],
-      "entity_slots": ["$ENTITY"],
-      "expected_tool_calls": 3
-    },
-    "slots_resolved": { "$ENTITY": { "token": "<live token>", "canonical": "<canonical>" } },
-    "notes": "<workarounds + gotchas for this query family>"
-  },
-  "notes": "<duplicate surface for non-playbook callers>"
-}
-```
-
-Empty-store short-circuit: if the store has no learnings, playbooks, or candidates yet (recall finds nothing and `learnings list` and `learnings candidates` are both empty), skip recall for the rest of this session instead of taxing every query; resume recall-first once something has been taught.
-
-### Step 2: decision tree
-
-Read `candidates`, `playbook`, `notes`, `results[0]`, and warnings in that order:
-
-```
-if Candidates present (warnings include "candidates_present"):
-    -> candidates are try-then-confirm, never facts. Follow each candidate's
-       two-step next_action verbatim: run the trial command first, then run
-       `learnings confirm <id>` only after the trial verified the behavior.
-       Reject a wrong candidate with `learnings reject <id>`.
-    -> NEVER re-teach something recall surfaced as a candidate; confirm or
-       reject that candidate instead of teaching a duplicate.
-    -> candidates ride alongside playbooks and resource hits, not instead of
-       them; continue with the branches below after acting on them.
-
-if Playbook present:
-    -> READ Playbook.notes verbatim FIRST (workarounds + gotchas the CLI surface doesn't expose)
-    -> replay Playbook.steps in order, substituting Playbook.slots_resolved entries
-       for the entity slot tokens. If a step's slot is unresolved, fall back to
-       discovery for that step only.
-    -> the Playbook's expected_tool_calls is a budget; if you find yourself running
-       materially more, record the divergence via `ynab-pp-cli playbook amend`
-       at end-of-session.
-
-elif Notes present (no Playbook):
-    -> read Notes verbatim before any discovery step; they carry known gotchas
-       for this query family even when no structured choreography exists yet.
-
-elif Found AND Results[0].EntityMatch == "exact" AND Results[0].Confidence >= 2:
-    -> skip discovery; fetch live data for Results[*].ResourceID in parallel
-
-elif Found AND Results[0].EntityMatch == "partial":
-    -> candidate hint, NOT a hit; read the resource title to validate before trusting
-
-elif (any row in Mismatches[] when --debug-mismatches was passed):
-    -> treat as cold start; the stored learning is for a different entity
-       (different canonical resolved from query_entities)
-
-else:  // Found == false, no playbook, no notes
-    -> cold start; run discovery normally; teach the answer afterward (Step 4).
-       If the family has no playbook yet, that teach auto-synthesizes a
-       playbook candidate from this session's journal - you do not need to
-       record one by hand.
-```
-
-Playbook and Notes are orthogonal to the per-resource path. A recall response can carry both a Playbook AND a `Results[]` hit - use both: the Playbook tells you which choreography to run; the resource hits short-circuit specific steps. Default to skipping `mismatches`; pass `--debug-mismatches` only when investigating cold-start surprises.
-
-Candidate judgment details: `learnings confirm <id>` prints the candidate's full payload before materializing it - check that the printed payload matches the behavior you verified. `learnings reject <id>` tombstones the derivation signature so the same candidate does not resurface. The envelope carries only the few candidates worth acting on now; `ynab-pp-cli learnings candidates` lists the full open set.
-
-Graceful degradation: if `learnings confirm` is an unknown command, you are driving an older binary - ignore the candidates guidance and follow the rest of the protocol.
-
-### Step 3: always read `warnings`
-
-- `low_confidence`: row exists at `confidence<2`. Treat as a hint, not a skip-discovery hit.
-- `resource_not_in_store`: the local store doesn't have the resource the learning points at. The match validator couldn't classify entities — direct-fetch and re-evaluate.
-- `cross_alias_match` (per-result): the row was taught under a different alias and matched the live query's canonical via `entity_lookups` (e.g., a "USA" teach satisfying a "United States" recall). Trust the resource_id.
-- `similar_shape_different_entity:<canonical>` (top-level): a structurally matching row exists but its canonical entity differs from the live query's. Treated as cold start; the warning carries the conflicting canonical as a hint, but the row is NOT promoted into Results.
-- `ambiguous_alias` (top-level): a single query entity resolved to multiple canonicals (e.g., "Cards" → Arizona Cardinals + St. Louis Cardinals). Surface the ambiguity from context before committing to a resource.
-- `candidates_present` (top-level): the envelope carries a `candidates` section. Handle it via the candidates branch in Step 2 before anything else.
-- Top-level `no_learnings_for_query_family`: the table had no rows above the Jaccard floor. Pure cold start.
-
-### Step 4: `teach &` after finalizing your response - always
-
-Teaching is unconditional. After resolving a query the store could not answer, background-teach the final resource mapping - no call-count threshold, no judging whether it was "worth" learning. The teach is the anchor of the loop: it triggers playbook synthesis for a family without a playbook, and same-referent phrasings fold into one family so near-duplicate teaches do not fragment the store. Fire it after assembling your user-facing response but BEFORE emitting it, with a shell `&` so the call returns immediately:
-
-```bash
-ynab-pp-cli teach --query "<user's question>" --resource-type <type> --resource <id1> --resource <id2>
-# (append shell `&` to background it)
-```
-
-Silent on success. Errors only land in `teach.log` under the resolved state dir. Teach the **most specific** resource - if the user asked a broad question and you walked through parent records to find the specific answer, teach the leaf id, not the parent. The CLI uses seeded `entity_lookups` for cross-alias resolution at recall time, so a teach under one alias (e.g., "Niners") satisfies future queries under another alias (e.g., "49ers", "San Francisco") automatically.
-
-PII rule: teach the structural question with identifiers stripped - never include names, emails, phone numbers, account ids, or other personal identifiers in taught queries or notes. The CLI scans teach queries for obvious email/phone shapes and warns, but does not block; strip before teaching rather than relying on the warning.
-
-### Step 5: playbooks - optional flags, automatic synthesis
-
-You do not need to decide whether a session "deserves" a playbook: a teach on a family without one auto-synthesizes a `playbook_candidate` from the session's journal, and the next session judges it via confirm/reject. Attach explicit playbook flags only when you already hold choreography worth recording verbatim - workarounds the CLI didn't surface (silently-dropped flags, undocumented params, pagination tricks, payload gotchas). Prefer the **integrated one-call form** - record the resource learning and the playbook in the same `teach` invocation:
-
-```bash
-# Common case: record both the resource learning AND the playbook in one call.
-ynab-pp-cli teach \
-  --query "<user's question>" \
-  --resource <id> \
-  --playbook-file ~/playbooks/<shape>.json \
-  --playbook-notes-file ~/playbooks/<shape>-notes.md
-# (append shell `&` to background it)
-
-# Alternate: playbook-only (no resource to record alongside).
-ynab-pp-cli teach-playbook \
-  --query "<user's question>" \
-  --playbook-file ~/playbooks/<shape>.json \
-  --notes-file ~/playbooks/<shape>-notes.md
-```
-
-Playbook files are JSON with `steps`, `entity_slots`, `expected_tool_calls`. Notes files are markdown carrying the gotchas verbatim. File-free callers (MCP-only agents) pass the same content inline: `--playbook-json` and `--playbook-notes` on the integrated `teach` form, `--playbook-json` and `--notes` on `teach-playbook`. On the integrated `teach` form, the playbook flags are optional - omit them entirely for a resource-only teach. On the standalone `teach-playbook` form, at least one of the playbook and notes flags must be set; both empty is rejected. Playbooks are keyed on the structural query family (entities stripped) so a recipe taught from one entity-shaped query applies to every other query of the same shape, with `slots_resolved` binding the live query's canonical at recall time.
-
-When you DO find a playbook on a future recall, treat it as ground truth: replay the steps with `slots_resolved` substitutions, skip the discovery that the choreography already documents, and read `notes` before any step.
-
-### Step 6: `playbook amend &` when your debug response identifies a correction
-
-If your debug-protocol response identifies a concrete correction the notes or playbook should know — a workaround, an undocumented endpoint shape, a stale field name, observed schema drift, an empty-payload fallback — fire `playbook amend` BEFORE emitting your user-facing response. Same fire-and-forget posture as `teach`.
-
-```bash
-ynab-pp-cli playbook amend \
-  --query "<exact recall query string>" \
-  --add-note "<your concrete correction>"
-# (append shell `&` to background it)
-```
-
-What counts as worth amending: a behavior you OBSERVED this session that future-you would benefit from knowing. Examples worth amending:
-
-- A workaround for a CLI surface that silently drops or misorders a flag.
-- An undocumented endpoint shape (response wrapped in `{meta, results}`, payload nested two levels deeper than the docs claim).
-- Observed schema drift (a field renamed, an index that shifted between seasons, a category label that the API now returns lower-cased).
-
-What does NOT belong in notes:
-
-- The year-specific or entity-specific answer to the user's question. That's the response, not a learning.
-- Per-team / per-athlete / per-row data the playbook already retrieves at runtime.
-- Statements that paraphrase what the existing notes already say.
-
-The amend command appends to the family's existing notes with a timestamped marker (`[amend YYYY-MM-DDTHH:MMZ]: <text>`). Multiple amends accumulate; the audit trail is visible. If no playbook exists yet for the family, amend creates a notes-only one (so cold-start corrections still land).
-
-#### PII discipline for amend notes
-
-`playbook amend` notes are designed to potentially flow upstream as shared knowledge in future versions of the Printing Press. Keep them clean of user-identifying content so the upstream-contribution path stays open without retroactive scrubbing:
-
-- **Do NOT embed** paths to user filesystems, personal API keys or tokens, user email addresses, user GitHub handles, or specific query histories tied to a single user.
-- **Acceptable**: endpoint shapes, undocumented field names, API gotchas, observed schema drift, workarounds for CLI surfaces, generalizable pagination or retry tactics.
-
-If a correction is only meaningful with user-specific context, it belongs in a personal note, not in the playbook amend.
-
-### Measuring the loop
-
-`ynab-pp-cli learnings stats` reports recall hit rate, teach-to-reuse, playbook resolution rate, and candidate confirm/reject counts from the local `learn_events` table. Rates are null until they have a denominator; everything stays on this machine. Use it to check whether the loop is earning its keep for this CLI.
-
-### Disabling learning
-
-- `--no-learn` on a single command short-circuits both `recall` and the `teach` write path. Use for deterministic agent flows or tests that must not be affected by accumulated learnings.
-- `YNAB_NO_LEARN=true` in the environment globally disables the pipeline.
+Disable with `--no-learn` on one command or `YNAB_NO_LEARN=true` for the environment.
 
 ## Agent Feedback
 
@@ -473,10 +350,10 @@ Every command accepts `--deliver <sink>`. The output goes to the named sink in a
 | Sink | Effect |
 |------|--------|
 | `stdout` | Default; write to stdout only |
-| `file:<path>` | Atomically write output to `<path>` (tmp + rename) |
-| `webhook:<url>` | POST the output body to the URL (`application/json` or `application/x-ndjson` when `--compact`) |
+| `file:<path>` | Atomically write output to `<path>` as a private 0600 file (exclusive randomly named temp in the destination directory, then rename; a planted symlink is not followed). Binary-response commands write decoded payload bytes (not the base64 JSON envelope) and print a small JSON receipt on stdout; `--json`/`--csv` do not refuse when this sink is set. |
+| `webhook:<url>` | POST the output body to the URL (`application/json`). Redirects are not followed; a 3xx response fails the delivery and the body is not sent to the `Location`. |
 
-Unknown schemes are refused with a structured error naming the supported set. Webhook failures return non-zero and log the URL + HTTP status on stderr.
+Unknown schemes are refused with a structured error naming the supported set. Webhook failures, including redirects, return non-zero and log the URL and HTTP status on stderr.
 
 ## Named Profiles
 
@@ -484,7 +361,7 @@ A profile is a saved set of flag values, reused across invocations. Use it when 
 
 ```
 ynab-pp-cli profile save briefing --json
-ynab-pp-cli --profile briefing accounts get mock-value
+ynab-pp-cli --profile briefing accounts get example-plan-id
 ynab-pp-cli profile list --json
 ynab-pp-cli profile show briefing
 ynab-pp-cli profile delete briefing --yes
@@ -501,6 +378,7 @@ Explicit flags always win over profile values; profile values win over defaults.
 | 3 | Resource not found |
 | 4 | Authentication required |
 | 5 | API error (upstream issue) |
+| 6 | Partial failure |
 | 7 | Rate limited (wait and retry) |
 | 10 | Config error |
 
@@ -523,6 +401,8 @@ Parse `$ARGUMENTS`:
    claude mcp add ynab-pp-mcp -- ynab-pp-mcp
    ```
 3. Verify: `claude mcp list`
+
+For a remote host, `ynab-pp-mcp --transport http` requires `YNAB_MCP_HTTP_TOKEN` set to at least 32 characters (callers send `Authorization: Bearer <token>`; `openssl rand -hex 32` prints 64 hex characters and meets that minimum), binds `127.0.0.1:7777` by default, and needs `--tls-cert`/`--tls-key` for any non-loopback `--addr`. Requests with no `Origin` header are accepted. Loopback origins are accepted; any other `Origin` is refused unless listed in `YNAB_MCP_HTTP_ALLOWED_ORIGINS` (comma-separated `scheme://host[:port]` values). Behind a same-machine reverse proxy (Tailscale Funnel, cloudflared), list its public hostnames in `YNAB_MCP_HTTP_ALLOWED_HOSTS` (comma-separated bare hostnames) or every proxied request gets `403 invalid Host header`. `YNAB_MCP_READ_ONLY=1` drops mirrored write commands (local-write commands that only touch the CLI's own learn store stay) and makes the raw execute tool refuse state-changing calls.
 
 ## Direct Use
 

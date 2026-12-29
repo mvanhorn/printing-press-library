@@ -1,0 +1,124 @@
+PASS go mod tidy
+PASS ensure safe golang.org/x/net
+PASS ensure safe golang.org/x/text
+PASS ensure safe github.com/enetx/http
+PASS go test ./...
+FAIL govulncheck ./...
+Error: validating generated project: gate "govulncheck ./..." failed: exit status 1
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.26.10
+    Fixed in: net/http@go1.26.11
+    Example traces found:
+      #1: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.CanonicalHeaderKey
+      #2: internal/cliutil/probe.go:85:26: cliutil.ProbeReachable calls http.Client.Do
+      #3: internal/client/client.go:2184:17: client.Client.doInternal calls http.Header.Del
+      #4: internal/cliutil/ratelimit.go:471:47: cliutil.AnnotateTransportBlock calls http.Header.Get
+      #5: internal/cliutil/probe.go:84:16: cliutil.ProbeReachable calls http.Header.Set
+      #6: internal/cli/deliver.go:165:29: cli.deliverWebhook calls http.NewRequest
+      #7: internal/cliutil/probe.go:76:43: cliutil.ProbeReachable calls http.NewRequestWithContext
+      #8: internal/cliutil/ratelimit.go:360:29: cliutil.RetryAfter calls http.ParseTime
+      #9: internal/cli/deliver.go:185:19: cli.deliverWebhook calls http.Request.SetBasicAuth
+      #10: internal/cli/auth.go:212:16: cli.runOAuthLogin calls http.ServeMux.HandleFunc
+      #11: internal/cli/auth.go:235:2: cli.runOAuthLogin calls http.Server.Serve
+      #12: internal/cli/auth.go:246:17: cli.runOAuthLogin calls http.Server.Shutdown
+      #13: internal/client/client.go:406:54: client.StreamingHTTPClient calls http.Transport.Clone
+      #14: internal/cli/deliver.go:187:46: cli.deliverWebhook calls http.Transport.RoundTrip
+      #15: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.body.Close
+      #16: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.body.Read
+      #17: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.bodyEOFSignal.Close
+      #18: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.bodyEOFSignal.Read
+      #19: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.bodyLocked.Read
+      #20: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which calls http.bufioFlushWriter.Write
+      #21: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.cancelTimerBody.Close
+      #22: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.cancelTimerBody.Read
+      #23: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.checkConnErrorWriter.Write
+      #24: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.chunkWriter.Write
+      #25: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.connReader.Read
+      #26: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.http2transportResponseBody.Close, which eventually calls http.expectContinueReader.Close
+      #27: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #28: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.gzipReader.Close
+      #29: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.gzipReader.Read
+      #30: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.loggingConn.Read
+      #31: internal/store/store.go:3151:14: store.Store.UpsertBatchDetailed calls fmt.Fprintf, which calls http.loggingConn.Write
+      #32: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.maxBytesReader.Read
+      #33: internal/cli/platform_window.go:138:36: cli.AdoptMCPOutputSemantics calls time.LoadLocation, which eventually calls http.onceCloseListener.Close
+      #34: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.persistConn.Read
+      #35: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #36: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.persistConnWriter.Write
+      #37: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.http2transportResponseBody.Close, which eventually calls http.readTrackingBody.Close
+      #38: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #39: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.readWriteCloserBody.Read
+      #40: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which calls http.response.Write
+      #41: internal/cli/helpers.go:220:55: cli.cliError.Error calls http.transportReadFromServerError.Error
+
+Your code is affected by 1 vulnerability from the Go standard library.
+This scan also found 0 vulnerabilities in packages you import and 2
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+Use '-show verbose' for more details.
+
+exit status 3
+validating generated project: gate "govulncheck ./..." failed: exit status 1
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.26.10
+    Fixed in: net/http@go1.26.11
+    Example traces found:
+      #1: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.CanonicalHeaderKey
+      #2: internal/cliutil/probe.go:85:26: cliutil.ProbeReachable calls http.Client.Do
+      #3: internal/client/client.go:2184:17: client.Client.doInternal calls http.Header.Del
+      #4: internal/cliutil/ratelimit.go:471:47: cliutil.AnnotateTransportBlock calls http.Header.Get
+      #5: internal/cliutil/probe.go:84:16: cliutil.ProbeReachable calls http.Header.Set
+      #6: internal/cli/deliver.go:165:29: cli.deliverWebhook calls http.NewRequest
+      #7: internal/cliutil/probe.go:76:43: cliutil.ProbeReachable calls http.NewRequestWithContext
+      #8: internal/cliutil/ratelimit.go:360:29: cliutil.RetryAfter calls http.ParseTime
+      #9: internal/cli/deliver.go:185:19: cli.deliverWebhook calls http.Request.SetBasicAuth
+      #10: internal/cli/auth.go:212:16: cli.runOAuthLogin calls http.ServeMux.HandleFunc
+      #11: internal/cli/auth.go:235:2: cli.runOAuthLogin calls http.Server.Serve
+      #12: internal/cli/auth.go:246:17: cli.runOAuthLogin calls http.Server.Shutdown
+      #13: internal/client/client.go:406:54: client.StreamingHTTPClient calls http.Transport.Clone
+      #14: internal/cli/deliver.go:187:46: cli.deliverWebhook calls http.Transport.RoundTrip
+      #15: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.body.Close
+      #16: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.body.Read
+      #17: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.bodyEOFSignal.Close
+      #18: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.bodyEOFSignal.Read
+      #19: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.bodyLocked.Read
+      #20: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which calls http.bufioFlushWriter.Write
+      #21: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.cancelTimerBody.Close
+      #22: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.cancelTimerBody.Read
+      #23: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.checkConnErrorWriter.Write
+      #24: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.chunkWriter.Write
+      #25: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.connReader.Read
+      #26: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.http2transportResponseBody.Close, which eventually calls http.expectContinueReader.Close
+      #27: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.expectContinueReader.Read
+      #28: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.gzipReader.Close
+      #29: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.gzipReader.Read
+      #30: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.loggingConn.Read
+      #31: internal/store/store.go:3151:14: store.Store.UpsertBatchDetailed calls fmt.Fprintf, which calls http.loggingConn.Write
+      #32: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.maxBytesReader.Read
+      #33: internal/cli/platform_window.go:138:36: cli.AdoptMCPOutputSemantics calls time.LoadLocation, which eventually calls http.onceCloseListener.Close
+      #34: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.persistConn.Read
+      #35: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.persistConnWriter.ReadFrom
+      #36: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which eventually calls http.persistConnWriter.Write
+      #37: internal/client/client.go:3008:19: client.idleResponseBody.Close calls http.http2transportResponseBody.Close, which eventually calls http.readTrackingBody.Close
+      #38: internal/cliutil/probe.go:92:16: cliutil.ProbeReachable calls io.Copy, which eventually calls http.readTrackingBody.Read
+      #39: internal/client/client.go:2989:21: client.idleResponseBody.Read calls http.readWriteCloserBody.Read
+      #40: internal/cli/helpers.go:181:29: cli.terminalStreamFilter.Write calls io.WriteString, which calls http.response.Write
+      #41: internal/cli/helpers.go:220:55: cli.cliError.Error calls http.transportReadFromServerError.Error
+
+Your code is affected by 1 vulnerability from the Go standard library.
+This scan also found 0 vulnerabilities in packages you import and 2
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+Use '-show verbose' for more details.
+
+exit status 3

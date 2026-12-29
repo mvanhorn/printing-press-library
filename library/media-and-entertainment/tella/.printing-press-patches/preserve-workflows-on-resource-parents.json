@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "preserve-workflows-on-resource-parents",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Keep direct account and analytics reads, workspace stats and custom editing and upload commands alongside generated subcommands.",
+  "reason": "Replacing promoted commands hides existing workflows. The MCP registry must also retain legacy transcript operations and confirmations for links that change state.",
+  "files": [
+    "internal/cli/playlists.go",
+    "internal/cli/promoted_account.go",
+    "internal/cli/promoted_tella-public-analytics.go",
+    "internal/cli/root.go",
+    "internal/cli/sources.go",
+    "internal/cli/videos.go",
+    "internal/cli/videos_clips.go",
+    "internal/cli/webhooks.go",
+    "internal/cli/workspace_stats.go",
+    "internal/mcp/code_orch.go",
+    "internal/mcp/reconciliation_test.go",
+    "tools-manifest.json"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "api_name": "yir",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "Yir Go and TypeScript SDK",
+      "url": "https://github.com/yir-ai/sdk",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "Yir agent skill",
+      "url": "https://github.com/yir-ai/skills",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-09T03:20:00Z",
+  "novel_features": [
+    {
+      "name": "Model shop",
+      "command": "shop",
+      "description": "Price one prompt across up to 20 candidate models in a single live batch quote, cheapest first, with the official reference price where the catalog has one.",
+      "rationale": "Swaps the model id into one request body, sends one POST /v1/quotes against a single pricing snapshot and ranks the answers; no single endpoint returns a ranking.",
+      "example": "yir-pp-cli shop --type image --prompt \"a red apple on a white table\" --models prodia/flux-fast-schnell,alibaba/z-image-turbo,openai/gpt-image-2 --agent",
+      "why_it_matters": "Reach for this before picking a model: it answers which candidate is cheapest for this exact request right now without creating a job or spending anything.",
+      "group": "Spend control"
+    },
+    {
+      "name": "One-shot run",
+      "command": "run",
+      "description": "Quote, submit with a spending cap taken from the quote, wait for the job and save the result files, in one command.",
+      "rationale": "Chains the quote, generations, status long-poll and job endpoints and downloads the signed result URLs before they expire, then records the job locally.",
+      "example": "yir-pp-cli run --type image --model prodia/flux-fast-schnell --prompt \"a red apple on a white table\" --out ./yir-output --agent",
+      "why_it_matters": "Use this when an agent needs finished files on disk, not a job id: the charge is capped at the quote plus a 25% headroom that leaves room for fallback, or at your own --max-cost.",
+      "group": "Spend control"
+    },
+    {
+      "name": "Local job ledger",
+      "command": "ledger",
+      "description": "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount.",
+      "rationale": "The gateway has no endpoint that lists past jobs; this reads the local SQLite store that run, wait and download write to.",
+      "example": "yir-pp-cli ledger --since 7d --agent",
+      "why_it_matters": "Use this to answer what was generated, what it cost and which channel served it, without keeping job ids by hand.",
+      "group": "Local state that compounds"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Model shop",
+      "command": "shop",
+      "description": "Price one prompt across up to 20 candidate models in a single live batch quote, cheapest first, with the official reference price where the catalog has one.",
+      "rationale": "Swaps the model id into one request body, sends one POST /v1/quotes against a single pricing snapshot and ranks the answers; no single endpoint returns a ranking.",
+      "example": "yir-pp-cli shop --type image --prompt \"a red apple on a white table\" --models prodia/flux-fast-schnell,alibaba/z-image-turbo,openai/gpt-image-2 --agent",
+      "why_it_matters": "Reach for this before picking a model: it answers which candidate is cheapest for this exact request right now without creating a job or spending anything.",
+      "group": "Spend control"
+    },
+    {
+      "name": "One-shot run",
+      "command": "run",
+      "description": "Quote, submit with a spending cap taken from the quote, wait for the job and save the result files, in one command.",
+      "rationale": "Chains the quote, generations, status long-poll and job endpoints and downloads the signed result URLs before they expire, then records the job locally.",
+      "example": "yir-pp-cli run --type image --model prodia/flux-fast-schnell --prompt \"a red apple on a white table\" --out ./yir-output --agent",
+      "why_it_matters": "Use this when an agent needs finished files on disk, not a job id: the charge is capped at the quote plus a 25% headroom that leaves room for fallback, or at your own --max-cost.",
+      "group": "Spend control"
+    },
+    {
+      "name": "Local job ledger",
+      "command": "ledger",
+      "description": "List the jobs this CLI created, waited on or downloaded, with model, status, serving channel, quoted amount and charged amount.",
+      "rationale": "The gateway has no endpoint that lists past jobs; this reads the local SQLite store that run, wait and download write to.",
+      "example": "yir-pp-cli ledger --since 7d --agent",
+      "why_it_matters": "Use this to answer what was generated, what it cost and which channel served it, without keeping job ids by hand.",
+      "group": "Local state that compounds"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "YIR_API_KEY"
+  },
+  "narrative": {
+    "display_name": "Yir",
+    "headline": "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command.",
+    "value_prop": "Yir routes each job to a channel at that channel's public price and fails over to the next one when an attempt fails. This CLI covers every gateway endpoint, adds `shop` to rank candidate models by live quote, `run` to quote, cap, submit, wait and download in one step, and `ledger` to keep a local record of jobs the gateway does not list.",
+    "quickstart": [
+      {
+        "command": "yir-pp-cli doctor --dry-run",
+        "comment": "Check the install and config without a network call."
+      },
+      {
+        "command": "yir-pp-cli balance --agent",
+        "comment": "Confirm the key works and see the wallet balance."
+      },
+      {
+        "command": "yir-pp-cli shop --type image --prompt \"a red apple on a white table\" --models prodia/flux-fast-schnell,alibaba/z-image-turbo,openai/gpt-image-2",
+        "comment": "Free: price the same prompt on three models, cheapest first."
+      },
+      {
+        "command": "yir-pp-cli run --type image --model prodia/flux-fast-schnell --prompt \"a red apple on a white table\" --out ./yir-output",
+        "comment": "Generate with a cap of the quote plus 25% headroom and save the image."
+      },
+      {
+        "command": "yir-pp-cli ledger --since 1d",
+        "comment": "See what ran, what it cost and which channel served it."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 YIR_UNAUTHORIZED",
+        "fix": "Export a gateway key that starts with yir_sk_: export YIR_API_KEY=... (create one at https://yir.ai/console/api-keys)."
+      },
+      {
+        "symptom": "HTTP 402 YIR_INSUFFICIENT_BALANCE",
+        "fix": "Check the wallet with yir-pp-cli balance and top up in the Yir Console."
+      },
+      {
+        "symptom": "HTTP 422 YIR_NO_EXECUTABLE_ROUTE",
+        "fix": "No channel can run this model and parameter combination right now; run yir-pp-cli models get \u003ccreator\u003e \u003cmodel\u003e and adjust the parameters or pick another model."
+      },
+      {
+        "symptom": "run refuses to submit because the quote has no amount",
+        "fix": "The route has no complete price for this input (for example a URL reference video); pass --max-cost with the amount you accept."
+      },
+      {
+        "symptom": "Result URLs return 403 or 404",
+        "fix": "Signed result URLs are short-lived; run yir-pp-cli download \u003cjob-id\u003e to fetch fresh URLs and save the files."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent or script needs to generate images, videos, audio or 3D models through Yir: pick a model by live price, submit with a spending cap, wait for the job and save the files. It is also the quickest way to inspect a job, cancel it, upload a local reference file or read a model's parameters.",
+    "anti_triggers": [
+      "Do not use this CLI for account administration such as creating or rotating API keys, routing profiles, webhooks or payments; use the Yir Console.",
+      "Do not use it for chat or text LLM completions; the Yir gateway only runs asynchronous media jobs.",
+      "Do not use it to batch many different requests from a file with resumable state; the Yir agent skill's batch command covers that."
+    ],
+    "recipes": [
+      {
+        "title": "Cheapest model for one prompt",
+        "command": "yir-pp-cli shop --type image --prompt \"product shot of a ceramic mug\" --models prodia/flux-fast-schnell,alibaba/z-image-turbo,openai/gpt-image-2 --agent",
+        "explanation": "One free batch quote, ranked by expected amount."
+      },
+      {
+        "title": "Generate and save",
+        "command": "yir-pp-cli run --type image --model prodia/flux-fast-schnell --prompt \"product shot of a ceramic mug\" --param aspect_ratio=1:1 --out ./assets",
+        "explanation": "Quote, cap at the quote plus 25% headroom, submit, wait, download."
+      },
+      {
+        "title": "Only the result URLs of a job",
+        "command": "yir-pp-cli job get job_123 --agent --select status,final_provider,result.files.url,billing.total_charged_by_yir",
+        "explanation": "Narrow the large job snapshot to the fields an agent needs."
+      },
+      {
+        "title": "Upload a local reference file",
+        "command": "yir-pp-cli upload ./frame.png --agent",
+        "explanation": "Upload a reference file and use the returned file_ id as the first frame of a video request."
+      },
+      {
+        "title": "Video from the uploaded frame",
+        "command": "yir-pp-cli run --type video --model bytedance/seedance-2.0 --input-json '{\"type\":\"image\",\"prompt\":\"slow push-in on the subject\",\"references\":[{\"role\":\"first_frame\",\"file_id\":\"FILE_ID\"}]}' --param duration=5 --agent",
+        "explanation": "Animate the uploaded frame: replace FILE_ID with the file_ id that upload printed."
+      },
+      {
+        "title": "Last week's jobs and charges",
+        "command": "yir-pp-cli ledger --since 7d --agent",
+        "explanation": "Quoted versus charged amount per job from the local store."
+      }
+    ],
+    "trigger_phrases": [
+      "generate an image with yir",
+      "make a video through yir",
+      "which image model is cheapest for this prompt",
+      "check my yir job",
+      "use yir",
+      "run yir"
+    ]
+  },
+  "homepage": "https://yir.ai"
+}

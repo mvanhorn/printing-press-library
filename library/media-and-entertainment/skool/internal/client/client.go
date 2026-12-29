@@ -10,7 +10,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"github.com/enetx/surf"
 	"io"
 	"math"
 	"net/http"
@@ -64,21 +63,7 @@ func errorPath(targetURL, templatePath string) string {
 }
 
 func newHTTPClient(timeout time.Duration, jar http.CookieJar) *http.Client {
-	builder := surf.NewClient().
-		Builder().
-		Impersonate().
-		Chrome().
-		Timeout(timeout)
-	if jar == nil {
-		builder = builder.Session()
-	}
-	surfClient := builder.Build().Unwrap()
-	httpClient := surfClient.Std()
-	httpClient.Timeout = timeout
-	if jar != nil {
-		httpClient.Jar = jar
-	}
-	return httpClient
+	return newChromeHTTPClient(timeout, jar, false)
 }
 
 func New(cfg *config.Config, timeout time.Duration, rateLimit float64) *Client {

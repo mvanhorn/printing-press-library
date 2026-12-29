@@ -82,7 +82,7 @@ func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:     "reconcile <account-id>",
-		Short:   "Diff the local cleared-transaction total against a bank statement balance and surface the transaction(s)",
+		Short:   "Compare an account's YNAB cleared balance with a bank statement balance and list likely culprit transactions",
 		Example: "  ynab-pp-cli accounts reconcile a1b2c3d4 --statement-balance 1042.17 --agent",
 		// Live happy-path fixture: a syntactically-valid but almost certainly
 		// nonexistent account UUID, so the live dogfood happy-path check
@@ -90,9 +90,11 @@ func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {
 		// required-flag/positional input. A 404 for that ID is the expected,
 		// graceful outcome (typed exit 3), not a failure.
 		Annotations: map[string]string{
-			"mcp:read-only":       "true",
-			"pp:happy-args":       "<account-id>=00000000-0000-0000-0000-000000000000;--statement-balance=0.00",
-			"pp:typed-exit-codes": "0,3",
+			"pp:data-source":       "live",
+			"mcp:read-only":        "true",
+			"pp:happy-args":        "<account-id>=00000000-0000-0000-0000-000000000000;--statement-balance=0.00",
+			"pp:verified-by-proof": "accounts-reconcile-lifecycle.md",
+			"pp:typed-exit-codes":  "0,3",
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
@@ -118,6 +120,7 @@ func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {
 
 			ctx, cancel := boundCtx(cmd.Context(), flags)
 			defer cancel()
+			flagPlan = resolvePlanID(flagPlan)
 
 			c, err := flags.newClient()
 			if err != nil {
@@ -137,10 +140,10 @@ func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {
 			acctPath = replacePathParam(acctPath, "account_id", accountID)
 			acctRaw, err := c.GetWithHeadersNoCache(ctx, acctPath, nil, nil)
 			if err != nil {
-				return classifyAPIError(err, flags)
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			var acctEnvelope ynabAccountEnvelope
-			if err := json.Unmarshal(acctRaw, &acctEnvelope); err != nil {
+			if err := json.Unmarshal(ynabAsEnvelope(acctRaw), &acctEnvelope); err != nil {
 				return fmt.Errorf("parsing account response: %w", err)
 			}
 			clearedTotal := acctEnvelope.Data.Account.ClearedBalanceCurrency
@@ -171,10 +174,10 @@ func newNovelAccountsReconcileCmd(flags *rootFlags) *cobra.Command {
 				txParams := map[string]string{"since_date": sinceDate}
 				txRaw, txErr := c.GetWithHeadersNoCache(ctx, txPath, txParams, nil)
 				if txErr != nil {
-					return classifyAPIError(txErr, flags)
+					return classifyAPIError(cmd.OutOrStdout(), txErr, flags)
 				}
 				var txEnvelope ynabAccountTransactionsEnvelope
-				if err := json.Unmarshal(txRaw, &txEnvelope); err != nil {
+				if err := json.Unmarshal(ynabAsEnvelope(txRaw), &txEnvelope); err != nil {
 					return fmt.Errorf("parsing transactions response: %w", err)
 				}
 

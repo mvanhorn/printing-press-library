@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "scryfall",
   "cli_name": "scryfall-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-02T00:26:51Z",
-  "source_commit": "b43482a2dcb43bde229b5d23d9824877b96d0738",
+  "version": "2026.12.1",
+  "released_at": "2026-12-06T08:57:51Z",
+  "source_commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36",
   "printing_press_version": "4.29.0",
   "run_id": "20260821-194838",
   "changes": [
     {
-      "title": "fix(scryfall): keep local card reads semantically correct",
-      "pr": 2180,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2180",
-      "commit": "b43482a2dcb43bde229b5d23d9824877b96d0738"
+      "title": "fix(library): drop dead enetx/surf so go install works",
+      "pr": 2508,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2508",
+      "commit": "a06782e295ac02e7e1bf5fb020ff4fb2ed3b2d36"
     }
   ]
 }

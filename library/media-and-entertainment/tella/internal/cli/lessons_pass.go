@@ -130,9 +130,49 @@ func applyLessonStyle(ctx context.Context, c *client.Client, video string, r les
 	}
 	return nil
 }
+func multiTakeGuard(ctx context.Context, c *client.Client, p autoPlan) ([]string, error) {
+	var warnings []string
+	if p.Options.Silences == "" {
+		return nil, nil
+	}
+	for _, s := range p.Snapshots {
+		if cuts, ok := s.Cuts.([]any); ok && len(cuts) > 0 {
+			continue
+		}
+		raw, err := getClipTranscript(ctx, c, s.VideoID, s.ClipID, false)
+		if err != nil {
+			return nil, err
+		}
+		var tr struct {
+			Words []struct{ StartTimeMs, EndTimeMs *float64 }
+		}
+		if err := json.Unmarshal(raw, &tr); err != nil {
+			return nil, err
+		}
+		if tr.Words == nil {
+			return nil, fmt.Errorf("missing playback words for clip %s", s.ClipID)
+		}
+		gaps := 0
+		var end float64
+		for i, w := range tr.Words {
+			if w.StartTimeMs == nil || w.EndTimeMs == nil || *w.EndTimeMs < *w.StartTimeMs {
+				return nil, fmt.Errorf("invalid playback timing in %s", s.ClipID)
+			}
+			if i > 0 && *w.StartTimeMs-end >= 1500 {
+				gaps++
+			}
+			end = *w.EndTimeMs
+		}
+		if gaps >= 2 {
+			warnings = append(warnings, fmt.Sprintf("Clip %s may contain multiple takes (%d pauses of at least 1.5s). Run tella-pp-cli lessons match %s --scripts <file> --save-plan match.json --json to see the attempts, then tella-pp-cli lessons split-takes %s --plan match.json to preview the trimmed copies (add --apply to create them), or pass --allow-multi-take to continue.", s.ClipID, gaps, s.VideoID, s.VideoID))
+		}
+	}
+	return warnings, nil
+}
+
 func newNovelLessonsPassCmd(flags *rootFlags) *cobra.Command {
 	var recipeFile string
-	var apply bool
+	var apply, allowMultiTake bool
 	cmd := &cobra.Command{Use: "pass <video>", Short: "Plan a lesson recipe; --apply edits and creates a preview, stopping before export", Args: workflowArgs(1), Annotations: map[string]string{"mcp:read-only": "false", "pp:data-source": "live", "mcp:read-flags": "recipe", "pp:preview-happy-path": "true", "pp:happy-args": "--json=true"}, Example: "  tella-pp-cli lessons pass vid_example\n  tella-pp-cli lessons pass vid_example --recipe lesson-recipe.example.yaml\n  tella-pp-cli lessons pass vid_example --recipe lesson-recipe.example.yaml --apply"}
 	cmd.RunE = func(cmd *cobra.Command, args []string) (err error) {
 		if len(args) == 0 {
@@ -171,8 +211,15 @@ func newNovelLessonsPassCmd(flags *rootFlags) *cobra.Command {
 		if err != nil {
 			return err
 		}
+		guard, err := multiTakeGuard(cmd.Context(), c, p)
+		if err != nil {
+			return err
+		}
 		if flags.dryRun || !apply {
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "recipe": recipe, "automatics": p, "review": review, "note": "Retakes are review proposals only. Chapters and first-spoken thumbnail are redrafted from fresh playback times after edits.", "recovery_limits": lessonRecoveryLimit}, flags)
+			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "recipe": recipe, "automatics": p, "review": review, "multi_take_guard": guard, "recovery_limits": lessonRecoveryLimit}, flags)
+		}
+		if len(guard) > 0 && !allowMultiTake {
+			return usageErr(fmt.Errorf("%s", strings.Join(guard, " ")))
 		}
 		recovery, err := saveAutoRecovery(p)
 		if err != nil {
@@ -183,7 +230,9 @@ func newNovelLessonsPassCmd(flags *rootFlags) *cobra.Command {
 				workflowFailure(cmd, flags, recovery, err)
 			}
 		}()
-		if err = applyAutomatics(cmd.Context(), c, p, recovery); err != nil {
+		err = applyAutomatics(cmd.Context(), c, p, &recovery)
+		recovery.Clips.warn(cmd, flags)
+		if err != nil {
 			return err
 		}
 		if err = insertLessonMedia(cmd.Context(), c, args[0], recipe.Intro, true); err != nil {
@@ -204,26 +253,33 @@ func newNovelLessonsPassCmd(flags *rootFlags) *cobra.Command {
 		if err = applyLessonStyle(cmd.Context(), c, args[0], recipe); err != nil {
 			return err
 		}
-		if _, _, err = c.Put(cmd.Context(), videoPath(args[0])+"/chapters", map[string]any{"chapters": review.Chapters}); err != nil {
-			return err
+		if recipe.ReplaceChapters {
+			if _, _, err = c.Put(cmd.Context(), videoPath(args[0])+"/chapters", map[string]any{"chapters": review.Chapters}); err != nil {
+				return err
+			}
 		}
-		inpoint := review.FirstSpokenMs
-		if recipe.Thumbnail.Rule == "fixed" {
-			inpoint = *recipe.Thumbnail.InpointMs
-		}
-		if float64(inpoint) >= t.Video.DurationMs {
-			return fmt.Errorf("thumbnail frame outside final playback duration")
-		}
-		if _, _, err = c.Put(cmd.Context(), videoPath(args[0])+"/thumbnail", map[string]any{"inpointMs": inpoint}); err != nil {
-			return err
+		if recipe.Thumbnail.Rule != "" {
+			inpoint := review.FirstSpokenMs
+			if recipe.Thumbnail.Rule == "fixed" {
+				inpoint = *recipe.Thumbnail.InpointMs
+			}
+			if float64(inpoint) >= t.Video.DurationMs {
+				return fmt.Errorf("thumbnail frame outside final playback duration")
+			}
+			if _, _, err = c.Put(cmd.Context(), videoPath(args[0])+"/thumbnail", map[string]any{"inpointMs": inpoint}); err != nil {
+				return err
+			}
 		}
 		preview, err := createLessonPreview(cmd.Context(), c, args[0])
 		if err != nil {
 			return err
 		}
-		result := map[string]any{"applied": true, "recovery": recovery, "review": review, "retakes_applied": false, "preview": preview, "next": "Review preview, then invoke lessons ship separately."}
+		result := map[string]any{"applied": true, "recovery": recovery, "review": review, "notes": p.Notes, "retakes_applied": false, "preview": preview, "next": "Review preview, then invoke lessons ship separately."}
 		if flags.asJSON || flags.selectFields != "" || flags.compact {
 			return printJSONFiltered(cmd.OutOrStdout(), result, flags)
+		}
+		for _, note := range p.Notes {
+			fmt.Fprintln(cmd.ErrOrStderr(), note)
 		}
 		if err = printJSONFiltered(cmd.OutOrStdout(), map[string]any{"review": review, "recovery": recovery}, flags); err != nil {
 			return err
@@ -231,6 +287,7 @@ func newNovelLessonsPassCmd(flags *rootFlags) *cobra.Command {
 		return printPreview(cmd, flags, preview)
 	}
 	cmd.Flags().StringVar(&recipeFile, "recipe", "", "Strict YAML recipe (see lesson-recipe.example.yaml)")
+	cmd.Flags().BoolVar(&allowMultiTake, "allow-multi-take", false, "Allow silence removal even when multiple takes are detected")
 	cmd.Flags().BoolVar(&apply, "apply", false, "Apply edits; otherwise plan only. --dry-run always wins")
 	return cmd
 }

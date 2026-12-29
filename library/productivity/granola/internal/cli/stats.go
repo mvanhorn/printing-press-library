@@ -72,7 +72,7 @@ func newStatsFrequencyCmd(flags *rootFlags) *cobra.Command {
 			default:
 				return usageErr(fmt.Errorf("invalid --bucket %q (day|week|month)", bucket))
 			}
-			q := fmt.Sprintf(`SELECT strftime(%q, started_at) AS bkt, COUNT(*) FROM meetings WHERE started_at IS NOT NULL AND started_at <> ''`, fmtStr)
+			q := fmt.Sprintf(`SELECT strftime(%q, started_at) AS bkt, COUNT(*) FROM meetings WHERE started_at IS NOT NULL AND started_at <> '' AND COALESCE(deleted_at,'') = ''`, fmtStr)
 			args2 := []any{}
 			if !sinceArg.IsZero() {
 				q += ` AND started_at >= ?`
@@ -131,19 +131,19 @@ func newStatsDurationCmd(flags *rootFlags) *cobra.Command {
 					(strftime('%s', m.ended_at) - strftime('%s', m.started_at)) / 60.0
 				), 0) FROM meetings m
 				JOIN attendees a ON a.meeting_id = m.id
-				WHERE m.started_at IS NOT NULL AND m.ended_at IS NOT NULL
+				WHERE m.started_at IS NOT NULL AND m.ended_at IS NOT NULL AND COALESCE(m.deleted_at,'') = ''
 				GROUP BY a.email ORDER BY 3 DESC`
 			case "calendar":
 				q = `SELECT COALESCE(calendar_event_id,'none'), COUNT(*), COALESCE(SUM(
 					(strftime('%s', ended_at) - strftime('%s', started_at)) / 60.0
 				), 0) FROM meetings
-				WHERE started_at IS NOT NULL AND ended_at IS NOT NULL
+				WHERE started_at IS NOT NULL AND ended_at IS NOT NULL AND COALESCE(deleted_at,'') = ''
 				GROUP BY calendar_event_id ORDER BY 3 DESC`
 			case "template":
 				q = `SELECT COALESCE(creation_source,'unknown'), COUNT(*), COALESCE(SUM(
 					(strftime('%s', ended_at) - strftime('%s', started_at)) / 60.0
 				), 0) FROM meetings
-				WHERE started_at IS NOT NULL AND ended_at IS NOT NULL
+				WHERE started_at IS NOT NULL AND ended_at IS NOT NULL AND COALESCE(deleted_at,'') = ''
 				GROUP BY creation_source ORDER BY 3 DESC`
 			default:
 				return usageErr(fmt.Errorf("invalid --by %q (participant|calendar|template)", by))

@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "match-whole-transcript-terms",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Match whole NFC-normalized, case-folded tokens with their combining marks, skip removed words and record the cut state for undo.",
+  "reason": "Substring matches and discarded vowel signs can remove unrelated speech. Cut terms need stricter matching than the retake heuristic.",
+  "files": [
+    "go.mod",
+    "internal/cli/editing_safety_test.go",
+    "internal/cli/novel_workflows.go",
+    "internal/cli/videos_clips_cut_snapshots.go"
+  ]
+}
