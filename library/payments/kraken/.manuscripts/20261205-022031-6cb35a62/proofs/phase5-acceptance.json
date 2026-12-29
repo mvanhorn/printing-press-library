@@ -12,12 +12,12 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "e65d379ce14a745ebe9debf704967a2df16e796e3eca90a11a1733e1789d1709",
+  "source_fingerprint": "3daad7d9f63ad906e66f6cdbe7ed294f7c2e8dec56af8126cb736de1d31e3e56",
   "source_files": {
     "cmd/kraken-pp-cli/main.go": "3238dc5e36477cd75b6f9eead938fe3098ec76dce970f3a8ec02cbc45fe6ac93",
     "cmd/kraken-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
     "cmd/kraken-pp-mcp/main.go": "48ddfbb1e5401e89da0f9616693eaeedd39a8bdbf5df84615d19a39b28ff2a80",
-    "go.mod": "ed20f7610291d2619a8bc23540c5af1c3e3018e33ae5bf687019b13f3f315479",
+    "go.mod": "0f2d80c10ac77b422a82110da22925470d57d80775b81f4c31b2b6087384f303",
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/agent_context.go": "7c14b5c209be651d6aa0c8bd40a0f2e6500774874e5ad260ddb58931b4e64285",
