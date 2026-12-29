@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "462b0186f38156b1d3debf7596c4d12dc0a3bdf2df59b039943ac73b3ae01e1d",
+  "source_fingerprint": "578559ccade360bdc6126d3fe75cf025fb9997f78ecb06f9789576219cbd8de0",
   "source_files": {
     "cmd/chembl-pp-cli/main.go": "73c0e46d61b07b759f4fb98376ad1d11846ccb2f7722a9707b6d642e2f91c324",
     "cmd/chembl-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -83,7 +83,7 @@
     "internal/cli/go-slim.go": "0ab7dd87ced66ab9a9b2bc4cf2e7fd620af06106bd8f35654ce28e4d2d05c088",
     "internal/cli/go-slim_get.go": "9a08b3d7db1666fc501abd831addb5abd37bf214f95faa68fda5ae4b23f357be",
     "internal/cli/go-slim_list.go": "abc44865ac2093be9b402ed2d9fb217a6e907bc9f247cca9a3dfef1a4ecace18",
-    "internal/cli/helpers.go": "ce2ca2652c71ec7493cae6be79a22cd9b7214930525af11e5cd384224af6b7e3",
+    "internal/cli/helpers.go": "e87dc2535f6a034f9435da5a8b2749c5deb460f9fccd18e71e06e6100860d5b0",
     "internal/cli/learn_init.go": "71d35633329a9f72befbd7b2ef64b80536eab91d228bd4b0d59c30520aec3bd2",
     "internal/cli/learn_init_test.go": "9027d600fbd5ee04fa02ae4ade081ffdeefa05467b84ba913d4dd5b8fb7ce00c",
     "internal/cli/learnings_candidates.go": "a9e127617a213b08815df387512abac3d42836c8c0f0f4930b85764fceccf340",
@@ -116,6 +116,7 @@
     "internal/cli/organism.go": "d0949bc9341b90c6ff6a811e400595d198abc57498a79d0859be60c4591398b5",
     "internal/cli/organism_get.go": "7be1eded77a88341631f980821013e34493f5541d8b174a93a677dc169dfdefa",
     "internal/cli/organism_list.go": "8bd1be2122a4324a1183572665d031011544b5072b81e6e83692953955efe5c5",
+    "internal/cli/page_meta_cursor_test.go": "9750dbe16437041fc29a1ce153bb31703acfb5bb66239c965786475ecf0068e3",
     "internal/cli/pagecursor.go": "39130bb4f04ca8191c862b23baba2c4fb4c4e29b52aa809bb01fa127e055b5ab",
     "internal/cli/platform_cli_test.go": "d4668760c9f0c0a70fa7fd7a815885e210fa7987d5afa7900b0bc9d816d5e885",
     "internal/cli/platform_client.go": "cb86347eba497cd26e46d1a2725532e7555a31c9b36cb657c9fae9ca7323a9b0",

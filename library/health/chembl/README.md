@@ -123,7 +123,7 @@ export CHEMBL_MCP_HTTP_TOKEN="$(openssl rand -hex 32)"
 chembl-pp-mcp --transport http
 ```
 
-Set `CHEMBL_MCP_READ_ONLY=1` (exactly `1`) to drop mirrored commands that are not marked read-only and make the raw execute tool refuse state-changing calls. Commands marked local-write, which write only this CLI's own learn store, stay available.
+Set `CHEMBL_MCP_READ_ONLY=1` (exactly `1`) to leave only the tools marked read-only. Everything else is dropped, including the learning commands (`teach`, `teach-playbook` and the like) that write this CLI's own learn store, and the raw execute tool refuses state-changing calls.
 
 ## Quick Start
 

@@ -1863,7 +1863,7 @@ func reportedCollectionTotalAtDepth(obj map[string]json.RawMessage, depth int) i
 			return int(v)
 		}
 	}
-	for _, wrap := range []string{"meta", "pagination", "paging", "metadata"} {
+	for _, wrap := range []string{"meta", "pagination", "paging", "metadata", "page_meta"} {
 		raw, ok := obj[wrap]
 		if !ok {
 			continue
