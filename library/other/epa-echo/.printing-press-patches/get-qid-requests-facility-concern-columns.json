@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "get-qid-requests-facility-concern-columns",
+  "applied_at": "2026-12-29",
+  "base_run_id": "20260717-002908-3fd3b078",
+  "base_printing_press_version": "4.29.0",
+  "summary": "Facility searches must ask get_qid for every column the facility output reads, by ECHO column ID.",
+  "reason": "Without qcolumns, ECHO returns a default column set that omits fields such as latitude, last formal action and penalty count, so the CLI reports them as null.",
+  "files": [
+    "internal/cli/echo_novel_support.go",
+    "internal/cli/echo_qcolumns_test.go"
+  ]
+}
