@@ -865,6 +865,10 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 
 	parts := strings.Split(strings.Trim(path, "/"), "/")
 	id := parts[len(parts)-1]
+	if requestedType == "entity" && isNumericID(id) {
+		// Entities are stored under their record id, the full PID.
+		id = pidPrefix + id
+	}
 
 	item, err := db.Get(storedType, id)
 	if err != nil {

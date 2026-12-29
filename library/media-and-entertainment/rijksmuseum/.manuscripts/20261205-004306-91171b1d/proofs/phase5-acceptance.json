@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "494dab771ea17aeece8a7affe4d082a5ffe4fb73b8e2f3d1774ad75b4bb4c80a",
+  "source_fingerprint": "04c4a3d1071b627842158bcd23e7863bd80587be61e75aa7ef170711e13252d8",
   "source_files": {
     "cmd/rijksmuseum-pp-cli/main.go": "37ba4f17b0f0705c1818551c65e9da77eae29744c9be957086dbe6de2ec01e5d",
     "cmd/rijksmuseum-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -28,12 +28,13 @@
     "internal/cli/collection_rows_test.go": "4d83ee0864e8f0101568131eccead69516faf3fafc5ccc5078c8e53d0667c241",
     "internal/cli/collection_wallpapers.go": "129e229b12bf0360b0f7b389b7fe55bbdc7bce2a624e01365f698df758a26b45",
     "internal/cli/collection_wallpapers_test.go": "5bd39154d7eb6de18dc454eefa47e3b5b32edd182bb84c56647f604db444c47d",
-    "internal/cli/data_source.go": "d29039ea4426965a7e3610693a5a2a31891461375b70456d6d3bdfbd95541000",
+    "internal/cli/data_source.go": "93468ed00a60de193690085fa620558a7e3755477336fd281f8f1d3f340e82af",
     "internal/cli/deliver.go": "4b673b9989e42b2fdd5210223c05e34a733f535e65a8724db345d46a3cb67cdd",
     "internal/cli/deliver_download_test.go": "4f823ad60500b0903f5f7ec076e61ef8be01902bca4db1c6d2015e693706c5d7",
     "internal/cli/deliver_spacefast.go": "070246048af9cc7feb41b5896244c4ef45d2d101300037364ab1d2c082bf9dc4",
     "internal/cli/deliver_spacefast_test.go": "b383153f6a20391ce824bc8e1af1e329f08b2bd00cda31f447278711fcf449b3",
     "internal/cli/doctor.go": "e01b6d67f69ba61676dab3bfdce604e3525c1e2a7835d3ca1f9537bfe10ab07b",
+    "internal/cli/entity_local_test.go": "46f1f3d493400fd91a436f2d6d500b3adc28f35388441305fc587c4a6ffe075c",
     "internal/cli/feedback.go": "4b4e4cc063aca5969c794bd1c582168a64a1cc84d024197514ce5211a88cd929",
     "internal/cli/helpers.go": "68bfb9d39b7587d484725d1eba657cddf945128b2aad423e6da208ea5dc94dd9",
     "internal/cli/learn_init.go": "b1195adbf0134415a9f6e2e51c78b90320ab9a60d2f41e02f381481f610cbe91",
