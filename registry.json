@@ -2572,9 +2572,9 @@
       "path": "library/other/ars-sicilia",
       "release": {
         "cli_name": "ars-sicilia-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.2",
+        "released_at": "2026-12-29T09:56:58Z",
+        "source_commit": "6a1ab67b4d84a0e43d1e511b73c9615c8c6fa5a9"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
@@ -9374,9 +9374,9 @@
       "path": "library/ai/elevenlabs",
       "release": {
         "cli_name": "elevenlabs-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.2",
+        "released_at": "2026-12-29T09:56:58Z",
+        "source_commit": "6a1ab67b4d84a0e43d1e511b73c9615c8c6fa5a9"
       },
       "printer": "cathrynlavery",
       "printer_name": "Cathryn Lavery",
@@ -15032,9 +15032,9 @@
       "path": "library/commerce/homedepot",
       "release": {
         "cli_name": "homedepot-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-11T08:52:49Z",
-        "source_commit": "07dd464c6079678038816803b4685f4aa203f930"
+        "version": "2026.12.2",
+        "released_at": "2026-12-29T09:56:58Z",
+        "source_commit": "6a1ab67b4d84a0e43d1e511b73c9615c8c6fa5a9"
       },
       "printer": "gregmushen",
       "printer_name": "Greg Mushen",
