@@ -65,7 +65,10 @@ func newOwnershipCrossesCmd(flags *rootFlags) *cobra.Command {
 				return classifyAPIError(ferr, flags)
 			}
 			filings, err := db.ListEdgarFilings(cmd.Context(), ec.CIK,
-				[]string{"SC 13D", "SC 13G", "SC 13D/A", "SC 13G/A"}, sinceISO, 100)
+				[]string{
+					"SC 13D", "SC 13G", "SC 13D/A", "SC 13G/A",
+					"SCHEDULE 13D", "SCHEDULE 13G", "SCHEDULE 13D/A", "SCHEDULE 13G/A",
+				}, sinceISO, 100)
 			if err != nil {
 				return err
 			}

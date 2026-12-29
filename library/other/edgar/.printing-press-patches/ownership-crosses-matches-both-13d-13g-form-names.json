@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "ownership-crosses-matches-both-13d-13g-form-names",
+  "applied_at": "2026-12-29",
+  "base_run_id": "20260513-115144",
+  "base_printing_press_version": "4.3.0",
+  "summary": "ownership-crosses must match both EDGAR spellings of the beneficial-ownership forms: the older SC 13D/SC 13G names and the current SCHEDULE 13D/SCHEDULE 13G names, with their amendments.",
+  "reason": "The submissions index labels newer filings SCHEDULE 13D or SCHEDULE 13G and the store filters form types by exact match, so a list with only the SC names silently drops them.",
+  "files": [
+    "internal/cli/ownership_crosses.go",
+    "internal/cli/ownership_crosses_test.go"
+  ]
+}
