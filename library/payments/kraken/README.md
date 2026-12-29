@@ -123,7 +123,7 @@ export KRAKEN_MCP_HTTP_TOKEN="$(openssl rand -hex 32)"
 kraken-pp-mcp --transport http
 ```
 
-Set `KRAKEN_MCP_READ_ONLY=1` (exactly `1`) to drop mirrored commands that are not marked read-only and make the raw execute tool refuse state-changing calls. Commands marked local-write, which write only this CLI's own learn store, stay available.
+Set `KRAKEN_MCP_READ_ONLY=1` (exactly `1`) to leave only the tools marked read-only. Everything else is dropped, including the learning commands (`teach`, `teach-playbook` and the like) that write this CLI's own learn store, and the raw execute tool refuses state-changing calls.
 
 ## Authentication
 
@@ -345,7 +345,7 @@ The last entry in the OHLC array is for the current, not-yet-committed timeframe
 Returns up to 720 of the most recent committed entries, plus the current entry (up to 721 entries in all). Older data cannot be retrieved, regardless of the value of `since`. A market with a shorter history returns fewer entries. An interval with no trades is returned as an entry with a `count` of 0: its open, high, low and close equal the previous close, and its `vwap` and `volume` are 0.
 - **`kraken-pp-cli public get-order-book`** - Returns level 2 (L2) order book, which describes the individual price levels in the book with aggregated order quantities at each level.
 - **`kraken-pp-cli public get-post-trade`** - Returns a list of trades on the spot exchange. 
-If no filter parameters are specified, the last 1000 trades for all pairs are received.
+`--symbol` is required: Kraken rejects a request without it.
 - **`kraken-pp-cli public get-pre-trade`** - Returns the price levels in the order book with aggregated order quantities at each price level. 
 The top 10 levels are returned for each trading pair.
 - **`kraken-pp-cli public get-recent-spreads`** - Returns the last ~200 top-of-book spreads for a given pair

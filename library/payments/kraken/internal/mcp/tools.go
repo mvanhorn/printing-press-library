@@ -109,8 +109,8 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("public_get-post-trade",
-			mcplib.WithDescription("Returns a list of trades on the spot exchange. If no filter parameters are specified, the last 1000 trades for all pairs are received. Optional: symbol, from_ts, to_ts (plus 1 more)."),
-			mcplib.WithString("symbol", mcplib.Description("Filter the results to the currency pair.")),
+			mcplib.WithDescription("Returns a list of trades on the spot exchange. Required: symbol. Optional: from_ts, to_ts, count."),
+			mcplib.WithString("symbol", mcplib.Required(), mcplib.Description("Currency pair, e.g. BTC/USD. Kraken rejects a request without it.")),
 			mcplib.WithString("from_ts", mcplib.Description("Filter the results to include the trades *after* this timestamp.")),
 			mcplib.WithString("to_ts", mcplib.Description("Filter the results to include the trades *before or at* this timestamp.")),
 			mcplib.WithNumber("count", mcplib.Description("The maximum number of trades to return. (default: 1000)")),

@@ -2442,6 +2442,14 @@ func (c *Client) doInternalRaw(ctx context.Context, method, path string, params 
 			c.limiter.ObserveHeaders(remaining, resetAt)
 		}
 
+		// Kraken reports throttling and outages as HTTP 200 with an error array.
+		// Give those the status they mean, so the retry and pacing below apply.
+		if resp.StatusCode < 400 {
+			if code, msg, ok := krakenRetryableError(respBody); ok {
+				resp.StatusCode, respBody = code, []byte(msg)
+			}
+		}
+
 		// Success
 		if resp.StatusCode < 400 {
 			c.limiter.OnSuccess()

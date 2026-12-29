@@ -148,7 +148,7 @@
     },
     {
       "name": "public_get-post-trade",
-      "description": "Returns a list of trades on the spot exchange. If no filter parameters are specified, the last 1000 trades for all pairs are received. Optional: symbol, from_ts, to_ts (plus 1 more).",
+      "description": "Returns a list of trades on the spot exchange. Required: symbol. Optional: from_ts, to_ts, count.",
       "method": "GET",
       "path": "/public/PostTrade",
       "no_auth": true,
@@ -157,7 +157,8 @@
           "name": "symbol",
           "type": "string",
           "location": "query",
-          "description": "Filter the results to the currency pair."
+          "description": "Currency pair, e.g. BTC/USD. Kraken rejects a request without it.",
+          "required": true
         },
         {
           "name": "from_ts",

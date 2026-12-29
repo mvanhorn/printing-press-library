@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "kraken-read-only-switch-docs",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20261205-022031-6cb35a62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "README and SKILL now say the MCP read-only switch also drops the learning commands.",
+  "reason": "RegisterTools removes every tool that is not marked read-only when the switch is on, but the generated docs said local-write commands stay.",
+  "files": [
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Docs match dropNonReadOnlyTools in internal/mcp/tools.go."
+}

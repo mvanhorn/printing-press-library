@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -594,5 +595,51 @@ func TestHealthFailsClosedOnMalformedMaintenanceSchedule(t *testing.T) {
 	cmd.SetErr(&out)
 	if err := cmd.Execute(); err == nil {
 		t.Fatalf("expected error on malformed MaintenanceSchedule response, got nil")
+	}
+}
+
+func TestHealthPairWithoutStatusIsNoGo(t *testing.T) {
+	for name, tc := range map[string]struct {
+		pair   string
+		wantGo bool
+	}{
+		"missing": {`{"wsname":"XBT/USD"}`, false},
+		"empty":   {`{"wsname":"XBT/USD","status":""}`, false},
+		"online":  {`{"wsname":"XBT/USD","status":"online"}`, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			testenv.Isolate(t)
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch r.URL.Path {
+				case "/public/SystemStatus":
+					_, _ = w.Write([]byte(`{"error":[],"result":{"status":"online","upcoming_maintenance":[],"emergency":[]}}`))
+				case "/public/MaintenanceSchedule":
+					_, _ = w.Write([]byte(`{"error":[],"result":{"events":[]}}`))
+				case "/public/AssetPairs":
+					_, _ = w.Write([]byte(`{"error":[],"result":{"XXBTZUSD":` + tc.pair + `}}`))
+				default:
+					http.NotFound(w, r)
+				}
+			}))
+			defer srv.Close()
+			t.Setenv("KRAKEN_BASE_URL", srv.URL)
+
+			cmd := RootCmd()
+			cmd.SetArgs([]string{"health", "--pairs", "BTC/USD", "--json"})
+			var out bytes.Buffer
+			cmd.SetOut(&out)
+			cmd.SetErr(&bytes.Buffer{})
+			err := cmd.Execute()
+			if tc.wantGo {
+				if err != nil {
+					t.Fatalf("online pair: %v", err)
+				}
+				return
+			}
+			if ExitCode(err) != 1 || !strings.Contains(err.Error(), `status is "unknown"`) {
+				t.Fatalf("want a no-go naming the unknown status, got exit %d: %v\n%s", ExitCode(err), err, out.String())
+			}
+		})
 	}
 }

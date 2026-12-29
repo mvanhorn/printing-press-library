@@ -165,7 +165,7 @@ func newNovelHealthCmd(flags *rootFlags) *cobra.Command {
 				for _, k := range keys {
 					st := info[k].Status
 					if st == "" {
-						st = "online"
+						st = "unknown" // the schema does not require status, so do not assume online
 					}
 					pairs = append(pairs, pairHealth{Pair: k, KrakenPair: info[k].Wsname, Status: st, OK: st == "online"})
 				}

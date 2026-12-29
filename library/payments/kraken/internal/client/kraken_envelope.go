@@ -7,6 +7,7 @@ package client
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"strings"
 )
 
@@ -50,4 +51,17 @@ func krakenErrorStatus(msg string) int {
 	default:
 		return 400
 	}
+}
+
+// krakenRetryableError reports the status and message of an HTTP 200 envelope
+// whose error is throttling (429) or an outage (503). Every other body,
+// including an envelope with a permanent error, is left for
+// unwrapKrakenEnvelope.
+func krakenRetryableError(body []byte) (status int, msg string, ok bool) {
+	_, code, err := unwrapKrakenEnvelope("", "", body, 200)
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || (code != 429 && code != 503) {
+		return 0, "", false
+	}
+	return code, apiErr.Body, true
 }
