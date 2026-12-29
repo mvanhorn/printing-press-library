@@ -29,7 +29,7 @@ type whichEntry struct {
 var whichIndex = []whichEntry{
 	{Command: "gps", Description: "Stream a CSV or JSONL of coordinate pairs through the AdE cadastral lookup with adaptive rate-limiting.", Group: "Agent-native composability", WhyItMatters: "Reach for this when an agent has a list of points and needs to attach cadastral refs to all of them in one pass."},
 	// PATCH: Keep capability discovery aligned with the generated Catasto commands; comune/foglio/particella -> GPS must resolve to cadastral.
-	{Command: "cadastral", Description: "Reverse lookup: given a comune codice belfiore or name plus foglio and particella, return the WGS84 GPS centroid coordinates.", Group: "Local state that compounds", WhyItMatters: "Use this when an agent starts from a paper cadastral reference (Comune, Foglio, Particella) and needs geolocalizzazione GPS."},
+	{Command: "cadastral", Description: "Reverse lookup: given a comune codice belfiore or name plus foglio and particella, return WGS84 GPS coordinates inside the parcel, optionally with its polygon.", Group: "Local state that compounds", WhyItMatters: "Use this when an agent starts from a paper cadastral reference (Comune, Foglio, Particella) and needs geolocalizzazione GPS."},
 	{Command: "validate", Description: "Parse-only validator for cadastral references; explains shape rules without hitting any API.", Group: "Field-work ergonomics", WhyItMatters: "Form-style flows can short-circuit invalid input before charging an API; agents use it as a guardrail."},
 }
 

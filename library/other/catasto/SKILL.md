@@ -33,7 +33,7 @@ go install github.com/mvanhorn/printing-press-library/library/other/catasto/cmd/
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-Bridges Italian cadastral references (provincia / comune / foglio / particella) and WGS84 coordinates using the Agenzia delle Entrate public ajax endpoint plus the community-maintained ondata Parquet centroids. Produces JSON shapes that map cleanly onto downstream GIS pipelines. No credentials, no Python, no DuckDB — a single Go binary.
+Bridges Italian cadastral references (provincia / comune / foglio / particella) and WGS84 coordinates using the Agenzia delle Entrate public ajax endpoint plus the community-maintained ondata Parquet release of the cadastral map. Produces JSON shapes that map cleanly onto downstream GIS pipelines. No credentials, no Python, no DuckDB — a single Go binary.
 
 ## When to Use This CLI
 
@@ -57,7 +57,7 @@ These capabilities aren't available in any other tool for this API.
   ```
 
 ### Local state that compounds
-- **`cadastral`** — Reverse lookup: given a comune codice belfiore + foglio + particella, return the WGS84 centroid coordinates. Powered by the ondata/dati_catastali Parquet dataset, cached locally on first use.
+- **`cadastral`** — Reverse lookup: given a comune codice belfiore + foglio + particella, return WGS84 coordinates inside the parcel, optionally with its polygon (`--geometry`). Powered by the [ondata/cadastral-italy-geospatial-data](https://source.coop/ondata/cadastral-italy-geospatial-data) Parquet dataset, cached locally on first use.
 
   _The headline reverse-direction lookup; pair it with `gps` for full round-trip between paper cadastral titles and digital maps._
 
@@ -117,13 +117,21 @@ Stream lon,lat pairs (one per line, CSV-compatible) and emit one JSON object per
 catasto-pp-cli cadastral --comune M011 --foglio 2 --particella 2 --agent
 ```
 
-Geolocalizza una particella catastale da Comune + Foglio + Particella, restituendo coordinate GPS WGS84 (`lon`, `lat`) del centroide. `--comune` accetta sia codice Belfiore sia nome umano; quando usi il nome, aggiungi `--provincia` se il comune e' ambiguo:
+Geolocalizza una particella catastale da Comune + Foglio + Particella, restituendo coordinate GPS WGS84 (`lon`, `lat`) di un punto interno alla particella. `--comune` accetta sia codice Belfiore sia nome umano; quando usi il nome, aggiungi `--provincia` se il comune e' ambiguo:
 
 ```bash
 catasto-pp-cli cadastral --comune "Roma" --provincia RM --foglio 508 --particella B --agent
 ```
 
-Resolves codice belfiore/name + foglio + particella to a WGS84 centroid via the ondata Parquet dataset. First call in a region downloads and caches the file.
+Resolves codice belfiore/name + foglio + particella to a WGS84 point inside the parcel via the ondata Parquet dataset. The first call for a comune downloads and caches its file. `source.release` is the date of the Agenzia delle Entrate data.
+
+Check `match_count`: when it is greater than 1, the same foglio + particella exists more than once in the comune, `lon`/`lat` describe only the first match and `matches` lists all of them. Pass `--sezione` to select one when they are in different sezioni.
+
+Add `--geometry` for the parcel polygon as a GeoJSON `Polygon` or `MultiPolygon`:
+
+```bash
+catasto-pp-cli cadastral --comune M011 --foglio 9 --particella 119 --geometry --agent
+```
 
 ### Validate references before importing a spreadsheet
 

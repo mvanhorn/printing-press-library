@@ -20,7 +20,7 @@ import (
 func indexParquetBytes(t *testing.T) []byte {
 	t.Helper()
 	var buf bytes.Buffer
-	if err := parquet.Write(&buf, []IndexEntry{{Comune: "H501", File: "12_Lazio.parquet", CODISTAT: "058091", DenominazioneIT: "ROMA"}}); err != nil {
+	if err := parquet.Write(&buf, []IndexEntry{{Comune: "H501", CODISTAT: "058091", NomeISTAT: "Roma"}}); err != nil {
 		t.Fatal(err)
 	}
 	return buf.Bytes()
@@ -29,13 +29,14 @@ func indexParquetBytes(t *testing.T) []byte {
 func incompatibleIndexParquetBytes(t *testing.T) []byte {
 	t.Helper()
 	type incompatibleIndex struct {
-		Comune          int64  `parquet:"comune"`
-		File            string `parquet:"file"`
-		CODISTAT        string `parquet:"CODISTAT"`
-		DenominazioneIT string `parquet:"DENOMINAZIONE_IT"`
+		Comune    int64   `parquet:"cod_catastale"`
+		CODISTAT  string  `parquet:"pro_com_t"`
+		NomeISTAT string  `parquet:"comune_istat"`
+		Rilascio  *int32  `parquet:"rilascio"`
+		URL       *string `parquet:"url_particelle"`
 	}
 	var buf bytes.Buffer
-	if err := parquet.Write(&buf, []incompatibleIndex{{Comune: 123, File: "12_Lazio.parquet"}}); err != nil {
+	if err := parquet.Write(&buf, []incompatibleIndex{{Comune: 123, NomeISTAT: "Roma"}}); err != nil {
 		t.Fatal(err)
 	}
 	return buf.Bytes()
@@ -70,7 +71,7 @@ func TestNormalizeNumericForms(t *testing.T) {
 func TestFetchRefreshesStaleCacheAtomically(t *testing.T) {
 	fresh := indexParquetBytes(t)
 	dir := t.TempDir()
-	local := filepath.Join(dir, "index.parquet")
+	local := filepath.Join(dir, IndexFileName)
 	if err := os.WriteFile(local, []byte("stale"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +86,7 @@ func TestFetchRefreshesStaleCacheAtomically(t *testing.T) {
 	}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	path, err := c.fetch(context.Background(), "index.parquet")
+	path, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, "")
 	if err != nil {
 		t.Fatalf("fetch: %v", err)
 	}
@@ -114,7 +115,7 @@ func TestFetchKeepsStaleCacheWhenDownloadIsInvalid(t *testing.T) {
 	}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	gotPath, err := c.fetch(context.Background(), IndexFileName)
+	gotPath, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, "")
 	if err != nil || gotPath != local {
 		t.Fatalf("invalid refresh lost cached file: path=%q err=%v", gotPath, err)
 	}
@@ -141,7 +142,7 @@ func TestFetchKeepsStaleCacheWhenParquetTypesAreIncompatible(t *testing.T) {
 	}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	gotPath, err := c.fetch(context.Background(), IndexFileName)
+	gotPath, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, "")
 	if err != nil || gotPath != local {
 		t.Fatalf("incompatible refresh lost cached file: path=%q err=%v", gotPath, err)
 	}
@@ -168,7 +169,7 @@ func TestFetchRejectsOversizeResponseBeforeReplacingCache(t *testing.T) {
 	}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	gotPath, err := c.fetch(context.Background(), IndexFileName)
+	gotPath, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, "")
 	if err != nil || gotPath != local {
 		t.Fatalf("oversize refresh lost cached file: path=%q err=%v", gotPath, err)
 	}
@@ -195,7 +196,7 @@ func TestFetchCapsChunkedResponseAndRemovesPartialFile(t *testing.T) {
 	}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	gotPath, err := c.fetch(context.Background(), IndexFileName)
+	gotPath, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, "")
 	if err != nil || gotPath != local {
 		t.Fatalf("oversize chunked refresh lost cache: path=%q err=%v", gotPath, err)
 	}
@@ -211,7 +212,7 @@ func TestFetchCapsChunkedResponseAndRemovesPartialFile(t *testing.T) {
 
 func TestFetchKeepsStaleCacheWhenRefreshFails(t *testing.T) {
 	dir := t.TempDir()
-	local := filepath.Join(dir, "index.parquet")
+	local := filepath.Join(dir, IndexFileName)
 	if err := os.WriteFile(local, []byte("cached"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +225,7 @@ func TestFetchKeepsStaleCacheWhenRefreshFails(t *testing.T) {
 	}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	gotPath, err := c.fetch(context.Background(), "index.parquet")
+	gotPath, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, "")
 	if err != nil || gotPath != local {
 		t.Fatalf("failed refresh lost cached file: path=%q err=%v", gotPath, err)
 	}
@@ -235,14 +236,14 @@ func TestFetchKeepsStaleCacheWhenRefreshFails(t *testing.T) {
 	if err := os.Remove(local); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := c.fetch(context.Background(), "index.parquet"); err == nil {
+	if _, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, ""); err == nil {
 		t.Fatal("refresh failure without a cache returned success")
 	}
 }
 
 func TestFetchRejectsEmptyRefreshAndUnsafeFilename(t *testing.T) {
 	dir := t.TempDir()
-	local := filepath.Join(dir, "index.parquet")
+	local := filepath.Join(dir, IndexFileName)
 	if err := os.WriteFile(local, []byte("cached"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -253,15 +254,15 @@ func TestFetchRejectsEmptyRefreshAndUnsafeFilename(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	defer server.Close()
 	c := &Client{HTTP: server.Client(), CacheDir: dir, SourceURL: server.URL, CacheTTL: time.Hour}
-	if _, err := c.fetch(context.Background(), "index.parquet"); err != nil {
+	if _, err := c.fetch(context.Background(), server.URL+"/"+IndexFileName, ""); err != nil {
 		t.Fatalf("empty refresh should keep stale cache: %v", err)
 	}
 	got, err := os.ReadFile(local)
 	if err != nil || string(got) != "cached" {
 		t.Fatalf("empty response replaced cached data: %q, %v", got, err)
 	}
-	for _, name := range []string{"../other.parquet", `..\other.parquet`, "subdir/other.parquet"} {
-		if _, err := c.fetch(context.Background(), name); err == nil {
+	for _, name := range []string{"", "..", `..\other.parquet`, "other.parquet?x=1", "%2e%2e"} {
+		if _, err := c.fetch(context.Background(), server.URL+"/"+name, ""); err == nil {
 			t.Errorf("unsafe dataset filename %q accepted", name)
 		}
 	}
@@ -290,18 +291,8 @@ func TestAppendUnique(t *testing.T) {
 	}
 }
 
-func TestParcelRowCoords(t *testing.T) {
-	r := ParcelRow{X: 12_492_405, Y: 41_890_252}
-	if r.Lon() < 12.49 || r.Lon() > 12.50 {
-		t.Errorf("Lon() = %v; want ~12.4924", r.Lon())
-	}
-	if r.Lat() < 41.88 || r.Lat() > 41.90 {
-		t.Errorf("Lat() = %v; want ~41.8902", r.Lat())
-	}
-}
-
 func TestMissingGeometryMessageDistinguishesRecordsFromMap(t *testing.T) {
-	got := missingGeometryMessage("G273", "35", "1900", 1530, "19_Sicilia.parquet", []string{"190", "191"})
+	got := missingGeometryMessage("G273", "35", "1900", 1530, "G273_particelle.parquet", []string{"190", "191"})
 	for _, want := range []string{
 		"not represented in this geometry dataset",
 		"may still exist in Catasto Fabbricati or in official records",

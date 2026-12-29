@@ -1,17 +1,15 @@
 // Copyright 2026 roberto-bissanti. Licensed under Apache-2.0. See LICENSE.
 
-// Package ondata fetches and queries the ondata/dati_catastali Parquet
-// dataset from GitHub. It maps Italian cadastral references
-// (comune codice belfiore + foglio + particella) to WGS84 lon/lat
-// centroids precomputed from the Agenzia delle Entrate WFS.
+// Package ondata fetches and queries onData's Parquet release of the Italian
+// cadastral map on Source Cooperative. It maps cadastral references
+// (comune codice belfiore + foglio + particella) to WGS84 coordinates and
+// parcel polygons derived from Agenzia delle Entrate data (CC BY 4.0).
 //
 // Two Parquet sources:
-//   - index.parquet: comune (codice belfiore) -> regional file name + ISTAT code + display name.
-//   - <NN>_<Region>.parquet: per-region table keyed by comune+foglio+particella, with integer microdegree x/y.
-//
-// Coordinates in the Parquet files are stored as int x and int y in
-// microdegrees (EPSG:6706 ≈ WGS84 for practical purposes). Divide by
-// 1_000_000 to get decimal degrees.
+//   - anagrafica_comuni.parquet: one row per comune, with the URL of its parcel
+//     file in the latest release (empty when the source has no file).
+//   - <belfiore>_particelle.parquet: one row per mapped parcel of that comune,
+//     with a WKB Polygon or MultiPolygon in EPSG:6706 (≈ WGS84), lon first.
 package ondata
 
 import (
@@ -31,58 +29,91 @@ import (
 
 // PATCH: Refresh cached ondata files after a day while retaining an offline copy.
 const (
-	BaseURL          = "https://raw.githubusercontent.com/ondata/dati_catastali/main/S_0000_ITALIA/anagrafica"
-	IndexFileName    = "index.parquet"
-	defaultTimeout   = 30 * time.Second
-	defaultCacheTTL  = 24 * time.Hour
-	parquetSizeHint  = 1 << 30  // 1GB upper bound on a regional file
-	indexSizeLimit   = 16 << 20 // index is normally around 50KB
-	streamBufferSize = 16 << 20
+	BaseURL         = "https://data.source.coop/ondata/cadastral-italy-geospatial-data"
+	Provider        = "ondata/cadastral-italy-geospatial-data"
+	IndexFileName   = "anagrafica_comuni.parquet"
+	defaultTimeout  = 5 * time.Minute // Rome's file is over 50MB
+	defaultCacheTTL = 24 * time.Hour
+	parquetSizeHint = 1 << 30  // 1GB upper bound on a parcel file
+	indexSizeLimit  = 16 << 20 // index is normally around 550KB
 )
 
-// IndexEntry is one row of index.parquet.
+// IndexEntry is one row of anagrafica_comuni.parquet.
 type IndexEntry struct {
-	Comune          string `parquet:"comune"`           // codice belfiore (e.g. H501)
-	File            string `parquet:"file"`             // regional Parquet filename (e.g. 12_Lazio.parquet)
-	CODISTAT        string `parquet:"CODISTAT"`         // ISTAT code (zero-padded)
-	DenominazioneIT string `parquet:"DENOMINAZIONE_IT"` // display name in Italian (e.g. ROMA)
+	Comune      string  `parquet:"cod_catastale"`  // codice belfiore (e.g. H501)
+	CODISTAT    string  `parquet:"pro_com_t"`      // ISTAT code (zero-padded)
+	NomeISTAT   string  `parquet:"comune_istat"`   // e.g. Roma
+	NomeCatasto *string `parquet:"nome_catasto"`   // e.g. ROMA
+	Rilascio    *int32  `parquet:"rilascio"`       // release date, days since 1970-01-01
+	URL         *string `parquet:"url_particelle"` // parcel file in the latest release
+	CercaIn     *string `parquet:"cerca_in"`       // comune whose file holds this territory
+	Nota        *string `parquet:"nota"`           // why there is no file
 }
 
-// ParcelRow is one row of a regional <NN>_<Region>.parquet file.
+func (e *IndexEntry) name() string {
+	if n := deref(e.NomeCatasto); n != "" {
+		return n
+	}
+	return e.NomeISTAT
+}
+
+func (e *IndexEntry) release() string {
+	if e.Rilascio == nil {
+		return ""
+	}
+	return time.Unix(int64(*e.Rilascio)*86400, 0).UTC().Format(time.DateOnly)
+}
+
+// ParcelRow is one row of a <belfiore>_particelle.parquet file.
 type ParcelRow struct {
-	InspireID  string `parquet:"INSPIREID_LOCALID"`
-	Comune     string `parquet:"comune"`
-	Foglio     string `parquet:"foglio"`
-	Particella string `parquet:"particella"`
-	X          int64  `parquet:"x"`
-	Y          int64  `parquet:"y"`
+	parcelKey
+	Geometry []byte `parquet:"geometry"`
 }
 
-// Lon returns the WGS84 longitude in decimal degrees.
-func (r ParcelRow) Lon() float64 { return float64(r.X) / 1_000_000.0 }
+// parcelKey holds the identifying columns, so a lookup can scan them without
+// decoding every polygon in the comune.
+type parcelKey struct {
+	InspireID  string  `parquet:"INSPIREID_LOCALID"`
+	Sezione    *string `parquet:"sezione"`
+	Foglio     string  `parquet:"foglio"`
+	Allegato   *string `parquet:"allegato"`
+	Sviluppo   *string `parquet:"sviluppo"`
+	Particella string  `parquet:"particella"`
+}
 
-// Lat returns the WGS84 latitude in decimal degrees.
-func (r ParcelRow) Lat() float64 { return float64(r.Y) / 1_000_000.0 }
+// Parcel is one mapped parcel. Lon/Lat is a point inside its geometry.
+type Parcel struct {
+	InspireID  string    `json:"inspire_id"`
+	Sezione    string    `json:"sezione"`
+	Foglio     string    `json:"foglio"`
+	Allegato   string    `json:"allegato,omitempty"`
+	Sviluppo   string    `json:"sviluppo,omitempty"`
+	Particella string    `json:"particella"`
+	Lon        float64   `json:"lon"`
+	Lat        float64   `json:"lat"`
+	Geometry   *Geometry `json:"geometry,omitempty"`
+}
 
-// ParcelResult is the user-facing output shape.
+// ParcelResult holds every parcel matching a reference (at least one). The
+// same foglio+particella can repeat within a comune, e.g. across sezioni.
 type ParcelResult struct {
-	InspireID  string  `json:"inspire_id"`
-	Comune     string  `json:"comune"`
-	Foglio     string  `json:"foglio"`
-	Particella string  `json:"particella"`
-	Lon        float64 `json:"lon"`
-	Lat        float64 `json:"lat"`
-	RegionFile string  `json:"region_file,omitempty"`
-	ComuneName string  `json:"comune_name,omitempty"`
-	CODISTAT   string  `json:"codistat,omitempty"`
+	Comune     string
+	ComuneName string
+	CODISTAT   string
+	File       string
+	Release    string // release date of the file actually read
+	Parcels    []Parcel
 }
 
 // ErrNotFound is returned when no matching parcel exists in the dataset.
 var ErrNotFound = errors.New("parcel not found")
 
-// ErrComuneNotIndexed is returned when the comune codice belfiore is not in index.parquet.
-// Most commonly this means Trentino-Alto-Adige (TAA runs autonomous cadastres).
-var ErrComuneNotIndexed = errors.New("comune not in ondata index (Trentino-Alto-Adige is not covered)")
+// ErrComuneNotIndexed is returned when the codice belfiore is not in the index.
+var ErrComuneNotIndexed = errors.New("comune not in ondata index")
+
+// ErrComuneNoData is returned when the comune is indexed but the source has no
+// parcel file for it, as for almost all of Trentino-Alto Adige.
+var ErrComuneNoData = errors.New("no cadastral file for this comune in the ondata dataset")
 
 // PATCH: SourceURL and CacheTTL make refresh policy testable without live requests.
 // Client is a small fetch+query helper.
@@ -103,7 +134,7 @@ func NewClient(cacheDir string) *Client {
 		}
 		cacheDir = filepath.Join(base, "catasto-pp-cli", "ondata")
 	}
-	// PATCH: Use the same refresh policy for the index and regional files.
+	// PATCH: Use the same refresh policy for the index and parcel files.
 	return &Client{
 		HTTP:      &http.Client{Timeout: defaultTimeout},
 		CacheDir:  cacheDir,
@@ -116,13 +147,13 @@ func NewClient(cacheDir string) *Client {
 // Codes are case-insensitive; the function uppercases internally.
 func (c *Client) LookupIndex(ctx context.Context, comune string) (*IndexEntry, error) {
 	comune = strings.ToUpper(strings.TrimSpace(comune))
-	path, err := c.fetch(ctx, IndexFileName)
+	path, err := c.fetch(ctx, c.sourceURL()+"/"+IndexFileName, "")
 	if err != nil {
-		return nil, fmt.Errorf("fetch index.parquet: %w", err)
+		return nil, fmt.Errorf("fetch %s: %w", IndexFileName, err)
 	}
 	rows, err := readParquet[IndexEntry](path)
 	if err != nil {
-		return nil, fmt.Errorf("read index.parquet: %w", err)
+		return nil, fmt.Errorf("read %s: %w", IndexFileName, err)
 	}
 	for i := range rows {
 		if strings.EqualFold(rows[i].Comune, comune) {
@@ -132,41 +163,47 @@ func (c *Client) LookupIndex(ctx context.Context, comune string) (*IndexEntry, e
 	return nil, fmt.Errorf("%w: codice belfiore %q", ErrComuneNotIndexed, comune)
 }
 
-// LookupParcel resolves a cadastral reference to its WGS84 centroid.
+// LookupParcel resolves a cadastral reference to the matching parcels.
 // foglio and particella are matched as strings to preserve zero-padding
-// quirks in the source data. The index lookup is done first to find
-// the regional file.
-func (c *Client) LookupParcel(ctx context.Context, comuneCode, foglio, particella string) (*ParcelResult, error) {
+// quirks in the source data. An empty sezione matches every sezione.
+func (c *Client) LookupParcel(ctx context.Context, comuneCode, sezione, foglio, particella string) (*ParcelResult, error) {
 	idx, err := c.LookupIndex(ctx, comuneCode)
 	if err != nil {
 		return nil, err
 	}
-	regPath, err := c.fetch(ctx, idx.File)
-	if err != nil {
-		return nil, fmt.Errorf("fetch %s: %w", idx.File, err)
+	url := deref(idx.URL)
+	if url == "" {
+		return nil, noDataError(idx)
 	}
+	// The URL comes from downloaded data: only follow it within the dataset.
+	if !strings.HasPrefix(url, c.sourceURL()+"/") {
+		return nil, fmt.Errorf("unexpected parcel file URL for %s: %q", idx.Comune, url)
+	}
+	path, err := c.fetch(ctx, url, idx.release())
+	if err != nil {
+		return nil, fmt.Errorf("fetch parcels of %s: %w", idx.Comune, err)
+	}
+	file := filepath.Base(path)
 	// Normalize foglio/particella: try exact and zero-padded forms.
 	fogliosToTry := normalizeNumericForms(foglio, 4) // ondata foglio is "0002"
 	particellasToTry := normalizeNumericForms(particella, 0)
+	sezione = strings.TrimSpace(sezione)
 
-	rows, err := readParquet[ParcelRow](regPath)
+	rows, err := readParquet[parcelKey](path)
 	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", idx.File, err)
+		return nil, fmt.Errorf("read %s: %w", file, err)
 	}
-	// Track diagnostics so a not-found error can distinguish between
-	// "wrong comune", "right comune but wrong foglio", and "right
-	// comune+foglio but wrong particella". In the last case, surface a
-	// few neighboring particella values so the user can tell whether
-	// the input is wrong or the data is incomplete.
-	var comuneRows, fogliosMatchedRows int
+	// Track diagnostics so a not-found error can distinguish between a wrong
+	// foglio, a wrong particella and a wrong sezione, surfacing a few
+	// neighboring values so the user can tell whether the input is wrong or
+	// the data is incomplete.
+	var fogliosMatchedRows int
+	var matches []int64
 	matchedFoglios := map[string]struct{}{}
+	otherSezioni := map[string]struct{}{}
 	var nearbyParticelle []string
 	for i := range rows {
 		r := &rows[i]
-		if !strings.EqualFold(r.Comune, comuneCode) {
-			continue
-		}
-		comuneRows++
 		if !anyEqual(r.Foglio, fogliosToTry) {
 			matchedFoglios[r.Foglio] = struct{}{}
 			continue
@@ -176,45 +213,108 @@ func (c *Client) LookupParcel(ctx context.Context, comuneCode, foglio, particell
 			nearbyParticelle = append(nearbyParticelle, r.Particella)
 			continue
 		}
-		return &ParcelResult{
-			InspireID:  r.InspireID,
-			Comune:     r.Comune,
-			Foglio:     r.Foglio,
-			Particella: r.Particella,
-			Lon:        r.Lon(),
-			Lat:        r.Lat(),
-			RegionFile: idx.File,
-			ComuneName: idx.DenominazioneIT,
-			CODISTAT:   idx.CODISTAT,
-		}, nil
+		if sezione != "" && !strings.EqualFold(deref(r.Sezione), sezione) {
+			otherSezioni[deref(r.Sezione)] = struct{}{}
+			continue
+		}
+		matches = append(matches, int64(i))
 	}
-	upperC := strings.ToUpper(comuneCode)
 	switch {
-	case comuneRows == 0:
-		return nil, fmt.Errorf("%w: comune %s has 0 rows in %s (check the codice belfiore)",
-			ErrNotFound, upperC, idx.File)
+	case len(matches) > 0:
+		parcels, err := readParcels(path, matches)
+		if err != nil {
+			return nil, fmt.Errorf("read %s: %w", file, err)
+		}
+		return &ParcelResult{
+			Comune:     idx.Comune,
+			ComuneName: idx.name(),
+			CODISTAT:   idx.CODISTAT,
+			File:       file,
+			Release:    cachedRelease(path),
+			Parcels:    parcels,
+		}, nil
+	case len(otherSezioni) > 0:
+		names := make([]string, 0, len(otherSezioni))
+		for s := range otherSezioni {
+			if s == "" {
+				s = "(none)"
+			}
+			names = append(names, s)
+		}
+		sortStringsAsc(names)
+		return nil, fmt.Errorf("%w: comune=%s foglio=%s particella=%s is not in sezione=%s; it exists in sezione: %s",
+			ErrNotFound, idx.Comune, foglio, particella, sezione, strings.Join(names, ", "))
 	case fogliosMatchedRows == 0:
-		nearest := nearestFoglio(foglio, matchedFoglios)
+		nearest := nearestFoglio(fogliosToTry[len(fogliosToTry)-1], matchedFoglios)
 		hint := ""
 		if nearest != "" {
 			hint = fmt.Sprintf("; nearest existing foglio is %s", nearest)
 		}
 		return nil, fmt.Errorf("%w: comune=%s has %d distinct foglios in %s but none match foglio=%s%s",
-			ErrNotFound, upperC, len(matchedFoglios), idx.File, foglio, hint)
+			ErrNotFound, idx.Comune, len(matchedFoglios), file, foglio, hint)
 	default:
 		near := closestParticelle(particella, nearbyParticelle, 5)
-		return nil, fmt.Errorf("%w: %s", ErrNotFound, missingGeometryMessage(upperC, foglio, particella, fogliosMatchedRows, idx.File, near))
+		return nil, fmt.Errorf("%w: %s", ErrNotFound, missingGeometryMessage(idx.Comune, foglio, particella, fogliosMatchedRows, file, near))
 	}
 }
 
-func missingGeometryMessage(comune, foglio, particella string, parcelCount int, regionFile string, nearest []string) string {
+func noDataError(idx *IndexEntry) error {
+	msg := fmt.Sprintf("%s (%s)", idx.NomeISTAT, idx.Comune)
+	if nota := deref(idx.Nota); nota != "" {
+		msg += ": " + nota
+	}
+	if other := deref(idx.CercaIn); other != "" {
+		msg += fmt.Sprintf("; retry with --comune %s", other)
+	}
+	return fmt.Errorf("%w: %s", ErrComuneNoData, msg)
+}
+
+// readParcels decodes the geometry of the given rows only.
+func readParcels(path string, rows []int64) ([]Parcel, error) {
+	f, pf, err := openParquet(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	reader := parquet.NewGenericReader[ParcelRow](pf)
+	defer reader.Close()
+	out := make([]Parcel, 0, len(rows))
+	for _, n := range rows {
+		if err := reader.SeekToRow(n); err != nil {
+			return nil, err
+		}
+		buf := make([]ParcelRow, 1)
+		if got, err := reader.Read(buf); got != 1 {
+			return nil, fmt.Errorf("read parcel row %d: %w", n, err)
+		}
+		r := buf[0]
+		g, lon, lat, err := decodeGeometry(r.Geometry)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", r.InspireID, err)
+		}
+		out = append(out, Parcel{
+			InspireID:  r.InspireID,
+			Sezione:    deref(r.Sezione),
+			Foglio:     r.Foglio,
+			Allegato:   deref(r.Allegato),
+			Sviluppo:   deref(r.Sviluppo),
+			Particella: r.Particella,
+			Lon:        lon,
+			Lat:        lat,
+			Geometry:   g,
+		})
+	}
+	return out, nil
+}
+
+func missingGeometryMessage(comune, foglio, particella string, parcelCount int, file string, nearest []string) string {
 	hint := ""
 	if len(nearest) > 0 {
 		hint = fmt.Sprintf(" nearest represented particelle: %s.", strings.Join(nearest, ", "))
 	}
 	// PATCH: Distinguish cadastral existence from geometric representation gaps in ondata/AdE map data.
 	return fmt.Sprintf("comune=%s foglio=%s is represented with %d mapped parcels in %s, but particella=%s is not represented in this geometry dataset. The cadastral unit may still exist in Catasto Fabbricati or in official records; this lookup can only return GPS coordinates for parcels present in the mapped ondata/AdE geometry.%s",
-		comune, foglio, parcelCount, regionFile, particella, hint)
+		comune, foglio, parcelCount, file, particella, hint)
 }
 
 // nearestFoglio returns the foglio key lexicographically closest to target
@@ -274,11 +374,13 @@ func sortStringsAsc(s []string) {
 }
 
 // PATCH: Refresh stale cached files atomically and retain a usable offline copy.
-// fetch refreshes a cached Parquet file after its TTL. A failed refresh keeps
-// an existing nonempty copy available for offline lookups.
-func (c *Client) fetch(ctx context.Context, fileName string) (string, error) {
-	if fileName == "" || fileName == "." || fileName == ".." ||
-		filepath.Base(fileName) != fileName || strings.ContainsAny(fileName, `/\`) {
+// fetch returns the cached copy of a dataset file, refreshing it after its TTL
+// or as soon as the index points to a different release. An unchanged file is
+// revalidated without downloading it again. A failed refresh keeps an existing
+// nonempty copy available for offline lookups.
+func (c *Client) fetch(ctx context.Context, url, release string) (string, error) {
+	fileName := url[strings.LastIndex(url, "/")+1:]
+	if fileName == "" || fileName == "." || fileName == ".." || strings.ContainsAny(fileName, `\?#%`) {
 		return "", fmt.Errorf("invalid cadastral dataset filename %q", fileName)
 	}
 	if err := os.MkdirAll(c.CacheDir, 0o755); err != nil {
@@ -291,7 +393,8 @@ func (c *Client) fetch(ctx context.Context, fileName string) (string, error) {
 	if ttl <= 0 {
 		ttl = defaultCacheTTL
 	}
-	if hasCache && time.Since(fi.ModTime()) < ttl {
+	sameRelease := hasCache && (release == "" || cachedRelease(local) == release)
+	if sameRelease && time.Since(fi.ModTime()) < ttl {
 		return local, nil
 	}
 	useStaleOnFailure := func(err error) (string, error) {
@@ -301,21 +404,25 @@ func (c *Client) fetch(ctx context.Context, fileName string) (string, error) {
 		}
 		return "", err
 	}
-	baseURL := c.SourceURL
-	if baseURL == "" {
-		baseURL = BaseURL
-	}
-	url := strings.TrimRight(baseURL, "/") + "/" + fileName
+	started := time.Now()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return useStaleOnFailure(err)
 	}
 	req.Header.Set("User-Agent", "catasto-pp-cli (+https://github.com/mvanhorn/cli-printing-press)")
+	if sameRelease {
+		// The copy's mtime is when it was last known to be current.
+		req.Header.Set("If-Modified-Since", fi.ModTime().UTC().Format(http.TimeFormat))
+	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return useStaleOnFailure(err)
 	}
 	defer resp.Body.Close()
+	if sameRelease && resp.StatusCode == http.StatusNotModified {
+		_ = os.Chtimes(local, started, started)
+		return local, nil
+	}
 	if resp.StatusCode != http.StatusOK {
 		return useStaleOnFailure(fmt.Errorf("GET %s: HTTP %d", url, resp.StatusCode))
 	}
@@ -351,6 +458,7 @@ func (c *Client) fetch(ctx context.Context, fileName string) (string, error) {
 		os.Remove(tmp.Name())
 		return useStaleOnFailure(fmt.Errorf("invalid cadastral dataset %s: %w", fileName, err))
 	}
+	_ = os.Chtimes(tmp.Name(), started, started)
 	if err := os.Rename(tmp.Name(), local); err != nil {
 		os.Remove(tmp.Name())
 		return useStaleOnFailure(err)
@@ -360,7 +468,7 @@ func (c *Client) fetch(ctx context.Context, fileName string) (string, error) {
 
 // Validate every row through the same typed decoder used by lookups before a
 // downloaded file can replace the offline copy. Read in batches to keep memory
-// bounded even when a regional Parquet file approaches the download limit.
+// bounded even when a Parquet file approaches the download limit.
 func validateDownloadedParquet(path, fileName string) (err error) {
 	// parquet-go can panic while mapping an incompatible downloaded schema
 	// onto the typed rows. Treat that as a rejected refresh, preserving the
@@ -370,23 +478,15 @@ func validateDownloadedParquet(path, fileName string) (err error) {
 			err = fmt.Errorf("Parquet decoder rejected incompatible schema: %v", recovered)
 		}
 	}()
-	f, err := os.Open(path)
+	f, pf, err := openParquet(path)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	fi, err := f.Stat()
-	if err != nil {
-		return err
-	}
-	pf, err := parquet.OpenFile(f, fi.Size())
-	if err != nil {
-		return err
-	}
 	textKinds := []parquet.Kind{parquet.ByteArray, parquet.FixedLenByteArray}
-	required := map[string][]parquet.Kind{"comune": textKinds, "foglio": textKinds, "particella": textKinds, "x": {parquet.Int32, parquet.Int64}, "y": {parquet.Int32, parquet.Int64}}
+	required := map[string][]parquet.Kind{"INSPIREID_LOCALID": textKinds, "foglio": textKinds, "particella": textKinds, "geometry": textKinds}
 	if fileName == IndexFileName {
-		required = map[string][]parquet.Kind{"comune": textKinds, "file": textKinds, "CODISTAT": textKinds, "DENOMINAZIONE_IT": textKinds}
+		required = map[string][]parquet.Kind{"cod_catastale": textKinds, "pro_com_t": textKinds, "comune_istat": textKinds, "url_particelle": textKinds, "rilascio": {parquet.Int32}}
 	}
 	for column, kinds := range required {
 		leaf, ok := pf.Schema().Lookup(column)
@@ -435,23 +535,43 @@ func validateParquetRows[T any](pf *parquet.File) error {
 	return nil
 }
 
-// readParquet reads an entire Parquet file into a slice of T.
-// For the ondata files (index ~50KB, regional <50MB), this is fast enough.
-// Switch to a row-iterator if memory becomes a concern.
-func readParquet[T any](path string) ([]T, error) {
+func openParquet(path string) (*os.File, *parquet.File, error) {
 	f, err := os.Open(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, nil, err
+	}
+	pf, err := parquet.OpenFile(f, fi.Size())
+	if err != nil {
+		f.Close()
+		return nil, nil, err
+	}
+	return f, pf, nil
+}
+
+// cachedRelease returns the release date recorded in a parcel file's metadata,
+// or "" when it is missing or the file is unreadable.
+func cachedRelease(path string) string {
+	f, pf, err := openParquet(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	release, _ := pf.Lookup("rilascio")
+	return release
+}
+
+// readParquet reads the columns of T from an entire Parquet file.
+func readParquet[T any](path string) ([]T, error) {
+	f, pf, err := openParquet(path)
 	if err != nil {
 		return nil, err
 	}
 	defer f.Close()
-	fi, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	pf, err := parquet.OpenFile(f, fi.Size())
-	if err != nil {
-		return nil, err
-	}
 	reader := parquet.NewGenericReader[T](pf)
 	defer reader.Close()
 	out := make([]T, reader.NumRows())
@@ -460,6 +580,20 @@ func readParquet[T any](path string) ([]T, error) {
 		return nil, err
 	}
 	return out[:n], nil
+}
+
+func (c *Client) sourceURL() string {
+	if c.SourceURL == "" {
+		return BaseURL
+	}
+	return strings.TrimRight(c.SourceURL, "/")
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }
 
 func normalizeNumericForms(s string, pad int) []string {
