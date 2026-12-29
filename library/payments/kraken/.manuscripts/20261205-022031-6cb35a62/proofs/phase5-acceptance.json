@@ -12,7 +12,7 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "3daad7d9f63ad906e66f6cdbe7ed294f7c2e8dec56af8126cb736de1d31e3e56",
+  "source_fingerprint": "5e0e366e9441fe93cbd9729b116293d5807b1c97d7b2690b38ca8065ab0337a0",
   "source_files": {
     "cmd/kraken-pp-cli/main.go": "3238dc5e36477cd75b6f9eead938fe3098ec76dce970f3a8ec02cbc45fe6ac93",
     "cmd/kraken-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
@@ -41,7 +41,7 @@
     "internal/cli/health_test.go": "47b92f4f46a1efda3d1dd529d52c7a8e07fffa23714d5b71f51c163ae21ad7ae",
     "internal/cli/helpers.go": "5bb6355ac491cfcb7d1eaa65c330d2ab27fcc973590d99958add254279daa49e",
     "internal/cli/kraken_market.go": "d5b54b41dce2efd092947b5591285fdf8eeaad0ddc934e015013895dced41532",
-    "internal/cli/kraken_novel_test.go": "0c51f97d8566150a4786de00dc9873c64f9b623e3e1df32d3454bb41b96818c4",
+    "internal/cli/kraken_novel_test.go": "485ef6c175ccb0f389bb58b4867ba286e425dc1b20488ca925d3f752eca6851e",
     "internal/cli/learn_init.go": "0afc68e077e7d3ce057b09f1e2aa4854f6472dc51ebbd591fc5c705cf33439b2",
     "internal/cli/learn_init_test.go": "4de30765ac1df6ab61b8b10c2917242475e3bdc8847c269500cdadf7a76db84c",
     "internal/cli/learnings_candidates.go": "6446b3c9fc36f4777d688630774a96375dad3fd9428f547800c2e58a20fbfb54",
@@ -77,7 +77,7 @@
     "internal/cli/resource_paths.go": "eaf28093b6f5ee14c1a4e14922ea70c2015e553e62974b5dff40000a5ed7fa25",
     "internal/cli/root.go": "fc7446f31f34913631d24490c55ddd6ab2155959e5fe61a573ee70051cf470fc",
     "internal/cli/root_test.go": "0b1fc240dccbd66b2a8df83ac74af1835f1e5f6d6a9f174e7879e42a812863f7",
-    "internal/cli/tape.go": "ee9cf575749795b408182160eec0fff6dff912b433d41f3eb41abdf94773f01a",
+    "internal/cli/tape.go": "e62df09b6e38b68a317746e831c11a479b5188365bc5e116087c9528ea55db15",
     "internal/cli/tape_test.go": "45ef564bb9387219fe4ece335a9763e97f0852fca10b6b1729046e9fbc867845",
     "internal/cli/teach.go": "5db1fb1e0e012960139064ad1e7c808373448acca66e2550c32ed0d3d694fae7",
     "internal/cli/teach_playbook.go": "bfe2ba44627ba5d36b2630e3294fd0ba213495b177cf52f45420f7ff32ac66ba",

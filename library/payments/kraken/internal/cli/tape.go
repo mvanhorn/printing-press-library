@@ -4,6 +4,7 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -119,6 +120,20 @@ func summarizeTape(pair string, window time.Duration, from time.Time, trades []t
 	return r
 }
 
+// tapePageWait pauses between trade pages to stay under Kraken's ~1 req/s
+// public limit, or returns early when ctx ends. A variable so a test can tell
+// when the wait starts.
+var tapePageWait = func(ctx context.Context) error {
+	timer := time.NewTimer(time.Second)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
 func newNovelTapeCmd(flags *rootFlags) *cobra.Command {
 	var flagWindow string
 	var flagMaxPages, flagTop int
@@ -223,12 +238,8 @@ func newNovelTapeCmd(flags *rootFlags) *cobra.Command {
 				reached := false
 				var lastSeen float64 = cutoff
 				for pages < flagMaxPages {
-					timer := time.NewTimer(time.Second) // stay under Kraken's ~1 req/s public limit
-					select {
-					case <-cmd.Context().Done():
-						timer.Stop()
-						return cmd.Context().Err()
-					case <-timer.C:
+					if err := tapePageWait(cmd.Context()); err != nil {
+						return err
 					}
 					_, batch, next, err := fetch(since)
 					if err != nil {

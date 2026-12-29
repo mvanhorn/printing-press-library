@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -530,27 +531,43 @@ func TestTapeHonorsContextCancellationDuringPaging(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	var requests atomic.Int64
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cancel() // cancel as soon as first page completes so second-page sleep must abort immediately
+		requests.Add(1)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write(payload)
 	}))
 	defer srv.Close()
 	t.Setenv("KRAKEN_BASE_URL", srv.URL)
 
+	// Cancel only once the first page is parsed and the paging wait is running.
+	wait := tapePageWait
+	t.Cleanup(func() { tapePageWait = wait })
+	waits := 0
+	var waited time.Duration
+	tapePageWait = func(ctx context.Context) error {
+		waits++
+		start := time.Now()
+		time.AfterFunc(20*time.Millisecond, cancel)
+		err := wait(ctx)
+		waited = time.Since(start)
+		return err
+	}
+
 	cmd := RootCmd()
 	cmd.SetArgs([]string{"tape", "BTC/USD", "--window", "1h", "--max-pages", "2", "--json"})
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&out)
-	start := time.Now()
 	err = cmd.ExecuteContext(ctx)
-	elapsed := time.Since(start)
-	if err == nil {
-		t.Fatalf("expected context cancellation error, got nil")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled, got %v", err)
 	}
-	if elapsed > 500*time.Millisecond {
-		t.Fatalf("tape wait did not abort on context cancel (took %v)", elapsed)
+	if waits != 1 || requests.Load() != 1 {
+		t.Fatalf("want one page then one interrupted wait, got %d requests and %d waits", requests.Load(), waits)
+	}
+	if waited > 500*time.Millisecond {
+		t.Fatalf("tape wait did not abort on context cancel (took %v)", waited)
 	}
 }
 
