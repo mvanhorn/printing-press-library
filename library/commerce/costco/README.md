@@ -294,7 +294,7 @@ Existing installs keep working because the platform-default rung matches the leg
 
 - **`costco-pp-cli receipts`** — List in-warehouse, gas, and carwash receipts for a date range. Supports `--since`, `--until`, `--years`, `--type` (warehouse/gas/carwash), `--csv`.
 - **`costco-pp-cli receipt get <barcode>`** — Show full line-item detail for one receipt by transaction barcode.
-- **`costco-pp-cli orders`** — List online costco.com orders (requires `--warehouse`).
+- **`costco-pp-cli orders`** — List online costco.com orders for a date range. Supports `--since`, `--until`, `--years`.
 - **`costco-pp-cli counts`** — Summarize receipt counts and spend by channel.
 
 ### Analytics (novel)
@@ -307,9 +307,9 @@ Existing installs keep working because the platform-default rung matches the leg
 
 ### Local archive
 
-- **`costco-pp-cli sync`** — Fetch receipts into a local SQLite archive (idempotent).
+- **`costco-pp-cli sync`** — Fetch receipts and online orders into a local SQLite archive (idempotent).
 - **`costco-pp-cli search <term>`** — Search synced line items by description or UPC.
-- **`costco-pp-cli sql <query>`** — Run a read-only SQL SELECT against the archive. Tables: `receipts`, `items`.
+- **`costco-pp-cli sql <query>`** — Run a read-only SQL SELECT against the archive. Tables: `receipts`, `items`, `orders`, `order_items`.
 - **`costco-pp-cli export`** — Export receipts to JSONL or CSV (`--format`, `--output`).
 
 ### Utilities

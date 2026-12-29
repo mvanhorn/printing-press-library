@@ -17,6 +17,7 @@ func newMotionCmd(flags *rootFlags) *cobra.Command {
 	}
 
 	cmd.AddCommand(newMotionApplyCommandsCmd(flags))
+	cmd.AddCommand(newMotionConvertClipToCmd(flags))
 	cmd.AddCommand(newMotionCreateClipCmd(flags))
 	cmd.AddCommand(newMotionCreateDocumentCmd(flags))
 	cmd.AddCommand(newMotionDownloadDocumentCmd(flags))
@@ -31,5 +32,6 @@ func newMotionCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newMotionListEffectsCmd(flags))
 	cmd.AddCommand(newMotionListFontsCmd(flags))
 	cmd.AddCommand(newMotionListMediaCmd(flags))
+	cmd.AddCommand(newMotionRevertClipCmd(flags))
 	return cmd
 }

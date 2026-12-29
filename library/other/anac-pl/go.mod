@@ -1,6 +1,6 @@
 module github.com/mvanhorn/printing-press-library/library/other/anac-pl
 
-go 1.26.6
+go 1.26.12
 
 require (
 	github.com/mark3labs/mcp-go v0.47.0

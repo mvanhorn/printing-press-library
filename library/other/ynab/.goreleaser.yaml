@@ -8,6 +8,8 @@ builds:
     binary: ynab-pp-cli
     env:
       - CGO_ENABLED=0
+    flags:
+      - -trimpath
     ldflags:
       - -s -w -X github.com/mvanhorn/printing-press-library/library/other/ynab/internal/cli.version={{ .Version }}
     targets:
@@ -22,6 +24,8 @@ builds:
     binary: ynab-pp-mcp
     env:
       - CGO_ENABLED=0
+    flags:
+      - -trimpath
     ldflags:
       - -s -w -X main.version={{ .Version }}
     targets:
@@ -45,7 +49,7 @@ brews:
       owner: mikesnowbie
       name: homebrew-tap
     homepage: "https://github.com/mvanhorn/printing-press-library"
-    description: "Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual."
+    description: "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box."
     install: |
       bin.install "ynab-pp-cli"
       bin.install "ynab-pp-mcp"

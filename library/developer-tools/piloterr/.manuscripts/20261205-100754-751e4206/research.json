@@ -1,0 +1,269 @@
+{
+  "api_name": "piloterr",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "piloterr-cli",
+      "url": "https://github.com/piloterr/piloterr-cli",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 392,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "piloterr-mcp",
+      "url": "https://github.com/piloterr/piloterr-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 392,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "piloterr-python",
+      "url": "https://github.com/piloterr/piloterr-python",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "piloterr-node",
+      "url": "https://github.com/piloterr/piloterr-node",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T09:14:52Z",
+  "novel_features": [
+    {
+      "name": "Escalating fetch",
+      "command": "fetch",
+      "description": "Get any page's HTML in one command: crawler first, headless rendering when the page comes back empty or thin, and WebUnlocker when it is blocked (WebUnlocker works only on domains Piloterr has whitelisted).",
+      "rationale": "Encodes Piloterr's crawler, rendering and WebUnlocker cost ladder and caches each fetched page locally so the same URL is not paid twice.",
+      "example": "piloterr-pp-cli fetch https://example.com --start auto --agent",
+      "why_it_matters": "Reach for this instead of a single website call when you do not know whether a site needs JavaScript rendering or bot unblocking.",
+      "group": "Workflows people hand-code today"
+    },
+    {
+      "name": "Domain enrichment",
+      "command": "enrich",
+      "description": "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois.",
+      "rationale": "Joins six endpoints into one record keyed by domain, keeps per-source credits and errors, and stores the profile locally.",
+      "example": "piloterr-pp-cli enrich guideflow.com --sources company,linkedin,trustpilot --agent",
+      "why_it_matters": "Use this for lead or account research instead of calling five or six endpoints and merging them yourself.",
+      "group": "Workflows people hand-code today"
+    },
+    {
+      "name": "Credit estimate",
+      "command": "cost",
+      "description": "See how many credits a command or a batch will cost before running it, and whether your balance covers it.",
+      "rationale": "Combines the per-endpoint credit table with the local cache (already-fetched inputs are free) and the live balance from the free usage endpoint.",
+      "example": "piloterr-pp-cli cost 'google search' --count 50 --balance",
+      "why_it_matters": "Run this before any batch so an agent does not spend credits it cannot afford.",
+      "group": "Credit control"
+    },
+    {
+      "name": "SERP rank tracking",
+      "command": "serp track",
+      "description": "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check.",
+      "rationale": "Keeps dated SERP snapshots in a local database and diffs them, which the stateless search endpoint cannot do.",
+      "example": "piloterr-pp-cli serp track 'web scraping api' --gl us --hl en --domain piloterr.com --agent",
+      "why_it_matters": "Use this for weekly rank checks instead of re-running searches and diffing spreadsheets.",
+      "group": "Snapshots over time"
+    },
+    {
+      "name": "SERP to pages pipeline",
+      "command": "serp pages",
+      "description": "Search Google and fetch the top results' pages in one call, each through the escalation ladder.",
+      "rationale": "Chains search results into the crawler, rendering and WebUnlocker ladder and returns one agent-ready record per result.",
+      "example": "piloterr-pp-cli serp pages 'best electric cars 2024' --top 3 --agent",
+      "why_it_matters": "Use this when an agent needs the content behind search results, not just the links.",
+      "group": "Workflows people hand-code today"
+    },
+    {
+      "name": "Product price tracking",
+      "command": "price track",
+      "description": "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run.",
+      "rationale": "Stores each product snapshot locally and diffs it against the previous one, building a price history the API does not keep.",
+      "example": "piloterr-pp-cli price track B09DFCB66S --domain com --agent",
+      "why_it_matters": "Use this for recurring price monitoring instead of cron scripts that diff CSV files.",
+      "group": "Snapshots over time"
+    },
+    {
+      "name": "Request history and replay",
+      "command": "history",
+      "description": "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline.",
+      "rationale": "Reads the local request log that the workflow commands write, so spend per endpoint and replays need no API call.",
+      "example": "piloterr-pp-cli history --since 7d --credits --agent",
+      "why_it_matters": "Check this before re-fetching: the answer may already be stored for free.",
+      "group": "Credit control"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Escalating fetch",
+      "command": "fetch",
+      "description": "Get any page's HTML in one command: crawler first, headless rendering when the page comes back empty or thin, and WebUnlocker when it is blocked (WebUnlocker works only on domains Piloterr has whitelisted).",
+      "rationale": "Encodes Piloterr's crawler, rendering and WebUnlocker cost ladder and caches each fetched page locally so the same URL is not paid twice.",
+      "example": "piloterr-pp-cli fetch https://example.com --start auto --agent",
+      "why_it_matters": "Reach for this instead of a single website call when you do not know whether a site needs JavaScript rendering or bot unblocking.",
+      "group": "Workflows people hand-code today"
+    },
+    {
+      "name": "Domain enrichment",
+      "command": "enrich",
+      "description": "Turn a company domain into one merged profile: company database, LinkedIn, Crunchbase, Trustpilot, tech stack and whois.",
+      "rationale": "Joins six endpoints into one record keyed by domain, keeps per-source credits and errors, and stores the profile locally.",
+      "example": "piloterr-pp-cli enrich guideflow.com --sources company,linkedin,trustpilot --agent",
+      "why_it_matters": "Use this for lead or account research instead of calling five or six endpoints and merging them yourself.",
+      "group": "Workflows people hand-code today"
+    },
+    {
+      "name": "Credit estimate",
+      "command": "cost",
+      "description": "See how many credits a command or a batch will cost before running it, and whether your balance covers it.",
+      "rationale": "Combines the per-endpoint credit table with the local cache (already-fetched inputs are free) and the live balance from the free usage endpoint.",
+      "example": "piloterr-pp-cli cost 'google search' --count 50 --balance",
+      "why_it_matters": "Run this before any batch so an agent does not spend credits it cannot afford.",
+      "group": "Credit control"
+    },
+    {
+      "name": "SERP rank tracking",
+      "command": "serp track",
+      "description": "Record Google rankings for a query and location and see what moved, appeared or dropped since the last check.",
+      "rationale": "Keeps dated SERP snapshots in a local database and diffs them, which the stateless search endpoint cannot do.",
+      "example": "piloterr-pp-cli serp track 'web scraping api' --gl us --hl en --domain piloterr.com --agent",
+      "why_it_matters": "Use this for weekly rank checks instead of re-running searches and diffing spreadsheets.",
+      "group": "Snapshots over time"
+    },
+    {
+      "name": "SERP to pages pipeline",
+      "command": "serp pages",
+      "description": "Search Google and fetch the top results' pages in one call, each through the escalation ladder.",
+      "rationale": "Chains search results into the crawler, rendering and WebUnlocker ladder and returns one agent-ready record per result.",
+      "example": "piloterr-pp-cli serp pages 'best electric cars 2024' --top 3 --agent",
+      "why_it_matters": "Use this when an agent needs the content behind search results, not just the links.",
+      "group": "Workflows people hand-code today"
+    },
+    {
+      "name": "Product price tracking",
+      "command": "price track",
+      "description": "Watch Amazon, Walmart or eBay products and see price, seller and stock changes since the last run.",
+      "rationale": "Stores each product snapshot locally and diffs it against the previous one, building a price history the API does not keep.",
+      "example": "piloterr-pp-cli price track B09DFCB66S --domain com --agent",
+      "why_it_matters": "Use this for recurring price monitoring instead of cron scripts that diff CSV files.",
+      "group": "Snapshots over time"
+    },
+    {
+      "name": "Request history and replay",
+      "command": "history",
+      "description": "List what this CLI already fetched and what it cost, and replay any stored JSON answer offline.",
+      "rationale": "Reads the local request log that the workflow commands write, so spend per endpoint and replays need no API call.",
+      "example": "piloterr-pp-cli history --since 7d --credits --agent",
+      "why_it_matters": "Check this before re-fetching: the answer may already be stored for free.",
+      "group": "Credit control"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "PILOTERR_API_KEY"
+  },
+  "narrative": {
+    "display_name": "Piloterr",
+    "headline": "Piloterr's web scraping API from the terminal, plus crawl escalation, one-command domain enrichment, credit estimates and a local cache that stops you paying twice.",
+    "value_prop": "Typed commands for Google search, website crawling, rendering, unblocking and screenshots, and structured data from Amazon, LinkedIn, Crunchbase, Trustpilot, Zillow and more. On top: fetch escalates from the crawler to rendering to WebUnlocker only when needed, enrich merges a domain's company data from several sources, and serp track and price track keep snapshots so you see what changed.",
+    "quickstart": [
+      {
+        "command": "piloterr-pp-cli doctor",
+        "comment": "Check the install, config and key without spending credits"
+      },
+      {
+        "command": "piloterr-pp-cli usage --select credits,renewal_date",
+        "comment": "Free call: confirms the key works and shows the remaining credits"
+      },
+      {
+        "command": "piloterr-pp-cli google search --query 'best electric cars 2024' --gl us --select organic_results.title,organic_results.link",
+        "comment": "One-credit Google search, narrowed to titles and links"
+      },
+      {
+        "command": "piloterr-pp-cli fetch https://example.com --start auto",
+        "comment": "Get a page's HTML with automatic escalation"
+      },
+      {
+        "command": "piloterr-pp-cli enrich guideflow.com --sources company,linkedin",
+        "comment": "Merge company data for a domain"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 401 with 'Rate limit exceeded'",
+        "fix": "Slow down or lower --concurrency on batch; 401 also covers rate limiting on Piloterr"
+      },
+      {
+        "symptom": "HTTP 402 Payment required",
+        "fix": "Out of credits: check piloterr-pp-cli usage and top up in the dashboard"
+      },
+      {
+        "symptom": "HTTP 403 on stats",
+        "fix": "The stats endpoint is enabled per account; contact Piloterr support to activate it"
+      },
+      {
+        "symptom": "Crawler returns an empty or near-empty page",
+        "fix": "Use piloterr-pp-cli fetch \u003curl\u003e --start rendering, or --start auto to escalate automatically"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs live web data: Google results, a page's HTML from a site that may need JavaScript or bot unblocking, or structured records from Amazon, LinkedIn, Crunchbase, Trustpilot, Zillow and similar sites. It is credit-aware: estimate with cost, reuse cached results with history, and track changes over time with serp track and price track.",
+    "anti_triggers": [
+      "Account, billing or write operations: this CLI calls Piloterr's documented GET endpoints only (use request for a GET endpoint without its own command)",
+      "Bulk crawling of whole websites or sitemaps: Piloterr fetches one URL per call",
+      "Logged-in or account-specific pages: the API scrapes public pages only"
+    ],
+    "recipes": [
+      {
+        "title": "Narrow a large SERP for an agent",
+        "command": "piloterr-pp-cli google search --query 'site:linkedin.com piloterr' --agent --select organic_results.position,organic_results.title,organic_results.link",
+        "explanation": "Google search responses are large; --select keeps only the ranked titles and links."
+      },
+      {
+        "title": "Estimate before a batch",
+        "command": "piloterr-pp-cli cost 'linkedin company-info' --count 100 --balance",
+        "explanation": "Shows the credits 100 LinkedIn company lookups would cost against the remaining balance."
+      },
+      {
+        "title": "Weekly rank check",
+        "command": "piloterr-pp-cli serp track 'web scraping api' --gl us --hl en --domain piloterr.com",
+        "explanation": "Stores today's ranking and prints what moved since the previous run."
+      },
+      {
+        "title": "Fetch the pages behind a search",
+        "command": "piloterr-pp-cli serp pages 'headless browser api' --top 3 --agent",
+        "explanation": "Search plus escalating fetch for the top three results in one call."
+      }
+    ],
+    "trigger_phrases": [
+      "scrape this page with piloterr",
+      "enrich this company domain",
+      "google search results for",
+      "track amazon price",
+      "use piloterr",
+      "run piloterr"
+    ]
+  },
+  "homepage": "https://www.piloterr.com"
+}

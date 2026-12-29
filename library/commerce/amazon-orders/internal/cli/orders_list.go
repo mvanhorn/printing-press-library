@@ -15,6 +15,7 @@ import (
 func newOrdersListCmd(flags *rootFlags) *cobra.Command {
 	var flagTimeFilter string
 	var flagStartIndex int
+	var flagLimit int
 
 	cmd := &cobra.Command{
 		Use:         "list",
@@ -46,10 +47,12 @@ func newOrdersListCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
-			if !flags.dryRun {
+			if !flags.dryRun && prov.Source != "local" {
 				// Parse Amazon's order-history HTML into structured order summaries.
 				// We skip the generic extractHTMLResponse helper because Amazon does not
-				// embed a __NEXT_DATA__ blob; the order data lives in .order-card divs.
+				// embed a __NEXT_DATA__ blob; the order data lives in .order-card divs
+				// (or, for client-rendered placeholder cards, in card slot IDs hydrated
+				// via the existing /your-orders/order-details endpoint).
 				_ = htmlRequestParams // silence unused-warning while we keep the variable for parity with sibling endpoints
 				// A logged-out/expired session is answered with HTTP 200 and an
 				// Amazon sign-in/claim page, not a 4xx. Fail with a re-auth hint
@@ -57,12 +60,22 @@ func newOrdersListCmd(flags *rootFlags) *cobra.Command {
 				if ierr := parser.AuthInterstitialError(data); ierr != nil {
 					return ierr
 				}
-				page, perr := parser.ParseOrderList(data)
+				page, perr := parseAndHydrateOrderListPage(cmd.Context(), c, data, flagLimit)
 				if perr != nil {
+					if parser.IsAuthInterstitialError(perr) {
+						return perr
+					}
 					return fmt.Errorf("parsing Amazon order list HTML: %w", perr)
 				}
 				if data, err = json.Marshal(page.Orders); err != nil {
 					return fmt.Errorf("marshalling parsed orders: %w", err)
+				}
+			} else if !flags.dryRun && prov.Source == "local" && flagLimit > 0 {
+				var localItems []json.RawMessage
+				if json.Unmarshal(data, &localItems) == nil && len(localItems) > flagLimit {
+					if trimmed, merr := json.Marshal(localItems[:flagLimit]); merr == nil {
+						data = trimmed
+					}
 				}
 			}
 			// Print provenance to stderr for human-facing output
@@ -105,6 +118,7 @@ func newOrdersListCmd(flags *rootFlags) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&flagTimeFilter, "time-filter", "months-3", "Time window: year-YYYY, last30days, months-3, months-6, archived.")
 	cmd.Flags().IntVar(&flagStartIndex, "start-index", 0, "0-indexed offset into the order list (Amazon serves ~10 orders per page).")
+	cmd.Flags().IntVar(&flagLimit, "limit", 0, "Maximum number of orders to return from this page (0 = all orders on the page).")
 
 	return cmd
 }

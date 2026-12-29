@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "suno",
   "cli_name": "suno-pp-cli",
-  "version": "2026.9.1",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.3",
+  "released_at": "2026-12-27T10:08:31Z",
+  "source_commit": "50ccb34c83d8fd780a2cb1f6cd04c2deeaeab3bc",
   "printing_press_version": "4.14.0",
   "run_id": "20260528-222057",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "suno: add v6 generation models (v6.1, v6, v6-mini and wild variants)",
+      "pr": 2723,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2723",
+      "commit": "50ccb34c83d8fd780a2cb1f6cd04c2deeaeab3bc"
     }
   ]
 }

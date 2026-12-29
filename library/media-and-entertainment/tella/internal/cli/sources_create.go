@@ -14,6 +14,7 @@ import (
 )
 
 func newSourcesCreateCmd(flags *rootFlags) *cobra.Command {
+	var bodyByteSize int
 	var bodyDuration float64
 	var bodyHeight int
 	var bodyKind string
@@ -49,6 +50,9 @@ func newSourcesCreateCmd(flags *rootFlags) *cobra.Command {
 			} else {
 				bodyMap := map[string]any{}
 				body = bodyMap
+				if cmd.Flags().Changed("byte-size") || bodyByteSize != 0 {
+					bodyMap["byteSize"] = bodyByteSize
+				}
 				if cmd.Flags().Changed("duration") || bodyDuration != 0.0 {
 					bodyMap["duration"] = bodyDuration
 				}
@@ -216,6 +220,7 @@ func newSourcesCreateCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
+	cmd.Flags().IntVar(&bodyByteSize, "byte-size", 0, "The file's size in bytes.")
 	cmd.Flags().Float64Var(&bodyDuration, "duration", 0.0, "Duration in seconds. Required for `video` and `audio`; omit for `image`, `lut` and `font`.")
 	cmd.Flags().IntVar(&bodyHeight, "height", 0, "Height in pixels. Required for `video` and `image`; omit for `audio`, `lut` and `font`.")
 	cmd.Flags().StringVar(&bodyKind, "kind", "", "Source kind: `video` (default), `audio` (e.g. sound effects), `image`, `lut` (a 3D .cube LUT), or `font` (a .ttf or .")

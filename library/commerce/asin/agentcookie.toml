@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "asin-pp-cli"
+display_name = "Asin"
+description = "Amazon price tracking from the terminal: good-price verdicts from free history, bulk watchlists with a credit preview, and drops ranked across everything you track."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/asin-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+ASIN_API_KEY = true

@@ -13,6 +13,7 @@ navitia.io is the open API for building cool stuff with mobility data. It provid
 Learn more at [Sncf Connect](https://www.navitia.io/).
 
 Created by [@jmbernabotto](https://github.com/jmbernabotto) (jmbernabotto).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

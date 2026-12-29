@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "catalog-go-12612-vuln-floor",
+  "applied_at": "2026-12-12",
+  "base_run_id": "20260623-093040-ed91772a",
+  "base_printing_press_version": "4.17.0",
+  "summary": "Raise the Go toolchain floor in go.mod to 1.26.12, matching the catalog .go-version, so the 14 reachable standard-library vulnerabilities reported by govulncheck on go1.26.6 are fixed when the CLI is built; README states 1.26.12, SKILL.md keeps the generator's canonical install text (Go 1.26.11 with press 4.36.2).",
+  "reason": "govulncheck found 14 reachable vulnerabilities in net/http, crypto/x509, crypto/tls and net/textproto of go1.26.6, the last fixed in go1.26.12 (catalog .go-version bumped to 1.26.12 in #2678). The SKILL.md install section is generator-owned and verify-skill requires the literal from librarySafeGoDirective (1.26.11 in press 4.36.2); Go 1.26.11 auto-downloads the 1.26.12 toolchain required by go.mod.",
+  "files": [
+    "go.mod",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "go vet and go test ./... green on go1.26.12; verify-skill passes; govulncheck no longer reports reachable vulnerabilities."
+}

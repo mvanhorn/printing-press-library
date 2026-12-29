@@ -3,6 +3,12 @@
   "category": "payments",
   "homepage": "https://www.e-boekhouden.nl",
   "cli_name": "e-boekhouden-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "generated_at": "2026-08-29T20:27:51.450872811Z",
   "novel_features": [
     {

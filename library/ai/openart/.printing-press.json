@@ -5,6 +5,12 @@
   "api_name": "openart",
   "display_name": "OpenArt",
   "cli_name": "openart-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "mvanhorn",
   "printer": "mvanhorn",
   "printer_name": "Matt Van Horn",

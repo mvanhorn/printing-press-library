@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "lda-gov",
   "cli_name": "lda-gov-pp-cli",
-  "version": "2026.9.1",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-12T10:04:40Z",
+  "source_commit": "1daa0efcdfbad6679d00edcdf65c73df0f2bc008",
   "printing_press_version": "4.24.0",
   "run_id": "20260614-204724-5aa6a87d",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "fix(cli): probe real API health and handle I/O failures",
+      "pr": 2669,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2669",
+      "commit": "1daa0efcdfbad6679d00edcdf65c73df0f2bc008"
     }
   ]
 }

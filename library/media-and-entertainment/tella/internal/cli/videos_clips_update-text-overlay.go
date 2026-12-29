@@ -64,6 +64,7 @@ func newVideosClipsUpdateTextOverlayCmd(flags *rootFlags) *cobra.Command {
 	var bodyBackgroundPadding float64
 	var bodyBackgroundShape string
 	var bodyColor string
+	var bodyCornerRadius float64
 	var bodyDepth string
 	var bodyDepthChanges string
 	var bodyDimensionsHeight float64
@@ -75,6 +76,7 @@ func newVideosClipsUpdateTextOverlayCmd(flags *rootFlags) *cobra.Command {
 	var bodyFontWeight float64
 	var bodyFontWidth float64
 	var bodyLetterSpacing float64
+	var bodyLineHeight float64
 	var bodyOutline string
 	var bodyPointXPct float64
 	var bodyPointYPct float64
@@ -520,6 +522,9 @@ func newVideosClipsUpdateTextOverlayCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("color") || bodyColor != "" {
 					bodyMap["color"] = bodyColor
 				}
+				if cmd.Flags().Changed("corner-radius") || bodyCornerRadius != 0.0 {
+					bodyMap["cornerRadius"] = bodyCornerRadius
+				}
 				if cmd.Flags().Changed("depth") || bodyDepth != "" {
 					bodyMap["depth"] = bodyDepth
 				}
@@ -566,6 +571,9 @@ func newVideosClipsUpdateTextOverlayCmd(flags *rootFlags) *cobra.Command {
 				}
 				if cmd.Flags().Changed("letter-spacing") || bodyLetterSpacing != 0.0 {
 					bodyMap["letterSpacing"] = bodyLetterSpacing
+				}
+				if cmd.Flags().Changed("line-height") || bodyLineHeight != 0.0 {
+					bodyMap["lineHeight"] = bodyLineHeight
 				}
 				if cmd.Flags().Changed("outline") || bodyOutline != "" {
 					bodyMap["outline"] = bodyOutline
@@ -808,6 +816,7 @@ func newVideosClipsUpdateTextOverlayCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().Float64Var(&bodyBackgroundPadding, "background-padding", 0.0, "Extra room around the text inside its background, as a fraction of the font size added on every side (0.")
 	cmd.Flags().StringVar(&bodyBackgroundShape, "background-shape", "", "Shape of the solid background behind the text.")
 	cmd.Flags().StringVar(&bodyColor, "color", "", "Hex color in #RRGGBB or #RRGGBBAA form. Responses use uppercase #RRGGBBAA.")
+	cmd.Flags().Float64Var(&bodyCornerRadius, "corner-radius", 0.0, "The background's own corner radius in story pixels, or null for its shape's.")
 	cmd.Flags().StringVar(&bodyDepth, "depth", "", "Where the overlay sits relative to the presenter: the person in the clip's camera recording")
 	cmd.Flags().StringVar(&bodyDepthChanges, "depth-changes", "", "Changes of `depth` over the overlay's own time, each held until the next")
 	cmd.Flags().Float64Var(&bodyDimensionsHeight, "dimensions-height", 0.0, "Height")
@@ -819,6 +828,7 @@ func newVideosClipsUpdateTextOverlayCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().Float64Var(&bodyFontWeight, "font-weight", 0.0, "Font weight")
 	cmd.Flags().Float64Var(&bodyFontWidth, "font-width", 0.0, "Font width")
 	cmd.Flags().Float64Var(&bodyLetterSpacing, "letter-spacing", 0.0, "Tracking: space between letters, as a fraction of the font size (-0.05 at an 80px font pulls letters 4px closer; 0.")
+	cmd.Flags().Float64Var(&bodyLineHeight, "line-height", 0.0, "Distance between baselines, as a multiple of the font size (1.5 at an 80px font puts lines 120px apart). 1.")
 	cmd.Flags().StringVar(&bodyOutline, "outline", "", "Set an outline color, or null to remove the outline.")
 	cmd.Flags().Float64Var(&bodyPointXPct, "point-x-pct", 0.0, "X pct")
 	cmd.Flags().Float64Var(&bodyPointYPct, "point-y-pct", 0.0, "Y pct")

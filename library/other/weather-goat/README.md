@@ -5,6 +5,7 @@ The weather CLI that answers the questions you actually ask: Should I bike today
 Powered by Open-Meteo (global forecasts, 80 years of history, air quality) and NWS (severe weather alerts). No API key required.
 
 Created by [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 Contributors: [@KalebCole](https://github.com/KalebCole) (Kaleb Cole).
 

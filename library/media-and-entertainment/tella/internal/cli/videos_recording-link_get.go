@@ -14,6 +14,7 @@ import (
 )
 
 func newVideosRecordingLinkGetCmd(flags *rootFlags) *cobra.Command {
+	var bodyDestination string
 	var stdinBody bool
 
 	cmd := &cobra.Command{
@@ -66,6 +67,9 @@ func newVideosRecordingLinkGetCmd(flags *rootFlags) *cobra.Command {
 			} else {
 				bodyMap := map[string]any{}
 				body = bodyMap
+				if cmd.Flags().Changed("destination") || bodyDestination != "" {
+					bodyMap["destination"] = bodyDestination
+				}
 			}
 			data, statusCode, err := c.PostQueryWithParams(cmd.Context(), path, params, body)
 			if err != nil {
@@ -131,6 +135,7 @@ func newVideosRecordingLinkGetCmd(flags *rootFlags) *cobra.Command {
 			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"url": true, "videoId": true})
 		},
 	}
+	cmd.Flags().StringVar(&bodyDestination, "destination", "", "`timeline` (default) adds the clip at the end of the video.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	return cmd

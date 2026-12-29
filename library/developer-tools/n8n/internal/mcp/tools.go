@@ -52,7 +52,7 @@ func RegisterTools(s *server.MCPServer) {
 	// Search tool — faster than iterating list endpoints for finding specific items
 	s.AddTool(
 		mcplib.NewTool("search",
-			mcplib.WithDescription("Full-text search across all synced data. Faster than paginating list endpoints. Requires sync first."),
+			mcplib.WithDescription("Full-text search across all synced data in the opt-in local mirror. For routine lookups use the live list and get tools instead."),
 			mcplib.WithString("query", mcplib.Required(), mcplib.Description("Search query (supports FTS5 syntax: AND, OR, NOT, quotes for phrases)")),
 			mcplib.WithNumber("limit", mcplib.Description("Max results (default 25, at most "+strconv.Itoa(bound.MaxItems)+")"), mcplib.Max(bound.MaxItems)),
 			mcplib.WithReadOnlyHintAnnotation(true),
@@ -63,7 +63,7 @@ func RegisterTools(s *server.MCPServer) {
 	// SQL tool — ad-hoc analysis on synced data without API calls
 	s.AddTool(
 		mcplib.NewTool("sql",
-			mcplib.WithDescription("Run read-only SQL against local database. Use for ad-hoc analysis, aggregations, and joins across synced resources. Requires sync first."),
+			mcplib.WithDescription("Run read-only SQL against local database (the opt-in local mirror), for ad-hoc analysis across data already synced. For routine lookups use the live list and get tools instead."),
 			mcplib.WithString("query", mcplib.Required(), mcplib.Description("SQL query (SELECT or WITH...SELECT). Synced records live in resources(resource_type, id, data); filter by resource_type and use json_extract on data, e.g. SELECT json_extract(data,'$.name') FROM resources WHERE resource_type='audit'.")),
 			mcplib.WithReadOnlyHintAnnotation(true),
 			mcplib.WithDestructiveHintAnnotation(false),
@@ -942,13 +942,13 @@ func openMCPReadOnlyStore(path string) (*store.Store, *mcplib.CallToolResult) {
 	}
 	db, err := store.OpenReadOnly(path)
 	if err != nil {
-		return nil, mcplib.NewToolResultError(fmt.Sprintf("opening local data store %s: %v. Run n8n-pp-cli sync to refresh the store, or use live endpoint MCP tools for unsynced data.", path, err))
+		return nil, mcplib.NewToolResultError(fmt.Sprintf("opening local data store %s: %v. Use the live endpoint MCP tools instead; the local mirror is opt-in.", path, err))
 	}
 	return db, nil
 }
 
 func mcpMissingStoreMessage(path string) string {
-	return fmt.Sprintf("No local data store found at %s. Run n8n-pp-cli sync before using MCP search/sql, or use live endpoint MCP tools for unsynced data.", path)
+	return fmt.Sprintf("No local data store found at %s. Use the live endpoint MCP tools instead; search/sql only read the opt-in mirror built by an explicit n8n-pp-cli sync.", path)
 }
 
 func mcpStoreStatus(db *store.Store) (mcpStoreStatusKind, error) {
@@ -986,11 +986,11 @@ func mcpStoreStatus(db *store.Store) (mcpStoreStatusKind, error) {
 }
 
 func mcpEmptyStoreNextStep() string {
-	return "Run n8n-pp-cli sync to populate the local SQLite store before using MCP search/sql."
+	return "The local mirror is empty. Use the live endpoint MCP tools instead; search/sql only read the opt-in mirror built by an explicit n8n-pp-cli sync."
 }
 
 func mcpPartialStoreNextStep() string {
-	return "The latest sync attempt is incomplete. Resume or rerun n8n-pp-cli sync before treating local search/sql results as a complete snapshot."
+	return "The latest sync attempt is incomplete. Do not treat local search/sql results as a complete snapshot; use the live endpoint MCP tools for current data."
 }
 
 func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
@@ -1392,7 +1392,7 @@ func handleContextResult(s *server.MCPServer, _ context.Context, _ mcplib.CallTo
 	}
 	ctx := map[string]any{
 		"api":         "n8n",
-		"description": "Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.",
+		"description": "Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.",
 		"archetype":   "developer-platform",
 		"tool_count":  len(s.ListTools()),
 		"paths":       paths,
@@ -1616,27 +1616,27 @@ func handleContextResult(s *server.MCPServer, _ context.Context, _ mcplib.CallTo
 		"query_tips": []string{
 			"Pagination uses cursor-based paging. Pass cursor parameter for subsequent pages.",
 			"Control page size with the limit parameter (default 100).",
-			"Use the sql tool for ad-hoc analysis on synced data. Run sync first to populate the local database.",
-			"Use the search tool for full-text search across all synced resources. Faster than iterating list endpoints.",
-			"Prefer sql/search over repeated API calls when the data is already synced.",
+			"Prefer targeted live reads: list with a small limit and filters, then get one item by ID.",
+			"Do not page through the full execution history or sync it to answer a routine question.",
+			"The sql and search tools only read the opt-in local mirror and are not needed for normal work.",
 		},
 		// Command-mirror capabilities are exposed through MCP by shelling out
 		// to the companion CLI binary.
 		"command_mirror_capabilities": registeredCommandMirrorCapabilities(s, []map[string]string{
-			{"name": "Failure triage", "command": "executions failures", "cli_command": "executions failures", "description": "See what broke recently, grouped by workflow and failing node, with the latest execution to retry.", "rationale": "Groups synced error executions with cached failing-node detail; the API only returns a flat paginated list.", "via": "mcp-command-mirror"},
-			{"name": "Find usages", "command": "workflows uses", "cli_command": "workflows uses", "description": "Find every workflow and node that uses a credential, node type, webhook path, variable, or sub-workflow.", "rationale": "Queries a local table of every node across all synced workflows; no API endpoint answers cross-workflow references.", "via": "mcp-command-mirror"},
-			{"name": "Stale and unprotected workflows", "command": "workflows stale", "cli_command": "workflows stale", "description": "Find active workflows with no recent successful run, workflows that never ran", "rationale": "Joins synced workflows against their latest successful execution locally.", "via": "mcp-command-mirror"},
+			{"name": "Failure triage", "command": "executions failures", "cli_command": "executions failures", "description": "See what broke recently, grouped by workflow and failing node, with the latest execution to retry.", "rationale": "Groups error executions from the opt-in local mirror. For routine triage list live executions with status error and a small limit, then get one with data.", "via": "mcp-command-mirror"},
+			{"name": "Find usages", "command": "workflows uses", "cli_command": "workflows uses", "description": "Find every workflow and node that uses a credential, node type, webhook path, variable, or sub-workflow.", "rationale": "Reads the opt-in local mirror. For a routine check list live workflows and filter their nodes.", "via": "mcp-command-mirror"},
+			{"name": "Stale and unprotected workflows", "command": "workflows stale", "cli_command": "workflows stale", "description": "Find active workflows with no recent successful run, workflows that never ran", "rationale": "Reads the opt-in local mirror. For one workflow list its latest successful execution live with limit 1.", "via": "mcp-command-mirror"},
 			{"name": "Wait for execution", "command": "executions wait", "cli_command": "executions wait", "description": "Block until an execution finishes and exit non-zero if it failed, with the failing node and message.", "rationale": "Polls with backoff and maps execution status to exit codes for scripts and agents.", "via": "mcp-command-mirror"},
 			{"name": "Semantic workflow diff", "command": "workflows diff", "cli_command": "workflows diff", "description": "Compare a workflow across two instances or two saved versions at the node and connection level, ignoring layout noise.", "rationale": "Understands n8n's nodes and connections graph and filters positions, ids, and timestamps.", "via": "mcp-command-mirror"},
-			{"name": "Credential audit", "command": "credentials usage", "cli_command": "credentials usage", "description": "List unused credentials, credentials many workflows depend on", "rationale": "Anti-joins synced credentials against every node's credential references locally; secrets are never read.", "via": "mcp-command-mirror"},
+			{"name": "Credential audit", "command": "credentials usage", "cli_command": "credentials usage", "description": "List unused credentials, credentials many workflows depend on", "rationale": "Reads the opt-in local mirror; secrets are never read. For a routine check list live workflows and filter node credentials.", "via": "mcp-command-mirror"},
 		}),
 		"playbook": []map[string]string{
-			{"topic": "Failure triage", "insight": "Groups synced error executions with cached failing-node detail; the API only returns a flat paginated list."},
-			{"topic": "Find usages", "insight": "Queries a local table of every node across all synced workflows; no API endpoint answers cross-workflow references."},
-			{"topic": "Stale and unprotected workflows", "insight": "Joins synced workflows against their latest successful execution locally."},
+			{"topic": "Failure triage", "insight": "Groups error executions from the opt-in local mirror. For routine triage list live executions with status error and a small limit, then get one with data."},
+			{"topic": "Find usages", "insight": "Reads the opt-in local mirror. For a routine check list live workflows and filter their nodes."},
+			{"topic": "Stale and unprotected workflows", "insight": "Reads the opt-in local mirror. For one workflow list its latest successful execution live with limit 1."},
 			{"topic": "Wait for execution", "insight": "Polls with backoff and maps execution status to exit codes for scripts and agents."},
 			{"topic": "Semantic workflow diff", "insight": "Understands n8n's nodes and connections graph and filters positions, ids, and timestamps."},
-			{"topic": "Credential audit", "insight": "Anti-joins synced credentials against every node's credential references locally; secrets are never read."},
+			{"topic": "Credential audit", "insight": "Reads the opt-in local mirror; secrets are never read. For a routine check list live workflows and filter node credentials."},
 			{"topic": "Resource discovery", "insight": "Use list commands to discover available resources before attempting operations. Developer platform APIs often have nested resource hierarchies."},
 		},
 	}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "quick-wins-bands-query-average-not-day-rows",
+  "applied_at": "2026-12-10",
+  "base_run_id": "20260509-053752",
+  "base_printing_press_version": "4.2.0",
+  "summary": "quick-wins totals each query over all of its synced rows, then applies --position to the query's impression-weighted average position; the band never filters individual day-rows.",
+  "reason": "Filtering day-rows by the band reported a band-only subset under the plain impressions/avg_position names (e.g. 21 impressions at 9.9 for a query with 51 at 6.4) and hid queries averaging better than the band floor.",
+  "files": [
+    "internal/cli/quick_wins.go",
+    "internal/cli/quick_wins_test.go"
+  ]
+}

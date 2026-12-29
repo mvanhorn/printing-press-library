@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "capturekit",
+  "cli_name": "capturekit-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-13T09:48:11Z",
+  "source_commit": "3d8d8d73787eed448bb3ee391f01c0768c0e413b",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261205-161709-5bf86976",
+  "changes": [
+    {
+      "title": "feat(capturekit): add capturekit",
+      "pr": 2672,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2672",
+      "commit": "3d8d8d73787eed448bb3ee391f01c0768c0e413b"
+    }
+  ]
+}

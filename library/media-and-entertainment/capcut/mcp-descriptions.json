@@ -1,0 +1,6 @@
+{
+  "descriptions": {
+    "oauth_resource": "Discover the public OAuth metadata for CapCut's MCP resource. Returns the resource URL, trusted authorization servers and supported scopes. Use this before configuring an OAuth client for CapCut.",
+    "oauth_server": "Discover CapCut's public OAuth authorization server configuration. Returns the issuer and its authorization, token and registration endpoints, along with supported grants and PKCE methods. Use this to configure or diagnose a CapCut OAuth flow."
+  }
+}

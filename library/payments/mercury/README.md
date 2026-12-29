@@ -283,6 +283,31 @@ Manage payment recipients
 - **`mercury-pp-cli recipients get`** - Retrieve a paginated list of all recipients. Use cursor parameters (start_after, end_before) for pagination.
 - **`mercury-pp-cli recipients list-attachments`** - Retrieve a paginated list of all recipient tax form attachments across all recipients in the organization. Use cursor parameters (start_after, end_before) for pagination.
 
+### receipts
+
+Upload and match receipts
+
+- **`mercury-pp-cli receipts list`** - List uploaded receipts whose match is still pending. Needs see-all expense permission.
+- **`mercury-pp-cli receipts get`** - Get one receipt and its match status.
+- **`mercury-pp-cli receipts upload-url`** - Get a presigned upload URL for a receipt file. PUT the file to it within five minutes, then run `receipts match`.
+- **`mercury-pp-cli receipts match`** - Start matching an uploaded receipt against the organization's transactions.
+
+### reimbursements
+
+Manage expense reimbursements
+
+- **`mercury-pp-cli reimbursements list`** - List reimbursements, oldest first.
+- **`mercury-pp-cli reimbursements get`** - Get one reimbursement with review status, payment status and attachments.
+- **`mercury-pp-cli reimbursements create`** - Submit a reimbursement as the token's user.
+- **`mercury-pp-cli reimbursements update`** - Edit a reimbursement that is still in review. Fields you don't pass keep their current values.
+- **`mercury-pp-cli reimbursements approve`** - Approve a reimbursement. Approved ones pay out in the next weekday batch.
+- **`mercury-pp-cli reimbursements deny`** - Deny a reimbursement with a reason.
+- **`mercury-pp-cli reimbursements cancel`** - Cancel your own reimbursement.
+- **`mercury-pp-cli reimbursements mark-paid`** - Record that the submitter was paid outside Mercury.
+- **`mercury-pp-cli reimbursements unmark-paid`** - Undo a paid-outside-Mercury mark.
+
+The API has no way to attach a file to a reimbursement; add receipts to one in the Mercury app. `approve`, `deny`, `mark-paid` and `unmark-paid` are CLI-only and not exposed over MCP.
+
 ### request-send-money
 
 Manage request send money
@@ -307,6 +332,8 @@ Manage transactions
 
 - **`mercury-pp-cli transaction get-by-id`** - Retrieve a single transaction by its ID. Returns full transaction details including attachments, check images, and related metadata.
 - **`mercury-pp-cli transaction update`** - Update the note and/or category of an existing transaction. Use null values to clear existing data.
+- **`mercury-pp-cli transaction attachments upload-url`** - Get a presigned upload URL for a file. PUT the file to it within five minutes, then run `transaction attachments attach`.
+- **`mercury-pp-cli transaction attachments attach`** - Attach an uploaded file to a transaction as a receipt, bill or other file.
 
 ### transactions
 

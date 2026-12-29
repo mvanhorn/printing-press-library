@@ -7,10 +7,13 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/url"
+	"os"
 	"os/exec"
 	"runtime"
 	"strconv"
@@ -99,7 +102,7 @@ func newNovelVpnVerifyCmd(flags *rootFlags) *cobra.Command {
 		Use:   "verify",
 		Short: "Verify connection fidelity: VPN up, egress country (cross-checked), and no DNS / STUN(WebRTC) leaks",
 		Long: "Run a real leak/fidelity check on the router's current connection:\n" +
-			"  - public egress IP + geolocation corroborated across several independent providers (ipinfo.io, ip-api.com, ipwho.is, ifconfig.co, Cloudflare trace); disagreement is flagged\n" +
+			"  - public egress IP + geolocation corroborated across several independent providers (ipinfo.io, ip-api.com, ipwho.is, ifconfig.co, IP2Location.io, Cloudflare trace); disagreement is flagged\n" +
 			"  - STUN/UDP public IP vs the HTTP egress IP (the mechanism behind WebRTC IP leaks; a mismatch means UDP is leaking outside the tunnel)\n" +
 			"  - DNS leak test (resolves unique probe hostnames and reports which resolvers answered)\n" +
 			"  - the router's own VPN client status (is a tunnel actually up)\n" +
@@ -370,6 +373,7 @@ func fetchEgressMultiSource(ctx context.Context) egressInfo {
 		fetchEgressIPApiCo,
 		fetchEgressIPWho,
 		fetchEgressIfconfig,
+		fetchEgressIP2Location,
 		fetchEgressCloudflare,
 	}
 	results := make([]egressSource, len(fetchers))
@@ -506,6 +510,82 @@ func fetchEgressIfconfig(ctx context.Context) egressSource {
 		return s
 	}
 	s.IP, s.Country, s.Org = raw.IP, raw.CountryISO, raw.ASNOrg
+	return s
+}
+
+// fetchEgressIP2Location queries IP2Location.io over HTTPS. Without an ip
+// parameter it answers for the caller's own address. A refusal (such as the
+// keyless daily limit) arrives as an error object and counts as no answer.
+// An optional IP2LOCATION_API_KEY raises the keyless limit.
+func fetchEgressIP2Location(ctx context.Context) egressSource {
+	s := egressSource{Source: "ip2location.io"}
+	endpoint := "https://api.ip2location.io/"
+	key := strings.TrimSpace(os.Getenv("IP2LOCATION_API_KEY"))
+	if key != "" {
+		endpoint += "?key=" + url.QueryEscape(key)
+	}
+	var raw json.RawMessage
+	if err := getEgressJSON(ctx, endpoint, &raw); err != nil {
+		s.Error = redactEgressError(err, key)
+		return s
+	}
+	parsed := parseIP2LocationEgress(raw, s)
+	parsed.Error = redactSecret(parsed.Error, key)
+	return parsed
+}
+
+// redactEgressError returns err's text with secret removed. http.Client
+// reports timeouts, DNS failures, and TLS failures as *url.Error values whose
+// message includes the request URL, so a keyed lookup would otherwise copy
+// ?key= into the verify report.
+func redactEgressError(err error, secret string) string {
+	msg := err.Error()
+	var uerr *url.Error
+	if errors.As(err, &uerr) && uerr.URL != "" {
+		if u, parseErr := url.Parse(uerr.URL); parseErr == nil {
+			stripped := *u
+			stripped.RawQuery = ""
+			stripped.ForceQuery = false
+			stripped.Fragment = ""
+			msg = strings.ReplaceAll(msg, uerr.URL, stripped.String())
+		}
+	}
+	return redactSecret(msg, secret)
+}
+
+// redactSecret removes secret and its query-escaped form from msg.
+func redactSecret(msg, secret string) string {
+	if secret == "" || msg == "" {
+		return msg
+	}
+	if esc := url.QueryEscape(secret); esc != secret {
+		msg = strings.ReplaceAll(msg, esc, "REDACTED")
+	}
+	return strings.ReplaceAll(msg, secret, "REDACTED")
+}
+
+func parseIP2LocationEgress(body []byte, s egressSource) egressSource {
+	var raw struct {
+		IP          string `json:"ip"`
+		CountryCode string `json:"country_code"`
+		AS          string `json:"as"`
+		Error       *struct {
+			ErrorMessage string `json:"error_message"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(body, &raw); err != nil {
+		s.Error = err.Error()
+		return s
+	}
+	if raw.Error != nil {
+		s.Error = "ip2location.io: " + raw.Error.ErrorMessage
+		return s
+	}
+	if raw.IP == "" {
+		s.Error = "no ip in ip2location.io response"
+		return s
+	}
+	s.IP, s.Country, s.Org = raw.IP, raw.CountryCode, raw.AS
 	return s
 }
 

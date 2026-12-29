@@ -1,0 +1,29 @@
+{
+  "verified_at": "2026-12-08T17:14:35.567971+00:00",
+  "creation": {
+    "tool": "start_stdraft_session",
+    "empty_session": true,
+    "supplied_project": false,
+    "exit_code": 0,
+    "session_id_returned": true,
+    "status": "pass"
+  },
+  "read": {
+    "command": "drafts get",
+    "exit_code": 0,
+    "recognized_fields": [
+      "package_id",
+      "session_id",
+      "stdraft_json"
+    ],
+    "other_fields_count": 0,
+    "field_types": {
+      "package_id": "str",
+      "session_id": "str",
+      "stdraft_json": "str"
+    },
+    "snapshot_present": false,
+    "same_session_when_returned": true,
+    "status": "no_snapshot_in_empty_session"
+  }
+}

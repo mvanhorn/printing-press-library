@@ -6,6 +6,8 @@ yeswehack-pp-cli is the researcher-side cockpit for the YesWeHack bug bounty pla
 
 Learn more at [YesWeHack](https://api.yeswehack.com).
 
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
+
 ## Install
 
 The recommended path installs both the `yeswehack-pp-cli` binary and the `pp-yeswehack` agent skill in one shot:

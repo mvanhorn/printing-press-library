@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/spf13/cobra"
 	"github.com/mvanhorn/printing-press-library/library/sales-and-crm/tenderned/internal/store"
+	"github.com/spf13/cobra"
 )
 
 type syncHintState struct {
@@ -20,30 +20,38 @@ type syncHintState struct {
 	lastSynced time.Time
 }
 
-func maybeEmitSyncHints(cmd *cobra.Command, db *store.Store, resourceType string, maxAge time.Duration) {
+func maybeEmitSyncHints(cmd *cobra.Command, db *store.Store, resourceType string, maxAge time.Duration) error {
 	if cmd == nil {
-		return
+		return nil
 	}
-	emitSyncHints(cmd.ErrOrStderr(), db, resourceType, maxAge)
+	if err := emitSyncHints(cmd.ErrOrStderr(), db, resourceType, maxAge); err != nil {
+		return err
+	}
+	return nil
 }
 
-func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge time.Duration) {
+func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge time.Duration) error {
 	state, err := readSyncHintState(db, resourceType)
 	if err != nil || w == nil {
-		return
+		return nil
 	}
 	if !state.hasState {
-		fmt.Fprintf(w, "hint: local store has not been synced yet. Run 'tenderned-pp-cli sync' before trusting local results.\n")
-		return
+		if _, err := fmt.Fprintf(w, "hint: local store has not been synced yet. Run 'tenderned-pp-cli sync' before trusting local results.\n"); err != nil {
+			return err
+		}
+		return nil
 	}
 	if maxAge <= 0 {
-		return
+		return nil
 	}
 	age := time.Since(state.lastSynced)
 	if age <= maxAge {
-		return
+		return nil
 	}
-	fmt.Fprintf(w, "hint: local store data is %s old, older than --max-age=%s. Run 'tenderned-pp-cli sync' to refresh.\n", syncHintRoundAge(age), maxAge)
+	if _, err := fmt.Fprintf(w, "hint: local store data is %s old, older than --max-age=%s. Run 'tenderned-pp-cli sync' to refresh.\n", syncHintRoundAge(age), maxAge); err != nil {
+		return err
+	}
+	return nil
 }
 
 func hintIfUnsynced(cmd *cobra.Command, db *store.Store, resourceType string) bool {
@@ -54,7 +62,9 @@ func hintIfUnsynced(cmd *cobra.Command, db *store.Store, resourceType string) bo
 	if err != nil || state.hasState {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has not been synced yet. Run 'tenderned-pp-cli sync' before trusting local results.\n")
+	if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has not been synced yet. Run 'tenderned-pp-cli sync' before trusting local results.\n"); err != nil {
+		return false
+	}
 	return true
 }
 
@@ -70,7 +80,9 @@ func hintIfStale(cmd *cobra.Command, db *store.Store, resourceType string, maxAg
 	if age <= maxAge {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store data is %s old, older than --max-age=%s. Run 'tenderned-pp-cli sync' to refresh.\n", syncHintRoundAge(age), maxAge)
+	if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store data is %s old, older than --max-age=%s. Run 'tenderned-pp-cli sync' to refresh.\n", syncHintRoundAge(age), maxAge); err != nil {
+		return false
+	}
 	return true
 }
 

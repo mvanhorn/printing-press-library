@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "uk-train-goat",
   "cli_name": "uk-train-goat-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-01T20:52:19Z",
-  "source_commit": "75c51afcf4a71594673b88ad2299a6603046a008",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T09:58:32Z",
+  "source_commit": "7d290b59151786e387b71bbe1297b2d62f9bffed",
   "printing_press_version": "4.20.1",
   "run_id": "20260603-220423",
   "changes": [
     {
-      "title": "Reject empty UK Train Goat fare feeds",
-      "pr": 2126,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2126",
-      "commit": "75c51afcf4a71594673b88ad2299a6603046a008"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (travel)",
+      "pr": 2655,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2655",
+      "commit": "7d290b59151786e387b71bbe1297b2d62f9bffed"
     }
   ]
 }

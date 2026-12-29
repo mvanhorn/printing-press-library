@@ -1,0 +1,267 @@
+name: flow
+description: Discovered API spec for flow-google
+version: 0.1.0
+base_url: https://flow.google.com
+spec_source: sniffed
+auth:
+    type: api_key
+    header: X-Goog-Api-Key
+    format: ""
+    env_vars:
+        - FLOW_GOOGLE_API_KEY
+    env_var_specs:
+        - name: FLOW_GOOGLE_API_KEY
+          kind: per_call
+          required: true
+          sensitive: true
+          inferred: true
+    in: header
+config:
+    format: toml
+    path: ~/.config/flow-pp-cli/config.toml
+resources:
+    $rpc:
+        description: Operations on GetAsyncData
+        endpoints:
+            create_GetAsyncData:
+                method: POST
+                path: /$rpc/google.internal.onegoogle.asyncdata.v1.AsyncDataService/GetAsyncData
+                base_url: https://ogads-pa.clients6.google.com
+                description: POST /$rpc/google.internal.onegoogle.asyncdata.v1.AsyncDataService/GetAsyncData
+                params: []
+                body: []
+                response:
+                    type: object
+                    item: GetAsyncData
+                pagination: null
+                observed_auth:
+                    - authorization
+                    - x-goog-api-key
+    _:
+        description: Operations on batchexecute
+        endpoints:
+            create_batchexecute:
+                method: POST
+                path: /_/{__id}/data/batchexecute
+                description: POST /_/{__id}/data/batchexecute
+                params:
+                    - name: __id
+                      type: string
+                      required: true
+                      positional: true
+                      default: null
+                      description: The __id path segment
+                      fields: []
+                    - name: _reqid
+                      type: integer
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: bl
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: f.sid
+                      type: integer
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: hl
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: rpcids
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: rt
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: source-path
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                body:
+                    - name: at
+                      type: string
+                      required: true
+                      positional: false
+                      default: AAdrWY-xVK0sJbe9nsuPHRQC9QgF:1797875169443
+                      description: ""
+                      fields: []
+                    - name: f.req
+                      type: string
+                      required: true
+                      positional: false
+                      default: '[[["orwuxb","[]",null,"generic"]]]'
+                      description: ""
+                      fields: []
+                request_content_type: application/x-www-form-urlencoded
+                response:
+                    type: object
+                    item: batchexecute
+                pagination: null
+            get_manifest.json:
+                method: GET
+                path: /_/{__id}/manifest.json
+                description: GET /_/{__id}/manifest.json
+                params:
+                    - name: __id
+                      type: string
+                      required: true
+                      positional: true
+                      default: null
+                      description: The __id path segment
+                      fields: []
+                body: []
+                response:
+                    type: array
+                    item: ManifestJsonIcon
+                pagination: null
+                response_path: icons
+    default:
+        description: Operations on default
+        endpoints:
+            list_endpoint:
+                method: GET
+                path: /
+                description: Fetch structured links from the website homepage
+                params: []
+                body: []
+                response:
+                    type: object
+                    item: html
+                response_format: html
+                html_extract:
+                    mode: page
+                    limit: 50
+                pagination: null
+    log:
+        description: Operations on log
+        endpoints:
+            create_log:
+                method: POST
+                path: /log
+                base_url: https://play.google.com
+                description: POST /log
+                params:
+                    - name: auth
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: authuser
+                      type: integer
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: format
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                    - name: hasfast
+                      type: boolean
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                body:
+                    - name: '<redacted-telemetry-payload>'
+                      type: string
+                      required: true
+                      positional: false
+                      default: ""
+                      description: ""
+                      fields: []
+                request_content_type: application/x-www-form-urlencoded
+                response:
+                    type: array
+                    item: log
+                pagination: null
+                observed_auth:
+                    - authorization
+    survey:
+        description: Operations on startup_config
+        endpoints:
+            create_startup_config:
+                method: POST
+                path: /v1/survey/startup_config
+                base_url: https://feedback-pa.clients6.google.com
+                description: POST /v1/survey/startup_config
+                params:
+                    - name: key
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                body: []
+                response:
+                    type: object
+                    item: startup_config
+                pagination: null
+                observed_auth:
+                    - authorization
+                    - x-goog-api-key
+            create_trigger:
+                method: POST
+                path: /v1/survey/trigger
+                base_url: https://feedback-pa.clients6.google.com
+                description: POST /v1/survey/trigger
+                params:
+                    - name: key
+                      type: string
+                      required: false
+                      positional: false
+                      default: null
+                      description: ""
+                      fields: []
+                body: []
+                response:
+                    type: object
+                    item: trigger
+                pagination: null
+                observed_auth:
+                    - authorization
+                    - x-goog-api-key
+types:
+    ManifestJsonIcon:
+        fields:
+            - name: purpose
+              type: string
+            - name: sizes
+              type: string
+            - name: src
+              type: string
+              format: url
+            - name: type
+              type: string

@@ -2,16 +2,16 @@
   "schema_version": 1,
   "slug": "nvd",
   "cli_name": "nvd-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-07T08:58:29Z",
-  "source_commit": "b631967bfaeae6f1c2deca9d07668df771cc532e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "0d75409ead0c6fd42e2adcdd6cdb3db606a7a341",
   "printing_press_version": "3.6.0",
   "changes": [
     {
-      "title": "fix(nvd,agent-capture): correct MCP install path, dangling section re…",
-      "pr": 2275,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2275",
-      "commit": "b631967bfaeae6f1c2deca9d07668df771cc532e"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (developer-tools)",
+      "pr": 2658,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2658",
+      "commit": "0d75409ead0c6fd42e2adcdd6cdb3db606a7a341"
     }
   ]
 }

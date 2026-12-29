@@ -145,9 +145,14 @@ func loadTranscriptWithFlags(ctx context.Context, id string, flags *rootFlags) (
 	// meetings use UUIDs, which the public endpoint cannot resolve even when
 	// GRANOLA_API_KEY is configured. Keep those requests on the internal
 	// fallback, including explicit --data-source live requests backed by the
-	// CLI-owned session.
-	if strings.HasPrefix(id, "not_") && c.Config != nil && c.Config.AuthHeader() != "" {
-		segments, err := granola.GetTranscriptAllContext(ctx, c, id, granola.TranscriptPageSizeMax)
+	// CLI-owned session. Without a session, a UUID whose note id is known goes
+	// to the public endpoint under that id.
+	noteID := id
+	if !granola.HasCLISession() {
+		noteID = publicNoteID(ctx, id)
+	}
+	if granola.IsPublicNoteID(noteID) && c.Config != nil && c.Config.AuthHeader() != "" {
+		segments, err := granola.GetTranscriptAllContext(ctx, c, noteID, granola.TranscriptPageSizeMax)
 		if err != nil {
 			return nil, "", classifyAPIError(err, flags)
 		}
@@ -160,11 +165,15 @@ func loadTranscriptWithFlags(ctx context.Context, id string, flags *rootFlags) (
 	if flags.dataSource != "live" && !hasReadableCache && !granola.HasCLISession() {
 		return nil, "", notFoundErr(fmt.Errorf("no transcript for %s in the local store; run `granola-pp-cli sync-api` after setting GRANOLA_API_KEY", id))
 	}
-	ic, err := granola.NewInternalClient()
+	docID, err := documentID(ctx, flags, id)
+	if err != nil {
+		return nil, "", err
+	}
+	ic, err := newMeetingsLiveClient()
 	if err != nil {
 		return nil, "", authErr(err)
 	}
-	segs, err := ic.GetDocumentTranscript(id)
+	segs, err := ic.GetDocumentTranscript(docID)
 	if err != nil {
 		return nil, "", apiErr(err)
 	}

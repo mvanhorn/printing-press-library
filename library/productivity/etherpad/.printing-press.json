@@ -9,6 +9,12 @@
     "handle": "JohnMcLear",
     "name": "John McLear"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "john-mclear",
   "printer": "JohnMcLear",
   "printer_name": "John McLear",

@@ -14,6 +14,7 @@ import (
 )
 
 func newVideosBackgroundMusicSetCmd(flags *rootFlags) *cobra.Command {
+	var bodyLibraryItemId string
 	var bodyName string
 	var bodyPresetId string
 	var bodySourceId string
@@ -71,6 +72,9 @@ func newVideosBackgroundMusicSetCmd(flags *rootFlags) *cobra.Command {
 			} else {
 				bodyMap := map[string]any{}
 				body = bodyMap
+				if cmd.Flags().Changed("library-item-id") || bodyLibraryItemId != "" {
+					bodyMap["libraryItemId"] = bodyLibraryItemId
+				}
 				if cmd.Flags().Changed("name") || bodyName != "" {
 					bodyMap["name"] = bodyName
 				}
@@ -238,9 +242,10 @@ func newVideosBackgroundMusicSetCmd(flags *rootFlags) *cobra.Command {
 			return printErr
 		},
 	}
-	cmd.Flags().StringVar(&bodyName, "name", "", "Optional display name for the track. Defaults to the preset's name when `presetId` is given.")
+	cmd.Flags().StringVar(&bodyLibraryItemId, "library-item-id", "", "ID of a `music` item in your private, workspace or this video's library (`GET /v1/library` with `type=music`)")
+	cmd.Flags().StringVar(&bodyName, "name", "", "Optional display name for the track. Defaults to the preset's or library item's name.")
 	cmd.Flags().StringVar(&bodyPresetId, "preset-id", "", "Preset ID of a curated Tella music track, from a `default` item of type `music` in `GET /v1/library`. Nothing to upload.")
-	cmd.Flags().StringVar(&bodySourceId, "source-id", "", "Audio source ID from `POST /v1/sources` (`kind: 'audio'`). Mutually exclusive with `presetId`.")
+	cmd.Flags().StringVar(&bodySourceId, "source-id", "", "Audio source ID from `POST /v1/sources` (`kind: 'audio'`). Mutually exclusive with `presetId` and `libraryItemId`.")
 	cmd.Flags().Float64Var(&bodyVolume, "volume", 0.0, "Track volume from 0 (silent) to 1 (full volume). Defaults to 0.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 

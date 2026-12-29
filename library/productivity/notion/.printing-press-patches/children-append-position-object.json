@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "children-append-position-object",
+  "applied_at": "2026-12-09",
+  "base_run_id": "20260508-225745",
+  "base_printing_press_version": "4.0.6",
+  "summary": "blocks children append --position is sent as Notion's position object (after_block / start / end), with or without --stdin, and an unusable value is a usage error.",
+  "reason": "The spec types position as an anyOf object union, but the generator emitted a raw string assignment and only on the flag-built body, so with --stdin the flag was dropped and blocks always landed at the end.",
+  "files": [
+    "internal/cli/blocks_children_patch-block.go",
+    "internal/cli/blocks_children_position.go",
+    "internal/cli/blocks_children_position_test.go"
+  ]
+}

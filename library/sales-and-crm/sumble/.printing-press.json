@@ -5,6 +5,12 @@
   "api_name": "sumble",
   "display_name": "Sumble",
   "cli_name": "sumble-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "user",
   "printer": "cpard",
   "spec_path": "/Users/kostaspardalis/printing-press/.runstate/montreal-a09dbbac/runs/20260521-201949/research/sumble-v6-spec.yaml",

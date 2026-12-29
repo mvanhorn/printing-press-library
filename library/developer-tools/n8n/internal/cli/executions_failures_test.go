@@ -71,7 +71,7 @@ func TestExecutionsFailuresLocalGroups(t *testing.T) {
 	run := func(extra ...string) map[string]any {
 		t.Helper()
 		cmd := RootCmd()
-		cmd.SetArgs(append([]string{"executions", "failures", "--since", "30d", "--no-fetch", "--db", dbPath, "--json"}, extra...))
+		cmd.SetArgs(append([]string{"executions", "failures", "--since", "36500d", "--no-fetch", "--data-source", "local", "--db", dbPath, "--json"}, extra...))
 		var out bytes.Buffer
 		var stderr bytes.Buffer
 		cmd.SetOut(&out)

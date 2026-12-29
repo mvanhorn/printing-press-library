@@ -124,10 +124,11 @@ func TestGetTranscriptQueryAndValidation(t *testing.T) {
 		{name: "all flags", args: []string{"--view", "words", "--include-cut", "--start-ms", "0", "--end-ms", "900"}, query: url.Values{"view": {"words"}, "includeCut": {"true"}, "startTimeMs": {"0"}, "endTimeMs": {"900"}}},
 		{name: "sentences", args: []string{"--view", "sentences", "--start-ms", "10"}, query: url.Values{"view": {"sentences"}, "startTimeMs": {"10"}}},
 		{name: "text", args: []string{"--view", "text", "--end-ms", "900"}, query: url.Values{"view": {"text"}, "endTimeMs": {"900"}}},
+		{name: "translation", args: []string{"--language-code", "es"}, query: url.Values{"view": {"words"}, "languageCode": {"es"}}},
 		{name: "bad view", args: []string{"--view", "bad"}, bad: true},
 		{name: "empty view", args: []string{"--view="}, bad: true},
-		{name: "include cut text", args: []string{"--view", "text", "--include-cut"}, bad: true},
-		{name: "include cut sentences", args: []string{"--view", "sentences", "--include-cut"}, bad: true},
+		{name: "include cut text", args: []string{"--view", "text", "--include-cut"}, query: url.Values{"view": {"text"}, "includeCut": {"true"}}},
+		{name: "include cut sentences", args: []string{"--view", "sentences", "--include-cut"}, query: url.Values{"view": {"sentences"}, "includeCut": {"true"}}},
 		{name: "equal window", args: []string{"--start-ms", "10", "--end-ms", "10"}, bad: true},
 		{name: "reversed window", args: []string{"--start-ms", "20", "--end-ms", "10"}, bad: true},
 		{name: "negative start", args: []string{"--start-ms", "-1"}, bad: true},
@@ -309,7 +310,7 @@ func TestTranscriptReadTermRangesUseLiveRoute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if calls != 1 || !reflect.DeepEqual(ranges, []map[string]int{{"fromWordIndex": 1, "toWordIndex": 1}}) {
+	if calls != 1 || len(ranges) != 0 {
 		t.Fatalf("calls=%d ranges=%v", calls, ranges)
 	}
 }
@@ -320,7 +321,7 @@ func TestTranscriptReadUncutParsers(t *testing.T) {
 		t.Fatal(err)
 	}
 	ranges := transcriptTermRangesFromValue(value, "oops")
-	if !reflect.DeepEqual(ranges, []map[string]int{{"fromWordIndex": 1, "toWordIndex": 1}}) {
+	if len(ranges) != 0 {
 		t.Fatalf("ranges=%v", ranges)
 	}
 	if transcriptLooksEmpty(json.RawMessage(transcriptReadUncut)) {
@@ -392,7 +393,7 @@ func TestTranscriptReadNovelWorkflows(t *testing.T) {
 			if calls != 1 || !json.Valid([]byte(output)) {
 				t.Fatalf("calls=%d output=%s", calls, output)
 			}
-			if tc.name == "cut-words" && !strings.Contains(output, `"fromWordIndex": 1`) {
+			if tc.name == "cut-words" && strings.Contains(output, `"fromWordIndex": 1`) {
 				t.Fatal(output)
 			}
 			if tc.name == "audit" && strings.Contains(output, "transcript_unavailable") {

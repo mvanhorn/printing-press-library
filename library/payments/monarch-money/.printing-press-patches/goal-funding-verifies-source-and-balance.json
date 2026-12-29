@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "goal-funding-verifies-source-and-balance",
+  "applied_at": "2026-12-16",
+  "base_run_id": "manual-plan-20260509",
+  "base_printing_press_version": "4.2.1",
+  "summary": "Preview savings goal changes by default, require --yes and verify each write against a fresh goal read.",
+  "reason": "Archived goals can still have deficits. Reject duplicate names and stale balances before writing, then match contributions by event ID, source account, amount and resulting balance.",
+  "files": [
+    "internal/cli/goals.go",
+    "internal/cli/goal_funding.go",
+    "internal/cli/goal_funding_test.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Tests reject incomplete creation details, duplicate names, malformed amounts and contributions with a mismatched source account or resulting balance."
+}

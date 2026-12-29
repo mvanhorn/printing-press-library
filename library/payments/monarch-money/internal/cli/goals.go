@@ -7,7 +7,7 @@ import (
 )
 
 const savingsGoalsQuery = `query GetSavingsGoals {
-  savingsGoals { id name currentBalance targetAmount }
+  savingsGoals { id name currentBalance targetAmount isArchived }
 }`
 
 const linkTransactionToGoalMutation = `mutation Common_LinkTransactionToGoal($input: LinkTransactionToGoalInput!) {
@@ -37,7 +37,8 @@ func newGoalsCmd() *cobra.Command {
 	var jsonOut bool
 	cmd := &cobra.Command{
 		Use:   "goals",
-		Short: "List savings goals with current balance and target.",
+		Short: "List savings goals, create a goal or record a contribution.",
+		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			data, err := graphql("GetSavingsGoals", savingsGoalsQuery, nil)
 			if err != nil {
@@ -54,6 +55,7 @@ func newGoalsCmd() *cobra.Command {
 			return nil
 		},
 	}
+	cmd.AddCommand(newGoalCreateCmd(), newGoalContributeCmd())
 	cmd.Flags().BoolVar(&jsonOut, "json", false, "Output raw JSON")
 	return cmd
 }

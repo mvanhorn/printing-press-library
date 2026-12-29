@@ -8,9 +8,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"github.com/mvanhorn/printing-press-library/library/developer-tools/sec-edgar/internal/cliutil"
-	"github.com/mvanhorn/printing-press-library/library/developer-tools/sec-edgar/internal/config"
 	"io"
 	"math"
 	"net/http"
@@ -20,6 +19,9 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/mvanhorn/printing-press-library/library/developer-tools/sec-edgar/internal/cliutil"
+	"github.com/mvanhorn/printing-press-library/library/developer-tools/sec-edgar/internal/config"
 )
 
 type Client struct {
@@ -79,7 +81,10 @@ func (c *Client) GetWithHeaders(path string, params map[string]string, headers m
 	}
 	result, _, err := c.do("GET", path, params, nil, headers)
 	if err == nil && !c.NoCache && !c.DryRun && c.cacheDir != "" {
-		c.writeCache(path, params, result)
+		if cacheErr := c.writeCache(path, params, result); cacheErr != nil {
+			// Caching is best-effort; a successful live result stays successful.
+			fmt.Fprintf(os.Stderr, "warning: response cache write failed: %v\n", cacheErr)
+		}
 	}
 	return result, err
 }
@@ -127,10 +132,15 @@ func (c *Client) readCache(path string, params map[string]string) (json.RawMessa
 	return json.RawMessage(data), true
 }
 
-func (c *Client) writeCache(path string, params map[string]string, data json.RawMessage) {
-	os.MkdirAll(c.cacheDir, 0o755)
+func (c *Client) writeCache(path string, params map[string]string, data json.RawMessage) error {
+	if err := os.MkdirAll(c.cacheDir, 0o755); err != nil {
+		return fmt.Errorf("creating response cache: %w", err)
+	}
 	cacheFile := filepath.Join(c.cacheDir, c.cacheKey(path, params)+".json")
-	os.WriteFile(cacheFile, []byte(data), 0o644)
+	if err := os.WriteFile(cacheFile, []byte(data), 0o644); err != nil {
+		return fmt.Errorf("writing response cache: %w", err)
+	}
+	return nil
 }
 
 // invalidateCache wholesale-removes the cache directory so the next read
@@ -270,7 +280,7 @@ func (c *Client) do(method, path string, params map[string]string, body any, hea
 		}
 
 		respBody, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		err = errors.Join(err, resp.Body.Close())
 		if err != nil {
 			return nil, 0, fmt.Errorf("reading response: %w", err)
 		}
@@ -348,7 +358,9 @@ func (c *Client) dryRun(method, targetURL, path string, params map[string]string
 			enc := json.NewEncoder(os.Stderr)
 			enc.SetIndent("  ", "  ")
 			fmt.Fprintf(os.Stderr, "  Body:\n")
-			enc.Encode(pretty)
+			if err := enc.Encode(pretty); err != nil {
+				return nil, 0, fmt.Errorf("printing request preview: %w", err)
+			}
 		}
 	}
 	if authHeader != "" {
@@ -377,7 +389,7 @@ func (c *Client) authHeader() (string, error) {
 	return c.Config.AuthHeader(), nil
 }
 
-func (c *Client) refreshAccessToken() error {
+func (c *Client) refreshAccessToken() (resultErr error) {
 	if c.Config == nil {
 		return nil
 	}
@@ -403,7 +415,7 @@ func (c *Client) refreshAccessToken() error {
 	if err != nil {
 		return fmt.Errorf("refreshing access token: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { resultErr = errors.Join(resultErr, resp.Body.Close()) }()
 
 	if resp.StatusCode >= 400 {
 		body, _ := io.ReadAll(resp.Body)

@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-26T14:32:26.663524Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "meetup",
+  "display_name": "Meetup",
+  "cli_name": "meetup-pp-cli",
+  "creator": {
+    "handle": "praburajasekaran",
+    "name": "praburajasekaran"
+  },
+  "owner": "praburajasekaran",
+  "printer": "praburajasekaran",
+  "printer_name": "praburajasekaran",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "community",
+  "spec_checksum": "sha256:1afcf8565b79c8e72bc441bce7bad78309523e7e6a273bea498e89704496a763",
+  "run_id": "20261226-143226",
+  "category": "social-and-messaging",
+  "description": "Search, sync, and track public Meetup.com events and groups from one Go binary — no Meetup Pro API key required, with fake-online filtering, local SQLite drift tracking, and iCalendar export.",
+  "homepage": "https://www.meetup.com",
+  "mcp_binary": "meetup-pp-mcp",
+  "mcp_tool_count": 10,
+  "mcp_public_tool_count": 10,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Multi-query deduplicated agenda",
+      "command": "agenda",
+      "description": "Fetch, deduplicate, filter (including catching fake-PHYSICAL online/Zoom events), and sort upcoming events across multiple keywords and Meetup groups in one call."
+    },
+    {
+      "name": "Local SQLite event mirror",
+      "command": "sync",
+      "description": "Sync upcoming Meetup events for cities, keywords, and groups into a local SQLite database for offline search and historical tracking."
+    },
+    {
+      "name": "Drift / new-since-last-sync watcher",
+      "command": "watch",
+      "description": "Compare the latest sync against prior runs to surface newly posted and rescheduled Meetup events."
+    },
+    {
+      "name": "Offline local search",
+      "command": "local",
+      "description": "Query synced Meetup events offline from SQLite with substring and in-person filters."
+    },
+    {
+      "name": "iCalendar (.ics) export",
+      "command": "ics",
+      "description": "Export live or locally synced Meetup events to a standard RFC 5545 .ics calendar file."
+    }
+  ]
+}

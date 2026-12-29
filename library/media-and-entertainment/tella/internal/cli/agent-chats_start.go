@@ -12,7 +12,7 @@ import (
 )
 
 func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
-	var prompt, video, name string
+	var prompt, video, name, chatID, model, effort string
 	var newVideo, stdin bool
 	cmd := &cobra.Command{Use: "start", Aliases: []string{"create"}, Short: "Start a paid editor chat after checking credits and explicit --yes", Args: cobra.NoArgs, Annotations: map[string]string{"pp:workflow-endpoint": "agent-chats.start", "mcp:read-only": "false", "pp:data-source": "live"}, Example: "  tella-pp-cli agent-chats start --video-id vid_example --prompt 'Review the layout' --yes"}
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -21,6 +21,9 @@ func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
 		}
 		if stdin {
 			var b struct {
+				ChatID  string `json:"chatId"`
+				Model   string `json:"model"`
+				Effort  string `json:"effort"`
 				Prompt  string `json:"prompt"`
 				VideoID string `json:"videoId"`
 				Name    string `json:"name"`
@@ -34,6 +37,7 @@ func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
 			if err := d.Decode(&extra); err != io.EOF {
 				return usageErr(fmt.Errorf("expected exactly one JSON body"))
 			}
+			chatID, model, effort = b.ChatID, b.Model, b.Effort
 			prompt, video, name = b.Prompt, b.VideoID, b.Name
 		}
 		if workflowOffline(flags) {
@@ -53,6 +57,9 @@ func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
 				return usageErr(fmt.Errorf("--name only applies to --new-video"))
 			}
 		}
+		if chatID != "" && video == "" {
+			return usageErr(fmt.Errorf("--chat-id requires --video-id"))
+		}
 		if utf8.RuneCountInString(name) > 120 {
 			return usageErr(fmt.Errorf("name exceeds 120 characters"))
 		}
@@ -60,7 +67,7 @@ func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
 			if requiredInputWaived() {
 				return usageErr(fmt.Errorf("agent chats are disabled under PRINTING_PRESS_VERIFY/DOGFOOD"))
 			}
-			if !cmd.Flags().Changed("yes") || !flags.yes {
+			if !explicitConsent(cmd, flags) {
 				return usageErr(fmt.Errorf("paid agent chat requires explicit --yes; --agent does not grant consent"))
 			}
 		}
@@ -82,6 +89,11 @@ func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
 			return err
 		}
 		body := map[string]any{"prompt": prompt}
+		for key, value := range map[string]string{"chatId": chatID, "model": model, "effort": effort} {
+			if value != "" {
+				body[key] = value
+			}
+		}
 		if video != "" {
 			body["videoId"] = video
 		}
@@ -121,7 +133,10 @@ func newAgentChatsStartCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&video, "video-id", "", "Existing video to edit")
 	cmd.Flags().StringVar(&name, "name", "", "Name for an intentionally created video")
 	cmd.Flags().BoolVar(&newVideo, "new-video", false, "Intentionally create a new video instead of targeting an existing video")
-	cmd.Flags().BoolVar(&stdin, "stdin", false, "Read prompt/videoId/name JSON; consent still requires --yes")
+	cmd.Flags().StringVar(&chatID, "chat-id", "", "Continue a chat in the selected video")
+	cmd.Flags().StringVar(&model, "model", "", "Agent model")
+	cmd.Flags().StringVar(&effort, "effort", "", "Thinking effort (low, medium, high, xhigh, max)")
+	cmd.Flags().BoolVar(&stdin, "stdin", false, "Read chat request JSON; consent still requires --yes")
 	return cmd
 }
 func accountBalance(raw json.RawMessage) (float64, error) {

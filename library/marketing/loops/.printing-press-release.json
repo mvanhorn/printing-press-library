@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "loops",
   "cli_name": "loops-pp-cli",
-  "version": "2026.10.2",
-  "released_at": "2026-10-09T20:16:39Z",
-  "source_commit": "2ddf77d5ce3ac4ec263f7e9cf0f4f7cae32b9b0e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-12T10:02:52Z",
+  "source_commit": "d8ad033e07c5bcfc49bdea92a077a07a41173bf5",
   "printing_press_version": "4.33.0",
   "run_id": "20261002-173515",
   "changes": [
     {
-      "title": "fix(loops): show full redacted endpoint in dry runs and index API commands in which",
-      "pr": 2293,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2293",
-      "commit": "2ddf77d5ce3ac4ec263f7e9cf0f4f7cae32b9b0e"
+      "title": "fix(loops): let a mutation's own confirmation flag execute it",
+      "pr": 2676,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2676",
+      "commit": "d8ad033e07c5bcfc49bdea92a077a07a41173bf5"
     }
   ]
 }

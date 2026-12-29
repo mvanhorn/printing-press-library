@@ -33,8 +33,7 @@ func newAnacSearchLocalCmd(flags *rootFlags) *cobra.Command {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would search the local store")
-				return nil
+				return emitDryRunAzione(cmd, "would search the local store")
 			}
 			if dbPath == "" {
 				dbPath = defaultDBPath("anac-pl-pp-cli")
@@ -55,7 +54,12 @@ func newAnacSearchLocalCmd(flags *rootFlags) *cobra.Command {
 			query := strings.TrimSpace(strings.Join(args, " "))
 			var rows []json.RawMessage
 			if query == "" {
-				rows, err = db.List("avvisi", limit)
+				listLimit := limit
+				if listLimit <= 0 {
+					// PATCH(store-list-zero-unbounded): List no longer caps a non-positive limit, so keep the 200 rows --limit 0 used to list.
+					listLimit = 200
+				}
+				rows, err = db.List("avvisi", listLimit)
 			} else {
 				rows, err = db.Search(query, limit)
 			}

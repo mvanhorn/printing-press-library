@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "costco",
   "cli_name": "costco-pp-cli",
-  "version": "2026.9.2",
-  "released_at": "2026-09-11T09:22:21Z",
-  "source_commit": "81f5764eda401077520268afe74913c0f21f5b7e",
+  "version": "2026.12.2",
+  "released_at": "2026-12-28T09:57:02Z",
+  "source_commit": "e93282615cdc2cff32c0231ccc17271200329e73",
   "printing_press_version": "4.25.0",
   "run_id": "20260624-120327-512a630c",
   "changes": [
     {
-      "title": "fix: fail closed on ambiguous fleet write retries",
-      "pr": 1978,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/1978",
-      "commit": "81f5764eda401077520268afe74913c0f21f5b7e"
+      "title": "fix(costco): fetch online orders and archive them in sync",
+      "pr": 2731,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2731",
+      "commit": "e93282615cdc2cff32c0231ccc17271200329e73"
     }
   ]
 }

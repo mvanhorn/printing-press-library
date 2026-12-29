@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "piloterr-pp-cli"
+display_name = "Piloterr"
+description = "Piloterr's web scraping API from the terminal, plus crawl escalation, one-command domain enrichment, credit estimates and a local cache that stops you paying twice."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/piloterr-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+PILOTERR_API_KEY = true

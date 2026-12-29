@@ -61,7 +61,7 @@ func newGuildsScheduledEventsListGuildExceptionUsersCmd(flags *rootFlags) *cobra
 				"limit":       formatCLIParamValue(flagLimit),
 				"before":      formatCLIParamValue(flagBefore),
 				"after":       formatCLIParamValue(flagAfter),
-			}, nil, flagAll, "after", "cursor", "limit", 100, "", "", "", cmd.ErrOrStderr())
+			}, nil, flagAll, "after", paginationTypeSnowflake, "limit", 100, "user.id|user_id", "", "", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

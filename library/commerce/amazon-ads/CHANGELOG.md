@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.1 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (commerce) (#2657).
+
 ## 2026.10.2 - 2026-10-23
 
 - fix(library): refresh CLIs to printing-press v4.33.10 (MCP upload input handling and share command hardening) (#2370).

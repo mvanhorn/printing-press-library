@@ -14,9 +14,6 @@ import (
 	"net/url"
 	"strings"
 	"time"
-
-	enetxhttp "github.com/enetx/http"
-	"github.com/enetx/surf"
 )
 
 // Cookies carries the optional, user-supplied Medium session material.
@@ -78,19 +75,7 @@ func (c Cookies) Header() string {
 // Timeout. Medium's slower endpoints (server-side-rendered article pages) can
 // exceed that, so we raise the transport ceiling to track the caller's intent.
 func NewHTTPClient(timeout time.Duration) *http.Client {
-	b := surf.NewClient().
-		Builder().
-		Impersonate().
-		Chrome().
-		Timeout(timeout)
-	b = b.ForceHTTP2()
-	b = b.Session()
-	sc := b.Build().Unwrap()
-	if t, ok := sc.GetTransport().(*enetxhttp.Transport); ok {
-		t.ResponseHeaderTimeout = timeout
-	}
-	hc := sc.Std()
-	hc.Timeout = timeout
+	hc := newChromeHTTPClient(timeout, nil, false)
 	hc.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) == 0 || sameOrigin(via[0].URL, req.URL) {
 			return nil

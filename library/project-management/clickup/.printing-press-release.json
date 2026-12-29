@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "clickup",
   "cli_name": "clickup-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-08T08:51:28Z",
-  "source_commit": "30bf274b623b86a1fd1a804e44f305176c0cdafd",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:02:23Z",
+  "source_commit": "96e8443cd201c674dbbb2235d1de668537a5da41",
   "printing_press_version": "4.2.2",
   "run_id": "20260510-202319",
   "changes": [
     {
-      "title": "feat(clickup): multipart task attach, attachments listing, and fixes",
-      "pr": 2281,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2281",
-      "commit": "30bf274b623b86a1fd1a804e44f305176c0cdafd"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (payments, project-management)",
+      "pr": 2664,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2664",
+      "commit": "96e8443cd201c674dbbb2235d1de668537a5da41"
     }
   ]
 }

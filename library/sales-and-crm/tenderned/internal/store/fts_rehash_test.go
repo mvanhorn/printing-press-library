@@ -35,10 +35,10 @@ func TestMigrate_v2ToV3_RebuildsFTS(t *testing.T) {
 			t.Fatalf("Open initial: %v", err)
 		}
 		if _, _, err := s.UpsertBatch(resource, []json.RawMessage{itemBytes}); err != nil {
-			s.Close()
+			closeTestResource(t, s)
 			t.Fatalf("UpsertBatch: %v", err)
 		}
-		s.Close()
+		closeTestResource(t, s)
 	}
 
 	{
@@ -47,16 +47,16 @@ func TestMigrate_v2ToV3_RebuildsFTS(t *testing.T) {
 			t.Fatalf("raw open: %v", err)
 		}
 		if _, err := raw.ExecContext(context.Background(), "PRAGMA user_version = 2"); err != nil {
-			raw.Close()
+			closeTestResource(t, raw)
 			t.Fatalf("downgrade user_version: %v", err)
 		}
 		if _, err := raw.ExecContext(context.Background(),
 			"INSERT INTO resources_fts(rowid, id, resource_type, content) VALUES (?, ?, ?, ?)",
 			9999999999, "t-1", resource, "ghost content"); err != nil {
-			raw.Close()
+			closeTestResource(t, raw)
 			t.Fatalf("inject ghost row: %v", err)
 		}
-		raw.Close()
+		closeTestResource(t, raw)
 	}
 
 	// Stage 2: reopen via Open — triggers the v2→v3 migration path which
@@ -65,7 +65,7 @@ func TestMigrate_v2ToV3_RebuildsFTS(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open after downgrade: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	var version int
 	if err := s.db.QueryRowContext(context.Background(), "PRAGMA user_version").Scan(&version); err != nil {

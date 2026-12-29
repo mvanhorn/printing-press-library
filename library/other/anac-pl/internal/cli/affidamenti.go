@@ -95,8 +95,7 @@ affidamenti aggregati via Consip; incrociare con altre fonti (es. MxMap).
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would fetch and flatten affidamenti (live)")
-				return nil
+				return emitDryRunAzione(cmd, "would fetch and flatten affidamenti (live)")
 			}
 			sortKey, sortDesc, err := parseAffidamentiSort(sortField, sortDir)
 			if err != nil {

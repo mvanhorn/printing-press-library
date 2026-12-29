@@ -30,14 +30,14 @@ Gracefully shuts down on SIGTERM/SIGINT.
 
 Note: For APIs with WebSocket or SSE support, a future version will use
 native streaming instead of polling.`,
-		Example: `  # Tail all changes every 10 seconds
-  anac-pl-pp-cli tail --interval 10s
+		Example: `  # One poll of the news resource, then exit
+  anac-pl-pp-cli tail news --follow=false
 
-  # Tail a specific resource
-  anac-pl-pp-cli tail messages --interval 5s
+  # Poll news every 30 seconds
+  anac-pl-pp-cli tail news --interval 30s
 
   # Pipe to jq for filtering
-  anac-pl-pp-cli tail events --interval 30s | jq 'select(.type == "error")'`,
+  anac-pl-pp-cli tail news --interval 60s | jq '.data.content'`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 {
 				resource = args[0]
@@ -53,7 +53,13 @@ native streaming instead of polling.`,
 				}, flags)
 			}
 			if resource == "" {
-				return fmt.Errorf("resource name required (e.g., 'tail messages')")
+				return fmt.Errorf("resource name required (e.g., 'tail news')")
+			}
+			// --deliver to a file or webhook buffers the whole output and sends it
+			// when the command ends; a following tail never ends, so the buffer
+			// would only grow. Delivery needs a single poll.
+			if follow && flags.deliverBuf != nil {
+				return usageErr(fmt.Errorf("--deliver %s needs --follow=false: a following tail never ends, so its output would only grow in memory; pipe stdout instead", flags.deliverSpec))
 			}
 
 			c, err := flags.newClient()
@@ -70,7 +76,13 @@ native streaming instead of polling.`,
 			ticker := time.NewTicker(interval)
 			defer ticker.Stop()
 
-			enc := json.NewEncoder(os.Stdout)
+			enc := json.NewEncoder(cmd.OutOrStdout())
+
+			// --follow=false: one poll, then exit. The initial fetch's error is
+			// the command's result, since there is no next poll to recover.
+			if !follow {
+				return fetchAndEmit(cmd.Context(), c, path, enc)
+			}
 
 			fmt.Fprintf(os.Stderr, "Tailing %s every %s (Ctrl+C to stop)\n", resource, interval)
 

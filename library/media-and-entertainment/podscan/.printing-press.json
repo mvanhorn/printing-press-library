@@ -9,6 +9,12 @@
         "handle": "gregvanhorn",
         "name": "Greg Van Horn"
     },
+    "contributors": [
+        {
+            "handle": "cathrynlavery",
+            "name": "Cathryn Lavery"
+        }
+    ],
     "owner": "gregvanhorn",
     "printer": "gregvanhorn",
     "printer_name": "Greg Van Horn",

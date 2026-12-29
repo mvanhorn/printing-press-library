@@ -4,6 +4,12 @@
   "printing_press_version": "4.22.0",
   "api_name": "rechtspraak",
   "cli_name": "rechtspraak-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "run_id": "20260605-220359",
   "novel_features": [
     {

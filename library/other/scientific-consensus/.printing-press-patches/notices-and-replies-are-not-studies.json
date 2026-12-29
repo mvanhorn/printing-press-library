@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "notices-and-replies-are-not-studies",
+  "applied_at": "2026-12-27",
+  "base_run_id": "20260620-165352-e55cec69",
+  "base_printing_press_version": "4.24.0",
+  "summary": "A work whose title says it is a retraction notice, an expression of concern, a correction or a reply to another paper is kept out of the consensus score and stays in the study list with its reason and a count of its own.",
+  "reason": "Such a work reports no study but repeats the title of the paper it is about, so it was counted as one more study. The title decides because the index stores most expressions of concern as articles, and letter or comment types also cover papers with data.",
+  "files": [
+    "internal/scengine/notice.go",
+    "internal/scengine/notice_test.go",
+    "internal/scengine/retracted.go",
+    "internal/scengine/retracted_test.go",
+    "internal/cli/scwork.go",
+    "internal/cli/consensus.go",
+    "internal/cli/compare.go",
+    "internal/cli/consensus_note_test.go",
+    "internal/cli/notice_gate_test.go"
+  ],
+  "validated_outcome": "157 PubMed titles picked after the rule was fixed: 44 of 52 typed notices found, 56 replies found, no study excluded. In a live vitamin D and fractures result exactly the 3 non-studies of 60 works are excluded."
+}
