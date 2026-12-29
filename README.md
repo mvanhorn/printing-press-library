@@ -1,5 +1,9 @@
 # Printing Press Library
 
+[![X @ppressdev](https://img.shields.io/badge/X-@ppressdev-000?style=flat&logo=x)](https://x.com/ppressdev)
+[![Built by @mvanhorn](https://img.shields.io/badge/Built%20by-@mvanhorn-000?style=flat&logo=x)](https://x.com/mvanhorn)
+[![Built with @trevin](https://img.shields.io/badge/Built%20with-@trevin-000?style=flat&logo=x)](https://x.com/trevin)
+
 Nothing is more valuable than time and money. In a world of AI agents, that's speed and token spend. A well-designed CLI is muscle memory for an agent: no hunting through docs, no wrong turns, no wasted tokens. The [CLI Printing Press](https://github.com/mvanhorn/cli-printing-press) prints those CLIs. This repo is the catalog of CLIs already printed and ready to install.
 
 <!-- catalog-counts:begin -->
