@@ -58,9 +58,12 @@ func TestAvvisoDatiVecchiIgnoraLaBiblioteca(t *testing.T) {
 		}
 	}
 	semina("biblioteca", 100*24*time.Hour)
-	cmd, _ := newSyncHintTestCmd()
+	cmd, errOut := newSyncHintTestCmd()
 	if !hintIfStale(cmd, db, "", time.Hour) {
 		t.Error("con la sola biblioteca l'avviso serve")
+	}
+	if !strings.Contains(errOut.String(), "sync --resources biblioteca") {
+		t.Errorf("l'avviso deve dare il comando che aggiorna la biblioteca: %q", errOut.String())
 	}
 	semina("ddl", time.Minute)
 	if hintIfStale(cmd, db, "", time.Hour) {

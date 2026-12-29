@@ -27,6 +27,9 @@ func TestFeedRSS(t *testing.T) {
 		{"atti distinti", 18, "", append([]icaro.Record{rigaDdl("Museo Alessi", "16.06.26")}, uno...), aperto, ""},
 		{"scelto con --data", 18, "2026-11-12", uno, aperto, ""},
 		{"concluso", 18, "", uno, append([]iterEvent{{Titolo: "Concluso"}}, aperto...), ""},
+		{"in Gazzetta senza Concluso (18/1067)", 18, "", uno, append([]iterEvent{{Titolo: "Pubblicazione Gurs n. 6 del 02 febbraio 2026"}}, aperto...), ""},
+		{"ritirato (18/3031)", 18, "", uno, append([]iterEvent{{Titolo: "Ritirato 100 Commissione PRIMA"}, {Titolo: "Inviato Commissione Bilancio"}}, aperto...), ""},
+		{"approvato, non ancora in Gazzetta (18/6030)", 18, "", uno, append([]iterEvent{{Titolo: "Inviato Presidenza della Regione"}, {Titolo: "Promulgata legge regionale n. 3/2026"}}, aperto...), url},
 		{"legislatura passata", 17, "", uno, aperto, ""},
 	}
 	for _, c := range casi {

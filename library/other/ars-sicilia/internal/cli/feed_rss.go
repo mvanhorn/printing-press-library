@@ -4,7 +4,7 @@ package cli
 
 import (
 	"fmt"
-	"strings"
+	"regexp"
 
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
 )
@@ -14,10 +14,16 @@ import (
 // legislatura.
 const legislaturaCorrente = 18
 
+// reIterChiuso riconosce i passaggi dopo i quali non se ne attendono altri.
+// «Concluso» non basta: 18/717 e 18/1067 si fermano alla pubblicazione in
+// Gazzetta, 18/3031 e 18/73811 al ritiro. La sola promulgazione non chiude: manca
+// ancora la Gazzetta.
+var reIterChiuso = regexp.MustCompile(`(?i)^\s*(concluso\s*$|pubblicazione gurs\b|ritirato\b)`)
+
 // feedRSS dà l'indirizzo del feed con gli ultimi passaggi di un ddl. È un
 // servizio non ufficiale, separato dal portale (repo aborruso/ars_sicilia,
 // cloudflare/ars-iter-rss), e qui non lo si interroga. Torna "" quando il feed
-// non serve o non risponderebbe: iter concluso, atti distinti sotto lo stesso
+// non serve o non risponderebbe: iter chiuso, atti distinti sotto lo stesso
 // numero (il servizio risponde 409). Con --data le righe sono già filtrate e gli
 // altri atti non si vedono, quindi non si può escludere quel caso.
 func feedRSS(legisl, numero int, data string, recs []icaro.Record, evs []iterEvent) string {
@@ -36,7 +42,7 @@ func feedRSS(legisl, numero int, data string, recs []icaro.Record, evs []iterEve
 		titolo = t
 	}
 	for _, ev := range evs {
-		if strings.EqualFold(strings.TrimSpace(ev.Titolo), "concluso") {
+		if reIterChiuso.MatchString(ev.Titolo) {
 			return ""
 		}
 	}

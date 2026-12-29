@@ -100,7 +100,7 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 
 - **Leggi**: il numero riparte ogni anno. Metti sempre `--anno`, o si apre la legge sbagliata.
 - **Risoluzioni e sedute di commissione**: il numero riparte in ogni commissione. Aggiungi `--commissione PRIMA`..`SESTA` (non `I`) o, sulle sedute, `--codcom 1`-`6`. In `ddl iter` la commissione sta in `sede`.
-- **Seguire un ddl nel tempo**: se `ddl iter` dà `feed_rss`, proponilo a chi vuole restare aggiornato: è un feed RSS con gli ultimi passaggi, servizio non ufficiale e separato dal portale ARS. Manca se l'iter è concluso, sulle legislature passate, con `--data` e sui numeri con atti distinti.
+- **Seguire un ddl nel tempo**: se `ddl iter` dà `feed_rss`, proponilo a chi vuole restare aggiornato: è un feed RSS con gli ultimi passaggi, servizio non ufficiale e separato dal portale ARS. Manca se l'iter è chiuso (legge in Gazzetta o ddl ritirato), sulle legislature passate, con `--data` e sui numeri con atti distinti.
 - **Ddl**: sotto un numero possono stare una scheda vuota (la CLI la scarta) o due atti distinti. La `note` lo dice; per aprire l'altro aggiungi `--data` con la sua data di presentazione: `ddl iter 18 1145 --data 2026-06-03`. Controlla sempre che il titolo sia quello che cerchi.
 - **Commissioni speciali** (Antimafia, Statuto, Unione Europea): si trovano per una parola della denominazione, `commissione dossier "inchiesta e vigilanza"`. Un nome sbagliato dà errore con l'elenco di quelle valide.
 - **Testo emendato `N/A`**: si cerca con il numero base, senza `/A`.
