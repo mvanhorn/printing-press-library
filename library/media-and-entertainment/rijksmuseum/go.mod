@@ -1,6 +1,6 @@
 module github.com/mvanhorn/printing-press-library/library/media-and-entertainment/rijksmuseum
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/pelletier/go-toml/v2 v2.2.4

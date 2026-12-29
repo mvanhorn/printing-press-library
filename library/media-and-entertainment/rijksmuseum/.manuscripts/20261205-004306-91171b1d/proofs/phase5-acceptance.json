@@ -12,12 +12,12 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "9242b675aa7936572a8dd48d73bed14b8fd28764b422a6577289301c9524d92b",
+  "source_fingerprint": "494dab771ea17aeece8a7affe4d082a5ffe4fb73b8e2f3d1774ad75b4bb4c80a",
   "source_files": {
     "cmd/rijksmuseum-pp-cli/main.go": "37ba4f17b0f0705c1818551c65e9da77eae29744c9be957086dbe6de2ec01e5d",
     "cmd/rijksmuseum-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
     "cmd/rijksmuseum-pp-mcp/main.go": "96beb3bb4d01c03bf1c612a488b2420798f3ec8af3b2b7fc1ddad1777d287540",
-    "go.mod": "622dfd012c1b4789e11fffa4cf155848cc8a77a4854617569f1c3e841b811534",
+    "go.mod": "6f06f38ffbd6cfd86dde42964e755d5a1f2dd1e4f6a9fa2b29d97cb30333c4f7",
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/agent_context.go": "a34b492210a0024d1e9619cc2a3452aa4f143e1c61b78f2319acc1fe5201ef22",
