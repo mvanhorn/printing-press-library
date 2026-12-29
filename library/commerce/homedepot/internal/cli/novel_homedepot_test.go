@@ -113,7 +113,7 @@ func TestHomeDepotHistoryShape(t *testing.T) {
 		{"wrong_account", `{"userId":"u","customerAccountId":"other","orderCount":0}`, false, 0},
 		{"missing_identity", `{"orderCount":0}`, false, 0},
 		{"silent_error", `{"userId":"u","customerAccountId":"a","orderCount":0,"error":{"message":"denied"}}`, false, 0},
-		{"positive_without_orders", `{"userId":"u","customerAccountId":"a","orderCount":1}`, false, 0},
+		{"page_past_full_last_page", `{"userId":"u","customerAccountId":"a","orderCount":80,"orders":[]}`, true, 80},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			orders, count, err := decodeHomeDepotHistory([]byte(tc.raw), "u", "a")
