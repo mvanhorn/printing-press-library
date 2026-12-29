@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "default-voice-must-not-be-an-expiring-default",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20260513T152516Z-e836a3fe",
+  "base_printing_press_version": "4.33.10",
+  "summary": "The built-in voice must be one that is not on ElevenLabs' list of expiring Default voices.",
+  "reason": "ElevenLabs expires its Default voices on December 31, 2026. A reprint that picks one from an old example can break `tts render` for callers who pass no --voice.",
+  "files": [
+    "internal/cli/agent_audio.go"
+  ],
+  "validated_outcome": "tts render --dry-run with no --voice targets /v1/text-to-speech/6WwXjDDEMyNmFG95zycZ"
+}

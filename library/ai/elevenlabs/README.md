@@ -5,6 +5,7 @@ This is the documentation for the ElevenLabs API. You can use this API to use ou
 Learn more at [Elevenlabs](https://elevenlabs.io/docs).
 
 Created by [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
+Contributors: [@aivoicedb-dev](https://github.com/aivoicedb-dev) (AIVoiceDB).
 
 ## Install
 
@@ -168,23 +169,26 @@ These capabilities aren't available in any other tool for this API.
   _Agents can validate generation choices cheaply before spending quota on audio._
 
   ```bash
-  elevenlabs-pp-cli tts resolve --voice JBFqnCBsd6RMkjVDRZzb --model auto --agent
+  elevenlabs-pp-cli tts resolve --voice 6WwXjDDEMyNmFG95zycZ --model auto --agent
   ```
 
 ### Audio artifact workflows
+
+The voice in these examples, Eldrin, needs a paid ElevenLabs plan over the API. It is also the default for `tts render`. On a free plan, pass a voice your account can use with `--voice`, or `--cast` for `dialogue cast`.
+
 - **`tts render`** — Render text to an audio file and print a structured manifest with file path, byte count, model, and voice.
 
   _Agents get a durable audio artifact plus machine-readable metadata in one step._
 
   ```bash
-  elevenlabs-pp-cli tts render --voice JBFqnCBsd6RMkjVDRZzb --text 'Hello from ElevenLabs.' --out hello.mp3 --agent
+  elevenlabs-pp-cli tts render --voice 6WwXjDDEMyNmFG95zycZ --text 'Hello from ElevenLabs.' --out hello.mp3 --agent
   ```
 - **`dialogue cast`** — Render speaker-labelled dialogue lines by resolving speaker-to-voice assignments and saving audio.
 
   _Agents can generate multi-speaker dialogue from scripts without manually constructing JSON voice-id payloads._
 
   ```bash
-  elevenlabs-pp-cli dialogue cast --line narrator='Welcome.' --cast narrator=JBFqnCBsd6RMkjVDRZzb --out dialogue.mp3 --agent
+  elevenlabs-pp-cli dialogue cast --line narrator='Welcome.' --cast narrator=6WwXjDDEMyNmFG95zycZ --out dialogue.mp3 --agent
   ```
 
 ## Usage
