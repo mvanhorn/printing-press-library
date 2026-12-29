@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.2 - 2026-12-29
+
+- fix(ars-sicilia): sync keeps every act, citable permalinks, ddl iter opens the real bill (#2733).
+
 ## 2026.12.1 - 2026-12-10
 
 - fix(cli): return every row from Store.List for a non-positive limit (other) (#2662).
