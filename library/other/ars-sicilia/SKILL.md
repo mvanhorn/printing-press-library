@@ -46,6 +46,7 @@ Per cercare, leggere e collegare atti dell'Assemblea Regionale Siciliana (ARS): 
 5. **Un errore di backend non è un'assenza.** «Il backend /bd/ non ha risposto» vuol dire riprovare, restringendo. «Nessun documento trovato» invece è affidabile.
 6. **La data della notizia è quasi sempre il giorno dopo la seduta.** Parti dalla `seduta` o dalla data dell'evento, non da quella dell'articolo.
 7. **Distingui ciò che non è pubblicato da ciò che sta nel testo.** Non ci sono: come ha votato ciascun deputato, chi era presente o assente, un archivio degli emendamenti, le spese. Ci sono invece **l'esito e i numeri di un voto** (favorevoli, contrari, astenuti): stanno nel testo del resoconto della seduta. Prima di dire che un dato non c'è, chiedi `which "<domanda>" --agent` e leggi `non_coperto`.
+8. **Prima di dire che un dato manca da una scheda, leggi `body`.** `fields` non contiene tutto: le note sull'iter, per esempio la risposta scritta anticipata a un'interrogazione, possono stare solo in `body`. Se usi `--select` su un `get`, includi `body`.
 
 ## Dalla domanda al comando
 
@@ -63,6 +64,7 @@ Per cercare, leggere e collegare atti dell'Assemblea Regionale Siciliana (ARS): 
 | Cosa è successo nella seduta d'aula N? Chi ha parlato? | `resoconti get <L> N`; il testo: `--con-testo` |
 | Com'è finito un voto? Quanti sì e quanti no? | se hai solo il tema, prima il numero con `ddl cerca --testo`; poi la seduta da `ddl iter` o da `fields` di `mozioni get`, poi `resoconti get <L> <seduta> --con-testo`, cercando `favorevoli` nel testo |
 | C'è un'interrogazione, mozione, legge su un tema? | `<archivio> cerca --legisl <L> --testo "..."` |
+| Un'interrogazione ha avuto risposta? | `interrogazioni get <L> N --agent --select numero,fields,body,permalink`: in `fields` l'iter («Svolgimento», «Annuncio risposta»), in `body` le note («ha anticipato il testo scritto della risposta»). «Chiedono risposta scritta» è la richiesta, non la risposta |
 | Quanti atti di un tipo? | `<archivio> cerca --legisl <L> --limit 1 --envelope`, e leggi `totale`. `leggi` e le sedute non lo danno (assente vuol dire ignoto, non zero): alza `--limit` finché `troncato` è `false` e conta le righe |
 | Cosa è uscito di nuovo? | `novita --since 7d` (`m` sono mesi) |
 | Fin dove arriva il portale? | `sync coverage --resources ddl` |
