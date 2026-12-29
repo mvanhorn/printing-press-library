@@ -12,12 +12,12 @@
   "auth_context": {
     "type": "none"
   },
-  "source_fingerprint": "edef2ec562e89c7e9ddc8b554871639c0feade4842787a3492f0862ae20d5463",
+  "source_fingerprint": "462b0186f38156b1d3debf7596c4d12dc0a3bdf2df59b039943ac73b3ae01e1d",
   "source_files": {
     "cmd/chembl-pp-cli/main.go": "73c0e46d61b07b759f4fb98376ad1d11846ccb2f7722a9707b6d642e2f91c324",
     "cmd/chembl-pp-mcp/http_auth_test.go": "f4261c5ac5a32473ce339c2a01d7278f08aeb78bf54b055af4d00a704334234f",
     "cmd/chembl-pp-mcp/main.go": "9c23e3b5534c25ee1f451f4673757ddd089e72523ae861aa1f7d23ef5cd26a4c",
-    "go.mod": "43701782688437ce522da0633d04d2e443b0d7791676f0b68ac2894f647aec5a",
+    "go.mod": "44f831804811b4322c13f7917523248e7619d87b1f61ce2e1b7748b6ffc05978",
     "go.sum": "3d168ced4b630c0f6320209227bd73007c420042c61234003a2ac6d2363d663f",
     "internal/cache/cache.go": "7371ae4574dc603ea718382c309ee82bac86bdb276887d619569a0adb360814f",
     "internal/cli/activity.go": "3b27e1aabaa7e5619480a61a52bf247168abd8ecb13c6349348a4f98afc2dcce",
@@ -159,8 +159,8 @@
     "internal/cli/target-component_get.go": "7e8963194c500b57271dfe07b94331df163cd3b802fd6dbc1642eb876c6be165",
     "internal/cli/target-component_list.go": "70f73a5af1056a7dde0251e17adf51818bddb19ab94743cb77da85acbd41cfb5",
     "internal/cli/target.go": "363cb3b63802fd5c4b12edd7cef14a1c676778cb1f00723f2ab97bfc5e747618",
-    "internal/cli/target_drugs.go": "2916d589cd539f0e45cb380b1139c135dc66adeb1fa78599ac45d2733ceb3523",
-    "internal/cli/target_drugs_test.go": "d14f113851d6aa7e94fc14bace98bc4cd7f6d84c4338b07fbfdb2a81c83e030b",
+    "internal/cli/target_drugs.go": "712351460ab08383c71246ea8cdb2de02371bdcd49a9e69f4def4221a3258a17",
+    "internal/cli/target_drugs_test.go": "e4006f70d5208e1e5f1a2c89dfc0d9f861eec44d586faaed976a4450f9877b4a",
     "internal/cli/target_get.go": "beba9fa74d158707e9af41f56faad0825903d186e45fb6e5a37311996c1cfcc6",
     "internal/cli/target_ligands.go": "61d72ce52309d110ee096be666dbd986c9f5034128e5c7143e88988c91efa378",
     "internal/cli/target_ligands_test.go": "9b84ecfcb3d30bd97005d3330e9972a7f0b6a525889a32bb1492f55e2f0f7eb8",
