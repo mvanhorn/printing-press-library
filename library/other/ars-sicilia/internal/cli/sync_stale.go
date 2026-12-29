@@ -119,6 +119,8 @@ func runSyncStale(cmd *cobra.Command, flags *rootFlags, dbPath, maxAge string) e
 					e.Hint = fmt.Sprintf("Sync vecchia di %s. Esegui `ars-sicilia-pp-cli sync --resources %s` per rinfrescare.", e.AgeHuman, arc.Slug)
 				}
 			}
+		} else if n == 0 && arc.Slug == archivioSoloSuRichiesta {
+			e.Hint = "Non inclusa in `sync`. Per averla: `ars-sicilia-pp-cli sync --resources " + arc.Slug + "`."
 		} else if n == 0 {
 			e.Stale = true
 			e.Hint = "Mai sincronizzato. Esegui `ars-sicilia-pp-cli sync --resources " + arc.Slug + "`."

@@ -86,7 +86,10 @@ func readSyncHintState(db *store.Store, resourceType string) (syncHintState, err
 	} else {
 		query += ` WHERE last_synced_at IS NOT NULL`
 	}
-	query += ` ORDER BY last_synced_at ASC LIMIT 1`
+	// La biblioteca conta solo se nello store non c'è altro: un `sync` normale non
+	// la aggiorna, e l'avviso resterebbe acceso per sempre.
+	query += ` ORDER BY resource_type = ?, last_synced_at ASC LIMIT 1`
+	args = append(args, archivioSoloSuRichiesta)
 
 	var lastSynced sql.NullTime
 	err := db.DB().QueryRow(query, args...).Scan(&lastSynced)

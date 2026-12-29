@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "empty-page-is-not-absence",
+  "applied_at": "2026-12-29",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "A result page without rows is accepted as empty only when the portal declares zero documents. Otherwise it is read again, up to three times, then reported as an error.",
+  "reason": "A library sync once reported 0 records with no error, on a catalogue of 82757; what the portal answered was not captured, but the client did accept a page without rows as an empty result, whatever total was declared. An empty page after the first also ended the download silently. A real empty result always carries `Lista Documenti (0)`, measured on five archives.",
+  "files": [
+    "internal/icaroclient/client.go",
+    "internal/icaroclient/pagina_vuota_test.go"
+  ],
+  "validated_outcome": "The live case was seen once and not reproduced in 28 later syncs; the tests simulate it. Five archives of legislature 18 synced in full match the totals declared by the portal, and searches with no match still return an empty result."
+}

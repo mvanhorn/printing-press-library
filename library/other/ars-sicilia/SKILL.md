@@ -100,6 +100,7 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 
 - **Leggi**: il numero riparte ogni anno. Metti sempre `--anno`, o si apre la legge sbagliata.
 - **Risoluzioni e sedute di commissione**: il numero riparte in ogni commissione. Aggiungi `--commissione PRIMA`..`SESTA` (non `I`) o, sulle sedute, `--codcom 1`-`6`. In `ddl iter` la commissione sta in `sede`.
+- **Seguire un ddl nel tempo**: se `ddl iter` dà `feed_rss`, proponilo a chi vuole restare aggiornato: è un feed RSS con gli ultimi passaggi, servizio non ufficiale e separato dal portale ARS. Manca se l'iter è concluso, sulle legislature passate, con `--data` e sui numeri con atti distinti.
 - **Ddl**: sotto un numero possono stare una scheda vuota (la CLI la scarta) o due atti distinti. La `note` lo dice; per aprire l'altro aggiungi `--data` con la sua data di presentazione: `ddl iter 18 1145 --data 2026-06-03`. Controlla sempre che il titolo sia quello che cerchi.
 - **Commissioni speciali** (Antimafia, Statuto, Unione Europea): si trovano per una parola della denominazione, `commissione dossier "inchiesta e vigilanza"`. Un nome sbagliato dà errore con l'elenco di quelle valide.
 - **Testo emendato `N/A`**: si cerca con il numero base, senza `/A`.
@@ -128,13 +129,13 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 
 ## Dati locali
 
-Quasi tutto è in diretta. Il `sync` serve solo a `search` (una parola in tutti gli archivi), `ddl drift` (ddl che si sono mossi) e `analytics --group-by cofirmatari` (chi firma insieme a chi). Gli ultimi due vogliono `--deep`.
+Quasi tutto è in diretta. Il `sync` serve solo a `search` (una parola in tutti gli archivi, ma solo in titolo e descrizione: per il testo degli atti usa `cerca --testo` in diretta), `ddl drift` (ddl che si sono mossi) e `analytics --group-by cofirmatari` (chi firma insieme a chi). Gli ultimi due vogliono `--deep`.
 
 ```bash
 ars-sicilia-pp-cli sync --resources ddl --legisl 18 --max-pages 0 --deep
 ```
 
-Metti sempre `--legisl`, o scarica tutto dal 1947, e `--max-pages 0`, o si ferma a 5 pagine per archivio. La copia non si aggiorna da sola: `sync stale` ne dice l'età. Se `search` non trova un atto, cercalo in diretta prima di dire che non c'è. Uno store riempito fino alla versione 2026.12.1 è incompleto: va rifatto.
+Metti sempre `--legisl`, o scarica tutto dal 1947, e `--max-pages 0`, o si ferma a 5 pagine per archivio. La biblioteca resta fuori: si scarica solo con `--resources biblioteca`. La copia non si aggiorna da sola: `sync stale` ne dice l'età. Se `search` non trova un atto, cercalo in diretta prima di dire che non c'è. Uno store riempito fino alla versione 2026.12.1 è incompleto: va rifatto.
 
 ## Codici di uscita
 

@@ -340,10 +340,9 @@ func (c *Client) searchIcaro(ctx context.Context, arc Archive, opts SearchOption
 	if code, failed := DetectQueryError(body); failed {
 		return nil, &QueryFailedError{Archive: arc.Slug, Query: expr, Code: code, Malformata: QueryNonCostruibile(body)}
 	}
-	if opts.Totale != nil {
-		if n, ok := ParseResultCount(body); ok {
-			*opts.Totale = n
-		}
+	dichiarati, contati := ParseResultCount(body)
+	if opts.Totale != nil && contati {
+		*opts.Totale = dichiarati
 	}
 	maxPages := opts.MaxPages
 	if maxPages <= 0 {
@@ -360,6 +359,22 @@ func (c *Client) searchIcaro(ctx context.Context, arc Archive, opts SearchOption
 	droppedByLimit := false
 	for page := 1; page <= maxPages; page++ {
 		rows, totalPages, err := c.fetchPage(ctx, arc, page)
+		// Un elenco vuoto è un risultato solo se il portale dichiara zero
+		// documenti. Altrimenti la pagina non è arrivata intera: si rilegge, e
+		// se resta vuota è un errore. Prima usciva come «nessun documento», e
+		// dalla seconda pagina in poi fermava lo scaricamento in silenzio.
+		attese := page > 1 || !contati || dichiarati > 0
+		for t := 1; err == nil && attese && len(rows) == 0 && t < transientAttempts; t++ {
+			select {
+			case <-ctx.Done():
+				return all, ctx.Err()
+			case <-time.After(retryDelay(t)):
+			}
+			rows, totalPages, err = c.fetchPage(ctx, arc, page)
+		}
+		if err == nil && attese && len(rows) == 0 {
+			err = &EmptyPageError{Archive: arc.Slug, Page: page, Dichiarati: dichiarati, Contati: contati}
+		}
 		if err != nil {
 			return all, err
 		}
@@ -521,6 +536,24 @@ func (c *Client) fetchPage(ctx context.Context, arc Archive, page int) ([]Record
 		return nil, totalPages, err
 	}
 	return rows, totalPages, nil
+}
+
+// EmptyPageError dice che il portale ha risposto con un elenco senza righe dove
+// ne aveva dichiarate. Il vuoto vero porta sempre «Lista Documenti (0)»
+// (misurato il 2026-12-29 su cinque archivi).
+type EmptyPageError struct {
+	Archive    string
+	Page       int
+	Dichiarati int
+	Contati    bool // false: il portale non ha dichiarato nessun totale
+}
+
+func (e *EmptyPageError) Error() string {
+	totale := "senza dichiarare quanti documenti ci sono"
+	if e.Contati {
+		totale = fmt.Sprintf("ma dichiara %d documenti", e.Dichiarati)
+	}
+	return fmt.Sprintf("il portale ha risposto con la pagina %d di %s vuota, %s: è un guasto temporaneo, non un'assenza. Riprova", e.Page, e.Archive, totale)
 }
 
 // transientAttempts è quante volte una singola lettura HTTP viene tentata prima
