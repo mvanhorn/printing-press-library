@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "mealie-live-test-annotations",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20261228-093339-c2518e89",
+  "base_printing_press_version": "4.36.3",
+  "summary": "Marked endpoints that need a browser flow, server feature or one-time file token.",
+  "reason": "Live dogfood cannot satisfy their prerequisites.",
+  "files": [
+    "internal/cli/app_logo.go",
+    "internal/cli/mealie_auth_oauth-callback.go",
+    "internal/cli/mealie_auth_oauth-login.go",
+    "internal/cli/mealie_auth_reverse-proxy.go",
+    "internal/cli/media_validation-text.go",
+    "internal/cli/promoted_utils.go"
+  ]
+}

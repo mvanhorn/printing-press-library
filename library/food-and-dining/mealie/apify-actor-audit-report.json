@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/mealie-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261228-093339-c2518e89",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "api_name": "mealie",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "mealie-mcp-server",
+      "url": "https://github.com/rldiao/mealie-mcp-server",
+      "language": "Python",
+      "install_method": "",
+      "stars": 176,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mealie-mcp-server (TypeScript)",
+      "url": "https://github.com/timo-reymann/mealie-mcp-server",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 25,
+      "last_updated": "",
+      "command_count": 74,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "better-mealie-mcp",
+      "url": "https://github.com/djwmarcx/better-mealie-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 23,
+      "last_updated": "",
+      "command_count": 288,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mealie-mcp",
+      "url": "https://github.com/mdlopresti/mealie-mcp",
+      "language": "Python",
+      "install_method": "",
+      "stars": 11,
+      "last_updated": "",
+      "command_count": 31,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mealie-cli (jez500)",
+      "url": "https://github.com/jez500/mealie-cli",
+      "language": "Go",
+      "install_method": "",
+      "stars": 3,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mealie-cli (gloos)",
+      "url": "https://github.com/gloos/mealie-cli",
+      "language": "Go",
+      "install_method": "",
+      "stars": 1,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "python-mealie",
+      "url": "https://github.com/joostlek/python-mealie",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-28T14:37:28Z",
+  "novel_features": [
+    {
+      "name": "Import and tidy",
+      "command": "recipes ingest",
+      "description": "Import a recipe from a URL once, with ingredients parsed and tags applied.",
+      "rationale": "It chains a local duplicate check, the importer, the parser and an update.",
+      "example": "mealie-pp-cli recipes ingest https://example.com/lasagne --tag Dinner --agent",
+      "why_it_matters": "Use it when saving a recipe found online.",
+      "group": "Library upkeep"
+    },
+    {
+      "name": "Tonight card",
+      "command": "tonight",
+      "description": "See what is planned today with ingredients and steps in one view.",
+      "rationale": "It joins today's plan with each planned recipe.",
+      "example": "mealie-pp-cli tonight --agent",
+      "why_it_matters": "Use it to answer what is for dinner.",
+      "group": "Cooking"
+    },
+    {
+      "name": "Duplicate finder",
+      "command": "dupes",
+      "description": "Find foods, units, tags, categories, kitchen tools and recipes that look like duplicates.",
+      "rationale": "It compares records across the whole synced library.",
+      "example": "mealie-pp-cli dupes --agent",
+      "why_it_matters": "Use it before merging foods or units.",
+      "group": "Library upkeep"
+    },
+    {
+      "name": "Recipe scaling",
+      "command": "scale",
+      "description": "Scale a recipe to any number of servings; use --factor when it records none. Lines without quantities stay unchanged.",
+      "rationale": "The API has no scaling endpoint; the web app only does it in the browser.",
+      "example": "mealie-pp-cli scale lasagne --servings 6 --agent",
+      "why_it_matters": "Use it when cooking for a different number of people.",
+      "group": "Cooking"
+    },
+    {
+      "name": "Cooked it",
+      "command": "made",
+      "description": "Record that a recipe was cooked, by name, with an optional note.",
+      "rationale": "It combines last-made and the recipe timeline.",
+      "example": "mealie-pp-cli made lasagne --note \"extra basil\" --dry-run",
+      "why_it_matters": "Use it after a meal to keep history accurate. The --dry-run in the example only previews.",
+      "group": "Cooking"
+    },
+    {
+      "name": "Rediscover",
+      "command": "rediscover",
+      "description": "Surface good recipes you have not planned or cooked lately.",
+      "rationale": "It needs plan and timeline history joined locally.",
+      "example": "mealie-pp-cli rediscover --weeks 6 --agent",
+      "why_it_matters": "Use it when planning a week without repeats.",
+      "group": "Planning"
+    },
+    {
+      "name": "Unparsed queue",
+      "command": "unparsed",
+      "description": "List recipes whose ingredients are not linked to foods yet.",
+      "rationale": "It scans every synced recipe.",
+      "example": "mealie-pp-cli unparsed --agent",
+      "why_it_matters": "Use it to drive an ingredient cleanup.",
+      "group": "Library upkeep"
+    },
+    {
+      "name": "Backup and fetch",
+      "command": "backup",
+      "description": "Create a server backup, download it and prune old local copies. Requires an admin token.",
+      "rationale": "It chains three admin calls and local retention.",
+      "example": "mealie-pp-cli backup --output ./backups --keep 7 --dry-run",
+      "why_it_matters": "Use it for scheduled off-server backups. The --dry-run in the example only previews.",
+      "group": "Administration"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Import and tidy",
+      "command": "recipes ingest",
+      "description": "Import a recipe from a URL once, with ingredients parsed and tags applied.",
+      "rationale": "It chains a local duplicate check, the importer, the parser and an update.",
+      "example": "mealie-pp-cli recipes ingest https://example.com/lasagne --tag Dinner --agent",
+      "why_it_matters": "Use it when saving a recipe found online.",
+      "group": "Library upkeep"
+    },
+    {
+      "name": "Tonight card",
+      "command": "tonight",
+      "description": "See what is planned today with ingredients and steps in one view.",
+      "rationale": "It joins today's plan with each planned recipe.",
+      "example": "mealie-pp-cli tonight --agent",
+      "why_it_matters": "Use it to answer what is for dinner.",
+      "group": "Cooking"
+    },
+    {
+      "name": "Duplicate finder",
+      "command": "dupes",
+      "description": "Find foods, units, tags, categories, kitchen tools and recipes that look like duplicates.",
+      "rationale": "It compares records across the whole synced library.",
+      "example": "mealie-pp-cli dupes --agent",
+      "why_it_matters": "Use it before merging foods or units.",
+      "group": "Library upkeep"
+    },
+    {
+      "name": "Recipe scaling",
+      "command": "scale",
+      "description": "Scale a recipe to any number of servings; use --factor when it records none. Lines without quantities stay unchanged.",
+      "rationale": "The API has no scaling endpoint; the web app only does it in the browser.",
+      "example": "mealie-pp-cli scale lasagne --servings 6 --agent",
+      "why_it_matters": "Use it when cooking for a different number of people.",
+      "group": "Cooking"
+    },
+    {
+      "name": "Cooked it",
+      "command": "made",
+      "description": "Record that a recipe was cooked, by name, with an optional note.",
+      "rationale": "It combines last-made and the recipe timeline.",
+      "example": "mealie-pp-cli made lasagne --note \"extra basil\" --dry-run",
+      "why_it_matters": "Use it after a meal to keep history accurate. The --dry-run in the example only previews.",
+      "group": "Cooking"
+    },
+    {
+      "name": "Rediscover",
+      "command": "rediscover",
+      "description": "Surface good recipes you have not planned or cooked lately.",
+      "rationale": "It needs plan and timeline history joined locally.",
+      "example": "mealie-pp-cli rediscover --weeks 6 --agent",
+      "why_it_matters": "Use it when planning a week without repeats.",
+      "group": "Planning"
+    },
+    {
+      "name": "Unparsed queue",
+      "command": "unparsed",
+      "description": "List recipes whose ingredients are not linked to foods yet.",
+      "rationale": "It scans every synced recipe.",
+      "example": "mealie-pp-cli unparsed --agent",
+      "why_it_matters": "Use it to drive an ingredient cleanup.",
+      "group": "Library upkeep"
+    },
+    {
+      "name": "Backup and fetch",
+      "command": "backup",
+      "description": "Create a server backup, download it and prune old local copies. Requires an admin token.",
+      "rationale": "It chains three admin calls and local retention.",
+      "example": "mealie-pp-cli backup --output ./backups --keep 7 --dry-run",
+      "why_it_matters": "Use it for scheduled off-server backups. The --dry-run in the example only previews.",
+      "group": "Administration"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "MEALIE_API_TOKEN"
+  },
+  "narrative": {
+    "display_name": "Mealie",
+    "headline": "Manage a Mealie library from a terminal or an agent: recipes, meal plans, shopping lists and administration",
+    "value_prop": "Covers the whole Mealie API, and everyday commands take names instead of IDs. tonight, scale, rediscover and dupes answer questions the web app makes you click through.",
+    "auth_narrative": "Create a long-lived API token in Mealie under your profile's API Tokens page. Set `MEALIE_BASE_URL` to your Mealie origin without `/api` (default `http://localhost:9925`), then export `MEALIE_API_TOKEN` or pipe the token into `mealie-pp-cli auth set-token` to store it.",
+    "quickstart": [
+      {
+        "command": "mealie-pp-cli doctor --dry-run",
+        "comment": "Confirm the install; run 'doctor' on its own to check your server and token"
+      },
+      {
+        "command": "mealie-pp-cli sync",
+        "comment": "Mirror your library locally"
+      },
+      {
+        "command": "mealie-pp-cli plan week",
+        "comment": "See what is planned"
+      },
+      {
+        "command": "mealie-pp-cli tonight",
+        "comment": "Get tonight's ingredients and steps"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "401 Unauthorized",
+        "fix": "Create a new API token and set MEALIE_API_TOKEN"
+      },
+      {
+        "symptom": "Connection errors or HTML responses",
+        "fix": "Set MEALIE_BASE_URL to your instance origin without /api"
+      }
+    ],
+    "when_to_use": "Use it to read or change a self-hosted Mealie library: recipes, meal plans, shopping lists, organizers and instance administration.",
+    "anti_triggers": [
+      "Searching public recipe websites for new ideas",
+      "Ordering groceries from a store"
+    ],
+    "trigger_phrases": [
+      "what's for dinner",
+      "add to the shopping list",
+      "plan this week's meals",
+      "import this recipe",
+      "use mealie",
+      "run mealie"
+    ]
+  },
+  "homepage": "https://mealie.io"
+}

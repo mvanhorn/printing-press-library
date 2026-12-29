@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "mealie-review-fixes",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20261228-093339-c2518e89",
+  "base_printing_press_version": "4.36.3",
+  "summary": "List filters are sent as separate values, live reads skip the cache, and the local store is keyed by token and server URL.",
+  "reason": "Generated commands sent array filters as one value, served cached data for live reads and shared one store across servers.",
+  "files": [
+    "internal/cli/mealie_transport.go",
+    "internal/cli/recipes_list.go",
+    "internal/cli/recipes_suggest.go",
+    "internal/cli/explore_recipes.go",
+    "internal/cli/explore_suggest.go",
+    "internal/cli/root.go",
+    "internal/cli/helpers.go"
+  ]
+}

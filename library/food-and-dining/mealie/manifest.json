@@ -1,0 +1,46 @@
+{
+  "manifest_version": "0.3",
+  "name": "mealie-pp-mcp",
+  "display_name": "Mealie",
+  "version": "4.36.3",
+  "description": "Everything the Mealie web app does, from a terminal or an agent, with a local store for cross-recipe questions",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/mealie-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/mealie-pp-mcp",
+      "args": [],
+      "env": {
+        "MEALIE_API_TOKEN": "${user_config.mealie_api_token}",
+        "MEALIE_BASE_URL": "${user_config.mealie_base_url}"
+      }
+    }
+  },
+  "user_config": {
+    "mealie_api_token": {
+      "type": "string",
+      "title": "MEALIE_API_TOKEN",
+      "description": "Sets MEALIE_API_TOKEN for the Mealie MCP server.",
+      "sensitive": true,
+      "required": true
+    },
+    "mealie_base_url": {
+      "type": "string",
+      "title": "MEALIE_BASE_URL",
+      "description": "Sets MEALIE_BASE_URL for the Mealie MCP server. Per-instance, non-secret setting; not a credential.",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

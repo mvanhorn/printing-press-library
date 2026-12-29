@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "mealie-pp-cli"
+display_name = "Mealie"
+description = "Manage a Mealie library from a terminal or an agent: recipes, meal plans, shopping lists and administration"
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/mealie-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+MEALIE_API_TOKEN = true
