@@ -40,7 +40,9 @@ func TestOwnershipCrossesMatchesBothFormNames(t *testing.T) {
 		t.Fatalf("marshal index: %v", err)
 	}
 
-	t.Setenv("HOME", t.TempDir())
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	t.Setenv("COMPANY_PP_CONTACT_EMAIL", "test@example.com")
 	original := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = original })
