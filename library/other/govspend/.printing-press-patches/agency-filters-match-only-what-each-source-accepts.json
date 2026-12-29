@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "agency-filters-match-only-what-each-source-accepts",
+  "applied_at": "2026-12-29",
+  "base_run_id": "20260625-govspend",
+  "base_printing_press_version": "4.18.1",
+  "summary": "awards must resolve --agency to the full top-tier agency name and fail when it is unknown or ambiguous; grants must describe --agency as a code only.",
+  "reason": "USAspending award search matches only the full agency name and Grants.gov matches only agency codes; both answer anything else with an empty result and no warning.",
+  "files": [
+    "internal/cli/agency.go",
+    "internal/cli/awards.go",
+    "internal/cli/grants.go",
+    "internal/cli/govspend_test.go"
+  ]
+}

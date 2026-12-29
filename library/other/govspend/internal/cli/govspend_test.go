@@ -89,6 +89,63 @@ func TestMatchAgencyPrefersExactAbbreviation(t *testing.T) {
 	}
 }
 
+func TestAwardsResolvesAgencyBeforeSearching(t *testing.T) {
+	const agencies = `{"results":[
+		{"toptier_code":"080","abbreviation":"NASA","agency_name":"National Aeronautics and Space Administration"},
+		{"toptier_code":"347","abbreviation":"DNFSB","agency_name":"Defense Nuclear Facilities Safety Board"},
+		{"toptier_code":"097","abbreviation":"DOD","agency_name":"Department of Defense"}
+	]}`
+	tests := []struct {
+		agency  string
+		want    string
+		wantErr string
+	}{
+		{agency: "NASA", want: "National Aeronautics and Space Administration"},
+		{agency: "department of defense", want: "Department of Defense"},
+		{agency: "Aeronautics", want: "National Aeronautics and Space Administration"},
+		{agency: "Defense", wantErr: "matches several agencies"},
+		{agency: "No Such Agency", wantErr: "no USAspending top-tier agency matches"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.agency, func(t *testing.T) {
+			var sent string
+			app := newNoNetworkTestApp(t)
+			app.httpClient = &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				if strings.HasSuffix(req.URL.Path, "/toptier_agencies/") {
+					return jsonResponse(agencies), nil
+				}
+				var body struct {
+					Filters struct {
+						Agencies []struct {
+							Name string `json:"name"`
+						} `json:"agencies"`
+					} `json:"filters"`
+				}
+				if err := json.NewDecoder(req.Body).Decode(&body); err != nil {
+					return nil, err
+				}
+				if len(body.Filters.Agencies) == 1 {
+					sent = body.Filters.Agencies[0].Name
+				}
+				return jsonResponse(`{"results":[]}`), nil
+			})}
+			cmd := newRootCmd(app)
+			cmd.SetArgs([]string{"awards", "--agency", tt.agency, "--json"})
+			err := cmd.Execute()
+			if tt.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+					t.Fatalf("error = %v, want %q", err, tt.wantErr)
+				}
+			} else if err != nil {
+				t.Fatalf("Execute() error = %v", err)
+			}
+			if sent != tt.want {
+				t.Fatalf("agency sent = %q, want %q", sent, tt.want)
+			}
+		})
+	}
+}
+
 func TestAgencyDryRunDoesNotCallNetwork(t *testing.T) {
 	var out bytes.Buffer
 	app := &app{
