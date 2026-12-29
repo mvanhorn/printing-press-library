@@ -50,7 +50,7 @@ func newChatListCmd(flags *rootFlags) *cobra.Command {
 			defer v.Close()
 			meetingFilter := ""
 			if len(args) > 0 {
-				meetingFilter = args[0]
+				meetingFilter = v.meetingID(args[0])
 			}
 			// Index messages per thread to extract a first-message preview.
 			byThread := map[string][]granola.ChatMessage{}

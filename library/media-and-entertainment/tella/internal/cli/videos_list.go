@@ -17,15 +17,29 @@ func newVideosListCmd(flags *rootFlags) *cobra.Command {
 	var flagLimit int
 	var flagPlaylistId string
 	var flagTagIds string
+	var flagScope string
 	var flagAll bool
 
 	cmd := &cobra.Command{
 		Use:         "list",
-		Short:       "Returns a paginated list of all videos for the authenticated user.",
+		Short:       "Returns a paginated list of the authenticated user's videos (My videos).",
 		Example:     "  tella-pp-cli videos list --json --select videos.id,videos.name",
 		Args:        cobra.NoArgs,
 		Annotations: map[string]string{"pp:endpoint": "videos.list", "pp:method": "GET", "pp:path": "/v1/videos", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if cmd.Flags().Changed("scope") {
+				allowedScope := []string{"personal", "workspace"}
+				validScope := false
+				for _, v := range allowedScope {
+					if flagScope == v {
+						validScope = true
+						break
+					}
+				}
+				if !validScope {
+					return dryRunValidationErr(cmd, flags, fmt.Errorf("invalid value %q for --%s: must be one of %v", flagScope, "scope", allowedScope))
+				}
+			}
 			path := "/v1/videos"
 			c, err := flags.newClient()
 			if err != nil {
@@ -36,7 +50,8 @@ func newVideosListCmd(flags *rootFlags) *cobra.Command {
 				"limit":      formatCLIParamValue(flagLimit),
 				"playlistId": formatCLIParamValue(flagPlaylistId),
 				"tagIds":     formatCLIParamValue(flagTagIds),
-			}, map[string][]string{"cursor": {"cursor"}, "limit": {"limit"}, "playlistId": {"playlist-id"}, "tagIds": {"tag-ids"}}, "cursor", "cursor"), nil, flagAll, "cursor", "cursor", "limit", 0, "pagination.nextCursor", "pagination.hasMore", "videos", cmd.ErrOrStderr())
+				"scope":      formatCLIParamValue(flagScope),
+			}, map[string][]string{"cursor": {"cursor"}, "limit": {"limit"}, "playlistId": {"playlist-id"}, "tagIds": {"tag-ids"}, "scope": {"scope"}}, "cursor", "cursor"), nil, flagAll, "cursor", "cursor", "limit", 0, "pagination.nextCursor", "pagination.hasMore", "videos", cmd.ErrOrStderr())
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
@@ -95,13 +110,15 @@ func newVideosListCmd(flags *rootFlags) *cobra.Command {
 			if flags.csv || flags.plain {
 				formatData = outputData
 			}
-			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, map[string]any{"source": "live"}, map[string]bool{"createdAt": true, "id": true, "name": true, "updatedAt": true})
+			liveMeta := map[string]any{"source": "live"}
+			return printOutputWithFlagsMeta(cmd.OutOrStdout(), formatData, flags, liveMeta, map[string]bool{"createdAt": true, "id": true, "name": true, "updatedAt": true})
 		},
 	}
 	cmd.Flags().StringVar(&flagCursor, "cursor", "", "Pagination cursor from previous response")
 	cmd.Flags().IntVar(&flagLimit, "limit", 0, "Items per page (default: 20, max: 100)")
 	cmd.Flags().StringVar(&flagPlaylistId, "playlist-id", "", "Filter videos by playlist ID")
 	cmd.Flags().StringVar(&flagTagIds, "tag-ids", "", "Filter videos by tag IDs, comma-separated. Multiple tags are combined with AND. Ignored when playlistId is set.")
+	cmd.Flags().StringVar(&flagScope, "scope", "", "Which videos to list. (one of: personal, workspace)")
 	cmd.Flags().BoolVar(&flagAll, "all", false, "Fetch all pages")
 
 	return cmd

@@ -23,12 +23,19 @@ import (
 const (
 	// BaseURL is the portal host serving the search form/action.
 	BaseURL = "https://www.giustizia-amministrativa.it"
-	// formPath is the "Decisioni e Pareri" search page (the handshake target).
+	// pagePath is the "Decisioni e Pareri" search page, the first handshake
+	// target and the base of portlet URLs when the action could not be read.
+	pagePath = "/it/web/guest/decisione-e-pareri"
+	// formPath is the page's old short alias, which the portal still
+	// redirects to pagePath. The handshake falls back to it when pagePath
+	// does not serve the search form, so a page move survives as long as the
+	// alias follows it. Never a base for portlet URLs: the redirect drops the
+	// query string.
 	formPath = "/web/guest/dcsnprr"
 	// portletPrefix is the Liferay namespace of the search portlet instance.
-	portletPrefix = "_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
+	portletPrefix = "_decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw"
 	// portletID is the matching p_p_id value.
-	portletID = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_XKc17mrB8J10"
+	portletID = "decisioni_pareri_web_DecisioniPareriWebPortlet_INSTANCE_dcmw"
 
 	defaultUA       = "github.com/mvanhorn/printing-press-library/library/productivity/giustizia-amministrativa/0.1.0 (+https://github.com/aborruso)"
 	defaultPageSize = 10
@@ -38,9 +45,14 @@ const (
 
 var (
 	rePAuth = regexp.MustCompile(`p_auth=([A-Za-z0-9]+)`)
-	// The search form declares its own action, carrying p_p_id, p_p_lifecycle
-	// and p_auth together, and its id carries the portlet namespace.
-	reFormAction = regexp.MustCompile(`action="(https://[^"]*javax\.portlet\.action=search[^"]*)"`)
+	// Since the Liferay upgrade of December 2026 the action no longer carries
+	// p_auth: the CSRF token is only in the inline JavaScript, as
+	// Liferay.authToken = '...' or authToken: '...'.
+	reAuthToken = regexp.MustCompile(`authToken\s*[:=]\s*['"]([A-Za-z0-9]+)['"]`)
+	// The search form declares its own action, carrying p_p_id and
+	// p_p_lifecycle together. The action parameter is javax.portlet.action
+	// before the upgrade and jakarta.portlet.action after it.
+	reFormAction = regexp.MustCompile(`action="(https://[^"]*\.portlet\.action=search[^"]*)"`)
 	rePortletID  = regexp.MustCompile(`p_p_id=(decisioni_pareri_web[A-Za-z0-9_]*)`)
 )
 
@@ -50,6 +62,10 @@ type Client struct {
 	http    *http.Client
 	limiter *cliutil.AdaptiveLimiter
 	ua      string
+
+	// base overrides BaseURL for the handshake; tests point it at a fake
+	// portal. Empty means BaseURL.
+	base string
 
 	mu sync.Mutex
 	// pAuth is the CSRF token, action the search form's own action URL and
@@ -163,25 +179,57 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 
 // handshake fetches the form page to obtain the p_auth token and affinity
 // cookies (stored in the jar). Safe to call repeatedly; refreshes the token.
+//
+// It reads the page at pagePath first and falls back to the formPath alias
+// when that page does not serve the search form, so either one moving on the
+// portal side leaves the other to find it.
 func (c *Client) handshake(ctx context.Context) error {
-	body, status, err := c.get(ctx, BaseURL+formPath)
-	if err != nil {
-		return fmt.Errorf("handshake: %w", err)
+	base := c.base
+	if base == "" {
+		base = BaseURL
 	}
-	if status != http.StatusOK {
-		return fmt.Errorf("handshake: HTTP %d", status)
+	var reasons []string
+	// A page with the token but no readable form still works through the
+	// fallback constants: kept in case no page offers both.
+	tokenOnly, tokenOnlyPortlet := "", ""
+	for _, path := range []string{pagePath, formPath} {
+		body, status, err := c.get(ctx, base+path)
+		if err != nil {
+			return fmt.Errorf("handshake: %w", err)
+		}
+		if status != http.StatusOK {
+			reasons = append(reasons, fmt.Sprintf("%s: HTTP %d", path, status))
+			continue
+		}
+		action, portlet := parseForm(body)
+		tok := parseToken(body, action)
+		if tok == "" {
+			reasons = append(reasons, fmt.Sprintf("%s: token CSRF non trovato (né p_auth né Liferay.authToken)", path))
+			continue
+		}
+		if action == "" {
+			reasons = append(reasons, fmt.Sprintf("%s: form di ricerca non trovato", path))
+			if tokenOnly == "" {
+				tokenOnly, tokenOnlyPortlet = tok, portlet
+			}
+			continue
+		}
+		c.setSession(tok, action, portlet)
+		return nil
 	}
-	m := rePAuth.FindSubmatch(body)
-	if m == nil {
-		return fmt.Errorf("handshake: token p_auth non trovato nella pagina del form")
+	if tokenOnly != "" {
+		c.setSession(tokenOnly, "", tokenOnlyPortlet)
+		return nil
 	}
-	action, portlet := parseForm(body)
+	return fmt.Errorf("handshake: %s", strings.Join(reasons, "; "))
+}
+
+func (c *Client) setSession(tok, action, portlet string) {
 	c.mu.Lock()
-	c.pAuth = string(m[1])
+	defer c.mu.Unlock()
+	c.pAuth = tok
 	c.action = action
 	c.portlet = portlet
-	c.mu.Unlock()
-	return nil
 }
 
 // parseForm reads from the search page the two things that identify the
@@ -198,10 +246,34 @@ func parseForm(body []byte) (action, portlet string) {
 		// handshake that looked successful.
 		action = strings.ReplaceAll(string(m[1]), "&amp;", "&")
 	}
-	if m := rePortletID.FindSubmatch(body); m != nil {
-		portlet = string(m[1])
+	// The portlet id comes from the action first: the page hosts other
+	// instances of the same portlet (dpfq, yqap), and the first p_p_id in the
+	// page is the search one only by the order of the markup.
+	if u, err := url.Parse(action); err == nil && action != "" {
+		portlet = u.Query().Get("p_p_id")
+	}
+	if portlet == "" {
+		if m := rePortletID.FindSubmatch(body); m != nil {
+			portlet = string(m[1])
+		}
 	}
 	return action, portlet
+}
+
+// parseToken reads the CSRF token: from the action when the portal still
+// writes it there, otherwise from the page, where after the Liferay upgrade
+// it only appears in the inline JavaScript as authToken.
+func parseToken(body []byte, action string) string {
+	if m := rePAuth.FindStringSubmatch(action); m != nil {
+		return m[1]
+	}
+	if m := rePAuth.FindSubmatch(body); m != nil {
+		return string(m[1])
+	}
+	if m := reAuthToken.FindSubmatch(body); m != nil {
+		return string(m[1])
+	}
+	return ""
 }
 
 // portletNS returns the namespace prefixing every form field of the portlet
@@ -223,6 +295,18 @@ func (c *Client) searchAction() string {
 	return c.action
 }
 
+// pageURL returns the search page URL without query: the action's own when
+// the handshake read it, so a page move on the portal side is followed.
+func (c *Client) pageURL() string {
+	if action := c.searchAction(); action != "" {
+		if u, err := url.Parse(action); err == nil {
+			u.RawQuery = ""
+			return u.String()
+		}
+	}
+	return BaseURL + pagePath
+}
+
 func (c *Client) token() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -234,7 +318,7 @@ func (c *Client) token() string {
 // portlet id, the lifecycle and the token are the page's own; the constants
 // serve only as fallback.
 func (c *Client) buildSearchURL(opts SearchOptions, cur int) string {
-	base := BaseURL + formPath
+	base := BaseURL + pagePath
 	ns := c.portletNS()
 	v := url.Values{}
 	if action := c.searchAction(); action != "" {
@@ -249,7 +333,7 @@ func (c *Client) buildSearchURL(opts SearchOptions, cur int) string {
 		v.Set("p_p_lifecycle", "1")
 		v.Set("p_p_state", "normal")
 		v.Set("p_p_mode", "view")
-		v.Set(ns+"_javax.portlet.action", "search")
+		v.Set(ns+"_jakarta.portlet.action", "search")
 	}
 	v.Set("p_auth", c.token())
 
@@ -593,6 +677,12 @@ func yearRange(from, to int) (int, int) {
 	return from, to
 }
 
+// Key is the stable identity of a provvedimento, the same one de-duplication
+// uses: ECLI, else idprovv, else the document coordinates. Since December 2026
+// the portal no longer publishes idprovv, so a card without an ECLI is
+// identified by its coordinates alone.
+func (p Provvedimento) Key() string { return dedupKey(p) }
+
 // dedupKey identifies a provvedimento for de-duplication: ECLI, else idprovv,
 // else the document coordinates (schema|nrg|nome_file). It never returns "" for
 // a real result, so items lacking an ECLI/idprovv still de-duplicate instead of
@@ -729,6 +819,12 @@ func (c *Client) searchOnce(ctx context.Context, opts SearchOptions) (*SearchRes
 			res.Total = ParseTotal(text)
 		}
 		items := ParseResults(text)
+		if page == 1 && res.Total > 0 && len(items) == 0 {
+			// The portal says there are results and none could be read: the
+			// result markup changed. Without this the caller would read "no
+			// results", as happened after the Liferay upgrade of December 2026.
+			return nil, fmt.Errorf("ricerca: il portale dichiara %d risultati ma nessuno è stato letto (markup dei risultati non riconosciuto)", res.Total)
+		}
 		if len(items) == 0 {
 			break
 		}

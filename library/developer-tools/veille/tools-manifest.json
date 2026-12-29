@@ -1,0 +1,381 @@
+{
+  "api_name": "veille",
+  "base_url": "https://api.veille.io",
+  "description": "Email, domain, phone, IP, VAT and IBAN checks from the terminal, plus sign-up verdicts, list cleaning, supplier KYB and drift re-checks that never pay twice for the same answer.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "api_key",
+    "header": "x-api-key",
+    "in": "header",
+    "env_vars": [
+      "VEILLE_API_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "VEILLE_API_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "intelligence_domain",
+      "description": "Check any domain instantly. Detects disposable email providers, public webmail, relay services, and education domains. Returns DNS health with MX provider detection, domain history, and optional SSL/TLS certificate transparency. **Credit cost:** 2 credits per call. Required: query. Optional: certificate_transparency (default: false), fields, is_async (default: false) (plus 1 more).",
+      "method": "GET",
+      "path": "/v1/intelligence/domain",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The domain to validate. Accepts raw domains (`tempmail.org`), full URLs (`https://www.tempmail.org/page`), or domains with `www.` prefix, all are normalized automatically.",
+          "required": true
+        },
+        {
+          "name": "certificate_transparency",
+          "type": "bool",
+          "location": "query",
+          "description": "Enable Certificate Transparency lookup. Returns SSL/TLS certificate history, current certificate, issuers, and all Subject Alternative Names (SANs) ever associated with the domain. Adds 1-5 seconds of latency."
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "intelligence_email",
+      "description": "Validate any email address in a single call. Detects disposable and temporary inboxes, identifies role accounts, public webmail, relay services, and returns a 0-100 risk score. For deep deliverability verification (SMTP check, catch-all detection), use the Email Qualification endpoint. **Credit cost:** 3 credits per call. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false).",
+      "method": "GET",
+      "path": "/v1/intelligence/email",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The email address to validate (e.g. `john@example.com`). Automatically normalized to lowercase.",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "intelligence_emailq",
+      "description": "Deep email deliverability verification. Performs full Email Validation plus SMTP inbox check, catch-all detection, and returns a qualification verdict (valid, invalid, risky, disposable, unknown). **Credit cost:** 5 credits per call. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false).",
+      "method": "GET",
+      "path": "/v1/intelligence/emailq",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The email address to qualify (e.g. `john@example.com`). Automatically normalized to lowercase.",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "intelligence_ip",
+      "description": "Assess the reputation of any IP address. Detects VPNs, proxies, Tor exit nodes, datacenter hosting, abusive traffic, and bots. Returns geolocation, network owner, and a 0-100 threat score. **Credit cost:** 2 credits per call. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false).",
+      "method": "GET",
+      "path": "/v1/intelligence/ip",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The IP address to analyze (IPv4 or IPv6).",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "intelligence_phone",
+      "description": "Validate any phone number in E.164 format. Detects disposable and virtual numbers, identifies carrier and line type (mobile/fixed/VoIP), returns country and timezone, and computes a 0-100 risk score. **Status:** Experimental **Credit cost:** 1 credit per call. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false).",
+      "method": "GET",
+      "path": "/v1/intelligence/phone",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The phone number to validate in E.164 format (must start with `+`, e.g. `+33612345678`).",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "stats_stats",
+      "description": "Infrastructure health for an engine or endpoint over the last hour. Not scoped to your account or tenant. Enabled per account: HTTP 403 means contact support to activate it. Optional: engine, path. Returns the StatsStatsResponse.",
+      "method": "GET",
+      "path": "/v1/stats",
+      "params": [
+        {
+          "name": "engine",
+          "type": "string",
+          "location": "query",
+          "description": "API family to check, for example `vat`. Provide at least `engine` or `path`."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "location": "query",
+          "description": "Specific endpoint to check, for example `/v1/vat`. If you also pass `engine`, use an endpoint from that API."
+        }
+      ]
+    },
+    {
+      "name": "usage_usage",
+      "description": "Retrieve real-time usage statistics and credit balance for your Veille account. Returns the UsageUsageResponse.",
+      "method": "GET",
+      "path": "/v1/usage",
+      "params": []
+    },
+    {
+      "name": "vat_iban",
+      "description": "Validate any IBAN and retrieve associated bank details. Returns the BIC/SWIFT code, bank name, country, BBAN structural breakdown, and SEPA zone membership. **Credit cost:** 1 credit per call. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false).",
+      "method": "GET",
+      "path": "/v1/vat/iban",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The IBAN to validate (e.g. FR7630006000011234567890189).",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "vat_rates",
+      "description": "Get current ECB exchange rates for any supported base currency. Optionally filter to specific target currencies. Updated daily from the European Central Bank. **Credit cost:** 1 credit per call. Optional: base (default: EUR), symbols, fields (plus 2 more). Returns the VatRatesResponse.",
+      "method": "GET",
+      "path": "/v1/vat/rates",
+      "params": [
+        {
+          "name": "base",
+          "type": "string",
+          "location": "query",
+          "description": "Base currency ISO 4217 code (defaults to EUR)."
+        },
+        {
+          "name": "symbols",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated target currency codes to filter (e.g. USD,GBP,JPY)."
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "vat_vat",
+      "description": "Validate a European VAT number against the VIES database. Returns company name, registered address, and validity status for any EU member state. **Credit cost:** 1 credit per call. Required: query. Optional: fields, is_async (default: false), soft_fail (default: false).",
+      "method": "GET",
+      "path": "/v1/vat",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The VAT number to validate (e.g. FR40303265045).",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e."
+        },
+        {
+          "name": "is_async",
+          "type": "bool",
+          "location": "query",
+          "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET..."
+        },
+        {
+          "name": "soft_fail",
+          "type": "bool",
+          "location": "query",
+          "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body."
+        }
+      ]
+    },
+    {
+      "name": "veille-jobs_id",
+      "description": "Poll the status, progress (0–100) and result of a job started with `is_async=true`. Polling is free. Poll until `status` is terminal: `CompletedJob`, `Error`, `NotFound` or `BadRequest`. Required: id. Returns the VeilleJobsIdResponse.",
+      "method": "GET",
+      "path": "/v1/jobs/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The `job_id` returned by an endpoint called with `is_async=true`.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Sign-up verdict",
+      "command": "signup",
+      "description": "One allow, review or block verdict for a sign-up from its email, IP and optional phone, with the reasons that drove it."
+    },
+    {
+      "name": "Verdict-split list clean",
+      "command": "clean",
+      "description": "Split an email list into valid, risky, invalid, disposable and unknown files, de-duplicated by normalized email, with a credit cap."
+    },
+    {
+      "name": "Supplier KYB cross-check",
+      "command": "kyb",
+      "description": "Check the VAT number and IBAN of every supplier in a file and flag country mismatches, non-SEPA IBANs and names that differ from the VIES record."
+    },
+    {
+      "name": "Drift re-check",
+      "command": "recheck",
+      "description": "Re-verify stored values of one kind and report what changed: a VAT number that went invalid, a renamed company, a domain that turned disposable, a risk score that jumped."
+    },
+    {
+      "name": "Credit spend and run-out",
+      "command": "spend",
+      "description": "Credits spent by this CLI per endpoint or day, credits saved by reuse, and the date the balance runs out at the current pace."
+    },
+    {
+      "name": "Batch preflight",
+      "command": "preflight",
+      "description": "Price a planned list after de-duplication and reuse of stored answers, then check it against remaining credits, key quotas and, when the plan includes stats, engine health, before spending anything."
+    },
+    {
+      "name": "ASN abuse rollup",
+      "command": "asn",
+      "description": "Roll up checked IPs by network (ASN) with VPN, proxy, Tor, datacenter and abuser counts and threat scores, or print a blocklist."
+    }
+  ]
+}

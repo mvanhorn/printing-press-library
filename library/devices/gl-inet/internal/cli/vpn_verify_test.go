@@ -2,7 +2,14 @@
 
 package cli
 
-import "testing"
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/url"
+	"strings"
+	"testing"
+)
 
 func TestEvaluateVPNVerify(t *testing.T) {
 	cases := []struct {
@@ -98,5 +105,131 @@ func TestStatusLooksConnected(t *testing.T) {
 	}
 	if statusLooksConnected(map[string]any{"status": "disconnected"}) {
 		t.Error("expected not-connected for status=disconnected")
+	}
+}
+
+func TestParseIP2LocationEgress(t *testing.T) {
+	cases := []struct {
+		name        string
+		body        string
+		wantIP      string
+		wantCountry string
+		wantOrg     string
+		wantErr     bool
+	}{
+		{
+			// Live keyless answer for the caller's own address.
+			name:        "keyless answer",
+			body:        `{"ip":"8.8.8.8","country_code":"US","country_name":"United States of America","region_name":"California","city_name":"Mountain View","latitude":37.38605,"longitude":-122.08385,"zip_code":"94043","time_zone":"-08:00","asn":"15169","as":"Google LLC","is_proxy":false}`,
+			wantIP:      "8.8.8.8",
+			wantCountry: "US",
+			wantOrg:     "Google LLC",
+		},
+		{
+			name:    "error object is no answer",
+			body:    `{"error":{"error_code":10001,"error_message":"Invalid IP address."}}`,
+			wantErr: true,
+		},
+		{
+			name:    "missing ip is no answer",
+			body:    `{"country_code":"US"}`,
+			wantErr: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := parseIP2LocationEgress([]byte(tc.body), egressSource{Source: "ip2location.io"})
+			if (got.Error != "") != tc.wantErr {
+				t.Fatalf("error = %q, wantErr %v", got.Error, tc.wantErr)
+			}
+			if got.IP != tc.wantIP || got.Country != tc.wantCountry || got.Org != tc.wantOrg {
+				t.Errorf("got ip=%q country=%q org=%q, want ip=%q country=%q org=%q",
+					got.IP, got.Country, got.Org, tc.wantIP, tc.wantCountry, tc.wantOrg)
+			}
+			if got.Source != "ip2location.io" {
+				t.Errorf("source = %q", got.Source)
+			}
+		})
+	}
+}
+
+func TestFetchEgressIP2LocationOmitsAPIKey(t *testing.T) {
+	// A canceled context fails inside http.Client before any dial. The client
+	// still returns a *url.Error whose text contains the full request URL.
+	keys := []struct {
+		name string
+		key  string
+	}{
+		{name: "literal key", key: "not-a-real-key"},
+		{name: "query-escaped key", key: "not/a+real key"},
+	}
+	for _, tc := range keys {
+		t.Run(tc.name, func(t *testing.T) {
+			key := tc.key
+			t.Setenv("IP2LOCATION_API_KEY", key)
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			got := fetchEgressIP2Location(ctx)
+			if got.Error == "" {
+				t.Fatal("expected a lookup error")
+			}
+			if !strings.Contains(got.Error, "context canceled") {
+				t.Fatalf("error = %q, want the context failure", got.Error)
+			}
+			assertIP2LocationKeyAbsent(t, got.Error, key)
+			raw, err := json.Marshal(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertIP2LocationKeyAbsent(t, string(raw), key)
+		})
+	}
+}
+
+func TestRedactEgressErrorOmitsAPIKey(t *testing.T) {
+	const key = "not/a+real key"
+	escaped := url.QueryEscape(key)
+	endpoint := "https://api.ip2location.io/?key=" + escaped
+	cases := []struct {
+		name string
+		err  error
+	}{
+		{
+			name: "dns failure",
+			err: &url.Error{
+				Op:  "Get",
+				URL: endpoint,
+				Err: errors.New("dial tcp: lookup api.ip2location.io: no such host"),
+			},
+		},
+		{
+			name: "tls failure",
+			err: &url.Error{
+				Op:  "Get",
+				URL: endpoint,
+				Err: errors.New("tls: failed to verify certificate"),
+			},
+		},
+		{
+			name: "plain error echoes both forms",
+			err:  errors.New("ip2location.io: rejected " + key + " (" + escaped + ")"),
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := redactEgressError(tc.err, key)
+			if got == "" {
+				t.Fatal("redacted error is empty")
+			}
+			assertIP2LocationKeyAbsent(t, got, key)
+		})
+	}
+}
+
+func assertIP2LocationKeyAbsent(t *testing.T, msg, key string) {
+	t.Helper()
+	if strings.Contains(msg, key) || strings.Contains(msg, url.QueryEscape(key)) || strings.Contains(msg, "key=") {
+		t.Fatalf("API key leaked in %q", msg)
 	}
 }

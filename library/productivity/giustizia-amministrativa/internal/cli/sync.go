@@ -26,7 +26,7 @@ func newSyncCmd(flags *rootFlags) *cobra.Command {
   giustizia-amministrativa-pp-cli sync --full`, "\n"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if gaSkip(flags) {
-				out := map[string]any{"dry_run": true, "would_sync": "provvedimenti recenti + ricerche salvate (watch)"}
+				out := map[string]any{"dry_run": true, "action": "sync", "would_sync": "provvedimenti recenti + ricerche salvate (watch)"}
 				enc := json.NewEncoder(cmd.OutOrStdout())
 				enc.SetIndent("", "  ")
 				return enc.Encode(out)

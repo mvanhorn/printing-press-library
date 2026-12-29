@@ -81,12 +81,12 @@ Transcripts backfill incrementally. There is no bulk transcript endpoint, so `sy
 - recipes and panel templates — `recipes list`, `recipes describe`
 - folders and folder membership — `folder list`, `folder stream`
 
-**Live on the same session, no sync needed:**
+**Live on the same session:**
 
-- AI panels — `panel get`, and the `--panel` inlining in `attendee brief` and `folder stream`
+- AI panels — `panel get`, `recipes coverage`, and the `--panel` inlining in `attendee brief` and `folder stream`
 - workspaces — `workspaces list`
 
-Both read straight from the API on each call, so they need no store rows. The tradeoff is that `panel get` is the one read command with no local fallback at all: if the session lapses it fails hard where everything else degrades to stored data.
+`panel get` and `workspaces list` need no synced data. `recipes coverage`, `attendee brief` and `folder stream` pick their meetings from synced data and fetch only the panels live, so run a sync first. `sync-api` does not fetch panels or workspaces. `panel get` calls the API every time and has no local fallback, so it fails if the session lapses. `workspaces list` uses the desktop cache when it is readable and calls the API otherwise. `recipes coverage` also lists a meeting as missing when its panel request fails, so run `panel get <id>` on one listed meeting before trusting the list.
 
 **With a `GRANOLA_API_KEY`, hydrated by `sync-api`:** public-API notes, generated summaries, owner-only private notes when returned, folder membership, speaker attribution, and full transcripts. Long transcripts are retrieved through the paginated transcript endpoint when note detail returns HTTP 413.
 
@@ -96,7 +96,7 @@ Chats are the one surface that cannot advance. Granola's internal API exposes no
 
 **Read the `staleness` block before answering from any of this.** Store-served reads carry one when the desktop cache is unreadable: `refreshable` tells you whether the surface can advance, `last_catalog_sync_at` dates refreshable surfaces like recipes, and `last_cache_sync_at` dates frozen ones like chats. A chat set can sit weeks behind the meetings it discusses — quote the date rather than presenting it as current.
 
-When something in the first group is asked for on a migrated install, say the data is not reachable. Do not synthesize a panel, a recipe result, or a chat thread from transcript text.
+On a migrated install, two things cannot be fetched or refreshed: AI chat threads (only those a past desktop-cache `sync` stored) and the raw TipTap notes document (`tiptap extract --as json`), which only the desktop cache carries. Say so when asked for either. Do not synthesize a panel, a recipe result, or a chat thread from transcript text; if a panel cannot be fetched, report that.
 
 ### Why `auth login` when Granola desktop is already signed in
 
@@ -218,7 +218,7 @@ sqlite3 ~/.local/share/granola-pp-cli/data.db \
   "select row_source, count(*) from meetings group by row_source;"
 ```
 
-The main tables: `meetings`, `attendees`, `transcript_segments`, `folders` + `folder_memberships`, `panel_templates`, `recipes` + `recipes_usage`, `chat_threads` + `chat_messages`, and `sync_state`. Since schema v4, `row_source` (= cache|api) marks provenance on the catalog tables too — folders, panel templates, recipes — not just meetings, and folders carry `description` and `is_favourited`. `db schema` is the authoritative list; this paragraph is the orientation. Treat the store as read-only from SQL — writes belong to `sync` and `sync-api`.
+The main tables: `meetings`, `meeting_aliases` (note id → `meetings.id`), `attendees`, `transcript_segments`, `folders` + `folder_memberships`, `panel_templates`, `recipes` + `recipes_usage`, `chat_threads` + `chat_messages`, and `sync_state`. Since schema v4, `row_source` (= cache|api) marks provenance on the catalog tables too — folders, panel templates, recipes — not just meetings, and folders carry `description` and `is_favourited`. `db schema` is the authoritative list; this paragraph is the orientation. Treat the store as read-only from SQL — writes belong to `sync` and `sync-api`.
 
 ### Pipeline hygiene
 - **`duplicates scan`** — Hash (title, date-bucket, attendee-email-set) across the cache and a meeting-transcripts repo to surface duplicates at scale.
@@ -297,7 +297,7 @@ Pull the last three meetings with Trevin and only the title, date, and action-it
 granola-pp-cli recipes coverage discovery --since 14d --json
 ```
 
-Surface every new-prospect call in the last fortnight that did not have the Discovery panel applied. Omit the slug to list coverage gaps across every panel template.
+Surface every new-prospect call in the last fortnight that did not have the Discovery panel applied. The slug is required; without it the command prints its help.
 
 ### Repo-wide duplicate scrub
 
@@ -341,7 +341,11 @@ Run `granola-pp-cli sync-api`. It pages the notes list, then fetches each note's
 
 The two sync paths do not clobber each other. Each clears only the rows it owns, so running `sync` and `sync-api` against the same store is safe in either order.
 
-Transcripts get one extra guard. Granola applies transcript retention upstream, so an older meeting can come back from the API pruned to a handful of segments while this store still holds the full recording from the cache path. A sync never replaces a transcript with a **smaller** copy from the other source — it keeps what is stored, skips that meeting, and reports it as `preserved_transcripts` in the sync summary plus a `warning:` line naming the meetings. A path rewriting its own earlier transcript is unaffected, whatever the size change.
+A meeting both paths know is stored once, under its document UUID, with the fields of both. The public API's `not_…` note id still works wherever a command takes a meeting id. If that id has never been synced and no API key is set, the commands that call the internal API (such as `panel get`) exit 3 and say so.
+
+**Upgrading a store that lists each meeting twice.** Older versions kept one row per id. The next `sync-api` merges them, with or without `--since`, at one extra request per meeting, and reports `merged_duplicates`. Auto-refresh also does this, ten meetings at a time. Each merge keeps the longer transcript, your typed notes, and the attendees and folders of both rows. An older binary refuses to open the upgraded store.
+
+Transcripts get one extra guard. Granola applies transcript retention upstream, so an older meeting can come back from the API pruned to a handful of segments while this store still holds the full recording from the cache path. A sync never replaces a transcript with a **smaller** copy from the other source — it keeps what is stored, skips that meeting, and reports it as `preserved_transcripts` in the sync summary plus a `warning:` line naming the meetings. Once both paths know a meeting, neither shortens its transcript, whichever of them wrote it. For a meeting only one path knows, that path may still rewrite its own transcript at any size.
 
 ### 3. Read with no key
 
@@ -367,7 +371,7 @@ Run `granola-pp-cli doctor` to see which paths resolve on this machine.
 | `OK ok` | Last successful cache sync recorded. Token source and document-fetch count are in the `--json` output. |
 | `ERROR last sync failed to decrypt (key_unavailable)` | Read the `encrypted_store_error` field in the `--json` output. If it names an entitlement-gated keychain group, this is the upstream key migration and **no Keychain approval or re-sync can fix it** — switch to `sync-api` with an API key. Only if the message does not mention the migration is signing back into Granola desktop the right move. |
 | `ERROR last sync failed to decrypt (decrypt_failed)` | Encryption scheme may have drifted with a Granola update. File an issue with the doctor output. |
-| Reads return empty after a successful `sync-api` | Check the capability split above — panels and workspaces are cache-only and have no API source. Recipes and chat threads come from the last desktop-cache `sync`; if that never ran, there is nothing stored to serve. |
+| Reads return empty after a successful `sync-api` | Check the capability split above — `sync-api` fetches no panels, workspaces, recipes, panel templates or chat threads. With a CLI-owned session (`auth login`), `panel get` and `workspaces list` work, and `sync` fetches recipes and panel templates. Chat threads come only from a desktop-cache `sync`. |
 
 ## Agent Mode
 
@@ -420,7 +424,7 @@ When both are available, both refresh routines fire (cache first, then api). Whe
 
 **Failures are non-fatal.** A refresh that fails prints `cache=failed: <short reason>` on stderr and the command proceeds against whatever data is already in the store. Run `granola-pp-cli doctor` to investigate persistent refresh failures.
 
-**Opt out** (precedence: flag wins over env):
+**Opt out** (precedence: flag wins over env; `--dry-run` skips it too):
 
 ```bash
 # Single command:

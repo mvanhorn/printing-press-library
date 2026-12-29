@@ -68,6 +68,60 @@ var (
 	// unrelated "no" earlier in the same sentence.
 	negationCues = regexp.MustCompile(`(?i)\b(no|not|never|without|lack\w*|fail\w*|against|reject\w*|absence)\b`)
 
+	// baselineNegationCues mark a clause as negated for the claim-agnostic
+	// baseline. Narrower than negationCues on purpose: "without", "against",
+	// "reject*" and "absence" are left out because they routinely sit in front
+	// of a genuine finding ("benefit without adverse events").
+	baselineNegationCues = regexp.MustCompile(`(?i)\b(?:no|not|never|neither|nor|cannot|fail(?:s|ed|ing)?|lack\w*|non-?significant\w*|insignificant\w*|\w+n['\x{2019}]t)\b`)
+
+	// negationPseudoCues look like negation but introduce, not cancel, a
+	// finding ("not only improved ...", "no longer deteriorating"). Each word of
+	// a match is replaced by a filler word before baselineNegationCues is
+	// applied. "whether or not" and "or not" pose a question, they negate
+	// nothing.
+	// The exemption for patient descriptions is limited to enrollment
+	// descriptions after "with" ("with no history of", "with no family history
+	// of", "with no prior", "with no previous", "with no known"): they say who
+	// was enrolled and negate no finding. A bare "no known effective treatment"
+	// or "no previous trial showed" stays a negation. The matched words are
+	// replaced by filler words in the sentence before the word window is cut,
+	// so a long description ("with no known history of severe allergies") never
+	// loses its "with" to the window edge, and the word distances stay the same,
+	// so the window never reaches an earlier unrelated "no".
+	negationPseudoCues = regexp.MustCompile(`(?i)\b(?:not only|not just|no longer|not inferior|non-?inferior\w*|no increase|no change|whether or not|or not|with no (?:personal |family )?history of|with no prior|with no previous|with no known)\b`)
+
+	// pseudoCueWord is one word of a negationPseudoCues match, split on spaces
+	// as baselineBack splits words. Each is replaced by the filler "x", which
+	// no cue list matches, so the word count before the cue stays the same.
+	pseudoCueWord = regexp.MustCompile(`[^ ]+`)
+
+	// negationNotYet folds "not yet" into "not" before the clause-end cut:
+	// "not yet effective" is a negation, and "yet" there starts no new clause.
+	negationNotYet = regexp.MustCompile(`(?i)\bnot\s+yet\b`)
+
+	// negationClauseEnd bounds a negation's scope: a negation before one of
+	// these words does not reach a cue after it ("no difference in X but
+	// improved Y").
+	negationClauseEnd = regexp.MustCompile(`(?i)\b(?:but|however|although|whereas|while|yet)\b`)
+
+	// baselineNullExtra adds the do/does/did + not (or n't) forms that nullCues
+	// lacks, for the claim-agnostic baseline only: nullCues also feeds the harm
+	// branch and stays untouched there. increas* is left out: a negated
+	// increase is direction-ambiguous ("does not increase LDL" is good news),
+	// the same rule the support loop applies.
+	baselineNullExtra = regexp.MustCompile(`(?i)\b(?:does|do|did)(?:\s+not|n['\x{2019}]t)\s+(?:significantly\s+)?(?:improv|reduc|lower|prevent|protect|decreas|result in)`)
+
+	// conclusionHeading and resultsHeading match section headings of a
+	// structured abstract. The colon is required: the words themselves are
+	// ordinary prose.
+	conclusionHeading = regexp.MustCompile(`(?i)\b(?:conclusions?|interpretation)(?:\s+and\s+\w+)?\s*:`)
+	resultsHeading    = regexp.MustCompile(`(?i)\b(?:results|findings)\s*:`)
+
+	// openQuestionCues mark a sentence that asks for research or says that the
+	// answer is not known. The list may be broad: a sentence marked by mistake
+	// costs only the section rule, the stance is then read as without headings.
+	openQuestionCues = regexp.MustCompile(`(?i)\b(?:whether|unclear|uncertain|unknown|inconclusive|remains?|needed|required|warrant(?:s|ed)|necessary|merit(?:s|ed)|justified|should|further|future|need\s+for|call\s+for|if|not\s+(?:yet\s+)?(?:been|clear|known)|to\s+(?:determine|confirm|establish|assess|evaluate|clarify)|no\s+(?:firm\s+)?conclusions?|would\s+be)\b`)
+
 	// framingCues mark a sentence as posing a question, restating someone
 	// else's hypothesis, or describing a public belief — rhetorical framing,
 	// not a reported finding. Applied to the WHOLE enclosing sentence because
@@ -126,6 +180,10 @@ const (
 	// caught, "no benefit was seen, but mortality increased" must not be.
 	negationLookback = 25
 
+	// baselineNegationWindowWords bounds the baseline's negation look-back in
+	// words (see baselineBack); the harm branch keeps negationLookback.
+	baselineNegationWindowWords = 5
+
 	// claimStemLen truncates content tokens so inflected forms still match
 	// ("sweeteners" -> "sweete" matches "sweetener" and "sweetened").
 	//
@@ -163,16 +221,107 @@ const (
 // ("X causes Y") counts a paper reporting the harm as supporting and a paper
 // reporting benefit or less of the harm as refuting. BENEFIT-asserting and
 // ambiguous claims (including the empty claim) keep the claim-agnostic
-// baseline: stance from the reported finding's polarity. confidence is 0..1.
+// baseline: stance from the reported finding's polarity, read from the first
+// part of a structured abstract that has a direction (reportedFindings) and
+// from title and abstract when none has. confidence is 0..1.
 func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 	hay := strings.ToLower(normalizeText(title + ". " + abstract))
 	if detectClaimDirection(claim) == claimHarm {
 		return classifyAgainstHarmClaim(hay, claim)
 	}
+	for _, part := range reportedFindings(abstract) {
+		part = strings.ToLower(normalizeText(part))
+		settled, open := settledSentences(part)
+		stance, conf := baselineStance(settled)
+		if whole, _ := baselineStance(part); open && whole != stance {
+			// An open question names outcomes without a finding, and may share its
+			// sentence with one. A part decides only when both readings agree.
+			continue
+		}
+		if stance != StanceInconclusive {
+			return stance, conf
+		}
+	}
+	stance, conf := baselineStance(hay)
+	if asksOpenQuestion(title) {
+		// The question names the outcome under study, not a finding, so it cannot
+		// be the only thing that gives a work its direction.
+		body := strings.ToLower(normalizeText(maskedEmail.ReplaceAllString(abstract, "")))
+		if s, c := baselineStance(body); s == StanceInconclusive {
+			return s, c
+		}
+	}
+	return stance, conf
+}
+
+// maskedEmail is the placeholder publishers' pages leave for an e-mail address;
+// its last word reads as a support cue.
+var maskedEmail = regexp.MustCompile(`(?i)\[email\s*\x{00a0}?protected\]`)
+
+// presupposingQuestion matches a question that takes its answer for granted:
+// "Why does X reduce Y?" states that it does.
+var presupposingQuestion = regexp.MustCompile(`(?i)\b(why|how (do|does|did|can|could))\b`)
+
+// yesNoQuestion matches the opening of a yes/no question, at the start of the
+// title or after a sentence or heading. "Does X reduce Y, and if so, why?"
+// leaves the effect open although it asks why.
+var yesNoQuestion = regexp.MustCompile(`(?i)(^|[.:;!-] )\W*(do|does|did|is|are|was|were|can|could|will|would|should|has|have|may|might)\b`)
+
+// asksOpenQuestion reports whether the title is one question it does not answer.
+// Text after a question ("... Improve Outcomes? Yes, but why?") may answer it, so
+// such a title keeps its reading.
+func asksOpenQuestion(title string) bool {
+	title = strings.TrimRight(strings.Join(strings.Fields(title), " "), " .])")
+	if !strings.HasSuffix(title, "?") || strings.Count(title, "?") > 1 {
+		return false
+	}
+	at := presupposingQuestion.FindStringIndex(title)
+	return at == nil || yesNoQuestion.MatchString(title[:at[0]])
+}
+
+// reportedFindings returns the parts of a structured abstract that state what
+// the study found, most decisive first: the conclusion, then everything from
+// the results heading on. The title and the sections before the results state
+// the aim ("to reduce the risk of falls"), and the baseline read those cues as
+// findings. It returns nothing for an abstract without these headings.
+func reportedFindings(abstract string) []string {
+	var parts []string
+	if at := conclusionHeading.FindAllStringIndex(abstract, -1); len(at) > 0 {
+		parts = append(parts, abstract[at[len(at)-1][1]:])
+	}
+	if at := resultsHeading.FindStringIndex(abstract); at != nil {
+		parts = append(parts, abstract[at[1]:])
+	}
+	return parts
+}
+
+// settledSentences returns hay without the sentences that ask for research or
+// leave a question open, and whether there were any.
+func settledSentences(hay string) (settled string, open bool) {
+	var kept strings.Builder
+	for start := 0; start < len(hay); {
+		_, end := sentenceBounds(hay, start)
+		if end <= start {
+			end = start + 1
+		}
+		if openQuestionCues.MatchString(hay[start:end]) {
+			open = true
+		} else {
+			kept.WriteString(hay[start:end])
+		}
+		start = end
+	}
+	return kept.String(), open
+}
+
+// baselineStance is the claim-agnostic baseline over lowercased, normalized
+// text: support cues against null and harm cues.
+func baselineStance(hay string) (Stance, float64) {
 	// Count support matches, excluding "increas*" hits whose immediate context
 	// is a harm claim ("increased risk/mortality/..."). RE2 has no negative
 	// lookahead, so each match window is re-inspected instead.
 	support := 0
+	var negated [][]int
 	for _, loc := range supportCues.FindAllStringIndex(hay, -1) {
 		if strings.Contains(hay[loc[0]:loc[1]], "increas") {
 			end := loc[1] + 24 // room for "increased" + " the mortality" etc.
@@ -183,14 +332,97 @@ func ClassifyStance(title, abstract, claim string) (Stance, float64) {
 				continue
 			}
 		}
+		// A negated cue ("does not reduce the risk") is a null finding, not
+		// support. Baseline only; the harm branch has its own negation gate.
+		if baselineSupportNegated(hay, loc[0]) {
+			// A negated "increas*" is direction-ambiguous ("do not increase
+			// LDL" is good news), so it is dropped, not turned into a null.
+			if !strings.Contains(hay[loc[0]:loc[1]], "increas") {
+				negated = append(negated, loc)
+			}
+			continue
+		}
 		support++
 	}
-	null := len(nullCues.FindAllString(hay, -1))
+	null := countBaselineNull(hay, negated)
 	harm := len(harmCues.FindAllString(hay, -1))
 
 	// Null cues frequently overlap with support phrasing ("no significant
 	// reduction in risk"); count net.
 	return stanceFromCounts(support, null+harm)
+}
+
+// baselineSupportNegated reports whether the support cue starting at byte at is
+// negated within its clause: a baselineNegationCues word in the word window
+// before the cue (baselineBack), taken after every word of a pseudo-negation in
+// the sentence before the cue is replaced by a filler word, which keeps the
+// word distances, then cut at the last clause-ending word and then at the last
+// comma.
+func baselineSupportNegated(hay string, at int) bool {
+	sentStart, _ := sentenceBounds(hay, at)
+	prefix := negationPseudoCues.ReplaceAllStringFunc(hay[sentStart:at], func(m string) string {
+		return pseudoCueWord.ReplaceAllString(m, "x")
+	})
+	w := baselineBack(prefix, len(prefix), 0)
+	w = negationNotYet.ReplaceAllString(w, "not")
+	if ends := negationClauseEnd.FindAllStringIndex(w, -1); len(ends) > 0 {
+		w = w[ends[len(ends)-1][1]:]
+	}
+	// A comma ends the negation scope: "no side effects, and X improved".
+	if k := strings.LastIndexByte(w, ','); k >= 0 {
+		w = w[k+1:]
+	}
+	return baselineNegationCues.MatchString(w)
+}
+
+// baselineBack returns the words before the cue at byte at, walking back from
+// the cue and never crossing sentStart. It stops at the first word past
+// baselineNegationWindowWords and keeps that word, so the window holds up to
+// baselineNegationWindowWords+1 whole words; a word is never cut in half.
+func baselineBack(hay string, at, sentStart int) string {
+	if sentStart < 0 {
+		sentStart = 0
+	}
+	seg := hay[sentStart:at]
+	n := 0
+	i := len(seg)
+	for i > 0 {
+		j := strings.LastIndexByte(seg[:i], ' ')
+		if j < 0 {
+			return seg
+		}
+		if j < i-1 {
+			n++
+			if n > baselineNegationWindowWords {
+				return seg[j:]
+			}
+		}
+		i = j
+	}
+	return seg
+}
+
+// countBaselineNull counts null findings for the claim-agnostic baseline:
+// nullCues matches, then baselineNullExtra matches and negated support cues,
+// each counted only when it does not overlap a span already counted, so one
+// negated phrase ("does not reduce the risk") is one null finding.
+func countBaselineNull(hay string, negated [][]int) int {
+	base := nullCues.FindAllStringIndex(hay, -1)
+	seen := append([][]int(nil), base...)
+	extra := append(baselineNullExtra.FindAllStringIndex(hay, -1), negated...)
+	for _, e := range extra {
+		overlaps := false
+		for _, b := range seen {
+			if e[0] < b[1] && b[0] < e[1] {
+				overlaps = true
+				break
+			}
+		}
+		if !overlaps {
+			seen = append(seen, e)
+		}
+	}
+	return len(seen)
 }
 
 // stanceFromCounts maps positive/negative cue counts to a stance + confidence.

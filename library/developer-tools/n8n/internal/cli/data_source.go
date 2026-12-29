@@ -55,7 +55,7 @@ func liveAllUnsupportedError(reason liveAllRejectReason, allowLocalHint bool) er
 func unsupportedDataSourceError(strategy, requested string) error {
 	switch strategy {
 	case "local":
-		return fmt.Errorf("no live equivalent for this command (requested %q); use --data-source local or --data-source auto", requested)
+		return fmt.Errorf("this command only reads the opt-in local mirror (requested --data-source %q); query live with a bounded 'workflows list' or 'executions list' instead, or pass --data-source local to read data you already synced", requested)
 	case "live":
 		return fmt.Errorf("no local data source for this command (requested %q); use --data-source live or --data-source auto", requested)
 	default:
@@ -101,7 +101,7 @@ func localFallbackError(networkErr, fallbackErr error) error {
 	if As(fallbackErr, &unsupported) {
 		return fmt.Errorf("API unreachable and local data could not apply %s; use --data-source live when the API is reachable\n\nOriginal error: %w", strings.Join(unsupported.params, ", "), networkErr)
 	}
-	return fmt.Errorf("API unreachable and no local data. Run 'n8n-pp-cli sync' to enable offline access.\n\nOriginal error: %w", networkErr)
+	return fmt.Errorf("API unreachable and no local data. Check connectivity with 'n8n-pp-cli doctor' and retry.\n\nOriginal error: %w", networkErr)
 }
 
 // isNetworkError returns true for errors caused by network connectivity issues
@@ -833,10 +833,10 @@ func mutationResponseHasID(resourceType string, data json.RawMessage) bool {
 func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, resourceType string, isList bool, path string, params map[string]string, reason string) (json.RawMessage, DataProvenance, error) {
 	db, err := openStoreForRead(ctx, "n8n-pp-cli")
 	if err != nil {
-		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nRun 'n8n-pp-cli sync' first.", err)
+		return nil, DataProvenance{}, fmt.Errorf("opening local database: %w\nUse --data-source live to read from the API.", err)
 	}
 	if db == nil {
-		return nil, DataProvenance{}, fmt.Errorf("no local data. Run 'n8n-pp-cli sync' first")
+		return nil, DataProvenance{}, fmt.Errorf("no local data; use --data-source live to read from the API")
 	}
 	defer db.Close()
 
@@ -865,7 +865,7 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 			fmt.Fprintf(warnWriter, "warning: %s\n", typedHint)
 		}
 		if !sawValid {
-			return nil, DataProvenance{}, fmt.Errorf("no local data for %q. Run 'n8n-pp-cli sync' first", requestedType)
+			return nil, DataProvenance{}, fmt.Errorf("no local data for %q; use --data-source live to read from the API", requestedType)
 		}
 		if len(rowSelecting) > 0 {
 			return nil, DataProvenance{}, newLocalQueryUnsupportedError(rowSelecting)
@@ -893,7 +893,7 @@ func resolveLocal(ctx context.Context, flags *rootFlags, hintWriter io.Writer, r
 	item, err := db.Get(storedType, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, DataProvenance{}, fmt.Errorf("resource %q with ID %q not found in local store. Run 'n8n-pp-cli sync' first", requestedType, id)
+			return nil, DataProvenance{}, fmt.Errorf("resource %q with ID %q not found in the local mirror; use --data-source live to read from the API", requestedType, id)
 		}
 		return nil, DataProvenance{}, fmt.Errorf("querying local store: %w", err)
 	}

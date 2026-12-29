@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-12-07T10:01:49.071672Z",
+  "cli_dir": "\u003ccli-dir\u003e/veille",
+  "findings": [
+    {
+      "kind": "email",
+      "file": ".manuscripts/20261207-085713-638032fb/research/2026-12-07-085848-feat-veille-pp-cli-brief.md",
+      "line": 57,
+      "column": 32,
+      "matched_span": "contact@airbus.com",
+      "status": "accepted",
+      "category": "api_provider_data",
+      "evidence_context": "Brief line 57, '## Example inputs (spec examples)': 'email jane.doe@example.com / contact@airbus.com'. Copied from the vendor's published OpenAPI examples (spec.json and research/veille-openapi-sdk-copy.json carry \"email\":\"contact@airbus.com\" in the Veille email-check response example); a public corporate role address, not a customer value."
+    }
+  ],
+  "findings_count_before": 0
+}

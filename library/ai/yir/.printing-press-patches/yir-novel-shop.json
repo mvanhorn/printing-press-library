@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "yir-novel-shop",
+  "applied_at": "2026-12-08",
+  "base_run_id": "20261208-184103-dda285db",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Hand-written shop command: one POST /v1/quotes with the model swapped per entry, ranked by expected_amount with the official reference price beside each row.",
+  "reason": "Replaces the generated novel-command scaffold for the approved transcendence row 'Model shop'. Quotes are free reads that ride POST, so the command uses the client's read-only POST path to keep verify from short-circuiting it.",
+  "files": [
+    "internal/cli/shop.go",
+    "internal/cli/shop_test.go"
+  ],
+  "call_sites": [
+    "func newNovelShopCmd(",
+    "func yirRankQuotes("
+  ],
+  "validated_outcome": "Unit tests cover ranking order, rank numbering, error and no-supply rows and empty batches; a live run ranked prodia/flux-fast-schnell 0.003 < alibaba/z-image-turbo 0.005 < openai/gpt-image-2 0.0075.",
+  "first_applied_at": "2026-12-08"
+}

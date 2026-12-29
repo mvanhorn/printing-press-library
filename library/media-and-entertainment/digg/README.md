@@ -5,7 +5,7 @@
 Digg is a news leaderboard covering seven topics: ai, tech, world-business, sports, science, gaming and entertainment. It groups posts on X and web pages into stories and ranks each story with a Digg Score. This CLI searches those stories live, reads the ranked feed for one topic or all of them, returns the sources behind a story, keeps a local rank history that outlives Digg's own snapshots, and exposes Digg's GitHub feeds and account rankings as structured data.
 
 Created by [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn).
-Contributors: [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@tmchow](https://github.com/tmchow) (Trevin Chow), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

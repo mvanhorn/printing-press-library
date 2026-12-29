@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "amazon-orders",
   "cli_name": "amazon-orders-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-20T08:52:42Z",
-  "source_commit": "206eac67a5b9a10d32b06a5342a9b24742fb122f",
+  "version": "2026.12.4",
+  "released_at": "2026-12-22T09:58:14Z",
+  "source_commit": "6a620ce58c49bbe61fa4056bdd8c84830e9dd83d",
   "printing_press_version": "4.2.2",
   "run_id": "20260510-105710",
   "changes": [
     {
-      "title": "fix(amazon-orders): parse Next.js transactions page and add --since paging",
-      "pr": 2341,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2341",
-      "commit": "206eac67a5b9a10d32b06a5342a9b24742fb122f"
+      "title": "fix(amazon-orders): hydrate client-rendered placeholder order cards via order-details",
+      "pr": 2702,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2702",
+      "commit": "6a620ce58c49bbe61fa4056bdd8c84830e9dd83d"
     }
   ]
 }

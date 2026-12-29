@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/ynab-pp-cli
+/ynab-pp-cli.exe
+/ynab-pp-mcp
+/ynab-pp-mcp.exe
+/bin/
+/build/
+/dist/

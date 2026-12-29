@@ -50,10 +50,28 @@
     },
     {
       "name": "agent-chats_start",
-      "description": "Start a chat with Tella's editor agent in a video you can edit, as if you had typed `prompt` in its agent chat; without `videoId` it first makes a new, empty video. The agent works in the background and spends the workspace's AI Credits. Follow it with `GET /v1/agent-chats?videoId=`. Required: prompt. Optional: name, videoId. Returns the new StartAgentChatResponse.",
+      "description": "Start a chat with Tella's editor agent in a video you can edit, as if you had typed `prompt` in its agent chat; without `videoId` it first makes a new, empty video. The agent works in the background and spends the workspace's AI Credits. Follow it with `GET /v1/agent-chats?videoId=`. Required: prompt. Optional: chatId, effort, model (plus 2 more). Returns the new StartAgentChatResponse.",
       "method": "POST",
       "path": "/v1/agent-chats",
       "params": [
+        {
+          "name": "chatId",
+          "type": "string",
+          "location": "body",
+          "description": "A chat in `videoId` to continue: the prompt is sent to it as a follow-up, as if typed in that chat. While its turn runs, the prompt steers it. Leave it out to start a new chat."
+        },
+        {
+          "name": "effort",
+          "type": "string",
+          "location": "body",
+          "description": "How hard the model thinks, lowest first: more effort takes longer and spends more AI Credits. Left out, a follow-up that keeps its chat's model keeps its effort too, and otherwise the model's usual effort (`medium` for most). Not every model has every level: `gpt-6.1-terra` stops at `high`."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "The model the agent runs on, as in the editor's model picker. Left out, a follow-up in `chatId` keeps the chat's model and a new chat runs on `claude-opus-5-5`."
+        },
         {
           "name": "name",
           "type": "string",
@@ -140,21 +158,27 @@
     },
     {
       "name": "library_create-generation",
-      "description": "Starts generating an image, a short video clip or a sound effect from a text prompt with the same AI generators the editor's media panels use. Generation is asynchronous: the response is a `generation` whose `id` is the private library item the result is saved as. Poll `GET /v1/library/generations/{id}` every few seconds (images usually take 30-90 seconds, sound effects 10-30, video several minutes) until `status` is `completed`, then pass `item.sourceId` anywhere a source is accepted \u2014 `POST /v1/videos/{id}/clips/{clipId}/overlays` for an image or video overlay, `POST /v1/videos/{id}/clips/{clipId}/layouts` with `media` for b-roll, `POST /v1/videos/{id}/clips/{clipId}/sound-effects` for a sound effect. The finished item also appears in `GET /v1/library?scope=private`. Each generation counts against the caller's weekly AI generation allowance, which depends on the plan; exceeding it answers 403 with the reset time. A video is also charged in the workspace's AI Credits and is refused with a 403 while the balance is empty. Required: prompt, type. Optional: durationSeconds, model, referenceSourceId. Returns the new CreateGenerationResponse.",
+      "description": "Starts generating an image, a short video clip or a sound effect from a text prompt with the same AI generators the editor's media panels use. Generation is asynchronous: the response is a `generation` whose `id` is the private library item the result is saved as. Poll `GET /v1/library/generations/{id}` every few seconds (images usually take 30-90 seconds, sound effects 10-30, video several minutes) until `status` is `completed`, then pass `item.sourceId` anywhere a source is accepted — `POST /v1/videos/{id}/clips/{clipId}/overlays` for an image or video overlay, `POST /v1/videos/{id}/clips/{clipId}/layouts` with `media` for b-roll, `POST /v1/videos/{id}/clips/{clipId}/sound-effects` for a sound effect. The finished item also appears in `GET /v1/library?scope=private`. Each generation counts against the caller's weekly AI generation allowance, which depends on the plan; exceeding it answers 403 with the reset time. A video is also charged in the workspace's AI Credits and is refused with a 403 while the balance is empty. Required: prompt, type. Optional: aspectRatio, durationSeconds, model (plus 2 more). Returns the new CreateGenerationResponse.",
       "method": "POST",
       "path": "/v1/library/generations",
       "params": [
         {
+          "name": "aspectRatio",
+          "type": "string",
+          "location": "body",
+          "description": "For `video` only: the clip's shape, `16:9` (landscape, the default) or `9:16` (portrait). On the 2.5 models a first frame (`referenceSourceId`) keeps its own shape instead."
+        },
+        {
           "name": "durationSeconds",
           "type": "int",
           "location": "body",
-          "description": "For `video` only: the clip's length in whole seconds, 4-30 on `seedance-2.5` and 4-15 on the 2.0 models. Defaults to 5. A longer clip costs proportionally more credits and takes longer to generate."
+          "description": "For `video` only: the clip's length in whole seconds, 4-30 on the 2.5 models and 4-15 on the 2.0 models. Defaults to 5. A longer clip costs proportionally more credits and takes longer to generate."
         },
         {
           "name": "model",
           "type": "string",
           "location": "body",
-          "description": "Which model to use. For `image`, a GPT Image 2.6 model: `sunburst` (default) is the most capable and follows reference images most precisely; `flare` is faster. For `video`, a Seedance model: `seedance-2.5` is the default and has the best quality (1080p); `seedance-2.0-fast` is quicker and cheaper (720p); `seedance-2.0-mini` is the cheapest (720p). Not accepted for `sound-effect`."
+          "description": "Which model to use. For `image`: `sunburst` (GPT Image 2.6, default) is the most capable and follows reference images most precisely; `flare` (GPT Image 2.6) is faster; `seedream-5.5` (Seedream 5.5) renders text most accurately and edits a reference image most precisely; `seedream-5.0-pro` (Seedream 5.0) is good at text in images and at keeping a reference image's layout; `seedream-5.0-flash` is its faster version; `nano-banana-3` (Google Nano Banana 3) follows exact hex colors and named fonts, and keeps a reference image's scene consistent while editing it; `nano-banana-3-svg` is the same model making a layered SVG with live text instead of a PNG: it stays sharp at any size and is placed like any other image. For `video`, a Seedance model: `seedance-2.5` is the default and has the best quality (1080p); `seedance-2.5-4k` is the same model in native 4K, about 1.6 times the credits and slower; `seedance-2.5-flash` is close to 2.5's quality, twice as fast and cheaper (720p); `seedance-2.0-fast` is cheaper still (720p); `seedance-2.0-mini` is the cheapest (720p). Not accepted for `sound-effect`."
         },
         {
           "name": "prompt",
@@ -167,7 +191,13 @@
           "name": "referenceSourceId",
           "type": "string",
           "location": "body",
-          "description": "For `image` and `video` only: the `sourceId` of an image source to guide the generation \u2014 from `POST /v1/sources` (`kind: 'image'`) after uploading the bytes, or an `image` library item's `sourceId`."
+          "description": "For `image` and `video` only: the `sourceId` of an image source to guide the generation — from `POST /v1/sources` (`kind: 'image'`) after uploading the bytes, or an `image` library item's `sourceId`."
+        },
+        {
+          "name": "referenceSourceIds",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "For `video` only: up to 9 images for the clip to draw on rather than start from (a product, a place, a character, a style), each the `sourceId` of an image source. The prompt can name them by position, 'image 1' being the first. Can't be combined with `referenceSourceId`, which for a video is its first frame."
         },
         {
           "name": "type",
@@ -180,7 +210,7 @@
     },
     {
       "name": "library_create-item",
-      "description": "Saves an uploaded source to the library so it can be listed and reused later, both here and in the editor's media panels. Create the source via `POST /v1/sources` and upload the bytes first, then pass its `sourceId`. Without this a source is only reachable through the clips that already reference it. To bring in an image you saved in a connected Pinterest, Are.na or mymind account instead, pass `from` with the service and `sourceId` set to the item's `id` from `GET /v1/library?scope=<service>`; Tella copies the image into your `private` library (default), the `workspace` library, or with `scope: 'video'` the library of the video named by `videoId`. Only images can be brought in: Pinterest image pins, Are.na image blocks, and mymind images or the screenshot mymind took of a saved page. Required: sourceId. Optional: from, name, scope (plus 2 more). Returns the new CreateLibraryItemResponse.",
+      "description": "Saves an uploaded source to the library so it can be listed and reused later, both here and in the editor's media panels. Create the source via `POST /v1/sources` and upload the bytes first, then pass its `sourceId`. Without this a source is only reachable through the clips that already reference it. To bring in an image you saved in a connected Pinterest, Are.na or mymind account instead, pass `from` with the service and `sourceId` set to the item's `id` from `GET /v1/library?scope=<service>`; Tella copies the image into your `private` library (default), the `workspace` library, or with `scope: 'video'` the library of the video named by `videoId`. Only images can be brought in: Pinterest image pins, Are.na image blocks, and mymind images or the screenshot mymind took of a saved page. Optional: from, itemId, name (plus 5 more). Returns the new CreateLibraryItemResponse.",
       "method": "POST",
       "path": "/v1/library",
       "params": [
@@ -191,41 +221,52 @@
           "description": "Bring an image in from your connected Pinterest, Are.na or mymind account, or a shot from Tella's `vintage` film catalog, instead of saving an uploaded source. Tella copies it, and the returned item's `sourceId` places it like any other image or video."
         },
         {
+          "name": "itemId",
+          "type": "string",
+          "location": "body",
+          "description": "With `scope: 'video'` and `videoId`, in place of `sourceId`: the `id` of a `private` or `workspace` library item to add to that video's media. Nothing new is saved."
+        },
+        {
           "name": "name",
           "type": "string",
           "location": "body",
-          "description": "Display name shown in the library. Defaults to the item's type, or for a `vintage` shot, the film's title and year."
+          "description": "Display name shown in the library. Defaults to the item's type, for a `vintage` shot, the film's title and year, or for a logo, the brand's name."
+        },
+        {
+          "name": "presetId",
+          "type": "string",
+          "location": "body",
+          "description": "In place of `sourceId`: the `presetId` of a `logo` item from `GET /v1/library?scope=default&type=logo`, the brand's domain. Returns that company's logo as an `image` named after the brand, with a `sourceId` to place it; nothing is saved to a library, and `scope` and `videoId` are ignored."
         },
         {
           "name": "scope",
           "type": "string",
           "location": "body",
-          "description": "Where to save the item (default: `private`). `workspace` shares it with everyone in the workspace and requires an owner or member role; viewers get a 403. `video`, with `from` set to `pinterest`, `arena` or `mymind` only, saves it to the library of the video named by `videoId`."
+          "description": "Where to save the item (default: `private`). `workspace` shares it with everyone in the workspace and requires an owner or member role; viewers get a 403. `video` saves it to your private library and adds it to the media of the video named by `videoId`."
         },
         {
           "name": "sourceId",
           "type": "string",
           "location": "body",
-          "description": "Source ID from `POST /v1/sources`, with the bytes already uploaded to its `uploadUrl`. With `from`, the `id` of an item from `GET /v1/library?scope=<from>` instead.",
-          "required": true
+          "description": "Source ID from `POST /v1/sources`, with the bytes already uploaded to its `uploadUrl`. With `from`, the `id` of an item from `GET /v1/library?scope=<from>` instead. Required unless `presetId` is given."
         },
         {
           "name": "type",
           "type": "string",
           "location": "body",
-          "description": "Expected item type. Optional \u2014 the type is taken from the source's own kind; supplying a value that disagrees is an error."
+          "description": "Expected item type. Optional — the type is taken from the source's own kind; supplying a value that disagrees is an error."
         },
         {
           "name": "videoId",
           "type": "string",
           "location": "body",
-          "description": "With `from` and `scope: 'video'`: the video whose media library the image is saved to. Requires edit access to that video."
+          "description": "With `scope: 'video'`: the video whose media (the editor's 'This video' tab) the item is added to. Requires edit access to that video."
         }
       ]
     },
     {
       "name": "library_delete-item",
-      "description": "Removes an item from the library. This removes the library entry only \u2014 clips already using the underlying source keep working. Required: id, scope. Returns the SuccessResponse. Destructive.",
+      "description": "Removes an item from the library, or with `scope=video` and `videoId` from that video's media only, where it stays in its library. This removes the entry only — clips already using the underlying source keep working. Required: id, scope. Optional: videoId. Returns the SuccessResponse. Destructive.",
       "method": "DELETE",
       "path": "/v1/library/{id}",
       "params": [
@@ -240,8 +281,14 @@
           "name": "scope",
           "type": "string",
           "location": "query",
-          "description": "Which library the item belongs to: `workspace` items are shared with everyone in the workspace, `private` items are only visible to their creator",
+          "description": "The library the item belongs to (`private` or `workspace`), or `video` to take it off the media of the video named by `videoId`; it stays in its library.",
           "required": true
+        },
+        {
+          "name": "videoId",
+          "type": "string",
+          "location": "query",
+          "description": "With `scope: 'video'`: the video whose media the item is taken off."
         }
       ]
     },
@@ -255,7 +302,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Generation ID \u2014 the `generation.id` returned when it was started",
+          "description": "Generation ID — the `generation.id` returned when it was started",
           "required": true
         }
       ]
@@ -270,7 +317,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Import ID \u2014 the `import.id` returned when it was started",
+          "description": "Import ID — the `import.id` returned when it was started",
           "required": true
         },
         {
@@ -283,7 +330,7 @@
     },
     {
       "name": "library_list-items",
-      "description": "Returns a page of reusable media saved to the library \u2014 images, videos, screenshots, sound effects, music and LUTs \u2014 for one scope. Items added through the API include a `sourceId` you can pass anywhere a source is accepted, including images. Editor-added images, screenshots, music and LUTs expose a hosted `url` instead. URL captures from `POST /v1/library/screenshots` are placeable `image` or `video` items. Media still being generated in the editor is omitted. `scope=default` returns Tella's curated sound effect and background music catalogs instead of stored media: those items carry a `presetId` to place them with (`sound-effect` items via `POST /v1/videos/{id}/clips/{clipId}/sound-effects`, `music` items via `PUT /v1/videos/{id}/background-music`), a `category`, and a publicly fetchable `url` for previewing, and arrive as a single page; filter with `type=sound-effect` or `type=music`, or omit `type` for both. Tella's default backgrounds are not part of this catalog \u2014 they are placed as a background rather than as a source, and are listed by `GET /v1/backgrounds`. `scope=pinterest`, `scope=arena` and `scope=mymind` list the images you saved in that service once you connect it under Settings \u2192 Connections: your newest saves, or matches for `query`, as one page. Their `id` is the service's own ID; bring one into Tella with `POST /v1/library` and `from` before placing it. A service you haven't connected returns 503 `unavailable`. Required: scope. Optional: type, query, collection (plus 2 more).",
+      "description": "Returns a page of reusable media saved to the library — images, videos, screenshots, sound effects, music and LUTs — for one scope. Items added through the API include a `sourceId` you can pass anywhere a source is accepted, including images. Editor-added images, screenshots, music and LUTs expose a hosted `url` instead. URL captures from `POST /v1/library/screenshots` are placeable `image` or `video` items. Media still being generated in the editor is omitted. `scope=default` returns Tella's curated sound effect and background music catalogs instead of stored media: those items carry a `presetId` to place them with (`sound-effect` items via `POST /v1/videos/{id}/clips/{clipId}/sound-effects`, `music` items via `PUT /v1/videos/{id}/background-music`), a `category`, and a publicly fetchable `url` for previewing, and arrive as a single page; filter with `type=sound-effect` or `type=music`, or omit `type` for both. Tella's default backgrounds are not part of this catalog — they are placed as a background rather than as a source, and are listed by `GET /v1/backgrounds`. `scope=pinterest`, `scope=arena` and `scope=mymind` list the images you saved in that service once you connect it under Settings → Connections: your newest saves, or matches for `query`, as one page. Their `id` is the service's own ID; bring one into Tella with `POST /v1/library` and `from` before placing it. A service you haven't connected returns 503 `unavailable`. Required: scope. Optional: type, videoId, query (plus 3 more).",
       "method": "GET",
       "path": "/v1/library",
       "params": [
@@ -291,20 +338,26 @@
           "name": "scope",
           "type": "string",
           "location": "query",
-          "description": "Which set of media to read: `private` (only visible to their creator), `workspace` (shared with everyone in the workspace), `default` (Tella's curated sound effect and background music catalogs, which hold no other media type), `pinterest`, `arena` or `mymind` (the images you saved in that service, once you connect it under Settings \u2192 Connections), or `vintage` (Tella's catalog of public-domain vintage film shots). Bring a `pinterest`, `arena`, `mymind` or `vintage` item in with `POST /v1/library` and `from`.",
+          "description": "Which set of media to read: `private` (only visible to their creator), `workspace` (shared with everyone in the workspace), `video` (one video's own library, the editor's 'This video' tab; pass `videoId`), `default` (Tella's curated sound effect and background music catalogs, and company logos with `type=logo`), `pinterest`, `arena` or `mymind` (the images you saved in that service, once you connect it under Settings → Connections), or `vintage` (Tella's catalog of public-domain vintage film shots). Bring a `pinterest`, `arena`, `mymind` or `vintage` item in with `POST /v1/library` and `from`.",
           "required": true
         },
         {
           "name": "type",
           "type": "string",
           "location": "query",
-          "description": "Only return items of this type. With `scope=default` only `sound-effect` and `music` are valid, since the curated catalog holds no other media type; omitting it returns both."
+          "description": "Only return items of this type. With `scope=default` only `sound-effect`, `music` and `logo` are valid; omitting it returns the sound effects and music. `logo` is valid with `scope=default` only, and needs `query`. `clip` is valid with `scope=video` only."
+        },
+        {
+          "name": "videoId",
+          "type": "string",
+          "location": "query",
+          "description": "With `scope=video` only, and required there: the video whose library to list. Requires edit access to that video."
         },
         {
           "name": "query",
           "type": "string",
           "location": "query",
-          "description": "With `scope=pinterest`, `arena`, `mymind` or `vintage` only: words to search for. Omit to list your newest saves, or with `vintage`, to browse featured films."
+          "description": "With `scope=pinterest`, `arena`, `mymind` or `vintage`: words to search for. Omit to list your newest saves, or with `vintage`, to browse featured films. With `scope=default` and `type=logo`, required: the company to find, by name or domain."
         },
         {
           "name": "collection",
@@ -322,13 +375,13 @@
           "name": "limit",
           "type": "int",
           "location": "query",
-          "description": "Items per page (1-60, default 24). Treat it as a target rather than an exact count: pages are read from storage before unlistable items are filtered out, and cursors address whole storage pages, so a response may contain somewhat more than `limit`. Returning the extra items is deliberate \u2014 trimming them would drop them, because the cursor has already moved past."
+          "description": "Items per page (1-60, default 24). Treat it as a target rather than an exact count: pages are read from storage before unlistable items are filtered out, and cursors address whole storage pages, so a response may contain somewhat more than `limit`. Returning the extra items is deliberate — trimming them would drop them, because the cursor has already moved past."
         }
       ]
     },
     {
       "name": "library_start-import",
-      "description": "Brings media into Tella from a link. A public web page is captured above the fold at 1920\u00d71080 (or, with `scroll=true`, recorded scrolling as video); a single post on X, Instagram, LinkedIn or TikTok is cropped to its embed card. These finish in this request (allow up to two minutes) and answer 201 with `status: completed`. A link to a single video is downloaded in the background and answers 202 with `status: running`: poll `GET /v1/library/imports/{id}?videoId=\u2026` every 5-10 seconds until it is `completed` or `failed`. Video links need `videoId` and land in that video's library; everything else lands in your private library unless you pass `videoId`. Place `item.sourceId` as an overlay or layout media. Only import media you own or have the rights to use. Private pages, social profiles and feeds, and private, members-only or age-restricted videos are not supported. Use an Idempotency-Key when retrying to avoid duplicate imports. Required: url. Optional: scroll, video, videoId. Returns the new ImportResponse.",
+      "description": "Brings media into Tella from a link. A public web page is captured above the fold at 1920×1080 (or, with `scroll=true`, recorded scrolling as video); a single post on X, Instagram, LinkedIn or TikTok is cropped to its embed card. These finish in this request (allow up to two minutes) and answer 201 with `status: completed`. A link to a single video is downloaded in the background and answers 202 with `status: running`: poll `GET /v1/library/imports/{id}?videoId=…` every 5-10 seconds until it is `completed` or `failed`. Video links need `videoId` and land in that video's library; everything else lands in your private library unless you pass `videoId`. Place `item.sourceId` as an overlay or layout media. Only import media you own or have the rights to use. Private pages, social profiles and feeds, and private, members-only or age-restricted videos are not supported. Use an Idempotency-Key when retrying to avoid duplicate imports. Required: url. Optional: scroll, video, videoId. Returns the new ImportResponse.",
       "method": "POST",
       "path": "/v1/library/imports",
       "params": [
@@ -361,7 +414,7 @@
     },
     {
       "name": "motion_apply-commands",
-      "description": "Applies a batch of ops and the editor's own commands as one transaction and one undo step; nothing applies unless everything does. Prefer a command for anything the editor does (titles, shapes, media, keyframes and easing, effects, masks, text animation, fades), since it keeps the editor's conventions; use ops (`node.patch`, `node.move`, `node.insert`, \u2026) for the rest. `GET /v1/motion/schema?schema=edits&type=\u2026` gives each one's fields. Pass `baseRevision` to refuse the batch with 409 if the document changed since you read it, and `dryRun` to check it without saving. Required: id, commands. Optional: baseRevision, dryRun. Returns the new MotionApplyResult.",
+      "description": "Applies a batch of ops and the editor's own commands as one transaction and one undo step; nothing applies unless everything does. Prefer a command for anything the editor does (titles, shapes, media, keyframes and easing, effects, masks, text animation, fades), since it keeps the editor's conventions; use ops (`node.patch`, `node.move`, `node.insert`, …) for the rest. `GET /v1/motion/schema?schema=edits&type=…` gives each one's fields. Pass `baseRevision` to refuse the batch with 409 if the document changed since you read it, and `dryRun` to check it without saving. Required: id, commands. Optional: baseRevision, dryRun. Returns the new MotionApplyResult.",
       "method": "POST",
       "path": "/v1/motion/documents/{id}/commands",
       "params": [
@@ -369,7 +422,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         },
         {
@@ -422,13 +475,13 @@
           "name": "videoId",
           "type": "string",
           "location": "body",
-          "description": "The video (vid_\u2026) to add the clip to. Leave it out, with `documentId`, for a new video."
+          "description": "The video (vid_…) to add the clip to. Leave it out, with `documentId`, for a new video."
         }
       ]
     },
     {
       "name": "motion_create-document",
-      "description": "Creates a blank document, 10 s long (the `canvas.set` op changes that). With `videoId` it is the video's, as large as the video unless sized, for an overlay or b-roll you build in place. Without it the document is yours and in no video yet (1920\u00d71080 unless sized); the first video it is placed in takes it over. Edit it with `POST /v1/motion/documents/{id}/commands`, then show it with `POST /v1/videos/{id}/clips/{clipId}/overlays` (`motionDocumentId`) or a layout's `media: {type: 'motion', documentId}`. It plays there live, so later edits show in the video as you make them. Required: name. Optional: height, videoId, width. Returns the new MotionDocumentResponse.",
+      "description": "Creates a blank document, 10 s long (the `canvas.set` op changes that). With `videoId` it is the video's, as large as the video unless sized, for an overlay or b-roll you build in place. Without it the document is yours and in no video yet (1920×1080 unless sized); the first video it is placed in takes it over. Edit it with `POST /v1/motion/documents/{id}/commands`, then show it with `POST /v1/videos/{id}/clips/{clipId}/overlays` (`motionDocumentId`) or a layout's `media: {type: 'motion', documentId}`. It plays there live, so later edits show in the video as you make them. Required: name. Optional: height, videoId, width. Returns the new MotionDocumentResponse.",
       "method": "POST",
       "path": "/v1/motion/documents",
       "params": [
@@ -449,7 +502,7 @@
           "name": "videoId",
           "type": "string",
           "location": "body",
-          "description": "The video (vid_\u2026) that owns the document. Leave it out for one of your own that no video plays yet: the first video it is placed in takes it over."
+          "description": "The video (vid_…) that owns the document. Leave it out for one of your own that no video plays yet: the first video it is placed in takes it over."
         },
         {
           "name": "width",
@@ -469,7 +522,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         }
       ]
@@ -484,7 +537,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         },
         {
@@ -512,7 +565,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         },
         {
@@ -534,14 +587,14 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         }
       ]
     },
     {
       "name": "motion_get-document-thumbnail",
-      "description": "Returns a signed CDN URL for a still image (jpg/png/webp) or animated preview (gif/mp4) of the document on its own, at a time on its own clock: any document you can edit, also one no video plays yet. Width and height follow the document's canvas; a time at or past its end shows its end. By default returns a 302 redirect \u2014 set `?response=json` to get `{url}` JSON instead. Required: id. Optional: format, startTimeMs, durationMs (plus 5 more).",
+      "description": "Returns a signed CDN URL for a still image (jpg/png/webp) or animated preview (gif/mp4) of the document on its own, at a time on its own clock: any document you can edit, also one no video plays yet. Width and height follow the document's canvas; a time at or past its end shows its end. By default returns a 302 redirect — set `?response=json` to get `{url}` JSON instead. Required: id. Optional: format, startTimeMs, durationMs (plus 5 more).",
       "method": "GET",
       "path": "/v1/motion/documents/{id}/thumbnail",
       "params": [
@@ -549,7 +602,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         },
         {
@@ -562,7 +615,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "query",
-          "description": "Frame offset in ms on the playback timeline (cuts applied) \u2014 clip-relative for the clip..."
+          "description": "Frame offset in ms on the playback timeline (cuts applied) — clip-relative for the clip..."
         },
         {
           "name": "durationMs",
@@ -612,7 +665,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         },
         {
@@ -626,7 +679,7 @@
     },
     {
       "name": "motion_get-schema",
-      "description": "Returns the JSON schema of a document (`schema=document`), of every edit a commands batch takes (`schema=edits`), or of one op or command (`schema=edits&type=node.patch`). Required: schema. Optional: type.",
+      "description": "Returns the JSX document format index (`schema=jsx`) or one node, effect, audio effect or shared type (`schema=jsx&type=compressor`), the JSON schema of a document (`schema=document`), of every edit a commands batch takes (`schema=edits`), of one op or command (`schema=edits&type=node.patch`), or the expression language reference (`schema=expressions`). Required: schema. Optional: type.",
       "method": "GET",
       "path": "/v1/motion/schema",
       "params": [
@@ -634,14 +687,14 @@
           "name": "schema",
           "type": "string",
           "location": "query",
-          "description": "`document`: a document as the download returns it (about 160 KB). `edits`: one item of a commands batch, every op and command (about 180 KB), or with `type` that one edit's schema.",
+          "description": "`jsx`: the JSX document format reference (all 23 node tags, 50 visual effects, 9 audio effects, notations and key shared types), or with `type` one node, effect, audio effect or shared type in JSX notation. `document`: a document as the download returns it (about 160 KB). `edits`: one item of a commands batch, every op and command (about 180 KB), or with `type` that one edit's schema. `expressions`: the reference of the expression language `bindProperty`, `setCurve` and `{expression: text}` read, as JSON: syntax, units, every function, recipes and its differences from JavaScript and After Effects.",
           "required": true
         },
         {
           "name": "type",
           "type": "string",
           "location": "query",
-          "description": "With `schema=edits`: one op or command type."
+          "description": "With `schema=edits`: one op or command type (`node.patch`, `addTitle`). With `schema=jsx`: one node tag (`audio`, `text`), visual effect (`blur`, `effect:paint`), audio effect (`compressor`, `limiter`), or shared type (`AudioEffect`, `Effect`, `NodeCommon`)."
         }
       ]
     },
@@ -655,7 +708,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         },
         {
@@ -683,7 +736,7 @@
           "name": "storyId",
           "type": "string",
           "location": "query",
-          "description": "The video (vid_\u2026) whose documents to list. Leave it out for your documents that no video plays yet."
+          "description": "The video (vid_…) whose documents to list. Leave it out for your documents that no video plays yet."
         }
       ]
     },
@@ -724,7 +777,7 @@
           "name": "id",
           "type": "string",
           "location": "path",
-          "description": "Tella Motion document ID (ffd_\u2026), from `GET /v1/motion/documents`.",
+          "description": "Tella Motion document ID (ffd_…), from `GET /v1/motion/documents`.",
           "required": true
         }
       ]
@@ -1028,17 +1081,23 @@
     },
     {
       "name": "social-accounts_list",
-      "description": "Lists the social accounts you have connected in Tella that POST /v1/videos/{id}/publish can post with: each one's `id` (pass it as `accountId`), its name, and the destinations it posts to. Accounts are connected in Tella (Settings \u2192 Connections); this API can't connect one. Returns array of SocialAccount.",
+      "description": "Lists the social accounts you have connected in Tella that POST /v1/videos/{id}/publish can post with: each one's `id` (pass it as `accountId`), its name, and the destinations it posts to. Accounts are connected in Tella (Settings → Connections); this API can't connect one. Returns array of SocialAccount.",
       "method": "GET",
       "path": "/v1/social-accounts",
       "params": []
     },
     {
       "name": "sources_create",
-      "description": "Returns a `sourceId` and a pre-signed S3 URL. PUT the file bytes to `uploadUrl`, then reference `sourceId` from clips, layouts (b-roll media), overlays, or backgrounds. For a 3D .cube LUT use `kind: 'lut'`, omit dimensions and duration, upload unchanged, then save it with `POST /v1/library` and apply the returned item id with `PATCH /v1/videos/{id}/clips/{clipId}/filters`. Use `kind: 'image'` for images (no `duration`); Tella hosts the bytes for rendering, so you never deal with raw image URLs. To reuse an uploaded source in other videos, save it to the workspace library with `POST /v1/library` (`scope: 'workspace'`); `GET /v1/library` then finds it from any video. Optional: duration, height, kind (plus 1 more).",
+      "description": "Returns a `sourceId` and a pre-signed S3 URL. PUT the file bytes to `uploadUrl`, then reference `sourceId` from clips, layouts (b-roll media), overlays, or backgrounds. For a 3D .cube LUT use `kind: 'lut'`, omit dimensions and duration, upload unchanged, then save it with `POST /v1/library` and apply the returned item id with `PATCH /v1/videos/{id}/clips/{clipId}/filters`. Use `kind: 'image'` for images (no `duration`); Tella hosts the bytes for rendering, so you never deal with raw image URLs. To reuse an uploaded source in other videos, save it to the workspace library with `POST /v1/library` (`scope: 'workspace'`); `GET /v1/library` then finds it from any video. Optional: byteSize, duration, height (plus 2 more).",
       "method": "POST",
       "path": "/v1/sources",
       "params": [
+        {
+          "name": "byteSize",
+          "type": "int",
+          "location": "body",
+          "description": "The file's size in bytes. Pass it for a `video` or `audio` file larger than 5 GB, which is uploaded in parts: the response then has `parts`, and `POST /v1/sources/{sourceId}/complete` finishes the upload. Uploads over 5 GB need the limit raised for your account; without it the request is refused."
+        },
         {
           "name": "duration",
           "type": "float",
@@ -1097,7 +1156,7 @@
     },
     {
       "name": "sources_storyboard_get-source",
-      "description": "Returns a signed 4x4 WebP storyboard whose 16 tiles are sampled evenly across the requested window (`durationMs`/16 apart; every 5 seconds for the default 80s window) from a streaming upload source owned by the caller or their workspace. `startTimeMs` is relative to the source. Only `startTimeMs` and `durationMs` control the storyboard; tile count, dimensions, and format are fixed. By default returns a 302 redirect \u2014 set `?response=json` to get `{url, columns, rows, intervalMs}` JSON instead. Required: sourceId. Optional: startTimeMs, durationMs, response.",
+      "description": "Returns a signed 4x4 WebP storyboard whose 16 tiles are sampled evenly across the requested window (`durationMs`/16 apart; every 5 seconds for the default 80s window) from a streaming upload source owned by the caller or their workspace. `startTimeMs` is relative to the source. Only `startTimeMs` and `durationMs` control the storyboard; tile count, dimensions, and format are fixed. By default returns a 302 redirect — set `?response=json` to get `{url, columns, rows, intervalMs}` JSON instead. Required: sourceId. Optional: startTimeMs, durationMs, response.",
       "method": "GET",
       "path": "/v1/sources/{sourceId}/storyboard",
       "params": [
@@ -1130,7 +1189,7 @@
     },
     {
       "name": "sources_thumbnail_get-standalone-source",
-      "description": "Get a thumbnail or animated preview of a streaming upload source owned by the caller or their workspace, without a video or clip \u2014 for a source that isn't on any clip yet. `startTimeMs` is relative to the source. If you pass `width`/`height`, the aspect ratio must match the source's native ratio. Omit both to default to the source's native size. By default returns a 302 redirect \u2014 set `?response=json` to get `{url}` JSON instead. Required: sourceId. Optional: format, startTimeMs, durationMs (plus 4 more).",
+      "description": "Get a thumbnail or animated preview of a streaming upload source owned by the caller or their workspace, without a video or clip — for a source that isn't on any clip yet. `startTimeMs` is relative to the source. If you pass `width`/`height`, the aspect ratio must match the source's native ratio. Omit both to default to the source's native size. By default returns a 302 redirect — set `?response=json` to get `{url}` JSON instead. Required: sourceId. Optional: format, startTimeMs, durationMs (plus 4 more).",
       "method": "GET",
       "path": "/v1/sources/{sourceId}/thumbnail",
       "params": [
@@ -1220,13 +1279,13 @@
           "name": "includeCut",
           "type": "string",
           "location": "query",
-          "description": "`true`: also return the words that cuts removed, each marked `cut`, with every word's times in the clip's source recording (`sourceStartTimeMs`/`sourceEndTimeMs`). Use it to find footage the cuts took out, such as a retake, without undoing the cuts. Kept words still carry their playback `startTimeMs`/`endTimeMs`. `startTimeMs`/`endTimeMs` filter on the source times. Words view only."
+          "description": "`true`: also return the words that cuts removed, each marked `cut`, with every word's times in the clip's source recording (`sourceStartTimeMs`/`sourceEndTimeMs`). Use it to find footage the cuts took out, such as a retake, without undoing the cuts. Kept words still carry their playback `startTimeMs`/`endTimeMs`. `startTimeMs`/`endTimeMs` filter on the source times. Works with every view. In `view=text` and `view=sentences`, sentence times are source times and each cut word is written `~word~` (`12:~word~` in the text view); a sentence whose every word was cut is marked `cut`."
         }
       ]
     },
     {
       "name": "sources_waveform_get-standalone-source",
-      "description": "Returns the audio waveform JSON, in BBC audiowaveform format, for a streaming upload source owned by the caller or their workspace, without a video or clip \u2014 for a source that isn't on any clip yet. Required: sourceId.",
+      "description": "Returns the audio waveform JSON, in BBC audiowaveform format, for a streaming upload source owned by the caller or their workspace, without a video or clip — for a source that isn't on any clip yet. Required: sourceId.",
       "method": "GET",
       "path": "/v1/sources/{sourceId}/waveform",
       "params": [
@@ -1248,7 +1307,7 @@
     },
     {
       "name": "subtitle-presets_save",
-      "description": "Saves a subtitle look as a personal preset, like the editor's 'Save as preset'. Pass `videoId` to snapshot that video's current subtitles (style, font, weight, size, position, grouping and lines per block), `captionStyle` to build one from scratch on the style's defaults, or both \u2014 explicit caption fields override the video's. Omit `name` for the editor's default (the matching built-in's name, numbered). The preset then appears in GET /v1/subtitle-presets and in the editor's Subtitles panel, and can be applied to other videos with PUT /v1/videos/{id}/subtitle-preset. Optional: captionFontFamily, captionFontSize, captionFontWeight (plus 7 more). Returns the new SubtitlePresetsSaveResponse.",
+      "description": "Saves a subtitle look as a personal preset, like the editor's 'Save as preset'. Pass `videoId` to snapshot that video's current subtitles (style, font, weight, size, position, grouping and lines per block), `captionStyle` to build one from scratch on the style's defaults, or both — explicit caption fields override the video's. Omit `name` for the editor's default (the matching built-in's name, numbered). The preset then appears in GET /v1/subtitle-presets and in the editor's Subtitles panel, and can be applied to other videos with PUT /v1/videos/{id}/subtitle-preset. Optional: captionFontFamily, captionFontSize, captionFontWeight (plus 7 more). Returns the new SubtitlePresetsSaveResponse.",
       "method": "POST",
       "path": "/v1/subtitle-presets",
       "params": [
@@ -1422,7 +1481,7 @@
           "name": "startDate",
           "type": "string",
           "location": "query",
-          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC. Omit to start from the first recorded view. Without a Premium plan it is required and must be within the last 30 days."
+          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC."
         },
         {
           "name": "endDate",
@@ -1473,14 +1532,14 @@
     },
     {
       "name": "text-presets_list",
-      "description": "Returns Tella's built-in text styles and the authenticated user's saved text presets \u2014 the tiles the editor's Text panel shows. Pass a presetId as `presetId` when adding or updating a text overlay to style it in one call; `fontSizeScale` is relative to the editor's default size so a preset reads the same on every canvas.",
+      "description": "Returns Tella's built-in text styles and the authenticated user's saved text presets — the tiles the editor's Text panel shows. Pass a presetId as `presetId` when adding or updating a text overlay to style it in one call; `fontSizeScale` is relative to the editor's default size so a preset reads the same on every canvas.",
       "method": "GET",
       "path": "/v1/text-presets",
       "params": []
     },
     {
       "name": "text-presets_save",
-      "description": "Saves a personal text preset, like the editor's 'Save style' on a text overlay. The style starts from an existing text overlay when `videoId` and `textOverlayId` are given (keeping a custom font and reading the size relative to that video's canvas), else from the editor's default text look; every style field sent alongside overrides it. The preset then appears in GET /v1/text-presets and in the editor's Text panel. Required: name. Optional: background, backgroundPadding, backgroundShape (plus 10 more). Returns the new TextPresetsSaveResponse.",
+      "description": "Saves a personal text preset, like the editor's 'Save style' on a text overlay. The style starts from an existing text overlay when `videoId` and `textOverlayId` are given (keeping a custom font and reading the size relative to that video's canvas), else from the editor's default text look; every style field sent alongside overrides it. The preset then appears in GET /v1/text-presets and in the editor's Text panel. Required: name. Optional: background, backgroundPadding, backgroundShape (plus 12 more). Returns the new TextPresetsSaveResponse.",
       "method": "POST",
       "path": "/v1/text-presets",
       "params": [
@@ -1519,10 +1578,16 @@
           "description": "Hex color in #RRGGBB or #RRGGBBAA form. Responses use uppercase #RRGGBBAA."
         },
         {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "Corner radius in story pixels, replacing the rounded shape's own (regular is 16 on a text..."
+        },
+        {
           "name": "fontFamily",
           "type": "string",
           "location": "body",
-          "description": "One of Tella's catalog font families \u2014 the same list the editor's font picker offers."
+          "description": "One of Tella's catalog font families — the same list the editor's font picker offers."
         },
         {
           "name": "fontSizeScale",
@@ -1547,6 +1612,12 @@
           "type": "float",
           "location": "body",
           "description": "Tracking: space between letters, as a fraction of the font size (-0.05 at an 80px font pulls letters 4px closer; 0.1 spreads them 8px apart). Negative tightens; 0 is the font's own spacing."
+        },
+        {
+          "name": "lineHeight",
+          "type": "float",
+          "location": "body",
+          "description": "Distance between baselines, as a multiple of the font size (1.5 at an 80px font puts lines 120px apart). 1.2 is the standard spacing."
         },
         {
           "name": "name",
@@ -1583,7 +1654,7 @@
     },
     {
       "name": "videos_create",
-      "description": "Create a new video. From an uploaded source: create a source (POST /v1/sources), PUT the video bytes to its uploadUrl, then call this endpoint with the sourceId, which becomes the new video's first clip. Without a sourceId the video is empty, as the editor's New video makes; add clips with POST /v1/videos/{id}/clips (an uploaded source) or POST /v1/motion/clips (Tella Motion). Optional: allowedEmbedDomains, autoRatio, captionFontFamily (plus 39 more). Returns the new VideosCreateResponse.",
+      "description": "Create a new video. From an uploaded source: create a source (POST /v1/sources), PUT the video bytes to its uploadUrl, then call this endpoint with the sourceId, which becomes the new video's first clip. Without a sourceId the video is empty, as the editor's New video makes; add clips with POST /v1/videos/{id}/clips (an uploaded source) or POST /v1/motion/clips (Tella Motion). Optional: allowedEmbedDomains, autoRatio, autoplayEnabled (plus 41 more). Returns the new VideosCreateResponse.",
       "method": "POST",
       "path": "/v1/videos",
       "params": [
@@ -1597,7 +1668,13 @@
           "name": "autoRatio",
           "type": "bool",
           "location": "body",
-          "description": "The editor's Setup \u2192 Size \u2192 Auto. true sizes the canvas from the video's recording (the first clip with a screen recording, else the first clip's video or image) with the layout's padding equal on all sides, and keeps it following the recording as layouts change; when the canvas changes ratio class, layouts are remapped like a dimensions change. false pins the current size. Pass either autoRatio or dimensions, not both."
+          "description": "The editor's canvas size menu → Auto (the ratio control under the preview or in the Layout panel header). true sizes the canvas from the video's recording (the first clip with a screen recording, else the first clip's video or image) with the layout's padding equal on all sides, and keeps it following the recording as layouts change; when the canvas changes ratio class, layouts are remapped like a dimensions change. false pins the current size. Pass either autoRatio or dimensions, not both."
+        },
+        {
+          "name": "autoplayEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Start playing, muted, when the share page opens. Turn off to open it paused so the first play has sound. Embeds use their own autoplay option."
         },
         {
           "name": "captionFontFamily",
@@ -1609,7 +1686,7 @@
           "name": "captionFontSize",
           "type": "float",
           "location": "body",
-          "description": "Exact subtitle text size, 40 to 200 \u2014 the editor's Size slider. `captionSize` is the same setting in buckets (small 40, medium 64, large 80), so a request passes one or the other, not both."
+          "description": "Exact subtitle text size, 40 to 200 — the editor's Size slider. `captionSize` is the same setting in buckets (small 40, medium 64, large 80), so a request passes one or the other, not both."
         },
         {
           "name": "captionFontWeight",
@@ -1778,6 +1855,12 @@
           "required": true
         },
         {
+          "name": "documentGenerationEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow viewers to generate documents from the video (the Ask tab and POST /v1/videos/{id}/documents)"
+        },
+        {
           "name": "downloadsEnabled",
           "type": "bool",
           "location": "body",
@@ -1871,14 +1954,14 @@
           "wire_name": "keystrokes.filter",
           "type": "string",
           "location": "body",
-          "description": "`shortcuts` shows only chords with a modifier, such as \u2318C or \u21e7Tab, and hides typing, capitals and shifted symbols included; `all` also shows plain typing, including any text typed while recording."
+          "description": "`shortcuts` shows only chords with a modifier, such as ⌘C or ⇧Tab, and hides typing, capitals and shifted symbols included; `all` also shows plain typing, including any text typed while recording."
         },
         {
           "name": "keystrokes-labels",
           "wire_name": "keystrokes.labels",
           "type": "string",
           "location": "body",
-          "description": "The keyboard the keys are labelled for. Absent, each recording's own keyboard: \u2318 for the Mac app, Ctrl for Auto Capture takes."
+          "description": "The keyboard the keys are labelled for. Absent, each recording's own keyboard: ⌘ for the Mac app, Ctrl for Auto Capture takes. `both` shows a shortcut with Mac and Windows keys (⌘ C / Ctrl C)."
         },
         {
           "name": "keystrokes-position-x",
@@ -1927,13 +2010,13 @@
           "name": "linkScope",
           "type": "string",
           "location": "body",
-          "description": "Access level: public (anyone with link), private (org members only), password (requires password), embedonly (only viewable when embedded)"
+          "description": "Access level: public (anyone with link), private (only you and people the video is shared with), org (everyone in your workspace, the share menu's 'Everyone in workspace'), password (requires password), embedonly (only viewable when embedded)"
         },
         {
           "name": "microphoneVolume",
           "type": "float",
           "location": "body",
-          "description": "Volume of the microphone (webcam) audio across the whole video. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `microphoneVolume` keep it \u2014 change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
+          "description": "Volume of the microphone (webcam) audio across the whole video. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `microphoneVolume` keep it — change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
         },
         {
           "name": "motionBlur",
@@ -2011,7 +2094,7 @@
           "name": "systemAudioVolume",
           "type": "float",
           "location": "body",
-          "description": "Volume of the system/screen audio across the whole video \u2014 everything that is not microphone audio. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `systemAudioVolume` keep it \u2014 change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
+          "description": "Volume of the system/screen audio across the whole video — everything that is not microphone audio. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `systemAudioVolume` keep it — change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
         },
         {
           "name": "transcriptsEnabled",
@@ -2065,7 +2148,7 @@
     },
     {
       "name": "videos_list",
-      "description": "Returns a paginated list of all videos for the authenticated user. Use playlistId query parameter to filter videos by playlist. Optional: cursor, limit, playlistId (plus 1 more).",
+      "description": "Returns a paginated list of the authenticated user's videos (My videos). Use scope=workspace for every video shared with the workspace (Workspace videos), or playlistId to list a playlist's videos. Optional: cursor, limit, playlistId (plus 2 more).",
       "method": "GET",
       "path": "/v1/videos",
       "params": [
@@ -2092,6 +2175,12 @@
           "type": "string",
           "location": "query",
           "description": "Filter videos by tag IDs, comma-separated. Multiple tags are combined with AND. Ignored when playlistId is set."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Which videos to list. `personal` (default) is your own library, the My videos tab: videos you created or were invited to. `workspace` is the Workspace videos tab: every video shared with the workspace, whoever made it, most recently updated first. With `workspace`, archived videos are left out after a page is read, so a page can be shorter than `limit`; keep paging while hasMore is true. `workspace` can't be combined with `playlistId` or `tagIds`."
         }
       ]
     },
@@ -2130,7 +2219,7 @@
     },
     {
       "name": "videos_update",
-      "description": "Update a video's settings including viewer options, download permissions, access controls, and metadata. Some features require Premium plan. Required: id. Optional: allowedEmbedDomains, autoRatio, callToAction (plus 41 more). Returns the updated VideosUpdateResponse.",
+      "description": "Update a video's settings including viewer options, download permissions, access controls, and metadata. Some features require Premium plan. Required: id. Optional: allowedEmbedDomains, autoRatio, autoplayEnabled (plus 45 more). Returns the updated VideosUpdateResponse.",
       "method": "PATCH",
       "path": "/v1/videos/{id}",
       "params": [
@@ -2151,7 +2240,13 @@
           "name": "autoRatio",
           "type": "bool",
           "location": "body",
-          "description": "The editor's Setup \u2192 Size \u2192 Auto. true sizes the canvas from the video's recording (the first clip with a screen recording, else the first clip's video or image) with the layout's padding equal on all sides, and keeps it following the recording as layouts change; when the canvas changes ratio class, layouts are remapped like a dimensions change. false pins the current size. Pass either autoRatio or dimensions, not both."
+          "description": "The editor's canvas size menu → Auto (the ratio control under the preview or in the Layout panel header). true sizes the canvas from the video's recording (the first clip with a screen recording, else the first clip's video or image) with the layout's padding equal on all sides, and keeps it following the recording as layouts change; when the canvas changes ratio class, layouts are remapped like a dimensions change. false pins the current size. Pass either autoRatio or dimensions, not both."
+        },
+        {
+          "name": "autoplayEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Start playing, muted, when the share page opens. Turn off to open it paused so the first play has sound. Embeds use their own autoplay option."
         },
         {
           "name": "call-to-action-label",
@@ -2185,7 +2280,7 @@
           "name": "captionFontSize",
           "type": "float",
           "location": "body",
-          "description": "Exact subtitle text size, 40 to 200 \u2014 the editor's Size slider. `captionSize` is the same setting in buckets (small 40, medium 64, large 80), so a request passes one or the other, not both."
+          "description": "Exact subtitle text size, 40 to 200 — the editor's Size slider. `captionSize` is the same setting in buckets (small 40, medium 64, large 80), so a request passes one or the other, not both."
         },
         {
           "name": "captionFontWeight",
@@ -2354,6 +2449,12 @@
           "required": true
         },
         {
+          "name": "documentGenerationEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow viewers to generate documents from the video (the Ask tab and POST /v1/videos/{id}/documents)"
+        },
+        {
           "name": "downloadsEnabled",
           "type": "bool",
           "location": "body",
@@ -2447,14 +2548,14 @@
           "wire_name": "keystrokes.filter",
           "type": "string",
           "location": "body",
-          "description": "`shortcuts` shows only chords with a modifier, such as \u2318C or \u21e7Tab, and hides typing, capitals and shifted symbols included; `all` also shows plain typing, including any text typed while recording."
+          "description": "`shortcuts` shows only chords with a modifier, such as ⌘C or ⇧Tab, and hides typing, capitals and shifted symbols included; `all` also shows plain typing, including any text typed while recording."
         },
         {
           "name": "keystrokes-labels",
           "wire_name": "keystrokes.labels",
           "type": "string",
           "location": "body",
-          "description": "The keyboard the keys are labelled for. Absent, each recording's own keyboard: \u2318 for the Mac app, Ctrl for Auto Capture takes."
+          "description": "The keyboard the keys are labelled for. Absent, each recording's own keyboard: ⌘ for the Mac app, Ctrl for Auto Capture takes. `both` shows a shortcut with Mac and Windows keys (⌘ C / Ctrl C)."
         },
         {
           "name": "keystrokes-position-x",
@@ -2503,13 +2604,19 @@
           "name": "linkScope",
           "type": "string",
           "location": "body",
-          "description": "Access level: public (anyone with link), private (org members only), password (requires password), embedonly (only viewable when embedded)"
+          "description": "Access level: public (anyone with link), private (only you and people the video is shared with), org (everyone in your workspace, the share menu's 'Everyone in workspace'), password (requires password), embedonly (only viewable when embedded)"
+        },
+        {
+          "name": "listedInWorkspace",
+          "type": "bool",
+          "location": "body",
+          "description": "Whether the video is listed in the workspace's library when linkScope is `org` (sent, or the video's current scope). Defaults to true when the video becomes workspace-visible."
         },
         {
           "name": "microphoneVolume",
           "type": "float",
           "location": "body",
-          "description": "Volume of the microphone (webcam) audio across the whole video. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `microphoneVolume` keep it \u2014 change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
+          "description": "Volume of the microphone (webcam) audio across the whole video. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `microphoneVolume` keep it — change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
         },
         {
           "name": "motionBlur",
@@ -2597,7 +2704,7 @@
           "name": "systemAudioVolume",
           "type": "float",
           "location": "body",
-          "description": "Volume of the system/screen audio across the whole video \u2014 everything that is not microphone audio. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `systemAudioVolume` keep it \u2014 change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
+          "description": "Volume of the system/screen audio across the whole video — everything that is not microphone audio. 1 is the recorded level, 0 mutes it, 2 doubles it. Clips that set their own `systemAudioVolume` keep it — change or clear those with `PATCH /v1/videos/{id}/clips/{clipId}`."
         },
         {
           "name": "transcriptsEnabled",
@@ -2610,6 +2717,12 @@
           "type": "bool",
           "location": "body",
           "description": "Show view count on video page"
+        },
+        {
+          "name": "workspaceRole",
+          "type": "string",
+          "location": "body",
+          "description": "Role workspace members get when linkScope is `org` (sent, or the video's current scope). Defaults to viewer when the video becomes workspace-visible."
         },
         {
           "name": "zoomAnimationStyle",
@@ -2636,7 +2749,7 @@
           "name": "startDate",
           "type": "string",
           "location": "query",
-          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC. Omit to start from the first recorded view. Without a Premium plan it is required and must be within the last 30 days."
+          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC."
         },
         {
           "name": "endDate",
@@ -2684,7 +2797,7 @@
     },
     {
       "name": "videos_background-music_set",
-      "description": "Sets the video's background music track. It loops over the whole video and is included in exports. Volume is 0-1 and defaults to 0.2. Omit `sourceId` and `presetId` to change only the current track's volume or name. Required: id. Optional: name, presetId, sourceId (plus 1 more). Returns the updated BackgroundMusicSetResponse.",
+      "description": "Sets the video's background music track. It loops over the whole video and is included in exports. Volume is 0-1 and defaults to 0.2. Omit `sourceId`, `presetId` and `libraryItemId` to change only the current track's volume or name. Required: id. Optional: libraryItemId, name, presetId (plus 2 more). Returns the updated BackgroundMusicSetResponse.",
       "method": "PUT",
       "path": "/v1/videos/{id}/background-music",
       "params": [
@@ -2696,28 +2809,34 @@
           "required": true
         },
         {
+          "name": "libraryItemId",
+          "type": "string",
+          "location": "body",
+          "description": "ID of a `music` item in your private, workspace or this video's library (`GET /v1/library` with `type=music`), such as music uploaded in the editor. Nothing to upload. Mutually exclusive with `sourceId` and `presetId`. Omit all three to keep the current track and change only its `volume` or `name`."
+        },
+        {
           "name": "name",
           "type": "string",
           "location": "body",
-          "description": "Optional display name for the track. Defaults to the preset's name when `presetId` is given."
+          "description": "Optional display name for the track. Defaults to the preset's or library item's name."
         },
         {
           "name": "presetId",
           "type": "string",
           "location": "body",
-          "description": "Preset ID of a curated Tella music track, from a `default` item of type `music` in `GET /v1/library`. Nothing to upload. Mutually exclusive with `sourceId`. Omit both to keep the current track and change only its `volume` or `name`."
+          "description": "Preset ID of a curated Tella music track, from a `default` item of type `music` in `GET /v1/library`. Nothing to upload. Mutually exclusive with `sourceId` and `libraryItemId`. Omit all three to keep the current track and change only its `volume` or `name`."
         },
         {
           "name": "sourceId",
           "type": "string",
           "location": "body",
-          "description": "Audio source ID from `POST /v1/sources` (`kind: 'audio'`). Mutually exclusive with `presetId`. Omit both to keep the current track and change only its `volume` or `name`."
+          "description": "Audio source ID from `POST /v1/sources` (`kind: 'audio'`). Mutually exclusive with `presetId` and `libraryItemId`. Omit all three to keep the current track and change only its `volume` or `name`."
         },
         {
           "name": "volume",
           "type": "float",
           "location": "body",
-          "description": "Track volume from 0 (silent) to 1 (full volume). Defaults to 0.2 for a new track, and to the current track's volume when neither `sourceId` nor `presetId` is given."
+          "description": "Track volume from 0 (silent) to 1 (full volume). Defaults to 0.2 for a new track, and to the current track's volume when none of `sourceId`, `presetId` or `libraryItemId` is given."
         }
       ]
     },
@@ -2895,7 +3014,7 @@
     },
     {
       "name": "videos_clips_add-highlight",
-      "description": "Adds a highlight mask to a clip. Targets the footage in the clip's Screen slot at startTimeMs: the screen recording, or b-roll media a layout puts there. Required: id, clipId, dimensions, durationMs, point, startTimeMs. Optional: intensity, transition. Returns the new ClipMaskResponse.",
+      "description": "Adds a highlight mask to a clip. Targets the footage in the clip's Screen slot at startTimeMs: the screen recording, or b-roll media a layout puts there. Required: id, clipId, dimensions, durationMs, point, startTimeMs. Optional: cornerRadius, corners, intensity (plus 1 more). Returns the new ClipMaskResponse.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/highlights",
       "params": [
@@ -2912,6 +3031,18 @@
           "location": "path",
           "description": "Clip identifier",
           "required": true
+        },
+        {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "Corner radius from 0 to 64, in the clip's corner units (`regular` is the video's corner radius, 16 by default, and `squircle` twice that). Overrides the `corners` preset's radius, so it needs `corners` regular or squircle (in the request or already set); setting `corners` without it goes back to the preset's radius. Absent when the preset's radius applies."
+        },
+        {
+          "name": "corners",
+          "type": "string",
+          "location": "body",
+          "description": "How the highlighted area's corners are rounded. `auto` (the default) follows the clip's `corners`; the others override it for this highlight. Highlights only."
         },
         {
           "name": "dimensions-height-pct",
@@ -2997,7 +3128,7 @@
           "name": "cameraStyle",
           "type": "string",
           "location": "body",
-          "description": "The camera's frame shape, as the editor's Camera style picker sets it, overriding the named layout's own: `circle`, `square`, `portrait`, `none` (a rectangle in the camera slot's aspect, rounded by the clip's `corners`, e.g. a squircle when corners are `squircle`), `cutout` (the presenter cut out of the camera feed with no frame or room, in the layout's camera position \u2014 e.g. `camera-bubble` with `style: full` and `position: bottom-left` for a full-screen recording with a cut-out presenter in the corner; it switches pop-out off), `blob` or `blob-outline`. It shapes the camera bubble and the pop-out frame. Null clears it so the layout's own shape applies; omitted leaves it as it is. Needs a camera recording and a named layout that frames the camera (not cut-out, screen-only or custom; on a custom layout set `presentation.shape`)."
+          "description": "The camera's frame shape, as the editor's Camera style picker sets it, overriding the named layout's own: `circle`, `square`, `portrait`, `none` (a rectangle in the camera slot's aspect, rounded by the clip's `corners`, e.g. a squircle when corners are `squircle`), `cutout` (the presenter cut out of the camera feed with no frame or room, in the layout's camera position — e.g. `camera-bubble` with `style: full` and `position: bottom-left` for a full-screen recording with a cut-out presenter in the corner; it switches pop-out off), `blob` or `blob-outline`. It shapes the camera bubble and the pop-out frame. Null clears it so the layout's own shape applies; omitted leaves it as it is. Needs a camera recording and a named layout that frames the camera (not cut-out, screen-only or custom; on a custom layout set `presentation.shape`)."
         },
         {
           "name": "crop-bottom",
@@ -3054,7 +3185,7 @@
           "wire_name": "popOut.amount",
           "type": "float",
           "location": "body",
-          "description": "How far the frame shrinks below the presenter, as a fraction of the camera slot (0\u20130.5). Defaults to 0.22."
+          "description": "How far the frame shrinks below the presenter, as a fraction of the camera slot (0–0.5). Defaults to 0.22."
         },
         {
           "name": "pop-out-background",
@@ -3082,7 +3213,7 @@
           "wire_name": "popOut.outlineWidth",
           "type": "float",
           "location": "body",
-          "description": "Outline around the frame as a fraction of its width (0\u20130.05); 0 draws none. Defaults to 0."
+          "description": "Outline around the frame as a fraction of its width (0–0.05); 0 draws none. Defaults to 0."
         },
         {
           "name": "startTimeMs",
@@ -3472,7 +3603,7 @@
           "name": "motionDocumentId",
           "type": "string",
           "location": "body",
-          "description": "In place of `sourceId`: a Tella Motion document of this video's (ffd_\u2026, from `POST /v1/motion/documents`), shown as the overlay. It is linked, not copied: it plays live, so edits to the document show in the video at once."
+          "description": "In place of `sourceId`: a Tella Motion document of this video's (ffd_…, from `POST /v1/motion/documents`), shown as the overlay. It is linked, not copied: it plays live, so edits to the document show in the video at once."
         },
         {
           "name": "name",
@@ -3506,7 +3637,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same...",
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same...",
           "required": true
         },
         {
@@ -3519,7 +3650,7 @@
     },
     {
       "name": "videos_clips_add-shape-overlay",
-      "description": "Adds a square, circle, triangle, diamond, star, hexagon or arrow on top of a clip, filled with any clip background and with an optional border and shadow. Required: id, clipId, durationMs, startTimeMs. Optional: animation, border, corners (plus 10 more). Returns the new ClipShapeOverlayResponse.",
+      "description": "Adds a square, circle, triangle, diamond, star, hexagon or arrow on top of a clip, filled with any clip background and with an optional border and shadow. Required: id, clipId, durationMs, startTimeMs. Optional: animation, border, cornerRadius (plus 11 more). Returns the new ClipShapeOverlayResponse.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/shape-overlays",
       "params": [
@@ -3869,6 +4000,12 @@
           "required": true
         },
         {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "Corner radius in story pixels, replacing the rounded shape's own (regular is 16 on a text..."
+        },
+        {
           "name": "corners",
           "type": "string",
           "location": "body",
@@ -3990,7 +4127,7 @@
           "name": "path",
           "type": "string",
           "location": "body",
-          "description": "A custom outline as SVG path data (`d`) in a 0\u2013100 box; it stretches with the overlay box. Sending it makes the shape a `path`. Closed subpaths (ending in Z) are filled; an open path shows only its `border`, drawn centred on the line."
+          "description": "A custom outline as SVG path data (`d`) in a 0–100 box; it stretches with the overlay box. Sending it makes the shape a `path`. Closed subpaths (ending in Z) are filled; an open path shows only its `border`, drawn centred on the line."
         },
         {
           "name": "point-x-pct",
@@ -4024,7 +4161,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same...",
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same...",
           "required": true
         },
         {
@@ -4078,13 +4215,13 @@
           "name": "sourceId",
           "type": "string",
           "location": "body",
-          "description": "Source ID for the audio, from `POST /v1/sources` (`kind: audio` with the audio's duration) or from a `private`/`workspace` item in `GET /v1/library?type=sound-effect`. When uploading, send the audio file as-is \u2014 MP3, WAV, M4A, \u2026 \u2014 no need to wrap it in an MP4. Mutually exclusive with `presetId`; exactly one is required."
+          "description": "Source ID for the audio, from `POST /v1/sources` (`kind: audio` with the audio's duration) or from a `private`/`workspace` item in `GET /v1/library?type=sound-effect`. When uploading, send the audio file as-is — MP3, WAV, M4A, … — no need to wrap it in an MP4. Mutually exclusive with `presetId`; exactly one is required."
         },
         {
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same...",
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same...",
           "required": true
         },
         {
@@ -4097,7 +4234,7 @@
     },
     {
       "name": "videos_clips_add-text-overlay",
-      "description": "Adds a text overlay to a clip. Nothing needs uploading \u2014 pass the copy directly. Font, color, position and size all fall back to the editor's defaults. Required: id, clipId, durationMs, startTimeMs, text. Optional: animation, background, backgroundPadding (plus 17 more). Returns the new ClipTextOverlayResponse.",
+      "description": "Adds a text overlay to a clip. Nothing needs uploading — pass the copy directly. Font, color, position and size all fall back to the editor's defaults. Required: id, clipId, durationMs, startTimeMs, text. Optional: animation, background, backgroundPadding (plus 19 more). Returns the new ClipTextOverlayResponse.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/text-overlays",
       "params": [
@@ -4465,6 +4602,12 @@
           "description": "Defaults to white."
         },
         {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "Corner radius in story pixels, replacing the rounded shape's own (regular is 16 on a text..."
+        },
+        {
           "name": "depth",
           "type": "string",
           "location": "body",
@@ -4521,19 +4664,25 @@
           "name": "fontWeight",
           "type": "float",
           "location": "body",
-          "description": "Variable-font weight axis \u2014 100 (thin) to 900 (black), 500 by default. Values outside the chosen font's own axis range are clamped when rendered."
+          "description": "Variable-font weight axis — 100 (thin) to 900 (black), 500 by default. Values outside the chosen font's own axis range are clamped when rendered."
         },
         {
           "name": "fontWidth",
           "type": "float",
           "location": "body",
-          "description": "Variable-font width axis, as a percentage \u2014 100 is normal, 50 ultra-condensed, 150 extra-expanded, 100 by default. Values outside the chosen font's own axis range are clamped when rendered."
+          "description": "Variable-font width axis, as a percentage — 100 is normal, 50 ultra-condensed, 150 extra-expanded, 100 by default. Values outside the chosen font's own axis range are clamped when rendered."
         },
         {
           "name": "letterSpacing",
           "type": "float",
           "location": "body",
           "description": "Defaults to 0, or the preset's."
+        },
+        {
+          "name": "lineHeight",
+          "type": "float",
+          "location": "body",
+          "description": "Defaults to 1.2, or the preset's."
         },
         {
           "name": "outline",
@@ -4561,7 +4710,7 @@
           "name": "presetId",
           "type": "string",
           "location": "body",
-          "description": "A preset from GET /v1/text-presets \u2014 `default:<id>` for a built-in style or a saved preset's ID. Supplies the font, weight, width, color, size, alignment, tracking, background, background shape, background padding and outline (not the shadow); any of those fields sent alongside overrides the preset's value."
+          "description": "A preset from GET /v1/text-presets — `default:<id>` for a built-in style or a saved preset's ID. Supplies the font, weight, width, color, size, alignment, tracking, background, background shape, background padding and outline (not the shadow); any of those fields sent alongside overrides the preset's value."
         },
         {
           "name": "shadow",
@@ -4573,7 +4722,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same...",
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same...",
           "required": true
         },
         {
@@ -4599,7 +4748,7 @@
     },
     {
       "name": "videos_clips_add-zoom",
-      "description": "Adds a zoom to the footage in the clip's Screen slot at startTimeMs \u2014 the screen recording, or b-roll media a layout puts there (the camera is unaffected). Use `manualZoom` with a `focusPoint`, or `trackingZoom` to follow the cursor. Required: id, clipId, durationMs, scale, startTimeMs, type. Optional: focusPoint, introTransition, outroTransition. Returns the new ClipZoomResponse.",
+      "description": "Adds a zoom to the footage in the clip's Screen slot at startTimeMs — the screen recording, or b-roll media a layout puts there (the camera is unaffected). Use `manualZoom` with a `focusPoint`, or `trackingZoom` to follow the cursor. Required: id, clipId, durationMs, scale, startTimeMs, type. Optional: focusPoint, introTransition, outroTransition. Returns the new ClipZoomResponse.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/zooms",
       "params": [
@@ -4656,7 +4805,7 @@
           "name": "scale",
           "type": "float",
           "location": "body",
-          "description": "Magnification factor (1 = no zoom, 3.5 = max). Required \u2014 a zoom without a scale cannot be rendered.",
+          "description": "Magnification factor (1 = no zoom, 3.5 = max). Required — a zoom without a scale cannot be rendered.",
           "required": true
         },
         {
@@ -4705,7 +4854,7 @@
     },
     {
       "name": "videos_clips_cut",
-      "description": "Cut one or more time ranges from a clip in a single request. Pass `cuts: [{fromMs, toMs}, ...]` for multiple ranges or the legacy `fromMs`/`toMs` pair for a single range. Overlapping or adjacent ranges are merged into the clip's existing cuts. Zooms, blurs, highlights and overlays (text, images, media, sound effects) placed entirely on footage the cut removes are deleted with it; clearing the cuts later does not bring them back. To clear all cuts, call updateClip with cuts: []. Required: id, clipId. Optional: cuts, fromMs, toMs. Returns the new GetClipResponse.",
+      "description": "Cut one or more time ranges from a clip in a single request. Pass `cuts: [{fromMs, toMs}, ...]` for multiple ranges or the legacy `fromMs`/`toMs` pair for a single range. Overlapping or adjacent ranges are merged into the clip's existing cuts. Zooms, blurs, highlights and overlays (text, images, media, sound effects) placed entirely on footage the cut removes are deleted with it; clearing the cuts later does not bring them back. To clear all cuts, call updateClip with cuts: []. Required: id, clipId. Optional: cuts, fromMs, toMs. Returns the new CutClipResponse.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/cut",
       "params": [
@@ -4745,7 +4894,7 @@
     },
     {
       "name": "videos_clips_cut-by-transcript",
-      "description": "Cut one or more ranges from a clip by referencing word indices in the transcript. The server reads each word's exact `startTimeMs` / `endTimeMs` and merges the resulting cuts \u2014 no padding is applied to word boundaries. Zooms, blurs, highlights and overlays (text, images, media, sound effects) placed entirely on footage the cut removes are deleted with it; clearing the cuts later does not bring them back. Required: id, clipId, wordRanges. Returns the new GetClipResponse.",
+      "description": "Cut one or more ranges from a clip by referencing word indices in the transcript. The server reads each word's exact `startTimeMs` / `endTimeMs` and merges the resulting cuts — no padding is applied to word boundaries. Zooms, blurs, highlights and overlays (text, images, media, sound effects) placed entirely on footage the cut removes are deleted with it; clearing the cuts later does not bring them back. Required: id, clipId, wordRanges. Returns the new CutClipResponse.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/cut-by-transcript",
       "params": [
@@ -4767,7 +4916,7 @@
           "name": "wordRanges",
           "type": "array",
           "location": "body",
-          "description": "Word ranges to cut. Each range's start and end ms are read directly from the transcript \u2014 no padding is applied.",
+          "description": "Word ranges to cut. Each range is cut as deleting those words in the editor's script panel cuts them: from its first word to its last, reaching into the pauses on either side up to 50 ms from the neighbouring words. Then each edge moves up to 200 ms to where the voice track goes quiet: out of a kept word's sound, and back past a scrap of a cut word, breath or click next to it. A sound further away is left and reported in `seams`.",
           "required": true
         }
       ]
@@ -4830,7 +4979,7 @@
     },
     {
       "name": "videos_clips_generate-auto-zooms",
-      "description": "Generates tracking zooms from the mouse clicks in the clip's screen recording \u2014 the API twin of the editor's 'Generate zooms'. Every click opens a zoom window; nearby windows are merged. Requires the clip to contain a screen recording; returns an empty list when it has no usable mouse clicks. Required: id, clipId. Optional: intensity, replaceExisting, scale.",
+      "description": "Generates tracking zooms from the mouse clicks in the clip's screen recording — the API twin of the editor's 'Generate zooms'. Every click opens a zoom window; nearby windows are merged. Requires the clip to contain a screen recording; returns an empty list when it has no usable mouse clicks. Required: id, clipId. Optional: intensity, replaceExisting, scale.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/zooms/auto",
       "params": [
@@ -4934,7 +5083,7 @@
     },
     {
       "name": "videos_clips_get-filters",
-      "description": "Get the editor's Style \u2192 Filters settings for a clip's camera and screen recordings, including presets, sliders and LUTs. Required: id, clipId. Returns the ClipFiltersResponse.",
+      "description": "Get the editor's Style → Filters settings for a clip's camera and screen recordings, including presets, sliders and LUTs. Required: id, clipId. Returns the ClipFiltersResponse.",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/filters",
       "params": [
@@ -4956,7 +5105,7 @@
     },
     {
       "name": "videos_clips_get-silences",
-      "description": "Returns silent ranges in a clip's audio, in ms on the clip's playback timeline (cuts applied) \u2014 pass ranges directly to the cut endpoint. Silences already removed by cuts are not reported. Required: id, clipId. Optional: minDurationMs.",
+      "description": "Returns silent ranges in a clip's audio, in ms on the clip's playback timeline (cuts applied) — pass ranges directly to the cut endpoint. Silences already removed by cuts are not reported. Required: id, clipId. Optional: minDurationMs.",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/silences",
       "params": [
@@ -5084,7 +5233,7 @@
     },
     {
       "name": "videos_clips_get-storyboard",
-      "description": "Returns a signed 4x4 WebP storyboard whose 16 tiles are sampled evenly across the requested window (`durationMs`/16 apart; every 5 seconds for the default 80s window) from a rendered clip, including its layouts, b-roll, zooms, and masks. `startTimeMs` is on the clip's playback timeline (cuts applied). Only `startTimeMs` and `durationMs` control the storyboard; tile count, dimensions, and format are fixed. By default returns a 302 redirect \u2014 set `?response=json` to get `{url, columns, rows, intervalMs}` JSON instead. Required: id, clipId. Optional: startTimeMs, durationMs, response.",
+      "description": "Returns a signed 4x4 WebP storyboard whose 16 tiles are sampled evenly across the requested window (`durationMs`/16 apart; every 5 seconds for the default 80s window) from a rendered clip, including its layouts, b-roll, zooms, and masks. `startTimeMs` is on the clip's playback timeline (cuts applied). Only `startTimeMs` and `durationMs` control the storyboard; tile count, dimensions, and format are fixed. By default returns a 302 redirect — set `?response=json` to get `{url, columns, rows, intervalMs}` JSON instead. Required: id, clipId. Optional: startTimeMs, durationMs, response.",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/storyboard",
       "params": [
@@ -5124,7 +5273,7 @@
     },
     {
       "name": "videos_clips_get-thumbnail",
-      "description": "Returns a signed CDN URL for a still image (jpg/png/webp) or animated preview (gif/mp4) of a clip \u2014 the rendered composite with the clip's layouts, zooms, and masks. By default returns a 302 redirect to the URL \u2014 set `?response=json` to get `{url}` JSON instead. `startTimeMs` is on the clip's playback timeline (cuts applied). `durationMs` only applies to gif/mp4. Required: id, clipId. Optional: format, startTimeMs, durationMs (plus 6 more).",
+      "description": "Returns a signed CDN URL for a still image (jpg/png/webp) or animated preview (gif/mp4) of a clip — the rendered composite with the clip's layouts, zooms, and masks. By default returns a 302 redirect to the URL — set `?response=json` to get `{url}` JSON instead. `startTimeMs` is on the clip's playback timeline (cuts applied). `durationMs` only applies to gif/mp4. Required: id, clipId. Optional: format, startTimeMs, durationMs (plus 6 more).",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/thumbnail",
       "params": [
@@ -5152,7 +5301,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "query",
-          "description": "Frame offset in ms on the playback timeline (cuts applied) \u2014 clip-relative for the clip..."
+          "description": "Frame offset in ms on the playback timeline (cuts applied) — clip-relative for the clip..."
         },
         {
           "name": "durationMs",
@@ -5200,7 +5349,7 @@
     },
     {
       "name": "videos_clips_get-transcript",
-      "description": "Returns the words spoken in a clip with cuts applied \u2014 what viewers actually hear. Times are in ms relative to the clip's playback start. Word indices are stable identifiers for cut-by-transcript; they don't shift when cuts change. Pass `startTimeMs`/`endTimeMs` to read a long clip in windows; a word belongs to the window its start time falls in. Pass `view=text` for every word with its index as plain text, one sentence per line, about a seventh of the size: read a whole long clip that way (to find retakes, repeats or where something is said), then the words view for a stretch where you need exact times. `view=sentences` gives one row per sentence instead. Pass `includeCut=true` to also get the words cuts removed, with their times in the source recording. Answers 503 while a clip that was just recorded is still being transcribed; retry after about 30 seconds. Required: id, clipId. Optional: startTimeMs, endTimeMs, view (plus 1 more).",
+      "description": "Returns the words spoken in a clip with cuts applied — what viewers actually hear. Times are in ms relative to the clip's playback start. Word indices are stable identifiers for cut-by-transcript; they don't shift when cuts change. Pass `startTimeMs`/`endTimeMs` to read a long clip in windows; a word belongs to the window its start time falls in. Pass `view=text` for every word with its index as plain text, one sentence per line, about a seventh of the size: read a whole long clip that way (to find retakes, repeats or where something is said), then the words view for a stretch where you need exact times. `view=sentences` gives one row per sentence instead. Pass `includeCut=true` to also get the words cuts removed, with their times in the source recording. Answers 503 while a clip that was just recorded is still being transcribed; retry after about 30 seconds. Pass `languageCode` to read a translated subtitle track instead; its words have their own indices. Required: id, clipId. Optional: startTimeMs, endTimeMs, view (plus 2 more).",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/transcript",
       "params": [
@@ -5240,7 +5389,13 @@
           "name": "includeCut",
           "type": "string",
           "location": "query",
-          "description": "`true`: also return the words that cuts removed, each marked `cut`, with every word's times in the clip's source recording (`sourceStartTimeMs`/`sourceEndTimeMs`). Use it to find footage the cuts took out, such as a retake, without undoing the cuts. Kept words still carry their playback `startTimeMs`/`endTimeMs`. `startTimeMs`/`endTimeMs` filter on the source times. Words view only."
+          "description": "`true`: also return the words that cuts removed, each marked `cut`, with every word's times in the clip's source recording (`sourceStartTimeMs`/`sourceEndTimeMs`). Use it to find footage the cuts took out, such as a retake, without undoing the cuts. Kept words still carry their playback `startTimeMs`/`endTimeMs`. `startTimeMs`/`endTimeMs` filter on the source times. Works with every view. In `view=text` and `view=sentences`, sentence times are source times and each cut word is written `~word~` (`12:~word~` in the text view); a sentence whose every word was cut is marked `cut`."
+        },
+        {
+          "name": "languageCode",
+          "type": "string",
+          "location": "query",
+          "description": "Return this translated subtitle track instead of the spoken words, e.g. `es`. Its word indices address the same track in the word-edit request."
         }
       ]
     },
@@ -5395,7 +5550,7 @@
     },
     {
       "name": "videos_clips_list-mouse-events",
-      "description": "Returns the cursor path and clicks recorded with the clip's screen recording, mapped onto the clip's playback timeline (cuts applied). Positions are percentages of the screen recording's dimensions \u2014 the same coordinate space as zoom focus points. Events during cut-out footage are dropped, and move events are sampled (default one per 100ms, `intervalMs=0` for every event). Use `types=clicks` to return only clicks. Returns an empty list when the recording has no mouse data (camera-only clips, uploads, older recorder versions). Pass `startTimeMs`/`endTimeMs` to read a long recording in windows; a window returns the same events the whole-clip response has in that range. Required: id, clipId. Optional: startTimeMs, endTimeMs, intervalMs (plus 1 more).",
+      "description": "Returns the cursor path and clicks recorded with the clip's screen recording, mapped onto the clip's playback timeline (cuts applied). Positions are percentages of the screen recording's dimensions — the same coordinate space as zoom focus points. Events during cut-out footage are dropped, and move events are sampled (default one per 100ms, `intervalMs=0` for every event). Use `types=clicks` to return only clicks. Returns an empty list when the recording has no mouse data (camera-only clips, uploads, older recorder versions). Pass `startTimeMs`/`endTimeMs` to read a long recording in windows; a window returns the same events the whole-clip response has in that range. Required: id, clipId. Optional: startTimeMs, endTimeMs, intervalMs (plus 1 more).",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/mouse-events",
       "params": [
@@ -5429,13 +5584,13 @@
           "name": "intervalMs",
           "type": "int",
           "location": "query",
-          "description": "Thin move events to at most one per this many ms of playback \u2014 clicks are always kept. Defaults to 100. Pass 0 for every recorded event (can be tens of thousands on long recordings)."
+          "description": "Thin move events to at most one per this many ms of playback — clicks are always kept. Defaults to 100. Pass 0 for every recorded event (can be tens of thousands on long recordings)."
         },
         {
           "name": "types",
           "type": "string",
           "location": "query",
-          "description": "Comma-separated event kinds to return: clicks, moves. Default: both. Use types=clicks for the positions where a mouse button went down \u2014 one event per press, not one per sample of a held button."
+          "description": "Comma-separated event kinds to return: clicks, moves. Default: both. Use types=clicks for the positions where a mouse button went down — one event per press, not one per sample of a held button."
         }
       ]
     },
@@ -5463,7 +5618,7 @@
     },
     {
       "name": "videos_clips_list-shape-overlays",
-      "description": "Returns the shape overlays (squares, circles, stars\u2026) on a clip. Required: id, clipId.",
+      "description": "Returns the shape overlays (squares, circles, stars…) on a clip. Required: id, clipId.",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/shape-overlays",
       "params": [
@@ -5602,7 +5757,7 @@
     },
     {
       "name": "videos_clips_remove-fillers",
-      "description": "Detects filler words ('um', 'uh', 'hmm', etc.) and adds cuts that bracket each filler. New cuts are merged with any existing cuts. Returns the updated clip. Required: id, clipId.",
+      "description": "Detects filler words ('um', 'uh', 'hmm', etc.) and adds cuts that bracket each filler. A filler said straight into the words beside it, with no pause on one side, is left in, because cutting it would join those words mid-voice. New cuts are merged with any existing cuts. Returns the updated clip. Required: id, clipId.",
       "method": "POST",
       "path": "/v1/videos/{id}/clips/{clipId}/remove-fillers",
       "params": [
@@ -5914,7 +6069,7 @@
           "wire_name": "camera.exposure",
           "type": "float",
           "location": "body",
-          "description": "Brightness; \u00b11 is two stops. Zero is unchanged."
+          "description": "Brightness; ±1 is two stops. Zero is unchanged."
         },
         {
           "name": "camera-lut-id",
@@ -5971,7 +6126,7 @@
           "wire_name": "screen.exposure",
           "type": "float",
           "location": "body",
-          "description": "Brightness; \u00b11 is two stops. Zero is unchanged."
+          "description": "Brightness; ±1 is two stops. Zero is unchanged."
         },
         {
           "name": "screen-lut-id",
@@ -6049,7 +6204,7 @@
     },
     {
       "name": "videos_clips_update",
-      "description": "Update a clip's name, ordering, cuts, background, transition, audio, or frame styling (corner rounding and border style). At least one field must be provided. Required: id, clipId. Optional: animatedCursor, background, borderStyle (plus 12 more). Returns the updated GetClipResponse.",
+      "description": "Update a clip's name, ordering, cuts, background, transition, audio, or frame styling (corner rounding and border style). At least one field must be provided. Required: id, clipId. Optional: animatedCursor, background, borderStyle (plus 13 more). Returns the updated GetClipResponse.",
       "method": "PATCH",
       "path": "/v1/videos/{id}/clips/{clipId}",
       "params": [
@@ -6148,7 +6303,7 @@
           "name": "borderStyle",
           "type": "string",
           "location": "body",
-          "description": "Border and shadow around the clip's frames \u2014 the editor Style panel's Border style. `solid-shadow-left` and `solid-shadow-right` are the solid shadow and its direction; `snake` and `glass` (a liquid glass rim) keep the clip's current settings for that style, else the editor's default. Applies to this clip only, across all of its layouts."
+          "description": "Border and shadow around the clip's frames — the editor Style panel's Border style. `solid-shadow-left` and `solid-shadow-right` are the solid shadow and its direction; `snake` and `glass` (a liquid glass rim) keep the clip's current settings for that style, else the editor's default. Applies to this clip only, across all of its layouts."
         },
         {
           "name": "camera-crop-bottom",
@@ -6202,7 +6357,7 @@
           "name": "corners",
           "type": "string",
           "location": "body",
-          "description": "Corner rounding of the clip's frames (screen and camera) \u2014 the editor Style panel's Shape: `none` (square), `regular` (rounded) or `squircle` (very rounded). Applies to this clip only, like the editor's 'Apply to this clip only', across all of its layouts. A circle camera stays a circle."
+          "description": "Corner rounding of the clip's frames (screen and camera) — the editor Style panel's Shape: `none` (square), `regular` (rounded) or `squircle` (very rounded). Applies to this clip only, like the editor's 'Apply to this clip only', across all of its layouts. A circle camera stays a circle."
         },
         {
           "name": "cuts",
@@ -6239,6 +6394,12 @@
           "type": "int",
           "location": "body",
           "description": "New position of the clip within the video"
+        },
+        {
+          "name": "removeScreenBackgroundColor",
+          "type": "string",
+          "location": "body",
+          "description": "A #RRGGBB colour to make see-through in this clip's screen recording or uploaded video, so ink written on a plain canvas floats over whatever is behind it: '#000000' for a tablet's notes app in dark mode, '#FFFFFF' for a whiteboard. Pass null to turn it off. Returns 400 when the clip has no screen recording or uploaded video."
         },
         {
           "name": "studioSound",
@@ -6347,7 +6508,7 @@
     },
     {
       "name": "videos_clips_update-highlight",
-      "description": "Update a highlight mask's timing, position, or size. Only the fields you send are changed. Required: id, clipId, maskId. Optional: dimensions, durationMs, intensity (plus 3 more). Returns the updated ClipMaskResponse.",
+      "description": "Update a highlight mask's timing, position, or size. Only the fields you send are changed. Required: id, clipId, maskId. Optional: cornerRadius, corners, dimensions (plus 5 more). Returns the updated ClipMaskResponse.",
       "method": "PATCH",
       "path": "/v1/videos/{id}/clips/{clipId}/highlights/{maskId}",
       "params": [
@@ -6371,6 +6532,18 @@
           "location": "path",
           "description": "Mask ID",
           "required": true
+        },
+        {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "Corner radius from 0 to 64, in the clip's corner units (`regular` is the video's corner radius, 16 by default, and `squircle` twice that). Overrides the `corners` preset's radius, so it needs `corners` regular or squircle (in the request or already set); setting `corners` without it goes back to the preset's radius. Absent when the preset's radius applies."
+        },
+        {
+          "name": "corners",
+          "type": "string",
+          "location": "body",
+          "description": "How the highlighted area's corners are rounded. `auto` (the default) follows the clip's `corners`; the others override it for this highlight. Highlights only."
         },
         {
           "name": "dimensions-height-pct",
@@ -6461,7 +6634,7 @@
           "name": "cameraStyle",
           "type": "string",
           "location": "body",
-          "description": "The camera's frame shape, as the editor's Camera style picker sets it, overriding the named layout's own: `circle`, `square`, `portrait`, `none` (a rectangle in the camera slot's aspect, rounded by the clip's `corners`, e.g. a squircle when corners are `squircle`), `cutout` (the presenter cut out of the camera feed with no frame or room, in the layout's camera position \u2014 e.g. `camera-bubble` with `style: full` and `position: bottom-left` for a full-screen recording with a cut-out presenter in the corner; it switches pop-out off), `blob` or `blob-outline`. It shapes the camera bubble and the pop-out frame. Null clears it so the layout's own shape applies; omitted leaves it as it is. Needs a camera recording and a named layout that frames the camera (not cut-out, screen-only or custom; on a custom layout set `presentation.shape`). On the base layout it is accepted without `layout`."
+          "description": "The camera's frame shape, as the editor's Camera style picker sets it, overriding the named layout's own: `circle`, `square`, `portrait`, `none` (a rectangle in the camera slot's aspect, rounded by the clip's `corners`, e.g. a squircle when corners are `squircle`), `cutout` (the presenter cut out of the camera feed with no frame or room, in the layout's camera position — e.g. `camera-bubble` with `style: full` and `position: bottom-left` for a full-screen recording with a cut-out presenter in the corner; it switches pop-out off), `blob` or `blob-outline`. It shapes the camera bubble and the pop-out frame. Null clears it so the layout's own shape applies; omitted leaves it as it is. Needs a camera recording and a named layout that frames the camera (not cut-out, screen-only or custom; on a custom layout set `presentation.shape`). On the base layout it is accepted without `layout`."
         },
         {
           "name": "crop-bottom",
@@ -6518,7 +6691,7 @@
           "wire_name": "popOut.amount",
           "type": "float",
           "location": "body",
-          "description": "How far the frame shrinks below the presenter, as a fraction of the camera slot (0\u20130.5). Defaults to 0.22."
+          "description": "How far the frame shrinks below the presenter, as a fraction of the camera slot (0–0.5). Defaults to 0.22."
         },
         {
           "name": "pop-out-background",
@@ -6546,7 +6719,7 @@
           "wire_name": "popOut.outlineWidth",
           "type": "float",
           "location": "body",
-          "description": "Outline around the frame as a fraction of its width (0\u20130.05); 0 draws none. Defaults to 0."
+          "description": "Outline around the frame as a fraction of its width (0–0.05); 0 draws none. Defaults to 0."
         },
         {
           "name": "startTimeMs",
@@ -6964,7 +7137,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same..."
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same..."
         },
         {
           "name": "transition",
@@ -6982,7 +7155,7 @@
     },
     {
       "name": "videos_clips_update-shape-overlay",
-      "description": "Update a shape overlay's outline, fill, corners, border, shadow, timing, position, size, animation, depth or stacking order. Only the fields you send are changed. Required: id, clipId, shapeOverlayId. Optional: animation, border, corners (plus 12 more). Returns the updated ClipShapeOverlayResponse.",
+      "description": "Update a shape overlay's outline, fill, corners, border, shadow, timing, position, size, animation, depth or stacking order. Only the fields you send are changed. Required: id, clipId, shapeOverlayId. Optional: animation, border, cornerRadius (plus 13 more). Returns the updated ClipShapeOverlayResponse.",
       "method": "PATCH",
       "path": "/v1/videos/{id}/clips/{clipId}/shape-overlays/{shapeOverlayId}",
       "params": [
@@ -7339,6 +7512,12 @@
           "required": true
         },
         {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "The corners' own radius in story pixels, or null for their preset's."
+        },
+        {
           "name": "corners",
           "type": "string",
           "location": "body",
@@ -7453,7 +7632,7 @@
           "name": "path",
           "type": "string",
           "location": "body",
-          "description": "A custom outline as SVG path data (`d`) in a 0\u2013100 box; it stretches with the overlay box. Sending it makes the shape a `path`. Closed subpaths (ending in Z) are filled; an open path shows only its `border`, drawn centred on the line."
+          "description": "A custom outline as SVG path data (`d`) in a 0–100 box; it stretches with the overlay box. Sending it makes the shape a `path`. Closed subpaths (ending in Z) are filled; an open path shows only its `border`, drawn centred on the line."
         },
         {
           "name": "point-x-pct",
@@ -7546,7 +7725,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same..."
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same..."
         },
         {
           "name": "volume",
@@ -7558,7 +7737,7 @@
     },
     {
       "name": "videos_clips_update-text-overlay",
-      "description": "Update a text overlay's copy, font, color, timing, position, or dimensions. Only the fields you send are changed. Required: id, clipId, textOverlayId. Optional: animation, background, backgroundPadding (plus 21 more). Returns the updated ClipTextOverlayResponse.",
+      "description": "Update a text overlay's copy, font, color, timing, position, or dimensions. Only the fields you send are changed. Required: id, clipId, textOverlayId. Optional: animation, background, backgroundPadding (plus 23 more). Returns the updated ClipTextOverlayResponse.",
       "method": "PATCH",
       "path": "/v1/videos/{id}/clips/{clipId}/text-overlays/{textOverlayId}",
       "params": [
@@ -7933,6 +8112,12 @@
           "description": "Hex color in #RRGGBB or #RRGGBBAA form. Responses use uppercase #RRGGBBAA."
         },
         {
+          "name": "cornerRadius",
+          "type": "float",
+          "location": "body",
+          "description": "The background's own corner radius in story pixels, or null for its shape's."
+        },
+        {
           "name": "depth",
           "type": "string",
           "location": "body",
@@ -7970,7 +8155,7 @@
           "name": "fontFamily",
           "type": "string",
           "location": "body",
-          "description": "One of Tella's catalog font families \u2014 the same list the editor's font picker offers."
+          "description": "One of Tella's catalog font families — the same list the editor's font picker offers."
         },
         {
           "name": "fontId",
@@ -8001,6 +8186,12 @@
           "type": "float",
           "location": "body",
           "description": "Tracking: space between letters, as a fraction of the font size (-0.05 at an 80px font pulls letters 4px closer; 0.1 spreads them 8px apart). Negative tightens; 0 is the font's own spacing."
+        },
+        {
+          "name": "lineHeight",
+          "type": "float",
+          "location": "body",
+          "description": "Distance between baselines, as a multiple of the font size (1.5 at an 80px font puts lines 120px apart). 1.2 is the standard spacing."
         },
         {
           "name": "outline",
@@ -8040,7 +8231,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "body",
-          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) \u2014 the same..."
+          "description": "Start time. Milliseconds on the clip playback timeline (with cuts applied) — the same..."
         },
         {
           "name": "text",
@@ -8070,7 +8261,7 @@
     },
     {
       "name": "videos_clips_update-transcript-words",
-      "description": "Correct what a clip's transcript says, one or more words at a time (at most 100 per request). Each edit addresses a word by its transcript `index` and sets either `text` (the corrected wording, which also unhides the word) or `hidden` (whether the word appears in captions and subtitles). Edits change the transcript, captions and subtitles only \u2014 never the audio or the clip's timing; use cut-by-transcript to remove spoken words from the video. Visibility and wording are independent: hiding a word preserves any correction made to it. The whole batch is applied atomically as a single transaction, so a request never changes only some of its words. A `500` does not by itself mean nothing changed \u2014 the words can land and a later step of the commit still fail \u2014 so treat the outcome as either fully applied or not applied at all. Every edit assigns a word outright, so re-sending the identical request is safe and settles it. Required: id, clipId, words. Returns array of TranscriptWord.",
+      "description": "Correct what a clip's transcript says, one or more words at a time (at most 100 per request). Each edit addresses a word by its transcript `index` and sets either `text` (the corrected wording, which also unhides the word) or `hidden` (whether the word appears in captions and subtitles). Edits change the transcript, captions and subtitles only — never the audio or the clip's timing; use cut-by-transcript to remove spoken words from the video. Visibility and wording are independent: hiding a word preserves any correction made to it. Pass `languageCode` to correct a translated subtitle track instead, with indices from the transcript read with the same `languageCode`. The whole batch is applied atomically as a single transaction, so a request never changes only some of its words. A `500` does not by itself mean nothing changed — the words can land and a later step of the commit still fail — so treat the outcome as either fully applied or not applied at all. Every edit assigns a word outright, so re-sending the identical request is safe and settles it. Required: id, clipId, words. Optional: languageCode, translationVersion. Returns array of TranscriptWord.",
       "method": "PATCH",
       "path": "/v1/videos/{id}/clips/{clipId}/transcript/words",
       "params": [
@@ -8087,6 +8278,18 @@
           "location": "path",
           "description": "Clip identifier",
           "required": true
+        },
+        {
+          "name": "languageCode",
+          "type": "string",
+          "location": "body",
+          "description": "Edit this translated subtitle track instead of the spoken words, using indices from the transcript read with the same `languageCode`. The language must have finished translating. Translated words take `text` and `hidden` only, at most 99 per request."
+        },
+        {
+          "name": "translationVersion",
+          "type": "string",
+          "location": "body",
+          "description": "Required with `languageCode`: the `translationVersion` the transcript read returned. If the language was translated again since, the edit is refused with a 409 and nothing is applied: read the transcript again for its new indices and version."
         },
         {
           "name": "words",
@@ -8310,7 +8513,7 @@
     },
     {
       "name": "videos_exports_video",
-      "description": "Starts an export of the specified video. Export processing is asynchronous: poll GET /v1/videos/{id}/exports/{exportId} for status and a download URL, or listen for the export.ready webhook. Creators and editors can always export. Viewers can only start an export if the video's download settings allow it: `video` and `clips` granularity require downloads to be enabled; `tracks` and `raw` require both downloads and raw downloads to be enabled. Required: id. Optional: fps, granularity, resolution (plus 2 more). Returns the new ExportVideoResponse.",
+      "description": "Starts an export of the specified video. Export processing is asynchronous: poll GET /v1/videos/{id}/exports/{exportId} for status and a download URL, or listen for the export.ready webhook. Creators and editors can always export. Viewers can only start an export if the video's download settings allow it: `video` and `clips` granularity require downloads to be enabled; `tracks` and `raw` require both downloads and raw downloads to be enabled. While a recording in the video is still uploading or converting, the export can't start and returns `503` saying so: wait about a minute and try again. A video that can't be exported at all, such as one with no clips, returns `400` with the reason. Required: id. Optional: fps, granularity, resolution (plus 3 more).",
       "method": "POST",
       "path": "/v1/videos/{id}/exports",
       "params": [
@@ -8344,6 +8547,12 @@
           "type": "string",
           "location": "body",
           "description": "Playback speed multiplier. Any speed other than 1 requires the video creator's paid plan and is not available during a free trial."
+        },
+        {
+          "name": "speedUpMusic",
+          "type": "bool",
+          "location": "body",
+          "description": "Play background music at the export's speed too. By default a sped-up or slowed-down export keeps its music at 1x."
         },
         {
           "name": "subtitles",
@@ -8413,7 +8622,7 @@
     },
     {
       "name": "videos_publish_video",
-      "description": "Posts the video to one of your connected social accounts: YouTube, YouTube Shorts, LinkedIn, X, Instagram (post, reel or story) or Facebook (post or story). This posts under your own account, so check the destination, text and privacy before calling it. It uploads an export with the `export` settings, reusing a finished or running one or starting one, so there is no need to export first. The account must already be connected in Tella (Settings \u2192 Connections, or Share \u2192 Publish in the editor); a 403 means it isn't, or that the plan doesn't include the export's resolution or frame rate. With several accounts connected for a destination, pass `accountId` from GET /v1/social-accounts; without it the oldest connected one posts. To post to several accounts, call once per account. TikTok can only be published from the Tella app, because TikTok requires its consent form. Returns 202 with a `queued` publication, which stays `queued` while the export renders; poll GET /v1/videos/{id}/publish for the result. To post later, pass `scheduledAt`: the publication stays `queued` with that `scheduledAt` until then, and DELETE /v1/videos/{id}/publish cancels it before it goes out. One publish per destination and account runs at a time. Requires edit access to the video. Required: id, destination, title. Optional: accountId, description, export (plus 3 more).",
+      "description": "Posts the video to one of your connected social accounts: YouTube, YouTube Shorts, LinkedIn, X, Instagram (post, reel or story) or Facebook (post or story). This posts under your own account, so check the destination, text and privacy before calling it. It uploads an export with the `export` settings, reusing a finished or running one or starting one, so there is no need to export first. The account must already be connected in Tella (Settings → Connections, or Share → Publish in the editor); a 403 means it isn't, or that the plan doesn't include the export's resolution or frame rate. With several accounts connected for a destination, pass `accountId` from GET /v1/social-accounts; without it the oldest connected one posts. To post to several accounts, call once per account. TikTok can only be published from the Tella app, because TikTok requires its consent form. Returns 202 with a `queued` publication, which stays `queued` while the export renders; poll GET /v1/videos/{id}/publish for the result. To post later, pass `scheduledAt`: the publication stays `queued` with that `scheduledAt` until then, and DELETE /v1/videos/{id}/publish cancels it before it goes out. One publish per destination and account runs at a time. Requires edit access to the video. Required: id, destination, title. Optional: accountId, description, export (plus 6 more).",
       "method": "POST",
       "path": "/v1/videos/{id}/publish",
       "params": [
@@ -8434,13 +8643,13 @@
           "name": "description",
           "type": "string",
           "location": "body",
-          "description": "YouTube description, or the post text on LinkedIn, X, Instagram and Facebook."
+          "description": "YouTube description, or the post text on LinkedIn, X, Instagram and Facebook. An X post (this, or the title when this is empty) takes at most 280 characters, or 25,000 from a Premium or verified account; a link counts as 23."
         },
         {
           "name": "destination",
           "type": "string",
           "location": "body",
-          "description": "Where to post. YouTube Shorts must be vertical or square and at most 3 minutes; Facebook Stories vertical and at most 60 seconds; Facebook Reels vertical and at most 90 seconds; Instagram Stories at most 60 seconds and 100 MB; Instagram posts and reels at most 15 minutes and 300 MB; no Instagram destination takes a 4K export; LinkedIn at most 30 minutes and 500 MB. Instagram, Facebook Stories and Reels and LinkedIn need at least 3 seconds. YouTube takes at most 15 minutes from a channel that isn't verified; X at most 20 minutes, or 125 with Premium or a checkmark. Stories show no text. The Facebook and Instagram destinations publish through one Facebook connection.",
+          "description": "Where to post. YouTube Shorts must be vertical or square and at most 3 minutes; Facebook Stories vertical and at most 60 seconds; Facebook Reels vertical and at most 90 seconds; Instagram Stories at most 60 seconds and 100 MB; Instagram posts and reels at most 15 minutes and 300 MB; Instagram destinations get an HD export when 4K is asked for; LinkedIn at most 30 minutes and 500 MB. Instagram, Facebook Stories and Reels and LinkedIn need at least 3 seconds. YouTube takes at most 15 minutes from a channel that isn't verified; X at most 20 minutes, or 125 with Premium or a checkmark. Stories show no text. The Facebook and Instagram destinations publish through one Facebook connection.",
           "required": true
         },
         {
@@ -8465,6 +8674,13 @@
           "description": "Speed"
         },
         {
+          "name": "export-speed-up-music",
+          "wire_name": "export.speedUpMusic",
+          "type": "bool",
+          "location": "body",
+          "description": "Speed up music"
+        },
+        {
           "name": "export-subtitles",
           "wire_name": "export.subtitles",
           "type": "bool",
@@ -8472,10 +8688,22 @@
           "description": "Subtitles"
         },
         {
+          "name": "facebookPageId",
+          "type": "string",
+          "location": "body",
+          "description": "Facebook posts, stories and reels: which Page to post to, from the account's `pages` in GET /v1/social-accounts. Defaults to the default Page set in Settings → Connections, else the first Page the account manages."
+        },
+        {
+          "name": "instagramAccountId",
+          "type": "string",
+          "location": "body",
+          "description": "Instagram destinations: which Instagram account to post to, from `pages[].instagramAccount` in GET /v1/social-accounts. Defaults to the default Instagram account set in Settings → Connections, else the first one linked to a Page."
+        },
+        {
           "name": "privacy",
           "type": "string",
           "location": "body",
-          "description": "YouTube: private (default), unlisted or public. LinkedIn: private (connections only, default) or public. Facebook posts: private (only people who manage the Page, default), unlisted (anyone with the link) or public. Facebook posts, stories and reels go to the default Page set in Settings \u2192 Connections, else the first Page the account manages. Instagram destinations likewise go to the default Instagram account. Every other destination: public only."
+          "description": "YouTube: private (default), unlisted or public. LinkedIn: private (connections only, default) or public. Facebook posts: private (only people who manage the Page, default), unlisted (anyone with the link) or public. Every other destination: public only."
         },
         {
           "name": "scheduledAt",
@@ -8487,8 +8715,14 @@
           "name": "title",
           "type": "string",
           "location": "body",
-          "description": "Video title on YouTube. On LinkedIn, X, Instagram and Facebook it is the post text when description is empty.",
+          "description": "Video title on YouTube. On LinkedIn, X, Instagram and Facebook it is the post text when description is empty. Facebook posts and reels take titles of at most 255 characters.",
           "required": true
+        },
+        {
+          "name": "trialReel",
+          "type": "string",
+          "location": "body",
+          "description": "Instagram Reels only: share it as a trial reel, shown to people who don't follow the account first. manual: it stays a trial until the user shares it with followers in the Instagram app. performance: Instagram shares it with followers if it performs well. Omit for an ordinary reel."
         },
         {
           "name": "uploadCaptions",
@@ -8500,7 +8734,7 @@
     },
     {
       "name": "videos_recording-link_get",
-      "description": "A link the user opens to record a new clip, added at the end of the video. It opens the user's own recorder: the browser, or the Tella Mac or Windows app when they record there. A browser recording ends on a page that sends them back to the agent. The user must be signed in to Tella. To record into a new video, create an empty one first. Requires edit access. Required: id. Returns the new RecordingLink.",
+      "description": "A link the user opens to record a new clip, added at the end of the video. It opens the user's own recorder: the browser, or the Tella Mac or Windows app when they record there. A browser recording ends on a page that sends them back to the agent. The user must be signed in to Tella. To record into a new video, create an empty one first. Requires edit access. Required: id. Optional: destination. Returns the new RecordingLink.",
       "method": "POST",
       "path": "/v1/videos/{id}/recording-link",
       "params": [
@@ -8510,12 +8744,18 @@
           "location": "path",
           "description": "Unique video identifier",
           "required": true
+        },
+        {
+          "name": "destination",
+          "type": "string",
+          "location": "body",
+          "description": "`timeline` (default) adds the clip at the end of the video. `library` keeps it in the video's media library, off the timeline, listed as `clip` items of `GET /v1/library?scope=video` and placed with `POST /v1/videos/{id}/clips/{clipId}/place`."
         }
       ]
     },
     {
       "name": "videos_storyboard_get-video",
-      "description": "Returns a signed 4x4 WebP storyboard whose 16 tiles are sampled evenly across the requested window (`durationMs`/16 apart; every 5 seconds for the default 80s window) on the video's playback timeline (cuts applied, cumulative across clips). Only `startTimeMs` and `durationMs` control the storyboard; tile count, dimensions, and format are fixed. By default returns a 302 redirect \u2014 set `?response=json` to get `{url, columns, rows, intervalMs}` JSON instead. Required: id. Optional: startTimeMs, durationMs, response.",
+      "description": "Returns a signed 4x4 WebP storyboard whose 16 tiles are sampled evenly across the requested window (`durationMs`/16 apart; every 5 seconds for the default 80s window) on the video's playback timeline (cuts applied, cumulative across clips). Only `startTimeMs` and `durationMs` control the storyboard; tile count, dimensions, and format are fixed. By default returns a 302 redirect — set `?response=json` to get `{url, columns, rows, intervalMs}` JSON instead. Required: id. Optional: startTimeMs, durationMs, response.",
       "method": "GET",
       "path": "/v1/videos/{id}/storyboard",
       "params": [
@@ -8629,7 +8869,7 @@
     },
     {
       "name": "videos_thumbnail_get-video",
-      "description": "Returns a signed CDN URL for a still image (jpg/png/webp) or animated preview (gif/mp4) of a video at a time on the video's playback timeline (cuts applied, cumulative across clips). By default returns a 302 redirect \u2014 set `?response=json` to get `{url}` JSON instead. Required: id. Optional: format, startTimeMs, durationMs (plus 6 more).",
+      "description": "Returns a signed CDN URL for a still image (jpg/png/webp) or animated preview (gif/mp4) of a video at a time on the video's playback timeline (cuts applied, cumulative across clips). By default returns a 302 redirect — set `?response=json` to get `{url}` JSON instead. Required: id. Optional: format, startTimeMs, durationMs (plus 6 more).",
       "method": "GET",
       "path": "/v1/videos/{id}/thumbnail",
       "params": [
@@ -8650,7 +8890,7 @@
           "name": "startTimeMs",
           "type": "int",
           "location": "query",
-          "description": "Frame offset in ms on the playback timeline (cuts applied) \u2014 clip-relative for the clip..."
+          "description": "Frame offset in ms on the playback timeline (cuts applied) — clip-relative for the clip..."
         },
         {
           "name": "durationMs",
@@ -8713,7 +8953,7 @@
     },
     {
       "name": "videos_thumbnail_set-video",
-      "description": "Sets the video's thumbnail from either an uploaded image or a frame of the video itself. Provide exactly one of `sourceId` (an image source from `POST /v1/sources` with `kind: 'image'` \u2014 upload the image bytes to its `uploadUrl` first) or `inpointMs` (a time on the video's playback timeline). Setting one mode clears the other. Required: id. Optional: inpointMs, sourceId. Returns the updated SetVideoThumbnailResponse.",
+      "description": "Sets the video's thumbnail from either an uploaded image or a frame of the video itself. Provide exactly one of `sourceId` (an image source from `POST /v1/sources` with `kind: 'image'` — upload the image bytes to its `uploadUrl` first) or `inpointMs` (a time on the video's playback timeline). Setting one mode clears the other. Required: id. Optional: inpointMs, sourceId. Returns the updated SetVideoThumbnailResponse.",
       "method": "PUT",
       "path": "/v1/videos/{id}/thumbnail",
       "params": [
@@ -8907,7 +9147,7 @@
     },
     {
       "name": "videos_clips_get-cut-transcript",
-      "description": "Returns the words spoken in a clip with cuts applied \u2014 what viewers actually hear. Times are in ms relative to the clip's playback start. Required: id, clipId.",
+      "description": "Returns the words spoken in a clip with cuts applied — what viewers actually hear. Times are in ms relative to the clip's playback start. Required: id, clipId.",
       "method": "GET",
       "path": "/v1/videos/{id}/clips/{clipId}/transcript",
       "params": [
@@ -8953,6 +9193,916 @@
           "location": "query",
           "description": "Must be true: returns every recorded word, with removed words marked cut and source times.",
           "required": true
+        }
+      ]
+    },
+    {
+      "name": "account_get-video-defaults",
+      "description": "What your new videos start with: the share page settings (captions, view count, comments, reactions, transcript, document generation, downloads, copy link button, playback speed) and what runs on each new recording (auto titles, descriptions and chapters, auto zooms and automated editing). These are Settings → Preferences → Sharing and Recording, stored for you rather than the workspace. The share page settings apply to videos created afterwards, and the recording settings to every recording that finishes afterwards, including a clip recorded onto an existing video through a recording link. Returns the VideoDefaults.",
+      "method": "GET",
+      "path": "/v1/account/video-defaults",
+      "params": []
+    },
+    {
+      "name": "account_request-workspace-membership",
+      "description": "For a workspace viewer: ask the workspace owners to make you a member, so you can create and edit videos. Viewers can only read and export; their other writes answer 403. The owners get an email and approve the request in Settings > Members. Asking again while a request is pending doesn't email them again. Members and owners get 400. Returns the new MembershipRequest.",
+      "method": "POST",
+      "path": "/v1/account/membership-request",
+      "params": []
+    },
+    {
+      "name": "account_update-video-defaults",
+      "description": "Changes what your new videos start with. Send only the settings to change; `automatedEditing` and its `agent` are merged field by field. Existing videos keep their share page settings: change those with PATCH /v1/videos/{id}. Recording settings apply to every recording that finishes afterwards, including a clip recorded onto an existing video. The automated editing agent runs unattended on every new recording and uses AI credits. Returns every default after the change. Optional: autoApplyZooms, autoGenerateChapters, autoGenerateDescriptions (plus 13 more).",
+      "method": "PATCH",
+      "path": "/v1/account/video-defaults",
+      "params": [
+        {
+          "name": "autoApplyZooms",
+          "type": "bool",
+          "location": "body",
+          "description": "Add zooms where you click in each new screen recording"
+        },
+        {
+          "name": "autoGenerateChapters",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate chapters for each new recording"
+        },
+        {
+          "name": "autoGenerateDescriptions",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate a description for each new recording"
+        },
+        {
+          "name": "autoGenerateTitles",
+          "type": "bool",
+          "location": "body",
+          "description": "Generate a title for each new recording"
+        },
+        {
+          "name": "automated-editing-agent-enabled",
+          "wire_name": "automatedEditing.agent.enabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Run an editor agent turn on each new recording, after the instant steps. Uses AI credits."
+        },
+        {
+          "name": "automated-editing-agent-prompt",
+          "wire_name": "automatedEditing.agent.prompt",
+          "type": "string",
+          "location": "body",
+          "description": "What the agent is asked to do with each new recording."
+        },
+        {
+          "name": "automated-editing-agent-skills",
+          "wire_name": "automatedEditing.agent.skills",
+          "type": "array",
+          "location": "body",
+          "description": "Skills the agent loads; replaces the current list."
+        },
+        {
+          "name": "automated-editing-remove-fillers",
+          "wire_name": "automatedEditing.removeFillers",
+          "type": "bool",
+          "location": "body",
+          "description": "Cut ums, uhs and other filler words"
+        },
+        {
+          "name": "automated-editing-remove-silences",
+          "wire_name": "automatedEditing.removeSilences",
+          "type": "string",
+          "location": "body",
+          "description": "Cut the pauses, and how tightly"
+        },
+        {
+          "name": "autoplayEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Start playing, muted, when a new video's share page opens. Turn off to open new videos paused so the first play has sound."
+        },
+        {
+          "name": "captionsDefaultEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Show subtitles to viewers by default"
+        },
+        {
+          "name": "commentsEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow comments"
+        },
+        {
+          "name": "copyLinkEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Show the copy link button on the share page"
+        },
+        {
+          "name": "defaultPlaybackRate",
+          "type": "string",
+          "location": "body",
+          "description": "Speed the share page's player starts at; viewers can change it"
+        },
+        {
+          "name": "documentGenerationEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow viewers to generate documents from the video"
+        },
+        {
+          "name": "downloadsEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow viewers to download the video"
+        },
+        {
+          "name": "rawDownloadsEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow viewers to download the raw source files (only when downloads are allowed)"
+        },
+        {
+          "name": "reactionsEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Allow emoji reactions"
+        },
+        {
+          "name": "transcriptsEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Show the transcript tab"
+        },
+        {
+          "name": "viewCountEnabled",
+          "type": "bool",
+          "location": "body",
+          "description": "Show the view count on the share page"
+        }
+      ]
+    },
+    {
+      "name": "library_decompose-image",
+      "description": "Splits one image into a clean plate and transparent layers with Seedream (up to 16, or 29 on `seedream-5.5`), so each element (a card, a button, a person, a headline) can move on its own. The plate is the image with those elements removed and the space behind them filled in. Completes in this request, usually in under a minute and up to a few: allow up to 300 seconds. Each image is saved to the private library and returned with a `sourceId` to place anywhere a source is accepted. Charged in the workspace's AI Credits for each image it returns, refused with a 403 while the balance is empty, and not available during a free trial. Required: sourceId. Optional: model, prompt. Returns the new DecomposeImageResponse.",
+      "method": "POST",
+      "path": "/v1/library/decompositions",
+      "params": [
+        {
+          "name": "model",
+          "type": "string",
+          "location": "body",
+          "description": "`seedream-5.0-pro` (default) gives the cleanest layers; `seedream-5.0-flash` is faster; `seedream-5.5` splits finer, into up to 29 layers, and keeps text on its own layers."
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "location": "body",
+          "description": "Which elements to split out, e.g. 'the pricing card, the Upgrade button and the headline'. Regions can be named as <bbox>left top right bottom</bbox> in thousandths of the image. Leave it out to split out every main element."
+        },
+        {
+          "name": "sourceId",
+          "type": "string",
+          "location": "body",
+          "description": "The image to decompose: the `sourceId` of an image source from `POST /v1/sources` (`kind: 'image'`) after uploading the bytes, or an `image` library item's `sourceId`. At least 512×512 pixels.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "motion_convert-clip-to",
+      "description": "Turns a clip into a Tella Motion clip that plays a new document of what it showed: its layouts and the transitions between them, cuts, zooms, speed sections, captions and overlays. Edit it with `POST /v1/motion/documents/{id}/commands`. The clip's recording, layouts and cuts are kept aside, and `POST /v1/motion/clips/revert` plays them again. Answers 409 when the clip is a Tella Motion clip already, and 400 `clip.unsupported` when it plays what a document can't hold yet: an image from a site other than Tella's, Uploadcare's or Unsplash's. A clip keeps its eye contact, the picked object a video overlay shows in place of its background, and the Studio Sound track it plays when converted, which its exports keep when Studio Sound is rerun later; a clip converted while Studio Sound is still being made plays the recorded sound. Required: clipId, videoId. Returns the new ConvertedMotionClipResponse.",
+      "method": "POST",
+      "path": "/v1/motion/clips/convert",
+      "params": [
+        {
+          "name": "clipId",
+          "type": "string",
+          "location": "body",
+          "description": "The clip's ID, from `GET /v1/videos/{id}`.",
+          "required": true
+        },
+        {
+          "name": "videoId",
+          "type": "string",
+          "location": "body",
+          "description": "The video (vid_…) the clip is in.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "motion_revert-clip",
+      "description": "Plays a clip converted to Tella Motion as the Tella clip it was when it was converted: its recording, layouts, cuts, zooms and overlays come back. Its document stays in the video's documents but no longer plays there. Answers 409 for a clip that isn't a Tella Motion clip, or was made as one rather than converted. Required: clipId, videoId. Returns the new RevertedMotionClipResponse.",
+      "method": "POST",
+      "path": "/v1/motion/clips/revert",
+      "params": [
+        {
+          "name": "clipId",
+          "type": "string",
+          "location": "body",
+          "description": "The clip's ID, from `GET /v1/videos/{id}`.",
+          "required": true
+        },
+        {
+          "name": "videoId",
+          "type": "string",
+          "location": "body",
+          "description": "The video (vid_…) the clip is in.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "playlists_videos_update-playlist-access",
+      "description": "Sets the same access level on every video in the playlist, as PATCH /v1/videos/{id} would one at a time. `org` means your workspace. Videos you can't edit are skipped and listed in the response. Needs permission to add videos to the playlist, and works on playlists of up to 300 videos. The playlist's own access is not changed. Required: id, linkScope. Optional: listedInWorkspace, password, workspaceRole. Returns the updated UpdatePlaylistVideosAccessResponse.",
+      "method": "PATCH",
+      "path": "/v1/playlists/{id}/videos/access",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique playlist identifier",
+          "required": true
+        },
+        {
+          "name": "linkScope",
+          "type": "string",
+          "location": "body",
+          "description": "Access level for every video: public (anyone with the link), private (you and the people a video is shared with), org (everyone in your workspace, the share menu's 'Everyone in workspace'), password (with password) or embedonly. Other scopes remove the workspace's access, except that public keeps a public video's workspace listing.",
+          "required": true
+        },
+        {
+          "name": "listedInWorkspace",
+          "type": "bool",
+          "location": "body",
+          "description": "With linkScope org: list the videos in the workspace's library. Defaults to true for videos that become workspace-visible; videos that already were keep their listing unless this is set."
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "location": "body",
+          "description": "Required with linkScope password: the password viewers enter, the same for every video"
+        },
+        {
+          "name": "workspaceRole",
+          "type": "string",
+          "location": "body",
+          "description": "With linkScope org: whether workspace members can view or edit. Defaults to viewer for videos that become workspace-visible; videos that already were keep their role unless this is set."
+        }
+      ]
+    },
+    {
+      "name": "playlists_views_list-playlist",
+      "description": "Who watched the playlist's videos, newest first, with the same fields as a video's views plus which video each play was of. Only for people who can add videos to the playlist; anyone else gets 404. Counts views of the playlist's videos wherever they were watched, not only on the playlist page. A signed-in viewer's account email is included only when they are in your workspace; an email given to an email gate is always included. Dates are whole UTC days; omit both for all time. Required: id. Optional: startDate, endDate, limit (plus 1 more). Returns the ViewListResponse.",
+      "method": "GET",
+      "path": "/v1/playlists/{id}/views",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique playlist identifier",
+          "required": true
+        },
+        {
+          "name": "startDate",
+          "type": "string",
+          "location": "query",
+          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC."
+        },
+        {
+          "name": "endDate",
+          "type": "string",
+          "location": "query",
+          "description": "Last day of the range, inclusive, as YYYY-MM-DD in UTC. Omit to run through today."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Views per page (default: 20, max: 100)"
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "location": "query",
+          "description": "Opaque cursor for the next page, from the previous response's pagination.nextCursor"
+        }
+      ]
+    },
+    {
+      "name": "sources_complete_source-upload",
+      "description": "For a file over 5 GB, which `POST /v1/sources` (with `byteSize`) answers with `parts`: once every part is PUT, this joins them and starts the source's conversion, as a single PUT does. A part not uploaded yet is named in the error; upload it and call again. Calling it again after it succeeded returns the source's status. Required: sourceId.",
+      "method": "POST",
+      "path": "/v1/sources/{sourceId}/complete",
+      "params": [
+        {
+          "name": "sourceId",
+          "type": "string",
+          "location": "path",
+          "description": "Source ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "sources_upload-parts_get-source",
+      "description": "For a file uploaded in parts (`POST /v1/sources` with a `byteSize` over 5 GB): lists the parts S3 doesn't have yet, each with a freshly signed URL. Use it when the part URLs expire (after an hour) or to resume an interrupted upload; parts already uploaded are kept for 14 days. Required: sourceId. Returns the SourceUploadPartsResponse.",
+      "method": "GET",
+      "path": "/v1/sources/{sourceId}/upload-parts",
+      "params": [
+        {
+          "name": "sourceId",
+          "type": "string",
+          "location": "path",
+          "description": "Source ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "tella-public-analytics_list-workspace-views",
+      "description": "Who watched across videos, newest first: by default every video shared with the workspace, or with scope=mine only the videos you created, the same videos workspace analytics covers. Each play has the same fields as a video's views plus which video it was of. A signed-in viewer's account email is included only when they are in your workspace; an email given to an email gate is always included. Dates are whole UTC days; omit both for all time. Optional: startDate, endDate, limit (plus 2 more). Returns the ViewListResponse.",
+      "method": "GET",
+      "path": "/v1/analytics/views",
+      "params": [
+        {
+          "name": "startDate",
+          "type": "string",
+          "location": "query",
+          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC."
+        },
+        {
+          "name": "endDate",
+          "type": "string",
+          "location": "query",
+          "description": "Last day of the range, inclusive, as YYYY-MM-DD in UTC. Omit to run through today."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Views per page (default: 20, max: 100)"
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "location": "query",
+          "description": "Opaque cursor for the next page, from the previous response's pagination.nextCursor"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "query",
+          "description": "Which videos' views to list (default: workspace)"
+        }
+      ]
+    },
+    {
+      "name": "transcription-settings_add-dictionary-words",
+      "description": "Adds words to the signed-in user's transcription dictionary in this workspace, or with `scope: 'workspace'` to the workspace's, which only its Owners and Members can change (403 otherwise). Words already in it are left as they are. Applies to recordings transcribed after the change; existing transcripts stay as they are. Required: words. Optional: scope. Returns the new TranscriptionSettings.",
+      "method": "POST",
+      "path": "/v1/transcription-settings/dictionary",
+      "params": [
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "body",
+          "description": "Which dictionary to change: `personal` (the default), your own, or `workspace`, the workspace's, which only its Owners and Members can change."
+        },
+        {
+          "name": "words",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Up to 100 words or phrases of up to 100 characters each. Each is trimmed; blank ones are ignored.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "transcription-settings_get",
+      "description": "The signed-in user's transcription language, their own transcription dictionary in this workspace and the workspace's, as Settings, Language shows them, and whether they can change the workspace's. Returns the TranscriptionSettings.",
+      "method": "GET",
+      "path": "/v1/transcription-settings",
+      "params": []
+    },
+    {
+      "name": "transcription-settings_remove-dictionary-words",
+      "description": "Removes words from the signed-in user's transcription dictionary in this workspace, or with `scope: 'workspace'` from the workspace's, which only its Owners and Members can change (403 otherwise), matching exact spelling and capitalization. Words not in it are ignored. Applies to recordings transcribed after the change; existing transcripts stay as they are. Required: words. Optional: scope. Returns the new TranscriptionSettings.",
+      "method": "POST",
+      "path": "/v1/transcription-settings/dictionary/remove",
+      "params": [
+        {
+          "name": "scope",
+          "type": "string",
+          "location": "body",
+          "description": "Which dictionary to change: `personal` (the default), your own, or `workspace`, the workspace's, which only its Owners and Members can change."
+        },
+        {
+          "name": "words",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Up to 100 words or phrases, as the dictionary lists them. Each is trimmed; blank ones are ignored.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "transcription-settings_update-transcription-language",
+      "description": "Sets the signed-in user's transcription language: `auto` or one of the language codes Settings, Language offers. Applies to recordings transcribed after the change; existing transcripts stay as they are. Required: language. Returns the updated TranscriptionSettings.",
+      "method": "PATCH",
+      "path": "/v1/transcription-settings",
+      "params": [
+        {
+          "name": "language",
+          "type": "string",
+          "location": "body",
+          "description": "The language new recordings are transcribed in: `auto` detects it from each recording, or one of the language codes Settings, Language offers.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_clips_place-library",
+      "description": "Adds a clip from the video's media library (a `clip` item of `GET /v1/library?scope=video`) to its timeline, at the end or at `order`, and returns it as a clip of the video. It then leaves the library. Requires edit access. Required: id, clipId. Optional: order.",
+      "method": "POST",
+      "path": "/v1/videos/{id}/clips/{clipId}/place",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Video identifier",
+          "required": true
+        },
+        {
+          "name": "clipId",
+          "type": "string",
+          "location": "path",
+          "description": "Clip identifier",
+          "required": true
+        },
+        {
+          "name": "order",
+          "type": "int",
+          "location": "body",
+          "description": "Position on the timeline, 0 for first (defaults to the end)"
+        }
+      ]
+    },
+    {
+      "name": "videos_documents_generate",
+      "description": "Starts writing a document from the video's transcript, the same way the Ask tab on the video's share page does, and returns it right away with `status: pending`. Poll GET /v1/videos/{id}/documents/{documentId} until `status` is `completed` (then `content` holds the Markdown) or `failed`, or subscribe to the `document.generated` webhook. Most documents finish within a minute. The document uses only what was said in the video and follows the transcript's language unless the prompt asks for another. Returns 403 when document generation is turned off in the video's settings (`documentGenerationEnabled`) and 429 past 20 documents per minute per workspace; a video without a transcript fails the document. Documents are kept for 7 days. Required: id, prompt.",
+      "method": "POST",
+      "path": "/v1/videos/{id}/documents",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        },
+        {
+          "name": "prompt",
+          "type": "string",
+          "location": "body",
+          "description": "What to write from the video, such as a summary, step-by-step guide, meeting notes or FAQ.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_documents_get",
+      "description": "Returns a document started with POST /v1/videos/{id}/documents: its `status`, and its Markdown `content` once `completed`. Only the API user who started it can read it, for 7 days. Required: id, documentId.",
+      "method": "GET",
+      "path": "/v1/videos/{id}/documents/{documentId}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        },
+        {
+          "name": "documentId",
+          "type": "string",
+          "location": "path",
+          "description": "The document ID returned when generation started",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_views_list-video",
+      "description": "Who watched one video, newest first: one row per play with the viewer (when they were signed in or gave an email), when they started, how far they got, their device, location and referrer. Available to the same people as the video's analytics. A signed-in viewer's account email is included only when they are in your workspace; an email given to an email gate is always included. Dates are whole UTC days; omit both for all time. Required: id. Optional: startDate, endDate, limit (plus 1 more). Returns the ViewListResponse.",
+      "method": "GET",
+      "path": "/v1/videos/{id}/views",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        },
+        {
+          "name": "startDate",
+          "type": "string",
+          "location": "query",
+          "description": "First day of the range, inclusive, as YYYY-MM-DD in UTC."
+        },
+        {
+          "name": "endDate",
+          "type": "string",
+          "location": "query",
+          "description": "Last day of the range, inclusive, as YYYY-MM-DD in UTC. Omit to run through today."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Views per page (default: 20, max: 100)"
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "location": "query",
+          "description": "Opaque cursor for the next page, from the previous response's pagination.nextCursor"
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_add-segment",
+      "description": "Adds one segment from `atMs` of the finished video: an AI line (`text` in `language`, read in the language's standard `voice` or a Voice Library `voiceId`), or an uploaded narration (`sourceId`), whose words reach captions once it is transcribed. Write `text` as a native speaker of `language` would say it: ElevenLabs takes no accent setting, so a line's accent comes from its voice and its words. To place several lines, add them in order, one request at a time, each at or after the previous one's `endMs`: each line is read with the text of the lines around it. Each AI line uses AI credits by the characters it reads, and answers 403 `forbidden` when the workspace has none left. Segments sit on the video's timeline like background music: cutting, trimming or reordering clips doesn't move them, and a speed section keeps a line with the footage around it. A voiceover plays over the clips' own sound and never mutes it, and its words appear in captions, subtitle files and the watch page's transcript. Returns the whole voiceover. Required: id.",
+      "method": "POST",
+      "path": "/v1/videos/{id}/voiceover/segments",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_get",
+      "description": "Returns each segment of the video's voiceover with where it plays in the finished video, its text, language and voice, and the pairs of segments that overlap. Segments sit on the video's timeline like background music: cutting, trimming or reordering clips doesn't move them, and a speed section keeps a line with the footage around it. A voiceover plays over the clips' own sound and never mutes it, and its words appear in captions, subtitle files and the watch page's transcript. Required: id.",
+      "method": "GET",
+      "path": "/v1/videos/{id}/voiceover",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_regenerate-segment",
+      "description": "Reads an AI line again, as the editor's Regenerate line does: as new `text`, or as it is for a new take. It is read in the voice, language, stability and pronunciations it was read with, and with the lines around it. The new line replaces every part of the old one (a split or trimmed line plays again whole) from where its first part starts, keeping its volume and linked clip; its captions are its new text, without earlier word corrections. Uses AI credits by the characters it reads, and answers 403 `forbidden` when the workspace has none left. An uploaded narration can't be read again (400). Returns the whole voiceover. Required: id, segmentId. Optional: text.",
+      "method": "POST",
+      "path": "/v1/videos/{id}/voiceover/segments/{segmentId}/regenerate",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Video ID",
+          "required": true
+        },
+        {
+          "name": "segmentId",
+          "type": "string",
+          "location": "path",
+          "description": "Segment ID from the voiceover",
+          "required": true
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "What the line says now, written as it should be spoken, with any audio tags. Defaults to its current text, for a new take"
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_remove-segment",
+      "description": "Removes one segment. Returns the whole voiceover. Required: id, segmentId. Destructive.",
+      "method": "DELETE",
+      "path": "/v1/videos/{id}/voiceover/segments/{segmentId}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Video ID",
+          "required": true
+        },
+        {
+          "name": "segmentId",
+          "type": "string",
+          "location": "path",
+          "description": "Segment ID from the voiceover",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_remove-segments",
+      "description": "Removes the segments in `segmentIds`, or the whole voiceover with `all: true`, in one step. Returns the voiceover as it now is. Required: id. Optional: all, segmentIds. Destructive.",
+      "method": "DELETE",
+      "path": "/v1/videos/{id}/voiceover",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        },
+        {
+          "name": "all",
+          "type": "bool",
+          "location": "body",
+          "description": "Remove every segment"
+        },
+        {
+          "name": "segmentIds",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "The segments to remove"
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_update",
+      "description": "Switches the voiceover in or out of the video's transcript as a speaker, like a clip's voice: with `inTranscript: false` its words leave the transcript, captions, subtitle files and the watch page's transcript, but it still plays. Every segment switches together, and segments added later follow. Returns the whole voiceover. Required: id, inTranscript.",
+      "method": "PATCH",
+      "path": "/v1/videos/{id}/voiceover",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Unique video identifier",
+          "required": true
+        },
+        {
+          "name": "inTranscript",
+          "type": "bool",
+          "location": "body",
+          "description": "`false` takes the voiceover's words out of the transcript, captions and subtitle files, `true` puts them back. It still plays either way",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_update-segment",
+      "description": "Moves one segment to `startMs` of the finished video. To reword an AI line, read it again with `POST /v1/videos/{id}/voiceover/segments/{segmentId}/regenerate`. Returns the whole voiceover. Required: id, segmentId. Optional: linkedClipId, startMs.",
+      "method": "PATCH",
+      "path": "/v1/videos/{id}/voiceover/segments/{segmentId}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Video ID",
+          "required": true
+        },
+        {
+          "name": "segmentId",
+          "type": "string",
+          "location": "path",
+          "description": "Segment ID from the voiceover",
+          "required": true
+        },
+        {
+          "name": "linkedClipId",
+          "type": "string",
+          "location": "body",
+          "description": "Links the segment to this clip, so it moves with the clip when the clips are reordered and is removed when the clip is deleted. `null` unlinks it, leaving it where it is"
+        },
+        {
+          "name": "startMs",
+          "type": "float",
+          "location": "body",
+          "description": "Where the segment starts, in ms of the finished video"
+        }
+      ]
+    },
+    {
+      "name": "videos_voiceover_update-words",
+      "description": "Corrects the captions of a voiceover segment, an uploaded narration or an AI line, as the editor's Subtitles panel does, one or more words at a time (at most 100 per request). Each edit addresses a word by its index in the segment's source transcript (`GET /v1/sources/{sourceId}/transcript`) and sets one of `text`, `hidden`, `breakAfter` or `keepWithNext`, as for a clip's transcript words. It never changes the audio, nor an AI line's text: reading the line again (`regenerate`) drops these corrections. The batch is applied atomically. Required: id, segmentId, words. Returns array of TranscriptWord.",
+      "method": "PATCH",
+      "path": "/v1/videos/{id}/voiceover/segments/{segmentId}/words",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Video ID",
+          "required": true
+        },
+        {
+          "name": "segmentId",
+          "type": "string",
+          "location": "path",
+          "description": "Segment ID from the voiceover",
+          "required": true
+        },
+        {
+          "name": "words",
+          "type": "array",
+          "location": "body",
+          "description": "Word edits to apply, at most one per word index and at most 100 per request, with indices from the segment's source transcript.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "voices_add-pronunciations",
+      "description": "Saves up to 50 pronunciations at a time, 500 in all; an entry for a word and language already saved replaces it. Every line read from then on, in every video of the workspace, says each word as its `say` (plain words the voice reads instead) or its `ipa`, one of which each entry has. Lines already read keep their audio until they are read again. Owners and Members only: a Viewer gets 403. Returns the entries as saved. Required: entries.",
+      "method": "POST",
+      "path": "/v1/voices/pronunciations",
+      "params": [
+        {
+          "name": "entries",
+          "type": "array",
+          "location": "body",
+          "description": "Entries",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "voices_list-pronunciations",
+      "description": "How the workspace's AI voiceover lines say words. Every line is read with them automatically, and its captions keep each word as written. Optional: language. Returns array of Pronunciation.",
+      "method": "GET",
+      "path": "/v1/voices/pronunciations",
+      "params": [
+        {
+          "name": "language",
+          "type": "string",
+          "location": "query",
+          "description": "Only the entries a line in this language is read with"
+        }
+      ]
+    },
+    {
+      "name": "voices_list-saved",
+      "description": "The voices the workspace saved for its AI voiceover lines, with their labels and stability. When a workspace has any for a line's language, read its lines in one of them. A saved voice replaces only the standard voice of its gender. A community voice its maker withdrew isn't listed. Returns array of SavedVoice.",
+      "method": "GET",
+      "path": "/v1/voices/saved",
+      "params": []
+    },
+    {
+      "name": "voices_remove-pronunciations",
+      "description": "Removes the entry of each word and language, up to 50 at a time. Lines read from then on use the word's most specific entry that's left for their language (for an `en-GB` line: `en-GB`, then `en`, then `*`), and say it as the voice would only when none is left; lines already read keep their audio. Owners and Members only. Returns the entries it removed. Required: entries. Destructive.",
+      "method": "DELETE",
+      "path": "/v1/voices/pronunciations",
+      "params": [
+        {
+          "name": "entries",
+          "type": "array",
+          "location": "body",
+          "description": "Entries",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "voices_search",
+      "description": "Searches ElevenLabs' Voice Library for a voice to read AI voiceover lines in, for a particular kind of voice or a specific one rather than a language's standard female or male voice. Pass a result's `voiceId` to `POST /v1/videos/{id}/voiceover/segments`. Voices with their own rate are left out. 20 a page, the ones most people added first. Optional: search, language, accent (plus 5 more). Returns array of LibraryVoice.",
+      "method": "GET",
+      "path": "/v1/voices",
+      "params": [
+        {
+          "name": "search",
+          "type": "string",
+          "location": "query",
+          "description": "Words of the voice's name or description. A voice ID or Voice Library link finds that voice whatever the other filters say"
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "location": "query",
+          "description": "A language code (`en`, `pt-BR`): voices that speak it natively, with samples in it. With a country, only voices of that country"
+        },
+        {
+          "name": "accent",
+          "type": "string",
+          "location": "query",
+          "description": "An accent: `american`, `british`, `australian`, `indian`"
+        },
+        {
+          "name": "gender",
+          "type": "string",
+          "location": "query",
+          "description": "Gender"
+        },
+        {
+          "name": "age",
+          "type": "string",
+          "location": "query",
+          "description": "Age"
+        },
+        {
+          "name": "useCase",
+          "type": "string",
+          "location": "query",
+          "description": "The Voice Library's category"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "location": "query",
+          "description": "`elevenlabs`: ElevenLabs' own voices. `community`: everyone else's. Omit for both"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page, from 0. 20 voices a page"
+        }
+      ]
+    },
+    {
+      "name": "voices_set-saved",
+      "description": "Replaces the workspace's saved voices, up to 10; an empty list removes them all. Each voice is checked against the standard voices and ElevenLabs' Voice Library. Lines already read keep their voice. Owners and Members only: a Viewer gets 403. Required: voices. Returns array of SavedVoice.",
+      "method": "PUT",
+      "path": "/v1/voices/saved",
+      "params": [
+        {
+          "name": "voices",
+          "type": "array",
+          "location": "body",
+          "description": "The voices, in the order to offer them. Empty removes them all",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "workspace_invite-members",
+      "description": "Emails up to 10 people an invitation to join the signed-in user's workspace with the given role, as Settings, Members does. Only workspace owners can invite (others get 403), Education plans can't add members, and every address counts against the hourly invite limit Settings uses (25 per workspace and per inviting user; a 429 carries Retry-After). Each address gets its own status: `invited`, `already_member`, `already_invited`, `invalid_email` or `failed`. Required: emails, role. Returns array of WorkspaceInviteMembersItem.",
+      "method": "POST",
+      "path": "/v1/workspace/members/invites",
+      "params": [
+        {
+          "name": "emails",
+          "type": "string_csv_array",
+          "location": "body",
+          "description": "Up to 10 email addresses. Each is trimmed and duplicates are sent once.",
+          "required": true
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "location": "body",
+          "description": "The role each person joins with when they accept.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "workspace_list-invoices",
+      "description": "The signed-in user's workspace's invoices, newest first, as the billing portal under Settings, Plans & Billing shows them: number, status, amounts in the currency's smallest unit, the period its line items bill for, and links to Stripe's invoice page and PDF. Only workspace owners can list them (members and viewers get 403). Drafts are left out, so a page can hold fewer than `limit`; pass `nextCursor` as `cursor` for the next page. A workspace on its free trial may have only a $0 invoice for the trial. A cursor that is no longer valid gets 400; list again from the first page. Optional: limit, cursor. Returns array of Invoice.",
+      "method": "GET",
+      "path": "/v1/workspace/invoices",
+      "params": [
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "How many invoices to read, 1 to 100. Defaults to 20."
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "location": "query",
+          "description": "The previous page's `nextCursor`."
+        }
+      ]
+    },
+    {
+      "name": "workspace_list-members",
+      "description": "The people in the signed-in user's workspace, as Settings, Members shows them: each member's name, email, role (`owner`, `member` or `viewer`) and when they joined, 20 per page. For a workspace owner, the first page also lists the invitations not yet accepted in `pendingInvites`; it is null on later pages and for anyone else. Optional: cursor. Returns the ListWorkspaceMembersResponse.",
+      "method": "GET",
+      "path": "/v1/workspace/members",
+      "params": [
+        {
+          "name": "cursor",
+          "type": "string",
+          "location": "query",
+          "description": "The previous page's `nextCursor`."
         }
       ]
     }

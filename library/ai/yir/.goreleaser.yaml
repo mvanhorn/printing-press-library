@@ -1,0 +1,55 @@
+version: 2
+project_name: yir-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: yir-pp-cli
+    main: ./cmd/yir-pp-cli
+    binary: yir-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/ai/yir/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: yir-pp-mcp
+    main: ./cmd/yir-pp-mcp
+    binary: yir-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: yir-pp-cli
+    repository:
+      owner: gargantuax
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command."
+    install: |
+      bin.install "yir-pp-cli"
+      bin.install "yir-pp-mcp"

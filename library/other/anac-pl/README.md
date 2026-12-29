@@ -32,7 +32,7 @@ Per aggiornarla all'ultima release del catalogo:
 npx -y @mvanhorn/printing-press-library update anac-pl
 ```
 
-Senza Node, con Go 1.26.6 o superiore:
+Senza Node, con Go 1.26.12 o superiore:
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/anac-pl/cmd/anac-pl-pp-cli@latest
@@ -51,7 +51,7 @@ chmod +x anac-pl-pp-cli
 
 Su macOS, la prima volta va tolta la quarantena di Gatekeeper: `xattr -d com.apple.quarantine anac-pl-pp-cli`.
 
-### Dai sorgenti (richiede Go 1.26.6 o superiore)
+### Dai sorgenti (richiede Go 1.26.12 o superiore)
 
 ```bash
 git clone https://github.com/aborruso/anac-pl-pp-cli.git
@@ -326,7 +326,7 @@ Questa CLI è pensata per essere usata da agent AI:
 - **Non interattiva** - non fa mai domande, ogni input è un'opzione
 - **Componibile in pipe** - con `--json` l'output va su stdout, gli errori su stderr
 - **Filtrabile** - `--select id,name` restituisce solo i campi che servono
-- **Ispezionabile** - `--dry-run` mostra la richiesta senza inviarla
+- **Ispezionabile** - `--dry-run` mostra la richiesta senza inviarla; i comandi che non hanno una richiesta da mostrare stampano comunque un JSON `{dry_run: true, action, note}`, mai un'uscita vuota
 - **Di sola lettura** - questa CLI non crea, aggiorna, cancella, pubblica, invia né modifica risorse remote
 - **Utilizzabile offline** - i comandi di sync e ricerca possono usare lo store SQLite locale, quando c'è
 - **Sicura per gli agent** - nessun colore né formattazione, a meno di `--human-friendly`

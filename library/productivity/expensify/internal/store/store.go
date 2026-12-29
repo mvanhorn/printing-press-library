@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -461,13 +462,18 @@ func (s *Store) SearchExpenses(query string, filters map[string]string) ([]Expen
 		return s.ListExpenses(filters)
 	}
 	if s.hasFTS() {
+		match := ftsMatchQuery(query)
+		if match == "" {
+			// Only punctuation: nothing FTS5 can index, so nothing can match.
+			return []Expense{}, nil
+		}
 		q := `SELECT e.transaction_id, e.report_id, e.merchant, e.amount, e.currency,
 				e.category, e.tag, e.date, e.comment, e.receipt, e.policy_id, e.created,
 				e.billable, e.reimbursable, e.raw_json
 			FROM expenses e
 			JOIN expenses_fts f ON f.transaction_id = e.transaction_id
 			WHERE expenses_fts MATCH ?`
-		args := []any{query}
+		args := []any{match}
 		if filtWhere != "" {
 			q += " AND " + filtWhere
 			args = append(args, filtArgs...)
@@ -491,6 +497,34 @@ func (s *Store) SearchExpenses(query string, filters map[string]string) ([]Expen
 	q += " ORDER BY date DESC" + limit
 	args = append(args, limitArgs...)
 	return s.queryExpenses(q, args...)
+}
+
+// ftsSearchableRE reports whether a word has anything FTS5 can index.
+var ftsSearchableRE = regexp.MustCompile(`[\pL\pN]`)
+
+// ftsMatchQuery turns free text into a safe FTS5 MATCH expression: each
+// whitespace-separated word becomes a quoted string (FTS5's own tokenizer
+// splits it, so accents and hyphens are handled exactly as at index time),
+// and the strings are ANDed. A trailing "*" keeps prefix search. Passing user
+// text straight to MATCH lets FTS5 read punctuation as query syntax: a
+// merchant like "Chick-fil-A" fails with "no such column: fil", because
+// "-fil" parses as a column filter.
+func ftsMatchQuery(query string) string {
+	words := strings.Fields(query)
+	quoted := make([]string, 0, len(words))
+	for _, word := range words {
+		prefix := strings.HasSuffix(word, "*")
+		word = strings.TrimRight(word, "*")
+		if !ftsSearchableRE.MatchString(word) {
+			continue
+		}
+		q := `"` + strings.ReplaceAll(word, `"`, `""`) + `"`
+		if prefix {
+			q += "*"
+		}
+		quoted = append(quoted, q)
+	}
+	return strings.Join(quoted, " ")
 }
 
 // ListUnreportedSince returns expenses that have no report_id and were dated

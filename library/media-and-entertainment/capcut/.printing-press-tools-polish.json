@@ -1,0 +1,24 @@
+{
+  "timestamp": "2026-12-08T17:15:20.726485Z",
+  "cli_dir": "\u003ccli-dir\u003e/capcut-pp-cli",
+  "findings": [
+    {
+      "kind": "thin-mcp-description",
+      "command": "oauth_resource",
+      "file": "tools-manifest.json",
+      "line": 0,
+      "evidence": "Show the CapCut OAuth resource and scopes."
+    },
+    {
+      "kind": "thin-mcp-description",
+      "command": "oauth_server",
+      "file": "tools-manifest.json",
+      "line": 0,
+      "evidence": "Show the CapCut OAuth server metadata."
+    }
+  ],
+  "scorecard_before": {
+    "mcp_description_quality": 0,
+    "captured": "2026-12-08T17:15:20.726486Z"
+  }
+}

@@ -4,19 +4,19 @@
 package cli
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strings"
-	"time"
+	"unicode"
 
 	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/tella/internal/client"
 	"github.com/spf13/cobra"
+	"golang.org/x/text/cases"
+	"golang.org/x/text/unicode/norm"
 )
 
 func newVideosClipsInsertFileCmd(flags *rootFlags) *cobra.Command {
@@ -44,7 +44,7 @@ func newVideosClipsInsertFileCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			created, uploadStatus, bytesUploaded, err := createAndUploadSource(cmd.Context(), c, filePath, width, height, duration, contentType)
+			created, err := uploadSource(cmd.Context(), c, filePath, sourceCreateBody(width, height, duration), contentType, singlePutLimit)
 			if err != nil {
 				return err
 			}
@@ -52,7 +52,7 @@ func newVideosClipsInsertFileCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"success": status >= 200 && status < 300, "status": status, "upload_status": uploadStatus, "bytes": bytesUploaded, "sourceId": created.SourceID, "clip": jsonRawToAny(data)}, flags)
+			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"success": status >= 200 && status < 300, "status": status, "upload_status": created.uploadStatus, "bytes": created.size, "sourceId": created.SourceID, "clip": jsonRawToAny(data)}, flags)
 		},
 	}
 	cmd.Flags().IntVar(&width, "width", 0, "Source width in pixels")
@@ -102,7 +102,7 @@ func newVideosClipsAddBrollCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			created, uploadStatus, bytesUploaded, err := createAndUploadSource(cmd.Context(), c, filePath, width, height, duration, contentType)
+			created, err := uploadSource(cmd.Context(), c, filePath, sourceCreateBody(width, height, duration), contentType, singlePutLimit)
 			if err != nil {
 				return err
 			}
@@ -111,7 +111,7 @@ func newVideosClipsAddBrollCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"success": status >= 200 && status < 300, "status": status, "upload_status": uploadStatus, "bytes": bytesUploaded, "sourceId": created.SourceID, "layout": jsonRawToAny(data)}, flags)
+			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"success": status >= 200 && status < 300, "status": status, "upload_status": created.uploadStatus, "bytes": created.size, "sourceId": created.SourceID, "layout": jsonRawToAny(data)}, flags)
 		},
 	}
 	cmd.Flags().IntVar(&width, "width", 0, "Source width in pixels")
@@ -160,7 +160,7 @@ func newVideosClipsCutWordsCmd(flags *rootFlags) *cobra.Command {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "apply": false, "workflow": "videos clips cut-words", "video_id": args[0], "clip_id": args[1], "term": term, "steps": []string{"read uncut transcript", "find matching word ranges", "cut reviewed word ranges"}}, flags)
 		}
 
-		if term == "" {
+		if len(cutTermTokens(term)) == 0 {
 			return usageErr(fmt.Errorf("--term is required"))
 		}
 		if dryRunOK(flags) {
@@ -170,19 +170,22 @@ func newVideosClipsCutWordsCmd(flags *rootFlags) *cobra.Command {
 		if err != nil {
 			return err
 		}
+		c.NoCache = true
 		ranges, err := transcriptTermRanges(cmd.Context(), c, args[0], args[1], term)
 		if err != nil {
 			return err
 		}
 		body := map[string]any{"wordRanges": ranges}
-		if !apply {
+		if !apply || len(ranges) == 0 {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "apply": false, "term": term, "body": body}, flags)
 		}
-		data, status, err := c.Post(cmd.Context(), fmt.Sprintf("/v1/videos/%s/clips/%s/cut-by-transcript", args[0], args[1]), body)
+		var edit cutEdit
+		data, status, err := edit.post(cmd.Context(), c, args[0], args[1], "cut-by-transcript", body)
 		if err != nil {
 			return classifyAPIError(cmd.OutOrStdout(), err, flags)
 		}
-		return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"success": status >= 200 && status < 300, "status": status, "data": jsonRawToAny(data)}, flags)
+		clipSeams{args[1], readSeams(data)}.warn(cmd, flags)
+		return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"success": status >= 200 && status < 300, "status": status, "data": jsonRawToAny(data), "snapshot": edit.path}, flags)
 	}}
 	cmd.Flags().StringVar(&term, "term", "", "Case-insensitive word/text to cut")
 	cmd.Flags().BoolVar(&apply, "apply", false, "Actually apply cuts; default prints a plan")
@@ -209,7 +212,7 @@ func newVideosClipsReplaceWordRangesCmd(flags *rootFlags) *cobra.Command {
 		}
 		steps := []map[string]any{{"method": "POST", "path": fmt.Sprintf("/v1/videos/%s/clips/%s/cut-by-transcript", args[0], args[1]), "body": body}}
 		if insertFile != "" {
-			steps = append(steps, map[string]any{"workflow": "insert-file", "file": insertFile, "name": name})
+			steps = []map[string]any{{"workflow": "upload-file", "file": insertFile}, steps[0], {"workflow": "attach-source", "name": name}}
 		}
 		if dryRunOK(flags) || !apply {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "apply": false, "steps": steps}, flags)
@@ -218,16 +221,22 @@ func newVideosClipsReplaceWordRangesCmd(flags *rootFlags) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		data, status, err := c.Post(cmd.Context(), fmt.Sprintf("/v1/videos/%s/clips/%s/cut-by-transcript", args[0], args[1]), body)
-		if err != nil {
-			return classifyAPIError(cmd.OutOrStdout(), err, flags)
-		}
-		out := map[string]any{"cut_status": status, "cut": jsonRawToAny(data)}
+		c.NoCache = true
+		var created sourceUploadResponse
 		if insertFile != "" {
-			created, up, b, err := createAndUploadSource(cmd.Context(), c, insertFile, width, height, duration, contentType)
+			created, err = uploadSource(cmd.Context(), c, insertFile, sourceCreateBody(width, height, duration), contentType, singlePutLimit)
 			if err != nil {
 				return err
 			}
+		}
+		var edit cutEdit
+		data, status, err := edit.post(cmd.Context(), c, args[0], args[1], "cut-by-transcript", body)
+		if err != nil {
+			return classifyAPIError(cmd.OutOrStdout(), err, flags)
+		}
+		clipSeams{args[1], readSeams(data)}.warn(cmd, flags)
+		out := map[string]any{"snapshot": edit.path, "cut_status": status, "cut": jsonRawToAny(data)}
+		if insertFile != "" {
 			clipBody := map[string]any{"sourceId": created.SourceID}
 			if name != "" {
 				clipBody["name"] = name
@@ -236,7 +245,7 @@ func newVideosClipsReplaceWordRangesCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
-			out["replacement"] = map[string]any{"status": cs, "upload_status": up, "bytes": b, "sourceId": created.SourceID, "clip": jsonRawToAny(cd)}
+			out["replacement"] = map[string]any{"status": cs, "upload_status": created.uploadStatus, "bytes": created.size, "sourceId": created.SourceID, "clip": jsonRawToAny(cd)}
 		}
 		return printJSONFiltered(cmd.OutOrStdout(), out, flags)
 	}}
@@ -266,6 +275,9 @@ func newVideosApplyStoryboardCmd(flags *rootFlags) *cobra.Command {
 		if err != nil {
 			return err
 		}
+		if err := validateStoryboard(plan); err != nil {
+			return usageErr(err)
+		}
 		steps := storyboardSteps(args[0], plan)
 		if dryRunOK(flags) || !apply {
 			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"dry_run": true, "apply": false, "steps": steps}, flags)
@@ -275,6 +287,7 @@ func newVideosApplyStoryboardCmd(flags *rootFlags) *cobra.Command {
 			return err
 		}
 		results := []map[string]any{}
+		var report seamReport
 		failedCount := 0
 		for _, step := range steps {
 			data, status, err := applyStoryboardStep(cmd.Context(), c, step)
@@ -283,11 +296,20 @@ func newVideosApplyStoryboardCmd(flags *rootFlags) *cobra.Command {
 				failedCount++
 				r["error"] = err.Error()
 			} else {
+				data = labelSeams(data, "cut-by-transcript")
 				r["data"] = jsonRawToAny(data)
+				if path, ok := step["path"].(string); ok && strings.HasSuffix(path, "/cut-by-transcript") {
+					_, id, _ := strings.Cut(strings.TrimSuffix(path, "/cut-by-transcript"), "/clips/")
+					report.add(id, data)
+				}
 			}
 			results = append(results, r)
 		}
 		out := map[string]any{"applied": failedCount == 0, "failed_steps": failedCount, "results": results}
+		if len(report) > 0 {
+			out["clips"] = report
+		}
+		report.warn(cmd, flags)
 		if failedCount > 0 {
 			if err := printJSONFiltered(cmd.OutOrStdout(), out, flags); err != nil {
 				return err
@@ -427,44 +449,6 @@ func sourceCreateBody(width, height int, duration float64) map[string]any {
 	}
 	return b
 }
-func createAndUploadSource(ctx context.Context, c *client.Client, filePath string, width, height int, duration float64, contentType string) (sourceUploadResponse, int, int, error) {
-	data, _, err := c.Post(ctx, "/v1/sources", sourceCreateBody(width, height, duration))
-	if err != nil {
-		return sourceUploadResponse{}, 0, 0, err
-	}
-	var created sourceUploadResponse
-	if err := json.Unmarshal(data, &created); err != nil {
-		return created, 0, 0, err
-	}
-	payload, err := os.ReadFile(filePath)
-	if err != nil {
-		return created, 0, 0, err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, created.UploadURL, bytes.NewReader(payload))
-	if err != nil {
-		return created, 0, 0, err
-	}
-	if contentType != "" {
-		req.Header.Set("Content-Type", contentType)
-	}
-	uploadClient := c.HTTPClient
-	if uploadClient == nil {
-		uploadClient = &http.Client{Timeout: 30 * time.Second}
-	}
-	resp, err := uploadClient.Do(req)
-	if err != nil {
-		return created, 0, 0, err
-	}
-	respBody, readErr := io.ReadAll(resp.Body)
-	resp.Body.Close()
-	if readErr != nil {
-		return created, 0, 0, readErr
-	}
-	if resp.StatusCode >= 400 {
-		return created, resp.StatusCode, len(payload), fmt.Errorf("source upload returned HTTP %d: %s", resp.StatusCode, string(respBody))
-	}
-	return created, resp.StatusCode, len(payload), nil
-}
 func jsonRawToAny(raw json.RawMessage) any {
 	if len(raw) == 0 {
 		return nil
@@ -530,31 +514,66 @@ func transcriptTermRanges(ctx context.Context, c *client.Client, vid, cid, term 
 	return transcriptTermRangesFromValue(v, term), nil
 }
 
+// A combining mark can change the spoken word, so keep it with its base.
+func cutTermTokens(text string) []string {
+	text = cases.Fold().String(norm.NFC.String(text))
+	var tokens []string
+	start := -1
+	for i, r := range text {
+		if unicode.IsLetter(r) || unicode.IsNumber(r) {
+			if start < 0 {
+				start = i
+			}
+		} else if start >= 0 && !unicode.IsMark(r) {
+			tokens = append(tokens, text[start:i])
+			start = -1
+		}
+	}
+	if start >= 0 {
+		tokens = append(tokens, text[start:])
+	}
+	return tokens
+}
+
 func transcriptTermRangesFromValue(v any, term string) []map[string]int {
 	ranges := []map[string]int{}
-	needle := strings.ToLower(term)
-	var scanWords func([]any)
-	scanWords = func(words []any) {
+	needle := cutTermTokens(term)
+	if len(needle) == 0 {
+		return ranges
+	}
+	scanWords := func(words []any) {
+		var tokens []string
+		var indices []int
 		for pos, item := range words {
-			wordMap, ok := item.(map[string]any)
-			if !ok {
+			word, ok := item.(map[string]any)
+			if !ok || word["cut"] == true {
 				continue
 			}
-			text, _ := wordMap["text"].(string)
+			text, _ := word["text"].(string)
 			if text == "" {
-				text, _ = wordMap["word"].(string)
+				text, _ = word["word"].(string)
 			}
-			if text == "" || !strings.Contains(strings.ToLower(text), needle) {
+			index := pos
+			switch v := word["index"].(type) {
+			case float64:
+				index = int(v)
+			case int:
+				index = v
+			}
+			for _, token := range cutTermTokens(text) {
+				tokens = append(tokens, token)
+				indices = append(indices, index)
+			}
+		}
+		for i := 0; i+len(needle) <= len(tokens); i++ {
+			end := i + len(needle)
+			if i > 0 && indices[i-1] == indices[i] || end < len(tokens) && indices[end-1] == indices[end] {
 				continue
 			}
-			wordIndex := pos
-			switch idx := wordMap["index"].(type) {
-			case float64:
-				wordIndex = int(idx)
-			case int:
-				wordIndex = idx
+			if slices.Equal(tokens[i:end], needle) {
+				ranges = append(ranges, map[string]int{"fromWordIndex": indices[i], "toWordIndex": indices[end-1]})
+				i = end - 1
 			}
-			ranges = append(ranges, map[string]int{"fromWordIndex": wordIndex, "toWordIndex": wordIndex})
 		}
 	}
 	var walk func(any)
@@ -642,6 +661,50 @@ func readJSONFile(path string) (map[string]any, error) {
 	}
 	return m, nil
 }
+
+func emptyStoryboardEffects(key string, value any) bool {
+	// Export keeps the API envelopes, including masks for blurs and highlights.
+	if envelope, ok := value.(map[string]any); ok {
+		if len(envelope) == 0 {
+			return true
+		}
+		if key == "blurs" || key == "highlights" {
+			key = "masks"
+		}
+		value, ok = envelope[key]
+		if !ok || len(envelope) != 1 {
+			return false
+		}
+	}
+	items, ok := value.([]any)
+	return value == nil || ok && len(items) == 0
+}
+
+func validateStoryboard(value any) error {
+	switch obj := value.(type) {
+	case map[string]any:
+		for key, v := range obj {
+			switch field := strings.ToLower(key); field {
+			case "layouts", "zooms", "blurs", "highlights", "overlays", "textoverlays", "shapeoverlays":
+				if emptyStoryboardEffects(field, v) {
+					continue
+				}
+				return fmt.Errorf("apply-storyboard cannot apply %s; use videos clips commands instead", key)
+			}
+			if err := validateStoryboard(v); err != nil {
+				return err
+			}
+		}
+	case []any:
+		for _, v := range obj {
+			if err := validateStoryboard(v); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func storyboardSteps(videoID string, plan map[string]any) []map[string]any {
 	steps := []map[string]any{}
 	if v, ok := plan["video"].(map[string]any); ok {

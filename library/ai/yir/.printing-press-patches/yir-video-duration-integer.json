@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "yir-video-duration-integer",
+  "applied_at": "2026-12-08",
+  "base_run_id": "20261208-184103-dda285db",
+  "base_printing_press_version": "4.36.2",
+  "summary": "videos quote and videos generate, in the CLI and in the MCP tools, send parameters.duration as a JSON integer when the value is numeric and keep the string only for \"auto\".",
+  "reason": "The contract types parameters.duration as integer or the string \"auto\" (oneOf), so the generator emits a string flag and sends \"5\"; the gateway rejects it with YIR_INVALID_REQUEST wrong_type. A reprint that regenerates these files will reintroduce the string body value.",
+  "files": [
+    "internal/cli/videos_quote.go",
+    "internal/cli/videos_generate.go",
+    "internal/cli/yir_jobs.go",
+    "internal/mcp/tools.go",
+    "internal/mcp/yir_duration_test.go"
+  ],
+  "call_sites": [
+    "yirDurationValue(bodyParametersDuration)",
+    "func yirDurationValue(",
+    "Format: \"int_or_auto\""
+  ],
+  "validated_outcome": "Live dogfood's videos quote rows failed with HTTP 400 before the patch; TestYirDurationValue and TestCoerceMCPVideoDuration cover both forms.",
+  "first_applied_at": "2026-12-08"
+}

@@ -17,6 +17,7 @@ import (
 func newVideosCreateCmd(flags *rootFlags) *cobra.Command {
 	var bodyAllowedEmbedDomains string
 	var bodyAutoRatio bool
+	var bodyAutoplayEnabled bool
 	var bodyCaptionFontFamily string
 	var bodyCaptionFontSize float64
 	var bodyCaptionFontWeight float64
@@ -44,6 +45,7 @@ func newVideosCreateCmd(flags *rootFlags) *cobra.Command {
 	var bodyDescription string
 	var bodyDimensionsHeight float64
 	var bodyDimensionsWidth float64
+	var bodyDocumentGenerationEnabled bool
 	var bodyDownloadsEnabled bool
 	var bodyEyeContact bool
 	var bodyKeystrokesAlignment string
@@ -168,6 +170,9 @@ func newVideosCreateCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("auto-ratio") {
 					bodyMap["autoRatio"] = bodyAutoRatio
 				}
+				if cmd.Flags().Changed("autoplay-enabled") {
+					bodyMap["autoplayEnabled"] = bodyAutoplayEnabled
+				}
 				if cmd.Flags().Changed("caption-font-family") || bodyCaptionFontFamily != "" {
 					bodyMap["captionFontFamily"] = bodyCaptionFontFamily
 				}
@@ -266,6 +271,9 @@ func newVideosCreateCmd(flags *rootFlags) *cobra.Command {
 					if len(nestedDimensions) > 0 {
 						bodyMap["dimensions"] = nestedDimensions
 					}
+				}
+				if cmd.Flags().Changed("document-generation-enabled") {
+					bodyMap["documentGenerationEnabled"] = bodyDocumentGenerationEnabled
 				}
 				if cmd.Flags().Changed("downloads-enabled") {
 					bodyMap["downloadsEnabled"] = bodyDownloadsEnabled
@@ -756,6 +764,7 @@ func newVideosCreateCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyDescription, "description", "", "Video description")
 	cmd.Flags().Float64Var(&bodyDimensionsHeight, "dimensions-height", 0.0, "Canvas height in pixels")
 	cmd.Flags().Float64Var(&bodyDimensionsWidth, "dimensions-width", 0.0, "Canvas width in pixels")
+	cmd.Flags().BoolVar(&bodyDocumentGenerationEnabled, "document-generation-enabled", false, "Allow viewers to generate documents from the video (the Ask tab and POST /v1/videos/{id}/documents)")
 	cmd.Flags().BoolVar(&bodyDownloadsEnabled, "downloads-enabled", false, "Allow viewers to download the video")
 	cmd.Flags().BoolVar(&bodyEyeContact, "eye-contact", false, "Eye contact correction for every camera recording in the video: AI redirects the speaker's gaze to the lens.")
 	cmd.Flags().StringVar(&bodyKeystrokesAlignment, "keystrokes-alignment", "", "Which horizontal edge of the HUD sits on position.x.")
@@ -797,5 +806,6 @@ func newVideosCreateCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&bodyZoomAnimationStyle, "zoom-animation-style", "", "How zooms ease in, out, and between each other, gentlest to snappiest. Independent of `layoutAnimationStyle`.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
+	cmd.Flags().BoolVar(&bodyAutoplayEnabled, "autoplay-enabled", false, "Start playing, muted, when the share page opens. Turn off to open it paused so the first play has sound.")
 	return cmd
 }

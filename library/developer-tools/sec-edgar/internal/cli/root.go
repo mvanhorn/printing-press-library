@@ -18,7 +18,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var version = "2026.11.3"
+var version = "2026.12.3"
 
 type rootFlags struct {
 	asJSON        bool
@@ -250,7 +250,9 @@ func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]stri
 		}
 		header += h
 	}
-	fmt.Fprintln(tw, header)
+	if _, err := fmt.Fprintln(tw, header); err != nil {
+		return err
+	}
 	for _, row := range rows {
 		line := ""
 		for i, cell := range row {
@@ -259,7 +261,9 @@ func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]stri
 			}
 			line += cell
 		}
-		fmt.Fprintln(tw, line)
+		if _, err := fmt.Fprintln(tw, line); err != nil {
+			return err
+		}
 	}
 	return tw.Flush()
 }

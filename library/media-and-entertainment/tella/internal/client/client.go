@@ -2500,6 +2500,14 @@ func (c *Client) ConfiguredTimeout() time.Duration {
 	return 60 * time.Second
 }
 
+// ExplicitTimeout returns the user-selected transfer limit, or zero for no overall deadline.
+func (c *Client) ExplicitTimeout() time.Duration {
+	if c.timeoutExplicit && c.HTTPClient != nil {
+		return c.HTTPClient.Timeout
+	}
+	return 0
+}
+
 func (c *Client) lockTokenState() {}
 
 func (c *Client) unlockTokenState() {}

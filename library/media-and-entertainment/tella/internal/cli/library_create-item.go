@@ -15,7 +15,9 @@ import (
 
 func newLibraryCreateItemCmd(flags *rootFlags) *cobra.Command {
 	var bodyFrom string
+	var bodyItemId string
 	var bodyName string
+	var bodyPresetId string
 	var bodyScope string
 	var bodySourceId string
 	var bodyType string
@@ -47,10 +49,8 @@ func newLibraryCreateItemCmd(flags *rootFlags) *cobra.Command {
 				}
 				return cmd.Help()
 			}
-			if !stdinBody {
-				if !cmd.Flags().Changed("source-id") && bodySourceId == "" && !requiredInputWaived() {
-					return dryRunValidationErr(cmd, flags, fmt.Errorf("required flag \"%s\" not set", "source-id"))
-				}
+			if !stdinBody && bodySourceId == "" && bodyItemId == "" && bodyPresetId == "" && !requiredInputWaived() {
+				return dryRunValidationErr(cmd, flags, usageErr(fmt.Errorf("provide --source-id, --item-id or --preset-id")))
 			}
 			path := "/v1/library"
 			c, err := flags.newClient()
@@ -75,8 +75,14 @@ func newLibraryCreateItemCmd(flags *rootFlags) *cobra.Command {
 				if cmd.Flags().Changed("from") || bodyFrom != "" {
 					bodyMap["from"] = bodyFrom
 				}
+				if cmd.Flags().Changed("item-id") || bodyItemId != "" {
+					bodyMap["itemId"] = bodyItemId
+				}
 				if cmd.Flags().Changed("name") || bodyName != "" {
 					bodyMap["name"] = bodyName
+				}
+				if cmd.Flags().Changed("preset-id") || bodyPresetId != "" {
+					bodyMap["presetId"] = bodyPresetId
 				}
 				if cmd.Flags().Changed("scope") || bodyScope != "" {
 					bodyMap["scope"] = bodyScope
@@ -246,11 +252,13 @@ func newLibraryCreateItemCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&bodyFrom, "from", "", "Bring an image in from your connected Pinterest, Are.")
-	cmd.Flags().StringVar(&bodyName, "name", "", "Display name shown in the library. Defaults to the item's type, or for a `vintage` shot, the film's title and year.")
+	cmd.Flags().StringVar(&bodyItemId, "item-id", "", "With `scope: 'video'` and `videoId`, in place of `sourceId`")
+	cmd.Flags().StringVar(&bodyName, "name", "", "Display name shown in the library.")
+	cmd.Flags().StringVar(&bodyPresetId, "preset-id", "", "In place of `sourceId`: the `presetId` of a `logo` item from `GET /v1/library?")
 	cmd.Flags().StringVar(&bodyScope, "scope", "", "Where to save the item (default: `private`).")
 	cmd.Flags().StringVar(&bodySourceId, "source-id", "", "Source ID from `POST /v1/sources`, with the bytes already uploaded to its `uploadUrl`.")
 	cmd.Flags().StringVar(&bodyType, "type", "", "Expected item type.")
-	cmd.Flags().StringVar(&bodyVideoId, "video-id", "", "With `from` and `scope: 'video'`: the video whose media library the image is saved to.")
+	cmd.Flags().StringVar(&bodyVideoId, "video-id", "", "With `scope: 'video'`: the video whose media (the editor's 'This video' tab) the item is added to.")
 	cmd.Flags().BoolVar(&stdinBody, "stdin", false, "Read request body as JSON from stdin")
 
 	return cmd

@@ -157,6 +157,8 @@ func (o autoOptions) validate() error {
 }
 
 type autoPlan struct {
+	Notes      []string                   `json:"notes,omitempty"`
+	CameraOnly map[string]bool            `json:"-"`
 	VideoID    string                     `json:"video_id"`
 	Options    autoOptions                `json:"options"`
 	Plans      []cleanClipPlan            `json:"clips"`
@@ -167,7 +169,7 @@ type autoPlan struct {
 }
 
 func planAutomatics(ctx context.Context, c *client.Client, id string, o autoOptions) (autoPlan, error) {
-	p := autoPlan{VideoID: id, Options: o, Plans: []cleanClipPlan{}, ClipState: map[string]json.RawMessage{}}
+	p := autoPlan{CameraOnly: map[string]bool{}, VideoID: id, Options: o, Plans: []cleanClipPlan{}, ClipState: map[string]json.RawMessage{}}
 	t, raw, err := readLessonTimeline(ctx, c, id)
 	if err != nil {
 		return p, err
@@ -187,6 +189,16 @@ func planAutomatics(ctx context.Context, c *client.Client, id string, o autoOpti
 			return p, err
 		}
 		p.ClipState[clip.ID] = state
+		var details struct {
+			Clip struct{ LayoutSceneType string }
+		}
+		if err := json.Unmarshal(state, &details); err != nil {
+			return p, err
+		}
+		if (o.Zooms || o.Crop) && details.Clip.LayoutSceneType == "cameraSubject" {
+			p.CameraOnly[clip.ID] = true
+			p.Notes = append(p.Notes, fmt.Sprintf("Camera-only clip %s: skipping automatic zooms and crop", clip.ID))
+		}
 		p.Plans = append(p.Plans, plan)
 		p.Snapshots = append(p.Snapshots, snapshot)
 	}
@@ -196,6 +208,7 @@ func planAutomatics(ctx context.Context, c *client.Client, id string, o autoOpti
 const lessonRecoveryLimit = "Cut snapshots restore cuts only, with divergence checks and exclusive editing confirmation. Recorded timeline/clip settings, crops, layouts, zooms, music, captions, chapters, thumbnail and inserted media are reference evidence for manual recovery; full editor undo is unavailable."
 
 type autoRecovery struct {
+	Clips  seamReport        `json:"clips,omitempty"`
 	Cuts   map[string]string `json:"cut_snapshots"`
 	State  string            `json:"recorded_state"`
 	Limits string            `json:"limits"`
@@ -231,7 +244,7 @@ func saveAutoRecovery(p autoPlan) (autoRecovery, error) {
 	return r, errors.Join(err, f.Close())
 }
 
-func applyAutomatics(ctx context.Context, c *client.Client, p autoPlan, r autoRecovery) error {
+func applyAutomatics(ctx context.Context, c *client.Client, p autoPlan, r *autoRecovery) error {
 	if len(p.Plans) == 0 {
 		return fmt.Errorf("video has no clips; no automatic edits can be applied")
 	}
@@ -245,11 +258,15 @@ func applyAutomatics(ctx context.Context, c *client.Client, p autoPlan, r autoRe
 		}
 	}
 	result, err := applyCleanPlans(ctx, c, p.Plans, p.Snapshots)
+	r.Clips = result.Clips
 	err = errors.Join(err, updateCutSnapshotFiles(r.Cuts, p.Snapshots))
 	if err != nil {
 		return fmt.Errorf("automatic cuts stopped (%d operations applied): %w", result.AppliedOps, err)
 	}
 	for _, plan := range p.Plans {
+		if p.CameraOnly[plan.ClipID] {
+			continue
+		}
 		base := clipPath(p.VideoID, plan.ClipID)
 		if p.Options.Zooms {
 			body := map[string]any{"replaceExisting": false}

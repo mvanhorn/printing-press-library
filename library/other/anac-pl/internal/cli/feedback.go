@@ -123,6 +123,9 @@ maintainer sees it.`,
 			if text == "" {
 				return fmt.Errorf("feedback text is empty (pass arguments or --stdin)")
 			}
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would record feedback locally and send it upstream if sending is enabled")
+			}
 			truncated := false
 			if len(text) > feedbackMaxTextLen {
 				text = text[:feedbackMaxTextLen]
@@ -188,6 +191,9 @@ func newFeedbackListCmd(flags *rootFlags) *cobra.Command {
   anac-pl-pp-cli feedback list --limit 5
   anac-pl-pp-cli feedback list --json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if dryRunOK(flags) {
+				return emitDryRunAzione(cmd, "would list feedback entries")
+			}
 			p, err := feedbackFilePath()
 			if err != nil {
 				return err

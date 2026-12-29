@@ -1,7 +1,7 @@
 {
   "api_name": "n8n",
   "base_url": "http://localhost:5678/api/v1",
-  "description": "Every n8n Public API endpoint, plus a local mirror that answers what is failing, what uses what, and what changed.",
+  "description": "Every n8n Public API endpoint, read live by default, plus node-level workflow diffs and an opt-in local mirror.",
   "mcp_ready": "full",
   "http_transport": "standard",
   "mcp": {

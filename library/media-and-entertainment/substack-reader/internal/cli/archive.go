@@ -22,40 +22,31 @@ import (
 // (base, sort); storeItem persists one raw item and reports whether it counted
 // toward the limit (false = skipped, e.g. missing id).
 //
-// Two pagination rules, both verified against the live API (dougshapiro
-// .substack.com, 2026-07-19):
-//   - A SHORT page is not an end-of-archive signal. The endpoint returned 23
-//     items for limit=50 at offset=0 even though ~70 older posts existed;
-//     only an EMPTY page terminates the walk.
-//   - offset advances by the number of items actually returned, not by the
-//     requested page size, because the server's offset indexes the visible
-//     post list. Advancing by the requested size would skip the posts behind
-//     a short page.
+// The endpoint pages by cursor (checked live 2026-12-23). Only a missing next
+// cursor ends the archive: a short or even empty page that carries a cursor
+// does not. A cursor that comes back a second time is an error, because
+// following it would never end.
 //
-// The returned exhausted flag reports WHY the walk ended: true only when an
-// empty page proved the archive has nothing more to serve; false when the walk
-// stopped at the limit (the archive may hold more posts) or an error aborted
-// it. Callers surface this so "Archived 50 posts" at the default --limit is
-// never mistaken for a complete archive (PATCH amend-2026-07-31: silent
-// --limit truncation).
-func archiveWalk(limit, pageSize int, fetch func(n, offset int) ([]json.RawMessage, error), storeItem func(raw json.RawMessage) (bool, error)) (archived, skipped int, exhausted bool, err error) {
-	offset := 0
+// The returned exhausted flag reports WHY the walk ended: true only when every
+// item of the last page was used; false when the walk stopped at the limit
+// with posts left or an error aborted it. Callers surface this so "Archived 50
+// posts" at the default --limit is never mistaken for a complete archive
+// (PATCH amend-2026-07-31: silent --limit truncation).
+func archiveWalk(limit, pageSize int, fetch func(n int, cursor string) (items []json.RawMessage, next string, err error), storeItem func(raw json.RawMessage) (bool, error)) (archived, skipped int, exhausted bool, err error) {
+	cursor := ""
+	seen := map[string]bool{}
 	for archived < limit {
 		n := pageSize
 		if remaining := limit - archived; remaining < n {
 			n = remaining
 		}
-		items, err := fetch(n, offset)
+		items, next, err := fetch(n, cursor)
 		if err != nil {
 			return archived, skipped, false, err
 		}
-		if len(items) == 0 {
-			exhausted = true
-			break
-		}
 		for _, raw := range items {
 			if archived >= limit {
-				break
+				return archived, skipped, false, nil
 			}
 			stored, err := storeItem(raw)
 			if err != nil {
@@ -67,9 +58,16 @@ func archiveWalk(limit, pageSize int, fetch func(n, offset int) ([]json.RawMessa
 				skipped++
 			}
 		}
-		offset += len(items)
+		if next == "" {
+			return archived, skipped, true, nil
+		}
+		if seen[next] {
+			return archived, skipped, false, fmt.Errorf("the archive endpoint repeated the page cursor %q; stopped after %d posts", next, archived)
+		}
+		seen[next] = true
+		cursor = next
 	}
-	return archived, skipped, exhausted, nil
+	return archived, skipped, false, nil
 }
 
 // bodyTextToStore decides what body text a post's stored record keeps. A body
@@ -180,7 +178,7 @@ func newNovelArchiveCmd(flags *rootFlags) *cobra.Command {
 			"search, and SQL. Accepts a handle (astralcodexten), a bare host (blog.bytebytego.com), or a " +
 			"full URL.\n\n" +
 			"Walks the archive newest-first until --limit posts are stored or the archive is exhausted " +
-			"(the endpoint serves short pages mid-archive; only an empty page ends the walk). --limit 0 " +
+			"(the endpoint pages by cursor; the walk is complete when no next page is left). --limit 0 " +
 			"removes the cap and walks the whole archive. When the walk stops at --limit instead, the " +
 			"output says so (and JSON carries \"exhausted\": false) — an archive is only complete when " +
 			"exhausted is true. By default " +
@@ -254,9 +252,9 @@ func newNovelArchiveCmd(flags *rootFlags) *cobra.Command {
 			}
 			defer db.Close()
 
-			const pageSize = 50
+			const dogfoodPostCap = 50
 			// --limit 0 (or negative) means "walk the whole archive"; the walk
-			// still terminates on the empty page that ends every archive.
+			// still ends on the last page, which has no next cursor.
 			userLimit := limit
 			if limit <= 0 {
 				limit = int(^uint(0) >> 1) // math.MaxInt without the import
@@ -265,20 +263,20 @@ func newNovelArchiveCmd(flags *rootFlags) *cobra.Command {
 			// and remember who stopped the walk, so the stop hint never tells
 			// a --limit 0 caller to "rerun with --limit 0".
 			dogfoodCapped := false
-			if cliutil.IsDogfoodEnv() && limit > pageSize {
-				limit = pageSize
+			if cliutil.IsDogfoodEnv() && limit > dogfoodPostCap {
+				limit = dogfoodPostCap
 				dogfoodCapped = true
 			}
 
 			sc := substack.NewClient()
 			bodies, bodyErrs := 0, 0
-			archived, skipped, exhausted, err := archiveWalk(limit, pageSize,
-				func(n, offset int) ([]json.RawMessage, error) {
-					items, err := sc.FetchArchivePage(ctx, base, sort, n, offset)
+			archived, skipped, exhausted, err := archiveWalk(limit, substack.MaxArchivePageSize,
+				func(n int, cursor string) ([]json.RawMessage, string, error) {
+					items, next, err := sc.FetchArchivePage(ctx, base, sort, n, cursor)
 					if err != nil {
-						return nil, fmt.Errorf("fetching archive: %w", err)
+						return nil, "", fmt.Errorf("fetching archive: %w", err)
 					}
-					return items, nil
+					return items, next, nil
 				},
 				func(raw json.RawMessage) (bool, error) {
 					s, _ := substack.Summarize(raw)
@@ -363,7 +361,7 @@ func newNovelArchiveCmd(flags *rootFlags) *cobra.Command {
 				})
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "Archived %d posts from %s into %s\n", archived, base, dbPath)
-			if hint := archiveStopHint(exhausted, dogfoodCapped, userLimit, pageSize); hint != "" {
+			if hint := archiveStopHint(exhausted, dogfoodCapped, userLimit, dogfoodPostCap); hint != "" {
 				fmt.Fprintf(cmd.OutOrStdout(), "  %s\n", hint)
 			}
 			if !metadataOnly {

@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "preserve-lesson-artwork",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Make chapter and thumbnail replacement explicit recipe choices.",
+  "reason": "The default lesson pass must preserve work already reviewed in the editor.",
+  "files": [
+    "internal/cli/lesson_core_test.go",
+    "internal/cli/lesson_recipe.go",
+    "internal/cli/lesson_workflows_test.go",
+    "internal/cli/lessons_pass.go"
+  ]
+}

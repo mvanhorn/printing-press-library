@@ -9,6 +9,12 @@
     "handle": "Holajack",
     "name": "Jacken"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "jacken",
   "printer": "Holajack",
   "printer_name": "Jacken",

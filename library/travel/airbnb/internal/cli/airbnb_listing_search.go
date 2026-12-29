@@ -24,6 +24,8 @@ func newAirbnbListingSearchCmd(flags *rootFlags) *cobra.Command {
 	var flagPropertyType string
 	var flagCursor string
 	var flagAll bool
+	var city string
+	var amenities []int
 
 	cmd := &cobra.Command{
 		Use:         "search <slug>",
@@ -46,6 +48,11 @@ func newAirbnbListingSearchCmd(flags *rootFlags) *cobra.Command {
 			if err := validateDates(flagCheckin, flagCheckout); err != nil {
 				return usageErr(err)
 			}
+			for _, id := range amenities {
+				if id <= 0 {
+					return usageErr(fmt.Errorf("amenity IDs must be positive"))
+				}
+			}
 			if flags.dryRun {
 				return printJSONFiltered(cmd.OutOrStdout(), []airbnb.Listing{}, flags)
 			}
@@ -57,11 +64,12 @@ func newAirbnbListingSearchCmd(flags *rootFlags) *cobra.Command {
 				Slug: args[0], Location: flagLocation, Checkin: flagCheckin, Checkout: flagCheckout,
 				Adults: flagAdults, Children: flagChildren, Infants: flagInfants, Pets: flagPets,
 				MinPrice: flagMinPrice, MaxPrice: flagMaxPrice, RoomTypes: roomTypes, Cursor: flagCursor,
+				All: flagAll, City: strings.TrimSpace(city), Amenities: amenities,
 			})
 			if err != nil {
 				return classifyAPIError(err)
 			}
-			_ = flagAll
+
 			// PATCH: best-effort persist each scraped search-result listing into
 			// the local store so it compounds for host portfolio / sync /
 			// match. Cards lacking a stable id are skipped inside
@@ -87,6 +95,8 @@ func newAirbnbListingSearchCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&flagMaxPrice, "max-price", 0, "")
 	cmd.Flags().StringVar(&flagPropertyType, "property-type", "", "One of entire_home, private_room, shared_room, hotel_room.")
 	cmd.Flags().StringVar(&flagCursor, "cursor", "", "Pagination token from previous response.")
+	cmd.Flags().StringVar(&city, "city", "", "Only include cards whose city matches exactly (case insensitive).")
+	cmd.Flags().IntSliceVar(&amenities, "amenities", nil, "Airbnb amenity IDs, e.g. 47 for Dedicated workspace (comma-separated).")
 	cmd.Flags().BoolVar(&flagAll, "all", false, "Fetch all pages")
 
 	return cmd

@@ -11,6 +11,12 @@
     "handle": "neektza",
     "name": "Nikica Jokic"
   },
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "spec_path": "/Users/neektza/printing-press/.runstate/jira-4403e15e/runs/20260511-114028/jira-spec.json",
   "run_id": "20260511-114028",
   "novel_features": [

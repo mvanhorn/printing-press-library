@@ -12,15 +12,16 @@ import (
 )
 
 func newFactsCompanyCmd(flags *rootFlags) *cobra.Command {
-
+	var cikArgument string
 	cmd := &cobra.Command{
-		Use:         "company <cik>",
+		Use:         "company [cik]",
 		Short:       "Get all XBRL facts for a company across every reporting period",
-		Example:     "  sec-edgar-pp-cli facts company 0000320193",
+		Example:     "  sec-edgar-pp-cli facts company 0000320193\n  sec-edgar-pp-cli facts company --cik 320193",
 		Annotations: map[string]string{"pp:endpoint": "facts.company", "pp:method": "GET", "pp:path": "/api/xbrl/companyfacts/CIK{cik}.json", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) == 0 {
-				return cmd.Help()
+			cik, err := resolveCIKArgument(cmd, args, flags)
+			if err != nil {
+				return err
 			}
 			c, err := flags.newClient()
 			if err != nil {
@@ -28,7 +29,7 @@ func newFactsCompanyCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			path := "/api/xbrl/companyfacts/CIK{cik}.json"
-			path = replacePathParam(path, "cik", args[0])
+			path = replacePathParam(path, "cik", cik)
 			params := map[string]string{}
 			data, prov, err := resolveRead(cmd.Context(), c, flags, "facts", false, path, params, nil)
 			if err != nil {
@@ -73,5 +74,6 @@ func newFactsCompanyCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 
+	cmd.Flags().StringVar(&cikArgument, "cik", "", "Company CIK (alternative to the positional argument)")
 	return cmd
 }

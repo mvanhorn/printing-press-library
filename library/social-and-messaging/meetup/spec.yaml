@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  title: Meetup Public API
+  version: 0.1.0
+  description: >-
+    Public read-only Meetup.com event and group discovery API backed by Meetup's
+    unauthenticated GraphQL endpoint (https://api.meetup.com/gql-ext). Supports
+    event search by keyword/location/date/type, event details, group search, and
+    group event listings without requiring a Meetup Pro API key.
+servers:
+  - url: https://api.meetup.com
+    description: Meetup Public GraphQL API
+paths:
+  /gql-ext#eventSearch:
+    post:
+      operationId: searchEvents
+      summary: Search upcoming public Meetup events
+      tags: [events]
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: Search keyword (e.g. founders, marketing, ai)
+          schema:
+            type: string
+        - name: city
+          in: query
+          required: false
+          description: City name to search near (e.g. Chennai, India)
+          schema:
+            type: string
+        - name: lat
+          in: query
+          required: false
+          description: Latitude in decimal degrees
+          schema:
+            type: number
+        - name: lon
+          in: query
+          required: false
+          description: Longitude in decimal degrees
+          schema:
+            type: number
+        - name: radius
+          in: query
+          required: false
+          description: Search radius in miles (default 25)
+          schema:
+            type: integer
+            default: 25
+        - name: eventType
+          in: query
+          required: false
+          description: Event attendance mode (PHYSICAL or ONLINE)
+          schema:
+            type: string
+            enum: [PHYSICAL, ONLINE]
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of events to return (1-50)
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Matching Meetup events
+          content:
+            application/json:
+              schema:
+                type: object
+  /gql-ext#event:
+    post:
+      operationId: getEvent
+      summary: Get full details for a Meetup event by ID
+      tags: [events]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Numeric Meetup event ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Meetup event details
+          content:
+            application/json:
+              schema:
+                type: object
+  /gql-ext#groupSearch:
+    post:
+      operationId: searchGroups
+      summary: Search public Meetup groups
+      tags: [groups]
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: Search keyword
+          schema:
+            type: string
+        - name: city
+          in: query
+          required: false
+          description: City name to search near
+          schema:
+            type: string
+        - name: lat
+          in: query
+          required: false
+          description: Latitude in decimal degrees
+          schema:
+            type: number
+        - name: lon
+          in: query
+          required: false
+          description: Longitude in decimal degrees
+          schema:
+            type: number
+        - name: radius
+          in: query
+          required: false
+          description: Search radius in miles
+          schema:
+            type: integer
+            default: 25
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of groups to return
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Matching Meetup groups
+          content:
+            application/json:
+              schema:
+                type: object
+  /gql-ext#groupByUrlname:
+    post:
+      operationId: getGroup
+      summary: Get a Meetup group profile by urlname
+      tags: [groups]
+      parameters:
+        - name: urlname
+          in: query
+          required: true
+          description: Group URL slug (e.g. makers-tribe)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Meetup group profile
+          content:
+            application/json:
+              schema:
+                type: object
+  /gql-ext#groupEvents:
+    post:
+      operationId: listGroupEvents
+      summary: List upcoming or past events for a Meetup group
+      tags: [groups]
+      parameters:
+        - name: urlname
+          in: query
+          required: true
+          description: Group URL slug (e.g. makers-tribe)
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: Event status (ACTIVE or PAST)
+          schema:
+            type: string
+            enum: [ACTIVE, PAST]
+            default: ACTIVE
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of events to return
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Group events list
+          content:
+            application/json:
+              schema:
+                type: object

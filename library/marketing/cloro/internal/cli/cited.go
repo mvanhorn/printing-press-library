@@ -221,10 +221,10 @@ with an empty URL does not match; resolve its redirect link with 'goto'.
 
 The AI Overview check runs a Google search with the prompt as the query and
 reads the sources of the AI Overview. Each engine is one sync request at its
-sync price: ChatGPT 7 credits, AI Mode 6, Gemini 6, Google with the AI
-Overview 7. Use --engines to run fewer engines. Bing AI Mode (6 credits), the
-Bing AI Overview (7 credits) and Meta AI (6 credits) run only when you name
-them in --engines.
+price: ChatGPT 5 credits, AI Mode 4, Gemini 4, Google with the AI Overview 5.
+Use --engines to run fewer engines. Bing AI Mode (4 credits), the Bing AI
+Overview (5 credits) and Meta AI (4 credits) run only when you name them in
+--engines.
 
 Answers and their sources change between runs of the same prompt, so one run
 is a sample, not a rank.

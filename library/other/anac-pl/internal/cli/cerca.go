@@ -158,8 +158,7 @@ Modalità (--mode):
 				size = 10
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would search avvisi (live)")
-				return nil
+				return emitDryRunAzione(cmd, "would search avvisi (live)")
 			}
 
 			params := map[string]string{

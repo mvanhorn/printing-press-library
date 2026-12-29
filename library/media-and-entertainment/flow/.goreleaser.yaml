@@ -11,7 +11,7 @@ builds:
     flags:
       - -trimpath
     ldflags:
-      - -s -w -X flow-pp-cli/internal/cli.version={{ .Version }}
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/media-and-entertainment/flow/internal/cli.version={{ .Version }}
     targets:
       - darwin_amd64
       - darwin_arm64
@@ -48,8 +48,8 @@ brews:
     repository:
       owner: wryenmeek
       name: homebrew-tap
-    homepage: "https://github.com/wryenmeek/flow-pp-cli"
-    description: "Everything Flow's community CLIs and MCP servers do, plus the two things none of them do: real Google Drive ingestion and an honest audio-drama pipeline that closes the loop Flow itself cannot."
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Your Flow projects, media and credits from the terminal, with no browser: plus charge audits, batch cost checks and lockout pacing Flow itself never shows."
     install: |
       bin.install "flow-pp-cli"
       bin.install "flow-pp-mcp"

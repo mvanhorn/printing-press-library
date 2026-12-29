@@ -29,7 +29,7 @@ func TestStoreWrite_NoSQLITE_BUSY_HighConcurrency(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	const goroutines = 16
 	const itemsPerBatch = 5
@@ -97,7 +97,7 @@ func TestStoreWrite_PanicReleasesLock(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// Trigger panic by passing a nil *Store method receiver indirectly:
 	// we call UpsertBatch with malformed JSON that survives Unmarshal
@@ -107,7 +107,9 @@ func TestStoreWrite_PanicReleasesLock(t *testing.T) {
 	// unlocking, then assert subsequent calls succeed.
 	func() {
 		defer func() {
-			recover()
+			if value := recover(); value != "simulated writer panic" {
+				t.Errorf("unexpected recovered value: %v", value)
+			}
 		}()
 		s.writeMu.Lock()
 		defer s.writeMu.Unlock()
@@ -138,7 +140,7 @@ func TestUpsertBatch_TemplatedIDFieldOverrideWins(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	// Inject a runtime override for a synthetic resource. Item carries
 	// no generic-fallback field (no id/name/uuid/...) — only a custom
@@ -183,7 +185,7 @@ func TestUpsertBatch_GenericFallbackList(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	for _, key := range []string{"id", "ID", "gid", "sid", "uid", "uuid", "guid", "name", "slug", "key", "code"} {
 		t.Run(key, func(t *testing.T) {
@@ -233,7 +235,7 @@ func TestUpsertBatch_PreservesLargeIntegerResourceIDs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	items := []json.RawMessage{
 		json.RawMessage(`{"id": 55043301, "name": "large"}`),
@@ -255,7 +257,7 @@ func TestUpsertBatch_PreservesLargeIntegerResourceIDs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("query resources: %v", err)
 	}
-	defer rows.Close()
+	defer closeTestResource(t, rows)
 
 	var got []string
 	for rows.Next() {
@@ -297,7 +299,7 @@ func TestUpsertBatch_ExtractFailuresReturnedForPerItemMisses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
-	defer s.Close()
+	defer closeTestResource(t, s)
 
 	items := []json.RawMessage{
 		json.RawMessage(`{"id": "ok-1"}`),

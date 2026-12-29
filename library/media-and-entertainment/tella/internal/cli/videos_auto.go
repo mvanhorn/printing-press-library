@@ -16,7 +16,7 @@ func newNovelVideosAutoCmd(flags *rootFlags) *cobra.Command {
 			return cmd.Help()
 		}
 		if layouts {
-			return usageErr(fmt.Errorf("no public auto-layout endpoint: use videos storyboard / videos apply-storyboard for a manual layout plan, or agent-chats start --yes"))
+			return usageErr(fmt.Errorf("no public auto-layout endpoint: use videos clips add-layout or videos clips update-layout"))
 		}
 		if err := o.validate(); err != nil {
 			return usageErr(err)
@@ -45,7 +45,9 @@ func newNovelVideosAutoCmd(flags *rootFlags) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		if err = applyAutomatics(cmd.Context(), c, p, r); err != nil {
+		err = applyAutomatics(cmd.Context(), c, p, &r)
+		r.Clips.warn(cmd, flags)
+		if err != nil {
 			return workflowFailure(cmd, flags, r, err)
 		}
 		preview, err := createLessonPreview(cmd.Context(), c, args[0])
@@ -53,7 +55,10 @@ func newNovelVideosAutoCmd(flags *rootFlags) *cobra.Command {
 			return workflowFailure(cmd, flags, r, err)
 		}
 		if flags.asJSON || flags.selectFields != "" || flags.compact {
-			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"applied": true, "recovery": r, "preview": preview}, flags)
+			return printJSONFiltered(cmd.OutOrStdout(), map[string]any{"applied": true, "recovery": r, "notes": p.Notes, "preview": preview}, flags)
+		}
+		for _, note := range p.Notes {
+			fmt.Fprintln(cmd.ErrOrStderr(), note)
 		}
 		fmt.Fprintf(cmd.OutOrStdout(), "Recovery: %s\n%s\n", r.State, r.Limits)
 		return printPreview(cmd, flags, preview)

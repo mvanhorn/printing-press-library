@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "yir-pp-mcp",
+  "display_name": "Yir",
+  "version": "1.0.0-preview",
+  "description": "One Yir key for image, video, audio and 3D generation: quote before you pay, cap every job, and get the files on disk in one command.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/yir-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/yir-pp-mcp",
+      "args": [],
+      "env": {
+        "YIR_API_KEY": "${user_config.yir_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "yir_api_key": {
+      "type": "string",
+      "title": "Yir gateway API key",
+      "description": "Gateway API key (starts with yir_sk_). Create one in the Yir Console under API Keys.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

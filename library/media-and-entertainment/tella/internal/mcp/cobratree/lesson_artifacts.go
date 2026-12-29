@@ -17,6 +17,13 @@ func lessonArtifactFlags(command string) map[string]string {
 		return map[string]string{"output-dir": ""}
 	case "lessons pass":
 		return map[string]string{"recipe": ".yaml|.yml"}
+	case "lessons match":
+		return map[string]string{"scripts": ".json", "save-plan": ".json"}
+	case "lessons verify-script":
+		return map[string]string{"scripts": ".json", "plan": ".json"}
+	case "lessons split-takes":
+		// The exclusive .split.jsonl receipt is derived from this scoped path.
+		return map[string]string{"plan": ".json"}
 	case "clips find-retakes", "videos clips find-retakes":
 		return map[string]string{"plan": ".json", "save-plan": ".json"}
 	}

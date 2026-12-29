@@ -53,6 +53,7 @@ func newVideosClipsCmd(flags *rootFlags) *cobra.Command {
 	cmd.AddCommand(newVideosClipsListSourcesCmd(flags))
 	cmd.AddCommand(newVideosClipsListTextOverlaysCmd(flags))
 	cmd.AddCommand(newVideosClipsListZoomsCmd(flags))
+	cmd.AddCommand(newVideosClipsPlaceLibraryCmd(flags))
 	cmd.AddCommand(newVideosClipsRemoveBlurCmd(flags))
 	cmd.AddCommand(newVideosClipsRemoveFillersCmd(flags))
 	cmd.AddCommand(newVideosClipsRemoveHighlightCmd(flags))

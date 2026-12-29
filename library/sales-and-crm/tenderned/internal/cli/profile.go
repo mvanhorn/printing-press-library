@@ -206,7 +206,9 @@ present (other than --profile and --config).`,
 			if flags.asJSON {
 				return printJSONFiltered(cmd.OutOrStdout(), s.Profiles[name], flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "saved profile %q with %d values\n", name, len(values))
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "saved profile %q with %d values\n", name, len(values)); err != nil {
+				return err
+			}
 			return nil
 		},
 	}
@@ -232,9 +234,13 @@ func newProfileUseCmd(flags *rootFlags) *cobra.Command {
 			if flags.asJSON {
 				return printJSONFiltered(cmd.OutOrStdout(), p, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "profile %q:\n", p.Name)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "profile %q:\n", p.Name); err != nil {
+				return err
+			}
 			if p.Description != "" {
-				fmt.Fprintf(cmd.OutOrStdout(), "  description: %s\n", p.Description)
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  description: %s\n", p.Description); err != nil {
+					return err
+				}
 			}
 			keys := make([]string, 0, len(p.Values))
 			for k := range p.Values {
@@ -242,7 +248,9 @@ func newProfileUseCmd(flags *rootFlags) *cobra.Command {
 			}
 			sort.Strings(keys)
 			for _, k := range keys {
-				fmt.Fprintf(cmd.OutOrStdout(), "  --%s %s\n", k, p.Values[k])
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "  --%s %s\n", k, p.Values[k]); err != nil {
+					return err
+				}
 			}
 			return nil
 		},
@@ -325,7 +333,9 @@ func newProfileDeleteCmd(flags *rootFlags) *cobra.Command {
 				return fmt.Errorf("profile %q not found", name)
 			}
 			if !flags.yes {
-				fmt.Fprintf(cmd.ErrOrStderr(), "refusing to delete %q without --yes\n", name)
+				if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "refusing to delete %q without --yes\n", name); err != nil {
+					return err
+				}
 				return fmt.Errorf("confirmation required: pass --yes")
 			}
 			delete(s.Profiles, name)
@@ -338,7 +348,9 @@ func newProfileDeleteCmd(flags *rootFlags) *cobra.Command {
 					"deleted": name,
 				}, flags)
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "deleted profile %q\n", name)
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "deleted profile %q\n", name); err != nil {
+				return err
+			}
 			return nil
 		},
 	}

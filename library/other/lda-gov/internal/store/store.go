@@ -11,8 +11,11 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
+	"io"
+	"log"
 	"math"
 	"os"
 	"path/filepath"
@@ -139,14 +142,13 @@ func OpenWithContext(ctx context.Context, dbPath string) (*Store, error) {
 
 	s := &Store{db: db, path: dbPath}
 	if err := s.migrate(ctx); err != nil {
-		db.Close()
-		return nil, fmt.Errorf("running migrations: %w", err)
+		return nil, fmt.Errorf("running migrations: %w", errors.Join(err, db.Close()))
 	}
 
 	return s, nil
 }
 
-func ensureSQLiteDriverInitialized(ctx context.Context, dsn string) error {
+func ensureSQLiteDriverInitialized(ctx context.Context, dsn string) (cleanupResult0 error) {
 	sqliteDriverInit.mu.Lock()
 	defer sqliteDriverInit.mu.Unlock()
 
@@ -158,7 +160,7 @@ func ensureSQLiteDriverInitialized(ctx context.Context, dsn string) error {
 	if err != nil {
 		return fmt.Errorf("opening database for driver initialization: %w", err)
 	}
-	defer db.Close()
+	defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 
 	conn, err := db.Conn(ctx)
 	if err != nil {
@@ -212,12 +214,12 @@ func (s *Store) SchemaVersion() (int, error) {
 // connection so it sees the writes performed by the in-flight BEGIN
 // IMMEDIATE transaction; using s.db here would route through the pool
 // and BUSY against the holding writer under concurrent migrators.
-func (s *Store) ensureColumn(ctx context.Context, conn *sql.Conn, table, column, decl string) error {
+func (s *Store) ensureColumn(ctx context.Context, conn *sql.Conn, table, column, decl string) (cleanupResult0 error) {
 	var name string
 	err := conn.QueryRowContext(ctx,
 		`SELECT name FROM sqlite_master WHERE type='table' AND name=?`, table,
 	).Scan(&name)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
 	if err != nil {
@@ -228,7 +230,7 @@ func (s *Store) ensureColumn(ctx context.Context, conn *sql.Conn, table, column,
 	if err != nil {
 		return fmt.Errorf("table_info %s: %w", table, err)
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(rows)
 	for rows.Next() {
 		var cid int
 		var n, typ string
@@ -376,7 +378,7 @@ func (s *Store) backfillColumns(ctx context.Context, conn *sql.Conn) error {
 	return nil
 }
 
-func (s *Store) migrate(ctx context.Context) error {
+func (s *Store) migrate(ctx context.Context) (cleanupResult0 error) {
 	// Acquiring the migration connection establishes a physical SQLite
 	// connection, which runs the DSN _pragma directives — including the
 	// journal_mode(WAL) conversion. On a fresh DB opened by several
@@ -395,7 +397,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	}); err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(conn)
 
 	// Read user_version before the migration lock so an old binary
 	// opening a newer-schema DB rejects immediately. WAL readers don't
@@ -740,12 +742,12 @@ func tableExists(ctx context.Context, conn *sql.Conn, name string) (bool, error)
 	return count > 0, nil
 }
 
-func resourcesTableHasCompositeKey(ctx context.Context, conn *sql.Conn) (bool, error) {
+func resourcesTableHasCompositeKey(ctx context.Context, conn *sql.Conn) (cleanupResult0 bool, cleanupResult1 error) {
 	rows, err := conn.QueryContext(ctx, `PRAGMA table_info(resources)`)
 	if err != nil {
 		return false, fmt.Errorf("reading resources table info: %w", err)
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	pk := map[string]int{}
 	for rows.Next() {
@@ -779,14 +781,12 @@ func rebuildResourcesFTS(ctx context.Context, conn *sql.Conn) error {
 	for rows.Next() {
 		var r resourceRow
 		if err := rows.Scan(&r.id, &r.resourceType, &r.data); err != nil {
-			rows.Close()
-			return fmt.Errorf("scanning resource: %w", err)
+			return fmt.Errorf("scanning resource: %w", errors.Join(err, rows.Close()))
 		}
 		resources = append(resources, r)
 	}
 	if err := rows.Err(); err != nil {
-		rows.Close()
-		return fmt.Errorf("reading resource rows: %w", err)
+		return fmt.Errorf("reading resource rows: %w", errors.Join(err, rows.Close()))
 	}
 	if err := rows.Close(); err != nil {
 		return fmt.Errorf("closing resource rows: %w", err)
@@ -910,22 +910,28 @@ func isSQLiteBusy(err error) bool {
 		strings.Contains(msg, "database table is locked")
 }
 
-func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, data json.RawMessage) error {
-	_, err := tx.Exec(
+// upsertGenericResourceTx writes one generic resources row and its search
+// index entry. warningErr collects failures to write an optional FTS warning
+// to stderr. Those are reported only after the transaction commits, so a
+// broken warning stream never rolls back usable rows.
+func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, data json.RawMessage) (warningErr error, err error) {
+	_, err = tx.Exec(
 		`INSERT INTO resources (id, resource_type, data, synced_at, updated_at)
 		 VALUES (?, ?, ?, ?, ?)
 		 ON CONFLICT(resource_type, id) DO UPDATE SET data = excluded.data, synced_at = excluded.synced_at, updated_at = excluded.updated_at`,
 		id, resourceType, string(data), time.Now().UTC().Format(time.RFC3339), time.Now().UTC().Format(time.RFC3339),
 	)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	ftsRowid := ftsRowID(resourceType, id)
 	// Use explicit rowid for FTS5 compatibility with modernc.org/sqlite.
 	// Standard DELETE WHERE column=? may not work on FTS5 virtual tables.
 	if _, err = tx.Exec(`DELETE FROM resources_fts WHERE rowid = ?`, ftsRowid); err != nil {
-		fmt.Fprintf(os.Stderr, "warning: FTS index cleanup failed: %v\n", err)
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: FTS index cleanup failed: %v\n", err); werr != nil {
+			warningErr = errors.Join(warningErr, werr)
+		}
 	}
 
 	if _, err = tx.Exec(
@@ -934,26 +940,36 @@ func (s *Store) upsertGenericResourceTx(tx *sql.Tx, resourceType, id string, dat
 		ftsRowid, id, resourceType, searchableResourceContent(data),
 	); err != nil {
 		// FTS insert failure is non-fatal
-		fmt.Fprintf(os.Stderr, "warning: FTS index update failed: %v\n", err)
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: FTS index update failed: %v\n", err); werr != nil {
+			warningErr = errors.Join(warningErr, werr)
+		}
 	}
 
-	return nil
+	return warningErr, nil
 }
 
-func (s *Store) Upsert(resourceType, id string, data json.RawMessage) error {
+func (s *Store) Upsert(resourceType, id string, data json.RawMessage) (cleanupResult0 error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, resourceType, id, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, resourceType, id, data)
+	if err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // Propagates sql.ErrNoRows on a miss so callers can distinguish absence from
@@ -972,7 +988,7 @@ func (s *Store) Get(resourceType, id string) (json.RawMessage, error) {
 
 // List returns resources of the given type. A positive limit caps the result
 // count; zero or negative means no limit.
-func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) {
+func (s *Store) List(resourceType string, limit int) (cleanupResult0 []json.RawMessage, cleanupResult1 error) {
 	query := `SELECT data FROM resources WHERE resource_type = ? ORDER BY updated_at DESC`
 	args := []any{resourceType}
 	if limit > 0 {
@@ -983,7 +999,7 @@ func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) 
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	var results []json.RawMessage
 	for rows.Next() {
@@ -996,7 +1012,7 @@ func (s *Store) List(resourceType string, limit int) ([]json.RawMessage, error) 
 	return results, rows.Err()
 }
 
-func (s *Store) Search(query string, limit int, resourceTypes ...string) ([]json.RawMessage, error) {
+func (s *Store) Search(query string, limit int, resourceTypes ...string) (cleanupResult0 []json.RawMessage, cleanupResult1 error) {
 	if limit <= 0 {
 		limit = 50
 	}
@@ -1021,7 +1037,7 @@ func (s *Store) Search(query string, limit int, resourceTypes ...string) ([]json
 		if err != nil {
 			return nil, err
 		}
-		defer rows.Close()
+		defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 		var results []json.RawMessage
 		for rows.Next() {
@@ -1044,7 +1060,7 @@ func (s *Store) Search(query string, limit int, resourceTypes ...string) ([]json
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	var results []json.RawMessage
 	for rows.Next() {
@@ -1283,7 +1299,7 @@ func (s *Store) upsertClientsTx(tx *sql.Tx, id string, obj map[string]any, data 
 }
 
 // UpsertClients inserts or updates a clients record with domain-specific columns.
-func (s *Store) UpsertClients(data json.RawMessage) error {
+func (s *Store) UpsertClients(data json.RawMessage) (cleanupResult0 error) {
 	obj, err := DecodeJSONObject(data)
 	if err != nil {
 		return fmt.Errorf("unmarshaling clients: %w", err)
@@ -1301,16 +1317,24 @@ func (s *Store) UpsertClients(data json.RawMessage) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "clients", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "clients", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertClientsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertConstantsTx writes the per-resource domain-table portion of a
@@ -1336,7 +1360,7 @@ func (s *Store) upsertConstantsTx(tx *sql.Tx, id string, obj map[string]any, dat
 }
 
 // UpsertConstants inserts or updates a constants record with domain-specific columns.
-func (s *Store) UpsertConstants(data json.RawMessage) error {
+func (s *Store) UpsertConstants(data json.RawMessage) (cleanupResult0 error) {
 	obj, err := DecodeJSONObject(data)
 	if err != nil {
 		return fmt.Errorf("unmarshaling constants: %w", err)
@@ -1354,16 +1378,24 @@ func (s *Store) UpsertConstants(data json.RawMessage) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "constants", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "constants", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertConstantsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertContributionsTx writes the per-resource domain-table portion of a
@@ -1410,7 +1442,7 @@ func (s *Store) upsertContributionsTx(tx *sql.Tx, id string, obj map[string]any,
 }
 
 // UpsertContributions inserts or updates a contributions record with domain-specific columns.
-func (s *Store) UpsertContributions(data json.RawMessage) error {
+func (s *Store) UpsertContributions(data json.RawMessage) (cleanupResult0 error) {
 	obj, err := DecodeJSONObject(data)
 	if err != nil {
 		return fmt.Errorf("unmarshaling contributions: %w", err)
@@ -1428,16 +1460,24 @@ func (s *Store) UpsertContributions(data json.RawMessage) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "contributions", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "contributions", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertContributionsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertFilingsTx writes the per-resource domain-table portion of a
@@ -1485,7 +1525,7 @@ func (s *Store) upsertFilingsTx(tx *sql.Tx, id string, obj map[string]any, data 
 }
 
 // UpsertFilings inserts or updates a filings record with domain-specific columns.
-func (s *Store) UpsertFilings(data json.RawMessage) error {
+func (s *Store) UpsertFilings(data json.RawMessage) (cleanupResult0 error) {
 	obj, err := DecodeJSONObject(data)
 	if err != nil {
 		return fmt.Errorf("unmarshaling filings: %w", err)
@@ -1503,16 +1543,24 @@ func (s *Store) UpsertFilings(data json.RawMessage) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "filings", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "filings", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertFilingsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertLobbyistsTx writes the per-resource domain-table portion of a
@@ -1544,7 +1592,7 @@ func (s *Store) upsertLobbyistsTx(tx *sql.Tx, id string, obj map[string]any, dat
 }
 
 // UpsertLobbyists inserts or updates a lobbyists record with domain-specific columns.
-func (s *Store) UpsertLobbyists(data json.RawMessage) error {
+func (s *Store) UpsertLobbyists(data json.RawMessage) (cleanupResult0 error) {
 	obj, err := DecodeJSONObject(data)
 	if err != nil {
 		return fmt.Errorf("unmarshaling lobbyists: %w", err)
@@ -1562,16 +1610,24 @@ func (s *Store) UpsertLobbyists(data json.RawMessage) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "lobbyists", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "lobbyists", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertLobbyistsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // upsertRegistrantsTx writes the per-resource domain-table portion of a
@@ -1614,7 +1670,7 @@ func (s *Store) upsertRegistrantsTx(tx *sql.Tx, id string, obj map[string]any, d
 }
 
 // UpsertRegistrants inserts or updates a registrants record with domain-specific columns.
-func (s *Store) UpsertRegistrants(data json.RawMessage) error {
+func (s *Store) UpsertRegistrants(data json.RawMessage) (cleanupResult0 error) {
 	obj, err := DecodeJSONObject(data)
 	if err != nil {
 		return fmt.Errorf("unmarshaling registrants: %w", err)
@@ -1632,16 +1688,24 @@ func (s *Store) UpsertRegistrants(data json.RawMessage) error {
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult0 = errors.Join(cleanupResult0, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
-	if err := s.upsertGenericResourceTx(tx, "registrants", storageID, data); err != nil {
+	warningErr, err := s.upsertGenericResourceTx(tx, "registrants", storageID, data)
+	if err != nil {
 		return err
 	}
 	if err := s.upsertRegistrantsTx(tx, storageID, obj, data); err != nil {
 		return err
 	}
 
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	return warningErr
 }
 
 // resourceIDFieldOverrides projects per-resource IDField (set by the profiler
@@ -1838,16 +1902,21 @@ func resourceStorageID(resourceType, id string, obj map[string]any) string {
 // rollback, so successful API fetches never strand in memory because one
 // downstream typed table is misconfigured. Failures are surfaced via a
 // trailing stderr warning rather than aborting the batch.
-func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (int, int, error) {
+func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (cleanupResult0 int, cleanupResult1 int, cleanupResult2 error) {
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return 0, 0, fmt.Errorf("starting batch transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func(tx *sql.Tx) {
+		if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
+			cleanupResult2 = errors.Join(cleanupResult2, fmt.Errorf("rolling back transaction: %w", err))
+		}
+	}(tx)
 
 	var stored, skippedCount, extractFailures, typedFailures int
+	var ftsWarnings error
 	for i, item := range items {
 		obj, err := DecodeJSONObject(item)
 		if err != nil {
@@ -1866,7 +1935,9 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (int, 
 		}
 		storageID := resourceStorageID(resourceType, id, obj)
 
-		if err := s.upsertGenericResourceTx(tx, resourceType, storageID, item); err != nil {
+		warningErr, err := s.upsertGenericResourceTx(tx, resourceType, storageID, item)
+		ftsWarnings = errors.Join(ftsWarnings, warningErr)
+		if err != nil {
 			// A non-nil error aborts this transaction through the deferred
 			// rollback, so no earlier in-memory progress was committed.
 			return 0, extractFailures, fmt.Errorf("upserting %s/%s: %w", resourceType, storageID, err)
@@ -1896,7 +1967,7 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (int, 
 
 		if typedErr != nil {
 			if _, rbErr := tx.Exec("ROLLBACK TO SAVEPOINT " + savepoint); rbErr != nil {
-				return 0, extractFailures, fmt.Errorf("rollback to savepoint for %s/%s (typed err: %v): %w", resourceType, storageID, typedErr, rbErr)
+				return 0, extractFailures, fmt.Errorf("rollback to savepoint for %s/%s (typed err: %w): %w", resourceType, storageID, typedErr, rbErr)
 			}
 			if _, relErr := tx.Exec("RELEASE SAVEPOINT " + savepoint); relErr != nil {
 				return 0, extractFailures, fmt.Errorf("release savepoint after rollback for %s/%s: %w", resourceType, storageID, relErr)
@@ -1909,25 +1980,31 @@ func (s *Store) UpsertBatch(resourceType string, items []json.RawMessage) (int, 
 		}
 	}
 
+	// Persist usable rows before reporting optional warnings. A broken
+	// warning stream must not roll back otherwise valid records.
+	if err := tx.Commit(); err != nil {
+		return 0, extractFailures, err
+	}
+
 	// Warn when most items in a batch lack an extractable ID — this likely
 	// means the API uses a primary key field we don't recognize yet.
 	if skippedCount > 0 && len(items) > 0 && skippedCount*2 > len(items) {
-		fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType)
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)\n", skippedCount, len(items), resourceType); werr != nil {
+			ftsWarnings = errors.Join(ftsWarnings, werr)
+		}
 	}
 	// Surface typed-table failures without aborting the batch. Generic rows
 	// already committed; only the typed projection failed.
 	if typedFailures > 0 {
-		fmt.Fprintf(os.Stderr, "warning: %d/%d %s items: typed-table upsert failed; generic resources rows preserved\n", typedFailures, len(items), resourceType)
+		if _, werr := fmt.Fprintf(os.Stderr, "warning: %d/%d %s items: typed-table upsert failed; generic resources rows preserved\n", typedFailures, len(items), resourceType); werr != nil {
+			ftsWarnings = errors.Join(ftsWarnings, werr)
+		}
 	}
-
-	if err := tx.Commit(); err != nil {
-		return 0, extractFailures, err
-	}
-	return stored, extractFailures, nil
+	return stored, extractFailures, ftsWarnings
 }
 
 // SearchRegistrants searches the registrants_fts index with optional filters.
-func (s *Store) SearchRegistrants(query string, limit int) ([]json.RawMessage, error) {
+func (s *Store) SearchRegistrants(query string, limit int) (cleanupResult0 []json.RawMessage, cleanupResult1 error) {
 	if limit <= 0 {
 		limit = 50
 	}
@@ -1945,7 +2022,7 @@ func (s *Store) SearchRegistrants(query string, limit int) ([]json.RawMessage, e
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	var results []json.RawMessage
 	for rows.Next() {
@@ -1976,7 +2053,7 @@ func (s *Store) GetSyncState(resourceType string) (cursor string, lastSynced tim
 		`SELECT last_cursor, last_synced_at, total_count FROM sync_state WHERE resource_type = ?`,
 		resourceType,
 	).Scan(&cursor, &lastSynced, &count)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return "", time.Time{}, 0, nil
 	}
 	return
@@ -1998,7 +2075,12 @@ func (s *Store) SaveSyncCursor(resourceType, cursor string) error {
 // GetSyncCursor returns the last pagination cursor for a resource type.
 func (s *Store) GetSyncCursor(resourceType string) string {
 	var cursor sql.NullString
-	s.db.QueryRow("SELECT last_cursor FROM sync_state WHERE resource_type = ?", resourceType).Scan(&cursor)
+	if err := s.db.QueryRow("SELECT last_cursor FROM sync_state WHERE resource_type = ?", resourceType).Scan(&cursor); err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("warning: reading sync state: %v", err)
+		}
+		return ""
+	}
 	if cursor.Valid {
 		return cursor.String
 	}
@@ -2011,7 +2093,7 @@ func (s *Store) GetSyncCursor(resourceType string) string {
 // resourceType is never interpolated into SQL directly. We resolve it to a real
 // table name via a parameterized sqlite_master lookup; only that trusted name is
 // substituted (double-quoted) into the SELECT. Callers may pass any string.
-func (s *Store) ListIDs(resourceType string) ([]string, error) {
+func (s *Store) ListIDs(resourceType string) (cleanupResult0 []string, cleanupResult1 error) {
 	var table string
 	err := s.db.QueryRow(
 		`SELECT name FROM sqlite_master WHERE type='table' AND name=?`,
@@ -2028,7 +2110,7 @@ func (s *Store) ListIDs(resourceType string) ([]string, error) {
 			return nil, err
 		}
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	var ids []string
 	for rows.Next() {
@@ -2056,7 +2138,7 @@ func (s *Store) ListIDs(resourceType string) ([]string, error) {
 // sqlite_master lookup. Only validated names are substituted
 // (double-quoted) into the SELECT. Mirrors ListIDs's defense pattern so
 // callers may pass any string.
-func (s *Store) ListField(resourceType, field string) ([]string, error) {
+func (s *Store) ListField(resourceType, field string) (cleanupResult0 []string, cleanupResult1 error) {
 	if !validIdentifierRE.MatchString(field) {
 		return nil, fmt.Errorf("ListField: invalid field name %q (must match %s)", field, validIdentifierRE.String())
 	}
@@ -2102,7 +2184,7 @@ func (s *Store) ListField(resourceType, field string) ([]string, error) {
 			return nil, err
 		}
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	var values []string
 	for rows.Next() {
@@ -2117,7 +2199,7 @@ func (s *Store) ListField(resourceType, field string) ([]string, error) {
 // ListFieldSets returns row-correlated values from the generic resources
 // table. Dependent sync uses this for multi-placeholder paths where values
 // such as owner/repo or server/webapp must stay paired per parent row.
-func (s *Store) ListFieldSets(resourceType string, fields []string) ([]map[string]string, error) {
+func (s *Store) ListFieldSets(resourceType string, fields []string) (cleanupResult0 []map[string]string, cleanupResult1 error) {
 	if len(fields) == 0 {
 		return nil, nil
 	}
@@ -2131,7 +2213,7 @@ func (s *Store) ListFieldSets(resourceType string, fields []string) ([]map[strin
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	var out []map[string]string
 	seenRows := map[string]bool{}
@@ -2184,7 +2266,12 @@ func (s *Store) ListFieldSets(resourceType string, fields []string) ([]map[strin
 // GetLastSyncedAt returns the last sync timestamp for a resource type.
 func (s *Store) GetLastSyncedAt(resourceType string) string {
 	var ts sql.NullString
-	s.db.QueryRow("SELECT last_synced_at FROM sync_state WHERE resource_type = ?", resourceType).Scan(&ts)
+	if err := s.db.QueryRow("SELECT last_synced_at FROM sync_state WHERE resource_type = ?", resourceType).Scan(&ts); err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("warning: reading sync state: %v", err)
+		}
+		return ""
+	}
 	if ts.Valid {
 		return ts.String
 	}
@@ -2214,14 +2301,14 @@ func (s *Store) Count(resourceType string) (int, error) {
 	return count, err
 }
 
-func (s *Store) Status() (map[string]int, error) {
+func (s *Store) Status() (cleanupResult0 map[string]int, cleanupResult1 error) {
 	rows, err := s.db.Query(
 		`SELECT resource_type, COUNT(*) FROM resources GROUP BY resource_type ORDER BY resource_type`,
 	)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
 	status := make(map[string]int)
 	for rows.Next() {
@@ -2277,10 +2364,11 @@ func (s *Store) ResolveByName(resourceType string, input string, matchFields ...
 			}
 		}
 		if err := rows.Err(); err != nil {
-			rows.Close()
+			return "", errors.Join(err, rows.Close())
+		}
+		if err := rows.Close(); err != nil {
 			return "", err
 		}
-		rows.Close()
 	}
 
 	switch len(matches) {
@@ -2289,11 +2377,9 @@ func (s *Store) ResolveByName(resourceType string, input string, matchFields ...
 	case 1:
 		return matches[0], nil
 	default:
-		hint := matches[0]
+		hint := strings.Join(matches, ", ")
 		if len(matches) > 5 {
 			hint = strings.Join(matches[:5], ", ") + "..."
-		} else {
-			hint = strings.Join(matches, ", ")
 		}
 		return "", fmt.Errorf("ambiguous: %q matches %d %s entries (%s). Use the exact UUID instead", input, len(matches), resourceType, hint)
 	}

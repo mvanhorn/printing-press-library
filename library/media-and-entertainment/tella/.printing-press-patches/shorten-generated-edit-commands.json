@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "id": "shorten-generated-edit-commands",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Shorten five generated command names and retain the original spellings as hidden aliases.",
+  "reason": "The generated forms split operations across redundant groups or end in partial phrases.",
+  "files": [
+    "internal/cli/motion_convert-clip-to.go",
+    "internal/cli/playlists_videos_update-playlist-access.go",
+    "internal/cli/sources.go",
+    "internal/cli/sources_complete.go",
+    "internal/cli/sources_complete_source-upload.go",
+    "internal/cli/sources_upload-parts.go",
+    "internal/cli/sources_upload-parts_get-source.go",
+    "internal/cli/videos_clips_place-library.go"
+  ]
+}

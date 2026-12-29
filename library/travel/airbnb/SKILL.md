@@ -131,10 +131,10 @@ This CLI was generated with browser-observed traffic context.
 
 ## Command Reference
 
-**airbnb_listing** — Airbnb listings (search and detail) via SSR HTML scrape (openbnb pattern, no auth required).
+**airbnb-listing** — Airbnb listings (search and detail) via SSR HTML scrape (openbnb pattern, no auth required).
 
-- `airbnb-pp-cli airbnb_listing get` — Get full Airbnb listing detail (amenities, house rules, location, highlights, description, policies, host) via SSR...
-- `airbnb-pp-cli airbnb_listing search` — Search Airbnb listings by location, dates, and guest count via the public SSR HTML page (openbnb pattern). Walks...
+- `airbnb-pp-cli airbnb-listing get` — Get full Airbnb listing detail (amenities, house rules, location, highlights, description, policies, host) via SSR...
+- `airbnb-pp-cli airbnb-listing search` — Search Airbnb listings by location, dates, and guest count via the public SSR HTML page (openbnb pattern). Use `--all` to walk all pages from the current cursor, `--amenities 47` for a dedicated workspace, and `--city Paris` to exclude nearby or suggested destinations. The city filter drops cards without a city. For prices marked “for N nights”, `per_night_price` is the displayed total divided by N.
 
 **airbnb_wishlist** — Airbnb wishlists (read user's saved listings; requires auth login --chrome).
 
@@ -241,7 +241,7 @@ Add `--agent` to any command. Expands to: `--json --compact --no-input --no-colo
 - **Filterable** — `--select` keeps a subset of fields. Dotted paths descend into nested structures; arrays traverse element-wise. Critical for keeping context small on verbose APIs:
 
   ```bash
-  airbnb-pp-cli airbnb_listing get --agent --select id,name,status
+  airbnb-pp-cli airbnb-listing get 37124493 --agent --select id,name,city
   ```
 - **Previewable** — `--dry-run` shows the request without sending
 - **Offline-friendly** — sync/search commands can use the local SQLite store when available
@@ -293,7 +293,7 @@ A profile is a saved set of flag values, reused across invocations. Use it when 
 
 ```
 airbnb-pp-cli profile save briefing --json
-airbnb-pp-cli --profile briefing airbnb_listing get
+airbnb-pp-cli --profile briefing airbnb-listing get 37124493
 airbnb-pp-cli profile list --json
 airbnb-pp-cli profile show briefing
 airbnb-pp-cli profile delete briefing --yes

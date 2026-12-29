@@ -145,6 +145,25 @@ These capabilities aren't available in any other tool for this API.
 - `mercury-pp-cli recipients get` — Retrieve a paginated list of all recipients. Use cursor parameters (start_after, end_before) for pagination.
 - `mercury-pp-cli recipients list-attachments` — Retrieve a paginated list of all recipient tax form attachments across all recipients in the organization. Use...
 
+**receipts** — Upload and match receipts
+
+- `mercury-pp-cli receipts list` — List uploaded receipts whose match is still pending. Needs see-all expense permission.
+- `mercury-pp-cli receipts get` — Get one receipt and its match status.
+- `mercury-pp-cli receipts upload-url` — Get a presigned upload URL for a receipt file. PUT the file to it within five minutes.
+- `mercury-pp-cli receipts match` — Start matching an uploaded receipt against the organization's transactions.
+
+**reimbursements** — Manage expense reimbursements
+
+- `mercury-pp-cli reimbursements list` — List reimbursements, oldest first.
+- `mercury-pp-cli reimbursements get` — Get one reimbursement with review status, payment status and attachments.
+- `mercury-pp-cli reimbursements create` — Submit a reimbursement as the token's user.
+- `mercury-pp-cli reimbursements update` — Edit a reimbursement that is still in review. Fields you don't pass keep their current values.
+- `mercury-pp-cli reimbursements approve` — Approve a reimbursement. Approved ones pay out in the next weekday batch.
+- `mercury-pp-cli reimbursements deny` — Deny a reimbursement with a reason.
+- `mercury-pp-cli reimbursements cancel` — Cancel your own reimbursement.
+- `mercury-pp-cli reimbursements mark-paid` — Record that the submitter was paid outside Mercury.
+- `mercury-pp-cli reimbursements unmark-paid` — Undo a paid-outside-Mercury mark.
+
 **request-send-money** — Manage request send money
 
 - `mercury-pp-cli request-send-money get-send-money-approval-request` — Get send money approval request by ID
@@ -162,6 +181,8 @@ These capabilities aren't available in any other tool for this API.
 
 - `mercury-pp-cli transaction get-by-id` — Retrieve a single transaction by its ID. Returns full transaction details including attachments, check images, and...
 - `mercury-pp-cli transaction update` — Update the note and/or category of an existing transaction. Use null values to clear existing data.
+- `mercury-pp-cli transaction attachments upload-url` — Get a presigned upload URL for a file to attach to a transaction.
+- `mercury-pp-cli transaction attachments attach` — Attach an uploaded file to a transaction as a receipt, bill or other file.
 
 **transactions** — Manage transactions
 
@@ -188,6 +209,35 @@ These capabilities aren't available in any other tool for this API.
 - `mercury-pp-cli webhooks get-webhookendpointid` — Retrieve details of a specific webhook endpoint by ID
 - `mercury-pp-cli webhooks update` — Update the configuration of an existing webhook endpoint. A webhook that has been disabled due to consecutive...
 
+### Reimbursements and receipts
+
+```bash
+# Submit, edit and cancel a reimbursement
+mercury-pp-cli reimbursements create --amount 42.50 --currency USD --date-paid-for 2026-12-01 --merchant-name "Office Depot" --notes "Printer paper" --json
+mercury-pp-cli reimbursements update <reimbursementId> --notes "Printer paper and toner" --json
+mercury-pp-cli reimbursements cancel <reimbursementId> --json
+
+# Review (check with --dry-run first; approve can trigger a payout)
+mercury-pp-cli reimbursements approve <reimbursementId> --require-approval --json
+mercury-pp-cli reimbursements deny <reimbursementId> --reason "Duplicate" --json
+
+# Upload a receipt and let Mercury match it to a transaction
+mercury-pp-cli receipts upload-url --file-name receipt.pdf --json
+curl -X PUT --upload-file receipt.pdf "<upload URL from the response>"
+mercury-pp-cli receipts match <receiptId> --json
+mercury-pp-cli receipts get <receiptId> --json
+
+# Attach a file to a known transaction
+mercury-pp-cli transaction attachments upload-url --file-name bill.pdf --json
+curl -X PUT --upload-file bill.pdf "<uploadUrl from the response>"
+mercury-pp-cli transaction attachments attach <transactionId> <attachmentId> --attachment-type bill --json
+```
+
+- The API cannot attach a file to a reimbursement. `create` and `update` take no attachment field, and reimbursement responses list attachments read-only. Add receipts to a reimbursement in the Mercury app.
+- `update` reads the reimbursement first and sends every field back, because Mercury replaces all fields on update.
+- Every write sends an `Idempotency-Key`, from `--idempotency-key` or generated, and returns it as `idempotency_key`. Upload URLs expire after five minutes; rerun `upload-url` with the same key and file name to get a fresh URL for the same upload.
+- `approve`, `deny`, `mark-paid` and `unmark-paid` are not exposed over MCP. Run them from the CLI.
+- A single-page list keeps Mercury's envelope, so select fields with a dotted path: `--select reimbursements.id,reimbursements.reviewStatus`. With `--all` the result is a plain array.
 
 ### Finding the right command
 

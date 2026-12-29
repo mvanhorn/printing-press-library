@@ -7,6 +7,7 @@ expensify-pp-cli turns the Expensify web app into a terminal. Log in once, and e
 Learn more at [Expensify](https://www.expensify.com/).
 
 Created by [@mvanhorn](https://github.com/mvanhorn) (Matt Van Horn).
+Contributors: [@Bhumika-1432006](https://github.com/Bhumika-1432006) (Bhumika Gurav).
 
 ## Install
 

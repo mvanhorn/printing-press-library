@@ -2,6 +2,22 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.4 - 2026-12-22
+
+- fix(amazon-orders): hydrate client-rendered placeholder order cards via order-details (#2702).
+
+## 2026.12.3 - 2026-12-22
+
+- fix(amazon-orders): support --validate on auth import and --user-data-dir on auth login (#2701).
+
+## 2026.12.2 - 2026-12-10
+
+- fix(cli): return every row from Store.List for a non-positive limit (10 CLIs on the govulncheck dep floors) (#2666).
+
+## 2026.12.1 - 2026-12-10
+
+- fix(deps): raise vulnerable module floors so govulncheck passes in 10 CLIs (#2654).
+
 ## 2026.10.1 - 2026-10-20
 
 - fix(amazon-orders): parse Next.js transactions page and add --since paging (#2341).

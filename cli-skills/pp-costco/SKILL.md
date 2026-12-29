@@ -109,7 +109,7 @@ This CLI uses Chrome-compatible HTTP transport for browser-facing endpoints. It 
 ### Receipt data
 - `costco-pp-cli receipts` — List in-warehouse, gas, and carwash receipts (`--since`, `--until`, `--years`, `--type`, `--csv`)
 - `costco-pp-cli receipt get <barcode>` — Full line-item detail for one receipt
-- `costco-pp-cli orders --warehouse <num>` — List online costco.com orders
+- `costco-pp-cli orders` — List online costco.com orders (`--since`, `--until`, `--years`)
 - `costco-pp-cli counts` — Summarize receipt counts and spend by channel
 
 ### Analytics (novel)
@@ -120,9 +120,9 @@ This CLI uses Chrome-compatible HTTP transport for browser-facing endpoints. It 
 - `costco-pp-cli returns-window --days <n>` — Items still inside a return window
 
 ### Local archive
-- `costco-pp-cli sync` — Fetch receipts into SQLite archive (idempotent)
+- `costco-pp-cli sync` — Fetch receipts and online orders into SQLite archive (idempotent)
 - `costco-pp-cli search <term>` — Search synced line items
-- `costco-pp-cli sql <query>` — Read-only SQL against the archive (tables: `receipts`, `items`)
+- `costco-pp-cli sql <query>` — Read-only SQL against the archive (tables: `receipts`, `items`, `orders`, `order_items`)
 - `costco-pp-cli export` — Export to JSONL or CSV (`--format`, `--output`)
 
 ### Utilities

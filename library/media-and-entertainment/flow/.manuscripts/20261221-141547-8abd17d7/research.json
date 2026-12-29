@@ -1,0 +1,273 @@
+{
+  "api_name": "flow",
+  "novelty_score": 8,
+  "alternatives": [
+    {
+      "name": "gflow-cli",
+      "url": "https://github.com/ffroliva/gflow-cli",
+      "language": "Python",
+      "install_method": "",
+      "stars": 2452,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "google-flow-mcp (abdureda1999-ai)",
+      "url": "https://github.com/abdureda1999-ai/google-flow-mcp",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 100,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "google-flow-mcp (miyakejima)",
+      "url": "https://github.com/miyakejima/google-flow-mcp",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 55,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "Google-Flow_MCP",
+      "url": "https://github.com/Mitanshp5/Google-Flow_MCP",
+      "language": "Python",
+      "install_method": "",
+      "stars": 27,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "flow-mcp",
+      "url": "https://github.com/ByteLandTechnology/flow-mcp",
+      "language": "Rust",
+      "install_method": "",
+      "stars": 9,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-21T17:54:00Z",
+  "novel_features": [
+    {
+      "name": "Failed-generation charge audit",
+      "command": "reconcile",
+      "description": "See which failed or stuck generations may have cost you credits, with a charged yes/no/maybe verdict backed by recorded balance snapshots (maybe when there are none).",
+      "rationale": "Requires joining recorded credit-balance snapshots with synced media status and live catalog prices; no Flow screen or single RPC shows it.",
+      "example": "flow-pp-cli reconcile --since 7d --agent",
+      "why_it_matters": "Reach for this when a user asks whether a failed Flow generation was charged.",
+      "group": "Credits you can account for"
+    },
+    {
+      "name": "In-flight batch watch",
+      "command": "watch",
+      "description": "Wait on every running generation at once and see which finish, fail, or stay in flight longer than --stale (flagged as stuck).",
+      "rationale": "Selects the in-flight set from the local store and aggregates many status polls into one table with stuck detection.",
+      "example": "flow-pp-cli watch --stale 30m --timeout 20m --agent",
+      "why_it_matters": "Use when generations were just submitted and the agent must know when they are done.",
+      "group": "Batch production loop"
+    },
+    {
+      "name": "Queue cost and validity check",
+      "command": "queue estimate",
+      "description": "Price a prepared batch (queue file) against your live balance and catch retired models, plan gaps and bad durations before spending; prices assume the top tier unless --tier is set.",
+      "rationale": "Joins a local queue file with the live model catalog, plan entitlements and balance using Flow's per-second and tiered pricing.",
+      "example": "flow-pp-cli queue estimate shots.json --agent",
+      "why_it_matters": "Use before handing off a batch, to know if it fits the balance and will be accepted.",
+      "group": "Credits you can account for"
+    },
+    {
+      "name": "Hand-off result matcher",
+      "command": "queue collect",
+      "description": "After submitting a queue in the browser, attach each produced clip to its queue item and list items that never produced anything.",
+      "rationale": "Diffs the live project listing against the local versioned queue file by prompt, model, aspect and time.",
+      "example": "flow-pp-cli queue collect shots.json --agent",
+      "why_it_matters": "Use after a hand-off to find out which planned shots exist and which must be retried.",
+      "group": "Batch production loop"
+    },
+    {
+      "name": "What the balance buys",
+      "command": "credits runway",
+      "description": "See how many seconds or clips your balance buys on each model you can use and how much is at risk at the next refresh; prices assume the top tier unless --tier is set.",
+      "rationale": "Combines balance, plan entitlements and catalog prices with Flow's per-second credit rules.",
+      "example": "flow-pp-cli credits runway --agent",
+      "why_it_matters": "Use before planning any generation, to know what is affordable today.",
+      "group": "Credits you can account for"
+    },
+    {
+      "name": "Lockout-risk pacing check",
+      "command": "pace",
+      "description": "Estimate how close you are to Flow's 'unusual activity' lockout and the earliest safe next submit, from the submits this CLI has recorded.",
+      "rationale": "Counts your recent generations from the local store against measured lockout thresholds and the free-tier peak window.",
+      "example": "flow-pp-cli pace --agent",
+      "why_it_matters": "Use before a burst of submits to avoid a 20-minute lockout.",
+      "group": "Batch production loop"
+    },
+    {
+      "name": "Spend rollup",
+      "command": "spend",
+      "description": "Estimated credits by project, model or week from synced media, priced at current catalog prices, with failed attempts and re-rolls broken out.",
+      "rationale": "Groups synced media by project and model and prices them from the catalog locally.",
+      "example": "flow-pp-cli spend --by project --since 30d --agent",
+      "why_it_matters": "Use for per-client or per-week cost questions.",
+      "group": "Credits you can account for"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Failed-generation charge audit",
+      "command": "reconcile",
+      "description": "See which failed or stuck generations may have cost you credits, with a charged yes/no/maybe verdict backed by recorded balance snapshots (maybe when there are none).",
+      "rationale": "Requires joining recorded credit-balance snapshots with synced media status and live catalog prices; no Flow screen or single RPC shows it.",
+      "example": "flow-pp-cli reconcile --since 7d --agent",
+      "why_it_matters": "Reach for this when a user asks whether a failed Flow generation was charged.",
+      "group": "Credits you can account for"
+    },
+    {
+      "name": "In-flight batch watch",
+      "command": "watch",
+      "description": "Wait on every running generation at once and see which finish, fail, or stay in flight longer than --stale (flagged as stuck).",
+      "rationale": "Selects the in-flight set from the local store and aggregates many status polls into one table with stuck detection.",
+      "example": "flow-pp-cli watch --stale 30m --timeout 20m --agent",
+      "why_it_matters": "Use when generations were just submitted and the agent must know when they are done.",
+      "group": "Batch production loop"
+    },
+    {
+      "name": "Queue cost and validity check",
+      "command": "queue estimate",
+      "description": "Price a prepared batch (queue file) against your live balance and catch retired models, plan gaps and bad durations before spending; prices assume the top tier unless --tier is set.",
+      "rationale": "Joins a local queue file with the live model catalog, plan entitlements and balance using Flow's per-second and tiered pricing.",
+      "example": "flow-pp-cli queue estimate shots.json --agent",
+      "why_it_matters": "Use before handing off a batch, to know if it fits the balance and will be accepted.",
+      "group": "Credits you can account for"
+    },
+    {
+      "name": "Hand-off result matcher",
+      "command": "queue collect",
+      "description": "After submitting a queue in the browser, attach each produced clip to its queue item and list items that never produced anything.",
+      "rationale": "Diffs the live project listing against the local versioned queue file by prompt, model, aspect and time.",
+      "example": "flow-pp-cli queue collect shots.json --agent",
+      "why_it_matters": "Use after a hand-off to find out which planned shots exist and which must be retried.",
+      "group": "Batch production loop"
+    },
+    {
+      "name": "What the balance buys",
+      "command": "credits runway",
+      "description": "See how many seconds or clips your balance buys on each model you can use and how much is at risk at the next refresh; prices assume the top tier unless --tier is set.",
+      "rationale": "Combines balance, plan entitlements and catalog prices with Flow's per-second credit rules.",
+      "example": "flow-pp-cli credits runway --agent",
+      "why_it_matters": "Use before planning any generation, to know what is affordable today.",
+      "group": "Credits you can account for"
+    },
+    {
+      "name": "Lockout-risk pacing check",
+      "command": "pace",
+      "description": "Estimate how close you are to Flow's 'unusual activity' lockout and the earliest safe next submit, from the submits this CLI has recorded.",
+      "rationale": "Counts your recent generations from the local store against measured lockout thresholds and the free-tier peak window.",
+      "example": "flow-pp-cli pace --agent",
+      "why_it_matters": "Use before a burst of submits to avoid a 20-minute lockout.",
+      "group": "Batch production loop"
+    },
+    {
+      "name": "Spend rollup",
+      "command": "spend",
+      "description": "Estimated credits by project, model or week from synced media, priced at current catalog prices, with failed attempts and re-rolls broken out.",
+      "rationale": "Groups synced media by project and model and prices them from the catalog locally.",
+      "example": "flow-pp-cli spend --by project --since 30d --agent",
+      "why_it_matters": "Use for per-client or per-week cost questions.",
+      "group": "Credits you can account for"
+    }
+  ],
+  "auth": {
+    "canonical_env_var": "FLOW_COOKIES"
+  },
+  "narrative": {
+    "display_name": "Google Flow",
+    "headline": "Your Flow projects, media and credits from the terminal, with no browser: plus charge audits, batch cost checks and lockout pacing Flow itself never shows.",
+    "value_prop": "Reads Flow over the same batchexecute calls the web app makes, using your own Google cookies, and mirrors projects and media into a local SQLite store. On top: `reconcile` compares recorded balance snapshots to say whether failed generations were charged, `queue estimate` prices a batch before you spend, and `pace` estimates how close you are to an 'unusual activity' lockout. It never submits generations: `queue handoff` hands a prepared queue to Flow in your browser.",
+    "auth_narrative": "Flow has no official API; this CLI uses your Google session cookies. Run `flow-pp-cli auth login --chrome` to read them from Chrome (needs pycookiecheat, cookies, or cookie-scoop-cli; `--profile` picks a Chrome profile). For Brave or any other browser, export the flow.google.com cookies as a Playwright storage-state JSON or a raw Cookie header file and run `flow-pp-cli auth login --cookies-file \u003cpath\u003e`; cookie-editor JSON arrays and Netscape cookies.txt files are not parsed. Or set FLOW_COOKIES to the Cookie header. The `auth status` subcommand shows where the cookies come from (it exits 4 when none are set), and `auth logout` clears stored cookies. Each run scrapes the page's CSRF token itself. Generating media needs a reCAPTCHA token only Flow's page can mint, so the CLI never submits generations: `queue handoff` prints the queue and, with `--open`, opens Flow in your browser.",
+    "quickstart": [
+      {
+        "command": "flow-pp-cli doctor --dry-run",
+        "comment": "Checks config and auth wiring without touching the network"
+      },
+      {
+        "command": "flow-pp-cli credits runway",
+        "comment": "See today's balance and what it buys on each model"
+      },
+      {
+        "command": "flow-pp-cli sync",
+        "comment": "Mirror projects and media into the local store"
+      },
+      {
+        "command": "flow-pp-cli watch --stale 30m --timeout 20m",
+        "comment": "Wait on anything still generating"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "auth error / signed-out shell",
+        "fix": "Run flow-pp-cli auth login --chrome, or re-export cookies from a signed-in browser and run flow-pp-cli auth login --cookies-file \u003cpath\u003e; check with flow-pp-cli auth status"
+      },
+      {
+        "symptom": "PUBLIC_ERROR_UNUSUAL_ACTIVITY",
+        "fix": "Stop submitting for 20 minutes; run flow-pp-cli pace before the next burst"
+      },
+      {
+        "symptom": "download link expired",
+        "fix": "Re-run flow-pp-cli media download; signed URLs are refreshed per run"
+      }
+    ],
+    "when_to_use": "Use this CLI to inspect a Google Flow account from a script or agent: credits, projects, media status, downloads, and cost questions. It is the right tool for auditing charges, pricing a planned batch, waiting on running generations and bulk-downloading results.",
+    "anti_triggers": [
+      "Do not use it to generate media headlessly; generation is handed off to the user's browser",
+      "Do not use it for the official Gemini API / Vertex Veo models; use those SDKs",
+      "Do not use it to edit images or videos; use Flow's web editor"
+    ],
+    "recipes": [
+      {
+        "title": "Was I charged for failures this week?",
+        "command": "flow-pp-cli reconcile --since 7d --agent",
+        "explanation": "Lists failed or stuck generations with a charged yes/no/maybe verdict, the balance snapshots around each and the unexplained drop. Without recorded 'credits' snapshots the verdict is maybe."
+      },
+      {
+        "title": "Model catalog, narrowed",
+        "command": "flow-pp-cli models list --agent --select name,family,kind,available,retires_on",
+        "explanation": "Each model carries every variant's per-tier prices; --select keeps only the fields an agent needs."
+      },
+      {
+        "title": "Price a batch before handing it off",
+        "command": "flow-pp-cli queue estimate shots.json",
+        "explanation": "Flags retired models, plan gaps and duration errors and says if the balance covers it; prices assume the most expensive tier unless --tier is set."
+      },
+      {
+        "title": "Pull every finished clip",
+        "command": "flow-pp-cli media download --all --out ./flow",
+        "explanation": "Bulk download of every finished item in the local store (run sync first), skipping files already on disk. Saves the file Flow serves; no GIF or upscale export."
+      }
+    ],
+    "trigger_phrases": [
+      "check my flow credits",
+      "download my flow videos",
+      "was I charged for the failed generation",
+      "how many veo clips can I make",
+      "use flow-pp-cli",
+      "run google flow cli"
+    ]
+  },
+  "homepage": "https://flow.google.com"
+}

@@ -7,6 +7,7 @@ Wraps the full USGS FDSN Event Service and all 20 GeoJSON summary feeds in a sin
 Learn more at [USGS Earthquakes](https://earthquake.usgs.gov).
 
 Created by [@tmchow](https://github.com/tmchow) (Trevin Chow).
+Contributors: [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
 
 ## Install
 

@@ -2,6 +2,34 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.8 - 2026-12-28
+
+- fix(scientific-consensus): keep notices and replies out of the consensus score (#2724).
+
+## 2026.12.7 - 2026-12-27
+
+- fix(scientific-consensus): do not read an open-question title as a finding (#2722).
+
+## 2026.12.6 - 2026-12-26
+
+- fix(scientific-consensus): read the stance from the reported findings (#2709).
+
+## 2026.12.5 - 2026-12-26
+
+- fix(scientific-consensus): keep the conclusion when an abstract is clipped (#2708).
+
+## 2026.12.4 - 2026-12-23
+
+- chore(scientific-consensus): bump golang.org/x/net to v0.64.0 (#2704).
+
+## 2026.12.3 - 2026-12-09
+
+- feat(scientific-consensus): five-word negation window for baseline stance (#2648).
+
+## 2026.12.2 - 2026-12-08
+
+- fix(scientific-consensus): baseline stance skips negated support cues (#2645).
+
 ## 2026.12.1 - 2026-12-05
 
 - chore(scientific-consensus): bump excelize to v2.11.1 (x/net v0.62.0) (#2526).

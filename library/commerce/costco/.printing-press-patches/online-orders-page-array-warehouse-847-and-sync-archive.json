@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "online-orders-page-array-warehouse-847-and-sync-archive",
+  "applied_at": "2026-12-27",
+  "base_run_id": "20260624-120327-512a630c",
+  "base_printing_press_version": "4.25.0",
+  "summary": "getOnlineOrders returns an array holding one page object, pages by totalNumberOfRecords with at most ten orders per page, and is asked with warehouseNumber 847; sync archives those orders in their own orders and order_items tables.",
+  "reason": "orders exited 5 on every call because the envelope decoded data.getOnlineOrders as an object and warehouseNumber as a string. The help told users to pass their home warehouse, for which Costco answers zero orders and no error. The short-page stop ended the listing after page one whenever --page-size was above ten. sync stored receipts only, so sql and search answered questions about online purchases with nothing. Orders are not receipts: an order and its lines carry a status, a cancelled line keeps its price, and unit prices are before order-level discounts, so they must not be folded into receipts and items. The list type has no membership field; sync reads it from getOrderDetails for the newest order, because an account's number can change over the years.",
+  "files": [
+    "README.md",
+    "SKILL.md",
+    "internal/cli/costco_store.go",
+    "internal/cli/orders.go",
+    "internal/cli/orders_test.go",
+    "internal/cli/search.go",
+    "internal/store/store.go",
+    "internal/store/store_test.go"
+  ],
+  "validated_outcome": "Live on two memberships: orders and sync return every online order Costco reports for each account (totalNumberOfRecords), and a second sync updates the same orders and adds none. Before the change orders failed on both accounts and the archive held no online orders."
+}

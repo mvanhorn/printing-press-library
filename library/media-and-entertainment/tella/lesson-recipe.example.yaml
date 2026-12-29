@@ -4,9 +4,10 @@ silences: natural
 fillers: true
 zooms: false
 crop: false
-thumbnail:
-  rule: first-spoken
-# For a fixed frame, replace thumbnail above with:
+# replaceChapters: true
+# thumbnail:
+#   rule: first-spoken
+# For a fixed frame, use this instead:
 # thumbnail:
 #   rule: fixed
 #   inpointMs: 4500

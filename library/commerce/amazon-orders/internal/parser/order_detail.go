@@ -1,10 +1,13 @@
 package parser
 
 import (
+	"regexp"
 	"strings"
 
 	"golang.org/x/net/html"
 )
+
+var orderDetailPlacedLabelRegex = regexp.MustCompile(`(?i)\b(?:order placed|ordered on)\b`)
 
 // OrderItem is one line item on an order-detail page.
 type OrderItem struct {
@@ -50,12 +53,12 @@ func ParseOrderDetail(htmlBytes []byte) (*OrderDetail, error) {
 	if err != nil {
 		return nil, err
 	}
-	od := &OrderDetail{Currency: "USD"}
+	od := &OrderDetail{Currency: MarketplaceCurrency}
 	docText := Text(doc)
 
 	od.OrderID = ExtractOrderID(docText)
-	if i := strings.Index(strings.ToUpper(docText), "ORDER PLACED"); i >= 0 {
-		window := docText[i:min(i+60, len(docText))]
+	if loc := orderDetailPlacedLabelRegex.FindStringIndex(docText); loc != nil {
+		window := docText[loc[0]:min(loc[0]+80, len(docText))]
 		raw := FirstDateLike(window)
 		if raw != "" {
 			od.PlacedRaw = raw
@@ -105,9 +108,16 @@ func ParseOrderDetail(htmlBytes []byte) (*OrderDetail, error) {
 	} else {
 		od.TaxAmount = moneyAfter(docText, "Sales Tax")
 	}
-	od.GrandTotal = moneyAfter(docText, "Grand Total")
-	if od.GrandTotal == 0 {
-		od.GrandTotal = moneyAfter(docText, "Order Total")
+	if total, cur, ok := moneyWithCurrencyAfter(docText, "Grand Total"); ok {
+		od.GrandTotal = total
+		if cur != "" {
+			od.Currency = cur
+		}
+	} else if total, cur, ok := moneyWithCurrencyAfter(docText, "Order Total"); ok {
+		od.GrandTotal = total
+		if cur != "" {
+			od.Currency = cur
+		}
 	}
 
 	// Items: every distinct ASIN-bearing /dp/ link within the items section.
@@ -143,7 +153,7 @@ func ParseOrderDetail(htmlBytes []byte) (*OrderDetail, error) {
 			return false
 		}
 		// Heuristic: divs whose text starts with "Arriving" or "Delivered".
-		if HasClassContaining(n, "shipment") || HasClassContaining(n, "shipment-tracking") {
+		if HasClassContaining(n, "shipment") || HasClassContaining(n, "shipment-tracking") || HasClassContaining(n, "od-status-message") || HasClassContaining(n, "delivery-box") {
 			return true
 		}
 		return false
@@ -190,10 +200,70 @@ func ParseOrderDetail(htmlBytes []byte) (*OrderDetail, error) {
 
 // moneyAfter returns the first money value appearing after label in text.
 func moneyAfter(text, label string) float64 {
+	v, _, _ := moneyWithCurrencyAfter(text, label)
+	return v
+}
+
+func moneyWithCurrencyAfter(text, label string) (float64, string, bool) {
 	i := strings.Index(text, label)
 	if i < 0 {
-		return 0
+		return 0, "", false
 	}
 	window := text[i:min(i+len(label)+60, len(text))]
-	return ExtractMoney(window)
+	return ExtractMoneyWithCurrency(window)
+}
+
+// ToOrderSummary converts a parsed OrderDetail page into the list-level
+// OrderSummary shape used by orders list, sync, and novel analytics commands.
+func (od *OrderDetail) ToOrderSummary() OrderSummary {
+	if od == nil {
+		return OrderSummary{Currency: MarketplaceCurrency}
+	}
+	currency := od.Currency
+	if currency == "" {
+		currency = MarketplaceCurrency
+	}
+	s := OrderSummary{
+		OrderID:    od.OrderID,
+		PlacedDate: od.PlacedDate,
+		PlacedRaw:  od.PlacedRaw,
+		Total:      od.GrandTotal,
+		Currency:   currency,
+		ShipTo:     od.ShipTo,
+	}
+	if od.OrderID != "" {
+		s.DetailURL = abs("/your-orders/order-details?orderID=" + od.OrderID)
+	}
+	if len(od.Shipments) > 0 {
+		chosen := od.Shipments[0]
+		// Prefer an active/in-flight shipment if any shipment is still in transit.
+		for _, sh := range od.Shipments {
+			switch sh.Status {
+			case "Out for delivery", "Arriving", "Shipped", "Preparing":
+				chosen = sh
+			}
+			if chosen.TrackURL == "" && sh.TrackURL != "" {
+				chosen.TrackURL = sh.TrackURL
+			}
+		}
+		s.Status = chosen.Status
+		s.ETADate = chosen.ETADate
+		s.DeliveredOn = chosen.DeliveredOn
+		s.TrackURL = chosen.TrackURL
+	}
+	if len(od.Items) > 0 {
+		asinSeen := map[string]bool{}
+		titleSeen := map[string]bool{}
+		for _, it := range od.Items {
+			if it.ASIN != "" && !asinSeen[it.ASIN] {
+				asinSeen[it.ASIN] = true
+				s.ASINs = append(s.ASINs, it.ASIN)
+			}
+			if it.Title != "" && !titleSeen[it.Title] {
+				titleSeen[it.Title] = true
+				s.ItemTitles = append(s.ItemTitles, it.Title)
+			}
+		}
+	}
+	return s
 }

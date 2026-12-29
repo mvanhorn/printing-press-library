@@ -140,7 +140,12 @@ func runGroupBy(out io.Writer, db *store.Store, resourceType, field string, limi
 	for k, v := range counts {
 		sorted = append(sorted, kv{k, v})
 	}
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Count > sorted[j].Count })
+	sort.Slice(sorted, func(i, j int) bool {
+		if sorted[i].Count != sorted[j].Count {
+			return sorted[i].Count > sorted[j].Count
+		}
+		return sorted[i].Key < sorted[j].Key
+	})
 	if limit > 0 && len(sorted) > limit {
 		sorted = sorted[:limit]
 	}

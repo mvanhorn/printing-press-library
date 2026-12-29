@@ -90,7 +90,8 @@ func extractCues(data json.RawMessage) []captionCue {
 	if err := json.Unmarshal(data, &obj); err != nil {
 		return nil
 	}
-	if segs, ok := obj["segments"].([]any); ok && len(segs) > 0 {
+	words, _ := obj["words"].([]any)
+	if segs, ok := obj["segments"].([]any); ok && len(segs) > 0 && len(words) == 0 {
 		var out []captionCue
 		for _, s := range segs {
 			sm, ok := s.(map[string]any)
@@ -109,7 +110,7 @@ func extractCues(data json.RawMessage) []captionCue {
 		}
 	}
 	// Fall back to grouping words.
-	if words, ok := obj["words"].([]any); ok && len(words) > 0 {
+	if len(words) > 0 {
 		var out []captionCue
 		const groupSize = 7
 		batch := make([]map[string]any, 0, groupSize)
@@ -139,8 +140,11 @@ func extractCues(data json.RawMessage) []captionCue {
 			if !ok {
 				continue
 			}
+			if wm["hidden"] == true || wm["cut"] == true {
+				continue
+			}
 			batch = append(batch, wm)
-			if len(batch) >= groupSize {
+			if wm["breakAfter"] == true || len(batch) >= groupSize && wm["keepWithNext"] != true {
 				flush()
 			}
 		}

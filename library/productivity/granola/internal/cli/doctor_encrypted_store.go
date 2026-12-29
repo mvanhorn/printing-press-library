@@ -59,7 +59,7 @@ func collectEncryptedStoreReport(report map[string]any) {
 			return
 		}
 		if liveSchemeMigrated {
-			reportMigratedStore(report, "")
+			reportMigratedStore(report, "", nil)
 			return
 		}
 		report["encrypted_store"] = "INFO present; run `granola-pp-cli sync` to authorize Keychain access"
@@ -98,7 +98,7 @@ func collectEncryptedStoreReport(report map[string]any) {
 			return
 		}
 		if state.LastDecryptErrorClass == "scheme_migrated" || liveSchemeMigrated {
-			reportMigratedStore(report, state.LastDecryptErrorMsg)
+			reportMigratedStore(report, state.LastDecryptErrorMsg, &state)
 			return
 		}
 		msg := "ERROR last sync failed to decrypt"
@@ -127,9 +127,29 @@ func reportRecoveredKeyOverride(report map[string]any) {
 	report["encrypted_store_hint"] = "GRANOLA_SAFESTORAGE_KEY_OVERRIDE provides the cache key; a successful sync will confirm that it matches this encrypted store."
 }
 
-func reportMigratedStore(report map[string]any, detail string) {
+func reportMigratedStore(report map[string]any, detail string, state *granola.SyncState) {
 	report["encrypted_store"] = "DEGRADED desktop cache unreadable (Granola moved the key out of reach); meetings sync over the API"
-	if granola.HasCLISession() || os.Getenv("GRANOLA_API_KEY") != "" {
+	if state != nil {
+		if state.LastAPISyncStatus != "" {
+			report["encrypted_store_api_sync_status"] = state.LastAPISyncStatus
+		}
+		if !state.LastAPISyncAt.IsZero() {
+			report["encrypted_store_last_api_sync"] = state.LastAPISyncAt.UTC().Format(time.RFC3339)
+			report["encrypted_store_last_api_sync_relative"] = relativeTime(state.LastAPISyncAt)
+		}
+		if state.LastAPISyncError != "" {
+			report["encrypted_store_api_sync_error"] = state.LastAPISyncError
+		}
+		if state.LastTokenSource != "" {
+			report["encrypted_store_token_source"] = state.LastTokenSource
+		}
+		if state.LastDocumentsFetched > 0 {
+			report["encrypted_store_documents_fetched"] = state.LastDocumentsFetched
+		}
+	}
+	if state != nil && state.LastAPISyncStatus == granola.APISyncStatusFailed && state.LastAPISyncError != "" {
+		report["encrypted_store_hint"] = fmt.Sprintf("Desktop cache is migrated and the last API sync failed (%s). Run `granola-pp-cli sync` to retry.", state.LastAPISyncError)
+	} else if granola.HasCLISession() || os.Getenv("GRANOLA_API_KEY") != "" {
 		report["encrypted_store_hint"] = "Nothing to do for the desktop cache. Continue syncing through the API; a pre-migration storage.dek can still be supplied with GRANOLA_SAFESTORAGE_KEY_OVERRIDE."
 	} else {
 		report["encrypted_store_hint"] = "Run `granola-pp-cli auth login` or configure GRANOLA_API_KEY so the CLI can sync through the API."

@@ -7,7 +7,9 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -348,7 +350,7 @@ func dbPath() string {
 // Note: MCP tools use their own dbPath() because they are in a separate package (main, not cli).
 // The CLI's defaultDBPath() in the cli package uses the same canonical path.
 
-func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
+func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (cleanupResult0 *mcplib.CallToolResult, cleanupResult1 error) {
 	args := req.GetArguments()
 	query, ok := args["query"].(string)
 	if !ok || query == "" {
@@ -364,14 +366,17 @@ func handleSearch(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.Call
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("opening database: %v", err)), nil
 	}
-	defer db.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(db)
 
 	results, err := db.Search(query, limit)
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("search failed: %v", err)), nil
 	}
 
-	data, _ := json.MarshalIndent(results, "", "  ")
+	data, err := json.MarshalIndent(results, "", "  ")
+	if err != nil {
+		return mcplib.NewToolResultError(fmt.Sprintf("encoding results: %v", err)), nil
+	}
 	return mcplib.NewToolResultText(string(data)), nil
 }
 
@@ -429,7 +434,7 @@ func stripLeadingSQLNoise(query string) string {
 	}
 }
 
-func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
+func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (cleanupResult0 *mcplib.CallToolResult, cleanupResult1 error) {
 	args := req.GetArguments()
 	query, ok := args["query"].(string)
 	if !ok || query == "" {
@@ -444,15 +449,18 @@ func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToo
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("opening database: %v", err)), nil
 	}
-	defer db.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(db)
 
 	rows, err := db.Query(query)
 	if err != nil {
 		return mcplib.NewToolResultError(fmt.Sprintf("query failed: %v", err)), nil
 	}
-	defer rows.Close()
+	defer func(resource io.Closer) { cleanupResult1 = errors.Join(cleanupResult1, resource.Close()) }(rows)
 
-	cols, _ := rows.Columns()
+	cols, err := rows.Columns()
+	if err != nil {
+		return mcplib.NewToolResultError(fmt.Sprintf("reading columns: %v", err)), nil
+	}
 	var results []map[string]any
 	for rows.Next() {
 		values := make([]any, len(cols))
@@ -460,7 +468,9 @@ func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToo
 		for i := range values {
 			ptrs[i] = &values[i]
 		}
-		rows.Scan(ptrs...)
+		if err := rows.Scan(ptrs...); err != nil {
+			return mcplib.NewToolResultError(fmt.Sprintf("scanning row: %v", err)), nil
+		}
 		row := make(map[string]any)
 		for i, col := range cols {
 			row[col] = values[i]
@@ -468,7 +478,13 @@ func handleSQL(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToo
 		results = append(results, row)
 	}
 
-	data, _ := json.MarshalIndent(results, "", "  ")
+	if err := rows.Err(); err != nil {
+		return mcplib.NewToolResultError(fmt.Sprintf("reading rows: %v", err)), nil
+	}
+	data, err := json.MarshalIndent(results, "", "  ")
+	if err != nil {
+		return mcplib.NewToolResultError(fmt.Sprintf("encoding results: %v", err)), nil
+	}
 	return mcplib.NewToolResultText(string(data)), nil
 }
 

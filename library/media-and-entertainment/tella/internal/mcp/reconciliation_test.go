@@ -62,7 +62,7 @@ func TestReprintRetainsWorkflowToolsAndEverySpecOperation(t *testing.T) {
 			}
 		}
 	}
-	if count != 157 {
-		t.Fatalf("spec operation count=%d, want 157", count)
+	if count != 193 {
+		t.Fatalf("spec operation count=%d, want 193", count)
 	}
 }

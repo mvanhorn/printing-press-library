@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "ars-sicilia",
   "cli_name": "ars-sicilia-pp-cli",
-  "version": "2026.11.2",
-  "released_at": "2026-11-08T09:54:01Z",
-  "source_commit": "a61b8941cf9e131cb6e9418e79cb443628c1377e",
+  "version": "2026.12.1",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "1d51c0294bf9809ec0173137deebf1e3470732ec",
   "printing_press_version": "4.30.3",
   "run_id": "20260528-181840",
   "changes": [
     {
-      "title": "fix(ars-sicilia): --select reaches nested rows, --csv survives empty sections",
-      "pr": 2439,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2439",
-      "commit": "a61b8941cf9e131cb6e9418e79cb443628c1377e"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (other)",
+      "pr": 2662,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2662",
+      "commit": "1d51c0294bf9809ec0173137deebf1e3470732ec"
     }
   ]
 }

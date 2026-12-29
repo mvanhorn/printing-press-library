@@ -1,8 +1,8 @@
 # YNAB CLI
 
-**Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual.**
+**Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box.**
 
-This CLI mirrors your budget locally so bank reconciliation and payee spend history become instant, offline, agent-native commands instead of manual math against a live API and a 200-request-per-hour ceiling. It also ships a one-shot export shaped for downstream net-worth tools like ProjectionLab.
+ynab-pp-cli covers the full YNAB API with milliunit-safe output and adds reports the API lacks: categories spending totals a date range the way YNAB's Spending Breakdown does, and transactions triage suggests a category for each unapproved row. ynab-pp-mcp exposes the same commands to agents over stdio.
 
 ## Install
 
@@ -33,7 +33,7 @@ npx -y @mvanhorn/printing-press-library install ynab --agent claude-code --agent
 
 ### Without Node (Go fallback)
 
-If `npx` isn't available (no Node, offline), install the CLI directly via Go (requires Go 1.26.5 or newer):
+If `npx` isn't available (no Node, offline), install the CLI directly via Go (requires Go 1.26.12 or newer):
 
 ```bash
 go install github.com/mvanhorn/printing-press-library/library/other/ynab/cmd/ynab-pp-cli@latest
@@ -101,7 +101,7 @@ If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), i
 go install github.com/mvanhorn/printing-press-library/library/other/ynab/cmd/ynab-pp-mcp@latest
 ```
 
-Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json`):
+Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
 
 ```json
 {
@@ -118,89 +118,111 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 
 </details>
 
+### Remote MCP over HTTP
+
+`ynab-pp-mcp --transport http` (or `PP_MCP_TRANSPORT=http`) serves streamable HTTP at `http://127.0.0.1:7777/mcp`. It refuses to start until `YNAB_MCP_HTTP_TOKEN` is set to at least 32 characters, and every request must send `Authorization: Bearer <token>`. The command below prints 64 hex characters and meets that minimum. Plain HTTP is allowed only on a loopback `--addr`; any other bind, including `:7777` (every interface), also needs `--tls-cert` and `--tls-key`. Requests with no `Origin` header are accepted, as are loopback origins (`localhost`, `127.0.0.1`, or `[::1]`, any port). Any other `Origin` is refused unless it is listed in `YNAB_MCP_HTTP_ALLOWED_ORIGINS`, a comma-separated list of `scheme://host[:port]` values with no path. That list is not a CORS policy; the server does not emit CORS headers. A reverse proxy on the same machine (Tailscale Funnel, cloudflared) forwards its public `Host` to the loopback listener; list those hostnames in `YNAB_MCP_HTTP_ALLOWED_HOSTS` (comma-separated bare hostnames, no scheme or port) or every proxied request gets `403 invalid Host header`. Loopback hosts are always accepted.
+
+```bash
+export YNAB_MCP_HTTP_TOKEN="$(openssl rand -hex 32)"
+ynab-pp-mcp --transport http
+```
+
+Set `YNAB_MCP_READ_ONLY=1` (exactly `1`) to drop mirrored commands that are not marked read-only and make the raw execute tool refuse state-changing calls. Commands marked local-write, which write only this CLI's own learn store, stay available.
+
 ## Authentication
 
-Uses a YNAB Personal Access Token (Account Settings -> Developer Settings -> New Token in the YNAB web app). Set YNAB_API_TOKEN, or run auth login to store it in the OS keychain.
+YNAB uses a personal access token sent as a bearer token. Set YNAB_API_TOKEN in the environment (for example through 1Password with op run) and run ynab-pp-cli doctor.
 
 ## Quick Start
 
 ```bash
-# Verify the binary and config resolve before touching the network.
+# Verify-safe first step that needs no credentials.
 ynab-pp-cli doctor --dry-run
 
-# Find your plan (budget) ID — everything else is scoped to it.
-ynab-pp-cli plans list
+# List your plans to find the plan id.
+ynab-pp-cli plans get --agent
 
-# See current-month category balances at a glance.
-ynab-pp-cli categories get 550e8400-e29b-41d4-a716-446655440000
+# Store a default plan so later commands do not rely on last-used.
+ynab-pp-cli plans use example-plan-id
 
-# Get current balances shaped for a downstream net-worth tool.
-ynab-pp-cli export balances --format projectionlab --agent
+# Total spending by category for a window, split-aware, read from YNAB's per-month category activity.
+ynab-pp-cli categories spending --since 2026-01-01 --until 2026-03-31 --agent
 
 ```
 
 ## Unique Features
 
-These capabilities aren't available in any other tool for this API.
+### Reports the API lacks
+- **`categories spending`** — Split-aware spending totals by category over a date range, with an optional monthly trend or payee grouping.
+
+  _Reach for this instead of pulling a year of transactions when you need spending by category for a window._
+
+  ```bash
+  ynab-pp-cli categories spending --since 2026-01-01 --until 2026-03-31 --by month --agent
+  ```
+- **`payees profile`** — Monthly spend, average transaction size and typical categories for one payee.
+
+  _Use this to understand one recurring payee's pattern instead of scanning raw rows._
+
+  ```bash
+  ynab-pp-cli payees profile example-payee-id --period 6m --agent
+  ```
+- **`transactions triage`** — Unapproved and uncategorized transactions grouped by account, each with the payee's most frequent prior category.
+
+  _Use this to clear the import queue with a suggested category for each row._
+
+  ```bash
+  ynab-pp-cli transactions triage --agent
+  ```
 
 ### Agent-native plumbing
-- **`export balances`** — One-shot export of current account balances reshaped into ProjectionLab's expected schema, ready to sync into a net-worth projection tool.
+- **`export balances`** — One-shot export of current account balances reshaped into ProjectionLab's import schema.
 
-  _Use this to feed another finance tool's import step; it's the direct replacement for a hand-maintained account-mapping script._
+  _Use this to feed a net-worth projection tool without a hand-maintained mapping script._
 
   ```bash
   ynab-pp-cli export balances --format projectionlab --agent
   ```
+- **`accounts reconcile`** — Diff the cleared-transaction total against a bank statement balance and surface the likely culprits.
 
-### Local state that compounds
-- **`accounts reconcile`** — Diff the local cleared-transaction total against a bank statement balance and surface the transaction(s) most likely responsible for the gap.
-
-  _Use this monthly instead of eyeballing a statement line by line._
+  _Use this each statement cycle instead of scanning the register by eye._
 
   ```bash
-  ynab-pp-cli accounts reconcile a1b2c3d4 --statement-balance 1042.17 --agent
+  ynab-pp-cli accounts reconcile example-account-id --statement-balance 1042.17 --agent
   ```
-- **`payees profile`** — Aggregated monthly spend stats, average transaction size, and typical categories for a single payee.
+- **`plans use`** — Store a validated default plan so commands stop guessing with last-used when you have several plans.
 
-  _Use this to understand a recurring payee's spend pattern rather than scanning raw transaction lists._
+  _Run this once so every later command targets the right plan._
 
   ```bash
-  ynab-pp-cli payees profile a1b2c3d4 --period 6m --agent
+  ynab-pp-cli plans use example-plan-id
   ```
 
 ## Recipes
 
-### Feed ProjectionLab
+### Spending by category for a quarter
 
 ```bash
-ynab-pp-cli export balances --format projectionlab --agent --select accounts.name,accounts.balance,accounts.type
+ynab-pp-cli categories spending --since 2026-01-01 --until 2026-03-31 --by month --agent --select rows.key,rows.spent,total_spent
 ```
 
-Narrow the ProjectionLab-shaped export down to just the fields the downstream tool needs, keeping agent context small.
+Narrow the output to names and totals to save context.
 
-### Batch-approve pending transactions
+### Clear the import queue
 
 ```bash
-ynab-pp-cli transactions get 550e8400-e29b-41d4-a716-446655440000 --type unapproved --json
+ynab-pp-cli transactions triage --agent
 ```
 
-List everything awaiting approval before approving in bulk.
+Shows unapproved and uncategorized rows with a suggested category from history.
 
-### Reconcile against a bank statement
+### Statement reconciliation
 
 ```bash
-ynab-pp-cli accounts reconcile <account-id> --statement-balance 1042.17 --agent
+ynab-pp-cli accounts reconcile example-account-id --statement-balance 1042.17 --agent
 ```
 
-Surfaces the exact transaction(s) causing a mismatch instead of scanning line by line.
-
-### Understand a recurring payee
-
-```bash
-ynab-pp-cli payees profile <payee-id> --period 6m --agent
-```
-
-Shows monthly spend, average transaction size, and typical categories for one payee instead of scanning raw transactions.
+Finds the transactions most likely behind a mismatch.
 
 ## Usage
 
@@ -234,6 +256,15 @@ ynab-pp-cli doctor
 
 Under `YNAB_HOME=/srv/ynab`, the four dirs resolve to `/srv/ynab/config`, `/srv/ynab/data`, `/srv/ynab/state`, and `/srv/ynab/cache`.
 
+On Windows, set the same variable in PowerShell:
+
+```powershell
+$env:YNAB_HOME = "C:\srv\ynab"
+ynab-pp-cli doctor
+```
+
+Under `$env:YNAB_HOME = "C:\srv\ynab"`, the four dirs resolve to `C:\srv\ynab\config`, `C:\srv\ynab\data`, `C:\srv\ynab\state`, and `C:\srv\ynab\cache`.
+
 MCP servers do not receive CLI flags from the host. Put relocation in the host `env` block:
 
 ```json
@@ -254,6 +285,16 @@ Precedence matters in fleets: an ambient per-kind variable such as `YNAB_DATA_DI
 Relocation is one-way. Unsetting `YNAB_HOME` does not move files back to platform defaults, and `doctor` cannot find credentials left under a former root. Move the files manually before unsetting relocation variables.
 
 Existing installs keep working because the platform-default rung matches the legacy layout. On the first auth write, stored secrets leave `config.toml` and are consolidated into `credentials.toml` under the data directory. Run `ynab-pp-cli doctor --fail-on warn` to check path and credential-location warnings in automation.
+
+### Local data
+
+Some reads are saved locally: in the default `--data-source auto` mode, `plans get`, `plans get-by-id` and `user` also write their result to the SQLite store (`data.db`, or `data-<hash>.db` per credential) in the data directory. Endpoint GET responses are cached for five minutes under `http/` in the cache directory; the report commands skip that cache. Credentials live in `credentials.toml` in the data directory. The learn journal lives under `learn/` in the state directory. `ynab-pp-cli doctor` prints the resolved paths, every store file, and the response-cache size.
+
+None of it is encrypted. New files are created owner-only; beyond that the data relies on OS account permissions and full-disk encryption (FileVault, BitLocker, LUKS).
+
+- **Erase it:** `ynab-pp-cli local-data purge` lists the store files, response cache, and learn journal it would delete; add `--yes` to delete them, or `--only store|cache|journal` to narrow it. Config and credentials are kept.
+- **Run without a local copy:** set `YNAB_NO_LOCAL_DATA=1`. Reads go to the API (`--data-source live`; `--data-source local` still reads an existing store), the response cache is off (`--no-cache`), and nothing new is written to the store. Set it in an MCP host's `env` block and every command the server runs inherits it.
+- **Choose the read source without flags:** `YNAB_DATA_SOURCE=auto|live|local` sets the `--data-source` default; an explicit flag wins.
 
 ## Commands
 
@@ -312,6 +353,7 @@ When you enter a transaction and specify a payee on the YNAB mobile apps, the GP
 The payees for a plan. Transfers between accounts are represented with special transfer payees; a payee with transfer_account_id set is the transfer payee for that account.
 
 - **`ynab-pp-cli payees create`** - Creates a new payee
+- **`ynab-pp-cli payees delete`** - Deletes a payee.  Its transactions, scheduled transactions, rename rules and locations move to the replacement payee, or, without one, are left with no payee and its rename rules and locations are deleted.  Transfer payees and the Starting Balance and balance adjustment payees cannot be deleted.
 - **`ynab-pp-cli payees get`** - Returns all payees
 - **`ynab-pp-cli payees get-by-id`** - Returns a single payee
 - **`ynab-pp-cli payees update`** - Update a payee
@@ -347,7 +389,7 @@ The transactions for a plan. Transaction amounts are specified in [milliunits fo
 - **`ynab-pp-cli transactions delete`** - Deletes a transaction
 - **`ynab-pp-cli transactions get`** - Returns plan transactions, excluding any pending transactions
 - **`ynab-pp-cli transactions get-by-id`** - Returns a single transaction
-- **`ynab-pp-cli transactions import`** - Imports available transactions on all linked accounts for the given plan.  Linked accounts allow transactions to be imported directly from a specified financial institution and this endpoint initiates that import.  Sending a request to this endpoint is the equivalent of clicking "Import" on each account in the web application or tapping the "New Transactions" banner in the mobile applications.  The response for this endpoint contains the transaction ids that have been imported.
+- **`ynab-pp-cli transactions import`** - DEPRECATED: This endpoint is no longer needed because YNAB now automatically imports transactions on linked accounts.  Requests are still accepted for backwards compatibility but no import is performed and the response will always contain an empty list of transaction ids.
 - **`ynab-pp-cli transactions update`** - Updates multiple transactions, by `id` or `import_id`.
 - **`ynab-pp-cli transactions update-plans`** - Updates a single transaction
 
@@ -356,6 +398,44 @@ The transactions for a plan. Transaction amounts are specified in [milliunits fo
 The currently authenticated user
 
 - **`ynab-pp-cli user`** - Returns authenticated user information
+
+
+### accounts
+
+
+- **`ynab-pp-cli accounts reconcile`** - Diff the cleared-transaction total against a bank statement balance and surface the likely culprits.
+
+
+### categories
+
+
+- **`ynab-pp-cli categories spending`** - Split-aware spending totals by category over a date range, with an optional monthly trend or payee grouping.
+
+
+### export
+
+
+- **`ynab-pp-cli export balances`** - One-shot export of current account balances reshaped into ProjectionLab's import schema.
+
+
+### payees
+
+
+- **`ynab-pp-cli payees profile`** - Monthly spend, average transaction size and typical categories for one payee.
+
+
+### plans
+
+
+- **`ynab-pp-cli plans use`** - Store a validated default plan so commands stop guessing with last-used when you have several plans.
+
+
+### transactions
+
+
+- **`ynab-pp-cli transactions triage`** - Unapproved and uncategorized transactions grouped by account, each with the payee's most frequent prior category.
+
+
 
 
 ### Self-learning loop
@@ -379,19 +459,21 @@ The local store's schema version stamp is one-way: once this version of `ynab-pp
 
 ```bash
 # Human-readable table (default in terminal, JSON when piped)
-ynab-pp-cli accounts get mock-value
+ynab-pp-cli accounts get example-plan-id
 
 # JSON for scripting and agents
-ynab-pp-cli accounts get mock-value --json
+ynab-pp-cli accounts get example-plan-id --json
 # Filter to specific fields
-ynab-pp-cli accounts get mock-value --json --select data
+ynab-pp-cli accounts get example-plan-id --json --select accounts.name,accounts.type
 
 # Dry run — show the request without sending
-ynab-pp-cli accounts get mock-value --dry-run
+ynab-pp-cli accounts get example-plan-id --dry-run
 
 # Agent mode — JSON + compact + no prompts in one flag
-ynab-pp-cli accounts get mock-value --agent
+ynab-pp-cli accounts get example-plan-id --agent
 ```
+
+`--csv` prefixes a leading `'` on cells and header keys that start with `=`, `+`, `-`, `@`, a tab, or a line break (including fullwidth `＝＋－＠`) so a spreadsheet does not run them as formulas. Plain signed numbers such as `-5` and `+2.5e3` are left unchanged.
 
 ## Agent Usage
 
@@ -402,12 +484,11 @@ This CLI is designed for AI agent consumption:
 - **Filterable** - `--select <field>[,<field>...]` returns only fields you need
 - **Previewable** - `--dry-run` shows the request without sending
 - **Explicit retries** - add `--idempotent` to create retries and add `--ignore-missing` to delete retries when a no-op success is acceptable
-- **Confirmable** - `--yes` for explicit confirmation of destructive actions
+- **Explicit confirmation** - `--agent` does not imply `--yes`; pass `--yes` separately only after the target, arguments, and side effects are clear
 - **Piped input** - write commands can accept structured input when their help lists `--stdin`
-- **Offline-friendly** - sync/search commands can use the local SQLite store when available
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
-Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `7` rate limited, `10` config error.
+Exit codes: `0` success, `2` usage error, `3` not found, `4` auth error, `5` API error, `6` partial failure, `7` rate limited, `10` config error.
 
 ## Health Check
 
@@ -419,16 +500,17 @@ Verifies configuration, credentials, and connectivity to the API.
 
 ## Configuration
 
-Run `ynab-pp-cli doctor` to see the resolved config, data, state, and cache directories. The platform-default config path is `~/.config/ynab-endpoints-pp-cli/config.toml`; `--home`, `YNAB_HOME`, and per-kind env vars can relocate it.
+Run `ynab-pp-cli doctor` to see the resolved config, data, state, and cache directories. The platform-default config path is `~/.config/ynab-pp-cli/config.toml` on macOS/Linux and `%USERPROFILE%\.config\ynab-pp-cli\config.toml` on Windows; `--home`, `YNAB_HOME`, and per-kind env vars can relocate it.
 
 Static request headers can be configured under `headers`; per-command header overrides take precedence.
+
+`--ca-cert`, `YNAB_CA_CERT`, or `ca_cert` adds a PEM CA bundle to the system trust roots. `--tls-server-name`, `YNAB_TLS_SERVER_NAME`, or `tls_server_name` is the name checked against the certificate when the dialed address does not match it. Precedence is flag, then environment, then the config file. A config file other users can change does not supply these settings. Certificate verification failures are not retried.
 
 Environment variables:
 
 | Name | Kind | Required | Description |
 | --- | --- | --- | --- |
-| `YNAB_API_TOKEN` | per_call | No | Set to your API credential. |
-| `YNAB_ENDPOINTS_TOKEN` | per_call | No | Set to your API credential. |
+| `YNAB_API_TOKEN` | per_call | Yes | Set to your API credential. |
 
 ### agentcookie (optional)
 
@@ -440,20 +522,20 @@ If you use agentcookie to sync secrets across machines, this CLI auto-adopts age
 - Verify the environment variable is set: `echo $YNAB_API_TOKEN`
 **Not found errors (exit code 3)**
 - Check the resource ID is correct
-- Run the `list` command to see available items
+- Run the matching `get` command (for example `ynab-pp-cli plans get`) to see available items
 
 ### API-specific
-- **401 Unauthorized on every command** — Re-check YNAB_API_TOKEN or run 'ynab-pp-cli auth login' — tokens don't expire but can be revoked from YNAB's Developer Settings.
-- **429 / rate limited** — YNAB caps tokens at 200 requests/hour. Narrow --since-date on transaction/list calls and avoid re-fetching the same data in a tight loop.
-- **Amounts look 1000x too large or too small** — The raw API uses milliunits; this CLI converts to/from whole currency units at the boundary automatically — don't do the math yourself.
+- **401 Unauthorized** — Check that YNAB_API_TOKEN is set and valid, then run ynab-pp-cli doctor.
+- **429 Too Many Requests** — YNAB allows 200 requests per hour per token; narrow the date range, use --select, and prefer categories spending over pulling raw transactions.
+- **Command acts on the wrong plan** — Run ynab-pp-cli plans use <plan-id> to store a default plan.
 
 ## Sources & Inspiration
 
 This CLI was built by studying these projects and resources:
 
-- [**ynab-mcp-server**](https://github.com/calebl/ynab-mcp-server) — TypeScript (140 stars)
-- [**cli-for-ynab**](https://github.com/borsboom/cli-for-ynab) — Rust (59 stars)
-- [**stephendolan/ynab-cli**](https://github.com/stephendolan/ynab-cli) — TypeScript (43 stars)
-- [**mcp-ynab**](https://github.com/klauern/mcp-ynab) — Python (6 stars)
+- [**calebl/ynab-mcp-server**](https://github.com/calebl/ynab-mcp-server) — TypeScript (177 stars)
+- [**rgarcia/ynab-mcp-server**](https://github.com/rgarcia/ynab-mcp-server) — TypeScript (101 stars)
+- [**oliverames/ynab-mcp-server**](https://github.com/oliverames/ynab-mcp-server) — TypeScript (53 stars)
+- [**stephendolan/ynab-cli**](https://github.com/stephendolan/ynab-cli) — TypeScript (46 stars)
 
 Generated by [CLI Printing Press](https://github.com/mvanhorn/cli-printing-press)

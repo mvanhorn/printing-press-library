@@ -4,7 +4,7 @@
   "applied_at": "2026-10-22",
   "base_run_id": "20260620-165352-e55cec69",
   "base_printing_press_version": "4.24.0",
-  "summary": "A study abstract clipped for JSON output must be visibly marked: it is cut at a word boundary where one is near the cap, ends with an ellipsis that counts toward the cap, and the brief carries abstract_truncated (omitempty, so untruncated studies keep their exact JSON). The cap itself does not move.",
+  "summary": "A study abstract clipped for JSON output must be visibly marked: it is cut at a word boundary where one is near the cap, has an ellipsis at each cut that counts toward the cap, and the brief carries abstract_truncated (omitempty, so untruncated studies keep their exact JSON). The cap itself does not move.",
   "reason": "A bare mid-word cut is indistinguishable from a complete abstract, so readers and the downstream LLM treat a clipped text as the whole study and miss that its conclusion was cut off. Downstream consumers size their prompts on the existing cap, so marking must happen inside it rather than by raising it.",
   "files": [
     "internal/cli/consensus.go",

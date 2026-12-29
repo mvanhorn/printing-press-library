@@ -4,7 +4,7 @@
 package cli
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -13,12 +13,21 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/media-and-entertainment/tella/internal/client"
 	"github.com/spf13/cobra"
 )
 
+const singlePutLimit = 5 << 30
+
 type sourceUploadResponse struct {
+	createStatus, uploadStatus int
+	size                       int64
+	PartSize                   int64 `json:"partSize"`
+	Parts                      []struct {
+		Number int64  `json:"partNumber"`
+		URL    string `json:"uploadUrl"`
+	} `json:"parts"`
 	SourceID  string `json:"sourceId"`
 	UploadURL string `json:"uploadUrl"`
 	ExpiresAt string `json:"expiresAt"`
@@ -83,57 +92,23 @@ func newSourcesUploadFileCmd(flags *rootFlags) *cobra.Command {
 				}
 				return printOutput(cmd.OutOrStdout(), json.RawMessage(b), true)
 			}
-			dataBytes, err := os.ReadFile(filePath)
-			if err != nil {
-				return fmt.Errorf("reading upload file: %w", err)
-			}
 			c, err := flags.newClient()
 			if err != nil {
 				return err
 			}
-			createData, createStatus, err := c.Post(cmd.Context(), "/v1/sources", body)
+			created, err := uploadSource(cmd.Context(), c, filePath, body, contentType, singlePutLimit)
 			if err != nil {
 				return classifyAPIError(cmd.OutOrStdout(), err, flags)
-			}
-			var created sourceUploadResponse
-			if err := json.Unmarshal(createData, &created); err != nil {
-				return fmt.Errorf("parsing create source response: %w", err)
-			}
-			if created.UploadURL == "" || created.SourceID == "" {
-				return fmt.Errorf("create source response missing sourceId or uploadUrl")
-			}
-			req, err := http.NewRequestWithContext(cmd.Context(), http.MethodPut, created.UploadURL, bytes.NewReader(dataBytes))
-			if err != nil {
-				return fmt.Errorf("creating source upload request: %w", err)
-			}
-			if contentType != "" {
-				req.Header.Set("Content-Type", contentType)
-			}
-			uploadClient := c.HTTPClient
-			if uploadClient == nil {
-				uploadClient = &http.Client{Timeout: 30 * time.Second}
-			}
-			resp, err := uploadClient.Do(req)
-			if err != nil {
-				return fmt.Errorf("uploading source bytes: %w", err)
-			}
-			respBody, readErr := io.ReadAll(resp.Body)
-			resp.Body.Close()
-			if readErr != nil {
-				return fmt.Errorf("reading source upload response: %w", readErr)
-			}
-			if resp.StatusCode >= 400 {
-				return fmt.Errorf("source upload returned HTTP %d: %s", resp.StatusCode, string(respBody))
 			}
 			result := map[string]any{
 				"action":        "upload-file",
 				"resource":      "sources",
-				"status":        createStatus,
-				"upload_status": resp.StatusCode,
+				"status":        created.createStatus,
+				"upload_status": created.uploadStatus,
 				"success":       true,
 				"sourceId":      created.SourceID,
 				"expiresAt":     created.ExpiresAt,
-				"bytes":         len(dataBytes),
+				"bytes":         created.size,
 			}
 			b, err := json.Marshal(result)
 			if err != nil {
@@ -148,4 +123,115 @@ func newSourcesUploadFileCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().Float64Var(&bodyDuration, "duration", 0, "Source duration in seconds")
 	cmd.Flags().StringVar(&contentType, "content-type", "", "Content-Type for the pre-signed upload PUT")
 	return cmd
+}
+
+func uploadSource(ctx context.Context, c *client.Client, filePath string, body map[string]any, contentType string, limit int64) (sourceUploadResponse, error) {
+	var created sourceUploadResponse
+	file, err := os.Open(filePath)
+	if err != nil {
+		return created, fmt.Errorf("reading upload file: %w", err)
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return created, err
+	}
+	if !info.Mode().IsRegular() {
+		return created, fmt.Errorf("upload requires a regular file")
+	}
+	size := info.Size()
+	if size > limit {
+		body["byteSize"] = size
+	}
+	// Share an explicit deadline across creation, all parts, URL refreshes and completion.
+	if timeout := c.ExplicitTimeout(); timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
+	}
+	data, status, err := c.Post(ctx, "/v1/sources", body)
+	if err != nil {
+		return created, err
+	}
+	if err = json.Unmarshal(data, &created); err != nil {
+		return created, fmt.Errorf("parsing create source response: %w", err)
+	}
+	created.createStatus, created.size = status, size
+	if created.SourceID == "" {
+		return created, fmt.Errorf("create source response missing sourceId")
+	}
+	uploadClient := client.StreamingHTTPClient(c.HTTPClient, c.ConfiguredTimeout())
+	put := func(url string, offset, length int64) error {
+		if url == "" {
+			return fmt.Errorf("missing uploadUrl")
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodPut, url, io.NewSectionReader(file, offset, length))
+		if err != nil {
+			return fmt.Errorf("invalid source upload URL")
+		}
+		req.ContentLength = length
+		if contentType != "" {
+			req.Header.Set("Content-Type", contentType)
+		}
+		resp, err := uploadClient.Do(req)
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			return fmt.Errorf("uploading source bytes failed")
+		}
+		defer resp.Body.Close()
+		created.uploadStatus = resp.StatusCode
+		if _, err = io.Copy(io.Discard, resp.Body); err != nil {
+			return fmt.Errorf("reading source upload response: %w", err)
+		}
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return fmt.Errorf("source upload returned HTTP %d", resp.StatusCode)
+		}
+		return nil
+	}
+	if size <= limit {
+		err = put(created.UploadURL, 0, size)
+		return created, err
+	}
+	base := replacePathParam("/v1/sources/{sourceId}", "sourceId", created.SourceID)
+	if created.PartSize <= 0 {
+		return created, fmt.Errorf("missing multipart partSize for %s", created.SourceID)
+	}
+	count := 1 + (size-1)/created.PartSize
+	pending := created
+	for attempt := 0; ; attempt++ {
+		if pending.SourceID != created.SourceID || pending.PartSize != created.PartSize || pending.Parts == nil || (attempt == 0 && int64(len(pending.Parts)) != count) {
+			return created, fmt.Errorf("invalid multipart plan for %s", created.SourceID)
+		}
+		seen := map[int64]bool{}
+		for _, part := range pending.Parts {
+			if part.Number < 1 || part.Number > count || seen[part.Number] {
+				return created, fmt.Errorf("invalid part %d", part.Number)
+			}
+			seen[part.Number] = true
+			offset := (part.Number - 1) * created.PartSize
+			err = put(part.URL, offset, min(created.PartSize, size-offset))
+			if err != nil {
+				if attempt >= 2 || ctx.Err() != nil {
+					return created, fmt.Errorf("source %s part %d: %w", created.SourceID, part.Number, err)
+				}
+				break
+			}
+		}
+		if err == nil {
+			break
+		}
+		// The server knows whether a PUT landed even if its response was lost.
+		raw, getErr := c.GetNoCache(ctx, base+"/upload-parts", nil)
+		if getErr != nil {
+			return created, fmt.Errorf("refreshing parts for %s: %w", created.SourceID, getErr)
+		}
+		pending = sourceUploadResponse{}
+		if err = json.Unmarshal(raw, &pending); err != nil {
+			return created, err
+		}
+	}
+	_, _, err = c.Post(ctx, base+"/complete", map[string]any{})
+	return created, err
 }

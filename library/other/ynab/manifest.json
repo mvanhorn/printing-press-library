@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "ynab-pp-mcp",
   "display_name": "YNAB",
-  "version": "1.86.0",
-  "description": "Every YNAB feature, plus a local mirror that makes reconciliation, payee trend analysis, and a ready-made ProjectionLab export instant instead of manual.",
+  "version": "1.95.0",
+  "description": "Every YNAB endpoint, plus split-aware category spending, transaction triage, and an MCP server that works out of the box.",
   "author": {
     "name": "CLI Printing Press"
   },
@@ -15,16 +15,16 @@
       "command": "${__dirname}/bin/ynab-pp-mcp",
       "args": [],
       "env": {
-        "PRINTING_PRESS_CLIENT_PROFILE": "${user_config.printing_press_client_profile}"
+        "YNAB_API_TOKEN": "${user_config.ynab_api_token}"
       }
     }
   },
   "user_config": {
-    "printing_press_client_profile": {
+    "ynab_api_token": {
       "type": "string",
-      "title": "Client profile",
-      "description": "Binds the MCP server to an existing tenant-gated Printing Press client profile.",
-      "required": true
+      "title": "YNAB_API_TOKEN",
+      "description": "Sets YNAB_API_TOKEN for the YNAB MCP server. Get a credential from https://api.ynab.com.",
+      "sensitive": true
     }
   },
   "compatibility": {

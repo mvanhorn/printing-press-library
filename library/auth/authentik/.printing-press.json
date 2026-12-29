@@ -5,6 +5,12 @@
   "api_name": "authentik",
   "display_name": "authentik",
   "cli_name": "authentik-pp-cli",
+  "contributors": [
+    {
+      "handle": "cathrynlavery",
+      "name": "Cathryn Lavery"
+    }
+  ],
   "owner": "carlf01",
   "printer": "CarlF01",
   "printer_name": "CFinney",

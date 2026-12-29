@@ -462,7 +462,7 @@ func BuildQuery(f Filter) string {
 	if len(parts) == 0 {
 		return ""
 	}
-	return strings.Join(parts, " AND ") + " SORT BY publication-date DESC"
+	return strings.Join(parts, " AND ") + " SORT BY publication-number DESC"
 }
 
 // SearchRequest is the TED Search API request body.

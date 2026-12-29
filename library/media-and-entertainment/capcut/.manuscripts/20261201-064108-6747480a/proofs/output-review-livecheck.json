@@ -1,0 +1,103 @@
+{
+  "live_check": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "features": [
+      {
+        "name": "Selección de referencias",
+        "command": "shortlist compose",
+        "example": "capcut-pp-cli shortlist compose --templates <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/templates.json --materials <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/materials.json --json",
+        "status": "pass",
+        "output_sample": "{\n  \"count\": 3,\n  \"items\": [\n    {\n      \"type\": \"template\",\n      \"id\": \"14291\",\n      \"title\": \"Producto vertical\",\n      \"url\": \"https://www.capcut.com/template-detail/14291\"\n    },\n    {\n      \"type\": \"template\",\n      \"id\": \"9007199254740999\",\n      \"title\": \"Cómo se fabrica\"\n    },\n    {\n      \"type\": \"material\",\n      \"id\": \"m-3\",\n      \"title\": \"Música ambiental\"\n    }\n  ]\n}\n"
+      },
+      {
+        "name": "Inventario de clips",
+        "command": "footage manifest",
+        "example": "capcut-pp-cli footage manifest <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/intro.mp4 <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/detalle.mp4 <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/cierre.mp4 --json",
+        "status": "pass",
+        "output_sample": "{\n  \"count\": 3,\n  \"files\": [\n    {\n      \"file_name\": \"intro.mp4\",\n      \"size_bytes\": 12,\n      \"media_type\": \"video\"\n    },\n    {\n      \"file_name\": \"detalle.mp4\",\n      \"size_bytes\": 12,\n      \"media_type\": \"video\"\n    },\n    {\n      \"file_name\": \"cierre.mp4\",\n      \"size_bytes\": 12,\n      \"media_type\": \"video\"\n    }\n  ]\n}\n"
+      },
+      {
+        "name": "Revisión de borradores",
+        "command": "drafts review",
+        "example": "capcut-pp-cli drafts review --before <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/before.json --after <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/after.json --segment intro --json",
+        "status": "pass",
+        "output_sample": "{\n  \"preserved\": false,\n  \"segments\": [\n    {\n      \"id\": \"intro\",\n      \"preserved\": false,\n      \"before\": {\n        \"start_ms\": 0,\n        \"duration_ms\": 4000\n      },\n      \"after\": {\n        \"start_ms\": 250,\n        \"duration_ms\": 4000\n      },\n      \"changes\": [\n        \"start_ms\"\n      ]\n    }\n  ]\n}\n"
+      },
+      {
+        "name": "Comparación de cotizaciones",
+        "command": "credits compare",
+        "example": "capcut-pp-cli credits compare --input <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/quotes.json --budget 100 --json",
+        "status": "pass",
+        "output_sample": "{\n  \"budget\": 100,\n  \"estimated_credits_total\": 110,\n  \"quotes\": [\n    {\n      \"request\": {\n        \"media_type\": \"image\",\n        \"parameters\": {\n          \"model\": \"seedream4.3\"\n        }\n      },\n      \"quote\": {\n        \"estimated_credits\": 30,\n        \"estimated_at_ms\": 1796126400000,\n        \"credits_label\": \"Credits\"\n      },\n      \"within_budget\": true\n    },\n    {\n      \"request\": {\n        \"media_type\": \"image\",\n        \"parameters\": {\n          \"model\": \"gpt_image_2\"\n        }\n      },\n      \"quote\": {\n        \"estimated_credits\": 80,\n        \"estimated_at_ms\": 1796126400000,\n        \"credits_label\": \"Credits\"\n      },\n      \"within_budget\": true\n    }\n  ],\n  \"total_within_budget\": false\n}\n"
+      },
+      {
+        "name": "Validación de solicitudes",
+        "command": "workflow preflight",
+        "example": "capcut-pp-cli workflow preflight --tool capcut_template_search --input <runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/proofs/output-review-fixtures/request.json --json",
+        "status": "pass",
+        "output_sample": "{\n  \"authorization\": \"Live tool calls may require CapCut OAuth; this check uses the published schema.\",\n  \"desktop_only\": false,\n  \"tool\": \"capcut_template_search\",\n  \"valid\": true\n}\n"
+      }
+    ],
+    "binary_refresh": {
+      "action": "no_stage",
+      "binary_path": "<runstate>/2026-12-01-printing-press-https-x-com-a4126174-c172abde/runs/20261201-064108-6747480a/working/capcut-pp-cli/capcut-pp-cli",
+      "reason": "no staged binary found"
+    },
+    "ran_at": "2026-12-01T13:28:14.531709Z",
+    "status": "available",
+    "review_status": "pass",
+    "checked": 5,
+    "evaluated": 5,
+    "pass_rate_pct": 100
+  },
+  "scorecard": {
+    "api_name": "capcut",
+    "steinberger": {
+      "output_modes": 10,
+      "auth": 10,
+      "error_handling": 10,
+      "terminal_ux": 10,
+      "readme": 10,
+      "doctor": 10,
+      "agent_native": 10,
+      "mcp_quality": 7,
+      "mcp_description_quality": 0,
+      "mcp_token_efficiency": 10,
+      "mcp_remote_transport": 0,
+      "mcp_tool_design": 0,
+      "mcp_surface_strategy": 0,
+      "local_cache": 10,
+      "cache_freshness": 3,
+      "breadth": 7,
+      "vision": 5,
+      "workflows": 6,
+      "insight": 0,
+      "agent_workflow_readiness": 9,
+      "path_validity": 10,
+      "auth_protocol": 10,
+      "data_pipeline_integrity": 7,
+      "sync_correctness": 7,
+      "type_fidelity": 5,
+      "dead_code": 2,
+      "live_api_verification": 0,
+      "total": 80,
+      "percentage": 80,
+      "calibration_note": "Score raised from 78 to 80 based on verify pass rate"
+    },
+    "competitor_scores": null,
+    "overall_grade": "A",
+    "gap_report": [
+      "mcp_description_quality scored 0/10 - needs improvement",
+      "insight scored 0/10 - needs improvement",
+      "MCP: 2 tools (2 public, 0 auth-required) — readiness: full"
+    ],
+    "unscored_dimensions": [
+      "mcp_remote_transport",
+      "mcp_tool_design",
+      "mcp_surface_strategy",
+      "live_api_verification"
+    ]
+  }
+}

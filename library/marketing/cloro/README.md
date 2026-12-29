@@ -142,13 +142,13 @@ cloro-pp-cli doctor --dry-run
 # Read the credit balance (free)
 cloro-pp-cli credits
 
-# A ChatGPT answer with its cited sources (7 credits)
+# A ChatGPT answer with its cited sources (5 credits)
 cloro-pp-cli chatgpt --prompt "best running shoes for flat feet" --country US
 
-# Google results with the AI Overview (7 credits)
+# Google results with the AI Overview (5 credits)
 cloro-pp-cli google --query "best running shoes for flat feet" --country US --include-aioverview
 
-# Which engines cite a domain for the prompt (26 credits for all four engines)
+# Which engines cite a domain for the prompt (18 credits for all four engines)
 cloro-pp-cli cited nike.com --prompt "best running shoes for flat feet" --country US
 
 ```
@@ -291,13 +291,13 @@ Manage async
 
 Manage bing
 
-- **`cloro-pp-cli bing`** - Extract structured data from Bing Search: organic results and optional AI Overview. The query can have a maximum of 3,500 characters after URL encoding. The country picks Bing's market; run `countries --model bing` for the list. Costs 3 credits, plus 2 for a sync request and 2 for the AI Overview. To check a domain in the Bing AI Overview with `cited`, add `bing-aioverview` to `--engines`.
+- **`cloro-pp-cli bing`** - Extract structured data from Bing Search: organic results and optional AI Overview. The query can have a maximum of 3,500 characters after URL encoding. The country picks Bing's market; run `countries --model bing` for the list. Costs 3 credits, plus 2 for the AI Overview. To check a domain in the Bing AI Overview with `cited`, add `bing-aioverview` to `--engines`.
 
 ### bing-aimode
 
 Manage bing-aimode
 
-- **`cloro-pp-cli bing-aimode`** - Extract structured data from Bing AI Mode: answer text, cited sources and citation pills. The prompt can have a maximum of 3,500 characters after URL encoding. Costs 4 credits, plus 2 for a sync request and 2 for a US state. To check a domain on Bing AI Mode with `cited`, add `bing-aimode` to `--engines`.
+- **`cloro-pp-cli bing-aimode`** - Extract structured data from Bing AI Mode: answer text, cited sources and citation pills. The prompt can have a maximum of 3,500 characters after URL encoding. Costs 4 credits, plus 2 for a US state. To check a domain on Bing AI Mode with `cited`, add `bing-aimode` to `--engines`.
 
 ### chatgpt
 
@@ -335,13 +335,13 @@ Manage goto
 
 - **`cloro-pp-cli goto`** - Resolve one Google redirect link to its destination URL. Send the `redirectLink` that ships beside a link on a [Google Search](https://cloro.dev/docs/api-reference/endpoint/monitor-google?utm_source=printing-press-library&utm_medium=byok), [Google News](https://cloro.dev/docs/api-reference/endpoint/monitor-google-news?utm_source=printing-press-library&utm_medium=byok), or [AI Mode](https://cloro.dev/docs/api-reference/endpoint/monitor-aimode?utm_source=printing-press-library&utm_medium=byok) response, and the response gives you the URL it points to.
 
-Costs 1 credit per request, with no sync surcharge, and only when the call returns the destination. Each request resolves one link. If the link does not resolve, the call returns `502`, and you can retry it later.
+Costs 0.1 credits per request, and only when the call returns the destination. Each request resolves one link. If the link does not resolve, the call returns `502`, and you can retry it later.
 
 ### meta-ai
 
 Manage meta-ai
 
-- **`cloro-pp-cli meta-ai`** - Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills. The prompt can have a maximum of 10,000 characters. All countries except CN and RU. Logged out, Meta AI ends some "best X" product prompts without an answer; those requests fail, and a retry does not help. Costs 4 credits, plus 2 for a sync request and 2 for a US state. To check a domain on Meta AI with `cited`, add `meta-ai` to `--engines`.
+- **`cloro-pp-cli meta-ai`** - Extract structured data from Meta AI (meta.ai, logged out): answer text, cited sources and citation pills. The prompt can have a maximum of 10,000 characters. All countries except CN and RU. Logged out, Meta AI ends some "best X" product prompts without an answer; those requests fail, and a retry does not help. Costs 4 credits, plus 2 for a US state. To check a domain on Meta AI with `cited`, add `meta-ai` to `--engines`.
 
 ### news
 
@@ -355,7 +355,7 @@ Manage product
 
 - **`cloro-pp-cli product`** - Return the product panel that a Google Search shopping card or a Google AI Mode product opens: merchant offers, description, specifications, reviews, images and related products. Send the `productResultToken` from a Google Search `result.shoppingCards` card, or from a Google AI Mode `result.shoppingCards` or `result.inlineProducts` entry.
 
-Costs 1 credit, plus the 2-credit sync surcharge, and only when the request succeeds. A token expires five minutes after the scrape that issued it. If you send the request async, set a high `priority`, so that the token does not expire in the queue.
+Costs 1 credit, and only when the request succeeds. A token expires five minutes after the scrape that issued it. If you send the request async, set a high `priority`, so that the token does not expire in the queue.
 
 ### states
 

@@ -77,6 +77,48 @@ func SetRate(rps float64) {
 }
 
 func (c *Client) Search(ctx context.Context, params SearchParams) ([]Listing, *Pagination, error) {
+	listings, p, err := c.searchPage(ctx, params)
+	if err != nil || !params.All {
+		return listings, p, err
+	}
+	// Airbnb includes the first page in pageCursors. Walk this snapshot once,
+	// even if later pages reorder or repeat cursors and listings.
+	seen := make(map[string]bool)
+	unique := make([]Listing, 0, len(listings))
+	for {
+		for _, l := range listings {
+			if l.ID != "" && seen[l.ID] {
+				continue
+			}
+			seen[l.ID] = true
+			unique = append(unique, l)
+		}
+		if p.Next == "" {
+			break
+		}
+		params.Cursor = p.Next
+		listings, _, err = c.searchPage(ctx, params)
+		if err != nil {
+			return nil, nil, fmt.Errorf("fetch next search page: %w", err)
+		}
+		p.Next = nextCursor(p.Cursors, params.Cursor)
+	}
+	return unique, p, nil
+}
+
+func nextCursor(cursors []string, current string) string {
+	for i, c := range cursors {
+		if (current == "" && i == 0) || c == current {
+			if i+1 < len(cursors) {
+				return cursors[i+1]
+			}
+			break
+		}
+	}
+	return ""
+}
+
+func (c *Client) searchPage(ctx context.Context, params SearchParams) ([]Listing, *Pagination, error) {
 	slug := params.Slug
 	if slug == "" {
 		slug = params.Location
@@ -96,6 +138,9 @@ func (c *Client) Search(ctx context.Context, params SearchParams) ([]Listing, *P
 	setInt(q, "price_min", params.MinPrice)
 	setInt(q, "price_max", params.MaxPrice)
 	set(q, "cursor", params.Cursor)
+	for _, id := range params.Amenities {
+		q.Add("amenities[]", strconv.Itoa(id))
+	}
 	for _, rt := range params.RoomTypes {
 		if rt != "" {
 			q.Add("room_types[]", rt)
@@ -136,6 +181,9 @@ func (c *Client) Search(ctx context.Context, params SearchParams) ([]Listing, *P
 			priceQuote = obj
 		}
 		l := listingFromSearch(lmap, priceQuote)
+		if params.City != "" && !strings.EqualFold(params.City, l.City) {
+			continue
+		}
 		if l.ID != "" {
 			l.URL = airbnbBase + "/rooms/" + l.ID
 		}
@@ -143,12 +191,14 @@ func (c *Client) Search(ctx context.Context, params SearchParams) ([]Listing, *P
 	}
 	p := &Pagination{}
 	if cursors, ok := firstByKey(root, "pageCursors").([]any); ok {
+		seen := make(map[string]bool)
 		for _, c := range cursors {
-			p.Cursors = append(p.Cursors, str(c))
+			if token := str(c); token != "" && !seen[token] {
+				p.Cursors = append(p.Cursors, token)
+				seen[token] = true
+			}
 		}
-		if len(p.Cursors) > 0 {
-			p.Next = p.Cursors[len(p.Cursors)-1]
-		}
+		p.Next = nextCursor(p.Cursors, params.Cursor)
 	}
 	return listings, p, nil
 }
@@ -160,8 +210,8 @@ func (c *Client) Get(ctx context.Context, listingID string, params GetParams) (*
 	path := "/rooms/" + url.PathEscape(listingID)
 	u, _ := url.Parse(airbnbBase + path)
 	q := u.Query()
-	set(q, "checkin", params.Checkin)
-	set(q, "checkout", params.Checkout)
+	set(q, "check_in", params.Checkin)
+	set(q, "check_out", params.Checkout)
 	setInt(q, "adults", params.Adults)
 	u.RawQuery = q.Encode()
 	var root any
@@ -169,7 +219,7 @@ func (c *Client) Get(ctx context.Context, listingID string, params GetParams) (*
 		return nil, err
 	}
 	l := listingFromPDPSections(root, listingID)
-	if photos := collectURLs(firstByKey(root, "photos")); len(photos) > 0 {
+	if photos := collectURLs(firstByKey(root, "photos")); len(l.Photos) == 0 && len(photos) > 0 {
 		l.Photos = photos
 	}
 	enrichCounts(l, root)

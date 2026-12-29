@@ -74,7 +74,7 @@ func TestWorkflowsStaleBehavior(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := RootCmd()
-	cmd.SetArgs([]string{"workflows", "stale", "--days", "7", "--db", dbPath, "--json"})
+	cmd.SetArgs([]string{"workflows", "stale", "--days", "7", "--data-source", "local", "--db", dbPath, "--json"})
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	var stderr bytes.Buffer
@@ -127,7 +127,7 @@ func TestWorkflowsStaleWithoutExecutionsSkipsRunReasons(t *testing.T) {
 	}
 	_ = db.Close()
 	cmd := RootCmd()
-	cmd.SetArgs([]string{"workflows", "stale", "--db", dbPath, "--json"})
+	cmd.SetArgs([]string{"workflows", "stale", "--data-source", "local", "--db", dbPath, "--json"})
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&bytes.Buffer{})

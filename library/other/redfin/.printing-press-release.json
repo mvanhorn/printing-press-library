@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "redfin",
   "cli_name": "redfin-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-30T15:16:28Z",
-  "source_commit": "0ea17814f2a32cb7205eee6fb1dbc6c06a5598a0",
+  "version": "2026.12.2",
+  "released_at": "2026-12-10T10:01:21Z",
+  "source_commit": "1d51c0294bf9809ec0173137deebf1e3470732ec",
   "printing_press_version": "3.8.0",
   "run_id": "20260504-175601",
   "changes": [
     {
-      "title": "feat(redfin): add auth import-file for browser session cookies",
-      "pr": 2412,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2412",
-      "commit": "0ea17814f2a32cb7205eee6fb1dbc6c06a5598a0"
+      "title": "fix(cli): return every row from Store.List for a non-positive limit (other)",
+      "pr": 2662,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2662",
+      "commit": "1d51c0294bf9809ec0173137deebf1e3470732ec"
     }
   ]
 }

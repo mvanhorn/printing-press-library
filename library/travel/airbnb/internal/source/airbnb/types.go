@@ -13,6 +13,9 @@ type SearchParams struct {
 	MaxPrice  int
 	RoomTypes []string
 	Cursor    string
+	All       bool
+	City      string
+	Amenities []int
 	NE, SW    *Coord
 }
 
@@ -52,36 +55,37 @@ type PriceBreakdown struct {
 }
 
 type Listing struct {
-	ID                     string          `json:"id,omitempty"`
-	Name                   string          `json:"name,omitempty"`
-	Title                  string          `json:"title,omitempty"`
-	URL                    string          `json:"url,omitempty"`
-	City                   string          `json:"city,omitempty"`
-	Region                 string          `json:"region,omitempty"`
-	Coordinate             *Coord          `json:"coordinate,omitempty"`
-	PrimaryLine            []string        `json:"primary_line,omitempty"`
-	SecondaryLine          []string        `json:"secondary_line,omitempty"`
-	AvgRatingLocalized     string          `json:"avg_rating_localized,omitempty"`
-	ReviewsCount           int             `json:"reviews_count,omitempty"`
-	PrimaryPrice           *PriceLine      `json:"primary_price,omitempty"`
-	SecondaryPrice         *PriceLine      `json:"secondary_price,omitempty"`
-	PriceTotal             float64         `json:"price_total,omitempty"`
-	PerNightPrice          float64         `json:"per_night_price,omitempty"`
-	Badges                 []string        `json:"badges,omitempty"`
-	Amenities              []string        `json:"amenities,omitempty"`
-	HouseRules             []string        `json:"house_rules,omitempty"`
-	Highlights             []string        `json:"highlights,omitempty"`
-	Description            string          `json:"description,omitempty"`
-	Policies               []string        `json:"policies,omitempty"`
-	HostName               string          `json:"host_name,omitempty"`
-	HostBio                string          `json:"host_bio,omitempty"`
-	Photos                 []string        `json:"photos,omitempty"`
-	Beds                   int             `json:"beds,omitempty"`
-	Baths                  float64         `json:"baths,omitempty"`
-	SleepsMax              int             `json:"sleeps_max,omitempty"`
-	PriceBreakdown         *PriceBreakdown `json:"price_breakdown,omitempty"`
-	RawSections            map[string]any  `json:"raw_sections,omitempty"`
-	PropertyManagementName string          `json:"property_management_name,omitempty"`
+	ID                     string              `json:"id,omitempty"`
+	Name                   string              `json:"name,omitempty"`
+	Title                  string              `json:"title,omitempty"`
+	URL                    string              `json:"url,omitempty"`
+	City                   string              `json:"city,omitempty"`
+	Region                 string              `json:"region,omitempty"`
+	Coordinate             *Coord              `json:"coordinate,omitempty"`
+	PrimaryLine            []string            `json:"primary_line,omitempty"`
+	SecondaryLine          []string            `json:"secondary_line,omitempty"`
+	AvgRatingLocalized     string              `json:"avg_rating_localized,omitempty"`
+	ReviewsCount           int                 `json:"reviews_count,omitempty"`
+	PrimaryPrice           *PriceLine          `json:"primary_price,omitempty"`
+	SecondaryPrice         *PriceLine          `json:"secondary_price,omitempty"`
+	PriceTotal             float64             `json:"price_total,omitempty"`
+	PerNightPrice          float64             `json:"per_night_price,omitempty"`
+	Badges                 []string            `json:"badges,omitempty"`
+	Amenities              []string            `json:"amenities,omitempty"`
+	HouseRules             []string            `json:"house_rules,omitempty"`
+	Highlights             []string            `json:"highlights,omitempty"`
+	Description            string              `json:"description,omitempty"`
+	Policies               []string            `json:"policies,omitempty"`
+	HostName               string              `json:"host_name,omitempty"`
+	HostBio                string              `json:"host_bio,omitempty"`
+	PhotosByRoom           map[string][]string `json:"photos_by_room,omitempty"`
+	Photos                 []string            `json:"photos,omitempty"`
+	Beds                   int                 `json:"beds,omitempty"`
+	Baths                  float64             `json:"baths,omitempty"`
+	SleepsMax              int                 `json:"sleeps_max,omitempty"`
+	PriceBreakdown         *PriceBreakdown     `json:"price_breakdown,omitempty"`
+	RawSections            map[string]any      `json:"raw_sections,omitempty"`
+	PropertyManagementName string              `json:"property_management_name,omitempty"`
 }
 
 type Pagination struct {

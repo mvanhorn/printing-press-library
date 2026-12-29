@@ -44,7 +44,7 @@ func RegisterTools(s *server.MCPServer) {
 			mcplib.WithDestructiveHintAnnotation(false),
 			mcplib.WithOpenWorldHintAnnotation(true),
 		),
-		makeAPIHandler("GET", "/v1/notes/{note_id}", []mcpParamBinding{{PublicName: "note_id", WireName: "note_id", Location: "path"}, {PublicName: "include", WireName: "include", Location: "query"}}, []string{"note_id"}),
+		withPublicNoteID(makeAPIHandler("GET", "/v1/notes/{note_id}", []mcpParamBinding{{PublicName: "note_id", WireName: "note_id", Location: "path"}, {PublicName: "include", WireName: "include", Location: "query"}}, []string{"note_id"})),
 	)
 	s.AddTool(
 		mcplib.NewTool("notes_list",

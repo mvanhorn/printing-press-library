@@ -4,7 +4,6 @@ package cli
 
 import (
 	"context"
-	"database/sql"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -12,7 +11,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/other/lda-gov/internal/store"
 	"github.com/spf13/cobra"
@@ -30,7 +28,9 @@ func openLDAStore(ctx context.Context, cmd *cobra.Command, flags *rootFlags, dbP
 		dbPath = defaultDBPath(ldaCLIName)
 	}
 	if _, statErr := os.Stat(dbPath); os.IsNotExist(statErr) {
-		fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: %s sync --resources %s --db %s\n", dbPath, ldaCLIName, strings.Join(resources, ","), dbPath)
+		if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "no local mirror at %s\nrun: %s sync --resources %s --db %s\n", dbPath, ldaCLIName, strings.Join(resources, ","), dbPath); err != nil {
+			return nil, "", err
+		}
 		return nil, dbPath, nil
 	}
 	db, err := store.OpenWithContext(ctx, dbPath)
@@ -84,7 +84,9 @@ func hintIfResourceEmpty(cmd *cobra.Command, db *store.Store, resource string) b
 	if err != nil || count > 0 {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has no %s records. Run '%s sync --resources %s' before trusting %s results.\n", resource, ldaCLIName, resource, resource)
+	if _, err := fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has no %s records. Run '%s sync --resources %s' before trusting %s results.\n", resource, ldaCLIName, resource, resource); err != nil {
+		return false
+	}
 	return true
 }
 
@@ -109,10 +111,6 @@ func writeLDARows(cmd *cobra.Command, flags *rootFlags, rows []map[string]any, c
 		return writeLDACSV(cmd, rows, columns)
 	}
 	return printAutoTable(cmd.OutOrStdout(), rows)
-}
-
-func writeLDAValue(cmd *cobra.Command, flags *rootFlags, value any) error {
-	return printJSONFiltered(cmd.OutOrStdout(), value, flags)
 }
 
 func writeLDACSV(cmd *cobra.Command, rows []map[string]any, columns []string) error {
@@ -365,16 +363,4 @@ func ldaTopCount(counts map[string]int) string {
 		return ""
 	}
 	return fmt.Sprintf("%s (%d)", items[0].name, items[0].count)
-}
-
-func ldaNowDate() string {
-	return time.Now().UTC().Format("2006-01-02")
-}
-
-func countLDAResources(db *store.Store, resource string) int {
-	var count int
-	if err := db.DB().QueryRow(`SELECT COUNT(*) FROM resources WHERE resource_type = ?`, resource).Scan(&count); err != nil && err != sql.ErrNoRows {
-		return 0
-	}
-	return count
 }

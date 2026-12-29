@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enetx/surf"
-
 	"github.com/mvanhorn/printing-press-library/library/other/fpi-india/internal/cliutil"
+
+	"github.com/mvanhorn/printing-press-library/library/other/fpi-india/internal/client"
 )
 
 // browserLimiter paces the handful of Chrome-fingerprint fetch paths
@@ -44,11 +44,7 @@ func (e *browserRateLimitError) Error() string {
 // since every other endpoint (Yearwise, ReportDetail, DefaultAPI_Reports)
 // is unaffected and already works over plain HTTP.
 func browserFingerprintHTTPGet(ctx context.Context, url string) ([]byte, error) {
-	surfClient := surf.NewClient().Builder().
-		Impersonate().Chrome().
-		Timeout(30 * time.Second).
-		Build().Unwrap()
-	httpClient := surfClient.Std()
+	httpClient := client.NewChromeHTTPClient(30*time.Second, nil)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {

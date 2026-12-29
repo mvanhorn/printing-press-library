@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "id": "mirror-paid-and-public-consent",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261105-153117-4073b2c1",
+  "base_printing_press_version": "4.36.1",
+  "summary": "Require explicit consent for generation, public access and enabled editor configuration, including raw bodies and MCP. Allow 330 seconds for decomposition.",
+  "reason": "Agent mode and generic execution must not authorize paid, outbound or public operations. Check the submitted generation type for workspace credits. Sound effects use a weekly allowance and still require consent. Document credit usage remains unverified.",
+  "files": [
+    "internal/cli/account_request-workspace-membership.go",
+    "internal/cli/account_update-video-defaults.go",
+    "internal/cli/consent.go",
+    "internal/cli/consent_test.go",
+    "internal/cli/library_create-generation.go",
+    "internal/cli/library_decompose-image.go",
+    "internal/cli/playlists_videos_update-playlist-access.go",
+    "internal/cli/videos_documents_generate.go",
+    "internal/cli/videos_voiceover_add-segment.go",
+    "internal/cli/videos_voiceover_regenerate-segment.go",
+    "internal/cli/workspace_invite-members.go",
+    "internal/mcp/cobratree/lesson_consent_test.go",
+    "internal/mcp/cobratree/shellout.go",
+    "internal/mcp/cobratree/walker.go",
+    "internal/mcp/code_orch.go",
+    "internal/mcp/lesson_safety_test.go"
+  ]
+}

@@ -150,3 +150,86 @@ func TestOpenReadOnlyBlocksWrites(t *testing.T) {
 		t.Fatal("expected DELETE on a read-only connection to fail")
 	}
 }
+
+func sampleOrder() OrderRow {
+	return OrderRow{
+		OrderNumber: "N1", MembershipNumber: "M1", OrderDate: "2025-03-01", Status: "Shipped", Total: 110,
+		Raw: json.RawMessage(`{"x":3}`),
+		Items: []OrderItemRow{
+			{ItemNumber: "444", Description: "Garden Hose", Status: "Shipped", UnitPrice: 100, Quantity: 1},
+			{ItemNumber: "445", Description: "Hose Reel", Status: "Cancelled", UnitPrice: 5, Quantity: 2},
+		},
+	}
+}
+
+func TestUpsertOrdersReplacesStatusAndLines(t *testing.T) {
+	a := openTemp(t)
+	ctx := context.Background()
+	o := sampleOrder()
+	if res, err := a.UpsertOrders(ctx, []OrderRow{o}); err != nil || res.Added != 1 || res.Updated != 0 {
+		t.Fatalf("first upsert = %+v err = %v, want Added 1", res, err)
+	}
+	o.Status = "Delivered"
+	o.Items = o.Items[:1]
+	if res, err := a.UpsertOrders(ctx, []OrderRow{o}); err != nil || res.Added != 0 || res.Updated != 1 {
+		t.Fatalf("second upsert = %+v err = %v, want Updated 1", res, err)
+	}
+	rows, err := a.QueryJSON(ctx, "SELECT o.status, i.description FROM orders o JOIN order_items i ON i.order_number = o.order_number", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0]["status"] != "Delivered" {
+		t.Fatalf("rows = %v, want one line of a Delivered order", rows)
+	}
+}
+
+func TestSearchItemsCoversOnlineOrders(t *testing.T) {
+	a := openTemp(t)
+	ctx := context.Background()
+	if _, err := a.Upsert(ctx, sampleRows()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.UpsertOrders(ctx, []OrderRow{sampleOrder()}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := a.SearchItems(ctx, "hose", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("search 'hose' = %d rows, want 2", len(rows))
+	}
+	want := map[string]string{"Garden Hose": "Shipped", "Hose Reel": "Cancelled"}
+	for _, r := range rows {
+		if r["warehouseName"] != "costco.com" || r["status"] != want[r["description"].(string)] || r["amount"] != nil {
+			t.Fatalf("an online line must name its source and status and claim no charged amount: %v", r)
+		}
+	}
+}
+
+func TestSearchItemsOnAnArchiveFromBeforeOrders(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "old.db")
+	a, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Upsert(ctx, sampleRows()); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{"DROP TABLE order_items", "DROP TABLE orders"} {
+		if _, err := a.db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = a.Close()
+	ro, err := OpenReadOnly(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ro.Close() })
+	rows, err := ro.SearchItems(ctx, "chicken", 10)
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("search = %v err = %v, want the one receipt line", rows, err)
+	}
+}

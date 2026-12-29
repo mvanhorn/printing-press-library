@@ -144,7 +144,7 @@ This CLI was generated with browser-observed traffic context.
 **Hand-written commands**
 
 - `amazon-orders-pp-cli sync` — Sync order history into the local SQLite store. Use `--since 90d` for incremental, `--full` to re-walk everything.
-- `amazon-orders-pp-cli orders list` — List orders with `--time-filter` (year-YYYY, last30days, months-3) and `--start-index` paging.
+- `amazon-orders-pp-cli orders list` — List orders with `--time-filter` (year-YYYY, last30days, months-3), `--start-index` paging, and `--limit`.
 - `amazon-orders-pp-cli orders get <order-id>` — Show full detail for one order (items, shipments, payment, totals).
 - `amazon-orders-pp-cli orders invoice <order-id>` — Print invoice for one order.
 - `amazon-orders-pp-cli shipments --order-id <id>` — Tracking detail for one order's shipments.
@@ -240,6 +240,12 @@ For non-US marketplaces, pass the marketplace domain during login. Example for I
 amazon-orders-pp-cli auth login --chrome --domain amazon.in
 ```
 
+If Chrome runs with a dedicated non-default `--user-data-dir` (required by Chrome 136+ remote debugging), pass `--user-data-dir` (or set `AMAZON_ORDERS_CHROME_USER_DATA_DIR`) when using `pycookiecheat`:
+
+```bash
+amazon-orders-pp-cli auth login --chrome --user-data-dir ~/.config/chrome-profile
+```
+
 You can also set `AMAZON_ORDERS_BASE_URL=https://www.amazon.in` before running `auth login --chrome`.
 
 Run `amazon-orders-pp-cli doctor` to verify setup.
@@ -264,16 +270,16 @@ shred -u "$TMP" 2>/dev/null || rm -f "$TMP"
 **Inject it on every other machine:**
 
 ```bash
-# Long form (separate fetch + import):
+# Long form (separate fetch + import + live proof validation):
 op document get 'amazon-orders-session' --vault Agent \
-  | amazon-orders-pp-cli auth import --stdin
+  | amazon-orders-pp-cli auth import --stdin --validate
 
 # Short form via op:// URI (works in direnv, agent configs, K8s init containers):
 op read "op://Agent/amazon-orders-session/file" \
-  | amazon-orders-pp-cli auth import --stdin
+  | amazon-orders-pp-cli auth import --stdin --validate
 ```
 
-Either form lands the cookie material in `~/.config/amazon-orders-pp-cli/config.toml` and you're authenticated. Validate with both:
+Either form lands the cookie material in `~/.config/amazon-orders-pp-cli/config.toml` and, with `--validate`, verifies the jar against Amazon's order-history endpoint and writes `browser-session-proof.json` so `doctor` passes end-to-end. Validate with both:
 
 ```bash
 amazon-orders-pp-cli auth status

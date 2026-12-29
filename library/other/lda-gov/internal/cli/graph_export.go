@@ -4,7 +4,9 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -24,13 +26,15 @@ func newNovelGraphExportCmd(flags *rootFlags) *cobra.Command {
   lda-gov-pp-cli graph export --client Boeing --format csv --limit 500
   lda-gov-pp-cli graph export --db ./lda.db --json`, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true"},
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) (cleanupResult0 error) {
 			// pp:data-source local
 			if len(args) == 0 && cmd.Flags().NFlag() == 0 {
 				return cmd.Help()
 			}
 			if dryRunOK(flags) {
-				fmt.Fprintln(cmd.OutOrStdout(), "would export graph edges from local filings")
+				if _, err := fmt.Fprintln(cmd.OutOrStdout(), "would export graph edges from local filings"); err != nil {
+					return err
+				}
 				return nil
 			}
 			if format != "" && format != "csv" && format != "json" {
@@ -49,7 +53,7 @@ func newNovelGraphExportCmd(flags *rootFlags) *cobra.Command {
 				}
 				return writeLDARows(cmd, flags, []map[string]any{}, []string{"source", "target", "relationship"})
 			}
-			defer db.Close()
+			defer func(resource io.Closer) { cleanupResult0 = errors.Join(cleanupResult0, resource.Close()) }(db)
 			records, err := listLDARecords(db, "filings", 0)
 			if err != nil {
 				return fmt.Errorf("loading filings: %w", err)

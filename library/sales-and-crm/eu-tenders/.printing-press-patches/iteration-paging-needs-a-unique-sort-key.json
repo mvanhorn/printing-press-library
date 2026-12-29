@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "iteration-paging-needs-a-unique-sort-key",
+  "applied_at": "2026-12-22",
+  "base_run_id": "20261002-164440-b13c3738",
+  "base_printing_press_version": "4.33.0",
+  "summary": "TED queries paged with ITERATION sort by a unique field, and a walk that ends below totalNoticeCount is reported as truncated.",
+  "reason": "TED drops notices when ITERATION pages a query sorted by publication-date, which many notices share, and it ends the walk without an error. publication-number is unique and also runs newest first.",
+  "files": [
+    "internal/ted/extract.go",
+    "internal/cli/tenders_shared.go",
+    "internal/cli/sync.go"
+  ],
+  "validated_outcome": "Against the live API, both orders were paged over the same window: publication-date returned fewer notices than totalNoticeCount, publication-number returned all of them."
+}

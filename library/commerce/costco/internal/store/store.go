@@ -81,6 +81,24 @@ func (a *Archive) migrate(ctx context.Context) error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_items_desc ON items(description)`,
 		`CREATE INDEX IF NOT EXISTS idx_items_receipt ON items(receipt_id)`,
+		`CREATE TABLE IF NOT EXISTS orders (
+			order_number TEXT PRIMARY KEY,
+			membership_number TEXT,
+			order_date TEXT,
+			status TEXT,
+			total REAL,
+			data TEXT
+		)`,
+		`CREATE TABLE IF NOT EXISTS order_items (
+			order_number TEXT,
+			item_number TEXT,
+			description TEXT,
+			status TEXT,
+			delivery_date TEXT,
+			unit_price REAL,
+			quantity REAL
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_number)`,
 	}
 	for _, s := range stmts {
 		if _, err := a.db.ExecContext(ctx, s); err != nil {
@@ -188,6 +206,84 @@ func (a *Archive) Upsert(ctx context.Context, rows []ReceiptRow) (UpsertResult, 
 	return res, nil
 }
 
+// OrderRow is one online order. Orders have their own tables because, unlike a
+// receipt, an order and each of its lines carry a status: a cancelled line
+// keeps its price, so mixing the two would count it as a purchase.
+type OrderRow struct {
+	OrderNumber      string
+	MembershipNumber string
+	OrderDate        string
+	Status           string
+	Total            float64
+	Raw              json.RawMessage
+	Items            []OrderItemRow
+}
+
+// OrderItemRow is one line of an online order. UnitPrice is before any
+// order-level discount, so lines need not add up to the order total.
+type OrderItemRow struct {
+	ItemNumber   string
+	Description  string
+	Status       string
+	DeliveryDate string
+	UnitPrice    float64
+	Quantity     float64
+}
+
+// UpsertOrders writes online orders idempotently keyed by order number,
+// replacing the lines of any order it touches. Runs in a single transaction.
+func (a *Archive) UpsertOrders(ctx context.Context, rows []OrderRow) (UpsertResult, error) {
+	var res UpsertResult
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		return res, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	for _, r := range rows {
+		var existing int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM orders WHERE order_number = ?`, r.OrderNumber).Scan(&existing); err != nil {
+			return res, err
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO orders (order_number, membership_number, order_date, status, total, data)
+			VALUES (?,?,?,?,?,?)
+			ON CONFLICT(order_number) DO UPDATE SET
+				membership_number=excluded.membership_number,
+				order_date=excluded.order_date,
+				status=excluded.status,
+				total=excluded.total,
+				data=excluded.data`,
+			r.OrderNumber, r.MembershipNumber, r.OrderDate, r.Status, r.Total, string(r.Raw)); err != nil {
+			return res, err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM order_items WHERE order_number = ?`, r.OrderNumber); err != nil {
+			return res, err
+		}
+		for _, it := range r.Items {
+			if _, err := tx.ExecContext(ctx, `
+				INSERT INTO order_items (order_number, item_number, description, status, delivery_date, unit_price, quantity)
+				VALUES (?,?,?,?,?,?,?)`,
+				r.OrderNumber, it.ItemNumber, it.Description, it.Status, it.DeliveryDate, it.UnitPrice, it.Quantity); err != nil {
+				return res, err
+			}
+		}
+		if existing == 0 {
+			res.Added++
+		} else {
+			res.Updated++
+		}
+	}
+	return res, tx.Commit()
+}
+
+// CountOrders returns the number of stored online orders.
+func (a *Archive) CountOrders(ctx context.Context) (int, error) {
+	var n int
+	err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM orders`).Scan(&n)
+	return n, err
+}
+
 // Count returns the number of stored receipts.
 func (a *Archive) Count(ctx context.Context) (int, error) {
 	var n int
@@ -242,30 +338,49 @@ func (a *Archive) QueryJSON(ctx context.Context, query string, limit int) ([]map
 }
 
 // SearchItems finds line items whose description or UPC matches term
-// (case-insensitive substring), newest first.
+// (case-insensitive substring), newest first. Online order lines match on
+// description; they have no UPC, report "costco.com" as the warehouse, carry
+// a status, and have a null amount because Costco reports no charge per line.
 func (a *Archive) SearchItems(ctx context.Context, term string, limit int) ([]map[string]any, error) {
 	if limit <= 0 {
 		limit = 100
 	}
 	like := "%" + strings.ToLower(strings.TrimSpace(term)) + "%"
-	rows, err := a.db.QueryContext(ctx, `
-		SELECT transaction_date, warehouse_name, item_number, upc, description, unit_price, quantity, amount
+	query := `
+		SELECT transaction_date, warehouse_name, item_number, upc, description, unit_price, quantity, amount, '' AS status
 		FROM items
-		WHERE lower(description) LIKE ? OR lower(upc) LIKE ?
+		WHERE lower(description) LIKE ? OR lower(upc) LIKE ?`
+	args := []any{like, like}
+	// A read-only open does not migrate, so an archive last synced by an older
+	// version has no order tables yet.
+	var hasOrders int
+	if err := a.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'order_items'`).Scan(&hasOrders); err != nil {
+		return nil, err
+	}
+	if hasOrders > 0 {
+		query += `
+		UNION ALL
+		SELECT o.order_date, 'costco.com', i.item_number, '', i.description, i.unit_price, i.quantity, NULL, i.status
+		FROM order_items i JOIN orders o ON o.order_number = i.order_number
+		WHERE lower(i.description) LIKE ?`
+		args = append(args, like)
+	}
+	rows, err := a.db.QueryContext(ctx, query+`
 		ORDER BY transaction_date DESC
-		LIMIT ?`, like, like, limit)
+		LIMIT ?`, append(args, limit)...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []map[string]any{}
 	for rows.Next() {
-		var date, wh, itemNo, upc, desc sql.NullString
+		var date, wh, itemNo, upc, desc, status sql.NullString
 		var unitPrice, qty, amount sql.NullFloat64
-		if err := rows.Scan(&date, &wh, &itemNo, &upc, &desc, &unitPrice, &qty, &amount); err != nil {
+		if err := rows.Scan(&date, &wh, &itemNo, &upc, &desc, &unitPrice, &qty, &amount, &status); err != nil {
 			return nil, err
 		}
-		out = append(out, map[string]any{
+		row := map[string]any{
+			"status":          status.String,
 			"transactionDate": date.String,
 			"warehouseName":   wh.String,
 			"itemNumber":      itemNo.String,
@@ -273,8 +388,12 @@ func (a *Archive) SearchItems(ctx context.Context, term string, limit int) ([]ma
 			"description":     desc.String,
 			"unitPrice":       unitPrice.Float64,
 			"quantity":        qty.Float64,
-			"amount":          amount.Float64,
-		})
+			"amount":          nil,
+		}
+		if amount.Valid {
+			row["amount"] = amount.Float64
+		}
+		out = append(out, row)
 	}
 	return out, rows.Err()
 }

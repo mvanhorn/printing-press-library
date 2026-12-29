@@ -20,6 +20,8 @@ func newGooglePromotedCmd(flags *rootFlags) *cobra.Command {
 	var bodyIncludeAioverview bool
 	var bodyIncludeHtml bool
 	var bodyIncludePaaAioverview bool
+	// PATCH(google-infinite-scroll-is-hand-wired-until-the-spec-lists-it): body field infiniteScroll.
+	var bodyInfiniteScroll bool
 	var bodyLocation string
 	var bodyPages int
 	var bodyQuery string
@@ -77,6 +79,9 @@ func newGooglePromotedCmd(flags *rootFlags) *cobra.Command {
 				if len(nestedInclude) > 0 {
 					bodyMap["include"] = nestedInclude
 				}
+			}
+			if cmd.Flags().Changed("infinite-scroll") {
+				bodyMap["infiniteScroll"] = bodyInfiniteScroll
 			}
 			if cmd.Flags().Changed("location") || bodyLocation != "" {
 				bodyMap["location"] = bodyLocation
@@ -166,8 +171,9 @@ func newGooglePromotedCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().BoolVar(&bodyIncludeAioverview, "include-aioverview", false, "Include the Google AI Overview in result.aioverview. Paid add-on: +2 credits.")
 	cmd.Flags().BoolVar(&bodyIncludeHtml, "include-html", false, "Include raw HTML response from Google search (default: false)")
 	cmd.Flags().BoolVar(&bodyIncludePaaAioverview, "include-paa-aioverview", false, "Hydrate AI-Overview-type People Also Ask items with markdown content and sources. (default: false)")
+	cmd.Flags().BoolVar(&bodyInfiniteScroll, "infinite-scroll", false, "Phones only (--device mobile, ios or android). Loads pages 2 to --pages below page 1 and returns them as one page. This is the only way to get results past page 3. (default: false)")
 	cmd.Flags().StringVar(&bodyLocation, "location", "", "Google canonical location name for geo-targeted results, in comma-separated format: 'City,Region,Country' (see https")
-	cmd.Flags().IntVar(&bodyPages, "pages", 0, "Number of search results pages to scrape (1-10). (default: 1)")
+	cmd.Flags().IntVar(&bodyPages, "pages", 0, "Number of search results pages to scrape: 1-3, or up to 10 with --infinite-scroll on a phone. (default: 1)")
 	cmd.Flags().StringVar(&bodyQuery, "query", "", "The search query to execute on Google. Required unless you supply 'url' instead, the two are mutually exclusive.")
 	cmd.Flags().StringVar(&bodyUrl, "url", "", "A complete Google web search URL to run instead of building the request from 'query' and the targeting fields.")
 	cmd.Flags().StringVar(&bodyUule, "uule", "", "Pre-encoded Google UULE string for precise geo-targeting.")

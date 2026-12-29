@@ -24,7 +24,7 @@ import (
 	"github.com/spf13/pflag"
 )
 
-var version = "2026.11.1"
+var version = "2026.12.1"
 
 type rootFlags struct {
 	asJSON        bool
@@ -563,6 +563,8 @@ See README.md or the bundled SKILL.md for recipes.`,
 	rootCmd.AddCommand(newNovelLessonsCmd(flags))
 	rootCmd.AddCommand(newTranscriptsCmd(flags))
 	rootCmd.AddCommand(newWorkspaceCmd(flags))
+	rootCmd.AddCommand(newTranscriptionSettingsCmd(flags))
+	rootCmd.AddCommand(newVoicesCmd(flags))
 	for _, hook := range novelCommandHooks {
 		hook(rootCmd, flags)
 	}

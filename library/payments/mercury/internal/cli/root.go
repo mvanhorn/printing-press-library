@@ -18,7 +18,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var version = "2026.9.1"
+var version = "2026.12.2"
 
 type rootFlags struct {
 	asJSON        bool
@@ -179,8 +179,10 @@ See README.md or the bundled SKILL.md for recipes.`,
 	rootCmd.AddCommand(newCardsCmd(flags))
 	rootCmd.AddCommand(newCategoriesCmd(flags))
 	rootCmd.AddCommand(newEventsCmd(flags))
+	rootCmd.AddCommand(newReceiptsCmd(flags))
 	rootCmd.AddCommand(newRecipientCmd(flags))
 	rootCmd.AddCommand(newRecipientsCmd(flags))
+	rootCmd.AddCommand(newReimbursementsCmd(flags))
 	rootCmd.AddCommand(newRequestSendMoneyCmd(flags))
 	rootCmd.AddCommand(newSafesCmd(flags))
 	rootCmd.AddCommand(newStatementsCmd(flags))
