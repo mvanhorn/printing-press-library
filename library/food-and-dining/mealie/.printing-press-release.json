@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "mealie",
+  "cli_name": "mealie-pp-cli",
+  "version": "2026.12.1",
+  "released_at": "2026-12-29T09:55:59Z",
+  "source_commit": "4b20b60a4274b7e8d95f31e70dfe68579a2b9c7b",
+  "printing_press_version": "4.36.3",
+  "run_id": "20261228-093339-c2518e89",
+  "changes": [
+    {
+      "title": "feat(mealie): add mealie",
+      "pr": 2735,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2735",
+      "commit": "4b20b60a4274b7e8d95f31e70dfe68579a2b9c7b"
+    }
+  ]
+}
