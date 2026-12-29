@@ -6,7 +6,7 @@ Read products and past purchases through direct HTTP. Cart changes target explic
 
 Learn more at [Home Depot](https://www.homedepot.com).
 
-Contributors: [@gregmushen](https://github.com/gregmushen) (Greg Mushen).
+Contributors: [@gregmushen](https://github.com/gregmushen) (Greg Mushen), [@matthauck](https://github.com/matthauck) (Matt Hauck).
 ## Local build and publication status
 
 This CLI is currently a local build. Public installation, release downloads and pre-built bundles below become available only after library publication.

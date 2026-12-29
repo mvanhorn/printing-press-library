@@ -39,13 +39,25 @@ type observedOrderDetail struct {
 	TaxTotalAmount    float64         `json:"taxTotalAmount"`
 	GrandTotalAmount  float64         `json:"grandTotalAmount"`
 	FulfillmentGroups []struct {
-		LineItems []struct {
-			Description       string  `json:"description"`
-			CurrentQuantity   float64 `json:"currentQuantity"`
-			CancelledQuantity float64 `json:"cancelledQuantity"`
-			TotalPrice        float64 `json:"totalPrice"`
-		} `json:"lineItems"`
+		LineItems []observedLineItem `json:"lineItems"`
 	} `json:"fulfillmentGroups"`
+}
+
+type observedLineItem struct {
+	Description       string   `json:"description"`
+	CurrentQuantity   *float64 `json:"currentQuantity"`
+	OriginalQuantity  float64  `json:"orginalOrderedQuantity"` // Home Depot's spelling
+	CancelledQuantity float64  `json:"cancelledQuantity"`
+	TotalPrice        float64  `json:"totalPrice"`
+}
+
+// quantity is currentQuantity, which already excludes cancelled units. In-store
+// receipts omit it, so fall back to the original quantity.
+func (i observedLineItem) quantity() float64 {
+	if i.CurrentQuantity != nil {
+		return *i.CurrentQuantity
+	}
+	return i.OriginalQuantity - i.CancelledQuantity
 }
 
 func (o observedOrderSummary) numbers() []string {
@@ -259,7 +271,10 @@ func validateHomeDepotOrderDetail(raw []byte, detail observedOrderDetail, order 
 		return apiErr(fmt.Errorf("invalid Home Depot order details"))
 	}
 	failed := (len(detail.Error) > 0 && string(detail.Error) != "null") || (len(detail.Errors) > 0 && string(detail.Errors) != "null")
-	if failed || detail.CustomerAccountID != accountID || detail.UserID != userID {
+	// In-store details omit customerAccountId. The user ID still has to match,
+	// and so do the receipt's own numbers below.
+	accountOK := detail.CustomerAccountID == accountID || (detail.CustomerAccountID == "" && order.OrderOrigin != "online")
+	if failed || !accountOK || detail.UserID != userID {
 		return apiErr(fmt.Errorf("Home Depot did not return details for the signed-in account"))
 	}
 	if len(detail.SalesDate) < 10 || detail.FulfillmentGroups == nil || shape["grandTotalAmount"] == nil || string(shape["grandTotalAmount"]) == "null" {

@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "homedepot-in-store-order-details-omit-fields-online-ones-have",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20261010-123538-829a1650",
+  "base_printing_press_version": "4.33.4",
+  "summary": "In-store order details are accepted without customerAccountId when the user ID and the receipt's date, store, register and transaction all match, and their item quantities come from orginalOrderedQuantity (Home Depot's spelling). Online currentQuantity already excludes cancelled units.",
+  "reason": "Home Depot omits customerAccountId and currentQuantity from in-store details. Requiring the first rejected every in-store receipt, and reading only the second reported every quantity as 0. Online details include both.",
+  "files": [
+    "internal/cli/novel_homedepot_order_commands.go",
+    "internal/cli/novel_homedepot_orders_live.go",
+    "internal/cli/novel_homedepot_test.go"
+  ],
+  "validated_outcome": "Live read-only: in-store and online order details open, and in-store quantity times unit price equals each line total."
+}
