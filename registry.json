@@ -19594,6 +19594,12 @@
         "Create a server backup, download it and prune old local copies. Requires an admin token."
       ],
       "path": "library/food-and-dining/mealie",
+      "release": {
+        "cli_name": "mealie-pp-cli",
+        "version": "2026.12.1",
+        "released_at": "2026-12-29T09:55:59Z",
+        "source_commit": "70dcdb99b177d6836ce3884021fcdab326a145d1"
+      },
       "printer": "aaronkyriesenbach",
       "printer_name": "Aaron Ky-Riesenbach",
       "creator": {
