@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "ddl-empty-twin",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "When several documents share a bill number, `ddl iter` and `ddl get` open the first one that has a timeline and say what else is there (empty record, distinct act, other version); `--data` picks one of two distinct acts. `sync` no longer lets an empty record overwrite the bill, and keeps distinct acts as two records. The `resoconti get --con-testo` note no longer says the text is only in the PDF.",
+  "reason": "The portal sometimes keeps an empty record next to the bill, under the same number. `ddl iter` took the first row silently, so the 2027-2029 budget bill (18/1251) came out as \"Documento n. 1\" with one event.",
+  "files": [
+    "internal/cli/ddl_omonimi.go",
+    "internal/cli/ddl_omonimi_test.go",
+    "internal/cli/ddl_get.go",
+    "internal/cli/ddl_iter.go",
+    "internal/cli/icaro_helpers.go",
+    "internal/cli/sync_chiavi.go"
+  ],
+  "validated_outcome": "Live: 18/1251 goes from 1 to 18 events, and 18/824 and 18/805 open the real bill; 18/1145 reports two distinct acts, `--data 2026-06-03` opens the second, and `sync --legisl 18` stores both; 850, 1163, 3031 and 6030 open the same document as before. Six bills with a single document are unchanged apart from `permalink`."
+}

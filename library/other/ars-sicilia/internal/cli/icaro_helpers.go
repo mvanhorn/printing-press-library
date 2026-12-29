@@ -61,6 +61,9 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 	if cliIsVerify() {
 		return emitDryRun(cmd, *arc, p)
 	}
+	if err := controllaData(*arc, p.Params["data"]); err != nil {
+		return err
+	}
 	// Default MaxPages: if Limit is set and small, one page is enough; if
 	// caller asked for >50, fan out multiple pages (Icaro paginates ~10/pg).
 	maxPages := p.MaxPages
@@ -210,7 +213,7 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 		warnPertinenza(commHint)
 		warnPertinenza(sommHint)
 		warnPertinenza(latHint)
-		return emitEnvelope(cmd.OutOrStdout(), flatRecords(recs, firm), truncated, totaleCoerente(totale, len(recs)),
+		return emitEnvelope(cmd.OutOrStdout(), flatRecords(*arc, recs, firm), truncated, totaleCoerente(totale, len(recs)),
 			uniscoHint(truncatedHint(truncated, len(recs), totale, arc.Slug, maxPagesEsplicito), frHint, puntHint, spezzHint, pertHint, omonHint, commHint, sommHint, latHint), flags)
 	}
 	if err := emitRecords(cmd, flags, *arc, recs, firm); err != nil {
@@ -987,10 +990,10 @@ func omonimiHint(recs []icaro.Record, slug string) string {
 	}
 	apri := ""
 	if g := comandoGet(slug); g != "" {
-		apri = fmt.Sprintf(" `%s` apre il primo e ne riporta il `docno`, che è l'identificatore stabile del documento.", g)
+		apri = fmt.Sprintf(" `%s` ne apre uno e ne riporta il `docno`, che è l'identificatore stabile del documento.", g)
 	}
 	return fmt.Sprintf(
-		"hint: %s con più di una riga (%s): il portale tiene documenti distinti sotto lo stesso numero — di norma versioni diverse della stessa pratica, non copie da scartare.%s",
+		"hint: %s con più di una riga (%s): il portale tiene documenti distinti sotto lo stesso numero — di norma versioni diverse della stessa pratica, a volte atti distinti o una scheda vuota accanto a quella vera: guarda titoli e date prima di scartarne una.%s",
 		plurale(len(doppi), "1 numero compare", "%d numeri compaiono"), strings.Join(doppi, ", "), apri)
 }
 
@@ -1367,6 +1370,7 @@ func bdScheda(ctx context.Context, c *icaro.Client, arc icaro.Archive, params ma
 	if opts.conTesto {
 		if scheda.Testo != "" {
 			out["testo"] = scheda.Testo
+			nota = "questo record è la scheda del backend /bd/, la fonte del documento per questo archivio: il testo integrale è nel campo `testo`, e il PDF è il documento ufficiale."
 		} else {
 			// Il campo non esce vuoto: `testo: ""` si legge come «la seduta non
 			// ha detto niente». Esce invece la ragione, che è una proprietà
@@ -1565,12 +1569,12 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 	}
 	recs, err := c.Search(ctx, *arc, icaro.SearchOptions{
 		Params: normalizeParams(*arc, params),
-		// Due e non uno: serve solo a sapere se il numero ne aggancia più d'uno,
+		// Più di uno: serve a sapere se il numero ne aggancia più d'uno,
 		// e non costa una richiesta in più (Limit taglia la pagina già
 		// scaricata). Con uno solo `get` sceglieva in silenzio la prima riga, e
 		// sul ddl 6030 — dove il portale tiene due documenti diversi sotto lo
 		// stesso numero — chi leggeva non sapeva nemmeno che ci fosse una scelta.
-		Limit: 2,
+		Limit: maxOmonimi,
 		// Il dettaglio (GetDoc) richiede il DocID Icaro; le righe /bd/ non lo
 		// hanno e la scheda /bd/ non è implementata. ForceIcaro tiene `get` sul
 		// flusso Icaro (trova i record nell'indice Icaro; not-found sui recenti).
@@ -1590,18 +1594,30 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 		// bugia peggiore che questa CLI possa dire.
 		return getMissingErr(arc.Slug, legisl, numero, bdErr)
 	}
-	doc, err := c.GetDoc(ctx, *arc, recs[0].DocID)
+	var doc icaro.Doc
+	aperto := 0
+	if arc.Slug == "ddl" {
+		doc, aperto, err = apriDdl(ctx, c, *arc, recs)
+	} else {
+		doc, err = c.GetDoc(ctx, *arc, recs[0].DocID)
+	}
 	if err != nil {
 		return err
 	}
+	rec := recs[aperto]
 	// Merge the short-list fields into the doc so callers see legisl, atto, etc.
-	for k, v := range recs[0].Fields {
+	for k, v := range rec.Fields {
 		if _, exists := doc.Fields[k]; !exists {
 			doc.Fields[k] = v
 		}
 	}
-	if recs[0].Excerpt != "" && doc.Body == "" {
-		doc.Body = recs[0].Excerpt
+	// Leggi e pareri non portano il `docno` nella scheda: senza, il link che
+	// riapre l'atto è quello della riga.
+	if doc.Permalink == "" {
+		doc.Permalink = permalinkRiga(*arc, rec)
+	}
+	if rec.Excerpt != "" && doc.Body == "" {
+		doc.Body = rec.Excerpt
 	}
 	// For every archive with signatories (same gate as --con-firmatari in
 	// runCerca: ddl, interrogazioni, interpellanze, mozioni, odg, risoluzioni
@@ -1619,7 +1635,7 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 	// invece di lasciarlo dentro una stringa (vedi ddl_stralci.go).
 	var stralcio *stralcioOut
 	if arc.Slug == "ddl" {
-		stralcio = stralcioDaTesti(numero, doc.Fields["Riferimenti"], recs[0].Excerpt)
+		stralcio = stralcioDaTesti(numero, doc.Fields["Riferimenti"], rec.Excerpt)
 	}
 	// Il numero aggancia più di un documento: si dice quale si è aperto invece
 	// di scegliere in silenzio. Su stderr oltre che nel campo, perché `get` non
@@ -1662,6 +1678,8 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 				multi += " (" + strings.Join(quale, ", ") + ")"
 			}
 			multi += fmt.Sprintf("; per aprire quello di una commissione aggiungi `--commissione` con l'ordinale (es. `%s get %d %d --commissione SECONDA`), l'elenco è `%s cerca --legisl %d --numero %d`.", arc.Slug, legisl, numero, arc.Slug, legisl, numero)
+		} else if arc.Slug == "ddl" {
+			multi = notaOmonimiDdl(recs, aperto, legisl, numero, doc.DocNo)
 		} else {
 			multi = fmt.Sprintf("il portale ha più di un documento per legisl=%d numero=%d — di norma versioni diverse della stessa pratica. Questo è il primo", legisl, numero)
 			if doc.DocNo > 0 {
@@ -2041,7 +2059,7 @@ func emitRecords(cmd *cobra.Command, flags *rootFlags, arc icaro.Archive, recs [
 		// printJSONFiltered (not the bare writeJSON) so --select/--compact
 		// behave the same as on generator-emitted commands — writeJSON
 		// always dumped the full array regardless of --select.
-		return printJSONFiltered(out, flatRecords(recs, firmatari), flags)
+		return printJSONFiltered(out, flatRecords(arc, recs, firmatari), flags)
 	}
 	if flags.csv {
 		return writeRecordsCSV(out, arc, recs, firmatari)
@@ -2094,7 +2112,7 @@ func titoloAlias(r icaro.Record) string {
 // {doc_id, title, titolo, excerpt, url, <fields...>}. Estratta da emitRecords
 // perché la serve anche il percorso --envelope, che deve filtrare i
 // risultati dentro la busta invece di stamparli direttamente.
-func flatRecords(recs []icaro.Record, firmatari map[int][]firmatario) []map[string]any {
+func flatRecords(arc icaro.Archive, recs []icaro.Record, firmatari map[int][]firmatario) []map[string]any {
 	flat := make([]map[string]any, 0, len(recs))
 	for _, r := range recs {
 		row := map[string]any{
@@ -2107,6 +2125,9 @@ func flatRecords(recs []icaro.Record, firmatari map[int][]firmatario) []map[stri
 		// credere che ogni record sia il documento #0. Meglio assente.
 		if r.DocID > 0 {
 			row["doc_id"] = r.DocID
+		}
+		if p := permalinkRiga(arc, r); p != "" {
+			row["permalink"] = p
 		}
 		for k, v := range r.Fields {
 			row[strings.ToLower(strings.TrimSuffix(k, "."))] = v
@@ -2157,6 +2178,12 @@ func writeRecordsCSV(out io.Writer, arc icaro.Archive, recs []icaro.Record, firm
 	if firmatari != nil {
 		hdr = append(hdr, "firmatari")
 	}
+	// In coda, così le colonne che c'erano restano al loro posto. Sugli archivi
+	// dove non esce mai la colonna sarebbe vuota: non si dichiara.
+	conPermalink := !icaro.IsBDArchive(arc.Slug) && arc.FieldMap["numero"] != ""
+	if conPermalink {
+		hdr = append(hdr, "permalink")
+	}
 	for i, h := range hdr {
 		if i > 0 {
 			fmt.Fprint(out, ",")
@@ -2182,6 +2209,9 @@ func writeRecordsCSV(out io.Writer, arc icaro.Archive, recs []icaro.Record, firm
 		}
 		if firmatari != nil {
 			row = append(row, firmatariLine(firmatari[r.DocID]))
+		}
+		if conPermalink {
+			row = append(row, permalinkRiga(arc, r))
 		}
 		for i, v := range row {
 			if i > 0 {

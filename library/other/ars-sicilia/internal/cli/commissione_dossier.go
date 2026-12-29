@@ -7,7 +7,9 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"os"
 	"strings"
 
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
@@ -168,6 +170,9 @@ type dossierReport struct {
 	Totale  map[string]int   `json:"totale,omitempty"`
 	Note    string           `json:"note,omitempty"`
 	Sezioni []dossierSection `json:"sezioni"`
+	// NonRaggiunti elenca le sezioni la cui ricerca è fallita, come in
+	// `deputato profilo`: senza, una sezione caduta e una vuota sono uguali.
+	NonRaggiunti []string `json:"non_raggiunti,omitempty"`
 }
 
 // emitCommissioneDossierDryRun elenca le quattro richieste del dossier invece
@@ -249,6 +254,8 @@ func runCommissioneDossier(cmd *cobra.Command, flags *rootFlags, arg string, leg
 		}
 		c, err := icaro.New(nil)
 		if err != nil {
+			report.NonRaggiunti = append(report.NonRaggiunti, label)
+			fmt.Fprintf(os.Stderr, "hint: la sezione %s non è arrivata (%v): manca, non è vuota. Riprova.\n", label, err)
 			return
 		}
 		if legisl > 0 {
@@ -262,6 +269,13 @@ func runCommissioneDossier(cmd *cobra.Command, flags *rootFlags, arg string, leg
 			Truncated: &truncated,
 		})
 		if err != nil {
+			// Commissione che l'anagrafica non conosce: la fonte ha risposto, e
+			// dice che non esiste. Ne decide dossierNoMatchError.
+			if ignota := new(icaro.UnresolvedFilterError); errors.As(err, &ignota) {
+				return
+			}
+			report.NonRaggiunti = append(report.NonRaggiunti, label)
+			fmt.Fprintf(os.Stderr, "hint: la sezione %s non è arrivata (%v): manca, non è vuota. Riprova.\n", label, err)
 			return
 		}
 		s := dossierSection{Tipo: label, Archivio: arc.ID}
@@ -278,6 +292,9 @@ func runCommissioneDossier(cmd *cobra.Command, flags *rootFlags, arg string, leg
 			// riportare uno zero buono per nulla (vedi emitRecords).
 			if r.DocID > 0 {
 				row["doc_id"] = r.DocID
+			}
+			if p := permalinkRiga(*arc, r); p != "" {
+				row["permalink"] = p
 			}
 			s.Risultati = append(s.Risultati, row)
 		}
@@ -314,6 +331,10 @@ func runCommissioneDossier(cmd *cobra.Command, flags *rootFlags, arg string, leg
 	// compare davvero nell'iter ("Assegnato per esame Commissione SESTA").
 	section(sezioni[3].slug, sezioni[3].label, sezioni[3].params)
 
+	if len(report.NonRaggiunti) == len(sezioni) {
+		return fmt.Errorf("impossibile contattare gli archivi ARS per la commissione %q (problema di rete o servizio non raggiungibile?)", arg)
+	}
+
 	// Solo le sezioni che filtrano davvero per commissione dicono se il termine
 	// ha agganciato qualcosa: la sezione ddl produce righe anche per un nome
 	// inesistente ed è ciò che nascondeva l'assenza di riscontro.
@@ -321,7 +342,7 @@ func runCommissioneDossier(cmd *cobra.Command, flags *rootFlags, arg string, leg
 	for _, label := range []string{"convocazioni", "sommari", "pareri"} {
 		matched += report.Conteggio[label]
 	}
-	if matched == 0 {
+	if matched == 0 && len(report.NonRaggiunti) == 0 {
 		if err := dossierNoMatchError(ctx, arg, legisl); err != nil {
 			return err
 		}

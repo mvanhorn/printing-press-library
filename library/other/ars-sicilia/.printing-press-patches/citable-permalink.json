@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "id": "citable-permalink",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "Every act on the Icaro archives carries a citable `permalink`: search rows, `get`, `ddl iter`, `legge cronologia`, `ddl stralci`, `ddl drift`, `deputato profilo`, `commissione dossier`, `novita` and synced records. README gains an agent quickstart that cites it, and the SKILL.md description is a complete sentence.",
+  "reason": "The `url` of those acts is session-scoped and opens the portal's error page in a browser, so whoever cited it handed out a dead link; only `get` gave a stable one, and not for laws and opinions. The generated skill description was cut at the first punctuation mark of the headline.",
+  "files": [
+    "internal/icaroclient/client.go",
+    "internal/cli/permalink.go",
+    "internal/cli/permalink_test.go",
+    "internal/cli/icaro_helpers.go",
+    "internal/cli/icaro_helpers_test.go",
+    "internal/cli/ddl_iter.go",
+    "internal/cli/legge_cronologia.go",
+    "internal/cli/ddl_stralci.go",
+    "internal/cli/ddl_drift.go",
+    "internal/cli/deputato_profilo.go",
+    "internal/cli/commissione_dossier.go",
+    "internal/cli/novita.go",
+    "internal/cli/leggi_collapse.go",
+    "internal/cli/sync_ars_sicilia.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Live: on 75 acts from 8 archives and legislatures 14, 17 and 18, the legislature-and-number query always returned the act searched for. Resolution 18/1 is 8 distinct acts, told apart by date; bills carry the date too (22 of 22, legislatures 12, 16 and 18). On 22 commands the output is identical to the previous build apart from `permalink`. No extra request."
+}

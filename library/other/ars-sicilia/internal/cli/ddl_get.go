@@ -10,6 +10,7 @@ import (
 )
 
 func newDdlGetCmd(flags *rootFlags) *cobra.Command {
+	var flagData string
 	cmd := &cobra.Command{
 		Use:     "get <legisl> <numero>",
 		Short:   "Scarica un singolo documento da ddl.",
@@ -34,8 +35,19 @@ func newDdlGetCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return runGet(cmd, flags, "ddl", legisl, numero)
+			// Sotto alcuni numeri il portale tiene atti distinti (18/1145):
+			// --data ne sceglie uno, come --anno su `leggi get`.
+			data, err := dataPresentazione(flagData)
+			if err != nil {
+				return err
+			}
+			var extra map[string]string
+			if data != "" {
+				extra = map[string]string{"data": data}
+			}
+			return runGetExtra(cmd, flags, "ddl", legisl, numero, extra)
 		},
 	}
+	cmd.Flags().StringVar(&flagData, "data", "", "Data di presentazione (YYYY-MM-DD), per scegliere fra atti distinti con lo stesso numero.")
 	return cmd
 }

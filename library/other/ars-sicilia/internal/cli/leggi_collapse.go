@@ -37,6 +37,7 @@ type leggeAggregata struct {
 	ArticoliTrovati int      `json:"articoli_trovati"`
 	Articoli        []string `json:"articoli,omitempty"`
 	URL             string   `json:"url,omitempty"`
+	Permalink       string   `json:"permalink,omitempty"`
 }
 
 // collapseLeggi aggrega le righe-articolo per legge, conservando l'ordine di
@@ -60,12 +61,13 @@ func collapseLeggi(recs []icaro.Record) []leggeAggregata {
 		if !visto {
 			idx[chiave] = len(out)
 			out = append(out, leggeAggregata{
-				Legisl: legisl,
-				Atto:   atto,
-				Numero: numeroDaAtto(atto),
-				Data:   data,
-				Titolo: r.Title,
-				URL:    r.URL,
+				Legisl:    legisl,
+				Atto:      atto,
+				Numero:    numeroDaAtto(atto),
+				Data:      data,
+				Titolo:    r.Title,
+				URL:       r.URL,
+				Permalink: permalinkRiga(*icaro.BySlug("leggi"), r),
 			})
 			i = len(out) - 1
 		}

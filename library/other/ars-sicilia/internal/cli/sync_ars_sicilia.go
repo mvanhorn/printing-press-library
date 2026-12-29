@@ -1,5 +1,5 @@
 // Implementazione del sync per i 12 archivi ARS Sicilia.
-// Usa icaroclient.Search (query "all") e salva i record nel DB locale via store.Upsert.
+// Usa icaroclient.Search (query su tutto l'archivio) e salva i record nel DB locale via store.Upsert.
 // analytics e ddl drift leggono dalla tabella generica `resources`, quindi basta
 // store.Upsert (nessun dispatch per-tipo necessario).
 
@@ -87,12 +87,27 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			continue
 		}
 
-		count := 0
+		var kerr error
+		if arc.Slug == "leggi" {
+			kerr = migraChiaviLeggi(cmd.Context(), db)
+		}
+		var chiavi []string
+		if kerr == nil {
+			chiavi, kerr = chiaviSync(cmd.Context(), db, arc, recs)
+		}
+		if kerr != nil {
+			fmt.Fprintf(os.Stderr, "  errore store %s: %v\n", arc.Slug, kerr)
+			results = append(results, archiveResult{Archivio: arc.Slug, Errore: kerr.Error()})
+			continue
+		}
+		count, senzaScheda := 0, 0
 		for i, r := range recs {
-			id, flat := flattenRecord(arc, r)
-			if id == "" || id == "-" {
+			id := chiavi[i]
+			if id == "" {
 				continue
 			}
+			_, flat := flattenRecord(arc, r)
+			flat["id"] = id
 			// Deep enrichment (ddl only): the short-list carries neither firmatari
 			// nor iter state, so fetch each record's detail page and lift them out.
 			// This is what makes `analytics --group-by cofirmatari` and `ddl drift`
@@ -106,6 +121,13 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 					}
 					if iter := currentIterState(doc); iter != "" {
 						flat["iter"] = iter
+					}
+				} else {
+					// Senza la scheda mancano firmatari e iter: se il record c'è
+					// già si lascia com'è, invece di svuotarlo.
+					senzaScheda++
+					if _, gerr := db.Get(arc.Slug, id); gerr == nil {
+						continue
 					}
 				}
 				if !flags.asJSON && (i+1)%25 == 0 {
@@ -129,6 +151,9 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 				)
 			}
 			count++
+		}
+		if senzaScheda > 0 {
+			fmt.Fprintf(os.Stderr, "  %s: %d schede non lette, firmatari e iter mancano o restano quelli della sync precedente: ripeti il comando\n", arc.Slug, senzaScheda)
 		}
 
 		if serr := db.SaveSyncState(arc.Slug, "", count); serr != nil {
@@ -166,6 +191,9 @@ func flattenRecord(arc icaro.Archive, r icaro.Record) (id string, flat map[strin
 	if r.DocID > 0 {
 		flat["doc_id"] = r.DocID
 	}
+	if p := permalinkRiga(arc, r); p != "" {
+		flat["permalink"] = p
+	}
 	for k, v := range r.Fields {
 		flat[strings.ToLower(strings.TrimSuffix(k, "."))] = v
 	}
@@ -186,8 +214,9 @@ func deriveSyncID(slug string, flat map[string]any) string {
 	}
 	switch slug {
 	case "leggi":
-		// Columns: Legisl., Atto, Docum., Data, Titolo
-		return fmt.Sprintf("%s-%s", get("legisl"), get("atto"))
+		// Columns: Legisl., Atto, Docum., Data, Titolo. Una riga per articolo,
+		// e il numero riparte ogni anno.
+		return fmt.Sprintf("%s-%s-%s-%s", get("legisl"), get("atto"), dataISO(get("data")), get("docum"))
 	case "convocazioni":
 		// Columns: Legisl., Data, Numero (N.Foglio), <blank>, ODG e Commissione.
 		// N.Foglio isn't confirmed globally unique across commissions, so

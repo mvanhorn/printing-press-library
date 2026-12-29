@@ -378,6 +378,9 @@ func righeNovitaLeggi(arc icaro.Archive, recs []icaro.Record) []map[string]strin
 		if l.URL != "" {
 			riga["url"] = l.URL
 		}
+		if l.Permalink != "" {
+			riga["permalink"] = l.Permalink
+		}
 		out = append(out, riga)
 	}
 	return out
@@ -397,6 +400,9 @@ func rigaNovita(arc icaro.Archive, r icaro.Record, iso string) map[string]string
 	}
 	if r.URL != "" {
 		riga["url"] = r.URL
+	}
+	if p := permalinkRiga(arc, r); p != "" {
+		riga["permalink"] = p
 	}
 	return riga
 }

@@ -632,7 +632,7 @@ func TestFlatRecordsTitoloSempreValorizzato(t *testing.T) {
 		{Title: "Atto Icaro", Fields: map[string]string{"Titolo": "Atto Icaro", "Legisl.": "18"}},
 		{Title: "Seduta /bd/", Fields: map[string]string{"Legisl.": "18", "Numero": "270"}},
 	}
-	flat := flatRecords(recs, nil)
+	flat := flatRecords(icaro.Archive{Slug: "resoconti"}, recs, nil)
 	for i, row := range flat {
 		titolo, _ := row["titolo"].(string)
 		if titolo == "" {

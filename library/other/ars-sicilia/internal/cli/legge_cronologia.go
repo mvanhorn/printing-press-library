@@ -157,6 +157,13 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 		}
 	}
 
+	// Senza anno lo stesso numero può indicare leggi diverse: meglio nessun
+	// permalink che uno che ne apre un'altra.
+	if annoLegge > 0 {
+		report.Permalink = icaro.QueryURL(c.BaseURL, arcLeggi.ID,
+			icaro.BuildQuery(*arcLeggi, leggeSearchParams(legisl, numero, annoLegge), ""))
+	}
+
 	// 2. Risali al DDL originario seguendo il collegamento del PORTALE, non
 	// indovinandolo dal titolo. Ogni scheda-legge espone un link "DDL ed
 	// Iter" che interroga l'archivio DDL sui campi P010/P012, dove il ddl
@@ -165,11 +172,14 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 	// titolo, non vincolata alla data, agganciava leggi omonime di altri anni
 	// (la stabilità 2024 finiva collegata ai ddl di stabilità del 2026).
 	arcDdl := icaro.BySlug("ddl")
+	var errOrigine error // la ricerca del ddl o della sua scheda è fallita
 	if arcDdl != nil && annoLegge > 0 {
 		c2, cerr := icaro.New(nil)
+		errOrigine = cerr
 		if cerr == nil {
 			expr := fmt.Sprintf("alr adj %d.P010,P012 sfrase nlr adj %d.P010,P012", annoLegge, numero)
 			ddls, derr := c2.Search(ctx, *arcDdl, icaro.SearchOptions{ISISRaw: expr, Limit: 5, MaxPages: 1})
+			errOrigine = derr
 			if derr == nil {
 				for _, r := range ddls {
 					if n, aerr := strconv.Atoi(strings.TrimSpace(r.Fields["Numero"])); aerr == nil {
@@ -183,7 +193,9 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 						URL:       r.URL,
 						ArchiveID: arcDdl.ID,
 						DocID:     r.DocID,
+						Permalink: permalinkRiga(*arcDdl, r),
 					})
+					originario := len(report.Eventi) - 1
 					// 3. I passaggi parlamentari veri, letti dall'iter del ddl
 					// d'origine — preferendo il blocco HTML etichettato "Iter"
 					// (doc.Fields, via docIterEvents) al corpo del documento.
@@ -198,6 +210,9 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 					// "<numero> <parola> <4 cifre>" quando il taglio di fine
 					// iter non li esclude.
 					if doc, gerr := c2.GetDoc(ctx, *arcDdl, r.DocID); gerr == nil {
+						if doc.Permalink != "" {
+							report.Eventi[originario].Permalink = doc.Permalink
+						}
 						// Le stesse letture della coppia seduta↔data di
 						// `ddl iter`: gli eventi sono letti dallo stesso iter e
 						// portano gli stessi tranelli. Senza, la cronologia
@@ -229,12 +244,20 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 							}
 							report.Eventi = append(report.Eventi, ev)
 						}
+					} else {
+						errOrigine = gerr
 					}
 				}
 			}
 		}
 	}
-	if len(report.Eventi) == 1 {
+	if errOrigine != nil {
+		// Senza questo ramo una richiesta caduta usciva come «nessun ddl
+		// collegato», cioè come un fatto della fonte.
+		avviso := fmt.Sprintf("il ddl d'origine non si è potuto leggere per intero (%v): la cronologia è incompleta. Riprova.", errOrigine)
+		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
+		report.Note = uniscoNote(report.Note, avviso)
+	} else if len(report.Eventi) == 1 {
 		report.Note = uniscoNote(report.Note, fmt.Sprintf("Nessun DDL d'origine collegato alla L.R. %d/%d nell'archivio: il portale non espone il legame (campi P010/P012) per questo atto.", numero, annoLegge))
 	}
 
