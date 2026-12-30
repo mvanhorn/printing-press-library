@@ -2572,9 +2572,9 @@
       "path": "library/other/ars-sicilia",
       "release": {
         "cli_name": "ars-sicilia-pp-cli",
-        "version": "2026.12.2",
-        "released_at": "2026-12-29T09:56:58Z",
-        "source_commit": "6a1ab67b4d84a0e43d1e511b73c9615c8c6fa5a9"
+        "version": "2026.12.3",
+        "released_at": "2026-12-30T09:58:09Z",
+        "source_commit": "2df32f0966b36e5b5b146a3246c20234fd657031"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
@@ -5216,9 +5216,9 @@
       "path": "library/other/catasto",
       "release": {
         "cli_name": "catasto-pp-cli",
-        "version": "2026.12.2",
-        "released_at": "2026-12-10T10:02:23Z",
-        "source_commit": "7072f476e4b412e7809a28b247a10b5185e9b266"
+        "version": "2026.12.3",
+        "released_at": "2026-12-30T09:58:09Z",
+        "source_commit": "2df32f0966b36e5b5b146a3246c20234fd657031"
       },
       "printer": "robertobissanti",
       "printer_name": "Roberto Bissanti",
@@ -9217,9 +9217,9 @@
       "path": "library/other/edgar",
       "release": {
         "cli_name": "edgar-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.2",
+        "released_at": "2026-12-30T09:58:09Z",
+        "source_commit": "2df32f0966b36e5b5b146a3246c20234fd657031"
       },
       "printer": "magoo242",
       "printer_name": "magoo242",
@@ -13866,9 +13866,9 @@
       "path": "library/other/govspend",
       "release": {
         "cli_name": "govspend-pp-cli",
-        "version": "2026.10.1",
-        "released_at": "2026-10-01T20:33:09Z",
-        "source_commit": "154aef8ab987f92e43ce8ea26f49fcc7e0c842b3"
+        "version": "2026.12.1",
+        "released_at": "2026-12-30T09:58:09Z",
+        "source_commit": "2df32f0966b36e5b5b146a3246c20234fd657031"
       },
       "printer": "sdhilip200",
       "printer_name": "Dhilip Subramanian",
