@@ -222,6 +222,10 @@ Tutti i comandi iniziano con `ars-sicilia-pp-cli`. Le opzioni di ciascuno si leg
 - **Materie e deputati** vanno scritti come fa il portale. Gli elenchi: `ddl materie`, `ddl firmatari --legisl 18 --search Cracolici`. Il nome registrato può essere diverso da quello d'uso: Antonello Cracolici è «Cracolici Antonino».
 - **I disegni di legge del Governo**: `ddl cerca --legisl 18 --firmatario Governativa`.
 - **Un periodo**: `--data 2026-01-01:2026-06-30`. È la data di presentazione dell'atto, non quella di approvazione. Le leggi si cercano solo per `--anno`.
+- **Togliere risultati fuori tema**: `--escludi amianto` scarta gli atti che contengono quella parola.
+- **Tutti i firmatari**: gli elenchi mostrano solo il primo. Con `--con-firmatari` ci sono tutti, ma è più lento perché apre ogni atto.
+- **Gli atti rivolti a un assessorato**: `interrogazioni cerca --legisl 18 --rubrica Salute`. Vale anche per interpellanze, mozioni e ordini del giorno. Si scrive il nome dell'assessorato: «Salute» trova, «Sanità» no.
+- **I disegni di legge passati da uno stato**: `ddl cerca --legisl 18 --iter "Approvato dall'Assemblea"`. Trova anche quelli che oggi sono più avanti: per lo stato attuale usa `ddl iter`.
 - **Ricerche avanzate**: la [guida alla sintassi del portale](docs/isis-query-syntax.md) spiega `--isis-query`.
 
 ## Citare la fonte

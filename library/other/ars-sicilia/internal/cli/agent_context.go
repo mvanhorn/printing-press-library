@@ -116,7 +116,7 @@ func buildAgentContext(rootCmd *cobra.Command) agentContext {
 		SchemaVersion: agentContextSchemaVersion,
 		CLI: agentContextCLI{
 			Name:        "ars-sicilia-pp-cli",
-			Description: "L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca",
+			Description: "Cerca e leggi gli atti dell'Assemblea Regionale Siciliana: disegni di legge, leggi, interrogazioni, mozioni, resoconti e lavori delle commissioni.",
 			Version:     rootCmd.Version,
 		},
 		Auth: agentContextAuth{

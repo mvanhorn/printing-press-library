@@ -141,7 +141,7 @@ resources:
             description: "Firmatario."
           - name: rubrica
             type: string
-            description: "Rubrica/materia."
+            description: "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
           - name: testo
             type: string
             description: "Ricerca testuale."
@@ -189,7 +189,7 @@ resources:
             description: "Firmatario."
           - name: rubrica
             type: string
-            description: "Rubrica/materia."
+            description: "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
           - name: testo
             type: string
             description: "Ricerca testuale."
@@ -237,7 +237,7 @@ resources:
             description: "Firmatario."
           - name: rubrica
             type: string
-            description: "Rubrica/materia."
+            description: "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
           - name: testo
             type: string
             description: "Ricerca testuale."
@@ -285,7 +285,7 @@ resources:
             description: "Firmatario."
           - name: rubrica
             type: string
-            description: "Rubrica."
+            description: "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
           - name: testo
             type: string
             description: "Ricerca testuale."

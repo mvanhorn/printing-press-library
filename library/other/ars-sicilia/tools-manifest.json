@@ -283,7 +283,7 @@
           "name": "rubrica",
           "type": "string",
           "location": "query",
-          "description": "Rubrica/materia."
+          "description": "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
         },
         {
           "name": "testo",
@@ -345,7 +345,7 @@
           "name": "rubrica",
           "type": "string",
           "location": "query",
-          "description": "Rubrica/materia."
+          "description": "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
         },
         {
           "name": "testo",
@@ -469,7 +469,7 @@
           "name": "rubrica",
           "type": "string",
           "location": "query",
-          "description": "Rubrica/materia."
+          "description": "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
         },
         {
           "name": "testo",
@@ -531,7 +531,7 @@
           "name": "rubrica",
           "type": "string",
           "location": "query",
-          "description": "Rubrica."
+          "description": "Assessorato a cui si rivolge l'atto, col nome usato dal portale: Salute, Infrastrutture, Territorio... Una materia come «Sanità» non trova nulla."
         },
         {
           "name": "testo",

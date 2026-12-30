@@ -45,7 +45,7 @@ brews:
       owner: aborruso
       name: homebrew-tap
     homepage: "https://github.com/mvanhorn/printing-press-library"
-    description: "L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca"
+    description: "Cerca e leggi gli atti dell'Assemblea Regionale Siciliana: disegni di legge, leggi, interrogazioni, mozioni, resoconti e lavori delle commissioni."
     install: |
       bin.install "ars-sicilia-pp-cli"
       bin.install "ars-sicilia-pp-mcp"
