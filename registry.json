@@ -9560,9 +9560,9 @@
       "path": "library/other/epa-echo",
       "release": {
         "cli_name": "epa-echo-pp-cli",
-        "version": "2026.9.1",
-        "released_at": "2026-09-11T09:22:21Z",
-        "source_commit": "b815f4cc4ec8054b6fec93c9f9a2e7f2220153ff"
+        "version": "2026.12.1",
+        "released_at": "2026-12-30T09:57:10Z",
+        "source_commit": "d351200852398ded733341efdc94da758569fc30"
       },
       "printer": "Avanderheyde",
       "printer_name": "avanderheyde",
