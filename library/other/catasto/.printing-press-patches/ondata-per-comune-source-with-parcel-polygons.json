@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "ondata-per-comune-source-with-parcel-polygons",
+  "applied_at": "2026-12-29",
+  "base_run_id": "20260517-193731",
+  "base_printing_press_version": "4.27.1",
+  "summary": "Cadastral lookups follow url_particelle from onData's comune index on Source Cooperative, derive an interior point from the parcel polygon, and report every parcel matching a reference.",
+  "reason": "The GitHub dataset stopped at May 2025. Parcel file URLs change with each release so they must come from the index, some comuni have no file, and foglio plus particella is not unique within a comune.",
+  "files": [
+    "go.mod",
+    "internal/ondata/ondata.go",
+    "internal/ondata/geometry.go",
+    "internal/ondata/ondata_test.go",
+    "internal/ondata/lookup_test.go",
+    "internal/cli/cadastral.go",
+    "internal/cli/root.go",
+    "internal/cli/which.go"
+  ],
+  "validated_outcome": "Live lookups for Villarosa and Rome return the same coordinates as the previous dataset for unchanged parcels, and M011 0009/119, absent before, now resolves."
+}

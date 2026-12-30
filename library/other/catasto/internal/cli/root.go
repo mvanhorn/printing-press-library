@@ -134,7 +134,7 @@ func newRootCmd(flags *rootFlags) *cobra.Command {
 
 Highlights (not in the official API docs):
   • gps   Resolve a WGS84 lon/lat point to its Italian cadastral parcel (province, comune, foglio, particella). Supports single-point and streaming batch mode.
-  • cadastral   Reverse lookup: given a comune codice belfiore + foglio + particella, return the WGS84 centroid coordinates. Powered by the ondata/dati_catastali Parquet dataset, cached locally on first use.
+  • cadastral   Reverse lookup: given a comune codice belfiore + foglio + particella, return WGS84 coordinates inside the parcel, optionally with its polygon. Powered by the ondata/cadastral-italy-geospatial-data Parquet dataset, cached locally on first use.
   • validate   Parse-only validator for cadastral references. Explains shape rules without hitting any API.
 
 Agent mode: add --agent to any command for JSON output + non-interactive mode.

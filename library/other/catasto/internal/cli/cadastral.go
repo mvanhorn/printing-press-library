@@ -16,12 +16,13 @@ import (
 
 func newCadastralCmd(flags *rootFlags) *cobra.Command {
 	var comuneInput, provincia, cap, foglio, particella, sezione, cacheDir string
+	var withGeometry bool
 
 	cmd := &cobra.Command{
 		Use:   "cadastral",
-		Short: "Reverse lookup: cadastral reference → WGS84 lon/lat centroid via the ondata Parquet dataset.",
+		Short: "Reverse lookup: cadastral reference → WGS84 lon/lat (and optional polygon) via the ondata Parquet dataset.",
 		Long: "Given a comune (by codice belfiore, by name + provincia, or by CAP) plus a foglio and particella, " +
-			"returns the WGS84 centroid coordinates of that parcel.\n\n" +
+			"returns the WGS84 coordinates of a point inside that parcel. Add --geometry for the full polygon as GeoJSON.\n\n" +
 			"Comune can be supplied three ways:\n" +
 			"  1. --comune <belfiore>      e.g. --comune H501\n" +
 			"  2. --comune <nome> [--provincia <sigla-or-name>]   e.g. --comune Roma --provincia RM\n" +
@@ -29,15 +30,20 @@ func newCadastralCmd(flags *rootFlags) *cobra.Command {
 			"For shared names (San Giorgio, Castro, etc.) the resolver returns ErrAmbiguous unless you " +
 			"add --provincia. For shared CAPs (smaller comuni often share one) the resolver returns " +
 			"ErrAmbiguous unless you also pass --comune or --provincia to narrow it down.\n\n" +
-			"Data source: github.com/ondata/dati_catastali — per-region Parquet files precomputed from " +
-			"the Agenzia delle Entrate WFS, downloaded and cached on first use.\n\n" +
+			"The same foglio + particella can repeat within a comune, for example in different sezioni. " +
+			"The output then describes the first match, sets match_count and lists every match under matches; " +
+			"use --sezione to pick one.\n\n" +
+			"Data source: source.coop/ondata/cadastral-italy-geospatial-data — one Parquet file per comune, " +
+			"derived from Agenzia delle Entrate data (CC BY 4.0), downloaded and cached on first use.\n\n" +
 			"Trentino-Alto-Adige (TN and BZ provinces) is NOT covered — TAA runs autonomous cadastral systems separate from AdE.",
 		Example: "  # By codice belfiore (most precise)\n" +
 			"  catasto-pp-cli cadastral --comune H501 --foglio 508 --particella B --json\n\n" +
 			"  # By name + province\n" +
 			"  catasto-pp-cli cadastral --comune Roma --provincia RM --foglio 508 --particella B --json\n\n" +
 			"  # By CAP\n" +
-			"  catasto-pp-cli cadastral --cap 00184 --foglio 508 --particella B --json",
+			"  catasto-pp-cli cadastral --cap 00184 --foglio 508 --particella B --json\n\n" +
+			"  # Include the parcel polygon as GeoJSON\n" +
+			"  catasto-pp-cli cadastral --comune M011 --foglio 9 --particella 119 --geometry --json",
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if comuneInput == "" && cap == "" && foglio == "" && particella == "" {
@@ -64,32 +70,47 @@ func newCadastralCmd(flags *rootFlags) *cobra.Command {
 			comuneCode := c.CodiceCatastale
 
 			ondataCli := ondata.NewClient(cacheDir)
-			res, err := ondataCli.LookupParcel(cmd.Context(), comuneCode, foglio, particella)
+			res, err := ondataCli.LookupParcel(cmd.Context(), comuneCode, sezione, foglio, particella)
 			if err != nil {
-				if errors.Is(err, ondata.ErrNotFound) || errors.Is(err, ondata.ErrComuneNotIndexed) {
+				if errors.Is(err, ondata.ErrNotFound) || errors.Is(err, ondata.ErrComuneNotIndexed) || errors.Is(err, ondata.ErrComuneNoData) {
 					return notFoundErr(err)
 				}
 				return apiErr(err)
 			}
 
+			if !withGeometry {
+				for i := range res.Parcels {
+					res.Parcels[i].Geometry = nil
+				}
+			}
+			first := res.Parcels[0]
 			out := map[string]any{
-				"inspire_id":   res.InspireID,
+				"inspire_id":   first.InspireID,
 				"comune":       res.Comune,
 				"comune_name":  res.ComuneName,
 				"codistat":     res.CODISTAT,
 				"provincia":    c.Provincia.Nome,
 				"sigla":        c.Sigla,
 				"regione":      c.Regione.Nome,
-				"sezione":      sezione,
-				"foglio":       res.Foglio,
-				"particella":   res.Particella,
-				"lon":          res.Lon,
-				"lat":          res.Lat,
+				"sezione":      first.Sezione,
+				"foglio":       first.Foglio,
+				"particella":   first.Particella,
+				"lon":          first.Lon,
+				"lat":          first.Lat,
+				"match_count":  len(res.Parcels),
 				"resolved_via": resolveSrc,
 				"source": map[string]any{
-					"provider": "ondata/dati_catastali",
-					"file":     res.RegionFile,
+					"provider": ondata.Provider,
+					"file":     res.File,
+					"release":  res.Release,
 				},
+			}
+			if withGeometry {
+				out["geometry"] = first.Geometry
+			}
+			if len(res.Parcels) > 1 {
+				out["matches"] = res.Parcels
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %d parcels match this reference; showing the first, all are listed under matches\n", len(res.Parcels))
 			}
 			data, _ := json.Marshal(out)
 			return printOutputWithFlags(cmd.OutOrStdout(), data, flags)
@@ -101,7 +122,8 @@ func newCadastralCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().StringVar(&cap, "cap", "", "Italian CAP (5 digits, e.g. 00184). Alternative to --comune; combine with --provincia for shared CAPs.")
 	cmd.Flags().StringVar(&foglio, "foglio", "", "Map sheet number (foglio).")
 	cmd.Flags().StringVar(&particella, "particella", "", "Parcel number (particella). May be alphanumeric.")
-	cmd.Flags().StringVar(&sezione, "sezione", "", "Cadastral section letter (optional; echoed in output but not used for matching).")
+	cmd.Flags().StringVar(&sezione, "sezione", "", "Cadastral section (optional). Selects one parcel when foglio + particella repeat across sections.")
+	cmd.Flags().BoolVar(&withGeometry, "geometry", false, "Include the parcel polygon as a GeoJSON geometry.")
 	cmd.Flags().StringVar(&cacheDir, "cache-dir", "", "Directory for cached Parquet files (default: per-user OS cache dir).")
 	return cmd
 }

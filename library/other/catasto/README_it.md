@@ -4,7 +4,7 @@
 
 **CLI italiano del catasto in un singolo binario — converte tra riferimenti catastali e coordinate GPS, online o offline, con output JSON pensato per gli agenti.**
 
-Fa da ponte tra i riferimenti catastali italiani (provincia / comune / foglio / particella) e le coordinate WGS84 usando l'endpoint pubblico ajax dell'Agenzia delle Entrate, più il dataset Parquet di centroidi mantenuto dalla community ondata. Produce JSON che si incolla direttamente nelle pipeline GIS a valle. Niente credenziali, niente Python, niente DuckDB — un singolo binario Go.
+Fa da ponte tra i riferimenti catastali italiani (provincia / comune / foglio / particella) e le coordinate WGS84 usando l'endpoint pubblico ajax dell'Agenzia delle Entrate, più la cartografia catastale in Parquet mantenuta dalla community ondata. Produce JSON che si incolla direttamente nelle pipeline GIS a valle. Niente credenziali, niente Python, niente DuckDB — un singolo binario Go.
 
 Stampato da [@robertobissanti](https://github.com/robertobissanti) (Roberto Bissanti).
 
@@ -147,7 +147,7 @@ In terminale l'output di default è una tabella leggibile dall'umano; metti in p
 
 ## Autenticazione
 
-Nessuna credenziale richiesta. Entrambe le sorgenti dati (l'ajax dell'Agenzia delle Entrate e i Parquet di ondata su GitHub) sono accessibili pubblicamente senza registrazione.
+Nessuna credenziale richiesta. Entrambe le sorgenti dati (l'ajax dell'Agenzia delle Entrate e i Parquet di ondata su Source Cooperative) sono accessibili pubblicamente senza registrazione.
 
 ## Quick Start
 
@@ -158,7 +158,7 @@ catasto-pp-cli doctor
 # Forward lookup: coordinate GPS → riferimento catastale (Colosseo).
 catasto-pp-cli gps 12.4924 41.8902 --json
 
-# Reverse lookup: riferimento catastale → coordinate del centroide.
+# Reverse lookup: riferimento catastale → coordinate (con --geometry anche il poligono).
 catasto-pp-cli cadastral --comune H501 --foglio 508 --particella B --json
 
 # Controllo sintassi parse-only; nessuna chiamata API.
@@ -177,7 +177,7 @@ Capacità non disponibili in nessun altro strumento per questa API.
   ```
 
 ### Stato locale che si compone
-- **`cadastral`** — Reverse lookup: dato un comune (codice belfiore, nome+provincia, o CAP) + foglio + particella, ritorna le coordinate WGS84 del centroide. Alimentato dal dataset Parquet di ondata/dati_catastali, cachato localmente al primo uso.
+- **`cadastral`** — Reverse lookup: dato un comune (codice belfiore, nome+provincia, o CAP) + foglio + particella, ritorna le coordinate WGS84 di un punto interno alla particella e, con `--geometry`, il poligono. Alimentato dal dataset Parquet [ondata/cadastral-italy-geospatial-data](https://source.coop/ondata/cadastral-italy-geospatial-data), cachato localmente al primo uso.
 
   ```bash
   catasto-pp-cli cadastral --comune H501 --foglio 508 --particella B --json
@@ -298,7 +298,7 @@ Il CLI distingue tre modalità di fallimento, così sai distinguere errori di in
 ```bash
 # Comune sconosciuto
 catasto-pp-cli cadastral --comune ZZZZ --foglio 1 --particella 1
-# Error: comune ZZZZ has 0 rows in 12_Lazio.parquet (check the codice belfiore)
+# Error: comune not found: name="ZZZZ"
 
 # Foglio inesistente
 catasto-pp-cli cadastral --comune H501 --foglio 9999 --particella 1
@@ -309,7 +309,7 @@ catasto-pp-cli cadastral --comune G273 --foglio 35 --particella 1900
 # Error: comune=G273 foglio=35 exists with 1530 parcels, but particella=1900 is not among them (nearest: ...)
 ```
 
-L'ultimo caso è particolarmente utile: se il CLI dice "il foglio esiste con N particelle" allora la particella che hai inserito davvero non esiste nello snapshot ondata — probabilmente perché lo snapshot è precedente a un frazionamento/rinumerazione, o perché la particella usa una sezione che il dataset ondata non espone.
+L'ultimo caso è particolarmente utile: se il CLI dice "il foglio esiste con N particelle" allora la particella che hai inserito davvero non esiste nello snapshot ondata — probabilmente perché lo snapshot è precedente a un frazionamento/rinumerazione, o perché esiste solo nel Catasto Fabbricati. `source.release` in una ricerca riuscita indica la data dei dati.
 
 ## Troubleshooting
 
@@ -318,10 +318,12 @@ L'ultimo caso è particolarmente utile: se il CLI dice "il foglio esiste con N p
 - Esegui il comando `list` per vedere gli elementi disponibili.
 
 ### Specifici per l'API
-- **Lookup di un comune del Trentino-Alto-Adige ritorna 'comune not in ondata index'** — TAA gestisce un catasto autonomo, separato dall'AdE; non c'è dataset pubblico. Usa i portali catastali provinciali (catasto.provincia.tn.it / catasto.bz.it).
+- **Lookup di un comune del Trentino-Alto-Adige ritorna 'no cadastral file for this comune'** — TAA gestisce un catasto autonomo, separato dall'AdE; non c'è dataset pubblico. Usa i portali catastali provinciali (catasto.provincia.tn.it / catasto.bz.it).
 - **AdE ajax ritorna TIPOLOGIA: STRADA invece di una particella** — Il punto è caduto su una strada, non su una particella. Sposta leggermente la coordinata dentro l'area di proprietà, oppure accetta il risultato strada se è quello che ti serve.
 - **AdE ritorna risposta vuota** — Verifica che le coordinate siano dentro l'Italia (lon 6.6–18.5, lat 35.5–47.1). AdE non ritorna errore — semplicemente niente — per punti fuori dalla copertura catastale. Passa `--strict` per convertire le risposte vuote in NotFound (exit 3).
-- **La prima chiamata di `cadastral` è lenta** — Al primo uso il file Parquet regionale (pochi MB fino a ~50MB) viene scaricato e cachato nella cache utente del sistema. Le chiamate successive nella stessa regione sono istantanee.
+- **La prima chiamata di `cadastral` è lenta** — Al primo uso il file Parquet del comune (di solito pochi MB, ~57MB per Roma) viene scaricato e cachato nella cache utente del sistema. Le chiamate successive per lo stesso comune sono veloci.
+- **`match_count` è maggiore di 1** — La stessa coppia foglio + particella compare più volte nel comune, per esempio in sezioni diverse. `lon`/`lat` descrivono la prima e `matches` le elenca tutte; usa `--sezione` per sceglierne una.
+- **'no cadastral file for this comune' con il suggerimento `retry with --comune`** — Alcuni comuni sono registrati nel file di un comune vicino: ripeti la ricerca con il codice suggerito.
 
 ---
 
@@ -329,6 +331,7 @@ L'ultimo caso è particolarmente utile: se il CLI dice "il foglio esiste con N p
 
 Questo CLI è stato costruito studiando questi progetti e risorse:
 
+- [**ondata/cadastral-italy-geospatial-data**](https://source.coop/ondata/cadastral-italy-geospatial-data) — il dataset delle particelle usato da `cadastral`, ricavato dalla cartografia catastale dell'Agenzia delle Entrate (CC BY 4.0)
 - [**ondata/dati_catastali**](https://github.com/ondata/dati_catastali) — Python: query DuckDB+Parquet sulla cartografia catastale vettoriale dell'AdE
 - [**pigreco/workshop-estate-gis-2021**](https://github.com/pigreco/workshop-estate-gis-2021) — Workshop sull'uso del WMS catastale in QGIS
 - [**enricofer/catasto**](https://github.com/enricofer/catasto) — Plugin QGIS per navigare il WMS catastale dell'AdE

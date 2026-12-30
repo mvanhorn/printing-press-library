@@ -1,7 +1,7 @@
 {
   "api_name": "catasto",
   "base_url": "https://wms.cartografia.agenziaentrate.gov.it",
-  "description": "Italian cadastral CLI — convert between cadastral references (provincia/comune/foglio/particella) and WGS84 GPS coordinates, online or offline. Bridges the Agenzia delle Entrate public ajax endpoint and the community ondata Parquet centroid dataset, with offline cache and agent-native JSON output.",
+  "description": "Italian cadastral CLI — convert between cadastral references (provincia/comune/foglio/particella) and WGS84 GPS coordinates, online or offline. Bridges the Agenzia delle Entrate public ajax endpoint and the community ondata Parquet cadastral dataset, with offline cache and agent-native JSON output.",
   "mcp_ready": "full",
   "http_transport": "standard",
   "auth": {

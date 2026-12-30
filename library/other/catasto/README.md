@@ -2,7 +2,7 @@
 
 **The free, single-binary Italian cadastre CLI — converts between cadastral references and GPS, online or offline, with agent-native JSON.**
 
-Bridges Italian cadastral references (provincia / comune / foglio / particella) and WGS84 coordinates using the Agenzia delle Entrate public ajax endpoint plus the community-maintained ondata Parquet centroids. Produces JSON shapes that map cleanly onto downstream GIS pipelines. No credentials, no Python, no DuckDB — a single Go binary.
+Bridges Italian cadastral references (provincia / comune / foglio / particella) and WGS84 coordinates using the Agenzia delle Entrate public ajax endpoint plus the community-maintained ondata Parquet release of the cadastral map. Produces JSON shapes that map cleanly onto downstream GIS pipelines. No credentials, no Python, no DuckDB — a single Go binary.
 
 Printed by [@robertobissanti](https://github.com/robertobissanti) (Roberto Bissanti).
 
@@ -209,7 +209,7 @@ Output defaults to a human-readable table in a terminal; pipe it (or pass `--jso
 
 ## Authentication
 
-No credentials required. Both upstream data sources (Agenzia delle Entrate ajax + ondata Parquet on GitHub) are publicly accessible without registration.
+No credentials required. Both upstream data sources (Agenzia delle Entrate ajax + ondata Parquet on Source Cooperative) are publicly accessible without registration.
 
 ## Quick Start
 
@@ -222,7 +222,7 @@ catasto-pp-cli doctor
 catasto-pp-cli gps 12.4924 41.8902 --json
 
 
-# Reverse lookup: cadastral reference → centroid coordinates.
+# Reverse lookup: cadastral reference → coordinates (add --geometry for the polygon).
 catasto-pp-cli cadastral --comune H501 --foglio 508 --particella B --json
 
 
@@ -245,7 +245,7 @@ These capabilities aren't available in any other tool for this API.
   ```
 
 ### Local state that compounds
-- **`cadastral`** — Reverse lookup: given a comune codice belfiore + foglio + particella, return the WGS84 centroid coordinates. Powered by the ondata/dati_catastali Parquet dataset, cached locally on first use.
+- **`cadastral`** — Reverse lookup: given a comune codice belfiore + foglio + particella, return WGS84 coordinates inside the parcel, optionally with its polygon (`--geometry`). Powered by the [ondata/cadastral-italy-geospatial-data](https://source.coop/ondata/cadastral-italy-geospatial-data) Parquet dataset, cached locally on first use.
 
   _The headline reverse-direction lookup; pair it with `gps` for full round-trip between paper cadastral titles and digital maps._
 
@@ -329,10 +329,12 @@ Static request headers can be configured under `headers`; per-command header ove
 
 ### API-specific
 
-- **Lookup for a Trentino-Alto-Adige comune returns 'comune not in ondata index'** — TAA runs an autonomous cadastral system separate from AdE; no public dataset exists. Use the local TAA cadastral portals (catasto.provincia.tn.it / catasto.bz.it).
+- **Lookup for a Trentino-Alto-Adige comune returns 'no cadastral file for this comune'** — TAA runs an autonomous cadastral system separate from AdE; no public dataset exists. Use the local TAA cadastral portals (catasto.provincia.tn.it / catasto.bz.it).
 - **AdE ajax returns TIPOLOGIA: STRADA instead of a parcel shape** — The point fell on a street, not a parcel. Move the input coordinate slightly into the property area, or accept the street result if that is what you want.
 - **AdE returns empty response** — Check coordinates are inside Italy (lon 6.6–18.5, lat 35.5–47.1). AdE returns nothing — not an error — for points outside cadastral coverage. Pass `--strict` to convert empty results into an exit-3 NotFound.
-- **First `cadastral` call is slow** — On first use the relevant region's Parquet file (a few MB up to ~50MB) is downloaded and cached under the OS user-cache dir. Subsequent calls in the same region are instant.
+- **First `cadastral` call is slow** — On first use the comune's Parquet file (usually a few MB, ~57MB for Rome) is downloaded and cached under the OS user-cache dir. Subsequent calls for the same comune are fast.
+- **`match_count` is greater than 1** — The same foglio + particella appears more than once in the comune, for example in different sezioni. `lon`/`lat` describe the first match and `matches` lists them all; pass `--sezione` to pick one.
+- **'no cadastral file for this comune' with a `retry with --comune` hint** — A few comuni are registered in a neighbouring comune's file; repeat the lookup with the suggested code.
 
 ---
 
@@ -401,7 +403,7 @@ The CLI distinguishes three failure modes so you can tell input typos from data 
 ```bash
 # Unknown comune
 catasto-pp-cli cadastral --comune ZZZZ --foglio 1 --particella 1
-# Error: comune ZZZZ has 0 rows in 12_Lazio.parquet (check the codice belfiore)
+# Error: comune not found: name="ZZZZ"
 
 # Wrong foglio
 catasto-pp-cli cadastral --comune H501 --foglio 9999 --particella 1
@@ -412,7 +414,7 @@ catasto-pp-cli cadastral --comune G273 --foglio 35 --particella 1900
 # Error: comune=G273 foglio=35 exists with 1530 parcels, but particella=1900 is not among them (nearest: ...)
 ```
 
-The last form is especially useful: if the CLI says "foglio exists with N parcels," then the parcel you typed genuinely doesn't exist in the ondata snapshot — likely because the snapshot is older than the parcel split/renumbering, or because the parcel uses a sezione the ondata dataset doesn't expose.
+The last form is especially useful: if the CLI says "foglio exists with N parcels," then the parcel you typed genuinely doesn't exist in the ondata snapshot — likely because the snapshot is older than the parcel split/renumbering, or because it exists only in Catasto Fabbricati. `source.release` in a successful lookup shows the date of the data.
 
 ---
 
@@ -420,6 +422,7 @@ The last form is especially useful: if the CLI says "foglio exists with N parcel
 
 This CLI was built by studying these projects and resources:
 
+- [**ondata/cadastral-italy-geospatial-data**](https://source.coop/ondata/cadastral-italy-geospatial-data) — the parcel dataset used by `cadastral`, derived from Agenzia delle Entrate cadastral cartography (CC BY 4.0)
 - [**ondata/dati_catastali**](https://github.com/ondata/dati_catastali) — Python
 - [**pigreco/workshop-estate-gis-2021**](https://github.com/pigreco/workshop-estate-gis-2021) — Python
 - [**enricofer/catasto**](https://github.com/enricofer/catasto) — Python
