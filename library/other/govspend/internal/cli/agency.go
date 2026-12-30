@@ -94,6 +94,23 @@ func matchAgency(query string, agencies []agencyReference) (agencyReference, []a
 	return agencyReference{AgencyName: query}, nil
 }
 
+// resolveAgencyName turns an agency name or abbreviation into the full
+// top-tier name, the only form USAspending's award search matches.
+func resolveAgencyName(query string, agencies []agencyReference) (string, error) {
+	match, alternates := matchAgency(query, agencies)
+	if match.ToptierCode == "" {
+		return "", fmt.Errorf("no USAspending top-tier agency matches %q", query)
+	}
+	if len(alternates) > 0 {
+		names := []string{match.AgencyName}
+		for _, agency := range alternates {
+			names = append(names, agency.AgencyName)
+		}
+		return "", fmt.Errorf("%q matches several agencies, including %s; use the full name or abbreviation", query, strings.Join(names, "; "))
+	}
+	return match.AgencyName, nil
+}
+
 func writeAgencyResult(out io.Writer, flags outputFlags, result agencyResult) error {
 	return writeOutput(out, flags, result, func(out io.Writer) error {
 		fmt.Fprintf(out, "Agency: %s", result.Match.AgencyName)

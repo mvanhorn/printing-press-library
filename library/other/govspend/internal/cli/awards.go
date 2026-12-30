@@ -38,6 +38,15 @@ func newAwardsCmd(app *app) *cobra.Command {
 			}
 			ctx, cancel := requestContext(cmd)
 			defer cancel()
+			if query.Agency != "" {
+				agencies, err := app.fetchAgencies(ctx)
+				if err != nil {
+					return err
+				}
+				if query.Agency, err = resolveAgencyName(query.Agency, agencies); err != nil {
+					return err
+				}
+			}
 			result, err := app.searchAwards(ctx, query)
 			if err != nil {
 				return err
@@ -50,7 +59,7 @@ func newAwardsCmd(app *app) *cobra.Command {
 	addDateFlags(cmd, &dates)
 	cmd.Flags().StringVar(&query.Query, "query", "", "Keyword search text")
 	cmd.Flags().StringVar(&query.Vendor, "vendor", "", "Recipient/vendor search text")
-	cmd.Flags().StringVar(&query.Agency, "agency", "", "Agency keyword search text")
+	cmd.Flags().StringVar(&query.Agency, "agency", "", "Awarding agency name or abbreviation, such as NASA")
 	cmd.Flags().StringVar(&query.NAICS, "naics", "", "NAICS code")
 	cmd.Flags().StringVar(&query.PSC, "psc", "", "Product or service code")
 	cmd.Flags().IntVar(&query.Limit, "limit", 10, "Maximum awards to return")

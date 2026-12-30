@@ -93,7 +93,7 @@ func newGrantsCmd(app *app) *cobra.Command {
 	addOutputFlags(cmd, &flags)
 	addDryRunFlag(cmd, &flags)
 	cmd.Flags().StringVar(&query.Keyword, "query", "", "Keyword search text")
-	cmd.Flags().StringVar(&query.Agency, "agency", "", "Grants.gov agency code or name")
+	cmd.Flags().StringVar(&query.Agency, "agency", "", "Grants.gov agency code, such as NSF or HHS-NIH11 (names are not matched)")
 	cmd.Flags().StringVar(&query.Category, "category", "", "Funding category code")
 	cmd.Flags().StringVar(&query.Status, "status", "forecasted|posted", "Opportunity status list, such as posted or forecasted|posted")
 	cmd.Flags().IntVar(&query.Limit, "limit", 10, "Maximum opportunities to return")
