@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "multimedia-support-filter",
+  "applied_at": "2026-12-30",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "`biblioteca multimediali` returns only multimedia works, not the whole library catalogue.",
+  "reason": "The command searched archive 205 with no further filter, so it gave the same results as `biblioteca cerca`, books included. The portal has no separate archive: its multimedia form offers the media types as values of the SEGNAT field (CD, DVD, VIDEO, FLOPPY, AUDIO), which the command now always applies, also with `--isis-query`.",
+  "files": [
+    "internal/cli/biblioteca_multimediali.go",
+    "internal/cli/biblioteca_multimediali_test.go",
+    "internal/icaroclient/archives.go"
+  ],
+  "validated_outcome": "Live: 109 works in all. `--titolo mafia` went from 462 books to none, and none of the 109 titles has that word; `--titolo sicilia` gives the 6 titles that have it."
+}

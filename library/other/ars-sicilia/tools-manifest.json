@@ -65,7 +65,7 @@
     },
     {
       "name": "biblioteca_multimediali",
-      "description": "Cerca nelle opere multimediali. Optional: titolo, autore, limit (default: 50). Returns array of VoceCatalogo.",
+      "description": "Cerca nelle opere multimediali della biblioteca: CD, DVD, video, floppy, audio. Optional: titolo, autore, limit (default: 50). Returns array of VoceCatalogo.",
       "method": "GET",
       "path": "/icaro/default.jsp",
       "no_auth": true,

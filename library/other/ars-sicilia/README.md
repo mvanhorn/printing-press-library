@@ -213,7 +213,7 @@ Tutti i comandi iniziano con `ars-sicilia-pp-cli`. Le opzioni di ciascuno si leg
 | `pareri` | pareri chiesti dal Governo regionale | `pareri cerca` | `pareri get` |
 | `resoconti` | sedute d'aula | `resoconti cerca` | `resoconti get` |
 | `commissioni` | lavori delle commissioni | `commissioni sommari`, `commissioni convocazioni` | |
-| `biblioteca` | catalogo della biblioteca | `biblioteca cerca`, `biblioteca multimediali` | |
+| `biblioteca` | catalogo della biblioteca: libri e, con `multimediali`, CD, DVD, video, floppy e audio | `biblioteca cerca`, `biblioteca multimediali` | |
 
 ## Cercare bene
 

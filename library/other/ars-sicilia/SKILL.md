@@ -73,7 +73,7 @@ Per cercare, leggere e collegare atti dell'Assemblea Regionale Siciliana (ARS): 
 | Chi cofirma di più? | `analytics --type ddl --group-by cofirme --legisl <L>` (~80 s) |
 | Non so quale comando | `which "<domanda>"` |
 
-Archivi con `cerca` e `get`: `ddl`, `leggi`, `interrogazioni`, `interpellanze`, `mozioni`, `odg`, `risoluzioni`, `pareri`, `resoconti`. Solo ricerca: `commissioni sommari`, `commissioni convocazioni`, `biblioteca cerca`, `biblioteca multimediali`.
+Archivi con `cerca` e `get`: `ddl`, `leggi`, `interrogazioni`, `interpellanze`, `mozioni`, `odg`, `risoluzioni`, `pareri`, `resoconti`. Solo ricerca: `commissioni sommari`, `commissioni convocazioni`, `biblioteca cerca`, `biblioteca multimediali` (CD, DVD, video, floppy, audio: 109 opere al 30/12/2026; fino alla versione 2026.12.3 restituiva anche i libri).
 
 Commissioni permanenti, codice per `--codcom` e ordinale per `--commissione`: 1 PRIMA Affari istituzionali, 2 SECONDA Bilancio, 3 TERZA Attività produttive, 4 QUARTA Ambiente, territorio e mobilità, 5 QUINTA Cultura, formazione e lavoro, 6 SESTA Salute, servizi sociali e sanitari.
 

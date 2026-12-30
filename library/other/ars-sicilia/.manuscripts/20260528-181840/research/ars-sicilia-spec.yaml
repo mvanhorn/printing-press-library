@@ -531,7 +531,7 @@ resources:
         response_format: html
 
   biblioteca:
-    description: "Catalogo Bibliografico (archivio 205) e Opere Multimediali (205multimedia)."
+    description: "Catalogo della biblioteca (archivio 205): libri e opere multimediali."
     endpoints:
       cerca:
         method: GET
@@ -564,7 +564,7 @@ resources:
       multimediali:
         method: GET
         path: "/icaro/default.jsp"
-        description: "Cerca nelle opere multimediali."
+        description: "Cerca nelle opere multimediali della biblioteca: CD, DVD, video, floppy, audio."
         params:
           - name: titolo
             type: string

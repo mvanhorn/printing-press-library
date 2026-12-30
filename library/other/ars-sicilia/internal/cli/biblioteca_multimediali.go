@@ -3,6 +3,21 @@ package cli
 
 import "github.com/spf13/cobra"
 
+// supportiMultimediali sono le voci di "Tipo supporto multimediale" nella
+// maschera 205multimedia.jsp. Le opere multimediali non hanno un archivio loro:
+// stanno nel catalogo 205, e a distinguerle dai libri è solo questo campo.
+const supportiMultimediali = "CD O DVD O VIDEO O FLOPPY O AUDIO"
+
+// soloMultimediali aggiunge il filtro sul supporto. Un'espressione grezza
+// scavalca i parametri, quindi il filtro va messo dentro l'espressione.
+func soloMultimediali(params map[string]string, isisRaw string) (map[string]string, string) {
+	if isisRaw != "" {
+		return params, "(" + isisRaw + ") E ((" + supportiMultimediali + ").SEGNAT)"
+	}
+	params["supporto"] = supportiMultimediali
+	return params, ""
+}
+
 func newBibliotecaMultimedialiCmd(flags *rootFlags) *cobra.Command {
 	var (
 		flagTitolo   string
@@ -14,8 +29,8 @@ func newBibliotecaMultimedialiCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "multimediali",
 		Args:        rejectPositionalArgs,
-		Short:       "Cerca nelle Opere Multimediali (archivio 205multimedia).",
-		Example:     "  ars-sicilia-pp-cli biblioteca multimediali --titolo \"Falcone\" --json",
+		Short:       "Cerca nelle opere multimediali della biblioteca: CD, DVD, video, floppy, audio.",
+		Example:     "  ars-sicilia-pp-cli biblioteca multimediali --titolo sicilia --json",
 		Annotations: map[string]string{"pp:endpoint": "biblioteca.multimediali", "mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			params := map[string]string{}
@@ -25,8 +40,9 @@ func newBibliotecaMultimedialiCmd(flags *rootFlags) *cobra.Command {
 			if flagAutore != "" {
 				params["autore"] = flagAutore
 			}
+			params, isisRaw := soloMultimediali(params, flagISIS)
 			return runCerca(cmd, flags, "biblioteca", cercaParams{
-				Params: params, ISISRaw: flagISIS,
+				Params: params, ISISRaw: isisRaw,
 				Limit: flagLimit, MaxPages: flagMaxPages,
 			})
 		},

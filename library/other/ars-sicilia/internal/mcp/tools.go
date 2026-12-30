@@ -40,7 +40,7 @@ func RegisterTools(s *server.MCPServer) {
 	)
 	s.AddTool(
 		mcplib.NewTool("biblioteca_multimediali",
-			mcplib.WithDescription("Cerca nelle opere multimediali. Optional: titolo, autore, limit (default: 50). Returns array of VoceCatalogo."),
+			mcplib.WithDescription("Cerca nelle opere multimediali della biblioteca: CD, DVD, video, floppy, audio. Optional: titolo, autore, limit (default: 50). Returns array of VoceCatalogo."),
 			mcplib.WithString("titolo", mcplib.Description("Titolo dell'opera: le parole di seguito, come nel titolo (es. giorno della civetta).")),
 			mcplib.WithString("autore", mcplib.Description("Autore: solo il cognome o «Cognome Nome».")),
 			mcplib.WithNumber("limit", mcplib.Description("Max risultati.")),
@@ -621,7 +621,7 @@ func handleContext(_ context.Context, _ mcplib.CallToolRequest) (*mcplib.CallToo
 		"resources": []map[string]any{
 			{
 				"name":        "biblioteca",
-				"description": "Catalogo Bibliografico (archivio 205) e Opere Multimediali (205multimedia).",
+				"description": "Catalogo della biblioteca (archivio 205): libri e opere multimediali.",
 				"endpoints":   []string{"cerca", "multimediali"},
 				"syncable":    true,
 				"searchable":  true,

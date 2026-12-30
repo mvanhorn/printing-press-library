@@ -225,6 +225,7 @@ var All = []Archive{
 			"soggetto": "SOGGET",
 			"dewey":    "DEWEY",
 			"isbn":     "ISBN",
+			"supporto": "SEGNAT",
 		},
 		// Portal header: - | - | Autore | <blank> | Titolo e Note Tipografiche
 		// The first two columns are placeholders the portal renders empty.
