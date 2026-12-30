@@ -4,6 +4,8 @@ Resolve EPA-regulated facilities, inspect transparent compliance evidence, and r
 
 Resolve EPA-regulated facilities, inspect transparent compliance evidence, and retain change history without creating opaque risk scores.
 
+Contributors: [@ashishsalve](https://github.com/ashishsalve) (Ashish Salve).
+
 ## Install
 
 The recommended path installs both the `epa-echo-pp-cli` binary and the `pp-epa-echo` agent skill (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents supported by the upstream [`skills`](https://github.com/vercel-labs/skills) CLI) in one shot:

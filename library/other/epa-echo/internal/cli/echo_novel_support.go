@@ -44,6 +44,12 @@ func echoResults(response map[string]any) map[string]any {
 	return map[string]any{}
 }
 
+// echoFacilityColumns lists the get_qid column IDs behind the fields that
+// facilityConcern and rankedFacility read. Without qcolumns, ECHO returns a
+// default set that omits several of them. IDs come from
+// echo_rest_services.metadata.
+const echoFacilityColumns = "1,2,3,4,5,6,19,36,37,38,43,45,57,63,64"
+
 func searchEcho(ctx context.Context, flags *rootFlags, params url.Values) (map[string]any, []map[string]any, error) {
 	params.Set("responseset", "100")
 	summary, err := echoGet(ctx, flags, "/echo_rest_services.get_facilities", params)
@@ -55,7 +61,7 @@ func searchEcho(ctx context.Context, flags *rootFlags, params url.Values) (map[s
 	if qid == "" || qid == "<nil>" {
 		return results, []map[string]any{}, nil
 	}
-	page, err := echoGet(ctx, flags, "/echo_rest_services.get_qid", url.Values{"qid": {qid}, "pageno": {"1"}})
+	page, err := echoGet(ctx, flags, "/echo_rest_services.get_qid", url.Values{"qid": {qid}, "pageno": {"1"}, "qcolumns": {echoFacilityColumns}})
 	if err != nil {
 		return nil, nil, err
 	}
