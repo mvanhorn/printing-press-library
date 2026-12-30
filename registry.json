@@ -5208,7 +5208,7 @@
         "Resolve a WGS84 lon/lat point to its Italian cadastral parcel (province, comune, foglio, particella). Supports single-point and streaming batch mode.",
         "Cadastral to GPS lookup",
         "cadastral",
-        "Reverse lookup: given a comune codice belfiore + foglio + particella, return the WGS84 centroid coordinates. Powered by the ondata/dati_catastali Parquet dataset, cached locally on first use.",
+        "Reverse lookup: given a comune codice belfiore + foglio + particella, return WGS84 coordinates inside the parcel, optionally with its polygon (--geometry). Powered by the ondata/cadastral-italy-geospatial-data Parquet dataset, cached locally on first use.",
         "Cadastral syntax validator",
         "validate",
         "Parse-only validator for cadastral references. Explains shape rules without hitting any API."
@@ -9231,6 +9231,10 @@
         {
           "handle": "cathrynlavery",
           "name": "Cathryn Lavery"
+        },
+        {
+          "handle": "ashishsalve",
+          "name": "Ashish Salve"
         }
       ]
     },
@@ -9566,6 +9570,12 @@
         "handle": "Avanderheyde",
         "name": "avanderheyde"
       },
+      "contributors": [
+        {
+          "handle": "ashishsalve",
+          "name": "Ashish Salve"
+        }
+      ],
       "mcp": {
         "binary": "epa-echo-pp-mcp",
         "transports": [
@@ -13870,6 +13880,10 @@
         {
           "handle": "cathrynlavery",
           "name": "Cathryn Lavery"
+        },
+        {
+          "handle": "ashishsalve",
+          "name": "Ashish Salve"
         }
       ]
     },
