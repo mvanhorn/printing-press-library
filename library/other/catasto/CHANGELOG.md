@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-30
+
+- feat(catasto): use onData's current per-comune cadastral data and return parcel polygons (#2738).
+
 ## 2026.12.2 - 2026-12-10
 
 - fix(cli): return every row from Store.List for a non-positive limit (10 CLIs on the govulncheck dep floors) (#2666).

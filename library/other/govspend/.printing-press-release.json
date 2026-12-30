@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "govspend",
   "cli_name": "govspend-pp-cli",
-  "version": "2026.10.1",
-  "released_at": "2026-10-01T20:33:09Z",
-  "source_commit": "5652d877a40c8b37b54cf2a1cde96ff072c5d89b",
+  "version": "2026.12.1",
+  "released_at": "2026-12-30T09:58:09Z",
+  "source_commit": "b11dc552bb95d8d1851e75a2f041b310c885d9e7",
   "printing_press_version": "4.18.1",
   "run_id": "20260625-govspend",
   "changes": [
     {
-      "title": "fix(library): reject invalid GovSpend and Greenhouse inputs",
-      "pr": 2119,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2119",
-      "commit": "5652d877a40c8b37b54cf2a1cde96ff072c5d89b"
+      "title": "fix(govspend): resolve agency names in awards and correct the grants agency help",
+      "pr": 2742,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2742",
+      "commit": "b11dc552bb95d8d1851e75a2f041b310c885d9e7"
     }
   ]
 }

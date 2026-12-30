@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.3 - 2026-12-30
+
+- fix(ars-sicilia): empty portal page is not an empty result, feed_rss in ddl iter, sync leaves the library catalogue out (#2739).
+
 ## 2026.12.2 - 2026-12-29
 
 - fix(ars-sicilia): sync keeps every act, citable permalinks, ddl iter opens the real bill (#2733).
