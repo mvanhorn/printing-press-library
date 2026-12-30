@@ -63,7 +63,12 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 
 		params := map[string]string{}
 		if legisl != "" {
-			params["legisl"] = legisl
+			if _, ok := arc.FieldMap["legisl"]; ok {
+				params["legisl"] = legisl
+			} else {
+				// Senza il campo finirebbe nel testo libero: libri che citano «18».
+				fmt.Fprintf(os.Stderr, "  %s non ha legislature: --legisl %s ignorato\n", arc.Slug, legisl)
+			}
 		}
 
 		if !flags.asJSON {
@@ -235,11 +240,21 @@ func deriveSyncID(slug string, flat map[string]any) string {
 	}
 }
 
+// archivioSoloSuRichiesta è l'archivio che `sync` non scarica se non è nominato.
+const archivioSoloSuRichiesta = "biblioteca"
+
 // filterArchives restituisce gli archivi il cui slug compare nel filtro (case-insensitive).
-// Se il filtro è vuoto, restituisce tutti.
+// Se il filtro è vuoto, restituisce tutti tranne la biblioteca: è un catalogo di
+// libri, non di atti, e si scarica solo nominandola.
 func filterArchives(all []icaro.Archive, filter []string) []icaro.Archive {
 	if len(filter) == 0 {
-		return all
+		atti := make([]icaro.Archive, 0, len(all))
+		for _, arc := range all {
+			if arc.Slug != archivioSoloSuRichiesta {
+				atti = append(atti, arc)
+			}
+		}
+		return atti
 	}
 	set := make(map[string]struct{}, len(filter))
 	for _, f := range filter {

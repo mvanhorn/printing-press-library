@@ -36,14 +36,22 @@ Questo strumento fa le ricerche sul sito dell'ARS al posto tuo. Gli chiedi una c
 - vedere cosa ha fatto un deputato, chi sta in un gruppo, cosa ha in mano una commissione;
 - sapere cosa è uscito di nuovo negli ultimi giorni.
 
+Per esempio puoi chiedere subito:
+
+- «A che punto è il disegno di legge 1153?»
+- «Quali interrogazioni di questa legislatura parlano di termovalorizzatori?»
+- «Da quale disegno di legge nasce la legge regionale 26 del 2025?»
+- «Cosa ha presentato quest'anno il deputato Cracolici?»
+
 **Per qualche domanda serve prima una copia sul tuo computer.** Alcune domande riguardano molti atti insieme, e chiederli al portale uno per uno sarebbe troppo lento. Per queste si scarica prima una copia degli atti, con il comando `sync`:
 
-| Vuoi... | Ti serve la copia? |
-|---|---|
-| cercare o leggere un atto | no |
-| cercare una parola in tutti gli archivi insieme (`search`) | sì |
-| sapere quali deputati firmano spesso insieme (`analytics --group-by cofirmatari`) | sì, con `--deep` |
-| vedere quali disegni di legge si sono mossi da una volta all'altra (`ddl drift`) | sì, con `--deep`, in due momenti diversi |
+| Domanda | Cosa scaricare prima | Comando |
+|---|---|---|
+| «In quali atti, di qualunque tipo, si parla di rifiuti nel titolo o nella descrizione?» | la copia | `search` |
+| «Quali deputati firmano più spesso insieme?» | la copia con `--deep` | `analytics --type ddl --group-by cofirmatari` |
+| «Quali disegni di legge si sono mossi dall'ultima volta?» | la copia con `--deep`, in due momenti diversi | `ddl drift` |
+
+Mentre la copia si scarica puoi già fare tutte le altre domande: leggono il portale, non la copia.
 
 Per scaricare leggi e disegni di legge della legislatura in corso, la XVIII:
 
@@ -51,11 +59,15 @@ Per scaricare leggi e disegni di legge della legislatura in corso, la XVIII:
 ars-sicilia-pp-cli sync --resources leggi,ddl --legisl 18 --max-pages 0
 ```
 
-**Quattro cose utili da sapere sulla copia:**
+Per cercare anche in altri archivi, aggiungili dopo `--resources`, separati da virgole: per esempio `leggi,ddl,interrogazioni,mozioni`.
 
+**Sei cose utili da sapere sulla copia:**
+
+- **Non contiene il testo degli atti**, ma una scheda breve per ognuno: numero, data, titolo, una descrizione e il link. Per cercare una parola dentro i testi usa la ricerca sul portale, per esempio `ddl cerca --testo rifiuti --legisl 18`, che non ha bisogno della copia.
 - **Non si aggiorna da sola.** È una fotografia del giorno in cui l'hai fatta. Per aggiornarla ripeti lo stesso comando: i dati nuovi si aggiungono, quelli cambiati si correggono.
 - **Contiene solo ciò che hai scaricato.** Se `search` non trova un atto, può essere che manchi dalla copia. Prima di concludere che non esiste, cercalo sul portale con il comando del suo archivio, per esempio `ddl cerca`.
 - **Indica sempre la legislatura**, con `--legisl 18`. Senza, scarica tutto dal 1947 e ci vuole molto di più.
+- **Non comprende la biblioteca**, che è un catalogo di oltre 80.000 libri e non di atti. Se ti serve, chiedila per nome: `ars-sicilia-pp-cli sync --resources biblioteca --max-pages 0`.
 - **Senza `--max-pages 0` ne scarichi solo una parte**, le prime 5 pagine di ogni archivio.
 
 Con `--deep` legge anche la scheda di ogni disegno di legge, per avere firmatari e stato di avanzamento: ci mette di più, qualche minuto in più per una legislatura.
@@ -171,6 +183,7 @@ La legislatura in corso è la 18; la 17 va dal 2017 al 2022.
 | Domanda | Comando |
 |---|---|
 | A che punto è un disegno di legge? | `ddl iter 18 1153` |
+| Come seguo un disegno di legge nel tempo? | `ddl iter 18 1153 --agent --select feed_rss`: un feed RSS con gli ultimi passaggi (servizio non ufficiale, separato dal portale ARS), solo per gli iter in corso |
 | Da dove nasce una legge? | `legge cronologia 18 26 --anno 2025` |
 | Quali disegni di legge sono stati staccati da un altro? | `ddl stralci 18 1030` |
 | Cosa ha fatto un deputato? | `deputato profilo "Abbate Ignazio" --legisl 18` |

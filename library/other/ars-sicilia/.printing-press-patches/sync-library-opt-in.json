@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "sync-library-opt-in",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "`sync` skips the library catalogue unless it is named with `--resources biblioteca`, and `--legisl` is only sent to archives that have legislatures.",
+  "reason": "The catalogue holds books, not acts. It has no legislature field, so `--legisl 18` became the free-text word 18 and matched 6497 unrelated books. The stale-data hint ignores it too, since a plain `sync` no longer refreshes it. With only the catalogue in the store, the hint gives the command that refreshes it.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/sync_ars_sicilia.go",
+    "internal/cli/sync_hint.go",
+    "internal/cli/sync_stale.go",
+    "internal/cli/sync_biblioteca_test.go"
+  ]
+}

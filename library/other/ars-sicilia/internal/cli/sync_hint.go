@@ -18,6 +18,7 @@ import (
 type syncHintState struct {
 	hasState   bool
 	lastSynced time.Time
+	risorsa    string
 }
 
 func maybeEmitSyncHints(cmd *cobra.Command, db *store.Store, resourceType string, maxAge time.Duration) {
@@ -33,7 +34,7 @@ func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge tim
 		return
 	}
 	if !state.hasState {
-		fmt.Fprintf(w, "hint: local store has not been synced yet. Run 'ars-sicilia-pp-cli sync' before trusting local results.\n")
+		fmt.Fprintf(w, "hint: local store has not been synced yet. Run '%s' before trusting local results.\n", syncHintComando(resourceType))
 		return
 	}
 	if maxAge <= 0 {
@@ -43,7 +44,7 @@ func emitSyncHints(w io.Writer, db *store.Store, resourceType string, maxAge tim
 	if age <= maxAge {
 		return
 	}
-	fmt.Fprintf(w, "hint: local store data is %s old, older than --max-age=%s. Run 'ars-sicilia-pp-cli sync' to refresh.\n", syncHintRoundAge(age), maxAge)
+	fmt.Fprintf(w, "hint: local store data is %s old, older than --max-age=%s. Run '%s' to refresh.\n", syncHintRoundAge(age), maxAge, syncHintComando(state.risorsa))
 }
 
 func hintIfUnsynced(cmd *cobra.Command, db *store.Store, resourceType string) bool {
@@ -54,7 +55,7 @@ func hintIfUnsynced(cmd *cobra.Command, db *store.Store, resourceType string) bo
 	if err != nil || state.hasState {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has not been synced yet. Run 'ars-sicilia-pp-cli sync' before trusting local results.\n")
+	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store has not been synced yet. Run '%s' before trusting local results.\n", syncHintComando(resourceType))
 	return true
 }
 
@@ -70,15 +71,24 @@ func hintIfStale(cmd *cobra.Command, db *store.Store, resourceType string, maxAg
 	if age <= maxAge {
 		return false
 	}
-	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store data is %s old, older than --max-age=%s. Run 'ars-sicilia-pp-cli sync' to refresh.\n", syncHintRoundAge(age), maxAge)
+	fmt.Fprintf(cmd.ErrOrStderr(), "hint: local store data is %s old, older than --max-age=%s. Run '%s' to refresh.\n", syncHintRoundAge(age), maxAge, syncHintComando(state.risorsa))
 	return true
+}
+
+// syncHintComando è il comando che aggiorna davvero quella risorsa: un `sync`
+// normale lascia fuori la biblioteca.
+func syncHintComando(risorsa string) string {
+	if risorsa == archivioSoloSuRichiesta {
+		return "ars-sicilia-pp-cli sync --resources " + archivioSoloSuRichiesta
+	}
+	return "ars-sicilia-pp-cli sync"
 }
 
 func readSyncHintState(db *store.Store, resourceType string) (syncHintState, error) {
 	if db == nil {
 		return syncHintState{}, nil
 	}
-	query := `SELECT last_synced_at FROM sync_state`
+	query := `SELECT resource_type, last_synced_at FROM sync_state`
 	args := []any{}
 	if strings.TrimSpace(resourceType) != "" {
 		query += ` WHERE resource_type = ?`
@@ -86,10 +96,14 @@ func readSyncHintState(db *store.Store, resourceType string) (syncHintState, err
 	} else {
 		query += ` WHERE last_synced_at IS NOT NULL`
 	}
-	query += ` ORDER BY last_synced_at ASC LIMIT 1`
+	// La biblioteca conta solo se nello store non c'è altro: un `sync` normale non
+	// la aggiorna, e l'avviso resterebbe acceso per sempre.
+	query += ` ORDER BY resource_type = ?, last_synced_at ASC LIMIT 1`
+	args = append(args, archivioSoloSuRichiesta)
 
+	var risorsa string
 	var lastSynced sql.NullTime
-	err := db.DB().QueryRow(query, args...).Scan(&lastSynced)
+	err := db.DB().QueryRow(query, args...).Scan(&risorsa, &lastSynced)
 	if err == nil {
 		if !lastSynced.Valid {
 			return syncHintState{}, nil
@@ -97,6 +111,7 @@ func readSyncHintState(db *store.Store, resourceType string) (syncHintState, err
 		return syncHintState{
 			hasState:   true,
 			lastSynced: lastSynced.Time,
+			risorsa:    risorsa,
 		}, nil
 	}
 	if errors.Is(err, sql.ErrNoRows) || syncHintMissingTable(err) {

@@ -139,6 +139,8 @@ type iterReport struct {
 	// scheda; per una legge, che il `docno` non ce l'ha, è la ricerca per
 	// legislatura, numero e anno, che apre l'elenco dei suoi articoli.
 	Permalink string `json:"permalink,omitempty"`
+	// FeedRSS segue i passaggi futuri del ddl: solo `ddl iter`, vedi feedRSS.
+	FeedRSS string `json:"feed_rss,omitempty"`
 	// DdlOriginari sono i numeri dei disegni di legge da cui la legge nasce,
 	// popolati dalla sola `legge cronologia`. Il numero c'era già, ma dentro la
 	// frase `sede` dell'evento ddl_originario ("Disegno di legge n. 239"):
@@ -220,6 +222,7 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int, data s
 			report.Stralcio = s
 		}
 		evs := docIterEvents(doc)
+		report.FeedRSS = feedRSS(legisl, numero, data, recs, evs)
 		// L'Aula tiene una seduta per data, ma una seduta può stare su più
 		// giorni: le due letture della coppia seduta↔data si separano qui,
 		// vedi marcaEventiIncoerenti.
