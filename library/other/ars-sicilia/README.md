@@ -219,7 +219,8 @@ Tutti i comandi iniziano con `ars-sicilia-pp-cli`. Le opzioni di ciascuno si leg
 
 - **Conosci il numero dell'atto?** Usa `--numero`. Scritto come testo troveresti ogni atto che lo cita.
 - **`--testo "aree idonee"`** trova gli atti che contengono le due parole, anche lontane. **`--frase "aree idonee"`** le vuole vicine e in quell'ordine. Resoconti e lavori delle commissioni hanno solo `--testo`.
-- **Materie e deputati** vanno scritti come fa il portale. Gli elenchi: `ddl materie`, `ddl firmatari --legisl 18 --search Cracolici`. Il nome registrato può essere diverso da quello d'uso: Antonello Cracolici è «Cracolici Antonino».
+- **Materie e deputati** vanno scritti come fa il portale. Gli elenchi: `ddl materie`, `ddl firmatari --legisl 18 --search Cracolici`. Il nome registrato può essere diverso da quello d'uso: Antonello Cracolici è «Cracolici Antonino». Prima il cognome, poi il nome: al contrario non trova nulla.
+- **Una commissione** si indica con `SESTA`, `VI`, `6` o una parola del nome, per esempio `Salute`.
 - **I disegni di legge del Governo**: `ddl cerca --legisl 18 --firmatario Governativa`.
 - **Un periodo**: `--data 2026-01-01:2026-06-30`. È la data di presentazione dell'atto, non quella di approvazione. Le leggi si cercano solo per `--anno`.
 - **Togliere risultati fuori tema**: `--escludi amianto` scarta gli atti che contengono quella parola. Non c'è su resoconti e lavori delle commissioni.

@@ -25,7 +25,7 @@ func newNovelCommissioneDossierCmd(flags *rootFlags) *cobra.Command {
 		Use:   "dossier <codcom-o-nome>",
 		Short: "Vista completa di una commissione: convocazioni, sommari, pareri al Governo e DDL assegnati.",
 		Long: "Vista completa di una commissione: convocazioni, sommari, pareri al Governo e DDL assegnati.\n\n" +
-			"Accetta il codice 1-6, l'ordinale (PRIMA..SESTA) o un frammento della denominazione\n" +
+			"Accetta il codice 1-6, l'ordinale (PRIMA..SESTA o I..VI) o un frammento della denominazione\n" +
 			"d'archivio. Le commissioni speciali non hanno un codice: si raggiungono per\n" +
 			"denominazione, che non coincide con l'etichetta d'uso corrente (l'Antimafia è\n" +
 			"\"Commissione d'inchiesta e vigilanza sul fenomeno della mafia e della corruzione\n" +
@@ -58,7 +58,7 @@ func newNovelCommissioneDossierCmd(flags *rootFlags) *cobra.Command {
 // e il nome per l'ISIS dei pareri.
 //
 //	"6"                          -> /bd/ codcom=6            + pareri "SESTA"
-//	"SESTA"                      -> /bd/ codcom=6            + pareri "SESTA"
+//	"SESTA", "VI"                -> /bd/ codcom=6            + pareri "SESTA"
 //	"Servizi Sociali e Sanitari" -> /bd/ commissione=<arg>   + pareri <arg>
 //
 // Le prime due righe sono il fix: prima il termine grezzo andava a entrambi, e
@@ -67,29 +67,27 @@ func newNovelCommissioneDossierCmd(flags *rootFlags) *cobra.Command {
 // (zero pareri). Un nome libero funziona già su entrambi e passa invariato: è
 // anche l'unica via per le commissioni speciali, che non hanno un codice 1-6.
 func resolveDossierCommissione(arg string) (bdParams map[string]string, isisName string) {
-	if code := strings.TrimSpace(arg); commissioneOrdinale(code) != "" {
-		return map[string]string{"codcom": code}, commissioneOrdinale(code)
-	}
 	if code := commissioneCodice(arg); code != "" {
-		return map[string]string{"codcom": code}, strings.ToUpper(strings.TrimSpace(arg))
+		return map[string]string{"codcom": code}, commissioneOrdinale(code)
 	}
 	return map[string]string{"commissione": arg}, arg
 }
 
-// commissioneCodice è l'inversa di commissioneOrdinale: "SESTA" -> "6".
+// commissioneCodice è l'inversa di commissioneOrdinale: "SESTA" -> "6". Accetta
+// anche il romano ("VI") e il codice stesso.
 func commissioneCodice(name string) string {
 	switch strings.ToUpper(strings.TrimSpace(name)) {
-	case "PRIMA":
+	case "PRIMA", "I", "1":
 		return "1"
-	case "SECONDA":
+	case "SECONDA", "II", "2":
 		return "2"
-	case "TERZA":
+	case "TERZA", "III", "3":
 		return "3"
-	case "QUARTA":
+	case "QUARTA", "IV", "4":
 		return "4"
-	case "QUINTA":
+	case "QUINTA", "V", "5":
 		return "5"
-	case "SESTA":
+	case "SESTA", "VI", "6":
 		return "6"
 	}
 	return ""

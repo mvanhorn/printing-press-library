@@ -68,7 +68,7 @@ func newCommissioniSommariCmd(flags *rootFlags) *cobra.Command {
 	// solo il flag, e senza di esso l'unica ricerca sicura era irraggiungibile.
 	cmd.Flags().IntVar(&flagNumero, "numero", 0, "Numero della seduta di commissione (es. 270).")
 	cmd.Flags().StringVar(&flagCodcom, "codcom", "", "Codice commissione 1-6 (PRIMA..SESTA); in alternativa usa --commissione.")
-	cmd.Flags().StringVar(&flagCommis, "commissione", "", "Nome commissione.")
+	cmd.Flags().StringVar(&flagCommis, "commissione", "", "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio).")
 	cmd.Flags().StringVar(&flagData, "data", "", "Data seduta (YYYY-MM-DD; range con YYYY-MM-DD:YYYY-MM-DD).")
 	cmd.Flags().StringVar(&flagArgom, "argomento", "", "Argomento (free-text; stesso campo di --testo).")
 	cmd.Flags().StringVar(&flagTesto, "testo", "", "Ricerca testuale sul contenuto della seduta (campo full-text del backend /bd/).")

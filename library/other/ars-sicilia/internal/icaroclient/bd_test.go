@@ -250,6 +250,8 @@ func TestResolveCommissioneIDs(t *testing.T) {
 		{ID: "116", Name: "I - Affari Istituzionali", Legs: "18"},
 		{ID: "2", Name: "II - Bilancio e Programmazione", Legs: "13"},
 		{ID: "117", Name: "II - Bilancio", Legs: "18"},
+		{ID: "118", Name: "III - Attività Produttive", Legs: "18"},
+		{ID: "121", Name: "VI - Salute, Servizi Sociali e Sanitari", Legs: "18"},
 		{ID: "11", Name: "Antimafia", Legs: "18"},
 	}
 	cases := []struct {
@@ -261,8 +263,13 @@ func TestResolveCommissioneIDs(t *testing.T) {
 		{"2", "", "18", []string{"117"}},        // "II " non confonde con "I "
 		{"", "Bilancio", "18", []string{"117"}}, // nome, substring
 		{"", "Antimafia", "18", []string{"11"}}, // commissione speciale
-		{"", "inesistente", "18", []string{}},   // richiesto ma nessun match -> [] non nil
-		{"7", "", "18", []string{}},             // codcom fuori 1-6 -> []
+		{"", "SESTA", "18", []string{"121"}},
+		{"", "VI", "18", []string{"121"}}, // non "III - AttiVItà Produttive"
+		{"", "6", "18", []string{"121"}},
+		{"", "I", "18", []string{"116"}}, // non ogni nome che contiene una "i"
+		{"", "vi", "18", []string{"121"}},
+		{"", "inesistente", "18", []string{}}, // richiesto ma nessun match -> [] non nil
+		{"7", "", "18", []string{}},           // codcom fuori 1-6 -> []
 	}
 	for _, c := range cases {
 		got := resolveCommissioneIDs(opts, c.cod, c.com, c.legisl)

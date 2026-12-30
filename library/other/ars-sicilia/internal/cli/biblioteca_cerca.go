@@ -43,11 +43,11 @@ func newBibliotecaCercaCmd(flags *rootFlags) *cobra.Command {
 			})
 		},
 	}
-	cmd.Flags().StringVar(&flagAutore, "autore", "", "Autore (cognome nome).")
-	cmd.Flags().StringVar(&flagTitolo, "titolo", "", "Titolo dell'opera.")
-	cmd.Flags().StringVar(&flagSoggetto, "soggetto", "", "Soggetto/materia.")
+	cmd.Flags().StringVar(&flagAutore, "autore", "", "Autore: solo il cognome o «Cognome Nome».")
+	cmd.Flags().StringVar(&flagTitolo, "titolo", "", "Titolo dell'opera: le parole di seguito, come nel titolo (es. giorno della civetta).")
+	cmd.Flags().StringVar(&flagSoggetto, "soggetto", "", "Soggetto del catalogo: una parola, o più parole di seguito (es. Mafia).")
 	cmd.Flags().StringVar(&flagISBN, "isbn", "", "ISBN.")
-	cmd.Flags().StringVar(&flagDewey, "dewey", "", "Classificazione Dewey.")
+	cmd.Flags().StringVar(&flagDewey, "dewey", "", "Classificazione Dewey: il numero (es. 945).")
 	cmd.Flags().StringVar(&flagISIS, "isis-query", "", "Espressione ISIS grezza (escape hatch).")
 	cmd.Flags().IntVar(&flagLimit, "limit", 10, "Max risultati da scaricare.")
 	cmd.Flags().IntVar(&flagMaxPages, "max-pages", 0, "Pagine massime (0 = auto).")

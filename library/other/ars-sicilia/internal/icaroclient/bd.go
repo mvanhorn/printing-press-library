@@ -322,21 +322,23 @@ func resolveCommissioneIDs(opts []bdOption, codcom, commissione, legisl string) 
 	return nil
 }
 
-// romanFromOrdinalName traduce l'ordinale a lettere nel numero romano con cui il
-// <select> di /bd/ prefissa la denominazione: "SESTA" -> "VI".
+// romanFromOrdinalName traduce l'ordinale nel numero romano con cui il <select>
+// di /bd/ prefissa la denominazione: "SESTA", "VI" e "6" -> "VI". Il romano va
+// riconosciuto qui: cercato come frammento, "VI" aggancia "III - AttiVItà
+// Produttive" e restituisce i lavori di un'altra commissione.
 func romanFromOrdinalName(name string) string {
 	switch strings.ToUpper(strings.TrimSpace(name)) {
-	case "PRIMA":
+	case "PRIMA", "I", "1":
 		return "I"
-	case "SECONDA":
+	case "SECONDA", "II", "2":
 		return "II"
-	case "TERZA":
+	case "TERZA", "III", "3":
 		return "III"
-	case "QUARTA":
+	case "QUARTA", "IV", "4":
 		return "IV"
-	case "QUINTA":
+	case "QUINTA", "V", "5":
 		return "V"
-	case "SESTA":
+	case "SESTA", "VI", "6":
 		return "VI"
 	}
 	return ""

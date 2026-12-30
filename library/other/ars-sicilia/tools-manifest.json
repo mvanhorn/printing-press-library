@@ -29,19 +29,19 @@
           "name": "autore",
           "type": "string",
           "location": "query",
-          "description": "Autore (cognome nome)."
+          "description": "Autore: solo il cognome o «Cognome Nome»."
         },
         {
           "name": "titolo",
           "type": "string",
           "location": "query",
-          "description": "Titolo."
+          "description": "Titolo dell'opera: le parole di seguito, come nel titolo (es. giorno della civetta)."
         },
         {
           "name": "soggetto",
           "type": "string",
           "location": "query",
-          "description": "Soggetto/materia."
+          "description": "Soggetto del catalogo: una parola, o più parole di seguito (es. Mafia)."
         },
         {
           "name": "isbn",
@@ -53,7 +53,7 @@
           "name": "dewey",
           "type": "string",
           "location": "query",
-          "description": "Classificazione Dewey."
+          "description": "Classificazione Dewey: il numero (es. 945)."
         },
         {
           "name": "limit",
@@ -74,13 +74,13 @@
           "name": "titolo",
           "type": "string",
           "location": "query",
-          "description": "Titolo."
+          "description": "Titolo dell'opera: le parole di seguito, come nel titolo (es. giorno della civetta)."
         },
         {
           "name": "autore",
           "type": "string",
           "location": "query",
-          "description": "Autore."
+          "description": "Autore: solo il cognome o «Cognome Nome»."
         },
         {
           "name": "limit",
@@ -107,13 +107,13 @@
           "name": "codcom",
           "type": "string",
           "location": "query",
-          "description": "Codice numerico commissione."
+          "description": "Codice commissione 1-6 (I..VI)."
         },
         {
           "name": "commissione",
           "type": "string",
           "location": "query",
-          "description": "Nome commissione."
+          "description": "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio)."
         },
         {
           "name": "data",
@@ -146,13 +146,13 @@
           "name": "codcom",
           "type": "string",
           "location": "query",
-          "description": "Codice commissione."
+          "description": "Codice commissione 1-6 (I..VI)."
         },
         {
           "name": "commissione",
           "type": "string",
           "location": "query",
-          "description": "Nome commissione."
+          "description": "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio)."
         },
         {
           "name": "data",
@@ -209,13 +209,13 @@
           "name": "firmatario",
           "type": "string",
           "location": "query",
-          "description": "Nome o cognome del firmatario."
+          "description": "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari."
         },
         {
           "name": "materia",
           "type": "string",
           "location": "query",
-          "description": "Materia/settore."
+          "description": "Materia del ddl: una parola o una voce dell'elenco dato da ddl materie."
         },
         {
           "name": "testo",
@@ -277,7 +277,7 @@
           "name": "firmatario",
           "type": "string",
           "location": "query",
-          "description": "Firmatario."
+          "description": "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari."
         },
         {
           "name": "rubrica",
@@ -339,7 +339,7 @@
           "name": "firmatario",
           "type": "string",
           "location": "query",
-          "description": "Firmatario."
+          "description": "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari."
         },
         {
           "name": "rubrica",
@@ -463,7 +463,7 @@
           "name": "firmatario",
           "type": "string",
           "location": "query",
-          "description": "Firmatario."
+          "description": "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari."
         },
         {
           "name": "rubrica",
@@ -525,7 +525,7 @@
           "name": "firmatario",
           "type": "string",
           "location": "query",
-          "description": "Firmatario."
+          "description": "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari."
         },
         {
           "name": "rubrica",
@@ -587,7 +587,7 @@
           "name": "commissione",
           "type": "string",
           "location": "query",
-          "description": "Commissione competente."
+          "description": "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio)."
         },
         {
           "name": "oggetto",
@@ -661,7 +661,7 @@
           "name": "oratore",
           "type": "string",
           "location": "query",
-          "description": "Oratore."
+          "description": "Oratore: cognome o cognome e nome. Filtra le sedute in cui è intervenuto."
         },
         {
           "name": "argomento",
@@ -723,13 +723,13 @@
           "name": "firmatario",
           "type": "string",
           "location": "query",
-          "description": "Firmatario."
+          "description": "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari."
         },
         {
           "name": "commissione",
           "type": "string",
           "location": "query",
-          "description": "Commissione."
+          "description": "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio)."
         },
         {
           "name": "testo",
