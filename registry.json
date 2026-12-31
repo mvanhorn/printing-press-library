@@ -2540,7 +2540,7 @@
       "name": "ars-sicilia",
       "category": "other",
       "api": "ars-sicilia",
-      "description": "L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca",
+      "description": "Cerca e leggi gli atti dell'Assemblea Regionale Siciliana: disegni di legge, leggi, interrogazioni, mozioni, resoconti e lavori delle commissioni.",
       "homepage": "https://www.ars.sicilia.it",
       "search_terms": [
         "ars-sicilia",
@@ -25390,6 +25390,10 @@
         {
           "handle": "cathrynlavery",
           "name": "Cathryn Lavery"
+        },
+        {
+          "handle": "conorbronsdon",
+          "name": "Conor Bronsdon"
         }
       ],
       "mcp": {
