@@ -1848,6 +1848,11 @@ func normalizeParams(arc icaro.Archive, in map[string]string) map[string]string 
 			// --anno is qualified on DATPRE (presentation date) as a
 			// Jan-1..Dec-31 range. See archives.go's ddl.FieldMap["anno"].
 			v = yearToISISRange(v)
+		case k == "commissione":
+			// COMMIS holds the spelled-out ordinal: "VI" and "6" match nothing.
+			if code := commissioneCodice(v); code != "" {
+				v = commissioneOrdinale(code)
+			}
 		}
 		out[k] = v
 	}

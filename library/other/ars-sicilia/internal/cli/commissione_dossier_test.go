@@ -29,6 +29,12 @@ func TestResolveDossierCommissione(t *testing.T) {
 			wantISIS: "SESTA",
 		},
 		{
+			name:     "numero romano",
+			arg:      "VI",
+			wantBD:   map[string]string{"codcom": "6"},
+			wantISIS: "SESTA",
+		},
+		{
 			name:     "ordinale minuscolo",
 			arg:      "prima",
 			wantBD:   map[string]string{"codcom": "1"},

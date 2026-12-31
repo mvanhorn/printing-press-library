@@ -139,8 +139,8 @@ func isCobraUsageError(err error) bool {
 func newRootCmd(flags *rootFlags) *cobra.Command {
 	rootCmd := &cobra.Command{
 		Use:   "ars-sicilia-pp-cli",
-		Short: `Ars Sicilia CLI — L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca, sincronizza in locale e interroga tutti i 12 arch…`,
-		Long: `Ars Sicilia CLI — L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca, sincronizza in locale e interroga tutti i 12 arch…
+		Short: `Cerca e leggi gli atti dell'Assemblea Regionale Siciliana: disegni di legge, leggi, interrogazioni, mozioni, resoconti e lavori delle commissioni.`,
+		Long: `Cerca e leggi gli atti dell'Assemblea Regionale Siciliana: disegni di legge, leggi, interrogazioni, mozioni, resoconti e lavori delle commissioni.
 
 Highlights (not in the official API docs):
   • ddl iter   Ricostruisce la cronologia completa di un disegno di legge: presentazione, passaggio in commissione, lavori d'aula, eventuale promulgazione come legge regionale.

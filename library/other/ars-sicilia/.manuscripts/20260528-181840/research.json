@@ -179,7 +179,7 @@
   ],
   "narrative": {
     "display_name": "ARS Sicilia",
-    "headline": "L'unica CLI per il portale dell'Assemblea Regionale Siciliana: cerca, sincronizza in locale e interroga tutti i 12 archivi documentali con SQL, FTS e MCP.",
+    "headline": "Cerca e leggi gli atti dell'Assemblea Regionale Siciliana: disegni di legge, leggi, interrogazioni, mozioni, resoconti e lavori delle commissioni.",
     "value_prop": "Sostituisce le 12 maschere JSP del portale ufficiale con una CLI agent-native. Sync in SQLite locale per query SQL, ricerca full-text cross-archivio, e novel commands come `ddl iter` (timeline completa di un disegno di legge) e `deputato profilo` (tutta l'attività di un parlamentare in un'unica chiamata).",
     "auth_narrative": "Nessuna credenziale richiesta: il portale ARS è pubblico. La sessione `JSESSIONID` per la ricerca è gestita automaticamente in modo trasparente dal client.",
     "quickstart": [

@@ -10,7 +10,7 @@ import (
 func newBibliotecaCmd(flags *rootFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:         "biblioteca",
-		Short:       "Catalogo Bibliografico (archivio 205) e Opere Multimediali (205multimedia).",
+		Short:       "Catalogo della biblioteca (archivio 205): libri e opere multimediali.",
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE:        parentNoSubcommandRunE(flags),
 	}

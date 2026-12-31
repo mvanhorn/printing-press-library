@@ -83,6 +83,18 @@ func TestCommissioneOrdinale(t *testing.T) {
 	}
 }
 
+// "VI" e "6" non sono valori di COMMIS: passati grezzi danno zero risultati.
+func TestNormalizeParams_CommissioneOrdinale(t *testing.T) {
+	for _, slug := range []string{"pareri", "risoluzioni"} {
+		for in, want := range map[string]string{"VI": "SESTA", "6": "SESTA", "i": "PRIMA", "SESTA": "SESTA", "Bilancio": "Bilancio"} {
+			out := normalizeParams(*icaro.BySlug(slug), map[string]string{"commissione": in})
+			if out["commissione"] != want {
+				t.Errorf("%s: commissione %q = %q, want %q", slug, in, out["commissione"], want)
+			}
+		}
+	}
+}
+
 func TestNormalizeParams_DataAndCodcom(t *testing.T) {
 	arc := *icaro.BySlug("convocazioni")
 	out := normalizeParams(arc, map[string]string{

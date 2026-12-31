@@ -42,7 +42,7 @@ func newPareriCercaCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&flagLegisl, "legisl", 0, "Legislatura.")
-	cmd.Flags().StringVar(&flagCommissione, "commissione", "", "Commissione competente.")
+	cmd.Flags().StringVar(&flagCommissione, "commissione", "", "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio).")
 	cmd.Flags().StringVar(&flagOggetto, "oggetto", "", "Oggetto del parere (free-text).")
 	cmd.Flags().StringVar(&flagISIS, "isis-query", "", "Espressione ISIS grezza (escape hatch).")
 	cmd.Flags().IntVar(&flagLimit, "limit", 10, "Max risultati da scaricare.")

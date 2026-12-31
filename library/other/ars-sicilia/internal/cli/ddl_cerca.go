@@ -69,8 +69,8 @@ func newDdlCercaCmd(flags *rootFlags) *cobra.Command {
 	cmd.Flags().IntVar(&flagAnno, "anno", 0, "Anno di presentazione (qualificato su DATPRE come range 1 gen - 31 dic, non testo libero).")
 	cmd.Flags().StringVar(&flagData, "data", "", "Data di presentazione (YYYY-MM-DD; range con YYYY-MM-DD:YYYY-MM-DD). Stesso campo DATPRE di --anno, ma con estremi liberi: per un anno intero basta --anno.")
 	cmd.Flags().IntVar(&flagNumero, "numero", 0, "Numero del DDL (campo NUMDDL; per gli stralci è l'ID numerico interno, non la sigla \"N/A Stralcio\" — vedi il campo excerpt per la designazione ufficiale).")
-	cmd.Flags().StringVar(&flagFirmatario, "firmatario", "", "Nome o cognome del firmatario.")
-	cmd.Flags().StringVar(&flagMateria, "materia", "", "Materia/settore.")
+	cmd.Flags().StringVar(&flagFirmatario, "firmatario", "", "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari.")
+	cmd.Flags().StringVar(&flagMateria, "materia", "", "Materia del ddl: una parola o una voce dell'elenco dato da ddl materie.")
 	// Il testo del flag diceva «Stato dell'iter», e prometteva lo stato attuale.
 	// ITERST indicizza tutta la storia: il ddl 779 esce da --iter "Assegnato"
 	// pur essendo molto piu' avanti. Un elenco che sembra la fotografia di oggi

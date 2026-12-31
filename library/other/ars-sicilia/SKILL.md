@@ -73,7 +73,7 @@ Per cercare, leggere e collegare atti dell'Assemblea Regionale Siciliana (ARS): 
 | Chi cofirma di più? | `analytics --type ddl --group-by cofirme --legisl <L>` (~80 s) |
 | Non so quale comando | `which "<domanda>"` |
 
-Archivi con `cerca` e `get`: `ddl`, `leggi`, `interrogazioni`, `interpellanze`, `mozioni`, `odg`, `risoluzioni`, `pareri`, `resoconti`. Solo ricerca: `commissioni sommari`, `commissioni convocazioni`, `biblioteca cerca`, `biblioteca multimediali`.
+Archivi con `cerca` e `get`: `ddl`, `leggi`, `interrogazioni`, `interpellanze`, `mozioni`, `odg`, `risoluzioni`, `pareri`, `resoconti`. Solo ricerca: `commissioni sommari`, `commissioni convocazioni`, `biblioteca cerca`, `biblioteca multimediali` (CD, DVD, video, floppy, audio: 109 opere al 30/12/2026; fino alla versione 2026.12.3 restituiva anche i libri).
 
 Commissioni permanenti, codice per `--codcom` e ordinale per `--commissione`: 1 PRIMA Affari istituzionali, 2 SECONDA Bilancio, 3 TERZA Attività produttive, 4 QUARTA Ambiente, territorio e mobilità, 5 QUINTA Cultura, formazione e lavoro, 6 SESTA Salute, servizi sociali e sanitari.
 
@@ -89,9 +89,12 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 - **Ogni criterio è un flag**: i comandi `cerca` non prendono argomenti posizionali.
 - **Se conosci il numero usa `--numero`**, mai `--testo`: come testo aggancia ogni atto che lo cita.
 - **`--testo "a b"`** vuole le due parole ovunque nel documento; **`--frase "a b"`** le vuole vicine e in ordine. Se escono risultati fuori tema prova `--frase`. Su `resoconti`, `sommari` e `convocazioni` c'è solo `--testo`.
-- **Il nome di un deputato** va scritto come lo registra il portale, che può differire da quello d'uso: Antonello Cracolici è `Cracolici Antonino`. Prendilo da `ddl firmatari --legisl <L> --search "Cognome"` prima di `deputato profilo` o `--firmatario`; il solo cognome funziona ma mescola gli omonimi. «Nessun atto trovato» su un nome non verificato non vuol dire che non abbia fatto nulla.
+- **Il nome di un deputato** va scritto come lo registra il portale, che può differire da quello d'uso: Antonello Cracolici è `Cracolici Antonino`. Cognome prima del nome: `Antonino Cracolici` dà zero. Prendilo da `ddl firmatari --legisl <L> --search "Cognome"` prima di `deputato profilo` o `--firmatario`; il solo cognome funziona ma mescola gli omonimi. «Nessun atto trovato» su un nome non verificato non vuol dire che non abbia fatto nulla.
 - **I valori dei filtri si chiedono, non si indovinano**: uno inventato dà zero risultati, non un errore. `ddl materie`, `ddl firmatari --legisl <L> --search "Cognome"`, `ddl iniziative`. I ddl del Governo: `ddl cerca --firmatario Governativa`.
 - **`ddl cerca --iter "..."`** trova i ddl *passati* da quello stato, anche se ora sono oltre. Scrivi lo stato come lo scrive il portale (`"Approvato dall'Assemblea"`). Sui ddl recenti l'indice è in ritardo: controlla con `ddl iter`.
+- **`--commissione`**: `SESTA`, `VI`, `6` o una parola della denominazione. Fino alla versione 2026.12.3 i numeri romani davano un'altra commissione su `sommari` e `convocazioni`, e zero su `pareri` e `risoluzioni`: lì usa `SESTA`.
+- **`--rubrica`** (interrogazioni, interpellanze, mozioni, odg) è l'assessorato, non la materia: `Salute` trova, `Sanità` dà zero. Altri valori: `Infrastrutture`, `Territorio`, `Energia`, `Famiglia`, `Autonomie`, `Agricoltura`, `Istruzione`, `Economia`, `"Beni culturali"`.
+- **`--escludi <termine>`** scarta gli atti che lo contengono; non c'è su `resoconti`, `sommari` e `convocazioni`. **`--con-firmatari`** (solo `ddl`, interrogazioni, interpellanze, mozioni, odg, risoluzioni) dà tutti i firmatari di ogni riga, invece del primo: una richiesta in più per riga, quindi con un `--limit` basso.
 - **Date**: `--data AAAA-MM-GG` o `INIZIO:FINE` su quasi tutti gli archivi. `leggi` ha solo `--anno`; `pareri` e `biblioteca` nessuno dei due. Su `ddl` non usare insieme `--data` e `--anno`. Per ordinare usa `data_iso`.
 - **Sedute (`resoconti`, `sommari`, `convocazioni`)**: chiedi poche righe, perché il portale taglia le risposte grandi. Su `resoconti` e `sommari` parti da `--numero`, poi `--data` o `--anno`. Su `convocazioni` `--numero` non c'è: usa `--data`, `--anno` o la commissione.
 - **Hai la data di una seduta ma non il numero dell'atto?** `commissioni sommari --legisl <L> --data <giorno>` nomina gli atti discussi; poi `ddl iter`.

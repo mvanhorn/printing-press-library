@@ -58,8 +58,8 @@ func newRisoluzioniCercaCmd(flags *rootFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().IntVar(&flagLegisl, "legisl", 0, "Legislatura.")
-	cmd.Flags().StringVar(&flagFirmatario, "firmatario", "", "Firmatario.")
-	cmd.Flags().StringVar(&flagCommissione, "commissione", "", "Commissione.")
+	cmd.Flags().StringVar(&flagFirmatario, "firmatario", "", "Firmatario, come lo registra il portale: solo il cognome o «Cognome Nome» («Nome Cognome» non trova nulla). I nomi si cercano con ddl firmatari.")
+	cmd.Flags().StringVar(&flagCommissione, "commissione", "", "Commissione: PRIMA..SESTA, I..VI, 1-6 o una parola della denominazione (es. Bilancio).")
 	cmd.Flags().StringVar(&flagData, "data", "", "Data di presentazione (YYYY-MM-DD; range con YYYY-MM-DD:YYYY-MM-DD). Non esiste --anno su questo archivio: per un anno intero usa --data AAAA-01-01:AAAA-12-31.")
 	cmd.Flags().IntVar(&flagNumero, "numero", 0, "Numero dell'atto (campo NUMORD). Piu' preciso di --testo: cercare il numero come testo libero aggancia ogni documento che lo cita, e l'atto voluto puo' finire oltre il --limit.")
 	cmd.Flags().StringVar(&flagTesto, "testo", "", "Ricerca testuale.")

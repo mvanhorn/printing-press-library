@@ -213,15 +213,20 @@ Tutti i comandi iniziano con `ars-sicilia-pp-cli`. Le opzioni di ciascuno si leg
 | `pareri` | pareri chiesti dal Governo regionale | `pareri cerca` | `pareri get` |
 | `resoconti` | sedute d'aula | `resoconti cerca` | `resoconti get` |
 | `commissioni` | lavori delle commissioni | `commissioni sommari`, `commissioni convocazioni` | |
-| `biblioteca` | catalogo della biblioteca | `biblioteca cerca`, `biblioteca multimediali` | |
+| `biblioteca` | catalogo della biblioteca: libri e, con `multimediali`, CD, DVD, video, floppy e audio | `biblioteca cerca`, `biblioteca multimediali` | |
 
 ## Cercare bene
 
 - **Conosci il numero dell'atto?** Usa `--numero`. Scritto come testo troveresti ogni atto che lo cita.
-- **`--testo "aree idonee"`** trova gli atti che contengono le due parole, anche lontane. **`--frase "aree idonee"`** le vuole vicine e in quell'ordine.
-- **Materie e deputati** vanno scritti come fa il portale. Gli elenchi: `ddl materie`, `ddl firmatari --legisl 18 --search Cracolici`. Il nome registrato può essere diverso da quello d'uso: Antonello Cracolici è «Cracolici Antonino».
+- **`--testo "aree idonee"`** trova gli atti che contengono le due parole, anche lontane. **`--frase "aree idonee"`** le vuole vicine e in quell'ordine. Resoconti e lavori delle commissioni hanno solo `--testo`.
+- **Materie e deputati** vanno scritti come fa il portale. Gli elenchi: `ddl materie`, `ddl firmatari --legisl 18 --search Cracolici`. Il nome registrato può essere diverso da quello d'uso: Antonello Cracolici è «Cracolici Antonino». Prima il cognome, poi il nome: al contrario non trova nulla.
+- **Una commissione** si indica con `SESTA`, `VI`, `6` o una parola del nome, per esempio `Salute`.
 - **I disegni di legge del Governo**: `ddl cerca --legisl 18 --firmatario Governativa`.
 - **Un periodo**: `--data 2026-01-01:2026-06-30`. È la data di presentazione dell'atto, non quella di approvazione. Le leggi si cercano solo per `--anno`.
+- **Togliere risultati fuori tema**: `--escludi amianto` scarta gli atti che contengono quella parola. Non c'è su resoconti e lavori delle commissioni.
+- **Tutti i firmatari**: gli elenchi mostrano solo il primo. Con `--con-firmatari` ci sono tutti, ma è più lento perché apre ogni atto. Vale per disegni di legge, interrogazioni, interpellanze, mozioni, ordini del giorno e risoluzioni.
+- **Gli atti rivolti a un assessorato**: `interrogazioni cerca --legisl 18 --rubrica Salute`. Vale anche per interpellanze, mozioni e ordini del giorno. Si scrive il nome dell'assessorato: «Salute» trova, «Sanità» no.
+- **I disegni di legge passati da uno stato**: `ddl cerca --legisl 18 --iter "Approvato dall'Assemblea"`. Trova anche quelli che oggi sono più avanti: per lo stato attuale usa `ddl iter`.
 - **Ricerche avanzate**: la [guida alla sintassi del portale](docs/isis-query-syntax.md) spiega `--isis-query`.
 
 ## Citare la fonte
