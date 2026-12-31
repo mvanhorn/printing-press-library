@@ -17,7 +17,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var version = "2026.12.3"
+var version = "2026.12.4"
 
 type rootFlags struct {
 	asJSON        bool

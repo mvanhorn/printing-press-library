@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2026.12.4 - 2026-12-31
+
+- fix(ars-sicilia): committee by roman numeral, multimedia filter, plain catalog description (#2746).
+
 ## 2026.12.3 - 2026-12-30
 
 - fix(ars-sicilia): empty portal page is not an empty result, feed_rss in ddl iter, sync leaves the library catalogue out (#2739).
