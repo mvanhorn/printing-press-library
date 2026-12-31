@@ -2,17 +2,17 @@
   "schema_version": 1,
   "slug": "podcast-goat",
   "cli_name": "podcast-goat-pp-cli",
-  "version": "2026.12.1",
-  "released_at": "2026-12-10T10:01:21Z",
-  "source_commit": "854573484be22d83b46f3db91f429be1dbeedad6",
+  "version": "2026.12.2",
+  "released_at": "2026-12-31T09:51:54Z",
+  "source_commit": "52471e2408fe992908ab493087285f438c518232",
   "printing_press_version": "4.8.0",
   "run_id": "20260517-103310",
   "changes": [
     {
-      "title": "fix(cli): return every row from Store.List for a non-positive limit (media-and-entertainment)",
-      "pr": 2660,
-      "url": "https://github.com/mvanhorn/printing-press-library/pull/2660",
-      "commit": "854573484be22d83b46f3db91f429be1dbeedad6"
+      "title": "fix(podcast-goat): read WebVTT transcripts without hours or with numbered cues",
+      "pr": 2745,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2745",
+      "commit": "52471e2408fe992908ab493087285f438c518232"
     }
   ]
 }
