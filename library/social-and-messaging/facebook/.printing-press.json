@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-30T18:32:34.040438996Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "facebook",
+  "display_name": "Facebook",
+  "cli_name": "facebook-pp-cli",
+  "creator": {
+    "handle": "fellowship-dev",
+    "name": "fellowship-dev"
+  },
+  "owner": "fellowship-dev",
+  "printer": "fellowship-dev",
+  "printer_name": "fellowship-dev",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:4c93af5aca374ebb620c3dc098d3420187fb6fe38cf8def22ffe7599883b8586",
+  "run_id": "20261229-195500",
+  "category": "social-and-messaging",
+  "description": "Review group rules, posts and visible discussions",
+  "homepage": "https://www.facebook.com",
+  "mcp_binary": "facebook-pp-mcp",
+  "mcp_tool_count": 6,
+  "mcp_public_tool_count": 6,
+  "mcp_ready": "full",
+  "api_version": "0.2.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Digest",
+      "command": "digest",
+      "description": "Separate linked posts from cards without a permalink and deduplicate links for follow-up"
+    },
+    {
+      "name": "Questions",
+      "command": "questions",
+      "description": "Separate visible questions from other comments and preserve reply labels"
+    },
+    {
+      "name": "Restrictions",
+      "command": "restrictions",
+      "description": "Highlight promotion and contact restrictions alongside the full visible rules"
+    },
+    {
+      "name": "Requests",
+      "command": "requests",
+      "description": "Find requests for help and label the matching words"
+    },
+    {
+      "name": "Audience",
+      "command": "audience",
+      "description": "Compare public and private group discovery results and unknown visibility"
+    },
+    {
+      "name": "Recurring",
+      "command": "recurring",
+      "description": "Count recurring support topics across distinct linked posts"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Digest",
+      "command": "digest",
+      "description": "Separate linked posts from cards without a permalink and deduplicate links for follow-up"
+    },
+    {
+      "name": "Questions",
+      "command": "questions",
+      "description": "Separate visible questions from other comments and preserve reply labels"
+    },
+    {
+      "name": "Restrictions",
+      "command": "restrictions",
+      "description": "Highlight promotion and contact restrictions alongside the full visible rules"
+    },
+    {
+      "name": "Requests",
+      "command": "requests",
+      "description": "Find requests for help and label the matching words"
+    },
+    {
+      "name": "Audience",
+      "command": "audience",
+      "description": "Compare public and private group discovery results and unknown visibility"
+    },
+    {
+      "name": "Recurring",
+      "command": "recurring",
+      "description": "Count recurring support topics across distinct linked posts"
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 25,
+    "total": 25,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}

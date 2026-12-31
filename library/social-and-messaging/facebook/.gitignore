@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/facebook-pp-cli
+/facebook-pp-cli.exe
+/facebook-pp-mcp
+/facebook-pp-mcp.exe
+/bin/
+/build/
+/dist/

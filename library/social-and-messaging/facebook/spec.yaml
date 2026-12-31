@@ -1,0 +1,12 @@
+name: "facebook"
+printer: "fellowship-dev"
+printer_name: "fellowship-dev"
+version: "0.2.0"
+description: "Review group rules, posts and visible discussions in signed-in Chrome. Read only."
+category: "social-and-messaging"
+base_url: "https://www.facebook.com"
+auth: {"type": "none"}
+resources: {"groups": {"data_source_strategy": "live", "description": "Read Facebook groups", "endpoints": {"find": {"method": "GET", "path": "/groups/find", "description": "Find groups matching a topic and return their names and group links", "params": [{"name": "query", "type": "string", "required": true, "description": "Search terms", "example": "wordpress"}]}, "info": {"method": "GET", "path": "/groups/info", "description": "Read the group description and visible rules", "params": [{"name": "group", "type": "string", "required": true, "description": "Group slug or ID", "example": "wpnontech"}]}, "feed": {"method": "GET", "path": "/groups/feed", "description": "Read recent group posts with available links", "params": [{"name": "group", "type": "string", "required": true, "description": "Group slug or ID", "example": "wpbeginnershelp"}]}}}, "posts": {"data_source_strategy": "live", "description": "Read Facebook posts", "endpoints": {"find": {"method": "GET", "path": "/posts/find", "description": "Search recent posts by topic and preserve cards without a direct link", "params": [{"name": "query", "type": "string", "required": true, "description": "Search terms", "example": "wordpress"}]}, "thread": {"method": "GET", "path": "/posts/thread", "description": "Read a post and its visible comments, including replies Facebook has expanded", "params": [{"name": "post", "type": "string", "required": true, "description": "Group/post ID or Facebook permalink", "example": "wpbeginnershelp/29796644726619126"}]}}}, "watchlist": {"description": "WordPress discovery index of names and links only", "data_source_strategy": "live", "endpoints": {"list": {"method": "GET", "path": "/watchlist/list", "description": "List WordPress search titles and links for local indexing", "params": []}}}}
+cache: {"enabled": true}
+learn: {"disabled": true}
+mcp: {"transport": ["stdio"]}

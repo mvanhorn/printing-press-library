@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "facebook-pp-mcp",
+  "display_name": "Facebook",
+  "version": "0.2.0",
+  "description": "Review group rules, posts and visible discussions",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/facebook-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/facebook-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

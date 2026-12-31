@@ -1,0 +1,215 @@
+{
+  "api_name": "facebook",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "Facebook website",
+      "url": "https://www.facebook.com",
+      "language": "",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [
+    "Separate linked posts from cards without a permalink and deduplicate links for follow-up"
+  ],
+  "patterns": [
+    "Read visible English page labels from an isolated tab. Empty results require a positive signal."
+  ],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-29T19:44:00-03:00",
+  "novel_features": [
+    {
+      "name": "Digest",
+      "command": "digest",
+      "description": "Separate linked posts from cards without a permalink and deduplicate links for follow-up",
+      "rationale": "The browser mixes these results in one list.",
+      "example": "facebook-pp-cli digest --json",
+      "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
+      "group": "Review results"
+    },
+    {
+      "name": "Questions",
+      "command": "questions",
+      "description": "Separate visible questions from other comments and preserve reply labels",
+      "rationale": "Separate visible questions from other comments and preserve reply labels",
+      "example": "facebook-pp-cli questions --post wpbeginnershelp/29796644726619126 --json",
+      "why_it_matters": "Separate visible questions from other comments and preserve reply labels",
+      "group": "Review results"
+    },
+    {
+      "name": "Restrictions",
+      "command": "restrictions",
+      "description": "Highlight promotion and contact restrictions alongside the full visible rules",
+      "rationale": "Highlight promotion and contact restrictions alongside the full visible rules",
+      "example": "facebook-pp-cli restrictions --group wpnontech --json",
+      "why_it_matters": "Highlight promotion and contact restrictions alongside the full visible rules",
+      "group": "Review results"
+    },
+    {
+      "name": "Requests",
+      "command": "requests",
+      "description": "Find requests for help and label the matching words",
+      "rationale": "Find requests for help and label the matching words",
+      "example": "facebook-pp-cli requests --query wordpress --json",
+      "why_it_matters": "Find requests for help and label the matching words",
+      "group": "Review results"
+    },
+    {
+      "name": "Audience",
+      "command": "audience",
+      "description": "Compare public and private group discovery results and unknown visibility",
+      "rationale": "Compare public and private group discovery results and unknown visibility",
+      "example": "facebook-pp-cli audience --query wordpress --json",
+      "why_it_matters": "Compare public and private group discovery results and unknown visibility",
+      "group": "Review results"
+    },
+    {
+      "name": "Recurring",
+      "command": "recurring",
+      "description": "Count recurring support topics across distinct linked posts",
+      "rationale": "Count recurring support topics across distinct linked posts",
+      "example": "facebook-pp-cli recurring --group wpbeginnershelp --json",
+      "why_it_matters": "Count recurring support topics across distinct linked posts",
+      "group": "Review results"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Digest",
+      "command": "digest",
+      "description": "Separate linked posts from cards without a permalink and deduplicate links for follow-up",
+      "rationale": "The browser mixes these results in one list.",
+      "example": "facebook-pp-cli digest --json",
+      "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
+      "group": "Review results"
+    },
+    {
+      "name": "Questions",
+      "command": "questions",
+      "description": "Separate visible questions from other comments and preserve reply labels",
+      "rationale": "Separate visible questions from other comments and preserve reply labels",
+      "example": "facebook-pp-cli questions --post wpbeginnershelp/29796644726619126 --json",
+      "why_it_matters": "Separate visible questions from other comments and preserve reply labels",
+      "group": "Review results"
+    },
+    {
+      "name": "Restrictions",
+      "command": "restrictions",
+      "description": "Highlight promotion and contact restrictions alongside the full visible rules",
+      "rationale": "Highlight promotion and contact restrictions alongside the full visible rules",
+      "example": "facebook-pp-cli restrictions --group wpnontech --json",
+      "why_it_matters": "Highlight promotion and contact restrictions alongside the full visible rules",
+      "group": "Review results"
+    },
+    {
+      "name": "Requests",
+      "command": "requests",
+      "description": "Find requests for help and label the matching words",
+      "rationale": "Find requests for help and label the matching words",
+      "example": "facebook-pp-cli requests --query wordpress --json",
+      "why_it_matters": "Find requests for help and label the matching words",
+      "group": "Review results"
+    },
+    {
+      "name": "Audience",
+      "command": "audience",
+      "description": "Compare public and private group discovery results and unknown visibility",
+      "rationale": "Compare public and private group discovery results and unknown visibility",
+      "example": "facebook-pp-cli audience --query wordpress --json",
+      "why_it_matters": "Compare public and private group discovery results and unknown visibility",
+      "group": "Review results"
+    },
+    {
+      "name": "Recurring",
+      "command": "recurring",
+      "description": "Count recurring support topics across distinct linked posts",
+      "rationale": "Count recurring support topics across distinct linked posts",
+      "example": "facebook-pp-cli recurring --group wpbeginnershelp --json",
+      "why_it_matters": "Count recurring support topics across distinct linked posts",
+      "group": "Review results"
+    }
+  ],
+  "narrative": {
+    "display_name": "Facebook",
+    "headline": "Review group rules, posts and visible discussions",
+    "value_prop": "Separate linked posts from cards without a permalink and deduplicate links for follow-up",
+    "auth_narrative": "Requires Node.js 24.2+ and a dedicated Chrome signed in to Facebook in English on loopback port 9223. No API token. Stop at verification prompts.",
+    "quickstart": [
+      {
+        "command": "facebook-pp-cli groups find --query wordpress --json",
+        "comment": "Find groups matching a topic and return their names and group links"
+      },
+      {
+        "command": "facebook-pp-cli groups get --group wpnontech --json",
+        "comment": "Read the group description and visible rules"
+      },
+      {
+        "command": "facebook-pp-cli groups feed --group wpbeginnershelp --json",
+        "comment": "Read recent group posts with available links"
+      },
+      {
+        "command": "facebook-pp-cli posts find --query wordpress --json",
+        "comment": "Search recent posts by topic and preserve cards without a direct link"
+      },
+      {
+        "command": "facebook-pp-cli posts thread --post wpbeginnershelp/29796644726619126 --json",
+        "comment": "Read a post and its visible comments, including replies Facebook has expanded"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Page could not be verified",
+        "fix": "Inspect the dedicated browser for a sign-in prompt or changed page labels."
+      }
+    ],
+    "when_to_use": "Review group rules, posts and visible discussions.",
+    "anti_triggers": [
+      "Sending, posting, joining or spending."
+    ],
+    "recipes": [
+      {
+        "title": "Digest",
+        "command": "facebook-pp-cli digest --json",
+        "explanation": "Separate linked posts from cards without a permalink and deduplicate links for follow-up"
+      },
+      {
+        "title": "Questions",
+        "command": "facebook-pp-cli questions --post wpbeginnershelp/29796644726619126 --json",
+        "explanation": "Separate visible questions from other comments and preserve reply labels"
+      },
+      {
+        "title": "Restrictions",
+        "command": "facebook-pp-cli restrictions --group wpnontech --json",
+        "explanation": "Highlight promotion and contact restrictions alongside the full visible rules"
+      },
+      {
+        "title": "Requests",
+        "command": "facebook-pp-cli requests --query wordpress --json",
+        "explanation": "Find requests for help and label the matching words"
+      },
+      {
+        "title": "Audience",
+        "command": "facebook-pp-cli audience --query wordpress --json",
+        "explanation": "Compare public and private group discovery results and unknown visibility"
+      },
+      {
+        "title": "Recurring",
+        "command": "facebook-pp-cli recurring --group wpbeginnershelp --json",
+        "explanation": "Count recurring support topics across distinct linked posts"
+      }
+    ],
+    "trigger_phrases": [
+      "Find groups matching a topic and return their names and group links",
+      "Read the group description and visible rules",
+      "Read recent group posts with available links",
+      "Search recent posts by topic and preserve cards without a direct link",
+      "Read a post and its visible comments, including replies Facebook has expanded"
+    ]
+  },
+  "homepage": "https://www.facebook.com"
+}
