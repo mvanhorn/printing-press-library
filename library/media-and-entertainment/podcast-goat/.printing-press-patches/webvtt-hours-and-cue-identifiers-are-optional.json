@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "webvtt-hours-and-cue-identifiers-are-optional",
+  "applied_at": "2026-12-30",
+  "base_run_id": "20260517-103310",
+  "base_printing_press_version": "4.8.0",
+  "summary": "RSS feeds publish WebVTT transcripts whose timings may leave out the hours and whose cues may start with an identifier line; the parser must accept both and keep identifiers out of the spoken text.",
+  "reason": "Both are valid WebVTT and appear in ordinary files: Whisper leaves out the hours for audio under an hour, which returned an empty transcript with no error, and feeds that number their cues got the next cue's number added to each segment.",
+  "files": [
+    "internal/source/rss/rss.go",
+    "internal/source/rss/rss_test.go"
+  ],
+  "validated_outcome": "TestParseVTT covers both forms with LF and CRLF line endings, and spoken lines that contain only a number."
+}

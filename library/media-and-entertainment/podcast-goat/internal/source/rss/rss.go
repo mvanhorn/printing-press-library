@@ -203,7 +203,8 @@ func parseByMIME(body, mime string) ([]transcript.Segment, error) {
 	return parsePlain(body), nil
 }
 
-var vttTimeRE = regexp.MustCompile(`(?m)^(\d{1,2}):(\d{2}):(\d{2})\.\d{3}\s+-->`)
+// WebVTT makes the hours optional.
+var vttTimeRE = regexp.MustCompile(`(?m)^(?:(\d{1,2}):)?(\d{2}):(\d{2})\.\d{3}\s+-->`)
 var srtTimeRE = regexp.MustCompile(`(?m)^(\d{1,2}):(\d{2}):(\d{2}),\d{3}\s+-->`)
 var stripTagRE = regexp.MustCompile(`<[^>]+>`)
 
@@ -219,7 +220,8 @@ func parseVTT(s string) []transcript.Segment {
 		}
 		buf = buf[:0]
 	}
-	for _, raw := range lines {
+	afterBlank := false
+	for i, raw := range lines {
 		ln := strings.TrimRight(raw, "\r")
 		if strings.HasPrefix(ln, "WEBVTT") || strings.HasPrefix(ln, "NOTE") {
 			continue
@@ -230,9 +232,17 @@ func parseVTT(s string) []transcript.Segment {
 			mn, _ := strconv.Atoi(m[2])
 			sec, _ := strconv.Atoi(m[3])
 			curTS = h*3600 + mn*60 + sec
+			afterBlank = false
 			continue
 		}
 		if ln == "" {
+			afterBlank = true
+			continue
+		}
+		// A line between a blank line and a timing line is the cue's identifier, not speech.
+		isCueID := afterBlank && i+1 < len(lines) && vttTimeRE.MatchString(lines[i+1])
+		afterBlank = false
+		if isCueID {
 			continue
 		}
 		clean := strings.TrimSpace(stripTagRE.ReplaceAllString(ln, ""))
