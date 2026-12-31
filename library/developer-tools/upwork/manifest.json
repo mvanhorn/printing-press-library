@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "upwork-pp-mcp",
+  "display_name": "Upwork",
+  "version": "0.2.0",
+  "description": "Compare new jobs, proposal activity, Connects and invitations",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/upwork-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/upwork-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

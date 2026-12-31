@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/upwork-pp-cli
+/upwork-pp-cli.exe
+/upwork-pp-mcp
+/upwork-pp-mcp.exe
+/bin/
+/build/
+/dist/

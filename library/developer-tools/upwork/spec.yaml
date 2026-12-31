@@ -1,0 +1,12 @@
+name: "upwork"
+printer: "fellowship-dev"
+printer_name: "fellowship-dev"
+version: "0.2.0"
+description: "Compare new jobs, proposal activity, Connects and invitations in signed-in Chrome. Read only."
+category: "developer-tools"
+base_url: "https://www.upwork.com"
+auth: {"type": "none"}
+resources: {"listings": {"data_source_strategy": "live", "description": "Read Upwork listings", "endpoints": {"find": {"method": "GET", "path": "/listings/find", "description": "Search recent jobs with buyer and proposal details", "params": [{"name": "query", "type": "string", "required": true, "description": "Search terms", "example": "wordpress"}]}, "detail": {"method": "GET", "path": "/listings/detail", "description": "Inspect one job, its buyer, activity and proposal cost", "params": [{"name": "id", "type": "string", "required": true, "description": "Numeric job ID or Upwork job URL", "example": "~022138013448138754940"}]}}}, "invitations": {"data_source_strategy": "live", "description": "Read Upwork invitations", "endpoints": {"feed": {"method": "GET", "path": "/invitations/feed", "description": "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox", "params": []}}}, "watchlist": {"description": "WordPress discovery index of names and links only", "data_source_strategy": "live", "endpoints": {"list": {"method": "GET", "path": "/watchlist/list", "description": "List WordPress search titles and links for local indexing", "params": []}}}}
+cache: {"enabled": true}
+learn: {"disabled": true}
+mcp: {"transport": ["stdio"]}

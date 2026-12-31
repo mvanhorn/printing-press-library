@@ -1,0 +1,205 @@
+{
+  "api_name": "upwork",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "Upwork website",
+      "url": "https://www.upwork.com",
+      "language": "",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [
+    "Rank jobs by the upper end of their proposal range and separate unknown competition"
+  ],
+  "patterns": [
+    "Read visible English page labels from an isolated tab. Empty results require a positive signal."
+  ],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-29T19:44:00-03:00",
+  "novel_features": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition",
+      "rationale": "The browser mixes these results in one list.",
+      "example": "upwork-pp-cli shortlist --json",
+      "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
+      "group": "Review results"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence",
+      "rationale": "Separate verified payments, unverified buyers and missing evidence",
+      "example": "upwork-pp-cli verification --query wordpress --json",
+      "why_it_matters": "Separate verified payments, unverified buyers and missing evidence",
+      "group": "Review results"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets",
+      "rationale": "Split hourly and fixed price jobs without mixing their budgets",
+      "example": "upwork-pp-cli contracts --query wordpress --json",
+      "why_it_matters": "Split hourly and fixed price jobs without mixing their budgets",
+      "group": "Review results"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling",
+      "rationale": "Compare proposal bands and report the median bounded ceiling",
+      "example": "upwork-pp-cli competition --query wordpress --json",
+      "why_it_matters": "Compare proposal bands and report the median bounded ceiling",
+      "group": "Review results"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing",
+      "rationale": "Identify maintenance work and show the exact signals in each listing",
+      "example": "upwork-pp-cli repairs --query wordpress --json",
+      "why_it_matters": "Identify maintenance work and show the exact signals in each listing",
+      "group": "Review results"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying",
+      "rationale": "Calculate the Connects shortfall for a job without applying",
+      "example": "upwork-pp-cli connects --id ~022138013448138754940 --json",
+      "why_it_matters": "Calculate the Connects shortfall for a job without applying",
+      "group": "Review results"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition",
+      "rationale": "The browser mixes these results in one list.",
+      "example": "upwork-pp-cli shortlist --json",
+      "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
+      "group": "Review results"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence",
+      "rationale": "Separate verified payments, unverified buyers and missing evidence",
+      "example": "upwork-pp-cli verification --query wordpress --json",
+      "why_it_matters": "Separate verified payments, unverified buyers and missing evidence",
+      "group": "Review results"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets",
+      "rationale": "Split hourly and fixed price jobs without mixing their budgets",
+      "example": "upwork-pp-cli contracts --query wordpress --json",
+      "why_it_matters": "Split hourly and fixed price jobs without mixing their budgets",
+      "group": "Review results"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling",
+      "rationale": "Compare proposal bands and report the median bounded ceiling",
+      "example": "upwork-pp-cli competition --query wordpress --json",
+      "why_it_matters": "Compare proposal bands and report the median bounded ceiling",
+      "group": "Review results"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing",
+      "rationale": "Identify maintenance work and show the exact signals in each listing",
+      "example": "upwork-pp-cli repairs --query wordpress --json",
+      "why_it_matters": "Identify maintenance work and show the exact signals in each listing",
+      "group": "Review results"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying",
+      "rationale": "Calculate the Connects shortfall for a job without applying",
+      "example": "upwork-pp-cli connects --id ~022138013448138754940 --json",
+      "why_it_matters": "Calculate the Connects shortfall for a job without applying",
+      "group": "Review results"
+    }
+  ],
+  "narrative": {
+    "display_name": "Upwork",
+    "headline": "Compare new jobs, proposal activity, Connects and invitations",
+    "value_prop": "Rank jobs by the upper end of their proposal range and separate unknown competition",
+    "auth_narrative": "Requires Node.js 24.2+ and a dedicated Chrome signed in to Upwork in English on loopback port 9223. No API token. Stop at verification prompts.",
+    "quickstart": [
+      {
+        "command": "upwork-pp-cli listings find --query wordpress --json",
+        "comment": "Search recent jobs with buyer and proposal details"
+      },
+      {
+        "command": "upwork-pp-cli listings detail --id ~022138013448138754940 --json",
+        "comment": "Inspect one job, its buyer, activity and proposal cost"
+      },
+      {
+        "command": "upwork-pp-cli invitations --json",
+        "comment": "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Page could not be verified",
+        "fix": "Inspect the dedicated browser for a sign-in prompt or changed page labels."
+      }
+    ],
+    "when_to_use": "Compare new jobs, proposal activity, Connects and invitations.",
+    "anti_triggers": [
+      "Sending, posting, joining or spending."
+    ],
+    "recipes": [
+      {
+        "title": "Shortlist",
+        "command": "upwork-pp-cli shortlist --json",
+        "explanation": "Rank jobs by the upper end of their proposal range and separate unknown competition"
+      },
+      {
+        "title": "Verification",
+        "command": "upwork-pp-cli verification --query wordpress --json",
+        "explanation": "Separate verified payments, unverified buyers and missing evidence"
+      },
+      {
+        "title": "Contracts",
+        "command": "upwork-pp-cli contracts --query wordpress --json",
+        "explanation": "Split hourly and fixed price jobs without mixing their budgets"
+      },
+      {
+        "title": "Competition",
+        "command": "upwork-pp-cli competition --query wordpress --json",
+        "explanation": "Compare proposal bands and report the median bounded ceiling"
+      },
+      {
+        "title": "Repairs",
+        "command": "upwork-pp-cli repairs --query wordpress --json",
+        "explanation": "Identify maintenance work and show the exact signals in each listing"
+      },
+      {
+        "title": "Connects",
+        "command": "upwork-pp-cli connects --id ~022138013448138754940 --json",
+        "explanation": "Calculate the Connects shortfall for a job without applying"
+      }
+    ],
+    "trigger_phrases": [
+      "Search recent jobs with buyer and proposal details",
+      "Inspect one job, its buyer, activity and proposal cost",
+      "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox"
+    ]
+  },
+  "homepage": "https://www.upwork.com"
+}
