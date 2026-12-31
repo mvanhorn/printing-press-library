@@ -5,7 +5,7 @@
 apify-pp-cli is the operator CLI for the Apify platform — agent-native JSON across every endpoint, plus a layer of features built on top of a local store that the official CLI, SDKs, and MCP can't reach: cross-Actor full-text search (`search`), novel-only runs (`run --only-new`), per-run cost ledger (`cost report`), and templated newsletter digests (`digest`).
 
 Created by [@kjmagnan1s](https://github.com/kjmagnan1s) (Kevin Magnan).
-Contributors: [@kriptoburak](https://github.com/kriptoburak) (Burak Bayır), [@johnisanerd](https://github.com/johnisanerd) (John Cole), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery).
+Contributors: [@kriptoburak](https://github.com/kriptoburak) (Burak Bayır), [@johnisanerd](https://github.com/johnisanerd) (John Cole), [@cathrynlavery](https://github.com/cathrynlavery) (Cathryn Lavery), [@khadinakbarlabs](https://github.com/khadinakbarlabs) (Khadin Akbar).
 
 ## Install
 
@@ -178,7 +178,7 @@ These capabilities aren't available in any other tool for this API.
   _Reach for this when you need 'what's new since last run' across recurring scrapes for a newsletter or alert workflow._
 
   ```bash
-  apify-pp run trudax/reddit-scraper --input @sub-list.json --only-new --format markdown
+  apify-pp run khadinakbar/reddit-posts-comments-scraper --input @sub-list.json --only-new --format markdown
   ```
 - **`search items`** — Full-text search across every cached dataset from every Actor, normalized into a common schema.
 

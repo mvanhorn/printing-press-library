@@ -13,8 +13,8 @@
 //	  - name: daily-reddit-aisubs
 //	    cron: "0 6 * * *"
 //	    timezone: America/Chicago
-//	    actor: trudax/reddit-scraper
-//	    input: { subreddits: ["LocalLLaMA","ClaudeAI"], maxItems: 100 }
+//	    actor: khadinakbar/reddit-posts-comments-scraper
+//	    input: { subredditUrls: ["LocalLLaMA","ClaudeAI"], maxPosts: 100 }
 //	    enabled: true
 package cli
 

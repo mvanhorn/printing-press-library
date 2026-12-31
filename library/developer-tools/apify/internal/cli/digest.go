@@ -80,7 +80,7 @@ Examples:
   apify-pp-cli digest --topic AI --since 24h
   apify-pp-cli digest --topic "vision pro" --since 7d --template tiktok-script
   apify-pp-cli digest --offline --topic AI --since 30d --limit 10
-  apify-pp-cli digest --topic agent --actors trudax/reddit-scraper --since 7d --json
+  apify-pp-cli digest --topic agent --actors khadinakbar/reddit-posts-comments-scraper --since 7d --json
 `, "\n"),
 		Example: strings.Trim(`
   apify-pp-cli digest --topic AI --since 24h --template default

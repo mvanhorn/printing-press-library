@@ -1,0 +1,7 @@
+actor: khadinakbar/x-twitter-search-scraper
+title: [text]
+url: [tweetUrl]
+body: [text]
+author: [authorUsername, authorName]
+published_at: [createdAt]
+engagement: [likeCount, retweetCount, replyCount]
