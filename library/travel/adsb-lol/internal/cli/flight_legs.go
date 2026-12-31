@@ -47,7 +47,7 @@ Costs one request.`, "\n"),
 				return usageErr(fmt.Errorf("--gap must be a positive duration like 10m, got %q", gapStr))
 			}
 			if len(args) > 0 || !(dryRunOK(flags) && requiredInputWaived()) {
-				if len(args) == 0 || !isHexID(strings.TrimPrefix(strings.TrimSpace(args[0]), "~")) {
+				if len(args) == 0 || !isHexID(strings.TrimSpace(args[0])) {
 					_ = cmd.Usage()
 					return usageErr(fmt.Errorf("a 6-digit ICAO hex address is required, e.g. a03235 (use 'whois' to resolve a registration)"))
 				}

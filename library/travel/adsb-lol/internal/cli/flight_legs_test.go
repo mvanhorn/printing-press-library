@@ -59,6 +59,7 @@ func TestNovelFlightLegsBehaviorAndValidationBeforeDryRun(t *testing.T) {
 	// Invalid hex and invalid --gap must fail before --dry-run.
 	for _, args := range [][]string{
 		{"flight-legs", "not-hex", "--dry-run", "--no-learn"},
+		{"flight-legs", "~2a1b3c", "--dry-run", "--no-learn"},
 		{"flight-legs", "a03235", "--gap", "0s", "--dry-run", "--no-learn"},
 	} {
 		bad := RootCmd()
