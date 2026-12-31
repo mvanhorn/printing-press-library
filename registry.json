@@ -25368,9 +25368,9 @@
       "path": "library/media-and-entertainment/podcast-goat",
       "release": {
         "cli_name": "podcast-goat-pp-cli",
-        "version": "2026.12.1",
-        "released_at": "2026-12-10T10:01:21Z",
-        "source_commit": "e8cc18b0de384a41b6cd6cff3966cb641cad1ad6"
+        "version": "2026.12.2",
+        "released_at": "2026-12-31T09:51:54Z",
+        "source_commit": "5683a815d897b56dca6d9d33abfd271d8b991d14"
       },
       "printer": "mvanhorn",
       "printer_name": "Matt Van Horn",
