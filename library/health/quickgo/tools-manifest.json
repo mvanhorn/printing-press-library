@@ -1,0 +1,1169 @@
+{
+  "api_name": "quickgo",
+  "base_url": "https://www.ebi.ac.uk/QuickGO/services",
+  "description": "Gene Ontology terms, annotations, and gene products from EMBL-EBI QuickGO, with name-resolved gene function profiles and term hygiene checks.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "ae_relations",
+      "description": "Set of available relations, and their relationship to each other. We only display relations that are flagged true for the display_for_curators subset in gorel.obo (plus our synthesized root relation) see video https://youtu.be/wUtw8vCv-M8. Returns the AeRelationsResponse.",
+      "method": "GET",
+      "path": "/ontology/ae/relations",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "ae_validate",
+      "description": "whether a given extension is valid or not, and, if not, why not. Required: goTermId, candidate. Returns the AeValidateResponse.",
+      "method": "GET",
+      "path": "/ontology/ae/{goTermId}/validate/{candidate}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "goTermId",
+          "type": "string",
+          "location": "path",
+          "description": "Go term on which you are trying to create extension. e-g GO:0032270",
+          "required": true
+        },
+        {
+          "name": "candidate",
+          "type": "string",
+          "location": "path",
+          "description": "Annotation extension you are trying for create for specific go term. e-g occurs_in(CL:0000235),has_output(UniProtKB:O95477)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "annotation_coterms",
+      "description": "Terms that co-occur with a GO term in annotations. Required: id. Optional: source, limit (default: 25), similarityThreshold. Returns the AnnotationCotermsResponse.",
+      "method": "GET",
+      "path": "/annotation/coterms/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "GO term ID, e.g. GO:0006915",
+          "required": true
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "location": "query",
+          "description": "Annotation source used for co-occurrence: ALL or MANUAL"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum co-occurring terms to return"
+        },
+        {
+          "name": "similarityThreshold",
+          "type": "float",
+          "location": "query",
+          "description": "Minimum similarity ratio"
+        }
+      ]
+    },
+    {
+      "name": "annotation_search",
+      "description": "Search GO annotations by gene product, GO term, evidence, taxon and more. Optional: geneProductId, goId, goUsage (plus 17 more). Returns the AnnotationSearchResponse.",
+      "method": "GET",
+      "path": "/annotation/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "geneProductId",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated gene product IDs, e.g. P04637 or UniProtKB:P04637"
+        },
+        {
+          "name": "goId",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated GO term IDs, e.g. GO:0006915"
+        },
+        {
+          "name": "goUsage",
+          "type": "string",
+          "location": "query",
+          "description": "How goId is matched: exact, descendants, or slim"
+        },
+        {
+          "name": "goUsageRelationships",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated relationships for descendants/slim, e.g. is_a,part_of,occurs_in"
+        },
+        {
+          "name": "aspect",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated GO aspects"
+        },
+        {
+          "name": "evidenceCode",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ECO evidence code IDs, e.g. ECO:0000269"
+        },
+        {
+          "name": "evidenceCodeUsage",
+          "type": "string",
+          "location": "query",
+          "description": "How evidenceCode is matched: exact or descendants"
+        },
+        {
+          "name": "evidenceCodeUsageRelationships",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated relationships for evidence descendants"
+        },
+        {
+          "name": "taxonId",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated NCBI taxon IDs, e.g. 9606"
+        },
+        {
+          "name": "taxonUsage",
+          "type": "string",
+          "location": "query",
+          "description": "How taxonId is matched: exact or descendants"
+        },
+        {
+          "name": "qualifier",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated qualifiers, e.g. enables,involved_in,located_in"
+        },
+        {
+          "name": "reference",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated references, e.g. PMID or GO_REF:0000002"
+        },
+        {
+          "name": "assignedBy",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated annotating databases, e.g. UniProt,MGI"
+        },
+        {
+          "name": "extension",
+          "type": "string",
+          "location": "query",
+          "description": "Annotation extension filter"
+        },
+        {
+          "name": "geneProductType",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated gene product types: protein, miRNA, complex"
+        },
+        {
+          "name": "geneProductSubset",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated subsets, e.g. Swiss-Prot,TrEMBL"
+        },
+        {
+          "name": "targetSet",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated target sets, e.g. KRUK,BHF-UCL"
+        },
+        {
+          "name": "withFrom",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated with/from database identifiers"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Results per page [0-200]"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Results page"
+        }
+      ]
+    },
+    {
+      "name": "annotation_stats",
+      "description": "Annotation statistics (counts by reference, GO term, evidence, taxon, assignedBy) for a filter. Optional: geneProductId, goId, goUsage (plus 15 more). Returns the AnnotationStatsResponse.",
+      "method": "GET",
+      "path": "/annotation/stats",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "geneProductId",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated gene product IDs, e.g. P04637 or UniProtKB:P04637"
+        },
+        {
+          "name": "goId",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated GO term IDs, e.g. GO:0006915"
+        },
+        {
+          "name": "goUsage",
+          "type": "string",
+          "location": "query",
+          "description": "How goId is matched: exact, descendants, or slim"
+        },
+        {
+          "name": "goUsageRelationships",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated relationships for descendants/slim, e.g. is_a,part_of,occurs_in"
+        },
+        {
+          "name": "aspect",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated GO aspects"
+        },
+        {
+          "name": "evidenceCode",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ECO evidence code IDs, e.g. ECO:0000269"
+        },
+        {
+          "name": "evidenceCodeUsage",
+          "type": "string",
+          "location": "query",
+          "description": "How evidenceCode is matched: exact or descendants"
+        },
+        {
+          "name": "evidenceCodeUsageRelationships",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated relationships for evidence descendants"
+        },
+        {
+          "name": "taxonId",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated NCBI taxon IDs, e.g. 9606"
+        },
+        {
+          "name": "taxonUsage",
+          "type": "string",
+          "location": "query",
+          "description": "How taxonId is matched: exact or descendants"
+        },
+        {
+          "name": "qualifier",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated qualifiers, e.g. enables,involved_in,located_in"
+        },
+        {
+          "name": "reference",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated references, e.g. PMID or GO_REF:0000002"
+        },
+        {
+          "name": "assignedBy",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated annotating databases, e.g. UniProt,MGI"
+        },
+        {
+          "name": "extension",
+          "type": "string",
+          "location": "query",
+          "description": "Annotation extension filter"
+        },
+        {
+          "name": "geneProductType",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated gene product types: protein, miRNA, complex"
+        },
+        {
+          "name": "geneProductSubset",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated subsets, e.g. Swiss-Prot,TrEMBL"
+        },
+        {
+          "name": "targetSet",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated target sets, e.g. KRUK,BHF-UCL"
+        },
+        {
+          "name": "withFrom",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated with/from database identifiers"
+        }
+      ]
+    },
+    {
+      "name": "eco_ancestors",
+      "description": "Retrieves the ancestors of specified ECO terms. Required: ids. Optional: relations. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/ancestors",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology relationships"
+        }
+      ]
+    },
+    {
+      "name": "eco_chart-coords",
+      "description": "Retrieves coordinate information about terms within the PNG chart from the chart sub-resource. Required: ids. Optional: base64, showKey, showIds (plus 5 more). Returns the GraphImageLayout.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/chart/coords",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        },
+        {
+          "name": "base64",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to encode the image as base64"
+        },
+        {
+          "name": "showKey",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the key for the ancestor graph"
+        },
+        {
+          "name": "showIds",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the GO IDs for the ancestor graph"
+        },
+        {
+          "name": "termBoxWidth",
+          "type": "int",
+          "location": "query",
+          "description": "Term box width in pixels"
+        },
+        {
+          "name": "termBoxHeight",
+          "type": "int",
+          "location": "query",
+          "description": "Term box height in pixels"
+        },
+        {
+          "name": "showSlimColours",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the slim set a term appears in"
+        },
+        {
+          "name": "showChildren",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the children of terms"
+        },
+        {
+          "name": "fontSize",
+          "type": "int",
+          "location": "query",
+          "description": "Text font size in pixels"
+        }
+      ]
+    },
+    {
+      "name": "eco_children",
+      "description": "Retrieves the children of specified ECO terms. Required: ids. Returns the QueryResultObominimum.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/children",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_complete",
+      "description": "Get complete information about a (CSV) list of terms based on their ids. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/complete",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_constraints",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, taxonConstraints, blacklist. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/constraints",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_descendants",
+      "description": "Retrieves the descendants of specified ECO terms. Required: ids. Optional: relations. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/descendants",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology relationships"
+        }
+      ]
+    },
+    {
+      "name": "eco_graph",
+      "description": "Fetches a sub-graph of the ontology. Required: startIds. Optional: stopIds, relations. Returns the QueryResultAncestorGraphEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/graph",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "startIds",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated term IDs specifying the beginning of the sub-graph",
+          "required": true
+        },
+        {
+          "name": "stopIds",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated term IDs specifying the end of the sub-graph"
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated relationships over which the graph will navigate"
+        }
+      ]
+    },
+    {
+      "name": "eco_guidelines",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, comment, annotationGuidelines. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/guidelines",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_history",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, history. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/history",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_list",
+      "description": "Get information on all terms and page through the results. Optional: page (default: 1). Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "The results page to retrieve"
+        }
+      ]
+    },
+    {
+      "name": "eco_paths",
+      "description": "Retrieves the paths between two specified sets of ECO terms. Each path is formed from a list of (term, relationship, term) triples. Required: ids, toIds. Optional: relations. Returns the QueryResultListOntologyRelationship.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/paths/{toIds}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated source term IDs",
+          "required": true
+        },
+        {
+          "name": "toIds",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated target term IDs",
+          "required": true
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology relationships"
+        }
+      ]
+    },
+    {
+      "name": "eco_search",
+      "description": "If possible, response fields include: id, name, isObsolete, aspect (for GO). Required: query. Optional: limit (default: 25), page (default: 1). Returns the QueryResultOboterm.",
+      "method": "GET",
+      "path": "/ontology/eco/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Some value to search for in the ontology",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results per page [1-600]"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "The results page to retrieve"
+        }
+      ]
+    },
+    {
+      "name": "eco_secondary-ids",
+      "description": "Get secondary ids for given (CSV) list of ids. Response Term list have primary and list of secondary ids (if exists) irrespective of input id (which can be primary or secondary). Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/secondaryids",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs - can be primary or secondary id. Any id is of the an invalid format: response returns 400",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_terms",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, ancestors, synonyms, comment, aspect (for GO) and usage. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_xontology-relations",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, comment, xRelations. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/xontologyrelations",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "eco_xrefs",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, comment, xRefs. Required: ids. Returns the QueryResultEcoterm.",
+      "method": "GET",
+      "path": "/ontology/eco/terms/{ids}/xrefs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "geneproduct_get",
+      "description": "Retrieves details about a list of gene product IDs specified in CSV format. Required: ids. Returns the QueryResultGeneProduct.",
+      "method": "GET",
+      "path": "/geneproduct/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "ids",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "geneproduct_search",
+      "description": "Searches the gene product data-set for a specified value. Required: query. Optional: taxonId, page, limit (plus 3 more). Returns the QueryResultGeneProduct.",
+      "method": "GET",
+      "path": "/geneproduct/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "taxonId",
+          "type": "array",
+          "location": "query",
+          "description": "Filters the results of the main query based on values chosen from the taxonomy identifier field"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number of the result set to display."
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results per page."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The query used to filter the gene products",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Filters the results of the main query based on a value chosen from the type field"
+        },
+        {
+          "name": "dbSubset",
+          "type": "string",
+          "location": "query",
+          "description": "Filters the results of the main query based on a value chosen from the dbSubset field"
+        },
+        {
+          "name": "proteome",
+          "type": "string",
+          "location": "query",
+          "description": "Filters the results of the main query based on a value chosen from the proteome field. Proteins with a proteome 'gcrpCan' (Gene Centric Reference Proteome Canonical) are part of a subset of proteomes that have been selected either manually or algorithmically according to a number of criteria to provide a broad UniProtKB, as well as the proteomes of well-studied model organisms and other species of interest for biomedical research. Proteins with a proteome of 'complete' are part of a proteome. A proteome is the set of protein sequences that can be derived by translation of all protein coding genes of a completely sequenced genome, including alternative products such as splice variants for those species in which these may occur. If a gene product is in a reference proteome it is always part of a complete proteome protein. A proteome with 'gcrpIso' (Gene Centric Reference Proteome ISO form) will get isoform entries."
+        }
+      ]
+    },
+    {
+      "name": "go_about",
+      "description": "Get meta-data information about the gene ontology service. Returns the About.",
+      "method": "GET",
+      "path": "/ontology/go/about",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "go_ancestors",
+      "description": "Retrieves the ancestors of specified GO terms. Required: ids. Optional: relations. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/ancestors",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology relationships"
+        }
+      ]
+    },
+    {
+      "name": "go_chart-coords",
+      "description": "Retrieves coordinate information about terms within the PNG chart from the chart sub-resource. Required: ids. Optional: base64, showKey, showIds (plus 5 more). Returns the GraphImageLayout.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/chart/coords",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        },
+        {
+          "name": "base64",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to encode the image as base64"
+        },
+        {
+          "name": "showKey",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the key for the ancestor graph"
+        },
+        {
+          "name": "showIds",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the GO IDs for the ancestor graph"
+        },
+        {
+          "name": "termBoxWidth",
+          "type": "int",
+          "location": "query",
+          "description": "Term box width in pixels"
+        },
+        {
+          "name": "termBoxHeight",
+          "type": "int",
+          "location": "query",
+          "description": "Term box height in pixels"
+        },
+        {
+          "name": "showSlimColours",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the slim set a term appears in"
+        },
+        {
+          "name": "showChildren",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether or not to show the children of terms"
+        },
+        {
+          "name": "fontSize",
+          "type": "int",
+          "location": "query",
+          "description": "Text font size in pixels"
+        }
+      ]
+    },
+    {
+      "name": "go_children",
+      "description": "Retrieves the children of specified GO terms. Required: ids. Returns the QueryResultObominimum.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/children",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_complete",
+      "description": "Get complete information about a (CSV) list of terms based on their ids. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/complete",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_constraints",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, taxonConstraints, blacklist. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/constraints",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_descendants",
+      "description": "Retrieves the descendants of specified GO terms. Required: ids. Optional: relations. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/descendants",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology relationships"
+        }
+      ]
+    },
+    {
+      "name": "go_graph",
+      "description": "Fetches a sub-graph of the ontology. Required: startIds. Optional: stopIds, relations. Returns the QueryResultAncestorGraphGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/graph",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "startIds",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated term IDs specifying the beginning of the sub-graph",
+          "required": true
+        },
+        {
+          "name": "stopIds",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated term IDs specifying the end of the sub-graph"
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated relationships over which the graph will navigate"
+        }
+      ]
+    },
+    {
+      "name": "go_guidelines",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, comment, annotationGuidelines. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/guidelines",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_history",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, history. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/history",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_list",
+      "description": "Get information on all terms and page through the results. Optional: page (default: 1). Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "The results page to retrieve"
+        }
+      ]
+    },
+    {
+      "name": "go_paths",
+      "description": "Retrieves the paths between two specified sets of GO terms. Each path is formed from a list of (term, relationship, term) triples. Required: ids, toIds. Optional: relations. Returns the QueryResultListOntologyRelationship.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/paths/{toIds}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated source term IDs",
+          "required": true
+        },
+        {
+          "name": "toIds",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated target term IDs",
+          "required": true
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated ontology relationships"
+        }
+      ]
+    },
+    {
+      "name": "go_search",
+      "description": "If possible, response fields include: id, name, isObsolete, aspect (for GO). Required: query. Optional: limit (default: 25), page (default: 1). Returns the QueryResultOboterm.",
+      "method": "GET",
+      "path": "/ontology/go/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Some value to search for in the ontology",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results per page [1-600]"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "The results page to retrieve"
+        }
+      ]
+    },
+    {
+      "name": "go_secondary-ids",
+      "description": "Get secondary ids for given (CSV) list of ids. Response Term list have primary and list of secondary ids (if exists) irrespective of input id (which can be primary or secondary). Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/secondaryids",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs - can be primary or secondary id. Any id is of the an invalid format: response returns 400",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_slim",
+      "description": "Gets slimming information for the provided slim-set, where the slims can be reached only via the provided relationships. Required: slimsToIds. Optional: slimsFromIds, relations. Returns the QueryResultSlimTerm.",
+      "method": "GET",
+      "path": "/ontology/go/slim",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "slimsToIds",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated term IDs forming the 'slim-set'",
+          "required": true
+        },
+        {
+          "name": "slimsFromIds",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated term IDs from which slimming information is applied."
+        },
+        {
+          "name": "relations",
+          "type": "string",
+          "location": "query",
+          "description": "The relationships over which the slimming information is computed"
+        }
+      ]
+    },
+    {
+      "name": "go_terms",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, ancestors, synonyms, comment, aspect (for GO) and usage. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_xontology-relations",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, comment, xRelations. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/xontologyrelations",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "go_xrefs",
+      "description": "If possible, response fields include: id, isObsolete, name, definition, comment, xRefs. Required: ids. Returns the QueryResultGoterm.",
+      "method": "GET",
+      "path": "/ontology/go/terms/{ids}/xrefs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "path",
+          "description": "Comma-separated term IDs",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Gene function profile",
+      "command": "gene profile",
+      "description": "See every GO annotation for one or many genes, with term names filled in, one row per gene, term and qualifier, sorted by aspect."
+    },
+    {
+      "name": "Obsolete and secondary ID check",
+      "command": "term check",
+      "description": "Find obsolete or secondary GO IDs in a term list and get the replacement IDs."
+    },
+    {
+      "name": "Term lineage tree",
+      "command": "term lineage",
+      "description": "List a term's named ancestors from the root down with depth, or only the ancestors two terms share."
+    },
+    {
+      "name": "Distinct genes for a term",
+      "command": "term genes",
+      "description": "List the distinct reviewed genes annotated to a GO term and its descendants in a taxon, ranked by annotation count."
+    },
+    {
+      "name": "Shared terms across a gene set",
+      "command": "gene shared",
+      "description": "Rank the directly annotated GO terms shared by at least N genes in a set (counts only, no enrichment statistics)."
+    },
+    {
+      "name": "Evidence mix",
+      "command": "gene evidence",
+      "description": "Count experimental, author, curator, electronic and unclassified annotations per gene."
+    },
+    {
+      "name": "Slim summary",
+      "command": "gene slim",
+      "description": "Count each gene's annotations against the generic GO slim."
+    }
+  ]
+}

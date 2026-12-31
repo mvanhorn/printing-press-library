@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "id": "quickgo-pageinfo-export-sync-cursor",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021704-83581d00",
+  "base_printing_press_version": "4.36.2",
+  "summary": "export, sync, single-page list metadata, and novel annotation paging all honor QuickGO's pageInfo{current,total,resultsPerPage} so last pages stop cleanly and never advertise or request page total+1.",
+  "reason": "QuickGO rejects requests past pageInfo.total with HTTP 400, and /ontology/{go,eco}/terms accept no limit parameter and serve 25 items per page. Without pageInfo awareness, export/sync requested a phantom page after the last page, sync misread pageInfo.total as row count, and single-page list responses without a limit param reported has_more: true on their final page.",
+  "files": [
+    "internal/cli/resource_paths.go",
+    "internal/cli/export.go",
+    "internal/cli/tail.go",
+    "internal/cli/sync.go",
+    "internal/cli/pagecursor.go",
+    "internal/cli/helpers.go",
+    "internal/cli/quickgo_novel.go",
+    "internal/cli/quickgo_regression_test.go"
+  ],
+  "markers": [
+    "pageInfoResultsPerPage",
+    "syncPageInfo"
+  ],
+  "validated_outcome": "Fake-server behavior tests verify export go/eco/annotation, sync go/eco (full final page, real 25-per-page size, and --max-pages cap), go/eco list --page N last-page metadata, and qgAnnotations all stop at pageInfo.current == pageInfo.total without requesting page+1."
+}
