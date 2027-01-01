@@ -18,3 +18,5 @@ On 2027-01-01 from 19:17 to 19:18 Chile time (UTC−03:00), the embedded reader 
 | `search wordpress --data-source local --db "$DB" --json` | 3 matches with Node unavailable. All 3 were in the temporary index. |
 
 The [Press live matrix](live-cases.json) lists each command, check type and outcome from a separate full run. The [acceptance marker](phase5-acceptance.json) identifies the tested source. Skips are unverified. The [research notes](../research/research.json) document page routes, extracted fields and known limitations.
+
+The matrix field `omitted_write_probes` refers only to absent `error_path_real` checks. Other checks for those commands ran and are listed individually.

@@ -15,11 +15,11 @@
     }
   ],
   "gaps": [
-    "Website gap: search shows proposal ranges on each card. The CLI ranks the returned jobs by range ceiling and lists unknown or open-ended ranges separately.",
+    "Search shows proposal ranges on individual cards. Shortlist sorts matches within the limit by ceiling and separates over-limit and unknown or open-ended rows.",
     "Limitation: each search reads only the job cards rendered on the first results page. There is no pagination, so counts describe that page and not the market.",
     "Limitation: live results cover one signed-in account, English labels and the query wordpress. Results change between checks. Other languages and account types were not tested.",
     "Limitation: selectors and labels are undocumented Upwork page details. Job header and terms use section positions, so a layout change could mislabel them without an error.",
-    "Test limits. Populated invitation cards and a missing cost have fixture coverage. The live run did not exercise an empty search, a missing cost or authentication challenges.",
+    "Invitation card parsing is covered by fixtures. The live check confirms only that an array was returned. Missing job cost has fixture coverage. Empty search and authentication challenges were not exercised live.",
     "Limitation: payment, billing and repair reports match words in page text. A repair keyword is a reason to read the job, not proof of its scope."
   ],
   "patterns": [
@@ -48,7 +48,7 @@
       "name": "Shortlist",
       "command": "shortlist",
       "description": "Rank jobs by the upper end of their proposal range and separate unknown competition",
-      "rationale": "Search cards give proposal activity as a range, not a count. The report ranks by the upper end and keeps labels without one in a separate list.",
+      "rationale": "Search cards show proposal ranges. Sort only matches within the limit by upper bound. Keep over-limit rows in page order and report unknown or open-ended ranges separately.",
       "example": "upwork-pp-cli shortlist --json",
       "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
       "group": "Review results"
@@ -104,7 +104,7 @@
       "name": "Shortlist",
       "command": "shortlist",
       "description": "Rank jobs by the upper end of their proposal range and separate unknown competition",
-      "rationale": "Search cards give proposal activity as a range, not a count. The report ranks by the upper end and keeps labels without one in a separate list.",
+      "rationale": "Search cards show proposal ranges. Sort only matches within the limit by upper bound. Keep over-limit rows in page order and report unknown or open-ended ranges separately.",
       "example": "upwork-pp-cli shortlist --json",
       "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
       "group": "Review results"
