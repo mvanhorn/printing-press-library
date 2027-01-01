@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "aviationweather-novel-briefing-commands",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-043647-746c7694",
+  "base_printing_press_version": "4.36.2",
+  "summary": "brief, taf-window, crosswind, categories, alternates and trend are hand-built live commands over shared AWC decoding helpers (flexible numeric/string fields, VRB wind, single or multi-polygon advisories, FAA flight-category thresholds). Crosswind leaves components null for missing or variable wind and recommends a runway only for a fixed direction; taf-window reports each element's own extreme; brief measures PIREP cross-track distance to route segments; inputs are validated before --dry-run.",
+  "reason": "AWC returns mixed string/number fields and several geometry shapes; the novel commands join METAR, TAF, airport and advisory data that no single endpoint provides.",
+  "files": [
+    "internal/cli/alternates.go",
+    "internal/cli/awc_common.go",
+    "internal/cli/awc_common_test.go",
+    "internal/cli/awc_review_test.go",
+    "internal/cli/brief.go",
+    "internal/cli/categories.go",
+    "internal/cli/crosswind.go",
+    "internal/cli/taf_window.go",
+    "internal/cli/trend.go"
+  ],
+  "validated_outcome": "go test -race passes; all six commands pass the live dogfood happy path."
+}

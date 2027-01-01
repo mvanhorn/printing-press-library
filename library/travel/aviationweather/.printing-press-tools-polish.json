@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T13:36:53.365797Z",
+  "cli_dir": "\u003ccli-dir\u003e/aviationweather-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T13:27:22.360663Z"
+  }
+}
