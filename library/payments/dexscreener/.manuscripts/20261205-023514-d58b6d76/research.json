@@ -1,0 +1,211 @@
+{
+  "api_name": "dexscreener",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "dexscreener-mcp-server",
+      "url": "https://github.com/opensvm/dexscreener-mcp-server",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "mcp-dexscreener",
+      "url": "https://github.com/janswist/mcp-dexscreener",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 17,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T10:40:44Z",
+  "novel_features": [
+    {
+      "name": "Canonical pool resolver",
+      "command": "best-pool",
+      "description": "Find the deepest pool for a token and see how far other pools' prices drift from it.",
+      "rationale": "Ranks every pool for a token by liquidity with a quote filter, which no wrapper does.",
+      "example": "dexscreener-pp-cli best-pool solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+      "why_it_matters": "Reach for this when you need one trustworthy price or pool for a token instead of a dust pool.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Multi-token price board",
+      "command": "price",
+      "description": "Price a list of tokens in one table; up to 10 tokens are priced from their deepest pool.",
+      "rationale": "Reads every pool per token for short lists and batches longer lists 30 addresses per request within the rate limit.",
+      "example": "dexscreener-pp-cli price solana So11111111111111111111111111111111111111112,JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+      "why_it_matters": "Use it for a watchlist or portfolio price check without writing batching code.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Filtered live pair screener",
+      "command": "screen",
+      "description": "Search pairs and keep only those above liquidity, volume, age or buy-ratio thresholds.",
+      "rationale": "The search endpoint has no filters or sorting; the CLI applies them client-side.",
+      "example": "dexscreener-pp-cli screen WETH --min-liquidity 100000 --sort volume --agent",
+      "why_it_matters": "Use it to cut a noisy search down to tradeable pairs.",
+      "group": "Discovery"
+    },
+    {
+      "name": "Promoted-launch radar",
+      "command": "fresh",
+      "description": "See boosted, profiled, takeover and advertised tokens with their liquidity, age and momentum.",
+      "rationale": "Joins four address-only feeds with batched market data lookups.",
+      "example": "dexscreener-pp-cli fresh --chain solana --min-liquidity 10000 --agent",
+      "why_it_matters": "Use it to triage what DEX Screener is surfacing right now.",
+      "group": "Discovery"
+    },
+    {
+      "name": "Token due-diligence sheet",
+      "command": "vet",
+      "description": "Get red flags and paid-promotion history for one token in one command.",
+      "rationale": "Combines pool data and paid orders into threshold-based flags.",
+      "example": "dexscreener-pp-cli vet solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+      "why_it_matters": "Use it before buying, listing or writing about a token.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Snapshot history with diff",
+      "command": "snapshot",
+      "description": "Record pair state locally and see what changed since the last snapshot.",
+      "rationale": "The API has no history endpoints; snapshots live in local SQLite.",
+      "example": "dexscreener-pp-cli snapshot solana HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF --diff --agent",
+      "why_it_matters": "Use it on a schedule to see price and liquidity moves for pairs you hold.",
+      "group": "Local history"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Canonical pool resolver",
+      "command": "best-pool",
+      "description": "Find the deepest pool for a token and see how far other pools' prices drift from it.",
+      "rationale": "Ranks every pool for a token by liquidity with a quote filter, which no wrapper does.",
+      "example": "dexscreener-pp-cli best-pool solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+      "why_it_matters": "Reach for this when you need one trustworthy price or pool for a token instead of a dust pool.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Multi-token price board",
+      "command": "price",
+      "description": "Price a list of tokens in one table; up to 10 tokens are priced from their deepest pool.",
+      "rationale": "Reads every pool per token for short lists and batches longer lists 30 addresses per request within the rate limit.",
+      "example": "dexscreener-pp-cli price solana So11111111111111111111111111111111111111112,JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+      "why_it_matters": "Use it for a watchlist or portfolio price check without writing batching code.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Filtered live pair screener",
+      "command": "screen",
+      "description": "Search pairs and keep only those above liquidity, volume, age or buy-ratio thresholds.",
+      "rationale": "The search endpoint has no filters or sorting; the CLI applies them client-side.",
+      "example": "dexscreener-pp-cli screen WETH --min-liquidity 100000 --sort volume --agent",
+      "why_it_matters": "Use it to cut a noisy search down to tradeable pairs.",
+      "group": "Discovery"
+    },
+    {
+      "name": "Promoted-launch radar",
+      "command": "fresh",
+      "description": "See boosted, profiled, takeover and advertised tokens with their liquidity, age and momentum.",
+      "rationale": "Joins four address-only feeds with batched market data lookups.",
+      "example": "dexscreener-pp-cli fresh --chain solana --min-liquidity 10000 --agent",
+      "why_it_matters": "Use it to triage what DEX Screener is surfacing right now.",
+      "group": "Discovery"
+    },
+    {
+      "name": "Token due-diligence sheet",
+      "command": "vet",
+      "description": "Get red flags and paid-promotion history for one token in one command.",
+      "rationale": "Combines pool data and paid orders into threshold-based flags.",
+      "example": "dexscreener-pp-cli vet solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+      "why_it_matters": "Use it before buying, listing or writing about a token.",
+      "group": "Market answers in one call"
+    },
+    {
+      "name": "Snapshot history with diff",
+      "command": "snapshot",
+      "description": "Record pair state locally and see what changed since the last snapshot.",
+      "rationale": "The API has no history endpoints; snapshots live in local SQLite.",
+      "example": "dexscreener-pp-cli snapshot solana HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF --diff --agent",
+      "why_it_matters": "Use it on a schedule to see price and liquidity moves for pairs you hold.",
+      "group": "Local history"
+    }
+  ],
+  "narrative": {
+    "display_name": "DEX Screener",
+    "headline": "DEX Screener pairs, tokens, boosts and takeovers from the terminal, with best-pool pricing, red-flag checks and local snapshot history.",
+    "value_prop": "Every public DEX Screener endpoint as a read-only command, paced to one request per second, inside the documented 60 and 300 requests-per-minute limits. On top: best-pool picks the deepest pool for a token, price boards many tokens at once, fresh enriches the promoted-token feeds, vet flags paid promotion and thin liquidity, and snapshot keeps local history.",
+    "quickstart": [
+      {
+        "command": "dexscreener-pp-cli doctor --dry-run",
+        "comment": "Check the CLI is installed; no key needed"
+      },
+      {
+        "command": "dexscreener-pp-cli screen WETH --min-liquidity 100000",
+        "comment": "Find liquid WETH pairs"
+      },
+      {
+        "command": "dexscreener-pp-cli best-pool solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "comment": "Pick the deepest pool for JUP"
+      },
+      {
+        "command": "dexscreener-pp-cli vet solana JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "comment": "Red flags and paid promotion for one token"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 429 Too Many Requests",
+        "fix": "The CLI paces every request to 1 per second (60/min, inside both documented limits) by default; wait a minute, or lower --rate-limit if you raised it."
+      },
+      {
+        "symptom": "Empty result for a pair address",
+        "fix": "Check the chain id (solana, ethereum, base, bsc) matches the address; use token-pairs for token addresses."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent or trader needs live DEX pair data: prices, liquidity, volume, pools for a token, promoted tokens, or paid-promotion checks. It needs no key and is read-only.",
+    "anti_triggers": [
+      "Placing trades or swaps",
+      "Historical OHLCV candles",
+      "Centralized exchange prices"
+    ],
+    "recipes": [
+      {
+        "title": "Narrow screen output to a few fields",
+        "command": "dexscreener-pp-cli screen WETH --agent --select pairs.chainId,pairs.pairAddress,pairs.priceUsd,pairs.liquidityUsd",
+        "explanation": "Search responses are large; select only the fields you need."
+      },
+      {
+        "title": "Price a watchlist",
+        "command": "dexscreener-pp-cli price solana So11111111111111111111111111111111111111112,JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN --agent",
+        "explanation": "Each token priced from its deepest pool."
+      },
+      {
+        "title": "Triage promoted tokens",
+        "command": "dexscreener-pp-cli fresh --chain solana --min-liquidity 10000 --agent",
+        "explanation": "Boosts, profiles, takeovers and ads with market data."
+      }
+    ],
+    "trigger_phrases": [
+      "price of this token on dexscreener",
+      "find the best pool for this token",
+      "is this token paying for promotion",
+      "use dexscreener",
+      "run dexscreener-pp-cli",
+      "screen dexscreener pairs by liquidity",
+      "what tokens is dexscreener promoting",
+      "track this pair over time"
+    ]
+  },
+  "homepage": "https://dexscreener.com"
+}

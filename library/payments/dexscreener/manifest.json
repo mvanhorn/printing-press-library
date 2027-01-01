@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "dexscreener-pp-mcp",
+  "display_name": "DEX Screener",
+  "version": "1.0.0",
+  "description": "DEX Screener pairs, tokens, boosts and takeovers from the terminal, with best-pool pricing, red-flag checks and local snapshot history.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/dexscreener-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/dexscreener-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
