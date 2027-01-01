@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "monarch-kg-novel-commands",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035516-4d1f8680",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Hand-written knowledge-graph commands differential, dossier, explain-match, gene-panel and crosswalk plus their shared helpers and tests.",
+  "reason": "The generated surface wraps single endpoints; these commands compose semsim search/compare, association tables, autocomplete, annotate and SSSOM mappings into clinician and curator workflows. A regen must keep these files.",
+  "files": [
+    "internal/cli/monarch_kg.go",
+    "internal/cli/monarch_kg_test.go",
+    "internal/cli/differential.go",
+    "internal/cli/dossier.go",
+    "internal/cli/explain_match.go",
+    "internal/cli/gene_panel.go",
+    "internal/cli/crosswalk.go",
+    "internal/cli/monarch_kg_cap_test.go"
+  ],
+  "validated_outcome": "Live dogfood 166/166 PASS; go test ./internal/cli passes the helper table tests."
+}
