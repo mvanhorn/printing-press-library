@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "xkcd-pp-mcp",
+  "display_name": "xkcd",
+  "version": "0.1.0",
+  "description": "Every xkcd comic in a local searchable archive, with ranked topic lookup, citations and a polite sync.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/xkcd-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/xkcd-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "xkcd-comic-text-repair",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004309-95cbd993",
+  "base_printing_press_version": "4.36.2",
+  "summary": "comics get/latest pass the raw comic JSON through repairComicJSON (strip title HTML, repair double-encoded UTF-8).",
+  "reason": "Upstream xkcd JSON has inline HTML in some titles (#472) and Latin-1 double-encoded transcripts (#327); output should match the archive-backed commands.",
+  "files": [
+    "internal/cli/comics_get.go",
+    "internal/cli/comics_latest.go",
+    "internal/cli/xkcd_core.go"
+  ],
+  "call_sites": [
+    "data = repairComicJSON(data)"
+  ],
+  "validated_outcome": "comics get 472 title is House of Pancakes; comics get 327 transcript reads Oh dear—did; TestRepairComicJSON."
+}

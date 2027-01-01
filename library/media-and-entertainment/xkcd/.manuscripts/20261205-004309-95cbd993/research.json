@@ -1,0 +1,274 @@
+{
+  "api_name": "xkcd",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "evaporei/xkcd",
+      "url": "https://github.com/evaporei/xkcd",
+      "language": "Rust",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "dotcs/xkcd-cli",
+      "url": "https://github.com/dotcs/xkcd-cli",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "trapd00r/xkcd",
+      "url": "https://github.com/trapd00r/xkcd",
+      "language": "Perl",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "alessio/xkcdfind",
+      "url": "https://github.com/alessio/xkcdfind",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "bradendubois/xkcd",
+      "url": "https://github.com/bradendubois/xkcd",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:49:51Z",
+  "novel_features": [
+    {
+      "name": "Relevant xkcd",
+      "command": "relevant",
+      "description": "Find the best comic to cite for a topic, ranked by title, alt text and transcript matches with a snippet.",
+      "rationale": "The xkcd API has no search; ranking needs the full synced corpus in local SQLite.",
+      "example": "xkcd-pp-cli relevant \"password strength\" --limit 3 --agent",
+      "why_it_matters": "Reach for this when asked 'is there an xkcd for this?' instead of guessing a comic number.",
+      "group": "Find and cite the right comic"
+    },
+    {
+      "name": "Citation formatter",
+      "command": "cite",
+      "description": "Ready-to-paste citations for one or more comics in Markdown, Slack, plain text, HTML or BibTeX.",
+      "rationale": "Combines stored metadata with a live fallback and formats it for the destination in one step.",
+      "example": "xkcd-pp-cli cite 927 --format md",
+      "why_it_matters": "Use it when quoting a comic so the number, title, link and alt text are exact.",
+      "group": "Find and cite the right comic"
+    },
+    {
+      "name": "Fresh-comic check",
+      "command": "fresh",
+      "description": "Show only comics you have not seen yet, filling gaps when several came out; --exit-code returns 2 when nothing is new.",
+      "rationale": "Needs a persistent seen cursor in the local store; the API only reports the current comic.",
+      "example": "xkcd-pp-cli fresh --mark-seen --agent",
+      "why_it_matters": "Use it in bots and cron jobs to post each new comic exactly once.",
+      "group": "Keep up with new comics"
+    },
+    {
+      "name": "On this day",
+      "command": "on-this-day",
+      "description": "List comics published on a calendar day across every year.",
+      "rationale": "The API has no date queries; this reads the synced archive.",
+      "example": "xkcd-pp-cli on-this-day --date 04-01",
+      "why_it_matters": "Use it for anniversary or throwback posts.",
+      "group": "Browse the archive by date"
+    },
+    {
+      "name": "Date browse",
+      "command": "published",
+      "description": "List comics from a year, month, or date range, sorted by date.",
+      "rationale": "Date windows are only answerable from the local store.",
+      "example": "xkcd-pp-cli published --year 2009 --select num,title --agent",
+      "why_it_matters": "Use it to answer 'what came out in 2009' without paging through the archive.",
+      "group": "Browse the archive by date"
+    },
+    {
+      "name": "Reference checker",
+      "command": "refs",
+      "description": "Find xkcd references in text and check each number exists and, with --claim, that the nearby title matches.",
+      "rationale": "Cross-checks free text against the synced archive and the live latest number.",
+      "example": "xkcd-pp-cli refs notes.md --claim",
+      "why_it_matters": "Run it on drafted text to catch wrong or invented comic numbers before publishing.",
+      "group": "Find and cite the right comic"
+    },
+    {
+      "name": "Image mirror",
+      "command": "mirror",
+      "description": "Keep a resumable, polite local mirror of comic images plus a manifest.json.",
+      "rationale": "Uses image URLs from the synced store, skips existing files, #404 and image-less interactive comics.",
+      "example": "xkcd-pp-cli mirror --dir ./xkcd-images --since-num 3300",
+      "why_it_matters": "Use it for offline archives without hammering xkcd.com.",
+      "group": "Keep up with new comics"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Relevant xkcd",
+      "command": "relevant",
+      "description": "Find the best comic to cite for a topic, ranked by title, alt text and transcript matches with a snippet.",
+      "rationale": "The xkcd API has no search; ranking needs the full synced corpus in local SQLite.",
+      "example": "xkcd-pp-cli relevant \"password strength\" --limit 3 --agent",
+      "why_it_matters": "Reach for this when asked 'is there an xkcd for this?' instead of guessing a comic number.",
+      "group": "Find and cite the right comic"
+    },
+    {
+      "name": "Citation formatter",
+      "command": "cite",
+      "description": "Ready-to-paste citations for one or more comics in Markdown, Slack, plain text, HTML or BibTeX.",
+      "rationale": "Combines stored metadata with a live fallback and formats it for the destination in one step.",
+      "example": "xkcd-pp-cli cite 927 --format md",
+      "why_it_matters": "Use it when quoting a comic so the number, title, link and alt text are exact.",
+      "group": "Find and cite the right comic"
+    },
+    {
+      "name": "Fresh-comic check",
+      "command": "fresh",
+      "description": "Show only comics you have not seen yet, filling gaps when several came out; --exit-code returns 2 when nothing is new.",
+      "rationale": "Needs a persistent seen cursor in the local store; the API only reports the current comic.",
+      "example": "xkcd-pp-cli fresh --mark-seen --agent",
+      "why_it_matters": "Use it in bots and cron jobs to post each new comic exactly once.",
+      "group": "Keep up with new comics"
+    },
+    {
+      "name": "On this day",
+      "command": "on-this-day",
+      "description": "List comics published on a calendar day across every year.",
+      "rationale": "The API has no date queries; this reads the synced archive.",
+      "example": "xkcd-pp-cli on-this-day --date 04-01",
+      "why_it_matters": "Use it for anniversary or throwback posts.",
+      "group": "Browse the archive by date"
+    },
+    {
+      "name": "Date browse",
+      "command": "published",
+      "description": "List comics from a year, month, or date range, sorted by date.",
+      "rationale": "Date windows are only answerable from the local store.",
+      "example": "xkcd-pp-cli published --year 2009 --select num,title --agent",
+      "why_it_matters": "Use it to answer 'what came out in 2009' without paging through the archive.",
+      "group": "Browse the archive by date"
+    },
+    {
+      "name": "Reference checker",
+      "command": "refs",
+      "description": "Find xkcd references in text and check each number exists and, with --claim, that the nearby title matches.",
+      "rationale": "Cross-checks free text against the synced archive and the live latest number.",
+      "example": "xkcd-pp-cli refs notes.md --claim",
+      "why_it_matters": "Run it on drafted text to catch wrong or invented comic numbers before publishing.",
+      "group": "Find and cite the right comic"
+    },
+    {
+      "name": "Image mirror",
+      "command": "mirror",
+      "description": "Keep a resumable, polite local mirror of comic images plus a manifest.json.",
+      "rationale": "Uses image URLs from the synced store, skips existing files, #404 and image-less interactive comics.",
+      "example": "xkcd-pp-cli mirror --dir ./xkcd-images --since-num 3300",
+      "why_it_matters": "Use it for offline archives without hammering xkcd.com.",
+      "group": "Keep up with new comics"
+    }
+  ],
+  "narrative": {
+    "display_name": "xkcd",
+    "headline": "Every xkcd comic in a local searchable archive, with ranked topic lookup, citations and a polite sync.",
+    "value_prop": "Fetch the latest, a specific, or a random comic, then sync the whole archive once and search titles, alt text and transcripts offline. relevant finds the comic to cite for a topic, cite formats it for Markdown or Slack, and fresh tells a bot exactly which comics are new.",
+    "auth_narrative": "No authentication. The xkcd JSON interface is public and keyless. Sync uses a small worker pool (default 4, max 8) with a delay between each worker's requests to stay polite.",
+    "quickstart": [
+      {
+        "command": "xkcd-pp-cli doctor --dry-run",
+        "comment": "Check the install without touching the network"
+      },
+      {
+        "command": "xkcd-pp-cli comics latest",
+        "comment": "Fetch the current comic"
+      },
+      {
+        "command": "xkcd-pp-cli comics get 614",
+        "comment": "Fetch a specific comic by number"
+      },
+      {
+        "command": "xkcd-pp-cli sync",
+        "comment": "Download every comic's metadata into the local store (incremental after the first run)"
+      },
+      {
+        "command": "xkcd-pp-cli relevant \"standards\" --limit 3",
+        "comment": "Find the comic to cite for a topic"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "comics get 404 exits with an HTTP 404 error",
+        "fix": "Comic #404 intentionally does not exist; pick another number"
+      },
+      {
+        "symptom": "relevant, search, on-this-day, published or mirror returns nothing",
+        "fix": "Run xkcd-pp-cli sync first; these read the local archive (a first full sync takes a few minutes)"
+      },
+      {
+        "symptom": "Newer comics have empty transcripts",
+        "fix": "xkcd stopped publishing transcripts for most recent comics; search titles and alt text instead"
+      }
+    ],
+    "when_to_use": "Use this CLI when a task needs an exact xkcd comic: the latest one, a specific number, a random pick, or the best comic for a topic with its real title and alt text. It is also the right tool for bots that post new comics once and for keeping an offline archive. Topic search (relevant, search), on-this-day, published and mirror read the local archive, so run sync once first; comics, cite, refs, fresh, random and download work live.",
+    "anti_triggers": [
+      "Explaining what a comic means in depth (explainxkcd.com is the reference)",
+      "What If? articles or the xkcd store, which this API does not cover",
+      "Rendering comic images inline in the terminal"
+    ],
+    "recipes": [
+      {
+        "title": "Relevant comic for a topic",
+        "command": "xkcd-pp-cli relevant \"password strength\" --limit 3 --agent --select num,title,url,alt",
+        "explanation": "Ranks synced comics by title, alt text and transcript matches and returns only the fields an agent needs to quote."
+      },
+      {
+        "title": "Markdown citation",
+        "command": "xkcd-pp-cli cite 927 --format md",
+        "explanation": "Prints a linked title plus the alt text as a quote."
+      },
+      {
+        "title": "Bot loop",
+        "command": "xkcd-pp-cli fresh --mark-seen --agent",
+        "explanation": "Prints comics newer than the last run and remembers them; add --exit-code to get exit 2 when nothing is new (fresh reuses exit 2 as a \"nothing new\" signal, not a usage error)."
+      },
+      {
+        "title": "Comics from a year",
+        "command": "xkcd-pp-cli published --year 2009 --agent --select num,title,date",
+        "explanation": "Lists every 2009 comic from the local archive."
+      }
+    ],
+    "trigger_phrases": [
+      "is there an xkcd for this",
+      "latest xkcd",
+      "random xkcd",
+      "find the xkcd about",
+      "cite xkcd 927",
+      "use xkcd"
+    ]
+  },
+  "homepage": "https://xkcd.com"
+}
