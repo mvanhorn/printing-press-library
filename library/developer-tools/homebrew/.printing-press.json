@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T09:30:19.656427Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "homebrew",
+  "display_name": "Homebrew",
+  "cli_name": "homebrew-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:a741784c4a017b120e4e638322876efa9b45ac607c4f3ce25c9cff4c45eb301a",
+  "run_id": "20261205-001515-bf5936dc",
+  "category": "developer-tools",
+  "description": "Homebrew package intelligence without brew: compare, audit Brewfiles, size dependency blast radius, and track install trends from the official formulae.brew.sh data.",
+  "homepage": "https://brew.sh",
+  "mcp_binary": "homebrew-pp-mcp",
+  "mcp_tool_count": 9,
+  "mcp_public_tool_count": 9,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Side-by-side compare",
+      "command": "compare",
+      "description": "Pick between alternative packages with versions, installs, dependency weight, deprecation and security findings in one table."
+    },
+    {
+      "name": "Brewfile audit",
+      "command": "audit",
+      "description": "Check a Brewfile or list of names for deprecated, disabled, renamed, conflicting or vulnerable packages."
+    },
+    {
+      "name": "Catalog deprecations",
+      "command": "deprecated",
+      "description": "List deprecated or disabled formulae and casks with reason, date and replacement, ranked by installs."
+    },
+    {
+      "name": "Install-weighted impact",
+      "command": "impact",
+      "description": "Size the blast radius of a library change: transitive dependents ranked by install count."
+    },
+    {
+      "name": "Build-failure rate",
+      "command": "build-failures",
+      "description": "Rank formulae by build errors per install instead of raw error counts."
+    },
+    {
+      "name": "Momentum",
+      "command": "trending",
+      "description": "Find packages whose recent install rate is rising or falling against the longer window."
+    },
+    {
+      "name": "Versioned families",
+      "command": "versions",
+      "description": "List every name@X version of a formula family with stable version, deprecation and installs."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Side-by-side compare",
+      "command": "compare",
+      "description": "Pick between alternative packages with versions, installs, dependency weight, deprecation and security findings in one table."
+    },
+    {
+      "name": "Brewfile audit",
+      "command": "audit",
+      "description": "Check a Brewfile or list of names for deprecated, disabled, renamed, conflicting or vulnerable packages."
+    },
+    {
+      "name": "Catalog deprecations",
+      "command": "deprecated",
+      "description": "List every deprecated or disabled formula and cask with reason, date and replacement, ranked by installs."
+    },
+    {
+      "name": "Install-weighted impact",
+      "command": "impact",
+      "description": "Size the blast radius of a library change: every transitive dependent with its install count."
+    },
+    {
+      "name": "Build-failure rate",
+      "command": "build-failures",
+      "description": "Rank formulae by build errors per install instead of raw error counts."
+    },
+    {
+      "name": "Momentum",
+      "command": "trending",
+      "description": "Find packages whose recent install rate is rising or falling against the longer window."
+    },
+    {
+      "name": "Versioned families",
+      "command": "versions",
+      "description": "List every name@X version of a formula family with stable version, deprecation and installs."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 42,
+    "total": 42,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 87,
+      "grade": "A",
+      "total": 87
+    }
+  }
+}
