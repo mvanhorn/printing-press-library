@@ -42,7 +42,7 @@ func newNovelDigestCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/groups/feed", map[string]string{"group": group})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			var page struct{ Posts []map[string]any }
 			if err = json.Unmarshal(raw, &page); err != nil {

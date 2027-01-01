@@ -44,22 +44,28 @@ export async function withPage(url, inspect) {
   const target = new URL(url);
   if (!origins.has(target.origin) || target.username || target.password)
     throw new Error('Expected a Facebook or Upwork HTTPS page');
-  const tab = await (await request('/json/new?about:blank', 'PUT')).json();
+  // The Press CLI opens the tab itself so it can close it after killing this process.
+  const handed = process.env.READER_TAB_ID;
+  if (handed && !/^[\w-]+$/.test(handed)) throw new Error('Invalid reader tab ID');
+  const tab = handed ? {id: handed} : await (await request('/json/new?about:blank', 'PUT')).json();
   let socket;
   try {
     socket = new WebSocket(chrome.replace('http:', 'ws:') + '/devtools/page/' + tab.id);
     await once(socket, 'open', {signal: AbortSignal.timeout(5000)});
     const call = connection(socket);
-    const navigation = await call('Page.navigate', {url: target.href});
-    if (navigation.errorText) throw new Error(navigation.errorText);
     async function evaluate(expression) {
       const result = await call('Runtime.evaluate', {expression, returnByValue: true, awaitPromise: true});
       if (result.exceptionDetails)
         throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
       return result.result.value;
     }
+    if (handed) {
+      if (!await evaluate('location.href.startsWith("about:blank")')) throw new Error('Reader tab is already in use');
+    }
+    const navigation = await call('Page.navigate', {url: target.href});
+    if (navigation.errorText) throw new Error(navigation.errorText);
     for (let attempt = 0; attempt < 80; attempt++) {
-      if (await evaluate('location.href !== "about:blank" && document.readyState !== "loading"')) {
+      if (await evaluate('!location.href.startsWith("about:blank") && document.readyState !== "loading"')) {
         return await inspect((fn, ...args) => evaluate(
           'location.origin === ' + JSON.stringify(target.origin) +
           ' ? (' + fn.toString() + ')(...' + JSON.stringify(args) +
@@ -71,6 +77,6 @@ export async function withPage(url, inspect) {
     throw new Error('Agent page did not load');
   } finally {
     socket?.close();
-    await request('/json/close/' + tab.id);
+    if (!handed) await request('/json/close/' + tab.id);
   }
 }

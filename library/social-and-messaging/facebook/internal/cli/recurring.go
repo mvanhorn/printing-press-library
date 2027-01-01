@@ -21,7 +21,7 @@ func newNovelRecurringCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/groups/feed", map[string]string{"group": value})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			result, err := analyzePage("recurring", raw)
 			if err != nil {

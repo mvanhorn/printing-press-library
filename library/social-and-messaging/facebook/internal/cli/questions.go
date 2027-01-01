@@ -21,7 +21,7 @@ func newNovelQuestionsCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/posts/thread", map[string]string{"post": value})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			result, err := analyzePage("questions", raw)
 			if err != nil {

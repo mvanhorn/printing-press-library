@@ -21,7 +21,7 @@ func newNovelRestrictionsCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/groups/info", map[string]string{"group": value})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			result, err := analyzePage("restrictions", raw)
 			if err != nil {
