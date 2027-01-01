@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "lemmy-couldnt-find-errors-exit-not-found",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-020912-e07dc38d",
+  "base_printing_press_version": "4.36.2",
+  "summary": "classifyAPIErrorOnly maps HTTP 400 responses carrying a Lemmy couldnt_find_* error code to the not-found exit (3), and the 404 hint names the real list commands instead of a generic 'list' command.",
+  "reason": "Lemmy answers a missing post, comment, community or person with HTTP 400 and an error code such as couldnt_find_post, so the generated classifier reported exit 5 for a missing post while the README and SKILL document exit 3 for not found.",
+  "files": ["internal/cli/helpers.go"],
+  "validated_outcome": "posts get 999999999 and communities get --name nonexistentzzzq both exit 3 against lemmy.world."
+}
