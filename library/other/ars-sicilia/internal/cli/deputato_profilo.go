@@ -9,9 +9,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/cliutil"
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
 	"github.com/spf13/cobra"
 )
@@ -77,8 +79,90 @@ type profileReport struct {
 	// portale rifiutava le ricerche su ddl e interrogazioni, quelle due sezioni
 	// sparivano, e il report mostrava le altre cinque come se fossero tutto.
 	// Un conteggio che tace ciò che non ha potuto contare è peggio di un errore.
-	NonRaggiunti []string      `json:"non_raggiunti,omitempty"`
-	Atti         []profileItem `json:"atti"`
+	NonRaggiunti []string `json:"non_raggiunti,omitempty"`
+	// FirmaNonInScheda elenca gli atti contati la cui scheda non riporta più il
+	// nome: l'indice del portale tiene le firme decadute (mozione 17/45).
+	FirmaNonInScheda []string      `json:"firma_non_in_scheda,omitempty"`
+	Nota             string        `json:"nota,omitempty"`
+	Atti             []profileItem `json:"atti"`
+}
+
+// profiloArchivio è quel che un archivio degli atti porta al profilo.
+type profiloArchivio struct {
+	atti          []profileItem
+	troncato      bool
+	senzaFirma    []string // «mozioni 45»
+	nonVerificati []string
+}
+
+func leggiProfiloArchivio(ctx context.Context, slug, name string, legisl int, data string, perArchive int) (profiloArchivio, error) {
+	var out profiloArchivio
+	arc := icaro.BySlug(slug)
+	if arc == nil {
+		return out, fmt.Errorf("archivio %q sconosciuto", slug)
+	}
+	c, err := icaro.New(nil)
+	if err != nil {
+		return out, err
+	}
+	params := normalizeParams(*arc, profiloSearchParams("firmatario", name, legisl, data))
+	opts := icaro.SearchOptions{
+		Params:    params,
+		Limit:     perArchive,
+		MaxPages:  maxInt(1, (perArchive+9)/10),
+		Truncated: &out.troncato,
+	}
+	recs, err := c.Search(ctx, *arc, opts)
+	if err != nil {
+		return out, err
+	}
+	contati := map[string]bool{}
+	for _, r := range recs {
+		contati[r.Fields["Numero"]] = true
+		out.atti = append(out.atti, profileItem{
+			Tipo:      slug,
+			Archivio:  arc.ID,
+			DocID:     r.DocID,
+			Numero:    r.Fields["Numero"],
+			Data:      r.Fields["Data"],
+			Titolo:    r.Title,
+			URL:       r.URL,
+			Permalink: permalinkRiga(*arc, r),
+		})
+	}
+	if len(recs) == 0 || espressioneRicerca(name) {
+		return out, nil
+	}
+	// Aprire ogni scheda costerebbe una richiesta per atto: si aprono solo
+	// quelle che parlano di una firma decaduta.
+	opts.ISISRaw = fmt.Sprintf("(%s) E (decadenza adj firma)", icaro.BuildQuery(*arc, params, ""))
+	opts.Truncated = nil
+	sospetti, err := c.Search(ctx, *arc, opts)
+	if err != nil {
+		out.nonVerificati = append(out.nonVerificati, slug)
+		return out, nil
+	}
+	sospetti = slices.DeleteFunc(sospetti, func(r icaro.Record) bool { return !contati[r.Fields["Numero"]] })
+	_, nonLetti, senzaFirma := firmatariByDoc(ctx, c, *arc, sospetti, name)
+	for _, n := range senzaFirma {
+		out.senzaFirma = append(out.senzaFirma, slug+" "+n)
+	}
+	for _, n := range nonLetti {
+		out.nonVerificati = append(out.nonVerificati, slug+" "+n)
+	}
+	return out, nil
+}
+
+func notaFirmeProfilo(senzaFirma, nonVerificati []string) string {
+	nota := ""
+	if n := len(senzaFirma); n > 0 {
+		nota = fmt.Sprintf("%s il nome tra i firmatari (%s), ma i conteggi li comprendono: il portale trova anche le firme decadute.",
+			plurale(n, "1 atto non riporta più", "%d atti non riportano più"), strings.Join(senzaFirma, ", "))
+	}
+	if len(nonVerificati) > 0 {
+		nota = uniscoNote(nota, fmt.Sprintf("Firme decadute non verificate su: %s.", strings.Join(nonVerificati, ", ")))
+	}
+	return nota
 }
 
 // profiloSearchParams sono i parametri di una delle ricerche del profilo, in un
@@ -162,51 +246,38 @@ func runDeputatoProfilo(cmd *cobra.Command, flags *rootFlags, name string, legis
 	if err := controllaData(*icaro.BySlug("ddl"), data); err != nil {
 		return err
 	}
-	for _, slug := range profiloFirmaArchives {
-		arc := icaro.BySlug(slug)
-		if arc == nil {
-			continue
+	// Tre archivi alla volta, ognuno con le sue sessioni (vedi `novita`).
+	letti, falliti := cliutil.FanoutRun(ctx, profiloFirmaArchives,
+		func(slug string) string { return slug },
+		func(ctx context.Context, slug string) (profiloArchivio, error) {
+			return leggiProfiloArchivio(ctx, slug, name, legisl, data, perArchive)
+		}, cliutil.WithConcurrency(3))
+	for _, f := range falliti {
+		// Un archivio che non risponde non deve far cadere il report, ma un
+		// valore che l'utente ha scritto male non e' un archivio giu': se lo
+		// si scarta come gli altri, il report finisce in «nessun atto trovato
+		// … verifica il nome», che accusa la cosa sbagliata.
+		if invalido := new(icaro.InvalidParamError); errors.As(f.Err, &invalido) {
+			return usageErr(f.Err)
 		}
-		c, err := icaro.New(nil)
-		if err != nil {
-			continue
-		}
-		params := profiloSearchParams("firmatario", name, legisl, data)
-		var truncated bool
-		recs, err := c.Search(ctx, *arc, icaro.SearchOptions{
-			Params:    normalizeParams(*arc, params),
-			Limit:     perArchive,
-			MaxPages:  maxInt(1, (perArchive+9)/10),
-			Truncated: &truncated,
-		})
-		if err != nil {
-			// Un archivio che non risponde non deve far cadere il report, ma un
-			// valore che l'utente ha scritto male non e' un archivio giu': se lo
-			// si scarta come gli altri, il report finisce in «nessun atto trovato
-			// … verifica il nome», che accusa la cosa sbagliata.
-			if invalido := new(icaro.InvalidParamError); errors.As(err, &invalido) {
-				return usageErr(err)
-			}
-			report.NonRaggiunti = append(report.NonRaggiunti, slug)
-			continue
-		}
+		report.NonRaggiunti = append(report.NonRaggiunti, f.Source)
+	}
+	var nonVerificati []string
+	for _, l := range letti {
 		archivesContacted++
-		for _, r := range recs {
-			report.Atti = append(report.Atti, profileItem{
-				Tipo:      slug,
-				Archivio:  arc.ID,
-				DocID:     r.DocID,
-				Numero:    r.Fields["Numero"],
-				Data:      r.Fields["Data"],
-				Titolo:    r.Title,
-				URL:       r.URL,
-				Permalink: permalinkRiga(*arc, r),
-			})
-			report.Conteggio[slug]++
+		report.Atti = append(report.Atti, l.Value.atti...)
+		if n := len(l.Value.atti); n > 0 {
+			report.Conteggio[l.Source] = n
 		}
-		if truncated {
-			report.Troncato = append(report.Troncato, slug)
+		if l.Value.troncato {
+			report.Troncato = append(report.Troncato, l.Source)
 		}
+		report.FirmaNonInScheda = append(report.FirmaNonInScheda, l.Value.senzaFirma...)
+		nonVerificati = append(nonVerificati, l.Value.nonVerificati...)
+	}
+	report.Nota = notaFirmeProfilo(report.FirmaNonInScheda, nonVerificati)
+	if report.Nota != "" {
+		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+report.Nota)
 	}
 
 	// Resoconti d'aula con free-text match sul nome dell'oratore.
@@ -296,6 +367,9 @@ func runDeputatoProfilo(cmd *cobra.Command, flags *rootFlags, name string, legis
 	if len(report.NonRaggiunti) > 0 {
 		fmt.Fprintf(out, "\nArchivi che non hanno risposto: %s\n", strings.Join(report.NonRaggiunti, ", "))
 		fmt.Fprintf(out, "  I conteggi qui sopra NON li comprendono. Restringi il periodo e riprova.\n")
+	}
+	if report.Nota != "" {
+		fmt.Fprintf(out, "\n%s\n", report.Nota)
 	}
 	fmt.Fprintf(out, "\nAtti (%d totali):\n", len(report.Atti))
 	for _, a := range report.Atti {

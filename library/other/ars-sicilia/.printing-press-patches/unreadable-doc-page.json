@@ -9,6 +9,7 @@
   "files": [
     "internal/icaroclient/client.go",
     "internal/icaroclient/scheda_illeggibile_test.go",
+    "internal/icaroclient/query.go",
     "internal/cli/icaro_helpers.go",
     "internal/cli/ddl_omonimi.go",
     "internal/cli/ddl_omonimi_test.go",

@@ -73,6 +73,10 @@ func TestFirmaAssente(t *testing.T) {
 		{"apostrofo", "D Agostino Nicola (FI).", "", "D'Agostino", false},
 		{"accento", "Rossi Nicolò (FI).", "", "Rossi Nicolo", false},
 		{"iniziativa, non nome", "Schifani Renato (Presidente Regione).", "Governativa", "Governativa", false},
+		{"radice con jolly", "Cracolici Antonino (PD).", "", "Cracol$", false},
+		{"desinenza con jolly", "Cracolici Antonino (PD).", "", "%colici", false},
+		{"due nomi con operatore", "Cracolici Antonino (PD).", "", "Cracolici O Catanzaro", false},
+		{"operatore in parentesi", "Cracolici Antonino (PD).", "", "(Cracolici not Catanzaro)", false},
 		{"elenco troncato dal portale", "Di Mauro Giovanni (Misto). • Galluzzo Giuseppe (Fratelli d'It", "", "De Luca Cateno", false},
 		{"nessun nome cercato", "Di Mauro Giovanni (Misto).", "", "", false},
 	}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "mismatched-presentation-dates",
+  "applied_at": "2027-01-01",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "A hint on `cerca --data` and a `nota` on `get` report acts whose registered date and first iter event fall in different years.",
+  "reason": "`--data` filters on the registered date, which has the wrong year on some acts, so they silently dropped out of the period. Sometimes the iter is the wrong one, so the CLI reports and does not correct.",
+  "files": [
+    "internal/cli/date_discordanti.go",
+    "internal/cli/date_discordanti_test.go",
+    "internal/cli/icaro_helpers.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Live on 2027-01-01: `interrogazioni cerca --legisl 18 --data 2023-01-23` names question 140, registered in 2022; `get 18 140` carries the note, `get 18 1061` does not."
+}

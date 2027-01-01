@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "profile-lapsed-signatures",
+  "applied_at": "2027-01-01",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "`deputato profilo` lists in `firma_non_in_scheda` the counted acts whose page no longer names the deputy, and reads three archives at a time.",
+  "reason": "The portal index keeps lapsed signatures, so the counts included them without saying so. Only pages that mention a lapsed signature are opened.",
+  "files": [
+    "internal/cli/deputato_profilo.go",
+    "internal/cli/date_discordanti_test.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Live on 2027-01-01, De Luca Cateno, legislature 17: lists motion 45, same 63 acts as before, 14 seconds instead of 23."
+}

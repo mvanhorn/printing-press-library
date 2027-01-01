@@ -225,7 +225,7 @@ Tutti i comandi iniziano con `ars-sicilia-pp-cli`. Le opzioni di ciascuno si leg
 - **Un periodo**: `--data 2026-01-01:2026-06-30`. È la data di presentazione dell'atto, non quella di approvazione. Le leggi si cercano solo per `--anno`.
 - **Togliere risultati fuori tema**: `--escludi amianto` scarta gli atti che contengono quella parola. Non c'è su resoconti e lavori delle commissioni.
 - **Tutti i firmatari**: gli elenchi mostrano solo il primo. Con `--con-firmatari` ci sono tutti, ma è più lento perché apre ogni atto. Vale per disegni di legge, interrogazioni, interpellanze, mozioni, ordini del giorno e risoluzioni.
-- **Gli atti firmati da un deputato**: `--firmatario` trova anche quelli in cui la firma è poi decaduta, perché il portale non la toglie dall'elenco. Con `--con-firmatari` un avviso indica gli atti la cui scheda non riporta più quel nome. `deputato profilo` conta anche quelle e non lo segnala.
+- **Gli atti firmati da un deputato**: `--firmatario` trova anche quelli in cui la firma è poi decaduta, perché il portale non la toglie dall'elenco. Con `--con-firmatari` un avviso indica gli atti la cui scheda non riporta più quel nome. `deputato profilo` li elenca in `firma_non_in_scheda`.
 - **Gli atti rivolti a un assessorato**: `interrogazioni cerca --legisl 18 --rubrica Salute`. Vale anche per interpellanze, mozioni e ordini del giorno. Si scrive il nome dell'assessorato: «Salute» trova, «Sanità» no.
 - **I disegni di legge passati da uno stato**: `ddl cerca --legisl 18 --iter "Approvato dall'Assemblea"`. Trova anche quelli che oggi sono più avanti: per lo stato attuale usa `ddl iter`.
 - **Ricerche avanzate**: la [guida alla sintassi del portale](docs/isis-query-syntax.md) spiega `--isis-query`.
@@ -245,7 +245,7 @@ Il link di una legge apre l'elenco dei suoi articoli.
 - **Taglia a 256 caratteri i titoli lunghi** negli elenchi: se una parola non compare, apri l'atto prima di scartarlo.
 - **A volte non risponde per intero**, soprattutto su sedute e commissioni quando si chiede troppo. Il programma riprova da solo; se non basta lo dice, e conviene restringere per numero, data o commissione.
 - **Alcune schede non si aprono**: il portale risponde con un errore, per esempio sulle interrogazioni 1024, 1025, 1027, 1059 e 1060 della XVIII. Nel browser restano su «Caricamento in corso...». Il programma dà i dati dell'elenco e lo scrive in `nota`.
-- **Alcune date hanno l'anno sbagliato**: l'interrogazione 140 della XVIII risulta del 2022, ma è stata presentata nel 2023. `--data` cerca la data registrata: se un atto non esce, cercalo per numero e guarda l'iter.
+- **Alcune date hanno l'anno sbagliato**: l'interrogazione 140 della XVIII risulta del 2022, ma è stata presentata nel 2023. `--data` cerca la data registrata. Su periodi fino a due anni solari un avviso elenca gli atti che secondo l'iter cadono nel periodo ma sono registrati in un altro anno, e `get` lo scrive in `nota`. A volte è sbagliato l'iter: il programma segnala, non corregge.
 - **Il testo delle sedute d'aula più recenti** spesso manca: resta il PDF, indicato in `pdf_url`.
 
 **Dei numeri**
