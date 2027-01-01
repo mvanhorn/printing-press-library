@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "geocode-index-comma-list",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021435-18a73db1",
+  "base_printing_press_version": "4.36.2",
+  "summary": "geocode search and reverse reverse validate each comma-separated --index entry instead of the whole value.",
+  "reason": "The API accepts --index poi,address; the generated enum check rejected combined indexes before the request.",
+  "files": ["internal/cli/geocode_search.go", "internal/cli/reverse_reverse.go"],
+  "validated_outcome": "geocode search --q 'mairie' --index poi,address --limit 1 returns live results"
+}

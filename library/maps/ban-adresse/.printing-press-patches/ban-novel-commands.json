@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-021435-18a73db1",
+  "base_printing_press_version": "4.36.2",
+  "id": "ban-novel-commands",
+  "summary": "Hand-written novel commands validate, crosscheck, triage, dedupe and batch geocode plus their shared CSV/chunking helpers, tests and example fixtures.",
+  "reason": "Transcendence features approved in the absorb manifest; the generator has no template for BAN verdicts, CSV triage, banId dedupe or chunked /search/csv batching (UTF-8 BOM and comma re-encoding per chunk).",
+  "files": [
+    "internal/cli/ban_shared.go",
+    "internal/cli/validate.go",
+    "internal/cli/crosscheck.go",
+    "internal/cli/triage.go",
+    "internal/cli/dedupe.go",
+    "internal/cli/batch.go",
+    "internal/cli/root.go",
+    "internal/cli/ban_logic_test.go",
+    "internal/cli/ban_chunk_test.go",
+    "examples/sample-addresses.csv",
+    "examples/sample-geocoded.csv"
+  ],
+  "validated_outcome": "go test ./... and live dogfood full matrix 119/119"
+}
