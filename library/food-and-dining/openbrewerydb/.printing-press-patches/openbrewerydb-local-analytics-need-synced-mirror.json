@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "openbrewerydb-local-analytics-need-synced-mirror",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-011313-a9e24c79",
+  "base_printing_press_version": "4.36.2",
+  "summary": "changes, gaps and hotspots read the synced resources table; changes keeps its own brewery_baseline snapshot table in the local store.",
+  "reason": "The API has no change feed or aggregate endpoints, so diffs and data-quality reports only work against a local mirror.",
+  "files": [
+    "internal/cli/changes.go",
+    "internal/cli/gaps.go",
+    "internal/cli/hotspots.go",
+    "internal/store/extras.go"
+  ],
+  "validated_outcome": "Local: changes --save-baseline saved 12753 rows; a second run reported added_count 0."
+}

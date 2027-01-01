@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/openbrewerydb-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-011313-a9e24c79",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

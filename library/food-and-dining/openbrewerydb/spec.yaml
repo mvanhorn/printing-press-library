@@ -1,0 +1,186 @@
+name: openbrewerydb
+description: "Find breweries by place, type or radius, with real distances, crawl routes and an offline copy of the whole dataset"
+version: "0.1.0"
+category: food-and-dining
+base_url: "https://api.openbrewerydb.org/v1"
+health_check_path: "/breweries/meta"
+default_rate_limit: auto
+auth:
+  type: none
+cache:
+  enabled: true
+  stale_after: 168h
+learn:
+  entity_lookup_seeds:
+    brewery_type:
+      - {canonical: micro, aliases: [microbrewery, craft brewery, craft]}
+      - {canonical: nano, aliases: [nanobrewery]}
+      - {canonical: brewpub, aliases: [brew pub, brewery restaurant]}
+      - {canonical: regional, aliases: [regional brewery]}
+      - {canonical: large, aliases: [macro, macrobrewery]}
+      - {canonical: planning, aliases: [coming soon, not yet open]}
+      - {canonical: contract, aliases: [contract brewery]}
+      - {canonical: proprietor, aliases: [incubator]}
+      - {canonical: closed, aliases: [defunct, shut down]}
+      - {canonical: taproom, aliases: [tap room]}
+  synonyms:
+    "brew pub": "brewpub"
+resources:
+  breweries:
+    description: "Breweries, cideries, brewpubs and bottleshops from Open Brewery DB"
+    endpoints:
+      list:
+        method: GET
+        path: "/breweries"
+        description: "List breweries filtered by city, state, country, postal code, type, name, ids or distance from a point"
+        response:
+          type: array
+          item: Brewery
+        pagination:
+          type: page
+          limit_param: per_page
+          cursor_param: page
+        params:
+          - name: by_city
+            type: string
+            description: "City name; use underscores or spaces, e.g. san_diego"
+            example: san_diego
+          - name: by_state
+            type: string
+            description: "Full state or province name (no abbreviations), e.g. oregon"
+            example: oregon
+          - name: by_country
+            type: string
+            description: "Country name, e.g. ireland or south_korea"
+          - name: by_postal
+            type: string
+            description: "Postal code: 5-digit ZIP or ZIP+4 with a hyphen or underscore, e.g. 44107"
+          - name: by_type
+            type: string
+            description: "Brewery type"
+            enum: [micro, nano, regional, brewpub, large, planning, bar, contract, proprietor, closed, taproom]
+          - name: by_name
+            type: string
+            description: "Brewery name (partial match), e.g. dog"
+          - name: by_ids
+            type: string
+            description: "Comma-separated list of brewery ids"
+          - name: by_dist
+            type: string
+            description: "Order results by distance from a point given as latitude,longitude (ordering only, no radius; see the near command)"
+            example: "38.8977,-77.0365"
+          - name: sort
+            type: string
+            description: "Sort by one or more fields, e.g. name:asc or type,name:desc (not combinable with --by-dist)"
+          - name: page
+            type: integer
+            description: "Page number (default 1)"
+          - name: per_page
+            type: integer
+            description: "Results per page (default 50, max 200)"
+            maximum: 200
+      get:
+        method: GET
+        path: "/breweries/{id}"
+        description: "Get one brewery by its Open Brewery DB id"
+        response:
+          type: object
+          item: Brewery
+        params:
+          - name: id
+            type: string
+            required: true
+            positional: true
+            description: "Open Brewery DB id (UUID), e.g. b54b16e1-ac3b-4bff-a11f-f7ae9ddc27e0"
+            example: b54b16e1-ac3b-4bff-a11f-f7ae9ddc27e0
+      random:
+        method: GET
+        path: "/breweries/random"
+        description: "Get random breweries (no filters; see the pick command for filtered random picks)"
+        response:
+          type: array
+          item: Brewery
+        params:
+          - name: size
+            type: integer
+            description: "Number of breweries to return (default 1, max 50)"
+            maximum: 50
+      search:
+        method: GET
+        path: "/breweries/search"
+        description: "Search breweries by name and other text; also serves autocomplete"
+        response:
+          type: array
+          item: Brewery
+        params:
+          - name: query
+            type: string
+            required: true
+            positional: true
+            description: "Search text, e.g. dog"
+            example: dog
+          - name: page
+            type: integer
+            description: "Page number (default 1)"
+          - name: per_page
+            type: integer
+            description: "Results per page (default 50, max 200)"
+            maximum: 200
+      meta:
+        method: GET
+        path: "/breweries/meta"
+        description: "Counts of breweries (total, by state, by country, by type) for the same filters as list"
+        response:
+          type: object
+          item: BreweryMeta
+        params:
+          - name: by_city
+            type: string
+            description: "City name, e.g. san_diego"
+          - name: by_state
+            type: string
+            description: "Full state or province name, e.g. oregon"
+            example: oregon
+          - name: by_country
+            type: string
+            description: "Country name, e.g. ireland"
+          - name: by_postal
+            type: string
+            description: "Postal code, e.g. 44107"
+          - name: by_type
+            type: string
+            description: "Brewery type"
+            enum: [micro, nano, regional, brewpub, large, planning, bar, contract, proprietor, closed, taproom]
+          - name: by_name
+            type: string
+            description: "Brewery name (partial match)"
+          - name: by_ids
+            type: string
+            description: "Comma-separated list of brewery ids"
+types:
+  Brewery:
+    fields:
+      - {name: id, type: string}
+      - {name: name, type: string}
+      - {name: brewery_type, type: string}
+      - {name: address_1, type: string}
+      - {name: address_2, type: string}
+      - {name: address_3, type: string}
+      - {name: city, type: string}
+      - {name: state_province, type: string}
+      - {name: postal_code, type: string}
+      - {name: country, type: string}
+      - {name: longitude, type: number}
+      - {name: latitude, type: number}
+      - {name: phone, type: string}
+      - {name: website_url, type: string}
+      - {name: state, type: string}
+      - {name: street, type: string}
+  BreweryMeta:
+    fields:
+      - {name: total, type: integer}
+      - {name: page, type: integer}
+      - {name: per_page, type: integer}
+      - {name: by_state, type: object}
+      - {name: by_country, type: object}
+      - {name: by_type, type: object}
