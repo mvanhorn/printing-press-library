@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "languagetool-no-local-data-journal-optout",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014547-1ffa6ec7",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Stops invocation journaling and post-run flag-correction derivation when LANGUAGETOOL_NO_LOCAL_DATA=1.",
+  "reason": "The generated journalInvocation, deriveFlagCorrections, and learn.JournalCaptureDisabled guards did not check LANGUAGETOOL_NO_LOCAL_DATA=1, so invocations under the local-data opt-out still wrote learn journal segments and could open the learn database on a paired flag correction.",
+  "files": [
+    "internal/cli/root.go",
+    "internal/learn/journal.go"
+  ],
+  "markers": [
+    "PATCH(languagetool-no-local-data-journal-optout)"
+  ],
+  "validated_outcome": "TestExecuteNoLocalDataSkipsJournalAndDerivation and TestJournalCaptureDisabledHonorsNoLocalData verify through Execute() and learn.JournalCaptureDisabled that no learn journal or database is written when LANGUAGETOOL_NO_LOCAL_DATA=1."
+}

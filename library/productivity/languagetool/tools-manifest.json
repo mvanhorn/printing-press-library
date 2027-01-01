@@ -1,0 +1,129 @@
+{
+  "api_name": "languagetool",
+  "base_url": "https://api.languagetool.org/v2",
+  "description": "Lint prose like code: grammar, style and spelling checks for text, files and git diffs, keyless on the free tier or any self-hosted LanguageTool server.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "check_create",
+      "description": "The main feature - check a text with LanguageTool for possible style and grammar issues. Required: language. Optional: data, disabledCategories, disabledRules (plus 7 more). Returns the new CheckCreateResponse.",
+      "method": "POST",
+      "path": "/check",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "data",
+          "type": "string",
+          "location": "body",
+          "description": "The text to be checked, given as a JSON document that specifies what's text and what's markup. This or 'text' is required. Markup will be ignored when looking for errors. Example text: A \u0026lt;b\u003etest\u0026lt;/b\u003e JSON for the example text: {'annotation':[ {'text': 'A '}, {'markup': '\u0026lt;b\u003e'}, {'text': 'test'}, {'markup': '\u0026lt;/b\u003e'} ]} If you have markup that should be interpreted as whitespace, like \u003ctt\u003e\u0026lt;p\u0026gt;\u003c/tt\u003e in HTML, you can have it interpreted like this: {'markup': '\u0026lt;p\u0026gt;', 'interpretAs': 'nn'} The 'data' feature is not limited to HTML or XML, it can be used for any kind of markup. Entities will need to be expanded in this input."
+        },
+        {
+          "name": "disabledCategories",
+          "type": "string",
+          "location": "body",
+          "description": "IDs of categories to be disabled, comma-separated"
+        },
+        {
+          "name": "disabledRules",
+          "type": "string",
+          "location": "body",
+          "description": "IDs of rules to be disabled, comma-separated"
+        },
+        {
+          "name": "enabledCategories",
+          "type": "string",
+          "location": "body",
+          "description": "IDs of categories to be enabled, comma-separated"
+        },
+        {
+          "name": "enabledOnly",
+          "type": "bool",
+          "location": "body",
+          "description": "If true, only the rules and categories whose IDs are specified with `enabledRules` or `enabledCategories` are enabled."
+        },
+        {
+          "name": "enabledRules",
+          "type": "string",
+          "location": "body",
+          "description": "IDs of rules to be enabled, comma-separated. Note that 'level' still applies, so the rule won't run unless 'level' is set to a level that activates the rule."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "location": "body",
+          "description": "A language code like `en-US`, `de-DE`, `fr`, or `auto` to guess the language automatically (see `preferredVariants` below). For languages with variants (English, German, Portuguese) spell checking will only be activated when you specify the variant, e.g. `en-GB` instead of just `en`.",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "location": "body",
+          "description": "If set to `picky`, additional rules will be activated, i.e. rules that you might only find useful when checking formal text."
+        },
+        {
+          "name": "motherTongue",
+          "type": "string",
+          "location": "body",
+          "description": "A language code of the user's native language, enabling false friends checks for some language pairs."
+        },
+        {
+          "name": "preferredVariants",
+          "type": "string",
+          "location": "body",
+          "description": "Comma-separated list of preferred language variants. The language detector used with `language=auto` can detect e.g. English, but it cannot decide whether British English or American English is used. Thus this parameter can be used to specify the preferred variants like `en-GB` and `de-AT`. Only available with `language=auto`. You should set variants for at least German and English, as otherwise the spell checking will not work for those, as no spelling dictionary can be selected for just `en` or `de`."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "location": "body",
+          "description": "The text to be checked. This or 'data' is required."
+        }
+      ]
+    },
+    {
+      "name": "languages_list",
+      "description": "Get a list of supported languages. Returns array of LanguagesListItem.",
+      "method": "GET",
+      "path": "/languages",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Free local word list",
+      "command": "words add",
+      "description": "Keep a project word list so product names and jargon stop showing up as spelling errors, without a premium account."
+    },
+    {
+      "name": "Recurring-rule stats",
+      "command": "stats",
+      "description": "See which rules, categories, issue types or files produce the most matches across every stored check run."
+    },
+    {
+      "name": "Baseline gating",
+      "command": "baseline diff",
+      "description": "Compare current matches to a saved baseline snapshot and fail CI only on matches that are new."
+    },
+    {
+      "name": "CI report export",
+      "command": "report",
+      "description": "Render the last check run as GitHub annotations, SARIF, JUnit or checkstyle."
+    },
+    {
+      "name": "Free-tier budget planner",
+      "command": "budget",
+      "description": "Know how many requests and minutes a batch of files will take under the free-tier limits before sending anything."
+    },
+    {
+      "name": "Changed-lines check",
+      "command": "changed",
+      "description": "Check only the lines a git diff touched, so PR checks stay fast and on-topic."
+    }
+  ]
+}
