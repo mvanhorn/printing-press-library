@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "opendota-pp-mcp",
+  "display_name": "OpenDota",
+  "version": "31.1.1",
+  "description": "Dota 2 players, matches, hero meta and the pro scene from one keyless CLI, with a local store that answers meta and team-form questions offline.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/opendota-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/opendota-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
