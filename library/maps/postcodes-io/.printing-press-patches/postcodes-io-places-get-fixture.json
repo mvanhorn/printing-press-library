@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "postcodes-io-places-get-fixture",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004301-c4e0abd5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "places get pp:happy-args uses a real OS Open Names code (Ryde) instead of the generated example0000000000000 placeholder.",
+  "reason": "The generated placeholder 404s against the live API, so the live dogfood happy path could never pass.",
+  "files": [
+    "internal/cli/places_get.go"
+  ],
+  "call_sites": [
+    "code=osgb4000000074553605"
+  ],
+  "validated_outcome": "dogfood --live --level full: places get happy_path passes."
+}

@@ -1,0 +1,7 @@
+{
+  "descriptions": {
+    "random_place": "Return one randomly chosen place from the OS Open Names gazetteer (towns, villages, hamlets, suburbs). No parameters. Returns the place code, name, local_type, outcode, county/district, region, country and coordinates (lat/long plus OS eastings/northings). Use for sampling or test data; use places_search to find a named place.",
+    "random_postcode": "Return one randomly chosen live UK postcode with its full lookup record (coordinates, admin district, ward, constituency, region, ONS codes). Optional: outcode to restrict the pick to one outcode such as SW1A. Use for sampling or test data; use postcodes_lookup for a known postcode.",
+    "places_search": "Search the OS Open Names gazetteer by place name (e.g. Ryde). Required: query. Optional: limit (default 10, max 100). Returns matching places with code, name, local_type, county, region, country and coordinates. Pass a returned code to places_get for the full record."
+  }
+}

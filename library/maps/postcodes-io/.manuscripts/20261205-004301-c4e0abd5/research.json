@@ -1,0 +1,229 @@
+{
+  "api_name": "postcodes-io",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "postcodes.io (official server)",
+      "url": "https://github.com/ideal-postcodes/postcodes.io",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 1421,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "@stevegoossens/postcodes.io",
+      "url": "https://github.com/stevegoossens/postcodes.io",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 1,
+      "last_updated": "",
+      "command_count": 12,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "postcodesio-client-node",
+      "url": "https://github.com/jamescun/postcodesio-client-node",
+      "language": "JavaScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:48:18Z",
+  "novel_features": [
+    {
+      "name": "CSV geography enrichment",
+      "command": "enrich",
+      "description": "Add latitude, longitude, district, region or any postcode field as new columns to every row of a CSV, with a per-row status.",
+      "rationale": "Chunks rows into 100-postcode bulk calls and re-aligns results to the original rows, which no client does.",
+      "example": "postcodes-io-pp-cli enrich customers.csv --column postcode --fields latitude,longitude,admin_district,region",
+      "why_it_matters": "Reach for this when an agent must geocode a whole file of UK addresses instead of looping single lookups.",
+      "group": "Batch geography"
+    },
+    {
+      "name": "Postcode diagnosis",
+      "command": "check",
+      "description": "Explain why a postcode fails: malformed, unknown, or terminated (with date), plus likely valid alternatives.",
+      "rationale": "Chains format checks, validate, terminated-postcode history and autocomplete into one verdict.",
+      "example": "postcodes-io-pp-cli check \"E1W 1UU\" \"SW1A2AA\" --agent",
+      "why_it_matters": "Use it to triage rejected postcodes from forms or imports instead of four separate calls.",
+      "group": "Validation"
+    },
+    {
+      "name": "Postcode distance",
+      "command": "distance",
+      "description": "Straight-line distance between two postcodes and which admin areas they share.",
+      "rationale": "Combines one bulk lookup with local haversine math and admin-field comparison.",
+      "example": "postcodes-io-pp-cli distance \"SW1A 2AA\" \"EH1 2NG\" --unit mi",
+      "why_it_matters": "Answers how far apart two UK postcodes are in one call.",
+      "group": "Distance and proximity"
+    },
+    {
+      "name": "Closest from your locations",
+      "command": "closest",
+      "description": "Rank your own list of depots, stores or offices by distance from a postcode, optionally within a radius.",
+      "rationale": "Joins a user-supplied location list with postcode coordinates; the API only finds nearby postcodes, not your sites.",
+      "example": "postcodes-io-pp-cli closest \"M1 1AE\" --from depots.csv --within 30mi --limit 3",
+      "why_it_matters": "Use it for dispatch and catchment questions against a fixed list of sites.",
+      "group": "Distance and proximity"
+    },
+    {
+      "name": "Admin-area rollup",
+      "command": "rollup",
+      "description": "Count a list of postcodes per constituency, ward, LSOA, ICB, region or any other area field.",
+      "rationale": "Bulk-geocodes a list and aggregates locally; the API has no group-by.",
+      "example": "postcodes-io-pp-cli rollup signers.txt --by parliamentary_constituency_2024",
+      "why_it_matters": "Turns a postcode list into area counts for reporting without a spreadsheet pivot.",
+      "group": "Batch geography"
+    },
+    {
+      "name": "Place to postcodes",
+      "command": "locate",
+      "description": "Go from a town or village name to its nearest outcodes and postcodes.",
+      "rationale": "Links the OS places dataset to postcode and outcode reverse geocoding, which the API keeps separate.",
+      "example": "postcodes-io-pp-cli locate \"Ryde\" --limit 5",
+      "why_it_matters": "Use it when a user names a place rather than a postcode.",
+      "group": "Distance and proximity"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "CSV geography enrichment",
+      "command": "enrich",
+      "description": "Add latitude, longitude, district, region or any postcode field as new columns to every row of a CSV, with a per-row status.",
+      "rationale": "Chunks rows into 100-postcode bulk calls and re-aligns results to the original rows, which no client does.",
+      "example": "postcodes-io-pp-cli enrich customers.csv --column postcode --fields latitude,longitude,admin_district,region",
+      "why_it_matters": "Reach for this when an agent must geocode a whole file of UK addresses instead of looping single lookups.",
+      "group": "Batch geography"
+    },
+    {
+      "name": "Postcode diagnosis",
+      "command": "check",
+      "description": "Explain why a postcode fails: malformed, unknown, or terminated (with date), plus likely valid alternatives.",
+      "rationale": "Chains format checks, validate, terminated-postcode history and autocomplete into one verdict.",
+      "example": "postcodes-io-pp-cli check \"E1W 1UU\" \"SW1A2AA\" --agent",
+      "why_it_matters": "Use it to triage rejected postcodes from forms or imports instead of four separate calls.",
+      "group": "Validation"
+    },
+    {
+      "name": "Postcode distance",
+      "command": "distance",
+      "description": "Straight-line distance between two postcodes and which admin areas they share.",
+      "rationale": "Combines one bulk lookup with local haversine math and admin-field comparison.",
+      "example": "postcodes-io-pp-cli distance \"SW1A 2AA\" \"EH1 2NG\" --unit mi",
+      "why_it_matters": "Answers how far apart two UK postcodes are in one call.",
+      "group": "Distance and proximity"
+    },
+    {
+      "name": "Closest from your locations",
+      "command": "closest",
+      "description": "Rank your own list of depots, stores or offices by distance from a postcode, optionally within a radius.",
+      "rationale": "Joins a user-supplied location list with postcode coordinates; the API only finds nearby postcodes, not your sites.",
+      "example": "postcodes-io-pp-cli closest \"M1 1AE\" --from depots.csv --within 30mi --limit 3",
+      "why_it_matters": "Use it for dispatch and catchment questions against a fixed list of sites.",
+      "group": "Distance and proximity"
+    },
+    {
+      "name": "Admin-area rollup",
+      "command": "rollup",
+      "description": "Count a list of postcodes per constituency, ward, LSOA, ICB, region or any other area field.",
+      "rationale": "Bulk-geocodes a list and aggregates locally; the API has no group-by.",
+      "example": "postcodes-io-pp-cli rollup signers.txt --by parliamentary_constituency_2024",
+      "why_it_matters": "Turns a postcode list into area counts for reporting without a spreadsheet pivot.",
+      "group": "Batch geography"
+    },
+    {
+      "name": "Place to postcodes",
+      "command": "locate",
+      "description": "Go from a town or village name to its nearest outcodes and postcodes.",
+      "rationale": "Links the OS places dataset to postcode and outcode reverse geocoding, which the API keeps separate.",
+      "example": "postcodes-io-pp-cli locate \"Ryde\" --limit 5",
+      "why_it_matters": "Use it when a user names a place rather than a postcode.",
+      "group": "Distance and proximity"
+    }
+  ],
+  "narrative": {
+    "display_name": "Postcodes.io",
+    "headline": "Geocode, validate and batch-enrich UK postcodes from the terminal, plus CSV enrichment, postcode diagnosis, area rollups and distance commands.",
+    "value_prop": "Every postcodes.io endpoint (postcodes, outcodes, places, terminated and Scottish postcodes) as typed commands with JSON output, plus batch workflows: enrich adds geography columns to a CSV, check explains failing postcodes, rollup counts postcodes per constituency or ward, and distance and closest do the proximity math. Keyless; works against self-hosted instances too.",
+    "quickstart": [
+      {
+        "command": "postcodes-io-pp-cli doctor --dry-run",
+        "comment": "confirm the CLI is installed; no key needed"
+      },
+      {
+        "command": "postcodes-io-pp-cli postcodes lookup SW1A2AA",
+        "comment": "geocode one postcode"
+      },
+      {
+        "command": "postcodes-io-pp-cli check \"E1W 1UU\" --agent",
+        "comment": "see why an old postcode fails"
+      },
+      {
+        "command": "postcodes-io-pp-cli distance \"SW1A 2AA\" \"EH1 2NG\"",
+        "comment": "distance between two postcodes"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Postcode not found (exit 3)",
+        "fix": "Run postcodes-io-pp-cli check \u003cpostcode\u003e to see whether it is malformed, unknown or terminated"
+      },
+      {
+        "symptom": "Bulk request rejected",
+        "fix": "Bulk endpoints accept 100 items per request; use enrich or rollup, which chunk automatically"
+      }
+    ],
+    "when_to_use": "Use this CLI for UK postcode work: geocoding postcodes to coordinates and administrative areas, reverse-geocoding coordinates, validating and diagnosing postcodes, finding outcodes and places, and batch enrichment or aggregation of postcode lists.",
+    "anti_triggers": [
+      "Geocoding non-UK addresses or full street addresses (postcodes.io only knows UK postcodes and OS place names)",
+      "Driving distance or routing (distances here are straight-line)",
+      "Address-level lookups such as house numbers (needs a paid PAF provider)"
+    ],
+    "recipes": [
+      {
+        "title": "Narrow a lookup to the fields you need",
+        "command": "postcodes-io-pp-cli postcodes lookup SW1A2AA --agent --select postcode,latitude,longitude,admin_district,parliamentary_constituency_2024",
+        "explanation": "Postcode records carry 30+ fields; select only what the task needs."
+      },
+      {
+        "title": "Enrich a CSV",
+        "command": "postcodes-io-pp-cli enrich customers.csv --column postcode --fields latitude,longitude,region",
+        "explanation": "Adds columns and a pp_status per row."
+      },
+      {
+        "title": "Count by constituency",
+        "command": "postcodes-io-pp-cli rollup signers.txt --by parliamentary_constituency_2024 --agent",
+        "explanation": "Area counts plus unmatched postcodes."
+      },
+      {
+        "title": "Nearest depot",
+        "command": "postcodes-io-pp-cli closest \"M1 1AE\" --from depots.csv --limit 1",
+        "explanation": "Ranks your sites by distance."
+      }
+    ],
+    "trigger_phrases": [
+      "geocode this UK postcode",
+      "what council is this postcode in",
+      "which constituency is SW1A 2AA in",
+      "is this a valid UK postcode",
+      "add lat/lon to this CSV of postcodes",
+      "how far apart are these two postcodes",
+      "count these postcodes by constituency",
+      "what postcodes are in this town",
+      "use postcodes-io",
+      "run postcodes-io-pp-cli"
+    ]
+  },
+  "homepage": "https://postcodes.io"
+}
