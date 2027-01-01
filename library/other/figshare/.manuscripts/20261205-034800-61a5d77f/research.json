@@ -1,0 +1,255 @@
+{
+  "api_name": "figshare",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "pyfigshare",
+      "url": "https://github.com/DingWB/pyfigshare",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "figshare-client",
+      "url": "https://github.com/cthoyt/figshare-client",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "cognoma/figshare",
+      "url": "https://github.com/cognoma/figshare",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T11:52:04Z",
+  "novel_features": [
+    {
+      "name": "Container file manifest",
+      "command": "manifest",
+      "description": "Every file in an article, collection or project with size, md5 and totals in one table.",
+      "rationale": "Requires fanning out across the container's article list and each article's files, which no single API call returns.",
+      "example": "figshare-pp-cli manifest article 33458047 --agent",
+      "why_it_matters": "Reach for this before scripting a loop over collection articles to inventory files.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "DOI resolver",
+      "command": "doi",
+      "description": "Turn a DOI into the Figshare record, its license and its files in one call.",
+      "rationale": "Chains DOI parsing, the doi filter, article detail and the files endpoint.",
+      "example": "figshare-pp-cli doi 10.6084/m9.figshare.33458047.v1 --agent",
+      "why_it_matters": "Use when a paper or grant report gives you a DOI and you need what is actually deposited.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "Version diff",
+      "command": "diff-versions",
+      "description": "See which files and metadata changed between two versions of an article.",
+      "rationale": "Requires fetching two versions and their file lists and diffing them by md5 and size.",
+      "example": "figshare-pp-cli diff-versions 33458047 --agent",
+      "why_it_matters": "Use when a cited dataset version might differ from the latest deposit.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "Local checksum verify",
+      "command": "verify",
+      "description": "Check a local folder against the deposit's md5 checksums.",
+      "rationale": "Joins API checksums with local file hashing.",
+      "example": "figshare-pp-cli verify 33458047 --dir . --agent",
+      "why_it_matters": "Use after downloading a dataset to prove the local copy matches the deposit.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "Name-resolved finder",
+      "command": "find",
+      "description": "Search by category and item-type names instead of numeric IDs.",
+      "rationale": "Resolves names against the category taxonomy and item-type list before calling search.",
+      "example": "figshare-pp-cli find \"soil nitrogen\" --item-type dataset --since 2025-01-01 --agent",
+      "why_it_matters": "Use for filtered topic sweeps without looking up category IDs first.",
+      "group": "Discovery"
+    },
+    {
+      "name": "License and access audit",
+      "command": "reuse-check",
+      "description": "Audit licenses, embargoes and confidentiality across a collection or project; exits 6 on violations when --fail is set.",
+      "rationale": "Requires per-item license plus version embargo and confidentiality calls across a whole container.",
+      "example": "figshare-pp-cli reuse-check collection 8887841 --require \"CC BY 4.0,CC0\" --agent",
+      "why_it_matters": "Use before redistributing data from a collection.",
+      "group": "Discovery"
+    },
+    {
+      "name": "Citation export",
+      "command": "cite",
+      "description": "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs.",
+      "rationale": "Formats article metadata the API returns only as raw JSON.",
+      "example": "figshare-pp-cli cite 33458047 --format bibtex",
+      "why_it_matters": "Use when you need to cite datasets found on Figshare.",
+      "group": "Discovery"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Container file manifest",
+      "command": "manifest",
+      "description": "Every file in an article, collection or project with size, md5 and totals in one table.",
+      "rationale": "Requires fanning out across the container's article list and each article's files, which no single API call returns.",
+      "example": "figshare-pp-cli manifest article 33458047 --agent",
+      "why_it_matters": "Reach for this before scripting a loop over collection articles to inventory files.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "DOI resolver",
+      "command": "doi",
+      "description": "Turn a DOI into the Figshare record, its license and its files in one call.",
+      "rationale": "Chains DOI parsing, the doi filter, article detail and the files endpoint.",
+      "example": "figshare-pp-cli doi 10.6084/m9.figshare.33458047.v1 --agent",
+      "why_it_matters": "Use when a paper or grant report gives you a DOI and you need what is actually deposited.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "Version diff",
+      "command": "diff-versions",
+      "description": "See which files and metadata changed between two versions of an article.",
+      "rationale": "Requires fetching two versions and their file lists and diffing them by md5 and size.",
+      "example": "figshare-pp-cli diff-versions 33458047 --agent",
+      "why_it_matters": "Use when a cited dataset version might differ from the latest deposit.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "Local checksum verify",
+      "command": "verify",
+      "description": "Check a local folder against the deposit's md5 checksums.",
+      "rationale": "Joins API checksums with local file hashing.",
+      "example": "figshare-pp-cli verify 33458047 --dir . --agent",
+      "why_it_matters": "Use after downloading a dataset to prove the local copy matches the deposit.",
+      "group": "Reproducibility checks"
+    },
+    {
+      "name": "Name-resolved finder",
+      "command": "find",
+      "description": "Search by category and item-type names instead of numeric IDs.",
+      "rationale": "Resolves names against the category taxonomy and item-type list before calling search.",
+      "example": "figshare-pp-cli find \"soil nitrogen\" --item-type dataset --since 2025-01-01 --agent",
+      "why_it_matters": "Use for filtered topic sweeps without looking up category IDs first.",
+      "group": "Discovery"
+    },
+    {
+      "name": "License and access audit",
+      "command": "reuse-check",
+      "description": "Audit licenses, embargoes and confidentiality across a collection or project; exits 6 on violations when --fail is set.",
+      "rationale": "Requires per-item license plus version embargo and confidentiality calls across a whole container.",
+      "example": "figshare-pp-cli reuse-check collection 8887841 --require \"CC BY 4.0,CC0\" --agent",
+      "why_it_matters": "Use before redistributing data from a collection.",
+      "group": "Discovery"
+    },
+    {
+      "name": "Citation export",
+      "command": "cite",
+      "description": "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs.",
+      "rationale": "Formats article metadata the API returns only as raw JSON.",
+      "example": "figshare-pp-cli cite 33458047 --format bibtex",
+      "why_it_matters": "Use when you need to cite datasets found on Figshare.",
+      "group": "Discovery"
+    }
+  ],
+  "narrative": {
+    "display_name": "Figshare",
+    "headline": "Search Figshare's public research outputs, resolve DOIs, and audit files, versions and licenses without an account.",
+    "value_prop": "Keyless reads of Figshare's public articles, collections, projects, categories, licenses and item types, plus compound commands the API does not offer: doi resolves a DOI to its files, manifest inventories a whole collection, diff-versions shows what changed, verify checks local md5s, and cite exports citations.",
+    "auth_narrative": "No account or token needed. The CLI only uses Figshare's public read endpoints. Account, upload and download endpoints are intentionally not included.",
+    "quickstart": [
+      {
+        "command": "figshare-pp-cli doctor --dry-run",
+        "comment": "Confirm the CLI is installed; no credentials are needed."
+      },
+      {
+        "command": "figshare-pp-cli find \"climate\" --item-type dataset --limit 5",
+        "comment": "Find datasets on a topic by item-type name."
+      },
+      {
+        "command": "figshare-pp-cli doi 10.6084/m9.figshare.33458047.v1",
+        "comment": "Resolve a DOI to its record, license and files."
+      },
+      {
+        "command": "figshare-pp-cli manifest article 33458047",
+        "comment": "List files with sizes and md5 checksums."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "HTTP 404 for an article ID",
+        "fix": "The item is private, deleted, or the ID is a file ID; check with figshare-pp-cli doi \u003cdoi\u003e."
+      },
+      {
+        "symptom": "Search titles contain \u003cb\u003e tags",
+        "fix": "Use figshare-pp-cli find, which strips highlight markup."
+      },
+      {
+        "symptom": "Category name is ambiguous",
+        "fix": "Run figshare-pp-cli find --list-categories \u003ctext\u003e and pass the exact name or numeric ID."
+      },
+      {
+        "symptom": "License shows unknown or empty",
+        "fix": "Figshare's public API currently omits license for many items; check the item page URL from figshare-pp-cli doi \u003cid\u003e."
+      }
+    ],
+    "when_to_use": "Use this CLI to search and inspect public research outputs on Figshare: datasets, figures, preprints, collections and projects. It is the right tool for DOI lookups, file inventories with checksums, version comparisons, license audits and citation export.",
+    "anti_triggers": [
+      "Uploading, editing or publishing items on Figshare (needs an account and OAuth)",
+      "Downloading file contents in bulk",
+      "Private or institution-only items"
+    ],
+    "recipes": [
+      {
+        "title": "Narrow a large article record",
+        "command": "figshare-pp-cli articles details 33458047 --agent --select id,title,doi,version,files.name,files.size",
+        "explanation": "Article detail is large; --select keeps only the fields an agent needs."
+      },
+      {
+        "title": "Inventory a collection",
+        "command": "figshare-pp-cli manifest collection 8887841 --csv",
+        "explanation": "One CSV row per file across every article in the collection."
+      },
+      {
+        "title": "What changed since the cited version",
+        "command": "figshare-pp-cli diff-versions 33458047 --from 1",
+        "explanation": "Compares version 1 with the latest version."
+      },
+      {
+        "title": "Cite a dataset",
+        "command": "figshare-pp-cli cite 10.6084/m9.figshare.33458047.v1 --format bibtex",
+        "explanation": "A BibTeX entry built from the article metadata (raw text in a terminal; piped or with --agent it is the citation field of a JSON array)."
+      }
+    ],
+    "trigger_phrases": [
+      "find datasets on figshare",
+      "resolve this figshare DOI",
+      "list the files in this figshare collection",
+      "cite this figshare dataset",
+      "verify my downloaded figshare files",
+      "what changed between figshare versions",
+      "check figshare dataset licenses before reuse",
+      "use figshare",
+      "run figshare-pp-cli"
+    ]
+  },
+  "homepage": "https://figshare.com"
+}

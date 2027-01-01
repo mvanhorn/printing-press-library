@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T12:54:36.089927Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "figshare",
+  "display_name": "Figshare",
+  "cli_name": "figshare-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:ca42319a01c97a61a5a9da2955f20d62cece6c50a740d4c04042cf020be63a7c",
+  "run_id": "20261205-034800-61a5d77f",
+  "category": "other",
+  "description": "Search Figshare's public research outputs, resolve DOIs, and audit files, versions and licenses without an account.",
+  "homepage": "https://figshare.com",
+  "mcp_binary": "figshare-pp-mcp",
+  "mcp_tool_count": 23,
+  "mcp_public_tool_count": 23,
+  "mcp_ready": "full",
+  "api_version": "2.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Container file manifest",
+      "command": "manifest",
+      "description": "Every file in an article, collection or project with size, md5 and totals in one table."
+    },
+    {
+      "name": "DOI resolver",
+      "command": "doi",
+      "description": "Turn a DOI into the Figshare record, its license and its files in one call."
+    },
+    {
+      "name": "Version diff",
+      "command": "diff-versions",
+      "description": "See which files and metadata changed between two versions of an article."
+    },
+    {
+      "name": "Local checksum verify",
+      "command": "verify",
+      "description": "Check a local folder against the deposit's md5 checksums."
+    },
+    {
+      "name": "Name-resolved finder",
+      "command": "find",
+      "description": "Search by category and item-type names instead of numeric IDs."
+    },
+    {
+      "name": "License and access audit",
+      "command": "reuse-check",
+      "description": "Audit licenses, embargoes and confidentiality across a collection or project; exits 6 on violations when --fail is set."
+    },
+    {
+      "name": "Citation export",
+      "command": "cite",
+      "description": "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Container file manifest",
+      "command": "manifest",
+      "description": "Every file in an article, collection or project with size, md5 and totals in one table."
+    },
+    {
+      "name": "DOI resolver",
+      "command": "doi",
+      "description": "Turn a DOI into the Figshare record, its license and its files in one call."
+    },
+    {
+      "name": "Version diff",
+      "command": "diff-versions",
+      "description": "See which files and metadata changed between two versions of an article."
+    },
+    {
+      "name": "Local checksum verify",
+      "command": "verify",
+      "description": "Check a local folder against the deposit's md5 checksums."
+    },
+    {
+      "name": "Name-resolved finder",
+      "command": "find",
+      "description": "Search by category and item-type names instead of numeric IDs."
+    },
+    {
+      "name": "License and access audit",
+      "command": "reuse-check",
+      "description": "Audit licenses, embargoes and confidentiality across a collection or project, with a failing exit code on violations."
+    },
+    {
+      "name": "Citation export",
+      "command": "cite",
+      "description": "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 54,
+    "total": 54,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}

@@ -1,0 +1,995 @@
+{
+  "api_name": "figshare",
+  "base_url": "https://api.figshare.com/v2",
+  "description": "Search Figshare's public research outputs, resolve DOIs, and audit files, versions and licenses without an account.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "articles_details",
+      "description": "View article details. Required: article_id. Returns the ArticleComplete.",
+      "method": "GET",
+      "path": "/articles/{article_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "articles_list",
+      "description": "Returns a list of public articles. Optional: X-Cursor, page, page_size (default: 10) (plus 12 more).",
+      "method": "GET",
+      "path": "/articles",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "X-Cursor",
+          "type": "string",
+          "location": "header",
+          "description": "Unique hash used for bypassing the item retrieval limit of 9,000 entities."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "The field by which to order. Default varies by endpoint/resource."
+        },
+        {
+          "name": "order_direction",
+          "type": "string",
+          "location": "query",
+          "description": "Order direction"
+        },
+        {
+          "name": "institution",
+          "type": "int",
+          "location": "query",
+          "description": "only return articles from this institution"
+        },
+        {
+          "name": "published_since",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by article publishing date."
+        },
+        {
+          "name": "modified_since",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by article modified date."
+        },
+        {
+          "name": "group",
+          "type": "int",
+          "location": "query",
+          "description": "only return articles from this group"
+        },
+        {
+          "name": "resource_doi",
+          "type": "string",
+          "location": "query",
+          "description": "Deprecated by related materials. Only return articles with this resource_doi"
+        },
+        {
+          "name": "item_type",
+          "type": "int",
+          "location": "query",
+          "description": "Only return articles with the respective type. Mapping for item_type is: 1 - Figure, 2 - Media, 3 - Dataset, 5 - Poster, 6 - Journal contribution, 7 - Presentation, 8 - Thesis, 9 - Software, 11 - Online resource, 12 - Preprint, 13 - Book, 14 - Conference contribution, 15 - Chapter, 16 - Peer review, 17 - Educational resource, 18 - Report, 19 - Standard, 20 - Composition, 21 - Funding, 22 - Physical object, 23 - Data management plan, 24 - Workflow, 25 - Monograph, 26 - Performance, 27 - Event, 28 - Service, 29 - Model"
+        },
+        {
+          "name": "doi",
+          "type": "string",
+          "location": "query",
+          "description": "only return articles with this doi"
+        },
+        {
+          "name": "handle",
+          "type": "string",
+          "location": "query",
+          "description": "only return articles with this handle"
+        }
+      ]
+    },
+    {
+      "name": "articles_search",
+      "description": "Returns a list of public articles, filtered by the search parameters. Optional: X-Cursor, doi, group (plus 14 more).",
+      "method": "POST",
+      "path": "/articles/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "X-Cursor",
+          "type": "string",
+          "location": "header",
+          "description": "Unique hash used for bypassing the item retrieval limit of 9,000 entities."
+        },
+        {
+          "name": "doi",
+          "type": "string",
+          "location": "body",
+          "description": "Only return articles with this doi"
+        },
+        {
+          "name": "group",
+          "type": "int",
+          "location": "body",
+          "description": "only return collections from this group"
+        },
+        {
+          "name": "handle",
+          "type": "string",
+          "location": "body",
+          "description": "Only return articles with this handle"
+        },
+        {
+          "name": "institution",
+          "type": "int",
+          "location": "body",
+          "description": "only return collections from this institution"
+        },
+        {
+          "name": "item_type",
+          "type": "int",
+          "location": "body",
+          "description": "Only return articles with the respective type. Mapping for item_type is: 1 - Figure, 2 - Media, 3 - Dataset, 5 - Poster, 6 - Journal contribution, 7 - Presentation, 8 - Thesis, 9 - Software, 11 - Online resource, 12 - Preprint, 13 - Book, 14 - Conference contribution, 15 - Chapter, 16 - Peer review, 17 - Educational resource, 18 - Report, 19 - Standard, 20 - Composition, 21 - Funding, 22 - Physical object, 23 - Data management plan, 24 - Workflow, 25 - Monograph, 26 - Performance, 27 - Event, 28 - Service, 29 - Model"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "body",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "modified_since",
+          "type": "string",
+          "location": "body",
+          "description": "Filter by article modified date."
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "body",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "body",
+          "description": "The field by which to order"
+        },
+        {
+          "name": "order_direction",
+          "type": "string",
+          "location": "body",
+          "description": "Direction of ordering"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "body",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "body",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "project_id",
+          "type": "int",
+          "location": "body",
+          "description": "Only return articles in this project"
+        },
+        {
+          "name": "published_since",
+          "type": "string",
+          "location": "body",
+          "description": "Filter by article publishing date."
+        },
+        {
+          "name": "resource_doi",
+          "type": "string",
+          "location": "body",
+          "description": "Only return articles with this resource_doi"
+        },
+        {
+          "name": "search_for",
+          "type": "string",
+          "location": "body",
+          "description": "Search term"
+        }
+      ]
+    },
+    {
+      "name": "articles_files_article",
+      "description": "Files list for article. Required: article_id. Optional: page, page_size (default: 10), limit (plus 1 more). Returns array of PublicFile.",
+      "method": "GET",
+      "path": "/articles/{article_id}/files",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        }
+      ]
+    },
+    {
+      "name": "articles_files_article-details",
+      "description": "Article file details. Required: article_id, file_id. Returns the PublicFile.",
+      "method": "GET",
+      "path": "/articles/{article_id}/files/{file_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        },
+        {
+          "name": "file_id",
+          "type": "int",
+          "location": "path",
+          "description": "File Unique identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "articles_versions_article",
+      "description": "List public article versions. Required: article_id. Returns array of ArticleVersions.",
+      "method": "GET",
+      "path": "/articles/{article_id}/versions",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "articles_versions_article-confidentiality",
+      "description": "Confidentiality for article version. The confidentiality feature is now deprecated. This has been replaced by the new extended embargo functionality and all items that used to be confidential have now been migrated to items with a permanent embargo on files. All API endpoints related to this functionality will remain for backwards compatibility, but will now be attached to the new extended embargo workflows. Required: article_id, version_id. Returns the ArticleConfidentiality.",
+      "method": "GET",
+      "path": "/articles/{article_id}/versions/{version_id}/confidentiality",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        },
+        {
+          "name": "version_id",
+          "type": "int",
+          "location": "path",
+          "description": "Version Number",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "articles_versions_article-details",
+      "description": "Article with specified version. Required: article_id, version_id. Returns the ArticleComplete.",
+      "method": "GET",
+      "path": "/articles/{article_id}/versions/{version_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        },
+        {
+          "name": "version_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Version Number",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "articles_versions_article-embargo",
+      "description": "Public Article Embargo for article version. Required: article_id, version_id. Returns the ArticleEmbargo.",
+      "method": "GET",
+      "path": "/articles/{article_id}/versions/{version_id}/embargo",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        },
+        {
+          "name": "version_id",
+          "type": "int",
+          "location": "path",
+          "description": "Version Number",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "articles_versions_article-files",
+      "description": "Article version file details. Required: article_id, version_id. Optional: page, page_size (default: 10), limit (plus 1 more). Returns array of PublicFile.",
+      "method": "GET",
+      "path": "/articles/{article_id}/versions/{version_id}/files",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "article_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Unique identifier",
+          "required": true
+        },
+        {
+          "name": "version_id",
+          "type": "int",
+          "location": "path",
+          "description": "Article Version Unique identifier",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        }
+      ]
+    },
+    {
+      "name": "categories_list",
+      "description": "List every public figshare subject category. Takes no parameters and needs no auth. Returns an array of categories with id, title, parent_id, path, and source_id; use the id as the category filter when searching articles or collections.",
+      "method": "GET",
+      "path": "/categories",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "collections_details",
+      "description": "Collection details. Required: collection_id. Returns the CollectionComplete.",
+      "method": "GET",
+      "path": "/collections/{collection_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "collection_id",
+          "type": "int",
+          "location": "path",
+          "description": "Collection Unique identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "collections_list",
+      "description": "Returns a list of public collections. Optional: X-Cursor, page, page_size (default: 10) (plus 11 more).",
+      "method": "GET",
+      "path": "/collections",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "X-Cursor",
+          "type": "string",
+          "location": "header",
+          "description": "Unique hash used for bypassing the item retrieval limit of 9,000 entities."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "The field by which to order. Default varies by endpoint/resource."
+        },
+        {
+          "name": "order_direction",
+          "type": "string",
+          "location": "query",
+          "description": "Order direction"
+        },
+        {
+          "name": "institution",
+          "type": "int",
+          "location": "query",
+          "description": "only return collections from this institution"
+        },
+        {
+          "name": "published_since",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by collection publishing date. Will only return collections published after the date. date(ISO 8601) YYYY-MM-DD"
+        },
+        {
+          "name": "modified_since",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by collection modified date. Will only return collections modified after the date. date(ISO 8601) YYYY-MM-DD"
+        },
+        {
+          "name": "group",
+          "type": "int",
+          "location": "query",
+          "description": "only return collections from this group"
+        },
+        {
+          "name": "resource_doi",
+          "type": "string",
+          "location": "query",
+          "description": "only return collections with this resource_doi"
+        },
+        {
+          "name": "doi",
+          "type": "string",
+          "location": "query",
+          "description": "only return collections with this doi"
+        },
+        {
+          "name": "handle",
+          "type": "string",
+          "location": "query",
+          "description": "only return collections with this handle"
+        }
+      ]
+    },
+    {
+      "name": "collections_search",
+      "description": "Returns a list of public collections. Optional: X-Cursor, doi, group (plus 12 more).",
+      "method": "POST",
+      "path": "/collections/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "X-Cursor",
+          "type": "string",
+          "location": "header",
+          "description": "Unique hash used for bypassing the item retrieval limit of 9,000 entities."
+        },
+        {
+          "name": "doi",
+          "type": "string",
+          "location": "body",
+          "description": "Only return collections with this doi"
+        },
+        {
+          "name": "group",
+          "type": "int",
+          "location": "body",
+          "description": "only return collections from this group"
+        },
+        {
+          "name": "handle",
+          "type": "string",
+          "location": "body",
+          "description": "Only return collections with this handle"
+        },
+        {
+          "name": "institution",
+          "type": "int",
+          "location": "body",
+          "description": "only return collections from this institution"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "body",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "modified_since",
+          "type": "string",
+          "location": "body",
+          "description": "Filter by article modified date."
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "body",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "body",
+          "description": "The field by which to order."
+        },
+        {
+          "name": "order_direction",
+          "type": "string",
+          "location": "body",
+          "description": "Direction of ordering"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "body",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "body",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "published_since",
+          "type": "string",
+          "location": "body",
+          "description": "Filter by article publishing date."
+        },
+        {
+          "name": "resource_doi",
+          "type": "string",
+          "location": "body",
+          "description": "Only return collections with this resource_doi"
+        },
+        {
+          "name": "search_for",
+          "type": "string",
+          "location": "body",
+          "description": "Search term"
+        }
+      ]
+    },
+    {
+      "name": "collections_articles_collection",
+      "description": "Returns a list of public collection articles. Required: collection_id. Optional: page, page_size (default: 10), limit (plus 1 more).",
+      "method": "GET",
+      "path": "/collections/{collection_id}/articles",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "collection_id",
+          "type": "int",
+          "location": "path",
+          "description": "Collection Unique identifier",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        }
+      ]
+    },
+    {
+      "name": "collections_versions_collection",
+      "description": "Returns a list of public collection Versions. Required: collection_id.",
+      "method": "GET",
+      "path": "/collections/{collection_id}/versions",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "collection_id",
+          "type": "int",
+          "location": "path",
+          "description": "Collection Unique identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "collections_versions_collection-details",
+      "description": "View details for a certain version of a collection. Required: collection_id, version_id. Returns the CollectionComplete.",
+      "method": "GET",
+      "path": "/collections/{collection_id}/versions/{version_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "collection_id",
+          "type": "int",
+          "location": "path",
+          "description": "Collection Unique identifier",
+          "required": true
+        },
+        {
+          "name": "version_id",
+          "type": "int",
+          "location": "path",
+          "description": "Version Number",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "item-types_list",
+      "description": "Returns the list of Item Types of the requested group. If no user is authenticated, returns the item types available for Figshare. Optional: group_id (default: 0).",
+      "method": "GET",
+      "path": "/item_types",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "group_id",
+          "type": "int",
+          "location": "query",
+          "description": "Identifier of the group for which the item types are requested"
+        }
+      ]
+    },
+    {
+      "name": "licenses_list",
+      "description": "List the public licenses figshare items can carry. Takes no parameters and needs no auth. Returns an array of licenses with value (the numeric license id), name (for example CC BY 4.0), and url; use it to resolve the license id on an article before reuse.",
+      "method": "GET",
+      "path": "/licenses",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "projects_details",
+      "description": "View a project. Required: project_id. Returns the ProjectComplete.",
+      "method": "GET",
+      "path": "/projects/{project_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project_id",
+          "type": "int",
+          "location": "path",
+          "description": "Project Unique identifier",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "projects_list",
+      "description": "Returns a list of public projects. Optional: X-Cursor, page, page_size (default: 10) (plus 7 more).",
+      "method": "GET",
+      "path": "/projects",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "X-Cursor",
+          "type": "string",
+          "location": "header",
+          "description": "Unique hash used for bypassing the item retrieval limit of 9,000 entities."
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "The field by which to order. Default varies by endpoint/resource."
+        },
+        {
+          "name": "order_direction",
+          "type": "string",
+          "location": "query",
+          "description": "Order direction"
+        },
+        {
+          "name": "institution",
+          "type": "int",
+          "location": "query",
+          "description": "only return collections from this institution"
+        },
+        {
+          "name": "published_since",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by article publishing date. Will only return articles published after the date. date(ISO 8601) YYYY-MM-DD"
+        },
+        {
+          "name": "group",
+          "type": "int",
+          "location": "query",
+          "description": "only return collections from this group"
+        }
+      ]
+    },
+    {
+      "name": "projects_search",
+      "description": "Returns a list of public articles. Optional: X-Cursor, group, institution (plus 9 more).",
+      "method": "POST",
+      "path": "/projects/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "X-Cursor",
+          "type": "string",
+          "location": "header",
+          "description": "Unique hash used for bypassing the item retrieval limit of 9,000 entities."
+        },
+        {
+          "name": "group",
+          "type": "int",
+          "location": "body",
+          "description": "only return collections from this group"
+        },
+        {
+          "name": "institution",
+          "type": "int",
+          "location": "body",
+          "description": "only return collections from this institution"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "body",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "modified_since",
+          "type": "string",
+          "location": "body",
+          "description": "Filter by article modified date."
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "body",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "body",
+          "description": "The field by which to order."
+        },
+        {
+          "name": "order_direction",
+          "type": "string",
+          "location": "body",
+          "description": "Direction of ordering"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "body",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "body",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "published_since",
+          "type": "string",
+          "location": "body",
+          "description": "Filter by article publishing date."
+        },
+        {
+          "name": "search_for",
+          "type": "string",
+          "location": "body",
+          "description": "Search term"
+        }
+      ]
+    },
+    {
+      "name": "projects_articles_project",
+      "description": "List articles in project. Required: project_id. Optional: page, page_size (default: 10), limit (plus 1 more). Returns array of Article.",
+      "method": "GET",
+      "path": "/projects/{project_id}/articles",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "project_id",
+          "type": "int",
+          "location": "path",
+          "description": "Project Unique identifier",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page number. Used for pagination with page_size"
+        },
+        {
+          "name": "page_size",
+          "type": "int",
+          "location": "query",
+          "description": "The number of results included on a page. Used for pagination with page"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of results included on a page. Used for pagination with query"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Where to start the listing (the offset of the first result). Used for pagination with limit"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Container file manifest",
+      "command": "manifest",
+      "description": "Every file in an article, collection or project with size, md5 and totals in one table."
+    },
+    {
+      "name": "DOI resolver",
+      "command": "doi",
+      "description": "Turn a DOI into the Figshare record, its license and its files in one call."
+    },
+    {
+      "name": "Version diff",
+      "command": "diff-versions",
+      "description": "See which files and metadata changed between two versions of an article."
+    },
+    {
+      "name": "Local checksum verify",
+      "command": "verify",
+      "description": "Check a local folder against the deposit's md5 checksums."
+    },
+    {
+      "name": "Name-resolved finder",
+      "command": "find",
+      "description": "Search by category and item-type names instead of numeric IDs."
+    },
+    {
+      "name": "License and access audit",
+      "command": "reuse-check",
+      "description": "Audit licenses, embargoes and confidentiality across a collection or project; exits 6 on violations when --fail is set."
+    },
+    {
+      "name": "Citation export",
+      "command": "cite",
+      "description": "BibTeX, RIS, APA or CSL-JSON citations for one or many articles or DOIs."
+    }
+  ]
+}
