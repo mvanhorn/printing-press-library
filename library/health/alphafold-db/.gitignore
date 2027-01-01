@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/alphafold-db-pp-cli
+/alphafold-db-pp-cli.exe
+/alphafold-db-pp-mcp
+/alphafold-db-pp-mcp.exe
+/bin/
+/build/
+/dist/

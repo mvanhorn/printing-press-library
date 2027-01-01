@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "alphafold-db-novel-commands-compute-from-published-per-residue-files",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004255-527ab6d7",
+  "base_printing_press_version": "4.36.2",
+  "summary": "regions, pae, missense, hotspots and version-check derive answers from the model's published pLDDT, PAE and AlphaMissense files and the latestVersion/allVersions fields, never from fabricated or cached data.",
+  "reason": "The JSON API returns only file URLs and global confidence; the transcendence features depend on parsing those files, and AlphaMissense exists only for human reference-proteome models.",
+  "files": [
+    "internal/cli/regions.go",
+    "internal/cli/pae.go",
+    "internal/cli/missense.go",
+    "internal/cli/hotspots.go",
+    "internal/cli/version_check.go",
+    "internal/cli/afdb_test.go"
+  ],
+  "validated_outcome": "P00519 T315I returns likely_pathogenic 0.9991 at pLDDT 95.44; PAE ranges with no off-diagonal pairs exit 2 instead of reporting confident."
+}

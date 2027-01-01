@@ -1,0 +1,151 @@
+{
+  "api_name": "alphafold-db",
+  "base_url": "https://alphafold.ebi.ac.uk/api",
+  "description": "AlphaFold structure predictions, confidence and versioned file URLs by UniProt accession, plus per-residue confidence regions, PAE block stats and AlphaMissense lookups computed from the published per-residue files.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "annotations_get-api",
+      "description": "Get all annotations for a UniProt residue range. Required: qualifier, type. Returns the AnnotationResponse.",
+      "method": "GET",
+      "path": "/annotations/{qualifier}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "qualifier",
+          "type": "string",
+          "location": "path",
+          "description": "UniProt accession",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Type of annotation (e.g., MUTAGEN for AlphaMissense)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "complex_get-api",
+      "description": "Get all complex models for a UniProt accession or a model ID. Required: qualifier. Returns array of ComplexModelMetadata.",
+      "method": "GET",
+      "path": "/complex/{qualifier}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "qualifier",
+          "type": "string",
+          "location": "path",
+          "description": "Identifier for the search, allowed values: UniProt accession, or model ID.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "prediction_get-api",
+      "description": "Get all AlphaFold models for a UniProt accession or a model ID. Required: qualifier. Optional: sequence_checksum, include_complexes (default: false). Returns array of NewEntrySummary.",
+      "method": "GET",
+      "path": "/prediction/{qualifier}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "qualifier",
+          "type": "string",
+          "location": "path",
+          "description": "Identifier for the search, allowed values: UniProt accession, or model ID.",
+          "required": true
+        },
+        {
+          "name": "sequence_checksum",
+          "type": "string",
+          "location": "query",
+          "description": "MD5 checksum of the UniProt sequence"
+        },
+        {
+          "name": "include_complexes",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether to include complex models in the results"
+        }
+      ]
+    },
+    {
+      "name": "sequence_get-summary",
+      "description": "Retrieve a summary of AlphaFold-predicted structure models available for a sequence. Required: id. Optional: type, rows (default: 10000). Returns the SequenceSummary.",
+      "method": "GET",
+      "path": "/sequence/summary",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "Identifier for the type specified in the type parameter",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Type of the identifier."
+        },
+        {
+          "name": "rows",
+          "type": "string",
+          "location": "query",
+          "description": "Number of results to return (max 500)."
+        }
+      ]
+    },
+    {
+      "name": "uniprot_get-summary-api",
+      "description": "Get all AlphaFold models for the UniProt residue range. Required: qualifier. Returns the UniprotSummary.",
+      "method": "GET",
+      "path": "/uniprot/summary/{qualifier}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "qualifier",
+          "type": "string",
+          "location": "path",
+          "description": "UniProtKB accession",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Low-confidence regions",
+      "command": "regions",
+      "description": "Turn per-residue pLDDT into contiguous low- and high-confidence segments, with ready PyMOL or ChimeraX selections."
+    },
+    {
+      "name": "AlphaMissense variant lookup",
+      "command": "missense",
+      "description": "Get the AlphaMissense pathogenicity score and class for a substitution, or all substitutions at a position, next to that residue's pLDDT. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+    },
+    {
+      "name": "Model version check",
+      "command": "version-check",
+      "description": "See which accessions in a set have a newer model version than the one you pinned, and get the version-correct file names."
+    },
+    {
+      "name": "Inter-region PAE",
+      "command": "pae",
+      "description": "Get mean, median and max predicted aligned error between two residue ranges to judge whether two domains are placed reliably."
+    },
+    {
+      "name": "Confident pathogenic hotspots",
+      "command": "hotspots",
+      "description": "Rank residue positions by mean AlphaMissense pathogenicity, keeping only well-modelled residues. Human proteins only (AlphaMissense covers the human proteome; use the human UniProt accession)."
+    }
+  ]
+}
