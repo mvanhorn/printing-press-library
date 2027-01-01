@@ -37,7 +37,7 @@ var whichIndex = []whichEntry{
 	{Command: "repairs", Description: "Identify maintenance work and show the exact signals in each listing", Group: "Review results", WhyItMatters: "Identify maintenance work and show the exact signals in each listing"},
 	{Command: "connects", Description: "Calculate the Connects shortfall for a job without applying", Group: "Review results", WhyItMatters: "Calculate the Connects shortfall for a job without applying"},
 	{Command: "invitations", Description: "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox", Group: "invitations", WhyItMatters: "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox"}, // pp:which-promoted
-	{Command: "watchlist", Description: "List WordPress search titles and links for local indexing", Group: "watchlist", WhyItMatters: "List WordPress search titles and links for local indexing"}, // pp:which-promoted
+	{Command: "watchlist", Description: "List WordPress search titles and links for local indexing", Group: "watchlist", WhyItMatters: "List WordPress search titles and links for local indexing"},                                                                           // pp:which-promoted
 }
 
 // whichMatch pairs an index entry with its ranking score for a query.

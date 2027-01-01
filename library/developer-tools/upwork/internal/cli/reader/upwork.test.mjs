@@ -75,3 +75,43 @@ test('populated invitations keep each buyer separate and empty requires an expli
   assert.equal(result.invitations[1].invitation, null);
   assert.equal(result.invitations[1].url, 'https://www.upwork.com/jobs/~234567890123/');
 });
+
+test('reads grouped Connects counts whole and leaves malformed groups unknown', () => {
+  const detail = apply => format('job', url, {activity: 'Activity on this job', apply});
+  const result = detail('Required Connects to submit a proposal: 1,024\nAvailable Connects: 1,234,567');
+  assert.equal(result.requiredConnects, 1024);
+  assert.equal(result.availableConnects, 1234567);
+  assert.equal(detail('Send a proposal for: 1,100 Connects').requiredConnects, 1100);
+  assert.equal(detail('Available Connects: 1234').availableConnects, 1234);
+  assert.equal(detail('Available Connects: 120, renews monthly').availableConnects, 120);
+  for (const bad of ['1,23', '1234,567', '1,2345'])
+    assert.equal(detail('Available Connects: ' + bad).availableConnects, null);
+});
+
+test('job descriptions keep every paragraph and list once, in order', async () => {
+  const {snapshot} = await import('./upwork.mjs');
+  const {runInNewContext} = await import('node:vm');
+  const block = (innerText, inner = []) => {
+    const self = {innerText, contains: other => other === self || inner.includes(other)};
+    return self;
+  };
+  const nested = block('Ruby');
+  let blocks = [block(' First paragraph.\nSame paragraph. '), block('  '),
+    block('Ruby\nRails', [nested]), nested, block('Last paragraph.')];
+  const activity = {innerText: 'Activity on this job\nProposals: 5'};
+  const nodes = {
+    '[data-test="profile_and_account"]': {},
+    '[data-test="about-client-container"]': {innerText: 'About the client'},
+    '[data-test="Description"]': {querySelectorAll: () => blocks},
+    '[data-cy="submit-proposal-button"]': {closest: () => ({innerText: 'Available Connects: 1,234'})},
+  };
+  const page = {title: '', querySelector: key => nodes[key] ?? null,
+    querySelectorAll: () => [{innerText: 'Header'}, activity, {innerText: 'Terms'}]};
+  const read = () => runInNewContext('(' + snapshot.toString() + ')("job",page)',
+    {page, location: {pathname: '/jobs/' + id + '/'}});
+  const result = format('job', url, read());
+  assert.equal(result.summary, 'First paragraph.\nSame paragraph.\n\nRuby\nRails\n\nLast paragraph.');
+  assert.equal(result.availableConnects, 1234);
+  blocks = [];
+  assert.equal(read(), null);
+});

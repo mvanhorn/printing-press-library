@@ -21,7 +21,7 @@ func newNovelConnectsCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/listings/detail", map[string]string{"id": value})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			result, err := analyzePage("connects", raw)
 			if err != nil {

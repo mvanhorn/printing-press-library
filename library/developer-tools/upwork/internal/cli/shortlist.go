@@ -44,7 +44,7 @@ func newNovelShortlistCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/listings/find", map[string]string{"query": query})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			var page struct{ Jobs []map[string]any }
 			if err = json.Unmarshal(raw, &page); err != nil {

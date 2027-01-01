@@ -21,7 +21,7 @@ func newNovelVerificationCmd(flags *rootFlags) *cobra.Command {
 			}
 			raw, err := c.Get(cmd.Context(), "/listings/find", map[string]string{"query": value})
 			if err != nil {
-				return err
+				return classifyAPIError(cmd.OutOrStdout(), err, flags)
 			}
 			result, err := analyzePage("verification", raw)
 			if err != nil {

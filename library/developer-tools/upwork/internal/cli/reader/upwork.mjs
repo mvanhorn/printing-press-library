@@ -32,7 +32,10 @@ export function snapshot(command, page = document) {
   if (!one('[data-test="profile_and_account"]')) return null;
   if (command === 'job') {
     const client = text('[data-test="about-client-container"]');
-    const summary = text('[data-test="Description"] p');
+    // Keep every paragraph and list, skipping blocks already inside another one.
+    const blocks = [...(one('[data-test="Description"]')?.querySelectorAll('p, ul, ol') ?? [])];
+    const summary = blocks.filter(block => !blocks.some(other => other !== block && other.contains(block)))
+      .map(block => block.innerText.trim()).filter(Boolean).join('\n\n') || null;
     const sections = [...page.querySelectorAll('section.air3-card-section')].map(s => s.innerText.trim());
     const activity = sections.find(s => s.includes('Activity on this job'));
     const apply = one('[data-cy="submit-proposal-button"]')?.closest('section')?.innerText;
@@ -90,13 +93,17 @@ export function format(command, url, data) {
   }
   const {title, summary, header, terms, activity, apply, client} = data;
   const field = label => activity.match(new RegExp('^' + label + ':\\s*([^:\\n]+)$', 'm'))?.[1] ?? null;
-  const count = match => match ? Number(match[1]) : null;
+  // Accept 1234 or 1,234. A malformed group is unknown, never a truncated number.
+  const count = label => {
+    const match = apply.match(new RegExp('(?:' + label + '):\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)(?!,?\\d)', 'i'));
+    return match ? Number(match[1].replaceAll(',', '')) : null;
+  };
   return {url, id: jobId(url), title, summary, header, terms,
     qualifications: activity.split('Activity on this job')[0].trim(),
     proposals: field('Proposals'), interviewing: field('Interviewing'), invitesSent: field('Invites sent'),
     unansweredInvites: field('Unanswered invites'), lastViewed: field('Last viewed by client'),
-    requiredConnects: count(apply.match(/(?:Required Connects[^:\n]*|Send a proposal for):\s*(\d+)/i)),
-    availableConnects: count(apply.match(/Available Connects:\s*(\d+)/i)),
+    requiredConnects: count('Required Connects[^:\\n]*|Send a proposal for'),
+    availableConnects: count('Available Connects'),
     application: apply.split('About the client')[0].trim(), buyer: client};
 }
 
