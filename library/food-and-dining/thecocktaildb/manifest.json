@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "thecocktaildb-pp-mcp",
+  "display_name": "TheCocktailDB",
+  "version": "0.1.0",
+  "description": "Search TheCocktailDB from the terminal, then ask what you can make with the bottles you actually own.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/thecocktaildb-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/thecocktaildb-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
