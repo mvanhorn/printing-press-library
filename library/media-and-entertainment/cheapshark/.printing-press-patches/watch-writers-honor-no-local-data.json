@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "watch-writers-honor-no-local-data",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023254-27c3ce62",
+  "base_printing_press_version": "4.36.2",
+  "summary": "localDataWriterCommands in root.go also lists 'watch add' and 'watch check', so CHEAPSHARK_NO_LOCAL_DATA=1 refuses them (dry-run still previews).",
+  "reason": "The hand-written watch commands save game titles and price snapshots to SQLite; the generated guard only knew about sync and workflow archive.",
+  "files": [
+    "internal/cli/root.go"
+  ]
+}
