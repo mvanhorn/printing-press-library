@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "id": "ebi-ols-iri-double-encoding",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023652-3457e2d3",
+  "base_printing_press_version": "4.36.2",
+  "summary": "EscapePathParam double URL-encodes values containing :// so OLS IRIs survive as path segments in both CLI and MCP calls.",
+  "reason": "OLS4 rejects single-encoded IRIs in path segments with HTTP 400; the generator has no double-encode option.",
+  "files": [
+    "internal/cliutil/text.go"
+  ]
+}

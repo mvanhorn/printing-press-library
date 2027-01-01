@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "ebi-ols-review-round2",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023652-3457e2d3",
+  "base_printing_press_version": "4.36.2",
+  "summary": "is-a, xrefs and common-ancestor keep sparse row fields under --agent; resolve reports replacement lookup failures in replaced_by_error and exits 5; map marks source request failures as method error.",
+  "reason": "Greptile review findings on PR 2621: the generic compactor dropped via/error/url, a failed replacement lookup exited 0, and a failed source request looked like a confirmed miss.",
+  "files": [
+    "internal/cli/is_a.go",
+    "internal/cli/resolve.go",
+    "internal/cli/map.go",
+    "internal/cli/xrefs.go",
+    "internal/cli/common_ancestor.go",
+    "internal/cli/ols_terms.go",
+    "internal/cli/review_fixes_round2_test.go"
+  ]
+}
