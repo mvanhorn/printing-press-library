@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/nominatim-pp-cli
+/nominatim-pp-cli.exe
+/nominatim-pp-mcp
+/nominatim-pp-mcp.exe
+/bin/
+/build/
+/dist/
