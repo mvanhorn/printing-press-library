@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T09:22:15.170998Z",
+  "cli_dir": "\u003ccli-dir\u003e/musicbrainz-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 10,
+    "captured": "2026-12-05T09:12:57.678897Z"
+  }
+}

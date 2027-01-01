@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "musicbrainz-local-include-coverage",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-001541-8868c511",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Local detail reads fail closed when the saved object cannot prove it carries the requested ?inc= includes.",
+  "reason": "resolveLocal returned a saved artist fetched without includes for 'artist get --inc artist-rels --data-source local' (and on auto network fallback), so callers read missing relationships as none.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/mb_local_inc.go"
+  ],
+  "markers": [
+    "localMissingIncludes"
+  ],
+  "validated_outcome": "TestLocalDetailReadRefusesMissingIncludes fails before and passes after; covered includes still read locally."
+}
