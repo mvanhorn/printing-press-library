@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/nlm-clinical-tables-pp-cli
+/nlm-clinical-tables-pp-cli.exe
+/nlm-clinical-tables-pp-mcp
+/nlm-clinical-tables-pp-mcp.exe
+/bin/
+/build/
+/dist/
