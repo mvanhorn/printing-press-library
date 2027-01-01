@@ -1,0 +1,1433 @@
+{
+  "api_name": "lichess",
+  "base_url": "https://lichess.org",
+  "description": "Keyless, read-only Lichess for agents: player scouting, opening and form stats, and what's on now, from one binary.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "bot_online",
+      "description": "Stream the [online bot users](https://lichess.org/player/bots), as ndjson. Optional: nb (default: 100). Returns the User.",
+      "method": "GET",
+      "path": "/api/bot/online",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "How many bot users to fetch"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "broadcast_official",
+      "description": "Returns active (a round is scheduled or ongoing) official broadcasts sorted by tier. After that, returns finished broadcasts sorted by most recent sync time. Broadcasts are streamed as ndjson. Optional: nb (default: 20), html, live.",
+      "method": "GET",
+      "path": "/api/broadcast",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "Max number of broadcasts to fetch"
+        },
+        {
+          "name": "html",
+          "type": "bool",
+          "location": "query",
+          "description": "Convert the 'description' field from markdown to HTML"
+        },
+        {
+          "name": "live",
+          "type": "bool",
+          "location": "query",
+          "description": "[Filter] only broadcasts where a round is ongoing, i.e. started and not finished"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "broadcast_top",
+      "description": "The same data, in the same order, as can be seen on [https://lichess.org/broadcast](/broadcast). Optional: page (default: 1), html. Returns the BroadcastTop.",
+      "method": "GET",
+      "path": "/api/broadcast/top",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Which page to fetch. Only page 1 has 'active' broadcasts."
+        },
+        {
+          "name": "html",
+          "type": "bool",
+          "location": "query",
+          "description": "Convert the 'description' field from markdown to HTML"
+        }
+      ]
+    },
+    {
+      "name": "broadcast_players_broadcast-get",
+      "description": "Get the list of players of a broadcast tournament, if available. Required: broadcastTournamentId. Returns array of BroadcastPlayerEntry.",
+      "method": "GET",
+      "path": "/broadcast/{broadcastTournamentId}/players",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "broadcastTournamentId",
+          "type": "string",
+          "location": "path",
+          "description": "The broadcast tournament ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "broadcast_teams_broadcast-leaderboard-get",
+      "description": "Get the team leaderboard of a broadcast tournament, if available. Required: broadcastTournamentId. Returns array of BroadcastTeamLeaderboardEntry.",
+      "method": "GET",
+      "path": "/broadcast/{broadcastTournamentId}/teams/standings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "broadcastTournamentId",
+          "type": "string",
+          "location": "path",
+          "description": "The broadcast tournament ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "cloud-eval_api_cloud_eval",
+      "description": "Get the cached evaluation of a position, if available. Opening positions have more chances of being available. There are about 320 million positions in the database. Up to 5 variations may be available. Variants are supported. Use this endpoint to fetch a few positions here and there. If you want to download a lot of positions, [get the full list](https://database.lichess.org/#evals) from our exported database. Required: fen. Optional: multiPv (default: 1), variant (default: standard). Returns the CloudEval.",
+      "method": "GET",
+      "path": "/api/cloud-eval",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "fen",
+          "type": "string",
+          "location": "query",
+          "description": "X-FEN of the position",
+          "required": true
+        },
+        {
+          "name": "multiPv",
+          "type": "int",
+          "location": "query",
+          "description": "Number of variations"
+        },
+        {
+          "name": "variant",
+          "type": "string",
+          "location": "query",
+          "description": "Variant"
+        }
+      ]
+    },
+    {
+      "name": "crosstable_api_crosstable",
+      "description": "Get total number of games, and current score, of any two users. If the `matchup` flag is provided, and the users are currently playing, also gets the current match game number and scores. Required: user1, user2. Optional: matchup. Returns the Crosstable.",
+      "method": "GET",
+      "path": "/api/crosstable/{user1}/{user2}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "user1",
+          "type": "string",
+          "location": "path",
+          "description": "User1",
+          "required": true
+        },
+        {
+          "name": "user2",
+          "type": "string",
+          "location": "path",
+          "description": "User2",
+          "required": true
+        },
+        {
+          "name": "matchup",
+          "type": "bool",
+          "location": "query",
+          "description": "Whether to get the current match data, if any"
+        }
+      ]
+    },
+    {
+      "name": "fide_player-get",
+      "description": "Get information about a FIDE player. Required: playerId. Returns the Fideplayer.",
+      "method": "GET",
+      "path": "/api/fide/player/{playerId}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "playerId",
+          "type": "int",
+          "location": "path",
+          "description": "The FIDE player ID.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "fide_player-ratings",
+      "description": "Historical standard, rapid and blitz ratings of a FIDE player. Required: playerId. Returns the FideplayerRatings.",
+      "method": "GET",
+      "path": "/api/fide/player/{playerId}/ratings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "playerId",
+          "type": "int",
+          "location": "path",
+          "description": "The FIDE player ID.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "fide_player-search",
+      "description": "List of FIDE players search results for a query. Required: q. Returns array of Fideplayer.",
+      "method": "GET",
+      "path": "/api/fide/player",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "The search query.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "game_pgn",
+      "description": "Download one game in either PGN or JSON format. Ongoing games are delayed by 3 moves, as to prevent cheat bots from using this API. Required: gameId. Optional: Accept (default: application/x-chess-pgn), moves (default: true), pgnInJson (default: false) (plus 8 more).",
+      "method": "GET",
+      "path": "/game/export/{gameId}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "Accept",
+          "type": "string",
+          "location": "header",
+          "description": "Specify the desired response format. Use `application/x-chess-pgn` to get the games in PGN format. Use `application/json` to get the games in JSON format."
+        },
+        {
+          "name": "gameId",
+          "type": "string",
+          "location": "path",
+          "description": "The game ID",
+          "required": true
+        },
+        {
+          "name": "moves",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN moves."
+        },
+        {
+          "name": "pgnInJson",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the full PGN within the JSON response, in a `pgn` field."
+        },
+        {
+          "name": "tags",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN tags."
+        },
+        {
+          "name": "clocks",
+          "type": "bool",
+          "location": "query",
+          "description": "Include clock status when available."
+        },
+        {
+          "name": "evals",
+          "type": "bool",
+          "location": "query",
+          "description": "Include analysis evaluations and comments, when available."
+        },
+        {
+          "name": "accuracy",
+          "type": "bool",
+          "location": "query",
+          "description": "Include [accuracy percent](https://lichess."
+        },
+        {
+          "name": "opening",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the opening name. Example: `[Opening 'King's Gambit Accepted, King's Knight Gambit']`"
+        },
+        {
+          "name": "division",
+          "type": "bool",
+          "location": "query",
+          "description": "Plies which mark the beginning of the middlegame and endgame. Only available in JSON"
+        },
+        {
+          "name": "literate",
+          "type": "bool",
+          "location": "query",
+          "description": "Insert textual annotations in the PGN about the opening, analysis variations, mistakes, and..."
+        },
+        {
+          "name": "withBookmarked",
+          "type": "bool",
+          "location": "query",
+          "description": "Add a `bookmarked: true` JSON field when the logged in user has bookmarked the game. The response type must be set to `application/x-ndjson` by the request `Accept` header."
+        }
+      ]
+    },
+    {
+      "name": "games_user",
+      "description": "Download all games of any user in PGN or ndjson format. Games are sorted by reverse chronological order (most recent first). We recommend streaming the response, for it can be very long. \u003chttps://lichess.org/@/german11\u003e for instance has more than 500,000 games. The game stream is throttled, depending on who is making the request: - Anonymous request: 20 games per second - OAuth2 authenticated request: 30 games per second - Authenticated, downloading your own games: 60 games per second. Required: username. Optional: Accept (default: application/x-chess-pgn), since, until (plus 20 more).",
+      "method": "GET",
+      "path": "/api/games/user/{username}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "Accept",
+          "type": "string",
+          "location": "header",
+          "description": "Specify the desired response format."
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The user name.",
+          "required": true
+        },
+        {
+          "name": "since",
+          "type": "int",
+          "location": "query",
+          "description": "Download games played since this timestamp. Defaults to account creation date."
+        },
+        {
+          "name": "until",
+          "type": "int",
+          "location": "query",
+          "description": "Download games played until this timestamp. Defaults to now."
+        },
+        {
+          "name": "max",
+          "type": "int",
+          "location": "query",
+          "description": "How many games to download. Leave empty to download all games."
+        },
+        {
+          "name": "vs",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only games played against this opponent"
+        },
+        {
+          "name": "rated",
+          "type": "bool",
+          "location": "query",
+          "description": "[Filter] Only rated (`true`) or casual (`false`) games"
+        },
+        {
+          "name": "perfType",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only games in these speeds or variants. Multiple perf types can be specified, separated by a comma. Example: blitz,rapid,classical"
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only games played as this color."
+        },
+        {
+          "name": "analysed",
+          "type": "bool",
+          "location": "query",
+          "description": "[Filter] Only games with or without a computer analysis available"
+        },
+        {
+          "name": "moves",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN moves."
+        },
+        {
+          "name": "pgnInJson",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the full PGN within the JSON response, in a `pgn` field. The response type must be set to `application/x-ndjson` by the request `Accept` header."
+        },
+        {
+          "name": "tags",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN tags."
+        },
+        {
+          "name": "clocks",
+          "type": "bool",
+          "location": "query",
+          "description": "Include clock status when available."
+        },
+        {
+          "name": "evals",
+          "type": "bool",
+          "location": "query",
+          "description": "Include analysis evaluations and comments, when available."
+        },
+        {
+          "name": "accuracy",
+          "type": "bool",
+          "location": "query",
+          "description": "Include [accuracy percent](https://lichess."
+        },
+        {
+          "name": "opening",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the opening name. Example: `[Opening 'King's Gambit Accepted, King's Knight Gambit']`"
+        },
+        {
+          "name": "division",
+          "type": "bool",
+          "location": "query",
+          "description": "Plies which mark the beginning of the middlegame and endgame. Only available in JSON"
+        },
+        {
+          "name": "ongoing",
+          "type": "bool",
+          "location": "query",
+          "description": "Ongoing games are delayed by a few seconds ranging from 3 to 60 depending on the time control, as to prevent cheat bots from using this API."
+        },
+        {
+          "name": "finished",
+          "type": "bool",
+          "location": "query",
+          "description": "Include finished games. Set to `false` to only get ongoing games."
+        },
+        {
+          "name": "literate",
+          "type": "bool",
+          "location": "query",
+          "description": "Insert textual annotations in the PGN about the opening, analysis variations, mistakes, and..."
+        },
+        {
+          "name": "lastFen",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the X-FEN notation of the last position of the game. The response type must be set to `application/x-ndjson` by the request `Accept` header."
+        },
+        {
+          "name": "withBookmarked",
+          "type": "bool",
+          "location": "query",
+          "description": "Add a `bookmarked: true` JSON field when the logged in user has bookmarked the game. The response type must be set to `application/x-ndjson` by the request `Accept` header."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "location": "query",
+          "description": "Sort order of the games."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "player_autocomplete",
+      "description": "Provides autocompletion options for an incomplete username. Required: term. Optional: exists (default: false), object (default: false), names (default: false) (plus 5 more).",
+      "method": "GET",
+      "path": "/api/player/autocomplete",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "term",
+          "type": "string",
+          "location": "query",
+          "description": "The beginning of a username",
+          "required": true
+        },
+        {
+          "name": "exists",
+          "type": "bool",
+          "location": "query",
+          "description": "If `true`, only checks if the user exists."
+        },
+        {
+          "name": "object",
+          "type": "bool",
+          "location": "query",
+          "description": "- `false` returns an array of usernames - `true` returns an object with matching users"
+        },
+        {
+          "name": "names",
+          "type": "bool",
+          "location": "query",
+          "description": "- `false` returns an array of usernames - `true` returns an array of usernames with preferred casing"
+        },
+        {
+          "name": "friend",
+          "type": "bool",
+          "location": "query",
+          "description": "Returns followed players matching `term` if any, else returns other players. Requires [OAuth](#tag/OAuth)."
+        },
+        {
+          "name": "team",
+          "type": "string",
+          "location": "query",
+          "description": "Search within a team. Use team ID/slug."
+        },
+        {
+          "name": "tour",
+          "type": "string",
+          "location": "query",
+          "description": "Search within a arena tournament. Use tournament ID."
+        },
+        {
+          "name": "swiss",
+          "type": "string",
+          "location": "query",
+          "description": "Search within a Swiss tournament."
+        },
+        {
+          "name": "teacher",
+          "type": "bool",
+          "location": "query",
+          "description": "Only search for players who also have a teacher role."
+        }
+      ]
+    },
+    {
+      "name": "player_player",
+      "description": "Get the top 10 players for each speed and variant. See \u003chttps://lichess.org/player\u003e. Returns the Top10s.",
+      "method": "GET",
+      "path": "/api/player",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "player_top-nb-perf-type",
+      "description": "Get the leaderboard for a single speed or variant (a.k.a. `perfType`). There is no leaderboard for correspondence or puzzles. See \u003chttps://lichess.org/player/top/bullet\u003e. Required: nb, perfType (default: ultraBullet). Returns array of TopUser.",
+      "method": "GET",
+      "path": "/api/player/top/{nb}/{perfType}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "path",
+          "description": "How many users to fetch",
+          "required": true
+        },
+        {
+          "name": "perfType",
+          "type": "string",
+          "location": "path",
+          "description": "The speed or variant",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "puzzle_daily",
+      "description": "Get the daily Lichess puzzle in JSON format. Returns the PuzzleAndGame.",
+      "method": "GET",
+      "path": "/api/puzzle/daily",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "puzzle_id",
+      "description": "Get a single Lichess puzzle in JSON format. Required: id. Returns the PuzzleAndGame.",
+      "method": "GET",
+      "path": "/api/puzzle/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The puzzle ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "simul_api_simul",
+      "description": "Get recently created, started, finished, simuls. Created and finished simul lists are not exhaustives, only those with strong enough host will be listed, the same filter is used to display simuls on https://lichess.org/simul. When authenticated with OAuth2, the pending list will be populated with your created, but unstarted simuls. Returns the SimulApiSimulResponse.",
+      "method": "GET",
+      "path": "/api/simul",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "storm_dashboard",
+      "description": "Download the [storm dashboard](https://lichess.org/storm/dashboard/mrbasso) of any player as JSON. Contains the aggregated highscores, and the history of storm runs aggregated by days. Use `?days=0` if you only care about the highscores. Required: username. Optional: days (default: 30). Returns the PuzzleStormDashboard.",
+      "method": "GET",
+      "path": "/api/storm/dashboard/{username}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Username of the player",
+          "required": true
+        },
+        {
+          "name": "days",
+          "type": "int",
+          "location": "query",
+          "description": "How many days of history to return"
+        }
+      ]
+    },
+    {
+      "name": "streamer_live",
+      "description": "Get basic info about currently streaming users. This API is very fast and cheap on lichess side. So you can call it quite often (like once every 5 seconds). Returns array of StreamerLiveItem.",
+      "method": "GET",
+      "path": "/api/streamer/live",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "swiss_swiss",
+      "description": "Get detailed info about a Swiss tournament. Required: id. Returns the SwissTournament.",
+      "method": "GET",
+      "path": "/api/swiss/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The Swiss tournament ID.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "swiss_games_by-swiss",
+      "description": "Download games of a swiss tournament in PGN or ndjson format. Games are sorted by chronological order. The game stream is throttled, depending on who is making the request: - Anonymous request: 20 games per second - OAuth2 authenticated request: 30 games per second. Required: id. Optional: Accept (default: application/x-chess-pgn), player, moves (default: true) (plus 7 more). Returns the GameJson.",
+      "method": "GET",
+      "path": "/api/swiss/{id}/games",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "Accept",
+          "type": "string",
+          "location": "header",
+          "description": "Specify the desired response format."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The tournament ID.",
+          "required": true
+        },
+        {
+          "name": "player",
+          "type": "string",
+          "location": "query",
+          "description": "Only the games played by a given player"
+        },
+        {
+          "name": "moves",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN moves."
+        },
+        {
+          "name": "pgnInJson",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the full PGN within the JSON response, in a `pgn` field."
+        },
+        {
+          "name": "tags",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN tags."
+        },
+        {
+          "name": "clocks",
+          "type": "bool",
+          "location": "query",
+          "description": "Include clock status when available."
+        },
+        {
+          "name": "evals",
+          "type": "bool",
+          "location": "query",
+          "description": "Include analysis evaluations and comments, when available."
+        },
+        {
+          "name": "accuracy",
+          "type": "bool",
+          "location": "query",
+          "description": "Include [accuracy percent](https://lichess."
+        },
+        {
+          "name": "opening",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the opening name. Example: `[Opening 'King's Gambit Accepted, King's Knight Gambit']`"
+        },
+        {
+          "name": "division",
+          "type": "bool",
+          "location": "query",
+          "description": "Plies which mark the beginning of the middlegame and endgame. Only available in JSON"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "swiss_results_by-swiss",
+      "description": "Players of a swiss tournament, with their score and performance, sorted by rank (best first). Players are streamed as ndjson. If called on an ongoing tournament, results can be inconsistent due to ranking changes while the players are being streamed. Use on finished tournaments for guaranteed consistency. Required: id. Optional: nb. Returns the ResultsBySwissResponse.",
+      "method": "GET",
+      "path": "/api/swiss/{id}/results",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The tournament ID.",
+          "required": true
+        },
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "Max number of players to fetch"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "team_all",
+      "description": "Paginator of the most popular teams. Optional: page (default: 1). Returns the TeamPaginatorJson.",
+      "method": "GET",
+      "path": "/api/team/all",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page"
+        }
+      ]
+    },
+    {
+      "name": "team_search",
+      "description": "Paginator of team search results for a keyword. Optional: text, page (default: 1). Returns the TeamPaginatorJson.",
+      "method": "GET",
+      "path": "/api/team/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "text",
+          "type": "string",
+          "location": "query",
+          "description": "Text"
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Page"
+        }
+      ]
+    },
+    {
+      "name": "team_show",
+      "description": "Public info about a team. Includes the list of publicly visible leaders. Required: teamId. Returns the Team.",
+      "method": "GET",
+      "path": "/api/team/{teamId}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "teamId",
+          "type": "string",
+          "location": "path",
+          "description": "Team id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "team_arena_team",
+      "description": "Get all Arena tournaments relevant to a team. Tournaments are sorted by reverse chronological order of start date (last starting first). Tournaments are streamed as ndjson. Required: teamId. Optional: max (default: 100), status, createdBy (plus 1 more). Returns the ArenaTournament.",
+      "method": "GET",
+      "path": "/api/team/{teamId}/arena",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "teamId",
+          "type": "string",
+          "location": "path",
+          "description": "ID of the team",
+          "required": true
+        },
+        {
+          "name": "max",
+          "type": "int",
+          "location": "query",
+          "description": "How many tournaments to download."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only arena tournaments in this current state."
+        },
+        {
+          "name": "createdBy",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only arena tournaments created by a given user."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only arena tournaments with a given name."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "team_swiss_team",
+      "description": "Get all swiss tournaments of a team. Tournaments are sorted by reverse chronological order of start date (last starting first). Tournaments are streamed as ndjson. Required: teamId. Optional: max (default: 100), status, createdBy (plus 1 more). Returns the SwissTournament.",
+      "method": "GET",
+      "path": "/api/team/{teamId}/swiss",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "teamId",
+          "type": "string",
+          "location": "path",
+          "description": "Team id",
+          "required": true
+        },
+        {
+          "name": "max",
+          "type": "int",
+          "location": "query",
+          "description": "How many tournaments to download."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only swiss tournaments in this current state."
+        },
+        {
+          "name": "createdBy",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only swiss tournaments created by a given user."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "[Filter] Only swiss tournaments with a given name."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "tournament_api_tournament",
+      "description": "Get recently active and finished tournaments. This API is used to display the [Lichess tournament schedule](https://lichess.org/tournament). Returns the ArenaTournaments.",
+      "method": "GET",
+      "path": "/api/tournament",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "tournament_tournament",
+      "description": "Get detailed info about recently finished, current, or upcoming tournament's duels, player standings, and other info. Required: id. Optional: page (default: 1). Returns the ArenaTournamentFull.",
+      "method": "GET",
+      "path": "/api/tournament/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The tournament ID.",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "Specify which page of player standings to view."
+        }
+      ]
+    },
+    {
+      "name": "tournament_games_by-tournament",
+      "description": "Download games of a tournament in PGN or ndjson format. Games are sorted by reverse chronological order (most recent first). The game stream is throttled, depending on who is making the request: - Anonymous request: 20 games per second - OAuth2 authenticated request: 30 games per second. Required: id. Optional: Accept (default: application/x-chess-pgn), player, moves (default: true) (plus 7 more). Returns the GameJson.",
+      "method": "GET",
+      "path": "/api/tournament/{id}/games",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "Accept",
+          "type": "string",
+          "location": "header",
+          "description": "Specify the desired response format."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The tournament ID.",
+          "required": true
+        },
+        {
+          "name": "player",
+          "type": "string",
+          "location": "query",
+          "description": "Only games of a particular player. Leave empty to fetch games of all players."
+        },
+        {
+          "name": "moves",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN moves."
+        },
+        {
+          "name": "pgnInJson",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the full PGN within the JSON response, in a `pgn` field."
+        },
+        {
+          "name": "tags",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN tags."
+        },
+        {
+          "name": "clocks",
+          "type": "bool",
+          "location": "query",
+          "description": "Include clock status when available."
+        },
+        {
+          "name": "evals",
+          "type": "bool",
+          "location": "query",
+          "description": "Include analysis evaluations and comments, when available."
+        },
+        {
+          "name": "accuracy",
+          "type": "bool",
+          "location": "query",
+          "description": "Include [accuracy percent](https://lichess."
+        },
+        {
+          "name": "opening",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the opening name. Example: `[Opening 'King's Gambit Accepted, King's Knight Gambit']`"
+        },
+        {
+          "name": "division",
+          "type": "bool",
+          "location": "query",
+          "description": "Plies which mark the beginning of the middlegame and endgame. Only available in JSON"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "tournament_results_by-tournament",
+      "description": "Players of an Arena tournament, with their score and performance, sorted by rank (best first). **Players are streamed as ndjson**, i.e. one JSON object per line. If called on an ongoing tournament, results can be inconsistent due to ranking changes while the players are being streamed. Use on finished tournaments for guaranteed consistency. Required: id. Optional: nb, sheet (default: false). Returns the ResultsByTournamentResponse.",
+      "method": "GET",
+      "path": "/api/tournament/{id}/results",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The tournament ID.",
+          "required": true
+        },
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "Max number of players to fetch"
+        },
+        {
+          "name": "sheet",
+          "type": "bool",
+          "location": "query",
+          "description": "Add a `sheet` field to the player document. It's an expensive server computation that slows down the stream."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "tournament_teams_by-tournament",
+      "description": "Teams of a team battle tournament, with top players, sorted by rank (best first). Required: id. Returns the TeamsByTournamentResponse.",
+      "method": "GET",
+      "path": "/api/tournament/{id}/teams",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The tournament ID.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "tv_channel-games",
+      "description": "Get a list of ongoing games for a given TV channel. Similar to [lichess.org/games](https://lichess.org/games). Available in PGN or ndjson format, depending on the request `Accept` header. Required: channel. Optional: Accept (default: application/x-chess-pgn), nb (default: 10), moves (default: true) (plus 4 more). Returns the GameJson.",
+      "method": "GET",
+      "path": "/api/tv/{channel}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "Accept",
+          "type": "string",
+          "location": "header",
+          "description": "Specify the desired response format."
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "location": "path",
+          "description": "The name of the channel in camel case.",
+          "required": true
+        },
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "Number of games to fetch."
+        },
+        {
+          "name": "moves",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN moves."
+        },
+        {
+          "name": "pgnInJson",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the full PGN within the JSON response, in a `pgn` field."
+        },
+        {
+          "name": "tags",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN tags."
+        },
+        {
+          "name": "clocks",
+          "type": "bool",
+          "location": "query",
+          "description": "Include clock status when available."
+        },
+        {
+          "name": "opening",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the opening name. Example: `[Opening 'King's Gambit Accepted, King's Knight Gambit']`"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "tv_channels",
+      "description": "Get basic info about the best games being played for each speed and variant, but also computer games and bot games. See [lichess.org/tv](https://lichess.org/tv). Returns the TvChannelsResponse.",
+      "method": "GET",
+      "path": "/api/tv/channels",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "user_api_user",
+      "description": "Read public data of a user. Required: username. Optional: trophies (default: false), profile (default: true), rank (default: false) (plus 1 more). Returns the UserExtended.",
+      "method": "GET",
+      "path": "/api/user/{username}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Username",
+          "required": true
+        },
+        {
+          "name": "trophies",
+          "type": "bool",
+          "location": "query",
+          "description": "Include user trophies"
+        },
+        {
+          "name": "profile",
+          "type": "bool",
+          "location": "query",
+          "description": "Include user profile data"
+        },
+        {
+          "name": "rank",
+          "type": "bool",
+          "location": "query",
+          "description": "Include global lichess ranking for each perf"
+        },
+        {
+          "name": "fideId",
+          "type": "bool",
+          "location": "query",
+          "description": "Include public FIDE ID if any"
+        }
+      ]
+    },
+    {
+      "name": "user_activity_user",
+      "description": "Read data to generate the activity feed of a user. Required: username. Returns array of UserActivity.",
+      "method": "GET",
+      "path": "/api/user/{username}/activity",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Username",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "user_current-game_user",
+      "description": "Download the ongoing game, or the last game played, of a user. Available in either PGN or JSON format. Ongoing games are delayed by 3 moves, as to prevent cheat bots from using this API. Required: username. Optional: Accept (default: application/x-chess-pgn), moves (default: true), pgnInJson (default: false) (plus 7 more).",
+      "method": "GET",
+      "path": "/api/user/{username}/current-game",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "Accept",
+          "type": "string",
+          "location": "header",
+          "description": "Specify the desired response format. Use `application/x-chess-pgn` to get the games in PGN format. Use `application/json` to get the games in JSON format."
+        },
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Username",
+          "required": true
+        },
+        {
+          "name": "moves",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN moves."
+        },
+        {
+          "name": "pgnInJson",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the full PGN within the JSON response, in a `pgn` field."
+        },
+        {
+          "name": "tags",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the PGN tags."
+        },
+        {
+          "name": "clocks",
+          "type": "bool",
+          "location": "query",
+          "description": "Include clock status when available."
+        },
+        {
+          "name": "evals",
+          "type": "bool",
+          "location": "query",
+          "description": "Include analysis evaluations and comments, when available."
+        },
+        {
+          "name": "accuracy",
+          "type": "bool",
+          "location": "query",
+          "description": "Include [accuracy percent](https://lichess."
+        },
+        {
+          "name": "opening",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the opening name. Example: `[Opening 'King's Gambit Accepted, King's Knight Gambit']`"
+        },
+        {
+          "name": "division",
+          "type": "bool",
+          "location": "query",
+          "description": "Plies which mark the beginning of the middlegame and endgame. Only available in JSON"
+        },
+        {
+          "name": "literate",
+          "type": "bool",
+          "location": "query",
+          "description": "Insert textual annotations in the PGN about the opening, analysis variations, mistakes, and..."
+        }
+      ]
+    },
+    {
+      "name": "user_perf_user",
+      "description": "Read performance statistics of a user, for a single performance. Similar to the [performance pages on the website](https://lichess.org/@/thibault/perf/bullet). Required: username, perf (default: ultraBullet). Returns the PerfStat.",
+      "method": "GET",
+      "path": "/api/user/{username}/perf/{perf}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Username",
+          "required": true
+        },
+        {
+          "name": "perf",
+          "type": "string",
+          "location": "path",
+          "description": "Perf",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "user_rating-history_user",
+      "description": "Read rating history of a user, for all perf types. There is at most one entry per day. Format of an entry is `[year, month, day, rating]`. `month` starts at zero (January). Note: Rating history is generated on demand by Authenticated OAuth requests. Unauthenticated requests will return a cached version of the rating history if present, otherwise an empty array. Required: username. Returns array of RatingHistoryEntry.",
+      "method": "GET",
+      "path": "/api/user/{username}/rating-history",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "Username",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "user_tournament_user-name-created",
+      "description": "Get all tournaments created by a given user. Tournaments are sorted by reverse chronological order of start date (last starting first). Tournaments are streamed as ndjson. The stream is throttled, depending on who is making the request: - Anonymous request: 20 tournaments per second - OAuth2 authenticated request: 30 tournaments per second - Authenticated, downloading your own tournaments: 50 tournaments per second. Required: username. Optional: nb, status. Returns the ArenaTournament.",
+      "method": "GET",
+      "path": "/api/user/{username}/tournament/created",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The user whose created tournaments to fetch",
+          "required": true
+        },
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "Max number of tournaments to fetch"
+        },
+        {
+          "name": "status",
+          "type": "int",
+          "location": "query",
+          "description": "Include tournaments in the given status: 'Created' (10), 'Started' (20), 'Finished' (30) You can add this parameter more than once to include tournaments in different statuses. Example: `?status=10\u0026status=20`"
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "user_tournament_user-name-played",
+      "description": "Get all tournaments played by a given user. Tournaments are sorted by reverse chronological order of start date (last played first). Tournaments are streamed as ndjson. The stream is throttled, depending on who is making the request: - Anonymous request: 20 tournaments per second - OAuth2 authenticated request: 30 tournaments per second - Authenticated, downloading your own tournaments: 50 tournaments per second. Required: username. Optional: nb, performance. Returns the ArenaTournamentPlayed.",
+      "method": "GET",
+      "path": "/api/user/{username}/tournament/played",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "username",
+          "type": "string",
+          "location": "path",
+          "description": "The user whose played tournaments to fetch",
+          "required": true
+        },
+        {
+          "name": "nb",
+          "type": "int",
+          "location": "query",
+          "description": "Max number of tournaments to fetch"
+        },
+        {
+          "name": "performance",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the player performance rating in the response, at some cost for the server."
+        }
+      ],
+      "header_overrides": [
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson"
+        }
+      ]
+    },
+    {
+      "name": "users_status",
+      "description": "Read the `online`, `playing` and `streaming` flags of several users. This API is very fast and cheap on lichess side. So you can call it quite often (like once every 5 seconds). Use it to track players and know when they're connected on lichess and playing games. Required: ids. Optional: withSignal, withGameIds, withGameMetas. Returns array of UsersStatusItem.",
+      "method": "GET",
+      "path": "/api/users/status",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "User IDs separated by commas. Up to 100 IDs.",
+          "required": true
+        },
+        {
+          "name": "withSignal",
+          "type": "bool",
+          "location": "query",
+          "description": "Also return the network signal of the player, when available. It ranges from 1 (poor connection, lag \u003e 500ms) to 4 (great connection, lag \u003c 150ms) Defaults to `false` to preserve server resources."
+        },
+        {
+          "name": "withGameIds",
+          "type": "bool",
+          "location": "query",
+          "description": "Also return the ID of the game being played, if any, for each player, in a `playingId` field. Defaults to `false` to preserve server resources."
+        },
+        {
+          "name": "withGameMetas",
+          "type": "bool",
+          "location": "query",
+          "description": "Also return the id, time control and variant of the game being played, if any, for each player, in a `playing` field. Defaults to `false` to preserve server resources. Disables `withGameIds`."
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Player scouting report",
+      "command": "scout",
+      "description": "One answer with a player's ratings, 7/30/90-day rating change, peak, recent W/D/L form and online status."
+    },
+    {
+      "name": "Opening scorecard",
+      "command": "openings",
+      "description": "See a player's score by opening and color across recent games."
+    },
+    {
+      "name": "What's on now",
+      "command": "now",
+      "description": "Featured TV games, live streamers, running arenas and top broadcasts in one payload."
+    },
+    {
+      "name": "Results breakdown",
+      "command": "form",
+      "description": "Wins, draws and losses split by color, speed, how games ended, and opponent strength."
+    },
+    {
+      "name": "Head-to-head",
+      "command": "versus",
+      "description": "Lifetime score between two players, their current ratings side by side, and their recent games."
+    },
+    {
+      "name": "Arena recap",
+      "command": "arena-recap",
+      "description": "Top finishers of an arena plus berserk rate and berserk win rate per player."
+    }
+  ]
+}
