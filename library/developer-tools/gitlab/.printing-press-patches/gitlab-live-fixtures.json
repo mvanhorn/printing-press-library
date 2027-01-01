@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "gitlab-live-fixtures",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014013-9a76a262",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Replaced spec-example fixtures in generated examples and pp:happy-args with real public gitlab.com records (project 250833 gitlab-org/gitlab-runner, pipeline 3153973012, tags v17.5.0..v17.6.0) and gave users a --username fixture.",
+  "reason": "The generator copied GitLab OpenAPI example values (project ids 1 and 11, pipeline 18) that do not exist on gitlab.com, and anonymous GET /users without a username filter returns 403, so the live dogfood matrix could not exercise these commands.",
+  "files": [
+    "internal/cli/projects_pipelines_get.go",
+    "internal/cli/projects_pipelines_get-latest.go",
+    "internal/cli/projects_pipelines_get-test-report-summary.go",
+    "internal/cli/projects_pipelines_list-jobs.go",
+    "internal/cli/projects_pipelines_list.go",
+    "internal/cli/projects_repository_compare.go",
+    "internal/cli/projects_repository_list-contributors.go",
+    "internal/cli/projects_repository_list-tree.go",
+    "internal/cli/promoted_users.go"
+  ],
+  "markers": ["250833", "--username=gitlab-bot"],
+  "validated_outcome": "Full live dogfood matrix 177/177 pass at publish time."
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T12:26:16.935159Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "gitlab",
+  "display_name": "GitLab",
+  "cli_name": "gitlab-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:13b6c413a24a4061af9b41a13904b5c673527aa5f530708a1b920fd89ae2e940",
+  "run_id": "20261205-014013-9a76a262",
+  "category": "developer-tools",
+  "description": "Read any public GitLab project without a token: issues, merge requests, releases, CI and code, on gitlab.com or your own host.",
+  "homepage": "https://about.gitlab.com",
+  "mcp_binary": "gitlab-pp-mcp",
+  "mcp_tool_count": 42,
+  "mcp_public_tool_count": 42,
+  "mcp_ready": "full",
+  "api_version": "v4",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Release diff",
+      "command": "releases diff",
+      "description": "See what changed between two tags: commit count, authors, files grouped by directory, build-file touches flagged, and release notes in range."
+    },
+    {
+      "name": "Project brief",
+      "command": "projects brief",
+      "description": "One-screen summary of a project: stars, forks, languages, latest release or tag, default-branch CI status, open issue and MR counts."
+    },
+    {
+      "name": "CI health",
+      "command": "pipelines health",
+      "description": "Pass rate, median duration, flaky same-SHA pairs and top failing jobs over the last N pipelines on a ref, or whether one commit was green."
+    },
+    {
+      "name": "MR digest",
+      "command": "merge-requests digest",
+      "description": "One combined record for a merge request: metadata, commits, per-file diff stats, approvals, participants, latest pipeline and related issues."
+    },
+    {
+      "name": "Fixed-in",
+      "command": "issues fixed-in",
+      "description": "Find the earliest tag that contains the fix for an issue, or report that the fix is merged but unreleased."
+    },
+    {
+      "name": "Upstream check",
+      "command": "upstream check",
+      "description": "Sweep a list of GitLab projects and report which ones published a new tag since the last check (or within a --since window)."
+    },
+    {
+      "name": "Group pulse",
+      "command": "groups pulse",
+      "description": "Per-project open issues, open MRs, last activity and days since last tag for every project in a group, sorted by staleness."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Release diff",
+      "command": "releases diff",
+      "description": "See what changed between two tags: commit count, authors, files grouped by directory, build-file touches flagged, and release notes in range."
+    },
+    {
+      "name": "Project brief",
+      "command": "projects brief",
+      "description": "One-screen summary of a project: stars, forks, languages, latest release or tag, default-branch CI status, open issue and MR counts."
+    },
+    {
+      "name": "CI health",
+      "command": "pipelines health",
+      "description": "Pass rate, median duration, flaky same-SHA pairs and top failing jobs over the last N pipelines on a ref, or whether one commit was green."
+    },
+    {
+      "name": "MR digest",
+      "command": "merge-requests digest",
+      "description": "One combined record for a merge request: metadata, commits, per-file diff stats, approvals, participants, latest pipeline and related issues."
+    },
+    {
+      "name": "Fixed-in",
+      "command": "issues fixed-in",
+      "description": "Find the earliest tag that contains the fix for an issue, or report that the fix is merged but unreleased."
+    },
+    {
+      "name": "Upstream check",
+      "command": "upstream check",
+      "description": "Sweep a list of GitLab projects and report which ones published a new tag or release since the last check."
+    },
+    {
+      "name": "Group pulse",
+      "command": "groups pulse",
+      "description": "Per-project open issues, open MRs, last activity and days since last tag for every project in a group, sorted by staleness."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 85,
+    "total": 85,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}

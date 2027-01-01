@@ -1,0 +1,271 @@
+{
+  "api_name": "gitlab",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "glab",
+      "url": "https://gitlab.com/gitlab-org/cli",
+      "language": "Go",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "python-gitlab",
+      "url": "https://github.com/python-gitlab/python-gitlab",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "gitbeaker",
+      "url": "https://github.com/jdalrymple/gitbeaker",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "gitlab-mcp",
+      "url": "https://github.com/zereight/gitlab-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T09:47:32Z",
+  "novel_features": [
+    {
+      "name": "Release diff",
+      "command": "releases diff",
+      "description": "See what changed between two tags: commit count, authors, files grouped by directory, build-file touches flagged, and release notes in range.",
+      "rationale": "Joins the compare and releases endpoints and classifies changed paths, which no single API call does.",
+      "example": "gitlab-pp-cli releases diff gitlab-org/gitlab-runner v17.5.0 v17.6.0 --agent",
+      "why_it_matters": "Reach for this before bumping a pinned upstream version to judge whether the bump is trivial.",
+      "group": "Release tracking"
+    },
+    {
+      "name": "Project brief",
+      "command": "projects brief",
+      "description": "One-screen summary of a project: stars, forks, languages, latest release or tag, default-branch CI status, open issue and MR counts.",
+      "rationale": "Composes six keyless calls into one agent-shaped record.",
+      "example": "gitlab-pp-cli projects brief gitlab-org/gitlab-runner --agent",
+      "why_it_matters": "First call on any unfamiliar GitLab project; replaces several raw API calls.",
+      "group": "One-shot answers"
+    },
+    {
+      "name": "CI health",
+      "command": "pipelines health",
+      "description": "Pass rate, median duration, flaky same-SHA pairs and top failing jobs over the last N pipelines on a ref, or whether one commit was green.",
+      "rationale": "Aggregates pipelines, jobs and test summaries across many pipelines.",
+      "example": "gitlab-pp-cli pipelines health gitlab-org/gitlab-runner --ref main --last 20 --agent",
+      "why_it_matters": "Use before pinning an upstream ref to tell flaky CI from broken CI.",
+      "group": "One-shot answers"
+    },
+    {
+      "name": "MR digest",
+      "command": "merge-requests digest",
+      "description": "One combined record for a merge request: metadata, commits, per-file diff stats, approvals, participants, latest pipeline and related issues.",
+      "rationale": "Collapses seven endpoint calls into a single result.",
+      "example": "gitlab-pp-cli merge-requests digest gitlab-org/gitlab-runner 8022 --agent",
+      "why_it_matters": "Answer 'what is the state of MR !N' in one call without a token.",
+      "group": "One-shot answers"
+    },
+    {
+      "name": "Fixed-in",
+      "command": "issues fixed-in",
+      "description": "Find the earliest tag that contains the fix for an issue, or report that the fix is merged but unreleased.",
+      "rationale": "Chains issue, related MRs, merge commit and commit tag refs across three dependent calls.",
+      "example": "gitlab-pp-cli issues fixed-in gitlab-org/gitlab-runner 29497 --agent",
+      "why_it_matters": "Use when asked whether an upstream bug fix has shipped in a release.",
+      "group": "Release tracking"
+    },
+    {
+      "name": "Upstream check",
+      "command": "upstream check",
+      "description": "Sweep a list of GitLab projects and report which ones published a new tag since the last check (or within a --since window).",
+      "rationale": "Keeps last-seen tags in the local SQLite store across runs.",
+      "example": "gitlab-pp-cli upstream check gitlab-org/gitlab-runner inkscape/inkscape --agent",
+      "why_it_matters": "Weekly packager sweep across many upstreams in one command.",
+      "group": "Release tracking"
+    },
+    {
+      "name": "Group pulse",
+      "command": "groups pulse",
+      "description": "Per-project open issues, open MRs, last activity and days since last tag for every project in a group, sorted by staleness.",
+      "rationale": "Fans out across every project in a group and joins the counts into one table.",
+      "example": "gitlab-pp-cli groups pulse inkscape --limit 10 --agent",
+      "why_it_matters": "Spot dormant or backlogged projects in a group without opening each one.",
+      "group": "One-shot answers"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Release diff",
+      "command": "releases diff",
+      "description": "See what changed between two tags: commit count, authors, files grouped by directory, build-file touches flagged, and release notes in range.",
+      "rationale": "Joins the compare and releases endpoints and classifies changed paths, which no single API call does.",
+      "example": "gitlab-pp-cli releases diff gitlab-org/gitlab-runner v17.5.0 v17.6.0 --agent",
+      "why_it_matters": "Reach for this before bumping a pinned upstream version to judge whether the bump is trivial.",
+      "group": "Release tracking"
+    },
+    {
+      "name": "Project brief",
+      "command": "projects brief",
+      "description": "One-screen summary of a project: stars, forks, languages, latest release or tag, default-branch CI status, open issue and MR counts.",
+      "rationale": "Composes six keyless calls into one agent-shaped record.",
+      "example": "gitlab-pp-cli projects brief gitlab-org/gitlab-runner --agent",
+      "why_it_matters": "First call on any unfamiliar GitLab project; replaces several raw API calls.",
+      "group": "One-shot answers"
+    },
+    {
+      "name": "CI health",
+      "command": "pipelines health",
+      "description": "Pass rate, median duration, flaky same-SHA pairs and top failing jobs over the last N pipelines on a ref, or whether one commit was green.",
+      "rationale": "Aggregates pipelines, jobs and test summaries across many pipelines.",
+      "example": "gitlab-pp-cli pipelines health gitlab-org/gitlab-runner --ref main --last 20 --agent",
+      "why_it_matters": "Use before pinning an upstream ref to tell flaky CI from broken CI.",
+      "group": "One-shot answers"
+    },
+    {
+      "name": "MR digest",
+      "command": "merge-requests digest",
+      "description": "One combined record for a merge request: metadata, commits, per-file diff stats, approvals, participants, latest pipeline and related issues.",
+      "rationale": "Collapses seven endpoint calls into a single result.",
+      "example": "gitlab-pp-cli merge-requests digest gitlab-org/gitlab-runner 8022 --agent",
+      "why_it_matters": "Answer 'what is the state of MR !N' in one call without a token.",
+      "group": "One-shot answers"
+    },
+    {
+      "name": "Fixed-in",
+      "command": "issues fixed-in",
+      "description": "Find the earliest tag that contains the fix for an issue, or report that the fix is merged but unreleased.",
+      "rationale": "Chains issue, related MRs, merge commit and commit tag refs across three dependent calls.",
+      "example": "gitlab-pp-cli issues fixed-in gitlab-org/gitlab-runner 29497 --agent",
+      "why_it_matters": "Use when asked whether an upstream bug fix has shipped in a release.",
+      "group": "Release tracking"
+    },
+    {
+      "name": "Upstream check",
+      "command": "upstream check",
+      "description": "Sweep a list of GitLab projects and report which ones published a new tag since the last check (or within a --since window).",
+      "rationale": "Keeps last-seen tags in the local SQLite store across runs.",
+      "example": "gitlab-pp-cli upstream check gitlab-org/gitlab-runner inkscape/inkscape --agent",
+      "why_it_matters": "Weekly packager sweep across many upstreams in one command.",
+      "group": "Release tracking"
+    },
+    {
+      "name": "Group pulse",
+      "command": "groups pulse",
+      "description": "Per-project open issues, open MRs, last activity and days since last tag for every project in a group, sorted by staleness.",
+      "rationale": "Fans out across every project in a group and joins the counts into one table.",
+      "example": "gitlab-pp-cli groups pulse inkscape --limit 10 --agent",
+      "why_it_matters": "Spot dormant or backlogged projects in a group without opening each one.",
+      "group": "One-shot answers"
+    }
+  ],
+  "narrative": {
+    "display_name": "GitLab",
+    "headline": "Read any public GitLab project without a token: issues, merge requests, releases, CI and code, on gitlab.com or your own host.",
+    "value_prop": "Keyless reads across GitLab projects, issues, merge requests, releases, repository files, pipelines, groups and users, plus compound commands that answer real questions in one call. releases diff shows what changed between two tags, issues fixed-in finds the first release with a fix, pipelines health tells flaky CI from broken CI, and upstream check sweeps your upstreams for new tags.",
+    "auth_narrative": "No token needed. The CLI only uses GitLab endpoints that answer anonymous requests, so it works on gitlab.com and on any self-managed GitLab that allows public access. Point it at another host with GITLAB_BASE_URL (for example https://gitlab.gnome.org/api/v4). Anonymous requests on gitlab.com are limited to 500 per minute per IP.",
+    "quickstart": [
+      {
+        "command": "gitlab-pp-cli doctor --dry-run",
+        "comment": "Check config and the API base URL without touching the network"
+      },
+      {
+        "command": "gitlab-pp-cli projects list --search inkscape --per-page 5",
+        "comment": "Find a public project by name"
+      },
+      {
+        "command": "gitlab-pp-cli projects brief gitlab-org/gitlab-runner",
+        "comment": "One-screen summary of a project"
+      },
+      {
+        "command": "gitlab-pp-cli releases diff gitlab-org/gitlab-runner v17.5.0 v17.6.0",
+        "comment": "See what changed between two versions"
+      },
+      {
+        "command": "gitlab-pp-cli pipelines health gitlab-org/gitlab-runner --ref main",
+        "comment": "Check whether CI on the default branch is healthy"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "401 Unauthorized on notes, labels, milestones or search",
+        "fix": "Those GitLab endpoints require a token and are not part of this keyless CLI; use the web UI or glab with a token"
+      },
+      {
+        "symptom": "403 Forbidden listing releases for a project",
+        "fix": "The project hides Releases from anonymous users. projects brief falls back to the latest tag and releases diff sets releases_note; list tags with projects repository list-tags \u003cproject\u003e"
+      },
+      {
+        "symptom": "429 Too Many Requests",
+        "fix": "Anonymous gitlab.com traffic is limited to 500 requests per minute; lower --limit on groups pulse or wait for the reset"
+      },
+      {
+        "symptom": "404 for a project path",
+        "fix": "Pass the full path such as gitlab-org/gitlab-runner, or the numeric project id"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent or person needs to read public GitLab data without a token: project status, issues and merge requests, releases and tags, CI pipelines, or repository files. It works on gitlab.com and self-managed GitLab hosts that allow anonymous reads.",
+    "anti_triggers": [
+      "Creating, editing, closing or merging issues and merge requests (write operations need glab with a token)",
+      "Reading private projects or anything behind login",
+      "Reading issue or MR comments, labels or milestones, which GitLab only serves to authenticated callers",
+      "GitHub repositories (use a GitHub CLI)"
+    ],
+    "recipes": [
+      {
+        "title": "Has my bug fix shipped?",
+        "command": "gitlab-pp-cli issues fixed-in gitlab-org/gitlab-runner 29497 --agent",
+        "explanation": "Follows the merge requests GitLab records as closing the issue to their merge commit and reports the earliest tag that contains it; merged MRs that only mention the issue never count as the fix."
+      },
+      {
+        "title": "Narrow a big MR list",
+        "command": "gitlab-pp-cli projects merge-requests list gitlab-org/gitlab-runner --state merged --per-page 5 --agent --select iid,title,author.username,merged_at",
+        "explanation": "Merge request objects are large; --select keeps only the fields an agent needs."
+      },
+      {
+        "title": "Release bump review",
+        "command": "gitlab-pp-cli releases diff gitlab-org/gitlab-runner v17.5.0 v17.6.0 --agent",
+        "explanation": "Commit count, authors, files by directory and build-file touches between two tags."
+      },
+      {
+        "title": "Weekly upstream sweep",
+        "command": "gitlab-pp-cli upstream check gitlab-org/gitlab-runner inkscape/inkscape fdroid/fdroidclient",
+        "explanation": "The first run records a baseline; later runs report projects with a new tag since the previous run. Add --since 7d for a one-shot answer without stored state."
+      }
+    ],
+    "trigger_phrases": [
+      "is this gitlab issue fixed in a release",
+      "what changed between these gitlab tags",
+      "is CI green on this gitlab project",
+      "summarize this gitlab merge request",
+      "which of my gitlab upstreams has a new tag",
+      "which projects in this gitlab group are stale",
+      "summarize this gitlab project",
+      "use gitlab-pp-cli",
+      "run gitlab"
+    ]
+  },
+  "homepage": "https://about.gitlab.com"
+}
