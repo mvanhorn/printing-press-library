@@ -1,0 +1,887 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ENA Portal API",
+    "description": "Advanced search and discovery of ENA data",
+    "contact": {
+      "name": "ENA Helpdesk",
+      "url": "https://www.ebi.ac.uk/ena/browser/support"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://www.ebi.ac.uk/ena/portal/api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Search & Discovery",
+      "description": "Endpoints for searching across metadata"
+    },
+    {
+      "name": "File download script",
+      "description": "Endpoint to search across public metadata and get a downloader script."
+    }
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Perform a warehouse search",
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "result",
+            "in": "query",
+            "description": "The result type (data set) to search against. Is mandatory.",
+            "example": "read_run"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "A set of search conditions joined by logical operators (AND, OR, NOT) and bound by double quotes. If none supplied, the full result set will be returned."
+          },
+          {
+            "name": "includeAccessionType",
+            "in": "query",
+            "description": "The connected data type to include accessions of"
+          },
+          {
+            "name": "excludeAccessionType",
+            "in": "query",
+            "description": "The connected data type to exclude accessions of"
+          },
+          {
+            "name": "includeAccessions",
+            "in": "query",
+            "description": "A list of accessions for records that you would like to be included with the results of your query"
+          },
+          {
+            "name": "excludeAccessions",
+            "in": "query",
+            "description": "A list of accessions for records that you would like to be excluded from the results of your query"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "A list of fields (comma separated) to be returned in the result. If none supplied, the accession and description/title of the main result object will be returned."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of records to retrieve. This interface sets a limit of 10 for usability. Remove it for real use cases.If the full result set is to be fetched, the limit may be set to 0, or omitted.",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "dataPortal",
+            "in": "query",
+            "description": "The data portal ID. Defaults to 'ena'.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ena",
+                "faang",
+                "metagenome",
+                "pathogen"
+              ]
+            }
+          },
+          {
+            "name": "dccDataOnly",
+            "in": "query",
+            "description": "Whether to limit the search to only DCC records. By default, all public data is also included in the search.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeMetagenomes",
+            "in": "query",
+            "description": "Whether to include public metagenome data in the search. By default, these are not included. Note that any metagenome data associated with a DCC hub will always be included in a search against that DCC.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "searchCurations",
+            "in": "query",
+            "description": "Search in curations.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json",
+              "enum": [
+                "json"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "records"
+      }
+    },
+    "/count": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Count rows matching search parameters",
+        "operationId": "count",
+        "parameters": [
+          {
+            "name": "result",
+            "in": "query",
+            "description": "The result type (data set) to search against. Is mandatory.",
+            "required": true,
+            "example": "read_run"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "A set of search conditions joined by logical operators (AND, OR, NOT) and bound by double quotes. If none supplied, the full result set will be returned."
+          },
+          {
+            "name": "includeAccessionType",
+            "in": "query",
+            "description": "The connected data type to include accessions of"
+          },
+          {
+            "name": "excludeAccessionType",
+            "in": "query",
+            "description": "The connected data type to exclude accessions of"
+          },
+          {
+            "name": "includeAccessions",
+            "in": "query",
+            "description": "A list of accessions for records that you would like to be included with the results of your query"
+          },
+          {
+            "name": "excludeAccessions",
+            "in": "query",
+            "description": "A list of accessions for records that you would like to be excluded from the results of your query"
+          },
+          {
+            "name": "dataPortal",
+            "in": "query",
+            "description": "The data portal ID. Defaults to 'ena'.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ena",
+                "faang",
+                "metagenome",
+                "pathogen"
+              ]
+            }
+          },
+          {
+            "name": "dccDataOnly",
+            "in": "query",
+            "description": "Whether to limit the search to only DCC records. By default, all public data is also included in the search.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "includeMetagenomes",
+            "in": "query",
+            "description": "Whether to include public metagenome data in the search. By default, these are not included. Note that any metagenome data associated with a DCC hub will always be included in a search against that DCC.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "searchCurations",
+            "in": "query",
+            "description": "Search in curations.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "description": "The field to count values of. Only works on controlled value type fields.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "records"
+      }
+    },
+    "/searchFields": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get a list of searchable fields for a result type.",
+        "operationId": "searchable",
+        "parameters": [
+          {
+            "name": "dataPortal",
+            "in": "query",
+            "description": "Data portal Id",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ena",
+                "faang",
+                "metagenome",
+                "pathogen"
+              ]
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "description": "Result",
+            "required": true,
+            "example": "read_run"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "fields"
+      }
+    },
+    "/returnFields": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get a list of fields that can be returned for a result type.",
+        "operationId": "returnable",
+        "parameters": [
+          {
+            "name": "dataPortal",
+            "in": "query",
+            "description": "Data portal Id",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ena",
+                "faang",
+                "metagenome",
+                "pathogen"
+              ]
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "description": "Result",
+            "required": true,
+            "example": "read_run"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "fields"
+      }
+    },
+    "/results": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get a list of available result types (data sets) to search against.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "results"
+      }
+    },
+    "/relations/{dataClass}/{accession}": {
+      "get": {
+        "tags": [
+          "graph-controller"
+        ],
+        "summary": "Get the relations for the given record to display in the UI.",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "dataClass",
+            "in": "path",
+            "description": "ENA DataClass",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "TAXON"
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "description": "ENA Accession",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "9606"
+          },
+          {
+            "name": "hopCount",
+            "in": "query",
+            "description": "Number of nodes to be traversed.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/D3Result"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "relations"
+      }
+    },
+    "/relations/taxon/{accession}": {
+      "get": {
+        "tags": [
+          "graph-controller"
+        ],
+        "summary": "Get the relations for the given taxon to display in the UI.",
+        "operationId": "taxon",
+        "parameters": [
+          {
+            "name": "accession",
+            "in": "path",
+            "description": "Tax ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": "9606"
+          },
+          {
+            "name": "ancestorLevel",
+            "in": "query",
+            "description": "Number of levels traverses up the taxonomy hierarchy. 0 to bring all the ancestors",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "childCount",
+            "in": "query",
+            "description": "Number of children to be retrieved. Use 0 to retrieve all the the children",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/D3Result"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "relations"
+      }
+    },
+    "/links/{dataType}": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get links",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "accession",
+            "in": "query",
+            "description": "Accession",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "PRJNA335681"
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "description": "The result type of links.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "read_run"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of records to retrieve. This interface sets a limit of 10 for usability. Remove it for real use cases.If the full result set is to be fetched, the limit may be set to 0, or omitted.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "subtree",
+            "in": "query",
+            "description": "Include subtree"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "name": "dataType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "study"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "links"
+      }
+    },
+    "/filereportcount": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get row count for file report from warehouse search",
+        "operationId": "count",
+        "parameters": [
+          {
+            "name": "result",
+            "in": "query",
+            "description": "The result type (data set) to search against. Is mandatory.",
+            "required": true,
+            "example": "read_run"
+          },
+          {
+            "name": "accession",
+            "in": "query",
+            "description": "Accession",
+            "required": true,
+            "example": "PRJNA335681"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "filereport"
+      }
+    },
+    "/filereport": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get file report from warehouse search",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "result",
+            "in": "query",
+            "description": "The result type (data set) to search against. Is mandatory.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "read_run"
+          },
+          {
+            "name": "accession",
+            "in": "query",
+            "description": "Accession",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "SRR3997890"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "description": "A list of fields (comma separated) to be returned in the result. If none supplied, the accession and ftp information for fastq,submitted and sra files will be returned.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of records to retrieve. This interface sets a limit of 10 for usability. Remove it for real use cases.If the full result set is to be fetched, the limit may be set to 0, or omitted.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "What format the results should be returned as: TSV (Tab Separated Values) or JSON. By default, a TSV report is provided.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "filereport"
+      }
+    },
+    "/controlledVocab": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get a list of available values for a controlled vocabulary field.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "field",
+            "in": "query",
+            "description": "Field name",
+            "required": true,
+            "example": "library_strategy"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "vocab"
+      }
+    },
+    "/accessionTypes": {
+      "get": {
+        "tags": [
+          "Search & Discovery"
+        ],
+        "summary": "Get a list of accession types that can be used in the search query.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "result",
+            "in": "query",
+            "description": "Result",
+            "required": true,
+            "example": "read_run"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "x-pp-resource": "accession-types"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StreamingResponseBody": {
+        "type": "object"
+      },
+      "D3Link": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "sourceDataClass": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "targetDataClass": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "PARENT",
+              "CHILD",
+              "LINKED"
+            ]
+          }
+        }
+      },
+      "D3Node": {
+        "type": "object",
+        "properties": {
+          "acc": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dataClass": {
+            "type": "string"
+          },
+          "root": {
+            "type": "boolean"
+          }
+        }
+      },
+      "D3Result": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/D3Node"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/D3Link"
+            }
+          },
+          "totalChildren": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    }
+  },
+  "x-learn": {
+    "entity_lookup_seeds": {
+      "result_type": [
+        {
+          "canonical": "read_run",
+          "aliases": [
+            "runs",
+            "run",
+            "sequencing runs",
+            "raw reads"
+          ]
+        },
+        {
+          "canonical": "read_experiment",
+          "aliases": [
+            "experiments",
+            "experiment"
+          ]
+        },
+        {
+          "canonical": "sample",
+          "aliases": [
+            "samples",
+            "biosample"
+          ]
+        },
+        {
+          "canonical": "read_study",
+          "aliases": [
+            "read studies",
+            "sra study"
+          ]
+        },
+        {
+          "canonical": "study",
+          "aliases": [
+            "studies",
+            "project",
+            "bioproject"
+          ]
+        },
+        {
+          "canonical": "assembly",
+          "aliases": [
+            "assemblies",
+            "genome assembly"
+          ]
+        },
+        {
+          "canonical": "sequence",
+          "aliases": [
+            "sequences"
+          ]
+        },
+        {
+          "canonical": "taxon",
+          "aliases": [
+            "taxonomy",
+            "organism"
+          ]
+        },
+        {
+          "canonical": "analysis",
+          "aliases": [
+            "analyses"
+          ]
+        }
+      ]
+    },
+    "ticker_patterns": [
+      "^(err|srr|drr)[0-9]{6,}$",
+      "^(prjeb|prjna|prjdb)[0-9]+$",
+      "^(erp|srp|drp)[0-9]{6,}$",
+      "^(samea|samn|samd)[0-9]+$",
+      "^gca_[0-9]{9}(\\.[0-9]+)?$"
+    ],
+    "synonyms": {
+      "rnaseq": "rna-seq"
+    }
+  }
+}

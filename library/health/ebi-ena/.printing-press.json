@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T13:43:32.448515Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "ebi-ena",
+  "display_name": "ENA",
+  "cli_name": "ebi-ena-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_url": "https://www.ebi.ac.uk/ena/portal/api/api-docs",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:1425bde5da802b36a233fd17edf7e2615fb228d9ba2d0f5bdb4a0baa095bae9a",
+  "run_id": "20261205-043919-956bb4b4",
+  "category": "health",
+  "description": "Search the European Nucleotide Archive with JSON output, FASTQ manifests and query linting, without downloading data.",
+  "homepage": "https://www.ebi.ac.uk/ena/browser/",
+  "mcp_binary": "ebi-ena-pp-mcp",
+  "mcp_tool_count": 12,
+  "mcp_public_tool_count": 12,
+  "mcp_ready": "full",
+  "api_version": "1.0.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Run FTP manifest and samplesheet",
+      "command": "runs-for",
+      "description": "Turn a study, sample, experiment or run accession into a per-file FASTQ manifest, md5 list or nf-core style samplesheet with total bytes."
+    },
+    {
+      "name": "Field and query lint",
+      "command": "fields check",
+      "description": "Check field names and ENA query terms against the live field catalog and controlled vocabularies before running a search."
+    },
+    {
+      "name": "Facet tally",
+      "command": "tally",
+      "description": "Count matches for a query broken down by every value of a facet field such as library_strategy or instrument_platform."
+    },
+    {
+      "name": "Accession resolver",
+      "command": "resolve",
+      "description": "Identify what kind of ENA, SRA or DDBJ record an accession is and fetch its core fields in one step."
+    },
+    {
+      "name": "Metadata completeness audit",
+      "command": "audit",
+      "description": "Report per-field fill rate, distinct values and missing accessions for a study's sample or run metadata."
+    }
+  ]
+}

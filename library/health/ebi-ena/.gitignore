@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/ebi-ena-pp-cli
+/ebi-ena-pp-cli.exe
+/ebi-ena-pp-mcp
+/ebi-ena-pp-mcp.exe
+/bin/
+/build/
+/dist/

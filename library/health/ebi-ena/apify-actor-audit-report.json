@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/ebi-ena-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-043919-956bb4b4",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
