@@ -186,9 +186,9 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 	firmHint := ""
 	if conFirmatariRequested(cmd) {
 		if _, ok := arc.FieldMap["firmatario"]; ok {
-			var nonLetti, senzaFirma []string
+			var nonLetti, senzaFirma []icaro.Record
 			firm, nonLetti, senzaFirma = firmatariByDoc(ctx, c, *arc, recs, p.Params["firmatario"])
-			firmHint = firmatariHint(nonLetti, senzaFirma, p.Params["firmatario"])
+			firmHint = firmatariHint(numeriCitati(nonLetti, p.Params["legisl"] == ""), numeriCitati(senzaFirma, p.Params["legisl"] == ""), p.Params["firmatario"])
 		}
 	}
 	// Pertinenza: il portale ordina per data, non per attinenza, quindi una
@@ -1286,16 +1286,16 @@ func conFirmatariRequested(cmd *cobra.Command) bool {
 // --firmatario hit cannot be verified from the list alone. Resolving that
 // costs one extra request per row — paced by the client's rate limiter —
 // which is why this is opt-in behind --con-firmatari rather than always on.
-// A document that fails to load does not sink the whole result set: its number
+// A document that fails to load does not sink the whole result set: its row
 // goes in the second value, so the caller can say which rows lack the list.
 // The third value holds the rows whose page no longer lists `cercato`.
 // The map is keyed by URL: DocID restarts from 1 in every slice of a split range.
-func firmatariByDoc(ctx context.Context, c *icaro.Client, arc icaro.Archive, recs []icaro.Record, cercato string) (out map[string][]firmatario, nonLetti, senzaFirma []string) {
+func firmatariByDoc(ctx context.Context, c *icaro.Client, arc icaro.Archive, recs []icaro.Record, cercato string) (out map[string][]firmatario, nonLetti, senzaFirma []icaro.Record) {
 	out = make(map[string][]firmatario, len(recs))
 	for _, r := range recs {
 		doc, err := c.GetDoc(ctx, arc, r)
 		if err != nil {
-			nonLetti = append(nonLetti, r.Fields["Numero"])
+			nonLetti = append(nonLetti, r)
 			continue
 		}
 		f := docFirmatari(doc)
@@ -1304,7 +1304,7 @@ func firmatariByDoc(ctx context.Context, c *icaro.Client, arc icaro.Archive, rec
 		}
 		out[r.URL] = f
 		if firmaAssente(doc, f, cercato) {
-			senzaFirma = append(senzaFirma, r.Fields["Numero"])
+			senzaFirma = append(senzaFirma, r)
 		}
 	}
 	return out, nonLetti, senzaFirma

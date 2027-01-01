@@ -10,6 +10,7 @@
     "internal/cli/date_discordanti.go",
     "internal/cli/date_discordanti_test.go",
     "internal/cli/icaro_helpers.go",
+    "internal/icaroclient/split.go",
     "README.md",
     "SKILL.md"
   ],

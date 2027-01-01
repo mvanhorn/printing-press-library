@@ -88,19 +88,19 @@ func TestDaAAMMGG_PernoDiSecolo(t *testing.T) {
 		"260829": 2026,
 	}
 	for in, want := range casi {
-		got, err := daAAMMGG(in)
+		got, err := DaAAMMGG(in)
 		if err != nil {
-			t.Errorf("daAAMMGG(%q) = %v", in, err)
+			t.Errorf("DaAAMMGG(%q) = %v", in, err)
 			continue
 		}
 		if got.Year() != want {
-			t.Errorf("daAAMMGG(%q).Year() = %d, atteso %d", in, got.Year(), want)
+			t.Errorf("DaAAMMGG(%q).Year() = %d, atteso %d", in, got.Year(), want)
 		}
 	}
-	if _, err := daAAMMGG("26082"); err == nil {
+	if _, err := DaAAMMGG("26082"); err == nil {
 		t.Error("cinque cifre: atteso errore")
 	}
-	if _, err := daAAMMGG("2608xx"); err == nil {
+	if _, err := DaAAMMGG("2608xx"); err == nil {
 		t.Error("non numerica: atteso errore")
 	}
 }
@@ -159,8 +159,8 @@ func serverSpezzato(t *testing.T, maxGiorni int, viste *[]string) *httptest.Serv
 			q := r.URL.Query().Get("icaQuery")
 			corrente = q
 			lo, hi, _ := strings.Cut(estraiRange(q), "/")
-			a, errA := daAAMMGG(lo)
-			b, errB := daAAMMGG(hi)
+			a, errA := DaAAMMGG(lo)
+			b, errB := DaAAMMGG(hi)
 			if errA != nil || errB != nil || int(b.Sub(a).Hours()/24) > maxGiorni {
 				fmt.Fprint(w, `<div class="message ko"> (QR997)</div>`)
 				return

@@ -57,7 +57,7 @@ func TestFirmatariByDoc_SchedeNonLetteEFirmeAssenti(t *testing.T) {
 		bloccoScheda("Firmatari", "De Luca Cateno (Misto). • Rizzotto Antonino (Misto)."),
 	)
 	firm, nonLetti, senzaFirma := firmatariByDoc(context.Background(), c, *icaro.BySlug("mozioni"), recs, "De Luca Cateno")
-	if len(firm) != 2 || !reflect.DeepEqual(nonLetti, []string{"1"}) || !reflect.DeepEqual(senzaFirma, []string{"2"}) {
+	if len(firm) != 2 || !reflect.DeepEqual(numeriCitati(nonLetti, false), []string{"1"}) || !reflect.DeepEqual(numeriCitati(senzaFirma, false), []string{"2"}) {
 		t.Errorf("firm=%v nonLetti=%v senzaFirma=%v, attesi 2 righe, [1], [2]", firm, nonLetti, senzaFirma)
 	}
 }

@@ -39,6 +39,8 @@ func TestCadeNelPeriodo(t *testing.T) {
 	}{
 		{"giorno giusto", "2022-01-23", "2023-01-23", 2023, true},
 		{"anno intero", "2022-01-23", "2023-01-01:2023-12-31", 2023, true},
+		{"sei cifre", "2022-01-23", "230123", 2023, true},
+		{"intervallo a sei cifre", "2022-01-23", "230101/231231", 2023, true},
 		{"altro mese", "2022-02-16", "2023-01-01:2023-01-31", 2023, false},
 		{"a ridosso di capodanno", "2022-12-31", "2023-01-01:2023-12-31", 2023, false},
 		{"registrato già nel periodo", "2024-03-13", "2023-01-01:2024-12-31", 2023, false},
@@ -91,5 +93,44 @@ func TestNotaFirmeProfilo(t *testing.T) {
 	n := notaFirmeProfilo([]string{"mozioni 45"}, []string{"odg"})
 	if !strings.Contains(n, "mozioni 45") || !strings.Contains(n, "odg") {
 		t.Errorf("nota = %q", n)
+	}
+}
+
+func TestNumeroCitato(t *testing.T) {
+	r := icaro.Record{Fields: map[string]string{"Legisl.": "17", "Numero": "45"}}
+	if a, b := numeroCitato(r, false), numeroCitato(r, true); a != "45" || b != "17/45" {
+		t.Errorf("%q, %q", a, b)
+	}
+}
+
+// Il caso della review: il profilo conta un atto della XVIII, e la ricerca delle
+// firme decadute trova un atto con lo stesso numero di un'altra legislatura.
+func TestProfiloNonSegnalaLOmonimoDiUnAltraLegislatura(t *testing.T) {
+	prima := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = prima })
+	riga := func(legisl, data string) string {
+		return `<ul id="shortListTable"><li class="intestazione">h</li><li href="javascript: showDoc(1)"><div>` + legisl + `</div><div>45</div><div>` + data + `</div><div></div><div><h3>T</h3></div></li></ul>`
+	}
+	for _, c := range []struct {
+		decaduta string
+		vuole    int
+	}{{"17", 0}, {"18", 1}} {
+		sospetti := false
+		http.DefaultTransport = portaleFinto(func(r *http.Request) string {
+			switch {
+			case strings.HasSuffix(r.URL.Path, "default.jsp"):
+				sospetti = strings.Contains(r.URL.Query().Get("icaQuery"), "decadenza")
+				return "<h3><a>Lista Documenti</a>\n(1)</h3>"
+			case strings.Contains(r.URL.Path, "/doc"):
+				return bloccoScheda("Firmatari", "Di Mauro Giovanni (Misto).")
+			case sospetti:
+				return riga(c.decaduta, "6.02.18")
+			}
+			return riga("18", "6.02.18")
+		})
+		got, err := leggiProfiloArchivio(context.Background(), "mozioni", "De Luca Cateno", 0, "", 1)
+		if err != nil || len(got.atti) != 1 || len(got.senzaFirma) != c.vuole {
+			t.Errorf("decaduta nella %s: atti %d, senzaFirma %v, err %v", c.decaduta, len(got.atti), got.senzaFirma, err)
+		}
 	}
 }

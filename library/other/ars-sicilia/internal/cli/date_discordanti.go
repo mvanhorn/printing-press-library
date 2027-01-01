@@ -82,7 +82,7 @@ func dateDiscordantiHint(ctx context.Context, arc icaro.Archive, params map[stri
 			var fuori []string
 			for _, r := range recs {
 				if iso := dataISO(r.Fields["Data"]); cadeNelPeriodo(iso, anno, lo, hi) {
-					fuori = append(fuori, fmt.Sprintf("%s: %s", r.Fields["Numero"], iso))
+					fuori = append(fuori, fmt.Sprintf("%s: %s", numeroCitato(r, params["legisl"] == ""), iso))
 				}
 			}
 			return fuori, nil
@@ -96,6 +96,23 @@ func dateDiscordantiHint(ctx context.Context, arc icaro.Archive, params map[stri
 	}
 	return fmt.Sprintf("hint: %s nell'iter una presentazione nel periodo chiesto, ma il portale registra un altro anno (%s): con --data non escono. Una delle due date è sbagliata alla fonte, controlla con `%s get`.",
 		plurale(len(atti), "1 atto ha", "%d atti hanno"), strings.Join(atti, ", "), arc.Slug)
+}
+
+// numeroCitato è il numero con cui un avviso nomina un atto. Senza --legisl ci
+// vuole la legislatura: lo stesso numero esiste in ognuna.
+func numeroCitato(r icaro.Record, conLegisl bool) string {
+	if l := strings.TrimSpace(r.Fields["Legisl."]); conLegisl && l != "" {
+		return l + "/" + r.Fields["Numero"]
+	}
+	return r.Fields["Numero"]
+}
+
+func numeriCitati(recs []icaro.Record, conLegisl bool) []string {
+	var out []string
+	for _, r := range recs {
+		out = append(out, numeroCitato(r, conLegisl))
+	}
+	return out
 }
 
 func haIterConPresentazione(slug string) bool {
@@ -130,13 +147,14 @@ func cadeNelPeriodo(iso string, anno int, lo, hi time.Time) bool {
 	return !spostata.Before(lo) && !spostata.After(hi)
 }
 
-// estremiData legge `AAAA-MM-GG` o `AAAA-MM-GG:AAAA-MM-GG`.
+// estremiData legge il periodo in tutte le forme che --data accetta, passando
+// dalla stessa conversione della ricerca: `2023-01-23`, `230123`, `230101/231231`.
 func estremiData(v string) (lo, hi time.Time, ok bool) {
-	a, b, range2 := strings.Cut(strings.TrimSpace(v), ":")
-	if !range2 {
+	a, b, intervallo := strings.Cut(toISISDate(strings.TrimSpace(v)), "/")
+	if !intervallo {
 		b = a
 	}
-	lo, errA := time.Parse("2006-01-02", a)
-	hi, errB := time.Parse("2006-01-02", b)
+	lo, errA := icaro.DaAAMMGG(strings.TrimSpace(a))
+	hi, errB := icaro.DaAAMMGG(strings.TrimSpace(b))
 	return lo, hi, errA == nil && errB == nil
 }

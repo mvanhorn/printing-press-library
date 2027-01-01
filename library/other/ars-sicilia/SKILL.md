@@ -124,7 +124,7 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 ## Leggere i conteggi
 
 - In `commissione dossier` `conteggio` è quanto è stato scaricato, `totale` quanti ce ne sono. Il totale di `ddl_assegnati` è una ricerca testuale, non l'elenco degli assegnati.
-- `deputato profilo` scarica fino a 30 atti per archivio: se c'è `troncato`, alza `--limit` o restringi `--data` prima di dare numeri. `conteggio` comprende gli atti con firma decaduta: sottrai quelli elencati in `firma_non_in_scheda`, e leggi `nota` per quelli non verificati.
+- `deputato profilo` scarica fino a 30 atti per archivio: se c'è `troncato`, alza `--limit` o restringi `--data` prima di dare numeri. `conteggio` comprende gli atti con firma decaduta: sottrai quelli elencati in `firma_non_in_scheda` (`mozioni 45`, o `mozioni 17/45` senza `--legisl`), e leggi `nota` per quelli non verificati.
 - Nelle classifiche, i nomi elencati su stderr sono **non misurati**, non a zero.
 - `get` restituisce anche il testo integrale, decine di KB: chiedi solo ciò che serve, per esempio `--select titolo,data_iso,firmatari,permalink,fields.Iter`. I campi della scheda stanno sotto `fields`.
 - **`nota` con «scheda non letta»**: il portale non ha aperto la scheda (interrogazioni 18/1024, 1025, 1027, 1059, 1060), riprovare non serve e ci sono solo i dati dell'elenco. Testo, iter e firmatari sono ignoti, non assenti. Con `--select` chiedi anche `nota`.

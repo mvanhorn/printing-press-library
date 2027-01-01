@@ -91,7 +91,7 @@ type profileReport struct {
 type profiloArchivio struct {
 	atti          []profileItem
 	troncato      bool
-	senzaFirma    []string // «mozioni 45»
+	senzaFirma    []string // «mozioni 45», o «mozioni 17/45» senza --legisl
 	nonVerificati []string
 }
 
@@ -118,7 +118,7 @@ func leggiProfiloArchivio(ctx context.Context, slug, name string, legisl int, da
 	}
 	contati := map[string]bool{}
 	for _, r := range recs {
-		contati[r.Fields["Numero"]] = true
+		contati[identitaAtto(r)] = true
 		out.atti = append(out.atti, profileItem{
 			Tipo:      slug,
 			Archivio:  arc.ID,
@@ -142,15 +142,21 @@ func leggiProfiloArchivio(ctx context.Context, slug, name string, legisl int, da
 		out.nonVerificati = append(out.nonVerificati, slug)
 		return out, nil
 	}
-	sospetti = slices.DeleteFunc(sospetti, func(r icaro.Record) bool { return !contati[r.Fields["Numero"]] })
+	sospetti = slices.DeleteFunc(sospetti, func(r icaro.Record) bool { return !contati[identitaAtto(r)] })
 	_, nonLetti, senzaFirma := firmatariByDoc(ctx, c, *arc, sospetti, name)
-	for _, n := range senzaFirma {
+	for _, n := range numeriCitati(senzaFirma, legisl == 0) {
 		out.senzaFirma = append(out.senzaFirma, slug+" "+n)
 	}
-	for _, n := range nonLetti {
+	for _, n := range numeriCitati(nonLetti, legisl == 0) {
 		out.nonVerificati = append(out.nonVerificati, slug+" "+n)
 	}
 	return out, nil
+}
+
+// identitaAtto riconosce lo stesso atto in due ricerche: il numero riparte a ogni
+// legislatura (e, sulle risoluzioni, in ogni commissione), DocID cambia sempre.
+func identitaAtto(r icaro.Record) string {
+	return strings.Join([]string{r.Fields["Legisl."], r.Fields["Numero"], r.Fields["Data"], r.Title}, "|")
 }
 
 func notaFirmeProfilo(senzaFirma, nonVerificati []string) string {
