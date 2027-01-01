@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "port-calls-read-live-v1-feed-with-long-lookback",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-020041-95526515",
+  "base_printing_press_version": "4.36.2",
+  "summary": "port and vessel read the v1 port-calls feed (live ETA/ATA/ETD/ATD and berth) with a 30/14/7-day lookback, falling back to v2 visits, and dedupe on the newest record per vessel and ETA.",
+  "reason": "v2 visits is sparse and far-future today, v1 'from' filters on last update (ferry calls are filed weeks ahead) and refuses results over 1000 calls; v1 is removed after 2027-07-01, so a regen must re-check which feed carries live data.",
+  "files": [
+    "internal/cli/dt_helpers.go",
+    "internal/cli/port.go",
+    "internal/cli/vessel.go"
+  ]
+}
