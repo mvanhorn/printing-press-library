@@ -1,0 +1,247 @@
+{
+  "api_name": "cdc-data",
+  "base_url": "https://data.cdc.gov",
+  "description": "Find, inspect, and query any data.cdc.gov dataset from the terminal, with ready answers for overdose, NNDSS, PLACES, and COVID data.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [
+    {
+      "name": "Accept",
+      "value": "application/json"
+    }
+  ],
+  "tools": [
+    {
+      "name": "categories_list",
+      "description": "List dataset categories on data.cdc.gov with dataset counts. Optional: domains (default: data.cdc.gov). Returns array.",
+      "method": "GET",
+      "path": "/api/catalog/v1/domain_categories",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Socrata domain (defaults to data.cdc.gov)"
+        }
+      ]
+    },
+    {
+      "name": "datasets_search",
+      "description": "Search or list CDC datasets in the catalog. Optional: query, category, tag (plus 7 more). Returns array.",
+      "method": "GET",
+      "path": "/api/catalog/v1",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "wire_name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Full-text search over dataset names, descriptions, and columns"
+        },
+        {
+          "name": "category",
+          "wire_name": "categories",
+          "type": "string",
+          "location": "query",
+          "description": "Domain category, e.g. NNDSS or 'National Center for Health Statistics' (see the categories command)"
+        },
+        {
+          "name": "tag",
+          "wire_name": "tags",
+          "type": "string",
+          "location": "query",
+          "description": "Domain tag, e.g. nndss or covid-19 (see the tags command)"
+        },
+        {
+          "name": "type",
+          "wire_name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Asset type filter (dataset, chart, map, filter, story)"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "Sort order, e.g. page_views_total, updatedAt, name, relevance"
+        },
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Restrict to specific 4x4 dataset IDs (comma-separated)"
+        },
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Socrata domain to search (defaults to data.cdc.gov)"
+        },
+        {
+          "name": "search-context",
+          "wire_name": "search_context",
+          "type": "string",
+          "location": "query",
+          "description": "Domain whose categories and tags apply (defaults to data.cdc.gov)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Results per page (max 100)"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Results to skip"
+        }
+      ]
+    },
+    {
+      "name": "rows_query",
+      "description": "Query rows of a dataset with SoQL clauses. Required: id. Optional: soql-select, where, order (plus 5 more). Returns array.",
+      "method": "GET",
+      "path": "/resource/{id}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Socrata 4x4 dataset ID, e.g. xkb8-kh2a",
+          "required": true
+        },
+        {
+          "name": "soql-select",
+          "wire_name": "$select",
+          "type": "string",
+          "location": "query",
+          "description": "SoQL select clause, e.g. 'state, sum(data_value)'"
+        },
+        {
+          "name": "where",
+          "wire_name": "$where",
+          "type": "string",
+          "location": "query",
+          "description": "SoQL where clause, e.g. 'state='WA' AND year='2024''"
+        },
+        {
+          "name": "order",
+          "wire_name": "$order",
+          "type": "string",
+          "location": "query",
+          "description": "SoQL order clause, e.g. 'year DESC'"
+        },
+        {
+          "name": "group",
+          "wire_name": "$group",
+          "type": "string",
+          "location": "query",
+          "description": "SoQL group clause (use with aggregate functions in --soql-select)"
+        },
+        {
+          "name": "having",
+          "wire_name": "$having",
+          "type": "string",
+          "location": "query",
+          "description": "SoQL having clause applied after --group"
+        },
+        {
+          "name": "text",
+          "wire_name": "$q",
+          "type": "string",
+          "location": "query",
+          "description": "Full-text search across row text columns"
+        },
+        {
+          "name": "limit",
+          "wire_name": "$limit",
+          "type": "int",
+          "location": "query",
+          "description": "Max rows to return"
+        },
+        {
+          "name": "offset",
+          "wire_name": "$offset",
+          "type": "int",
+          "location": "query",
+          "description": "Rows to skip"
+        }
+      ]
+    },
+    {
+      "name": "tags_list",
+      "description": "List dataset tags on data.cdc.gov with dataset counts. Optional: domains (default: data.cdc.gov). Returns array.",
+      "method": "GET",
+      "path": "/api/catalog/v1/domain_tags",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Socrata domain (defaults to data.cdc.gov)"
+        }
+      ]
+    },
+    {
+      "name": "views_get",
+      "description": "Show a dataset's metadata (name, description, category, update time) and columns. Required: id.",
+      "method": "GET",
+      "path": "/api/views/{id}.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Socrata 4x4 dataset ID, e.g. xkb8-kh2a",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Overdose trend and state ranking",
+      "command": "overdose",
+      "description": "See a state's 12-month-ending drug overdose death trend with year-over-year change, or rank every state by change for the latest month."
+    },
+    {
+      "name": "NNDSS weekly disease signal",
+      "command": "nndss",
+      "description": "Read the latest NNDSS weekly notifiable disease counts with labeled columns, flags for diseases whose current week is above the 52-week max, and year-to-date change."
+    },
+    {
+      "name": "Dataset value profile",
+      "command": "values",
+      "description": "See the real values and ranges in the columns you choose (the first 5 by default) of any CDC dataset before writing a filter."
+    },
+    {
+      "name": "PLACES county health card",
+      "command": "places",
+      "description": "Get one county's PLACES health measures as a single card, with its rank among counties in the same state."
+    },
+    {
+      "name": "Catalog freshness",
+      "command": "fresh",
+      "description": "List CDC datasets whose data changed recently, separated from metadata-only edits."
+    },
+    {
+      "name": "COVID weekly deaths by state",
+      "command": "covid",
+      "description": "Weekly COVID-19 deaths and percent of expected deaths for a state, with the change over the prior four weeks when no week is suppressed."
+    },
+    {
+      "name": "Find datasets by column",
+      "command": "datasets with-column",
+      "description": "Find every synced CDC dataset that has a given column, such as county_fips or mmwr_week (run sync first; it reads the local catalog)."
+    }
+  ]
+}

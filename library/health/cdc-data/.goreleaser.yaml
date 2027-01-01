@@ -1,0 +1,55 @@
+version: 2
+project_name: cdc-data-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: cdc-data-pp-cli
+    main: ./cmd/cdc-data-pp-cli
+    binary: cdc-data-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/health/cdc-data/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: cdc-data-pp-mcp
+    main: ./cmd/cdc-data-pp-mcp
+    binary: cdc-data-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: cdc-data-pp-cli
+    repository:
+      owner: mvanhorn
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Find, inspect, and query any data.cdc.gov dataset from the terminal, with ready answers for overdose, NNDSS, PLACES, and COVID data."
+    install: |
+      bin.install "cdc-data-pp-cli"
+      bin.install "cdc-data-pp-mcp"

@@ -1,0 +1,115 @@
+{
+  "live_check": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "features": [
+      {
+        "name": "Overdose trend and state ranking",
+        "command": "overdose",
+        "example": "cdc-data-pp-cli overdose --state OH --months 12 --agent",
+        "status": "pass",
+        "output_sample": "{\n  \"meta\": {\n    \"source\": \"live\"\n  },\n  \"results\": [\n    {\n      \"deaths\": 2312,\n      \"month\": \"June\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2026-06\",\n      \"prior_year_deaths\": 2704,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2026,\n      \"yoy_change_pct\": -14.5\n    },\n    {\n      \"deaths\": 2323,\n      \"month\": \"May\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2026-05\",\n      \"prior_year_deaths\": 2762,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2026,\n      \"yoy_change_pct\": -15.9\n    },\n    {\n      \"deaths\": 2318,\n      \"month\": \"April\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2026-04\",\n      \"prior_year_deaths\": 2843,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2026,\n      \"yoy_change_pct\": -18.5\n    },\n    {\n      \"deaths\": 2336,\n      \"month\": \"March\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2026-03\",\n      \"prior_year_deaths\": 2921,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2026,\n      \"yoy_change_pct\": -20\n    },\n    {\n      \"deaths\": 2386,\n      \"month\": \"February\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2026-02\",\n      \"prior_year_deaths\": 2982,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2026,\n      \"yoy_change_pct\": -20\n    },\n    {\n      \"deaths\": 2427,\n      \"month\": \"January\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2026-01\",\n      \"prior_year_deaths\": 3047,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2026,\n      \"yoy_change_pct\": -20.3\n    },\n    {\n      \"deaths\": 2453,\n      \"month\": \"December\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2025-12\",\n      \"prior_year_deaths\": 3144,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2025,\n      \"yoy_change_pct\": -22\n    },\n    {\n      \"deaths\": 2451,\n      \"month\": \"November\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2025-11\",\n      \"prior_year_deaths\": 3257,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2025,\n      \"yoy_change_pct\": -24.7\n    },\n    {\n      \"deaths\": 2471,\n      \"month\": \"October\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2025-10\",\n      \"prior_year_deaths\": 3389,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2025,\n      \"yoy_change_pct\": -27.1\n    },\n    {\n      \"deaths\": 2518,\n      \"month\": \"September\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2025-09\",\n      \"prior_year_deaths\": 3515,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2025,\n      \"yoy_change_pct\": -28.4\n    },\n    {\n      \"deaths\": 2551,\n      \"month\": \"August\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2025-08\",\n      \"prior_year_deaths\": 3644,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2025,\n      \"yoy_change_pct\": -30\n    },\n    {\n      \"deaths\": 2640,\n      \"month\": \"July\",\n      \"percent_complete\": \"100\",\n      \"period\": \"2025-07\",\n      \"prior_year_deaths\": 3766,\n      \"state\": \"OH\",\n      \"state_name\": \"Ohio\",\n      \"year\": 2025,\n      \"yoy_change_pct\": -29.9\n    }\n  ]\n}\n"
+      },
+      {
+        "name": "NNDSS weekly disease signal",
+        "command": "nndss",
+        "example": "cdc-data-pp-cli nndss --disease measles --agent",
+        "status": "pass",
+        "output_sample": "{\n  \"meta\": {\n    \"source\": \"live\"\n  },\n  \"results\": [\n    {\n      \"above_52_week_max\": false,\n      \"area\": \"U.S. Residents\",\n      \"current_week\": 214,\n      \"disease\": \"Measles, Indigenous\",\n      \"prev_52_week_max\": 380,\n      \"prior_ytd\": 1684,\n      \"week\": 47,\n      \"year\": \"2026\",\n      \"ytd\": 6181,\n      \"ytd_change_pct\": 267\n    },\n    {\n      \"above_52_week_max\": false,\n      \"area\": \"U.S. Residents\",\n      \"current_week\": 1,\n      \"disease\": \"Measles, Imported\",\n      \"prev_52_week_max\": 8,\n      \"prior_ytd\": 132,\n      \"week\": 47,\n      \"year\": \"2026\",\n      \"ytd\": 86,\n      \"ytd_change_pct\": -34.8\n    }\n  ]\n}\n"
+      },
+      {
+        "name": "Dataset value profile",
+        "command": "values",
+        "example": "cdc-data-pp-cli values xkb8-kh2a --column indicator --top 15",
+        "status": "pass",
+        "output_sample": "{\"columns\":[{\"column\":\"indicator\",\"name\":\"\u003credacted\u003e\",\"top_values\":[{\"n\":\"7452\",\"value\":\"Number of Deaths\"},{\"n\":\"7452\",\"value\":\"Number of Drug Overdose Deaths\"},{\"n\":\"7452\",\"value\":\"Percent with drugs specified\"},{\"n\":\"7314\",\"value\":\"Heroin (T40.1)\"},{\"n\":\"7314\",\"value\":\"Opioids (T40.0-T40.4,T40.6)\"},{\"n\":\"7314\",\"value\":\"Methadone (T40.3)\"},{\"n\":\"7314\",\"value\":\"Natural \u0026 semi-synthetic opioids (T40.2)\"},{\"n\":\"7314\",\"value\":\"Natural, semi-synthetic, \u0026 synthetic opioids, incl. methadone (T40.2-T40.4)\"},{\"n\":\"7314\",\"value\":\"Cocaine (T40.5)\"},{\"n\":\"7314\",\"value\":\"Natural \u0026 semi-synthetic opioids, incl. methadone (T40.2, T40.3)\"},{\"n\":\"7314\",\"value\":\"Psychostimulants with abuse potential (T43.6)\"},{\"n\":\"7314\",\"value\":\"Synthetic opioids, excl. methadone (T40.4)\"}],\"type\":\"text\"}],\"id\":\"xkb8-kh2a\",\"name\":\"\u003credacted\u003e\",\"row_count\":\"88182\"}"
+      },
+      {
+        "name": "PLACES county health card",
+        "command": "places",
+        "example": "cdc-data-pp-cli places --county King --state WA --category 'Health Outcomes'",
+        "status": "pass",
+        "output_sample": "[\n  {\n    \"measure_id\": \"ARTHRITIS\",\n    \"measure\": \"Arthritis\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 19.4,\n    \"unit\": \"%\",\n    \"low_ci\": 18,\n    \"high_ci\": 20.8,\n    \"rank_in_state\": 38,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"BPHIGH\",\n    \"measure\": \"High Blood Pressure\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 26.7,\n    \"unit\": \"%\",\n    \"low_ci\": 25.1,\n    \"high_ci\": 28.5,\n    \"rank_in_state\": 38,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"CANCER\",\n    \"measure\": \"Cancer (non-skin) or Melanoma\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 6.7,\n    \"unit\": \"%\",\n    \"low_ci\": 6.2,\n    \"high_ci\": 7.3,\n    \"rank_in_state\": 36,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"CASTHMA\",\n    \"measure\": \"Current Asthma\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 9.7,\n    \"unit\": \"%\",\n    \"low_ci\": 8.8,\n    \"high_ci\": 10.5,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"CHD\",\n    \"measure\": \"Coronary Heart Disease\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 4,\n    \"unit\": \"%\",\n    \"low_ci\": 3.6,\n    \"high_ci\": 4.5,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"COPD\",\n    \"measure\": \"COPD\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 3.4,\n    \"unit\": \"%\",\n    \"low_ci\": 2.9,\n    \"high_ci\": 4.1,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"DEPRESSION\",\n    \"measure\": \"Depression\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 23.5,\n    \"unit\": \"%\",\n    \"low_ci\": 21.7,\n    \"high_ci\": 25.3,\n    \"rank_in_state\": 31,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"DIABETES\",\n    \"measure\": \"Diabetes\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 7.3,\n    \"unit\": \"%\",\n    \"low_ci\": 6.6,\n    \"high_ci\": 8.2,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"HIGHCHOL\",\n    \"measure\": \"High Cholesterol\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 34,\n    \"unit\": \"%\",\n    \"low_ci\": 32.1,\n    \"high_ci\": 35.8,\n    \"rank_in_state\": 32,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"OBESITY\",\n    \"measure\": \"Obesity\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 22.6,\n    \"unit\": \"%\",\n    \"low_ci\": 20.4,\n    \"high_ci\": 24.9,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"STROKE\",\n    \"measure\": \"Stroke\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 2.3,\n    \"unit\": \"%\",\n    \"low_ci\": 2,\n    \"high_ci\": 2.6,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2023\"\n  },\n  {\n    \"measure_id\": \"TEETHLOST\",\n    \"measure\": \"All Teeth Lost\",\n    \"category\": \"Health Outcomes\",\n    \"value\": 4.6,\n    \"unit\": \"%\",\n    \"low_ci\": 3.9,\n    \"high_ci\": 5.4,\n    \"rank_in_state\": 39,\n    \"counties_in_state\": 39,\n    \"year\": \"2022\"\n  }\n]\n"
+      },
+      {
+        "name": "Catalog freshness",
+        "command": "fresh",
+        "example": "cdc-data-pp-cli fresh --since 7d --data-only",
+        "status": "pass",
+        "output_sample": "[{\"category\":\"Laboratory Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:12:28.000Z\",\"id\":\"rgnm-fkqb\",\"link\":\"https://data.cdc.gov/Laboratory-Surveillance/Percent-positivity-of-respiratory-viruses-by-nucle/rgnm-fkqb\",\"metadata_updated_at\":\"2026-12-04T17:50:33.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:10:15.000Z\",\"id\":\"5dqz-y4ea\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/CDC-Epidemic-Trends-and-Rt/5dqz-y4ea\",\"metadata_updated_at\":\"2026-12-04T17:02:45.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:05:01.000Z\",\"id\":\"seuz-s2cv\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/Percent-of-Tests-Positive-for-Viral-Respiratory-Pa/seuz-s2cv\",\"metadata_updated_at\":\"2026-12-04T17:05:00.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Coronavirus and Other Respiratory Viruses\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:03:02.000Z\",\"id\":\"vjzj-u7u8\",\"link\":\"https://data.cdc.gov/Coronavirus-and-Other-Respiratory-Viruses/NSSP-Emergency-Department-Respiratory-Daily/vjzj-u7u8\",\"metadata_updated_at\":\"2026-09-22T23:55:20.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:02:46.000Z\",\"id\":\"vutn-jzwm\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/2023-Respiratory-Virus-Response-NSSP-Emergency-Dep/vutn-jzwm\",\"metadata_updated_at\":\"2026-12-04T17:02:23.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"National Center for Immunization and Respiratory Diseases\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:02:46.000Z\",\"id\":\"v58w-vynu\",\"link\":\"https://data.cdc.gov/National-Center-for-Immunization-and-Respiratory-D/Respiratory-Conditions-Treated-in-the-Emergency-De/v58w-vynu\",\"metadata_updated_at\":\"2026-12-04T17:02:40.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:02:36.000Z\",\"id\":\"7xva-uux8\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visits-COVID-19-Flu-RSV-/7xva-uux8\",\"metadata_updated_at\":\"2026-12-04T17:02:35.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:02:30.000Z\",\"id\":\"f3zz-zga5\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/Level-of-Acute-Respiratory-Illness-ARI-Activity-by/f3zz-zga5\",\"metadata_updated_at\":\"2026-12-04T17:02:28.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Vaccinations\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:02:28.000Z\",\"id\":\"5c6r-xi2t\",\"link\":\"https://data.cdc.gov/Vaccinations/Weekly-Respiratory-Virus-Vaccination-Data-Children/5c6r-xi2t\",\"metadata_updated_at\":\"2026-12-04T17:02:27.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"National Center for Health Statistics\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:02:00.000Z\",\"id\":\"53g5-jf7x\",\"link\":\"https://data.cdc.gov/National-Center-for-Health-Statistics/Provisional-Percent-of-Deaths-for-COVID-19-Influen/53g5-jf7x\",\"metadata_updated_at\":\"2026-12-04T17:01:57.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"National Center for Health Statistics\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T17:01:39.000Z\",\"id\":\"4bc2-bbpq\",\"link\":\"https://data.cdc.gov/National-Center-for-Health-Statistics/Provisional-Percent-of-Deaths-for-COVID-19-Influen/4bc2-bbpq\",\"metadata_updated_at\":\"2026-12-04T17:01:39.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T16:38:29.000Z\",\"id\":\"j9g8-acpt\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/CDC-Wastewater-Data-for-SARS-CoV-2/j9g8-acpt\",\"metadata_updated_at\":\"2026-12-04T16:04:05.000Z\",\"name\":\"\u003credacted\u003e\"},{\"category\":\"Public Health Surveillance\",\"data_refreshed\":true,\"data_updated_at\":\"2026-12-04T16:36:05.000Z\",\"id\":\"xnjn-rdmd\",\"link\":\"https://data.cdc.gov/Public-Health-Surveillance/Preliminary-Estimates-of-Cumulative-COVID-19-Hospi/xnjn-rdmd\",\"metadata_updated_at\":\"2026-12-04T16:36:20.000Z\"…[truncated]"
+      },
+      {
+        "name": "COVID weekly deaths by state",
+        "command": "covid",
+        "example": "cdc-data-pp-cli covid --state Washington --weeks 12",
+        "status": "pass",
+        "output_sample": "{\n  \"state\": \"Washington\",\n  \"data_as_of\": \"2026-12-03\",\n  \"last_4_weeks_covid_deaths\": 12,\n  \"prior_4_weeks_covid_deaths\": 33,\n  \"change_pct\": -63.6,\n  \"weeks\": [\n    {\n      \"week_ending\": \"2026-11-28\",\n      \"mmwr_week\": \"47\",\n      \"covid_19_deaths\": 0,\n      \"total_deaths\": 258,\n      \"percent_of_expected_deaths\": 24\n    },\n    {\n      \"week_ending\": \"2026-11-21\",\n      \"mmwr_week\": \"46\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 838,\n      \"percent_of_expected_deaths\": 76\n    },\n    {\n      \"week_ending\": \"2026-11-14\",\n      \"mmwr_week\": \"45\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 1232,\n      \"percent_of_expected_deaths\": 112\n    },\n    {\n      \"week_ending\": \"2026-11-07\",\n      \"mmwr_week\": \"44\",\n      \"covid_19_deaths\": 12,\n      \"total_deaths\": 1225,\n      \"percent_of_expected_deaths\": 110\n    },\n    {\n      \"week_ending\": \"2026-10-31\",\n      \"mmwr_week\": \"43\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 1218,\n      \"percent_of_expected_deaths\": 109\n    },\n    {\n      \"week_ending\": \"2026-10-24\",\n      \"mmwr_week\": \"42\",\n      \"covid_19_deaths\": 12,\n      \"total_deaths\": 1289,\n      \"percent_of_expected_deaths\": 121\n    },\n    {\n      \"week_ending\": \"2026-10-17\",\n      \"mmwr_week\": \"41\",\n      \"covid_19_deaths\": 11,\n      \"total_deaths\": 1257,\n      \"percent_of_expected_deaths\": 115\n    },\n    {\n      \"week_ending\": \"2026-10-10\",\n      \"mmwr_week\": \"40\",\n      \"covid_19_deaths\": 10,\n      \"total_deaths\": 1222,\n      \"percent_of_expected_deaths\": 116\n    },\n    {\n      \"week_ending\": \"2026-10-03\",\n      \"mmwr_week\": \"39\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 1181,\n      \"percent_of_expected_deaths\": 116\n    },\n    {\n      \"week_ending\": \"2026-09-26\",\n      \"mmwr_week\": \"38\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 1223,\n      \"percent_of_expected_deaths\": 119\n    },\n    {\n      \"week_ending\": \"2026-09-19\",\n      \"mmwr_week\": \"37\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 1298,\n      \"percent_of_expected_deaths\": 129\n    },\n    {\n      \"week_ending\": \"2026-09-12\",\n      \"mmwr_week\": \"36\",\n      \"covid_19_deaths\": null,\n      \"total_deaths\": 1225,\n      \"percent_of_expected_deaths\": 117\n    }\n  ]\n}\n"
+      },
+      {
+        "name": "Find datasets by column",
+        "command": "datasets with-column",
+        "example": "cdc-data-pp-cli datasets with-column mmwr_week",
+        "status": "pass",
+        "output_sample": "[{\"category\":\"Vaccinations\",\"column\":\"mmwr_week\",\"id\":\"rh2h-3yt2\",\"name\":\"\u003credacted\u003e\",\"type\":\"Number\"},{\"category\":\"Vaccinations\",\"column\":\"mmwr_week\",\"id\":\"8xkx-amqh\",\"name\":\"\u003credacted\u003e\",\"type\":\"Number\"},{\"category\":\"Vaccinations\",\"column\":\"mmwr_week\",\"id\":\"unsk-b7fc\",\"name\":\"\u003credacted\u003e\",\"type\":\"Number\"},{\"category\":\"National Center for Health Statistics\",\"column\":\"mmwr_week\",\"id\":\"r8kw-7aab\",\"name\":\"\u003credacted\u003e\",\"type\":\"Number\"},{\"category\":\"National Center for Health Statistics\",\"column\":\"mmwr_week\",\"id\":\"vsak-wrfu\",\"name\":\"\u003credacted\u003e\",\"type\":\"Number\"},{\"category\":\"Public Health Surveillance\",\"column\":\"mmwr_week\",\"id\":\"3rge-nu2a\",\"name\":\"\u003credacted\u003e\",\"type\":\"Text\"},{\"category\":\"Public Health Surveillance\",\"column\":\"mmwr_week\",\"id\":\"d6p8-wqjm\",\"name\":\"\u003credacted\u003e\",\"type\":\"Text\"}]"
+      }
+    ],
+    "binary_refresh": {
+      "action": "fresh",
+      "stage_path": "<runstate>/slot-05-919af3c3/runs/20261205-025156-20b3ba04/working/cdc-data-pp-cli/build/stage/bin/cdc-data-pp-cli",
+      "binary_path": "<runstate>/slot-05-919af3c3/runs/20261205-025156-20b3ba04/working/cdc-data-pp-cli/build/stage/bin/cdc-data-pp-cli",
+      "reason": "staged binary is newer than Go sources"
+    },
+    "ran_at": "2026-12-05T11:25:13.683934Z",
+    "status": "available",
+    "review_status": "pass",
+    "checked": 7,
+    "evaluated": 7,
+    "pass_rate_pct": 100
+  },
+  "scorecard": {
+    "api_name": "cdc-data",
+    "steinberger": {
+      "output_modes": 10,
+      "auth": 10,
+      "error_handling": 8,
+      "terminal_ux": 10,
+      "readme": 10,
+      "doctor": 10,
+      "agent_native": 10,
+      "mcp_quality": 10,
+      "mcp_description_quality": 10,
+      "mcp_token_efficiency": 10,
+      "mcp_remote_transport": 10,
+      "mcp_tool_design": 0,
+      "mcp_surface_strategy": 0,
+      "local_cache": 10,
+      "cache_freshness": 5,
+      "breadth": 9,
+      "vision": 10,
+      "workflows": 10,
+      "insight": 10,
+      "agent_workflow_readiness": 9,
+      "path_validity": 10,
+      "auth_protocol": 0,
+      "data_pipeline_integrity": 10,
+      "sync_correctness": 10,
+      "type_fidelity": 5,
+      "dead_code": 3,
+      "live_api_verification": 0,
+      "total": 94,
+      "percentage": 94
+    },
+    "competitor_scores": null,
+    "overall_grade": "A",
+    "gap_report": [
+      "MCP: 5 tools (5 public, 0 auth-required) — readiness: full"
+    ],
+    "unscored_dimensions": [
+      "mcp_tool_design",
+      "mcp_surface_strategy",
+      "auth_protocol",
+      "live_api_verification"
+    ]
+  }
+}

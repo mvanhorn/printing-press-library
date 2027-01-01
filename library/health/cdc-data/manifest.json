@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "cdc-data-pp-mcp",
+  "display_name": "CDC Open Data",
+  "version": "0.1.0",
+  "description": "Find, inspect, and query any data.cdc.gov dataset from the terminal, with ready answers for overdose, NNDSS, PLACES, and COVID data.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/cdc-data-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/cdc-data-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

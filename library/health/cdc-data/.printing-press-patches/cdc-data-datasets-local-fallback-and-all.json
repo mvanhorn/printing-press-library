@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "id": "cdc-data-datasets-local-fallback-and-all",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-025156-20b3ba04",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Catalog local reads apply Discovery scope filters (domains, search_context, only, categories, tags) during both explicit --data-source local reads and automatic network-error fallback, and lift the local page limit when --all is set; novel commands validate flags before --dry-run.",
+  "reason": "Socrata Discovery records store domain, asset type, categories, and tags in nested objects rather than top-level fields, so automatic fallback failed when resolveLocal treated default catalog flags as equality filters, and --all was silently capped at the 20-row default page size on local reads.",
+  "files": [
+    "internal/cli/datasets_local_params.go",
+    "internal/cli/promoted_datasets.go",
+    "internal/cli/nndss.go",
+    "internal/cli/values.go",
+    "internal/cli/datasets_with_column.go",
+    "internal/cli/overdose.go",
+    "internal/cli/review_fixes_test.go"
+  ],
+  "validated_outcome": "go test ./... covers auto fallback with default/category filters, offline --query fail-closed, HTTP 500 non-fallback, --all over 25 synced records in local and auto fallback modes, and pre-dry-run validation.",
+  "markers": [
+    "func resolveDatasetsRead",
+    "func splitDatasetLocalParams"
+  ]
+}
