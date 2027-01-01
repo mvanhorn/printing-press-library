@@ -12,10 +12,12 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/cliutil"
@@ -180,10 +182,13 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 		}
 		return nil
 	}
-	var firm map[int][]firmatario
+	var firm map[string][]firmatario
+	firmHint := ""
 	if conFirmatariRequested(cmd) {
 		if _, ok := arc.FieldMap["firmatario"]; ok {
-			firm = firmatariByDoc(ctx, c, *arc, recs)
+			var nonLetti, senzaFirma []string
+			firm, nonLetti, senzaFirma = firmatariByDoc(ctx, c, *arc, recs, p.Params["firmatario"])
+			firmHint = firmatariHint(nonLetti, senzaFirma, p.Params["firmatario"])
 		}
 	}
 	// Pertinenza: il portale ordina per data, non per attinenza, quindi una
@@ -213,8 +218,9 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 		warnPertinenza(commHint)
 		warnPertinenza(sommHint)
 		warnPertinenza(latHint)
+		warnPertinenza(firmHint)
 		return emitEnvelope(cmd.OutOrStdout(), flatRecords(*arc, recs, firm), truncated, totaleCoerente(totale, len(recs)),
-			uniscoHint(truncatedHint(truncated, len(recs), totale, arc.Slug, maxPagesEsplicito), frHint, puntHint, spezzHint, pertHint, omonHint, commHint, sommHint, latHint), flags)
+			uniscoHint(truncatedHint(truncated, len(recs), totale, arc.Slug, maxPagesEsplicito), frHint, puntHint, spezzHint, pertHint, omonHint, commHint, sommHint, latHint, firmHint), flags)
 	}
 	if err := emitRecords(cmd, flags, *arc, recs, firm); err != nil {
 		return err
@@ -228,6 +234,7 @@ func runCerca(cmd *cobra.Command, flags *rootFlags, archiveSlug string, p cercaP
 	warnPertinenza(commHint)
 	warnPertinenza(sommHint)
 	warnPertinenza(latHint)
+	warnPertinenza(firmHint)
 	return nil
 }
 
@@ -1273,20 +1280,86 @@ func conFirmatariRequested(cmd *cobra.Command) bool {
 // --firmatario hit cannot be verified from the list alone. Resolving that
 // costs one extra request per row — paced by the client's rate limiter —
 // which is why this is opt-in behind --con-firmatari rather than always on.
-// A document that fails to load is skipped: one bad row must not sink the
-// whole result set.
-func firmatariByDoc(ctx context.Context, c *icaro.Client, arc icaro.Archive, recs []icaro.Record) map[int][]firmatario {
-	out := make(map[int][]firmatario, len(recs))
+// A document that fails to load does not sink the whole result set: its number
+// goes in the second value, so the caller can say which rows lack the list.
+// The third value holds the rows whose page no longer lists `cercato`.
+// The map is keyed by URL: DocID restarts from 1 in every slice of a split range.
+func firmatariByDoc(ctx context.Context, c *icaro.Client, arc icaro.Archive, recs []icaro.Record, cercato string) (out map[string][]firmatario, nonLetti, senzaFirma []string) {
+	out = make(map[string][]firmatario, len(recs))
 	for _, r := range recs {
-		doc, err := c.GetDoc(ctx, arc, r.DocID)
+		doc, err := c.GetDoc(ctx, arc, r)
 		if err != nil {
+			nonLetti = append(nonLetti, r.Fields["Numero"])
 			continue
 		}
-		if f := docFirmatari(doc); len(f) > 0 {
-			out[r.DocID] = f
+		f := docFirmatari(doc)
+		if len(f) == 0 {
+			continue
+		}
+		out[r.URL] = f
+		if firmaAssente(doc, f, cercato) {
+			senzaFirma = append(senzaFirma, r.Fields["Numero"])
 		}
 	}
-	return out
+	return out, nonLetti, senzaFirma
+}
+
+// firmaAssente dice se la scheda non riporta fra i firmatari il nome cercato:
+// l'indice del portale tiene anche le firme decadute (mozione 17/45, De Luca).
+// Tace dove l'assenza non prova nulla: elenco troncato dal portale, o valore che
+// non è un nome ma un tipo di iniziativa (`--firmatario Governativa`).
+func firmaAssente(doc icaro.Doc, firm []firmatario, cercato string) bool {
+	parole := paroleNome(cercato)
+	if len(parole) == 0 || reFirmTrunc.MatchString(doc.Fields["Firmatari"]) {
+		return false
+	}
+	testi := []string{doc.Fields["Iniziativa"]}
+	for _, f := range firm {
+		testi = append(testi, f.Nome)
+	}
+	for _, t := range testi {
+		nome := paroleNome(t)
+		if !slices.ContainsFunc(parole, func(p string) bool { return !slices.Contains(nome, p) }) {
+			return false
+		}
+	}
+	return true
+}
+
+// paroleNome spezza un nome in parole minuscole: il portale scrive «D Agostino»
+// nella scheda e accetta «D'Agostino» nella ricerca. Gli accenti si tolgono: chi
+// cerca «Nicolo» e chi cerca «Nicolò» intende lo stesso nome.
+func paroleNome(s string) []string {
+	senzaAccenti := strings.NewReplacer("à", "a", "è", "e", "é", "e", "ì", "i", "ò", "o", "ù", "u")
+	return strings.FieldsFunc(senzaAccenti.Replace(strings.ToLower(s)), func(r rune) bool { return !unicode.IsLetter(r) })
+}
+
+// firmatariHint riunisce gli avvisi di --con-firmatari; "" se non c'è nulla da dire.
+func firmatariHint(nonLetti, senzaFirma []string, cercato string) string {
+	var h []string
+	if n := len(nonLetti); n > 0 {
+		h = append(h, fmt.Sprintf("%s (%s): in quelle righe `firmatari` manca perché non è stato letto, non perché l'atto non ne abbia.",
+			plurale(n, "1 scheda non si è aperta", "%d schede non si sono aperte"), strings.Join(nonLetti, ", ")))
+	}
+	if n := len(senzaFirma); n > 0 {
+		h = append(h, fmt.Sprintf("%s «%s» tra i firmatari (%s): la ricerca del portale trova anche le firme decadute. Controlla l'iter con `get` prima di contarli.",
+			plurale(n, "1 scheda non riporta", "%d schede non riportano"), strings.TrimSpace(cercato), strings.Join(senzaFirma, ", ")))
+	}
+	if len(h) == 0 {
+		return ""
+	}
+	return "hint: " + strings.Join(h, " ")
+}
+
+// notaSenzaScheda accompagna un `get` che ha solo i dati dell'elenco. L'estratto
+// dell'elenco (di norma il primo firmatario) sta qui e non in `body`, dove
+// passava per il testo dell'atto.
+func notaSenzaScheda(err error, estratto string) string {
+	nota := fmt.Sprintf("scheda non letta: %v. Qui ci sono solo i dati dell'elenco, mancano il testo e gli altri campi.", err)
+	if e := strings.TrimSpace(estratto); e != "" {
+		nota += fmt.Sprintf(" L'elenco riporta anche: «%s».", e)
+	}
+	return nota
 }
 
 // runGet fetches and emits a single document. Get needs a fresh session, so
@@ -1596,14 +1669,19 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 	}
 	var doc icaro.Doc
 	aperto := 0
+	var nonLette []int
 	if arc.Slug == "ddl" {
-		doc, aperto, err = apriDdl(ctx, c, *arc, recs)
+		doc, aperto, nonLette, err = apriDdl(ctx, c, *arc, recs)
 	} else {
-		doc, err = c.GetDoc(ctx, *arc, recs[0].DocID)
+		doc, err = c.GetDoc(ctx, *arc, recs[0])
 	}
-	if err != nil {
+	// La scheda che il portale non apre non azzera la risposta: l'elenco ha già
+	// dato titolo e data. Si danno quelli, dicendo che manca il resto.
+	illeggibile := new(icaro.UnreadableDocError)
+	if err != nil && !errors.As(err, &illeggibile) {
 		return err
 	}
+	senzaScheda := err != nil
 	rec := recs[aperto]
 	// Merge the short-list fields into the doc so callers see legisl, atto, etc.
 	for k, v := range rec.Fields {
@@ -1616,7 +1694,7 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 	if doc.Permalink == "" {
 		doc.Permalink = permalinkRiga(*arc, rec)
 	}
-	if rec.Excerpt != "" && doc.Body == "" {
+	if rec.Excerpt != "" && doc.Body == "" && !senzaScheda {
 		doc.Body = rec.Excerpt
 	}
 	// For every archive with signatories (same gate as --con-firmatari in
@@ -1641,6 +1719,10 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 	// di scegliere in silenzio. Su stderr oltre che nel campo, perché `get` non
 	// ha busta e --select il campo lo filtra via.
 	nota := ""
+	if senzaScheda {
+		nota = notaSenzaScheda(illeggibile, rec.Excerpt)
+		fmt.Fprintln(os.Stderr, "hint: "+nota)
+	}
 	// Il ramo Icaro su un archivio /bd/ è l'eccezione, e quello che consegna non
 	// è il documento che chi scrive il comando ha in mente: è un frammento per
 	// punto dell'ordine del giorno, che può parlare di un'altra seduta. Dirlo, e
@@ -1649,14 +1731,15 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 	// distinzione lo stesso comando renderebbe la scheda un minuto e il frammento
 	// quello dopo, senza che si capisca quale dei due si sta leggendo.
 	if icaro.IsBDArchive(arc.Slug) {
-		nota = notaRamoIcaro(bdErr)
+		ramo := notaRamoIcaro(bdErr)
 		if opts.conTesto {
 			// Il flag sta sul comando, quindi ci si arriva anche qui. Tacere
 			// lascerebbe credere che la seduta non abbia testo, mentre è questo
 			// ramo a non averne: la versione testuale vive sulla scheda /bd/.
-			nota += " --con-testo non ha niente da aggiungere su questo percorso: la versione testuale sta sulla scheda /bd/, che qui non ha risposto."
+			ramo += " --con-testo non ha niente da aggiungere su questo percorso: la versione testuale sta sulla scheda /bd/, che qui non ha risposto."
 		}
-		fmt.Fprintln(os.Stderr, "hint: "+nota)
+		fmt.Fprintln(os.Stderr, "hint: "+ramo)
+		nota = uniscoNote(nota, ramo)
 	}
 	if len(recs) > 1 && unDocPerNumero(arc.Slug) {
 		var multi string
@@ -1679,7 +1762,7 @@ func runGetOpts(cmd *cobra.Command, flags *rootFlags, archiveSlug string, legisl
 			}
 			multi += fmt.Sprintf("; per aprire quello di una commissione aggiungi `--commissione` con l'ordinale (es. `%s get %d %d --commissione SECONDA`), l'elenco è `%s cerca --legisl %d --numero %d`.", arc.Slug, legisl, numero, arc.Slug, legisl, numero)
 		} else if arc.Slug == "ddl" {
-			multi = notaOmonimiDdl(recs, aperto, legisl, numero, doc.DocNo)
+			multi = uniscoNote(notaOmonimiDdl(recs, aperto, nonLette, legisl, numero, doc.DocNo), nonLetteHint(nonLette, aperto))
 		} else {
 			multi = fmt.Sprintf("il portale ha più di un documento per legisl=%d numero=%d — di norma versioni diverse della stessa pratica. Questo è il primo", legisl, numero)
 			if doc.DocNo > 0 {
@@ -2057,7 +2140,7 @@ func emitDryRun(cmd *cobra.Command, arc icaro.Archive, p cercaParams) error {
 // produce a small table; otherwise we default to JSON for pipe friendliness.
 // firmatari, when non-nil, carries the full signatory list per doc ID (see
 // firmatariByDoc); a nil map simply leaves the field out.
-func emitRecords(cmd *cobra.Command, flags *rootFlags, arc icaro.Archive, recs []icaro.Record, firmatari map[int][]firmatario) error {
+func emitRecords(cmd *cobra.Command, flags *rootFlags, arc icaro.Archive, recs []icaro.Record, firmatari map[string][]firmatario) error {
 	out := cmd.OutOrStdout()
 	asJSON := flags.asJSON || (!isTerminal(out) && !flags.csv && !flags.quiet && !flags.plain)
 	if asJSON {
@@ -2092,7 +2175,7 @@ func emitRecords(cmd *cobra.Command, flags *rootFlags, arc icaro.Archive, recs [
 		if r.Excerpt != "" {
 			fmt.Fprintf(out, "  %s\n", r.Excerpt)
 		}
-		if f, ok := firmatari[r.DocID]; ok {
+		if f, ok := firmatari[r.URL]; ok {
 			fmt.Fprintf(out, "  %-10s %s\n", "Firmatari", firmatariLine(f))
 		}
 		fmt.Fprintln(out)
@@ -2117,7 +2200,7 @@ func titoloAlias(r icaro.Record) string {
 // {doc_id, title, titolo, excerpt, url, <fields...>}. Estratta da emitRecords
 // perché la serve anche il percorso --envelope, che deve filtrare i
 // risultati dentro la busta invece di stamparli direttamente.
-func flatRecords(arc icaro.Archive, recs []icaro.Record, firmatari map[int][]firmatario) []map[string]any {
+func flatRecords(arc icaro.Archive, recs []icaro.Record, firmatari map[string][]firmatario) []map[string]any {
 	flat := make([]map[string]any, 0, len(recs))
 	for _, r := range recs {
 		row := map[string]any{
@@ -2138,7 +2221,7 @@ func flatRecords(arc icaro.Archive, recs []icaro.Record, firmatari map[int][]fir
 			row[strings.ToLower(strings.TrimSuffix(k, "."))] = v
 		}
 		row["titolo"] = titoloAlias(r)
-		if f, ok := firmatari[r.DocID]; ok {
+		if f, ok := firmatari[r.URL]; ok {
 			row["firmatari"] = f
 		}
 		flat = append(flat, row)
@@ -2160,7 +2243,7 @@ func firmatariLine(f []firmatario) string {
 	return strings.Join(parts, "; ")
 }
 
-func writeRecordsCSV(out io.Writer, arc icaro.Archive, recs []icaro.Record, firmatari map[int][]firmatario) error {
+func writeRecordsCSV(out io.Writer, arc icaro.Archive, recs []icaro.Record, firmatari map[string][]firmatario) error {
 	// Header. Unnamed columns are portal placeholders (see Archive.Columns)
 	// and get no CSV column of their own.
 	cols := make([]string, 0, len(arc.Columns))
@@ -2213,7 +2296,7 @@ func writeRecordsCSV(out io.Writer, arc icaro.Archive, recs []icaro.Record, firm
 			}
 		}
 		if firmatari != nil {
-			row = append(row, firmatariLine(firmatari[r.DocID]))
+			row = append(row, firmatariLine(firmatari[r.URL]))
 		}
 		if conPermalink {
 			row = append(row, permalinkRiga(arc, r))

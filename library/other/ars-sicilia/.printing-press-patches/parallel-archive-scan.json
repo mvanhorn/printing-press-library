@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "parallel-archive-scan",
+  "applied_at": "2027-01-01",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "`novita` and `sync coverage` read three archives at a time, each with its own sessions, instead of one after the other.",
+  "reason": "Both commands read a whole year per archive, and two years around New Year. In sequence they took over 110 and 98 seconds, past or close to the 120-second limit of the live gate.",
+  "files": [
+    "internal/cli/novita.go",
+    "internal/cli/novita_test.go",
+    "internal/cli/sync_coverage.go"
+  ],
+  "validated_outcome": "Live on 2027-01-01: `novita --since 7d` from over 110 to 45 seconds; `sync coverage` from 98 to 43 seconds, output byte-identical. No data race under `go test -race`."
+}

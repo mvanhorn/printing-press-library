@@ -1,10 +1,15 @@
 package cli
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
 	"testing"
 	"time"
 
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
+	"github.com/spf13/cobra"
 )
 
 func TestFinestraIndietro(t *testing.T) {
@@ -117,5 +122,39 @@ func TestRigheNovitaLeggi(t *testing.T) {
 	}
 	if righe[0]["data_iso"] != "2026-07-22" {
 		t.Errorf("data_iso = %q, atteso 2026-07-22", righe[0]["data_iso"])
+	}
+}
+
+// Gli archivi si leggono in parallelo: il report deve tenerli tutti, una volta
+// sola e nell'ordine di prima, perché a parità di conteggio è quello che si vede.
+func TestNovitaInParalleloTieneOrdineEArchivi(t *testing.T) {
+	prima := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = prima })
+	http.DefaultTransport = portaleFinto(func(*http.Request) string {
+		return "<h3><a>Lista Documenti</a>\n(0)</h3>"
+	})
+	chiesti := []string{"ddl", "interrogazioni", "interpellanze", "mozioni", "odg"}
+	arcs, err := coverageArchivi(chiesti)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	cmd := &cobra.Command{}
+	cmd.SetContext(context.Background())
+	cmd.SetOut(&out)
+	if err := runNovita(cmd, &rootFlags{asJSON: true}, "", time.Now().Format("2006-01-02"), chiesti, 5); err != nil {
+		t.Fatal(err)
+	}
+	var got novitaReport
+	if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+		t.Fatalf("%v: %s", err, out.String())
+	}
+	if len(got.Archivi) != len(arcs) {
+		t.Fatalf("archivi = %d, attesi %d", len(got.Archivi), len(arcs))
+	}
+	for i, a := range got.Archivi {
+		if a.Archivio != arcs[i].Slug {
+			t.Errorf("posizione %d: %s, atteso %s", i, a.Archivio, arcs[i].Slug)
+		}
 	}
 }

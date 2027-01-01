@@ -209,7 +209,7 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 					// n. 104" combaciano per caso con il pattern data
 					// "<numero> <parola> <4 cifre>" quando il taglio di fine
 					// iter non li esclude.
-					if doc, gerr := c2.GetDoc(ctx, *arcDdl, r.DocID); gerr == nil {
+					if doc, gerr := c2.GetDoc(ctx, *arcDdl, r); gerr == nil {
 						if doc.Permalink != "" {
 							report.Eventi[originario].Permalink = doc.Permalink
 						}
@@ -254,7 +254,7 @@ func runLeggeCronologia(cmd *cobra.Command, flags *rootFlags, legisl, numero, an
 	if errOrigine != nil {
 		// Senza questo ramo una richiesta caduta usciva come «nessun ddl
 		// collegato», cioè come un fatto della fonte.
-		avviso := fmt.Sprintf("il ddl d'origine non si è potuto leggere per intero (%v): la cronologia è incompleta. Riprova.", errOrigine)
+		avviso := fmt.Sprintf("il ddl d'origine non si è potuto leggere per intero (%v): la cronologia è incompleta.%s", errOrigine, riprova(errOrigine))
 		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
 		report.Note = uniscoNote(report.Note, avviso)
 	} else if len(report.Eventi) == 1 {

@@ -95,7 +95,8 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 - **`--commissione`**: `SESTA`, `VI`, `6` o una parola della denominazione. Fino alla versione 2026.12.3 i numeri romani davano un'altra commissione su `sommari` e `convocazioni`, e zero su `pareri` e `risoluzioni`: lì usa `SESTA`.
 - **`--rubrica`** (interrogazioni, interpellanze, mozioni, odg) è l'assessorato, non la materia: `Salute` trova, `Sanità` dà zero. Altri valori: `Infrastrutture`, `Territorio`, `Energia`, `Famiglia`, `Autonomie`, `Agricoltura`, `Istruzione`, `Economia`, `"Beni culturali"`.
 - **`--escludi <termine>`** scarta gli atti che lo contengono; non c'è su `resoconti`, `sommari` e `convocazioni`. **`--con-firmatari`** (solo `ddl`, interrogazioni, interpellanze, mozioni, odg, risoluzioni) dà tutti i firmatari di ogni riga, invece del primo: una richiesta in più per riga, quindi con un `--limit` basso.
-- **Date**: `--data AAAA-MM-GG` o `INIZIO:FINE` su quasi tutti gli archivi. `leggi` ha solo `--anno`; `pareri` e `biblioteca` nessuno dei due. Su `ddl` non usare insieme `--data` e `--anno`. Per ordinare usa `data_iso`.
+- **`--firmatario` trova anche le firme decadute**: l'indice del portale le tiene, la scheda no (mozione 17/45, De Luca). Prima di contare gli atti di un deputato aggiungi `--con-firmatari --envelope`: `hint` elenca i numeri la cui scheda non riporta quel nome. Fino alla versione 2026.12.4, se il periodo era lungo e la ricerca veniva spezzata, `firmatari` mancava in tutte le righe senza avviso.
+- **Date**: `--data AAAA-MM-GG` o `INIZIO:FINE` su quasi tutti gli archivi. `leggi` ha solo `--anno`; `pareri` e `biblioteca` nessuno dei due. Su `ddl` non usare insieme `--data` e `--anno`. Per ordinare usa `data_iso`. È la data registrata dal portale, a volte con l'anno sbagliato (interrogazioni 18/140, 167 e 168: 2022 invece di 2023): se non torna, vale «Presentazione» in `fields.Iter Storico`.
 - **Sedute (`resoconti`, `sommari`, `convocazioni`)**: chiedi poche righe, perché il portale taglia le risposte grandi. Su `resoconti` e `sommari` parti da `--numero`, poi `--data` o `--anno`. Su `convocazioni` `--numero` non c'è: usa `--data`, `--anno` o la commissione.
 - **Hai la data di una seduta ma non il numero dell'atto?** `commissioni sommari --legisl <L> --data <giorno>` nomina gli atti discussi; poi `ddl iter`.
 - **I titoli negli elenchi sono tagliati a 256 caratteri**: se il termine non compare, apri l'atto prima di scartarlo.
@@ -123,9 +124,10 @@ ars-sicilia-pp-cli resoconti get 17 207 --con-testo --agent --select testo | jq 
 ## Leggere i conteggi
 
 - In `commissione dossier` `conteggio` è quanto è stato scaricato, `totale` quanti ce ne sono. Il totale di `ddl_assegnati` è una ricerca testuale, non l'elenco degli assegnati.
-- `deputato profilo` scarica fino a 30 atti per archivio: se c'è `troncato`, alza `--limit` o restringi `--data` prima di dare numeri.
+- `deputato profilo` scarica fino a 30 atti per archivio: se c'è `troncato`, alza `--limit` o restringi `--data` prima di dare numeri. Conta anche gli atti con firma decaduta: per un numero preciso usa `<archivio> cerca --firmatario ... --con-firmatari --envelope`.
 - Nelle classifiche, i nomi elencati su stderr sono **non misurati**, non a zero.
 - `get` restituisce anche il testo integrale, decine di KB: chiedi solo ciò che serve, per esempio `--select titolo,data_iso,firmatari,permalink,fields.Iter`. I campi della scheda stanno sotto `fields`.
+- **`nota` con «scheda non letta»**: il portale non ha aperto la scheda (interrogazioni 18/1024, 1025, 1027, 1059, 1060), riprovare non serve e ci sono solo i dati dell'elenco. Testo, iter e firmatari sono ignoti, non assenti. Con `--select` chiedi anche `nota`.
 - `--select` accetta percorsi con il punto (`fields.Iter`, `stralci.numero`). Con `--envelope` i nomi valgono già dentro `risultati`: scrivi `numero`, non `risultati.numero`. Se tutti i campi chiesti esistono in radice, gli elenchi non escono: aggiungi il percorso delle righe (`eventi.titolo`).
 
 ## Resoconti d'aula

@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "unreadable-doc-page",
+  "applied_at": "2027-01-01",
+  "base_run_id": "20260528-181840",
+  "base_printing_press_version": "4.30.3",
+  "summary": "A document page the portal fails to open is reported as unread by `get`, `cerca --con-firmatari`, `ddl iter`, `legge cronologia` and `sync --deep`; `--con-firmatari` also lists the rows whose page no longer names the requested signatory.",
+  "reason": "The portal answers 200 with an error page that lacks the `message ko` block, so it was parsed as a valid empty document and `get` filled `body` with the first signatory. The portal index also keeps lapsed signatures that the document page drops.",
+  "files": [
+    "internal/icaroclient/client.go",
+    "internal/icaroclient/scheda_illeggibile_test.go",
+    "internal/cli/icaro_helpers.go",
+    "internal/cli/ddl_omonimi.go",
+    "internal/cli/ddl_omonimi_test.go",
+    "internal/cli/ddl_iter.go",
+    "internal/cli/scheda_illeggibile_test.go",
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "Live on 2027-01-01: interrogazioni 18/1024, 1025, 1027, 1059 and 1060 carry `nota` and an empty `body`, 18/1061 is unchanged; mozione 17/45 is flagged for De Luca Cateno, the other 8 rows are not. One healthy `get` on each of seven other Icaro archives shows no false warning."
+}
