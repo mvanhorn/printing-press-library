@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "bluesky-readme-identity-example",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004332-d3668b6c",
+  "base_printing_press_version": "4.36.2",
+  "summary": "README troubleshooting uses the real handle-resolution command (identity --handle), and README/SKILL list fresh and graph diff among the commands BLUESKY_NO_LOCAL_DATA=1 blocks.",
+  "reason": "The research narrative named identity resolve-handle, but the single-endpoint resource is promoted to identity and takes no subcommand. fresh and graph diff now refuse to run when local data is off, so the docs name them.",
+  "files": [
+    "README.md",
+    "SKILL.md"
+  ],
+  "validated_outcome": "bluesky-pp-cli identity --handle bsky.app resolves; research.json fix text updated to match."
+}
