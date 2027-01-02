@@ -1,0 +1,133 @@
+{
+  "api_name": "facebook",
+  "base_url": "https://www.facebook.com",
+  "description": "Review group rules, posts and visible discussions",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "groups_feed",
+      "description": "Read recent group posts with available links. Required: group.",
+      "method": "GET",
+      "path": "/groups/feed",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "group",
+          "type": "string",
+          "location": "query",
+          "description": "Group slug or ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "groups_find",
+      "description": "Find groups matching a topic and return their names and group links. Required: query.",
+      "method": "GET",
+      "path": "/groups/find",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search terms",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "groups_info",
+      "description": "Read the group description and visible rules. Required: group.",
+      "method": "GET",
+      "path": "/groups/info",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "group",
+          "type": "string",
+          "location": "query",
+          "description": "Group slug or ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "posts_find",
+      "description": "Search recent posts by topic and preserve cards without a direct link. Required: query.",
+      "method": "GET",
+      "path": "/posts/find",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search terms",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "posts_thread",
+      "description": "Read a post and its visible comments, including replies Facebook has expanded. Required: post.",
+      "method": "GET",
+      "path": "/posts/thread",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "post",
+          "type": "string",
+          "location": "query",
+          "description": "Group/post ID or Facebook permalink",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "watchlist_list",
+      "description": "List WordPress search titles and links for local indexing.",
+      "method": "GET",
+      "path": "/watchlist/list",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Digest",
+      "command": "digest",
+      "description": "Separate linked posts from cards without a permalink and deduplicate links for follow-up"
+    },
+    {
+      "name": "Questions",
+      "command": "questions",
+      "description": "Separate visible questions from other comments and preserve reply labels"
+    },
+    {
+      "name": "Restrictions",
+      "command": "restrictions",
+      "description": "Highlight promotion and contact restrictions alongside the full visible rules"
+    },
+    {
+      "name": "Requests",
+      "command": "requests",
+      "description": "Find requests for help and label the matching words"
+    },
+    {
+      "name": "Audience",
+      "command": "audience",
+      "description": "Compare public and private group discovery results and unknown visibility"
+    },
+    {
+      "name": "Recurring",
+      "command": "recurring",
+      "description": "Count recurring support topics across distinct linked posts"
+    }
+  ]
+}
