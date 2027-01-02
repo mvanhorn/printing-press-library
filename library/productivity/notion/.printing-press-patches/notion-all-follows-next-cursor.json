@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "id": "notion-all-follows-next-cursor",
+  "applied_at": "2026-12-27",
+  "base_run_id": "20260508-225745",
+  "base_printing_press_version": "4.0.6",
+  "summary": "Every --all read sends Notion's next_cursor back as start_cursor until has_more is false, and stops with an error when has_more is true but the cursor is missing or repeats.",
+  "reason": "The generated commands named has_more but no cursor, so --all fetched page 1 again and again (from the response cache after the first request) and grew until macOS killed it. List data source templates also returns its items under templates, not results.",
+  "files": [
+    "internal/cli/helpers.go",
+    "internal/cli/blocks_children_get-block.go",
+    "internal/cli/comments_list.go",
+    "internal/cli/data-sources_templates_list-data-source.go",
+    "internal/cli/file-uploads_list.go",
+    "internal/cli/pages_properties_retrieve-a-page-property.go",
+    "internal/cli/promoted_custom-emojis.go",
+    "internal/cli/users_get.go",
+    "internal/cli/views_list.go",
+    "internal/cli/views_queries_get-view-query-results.go",
+    "internal/cli/paginate_all_test.go"
+  ]
+}

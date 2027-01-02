@@ -34,7 +34,7 @@ func newCustomEmojisPromotedCmd(flags *rootFlags) *cobra.Command {
 				"start_cursor": fmt.Sprintf("%v", flagStartCursor),
 				"page_size":    fmt.Sprintf("%v", flagPageSize),
 				"name":         fmt.Sprintf("%v", flagName),
-			}, nil, flagAll, "", "", "has_more")
+			}, nil, flagAll, "start_cursor", "next_cursor", "has_more")
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}

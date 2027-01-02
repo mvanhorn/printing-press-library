@@ -304,6 +304,10 @@ func paginatedGet(c interface {
 	// Fetch all pages
 	var allItems []json.RawMessage
 	page := 0
+	seenCursors := map[string]bool{}
+	if start := clean[cursorParam]; start != "" {
+		seenCursors[start] = true
+	}
 	for {
 		page++
 		if humanFriendly {
@@ -326,7 +330,7 @@ func paginatedGet(c interface {
 			var obj map[string]json.RawMessage
 			if json.Unmarshal(data, &obj) == nil {
 				// Try common data fields
-				for _, field := range []string{"data", "items", "results", "messages", "members", "values"} {
+				for _, field := range []string{"data", "items", "results", "messages", "members", "values", "templates"} {
 					if arr, ok := obj[field]; ok {
 						var nested []json.RawMessage
 						if json.Unmarshal(arr, &nested) == nil {
@@ -341,6 +345,11 @@ func paginatedGet(c interface {
 					if tokenRaw, ok := obj[nextCursorPath]; ok {
 						var token string
 						if json.Unmarshal(tokenRaw, &token) == nil && token != "" {
+							// A cursor that was already sent would fetch the same pages again.
+							if seenCursors[token] {
+								return nil, fmt.Errorf("pagination stopped after %d pages: the API returned cursor %q again", page, token)
+							}
+							seenCursors[token] = true
 							clean[cursorParam] = token
 							continue
 						}
@@ -352,7 +361,8 @@ func paginatedGet(c interface {
 					if moreRaw, ok := obj[hasMoreField]; ok {
 						var more bool
 						if json.Unmarshal(moreRaw, &more) == nil && more {
-							continue
+							// Without a new cursor the next request would return this page again, forever.
+							return nil, fmt.Errorf("pagination stopped after %d pages: the API reports more results but returned no next cursor", page)
 						}
 					}
 				}

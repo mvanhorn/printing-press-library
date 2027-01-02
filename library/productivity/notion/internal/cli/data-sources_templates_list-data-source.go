@@ -38,7 +38,7 @@ func newDataSourcesTemplatesListDataSourceCmd(flags *rootFlags) *cobra.Command {
 				"name":         fmt.Sprintf("%v", flagName),
 				"start_cursor": fmt.Sprintf("%v", flagStartCursor),
 				"page_size":    fmt.Sprintf("%v", flagPageSize),
-			}, nil, flagAll, "", "", "has_more")
+			}, nil, flagAll, "start_cursor", "next_cursor", "has_more")
 			if err != nil {
 				return classifyAPIError(err, flags)
 			}
