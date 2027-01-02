@@ -1,0 +1,251 @@
+{
+  "api_name": "coinbase-exchange",
+  "base_url": "https://api.exchange.coinbase.com",
+  "description": "Keyless Coinbase Exchange market data with local candle history, market movers, book depth and trade flow in one binary.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "currencies_get",
+      "description": "Get one currency by ID (for example BTC), including supported networks. Required: currency_id. Returns the Currency.",
+      "method": "GET",
+      "path": "/currencies/{currency_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "currency_id",
+          "type": "string",
+          "location": "path",
+          "description": "Currency ID, for example BTC",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "currencies_list",
+      "description": "List all known currencies. Not all currencies may be in use for trading. Returns array of Currency.",
+      "method": "GET",
+      "path": "/currencies",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "products_book",
+      "description": "Order book for a product. Level 1 is best bid/ask, level 2 is aggregated depth, level 3 is the full non-aggregated book. Required: product_id. Optional: level. Returns the Book.",
+      "method": "GET",
+      "path": "/products/{product_id}/book",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "location": "path",
+          "description": "Product ID, for example BTC-USD",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "int",
+          "location": "query",
+          "description": "Book detail level: 1 (best bid/ask), 2 (aggregated), 3 (full)"
+        }
+      ]
+    },
+    {
+      "name": "products_candles",
+      "description": "Historic OHLCV candles for a product (max 300 per request). Rows are returned as objects with time, low, high, open, close, volume. Required: product_id. Optional: granularity, start, end. Returns array of Candle.",
+      "method": "GET",
+      "path": "/products/{product_id}/candles",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "location": "path",
+          "description": "Product ID, for example BTC-USD",
+          "required": true
+        },
+        {
+          "name": "granularity",
+          "type": "int",
+          "location": "query",
+          "description": "Candle width in seconds: 60, 300, 900, 3600, 21600 or 86400"
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "location": "query",
+          "description": "Start of the range (RFC3339). Ignored unless end is also set"
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "location": "query",
+          "description": "End of the range (RFC3339). Ignored unless start is also set"
+        }
+      ]
+    },
+    {
+      "name": "products_get",
+      "description": "Get one trading pair by product ID (for example BTC-USD). Required: product_id. Returns the Product.",
+      "method": "GET",
+      "path": "/products/{product_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "location": "path",
+          "description": "Product ID, for example BTC-USD",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "products_list",
+      "description": "List all known trading pairs (products) on Coinbase Exchange. Optional: type. Returns array of Product.",
+      "method": "GET",
+      "path": "/products",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "type",
+          "type": "string",
+          "location": "query",
+          "description": "Filter by product type"
+        }
+      ]
+    },
+    {
+      "name": "products_stats",
+      "description": "24-hour open/high/low/last/volume and 30-day volume for a product. Required: product_id. Returns the ProductStats.",
+      "method": "GET",
+      "path": "/products/{product_id}/stats",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "location": "path",
+          "description": "Product ID, for example BTC-USD",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "products_stats-all",
+      "description": "24-hour and 30-day stats for every product in one call (object keyed by product ID).",
+      "method": "GET",
+      "path": "/products/stats",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "products_ticker",
+      "description": "Snapshot of the last trade, best bid/ask and 24h volume for a product. Required: product_id. Returns the Ticker.",
+      "method": "GET",
+      "path": "/products/{product_id}/ticker",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "location": "path",
+          "description": "Product ID, for example BTC-USD",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "products_trades",
+      "description": "Latest trades for a product, newest first. Required: product_id. Optional: limit, before, after. Returns array of Trade.",
+      "method": "GET",
+      "path": "/products/{product_id}/trades",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "product_id",
+          "type": "string",
+          "location": "path",
+          "description": "Product ID, for example BTC-USD",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Number of trades to return (max 1000)"
+        },
+        {
+          "name": "before",
+          "type": "string",
+          "location": "query",
+          "description": "Return trades newer than this trade_id (pagination cursor from the cb-before header)"
+        },
+        {
+          "name": "after",
+          "type": "string",
+          "location": "query",
+          "description": "Return trades older than this trade_id (pagination cursor from the cb-after header)"
+        }
+      ]
+    },
+    {
+      "name": "products_volume-summary",
+      "description": "24-hour and 30-day spot, RFQ and conversion volume for every product. Returns array of VolumeSummary.",
+      "method": "GET",
+      "path": "/products/volume-summary",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "time_get",
+      "description": "Get the exchange server time (ISO and epoch seconds). Returns the ServerTime.",
+      "method": "GET",
+      "path": "/time",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Candle backfill",
+      "command": "backfill",
+      "description": "Load months of OHLCV history into a local store past the 300-candle request limit, resuming where the last run stopped."
+    },
+    {
+      "name": "Market movers",
+      "command": "movers",
+      "description": "Rank every active trading pair by 24h percent change or quote-currency volume, filtered by quote currency and minimum volume."
+    },
+    {
+      "name": "Book depth and slippage",
+      "command": "depth",
+      "description": "See spread, depth within percentage bands of mid, book imbalance and the estimated slippage of a market order of a given size."
+    },
+    {
+      "name": "Multi-pair quote",
+      "command": "quote",
+      "description": "One compact table of last, bid, ask, spread and 24h change for several pairs."
+    },
+    {
+      "name": "Trade flow",
+      "command": "flow",
+      "description": "Taker buy versus sell volume, net flow, VWAP and largest prints over a recent window."
+    },
+    {
+      "name": "Pair performance compare",
+      "command": "compare",
+      "description": "Return, realized volatility, max drawdown and correlation to the first pair from local candle history."
+    },
+    {
+      "name": "Listing and status diff",
+      "command": "listings",
+      "description": "Show pairs that were added, removed, or changed trading status since the last check."
+    }
+  ]
+}
