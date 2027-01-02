@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "nhl-stats-summary-sync-paging",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035729-c31ad702",
+  "base_printing_press_version": "4.36.2",
+  "summary": "stats-summary sync uses offset pagination via 'start', requires a single gameTypeId in cayenneExp, stamps gameTypeId onto stored rows, and keys them on playerId+seasonId+gameTypeId.",
+  "reason": "The generated pagination defaults left cursorParam and cursorType empty (halting multi-page syncs after 100 rows with cursor_unavailable), and NHL goalie/summary rows omit both id and gameTypeId so regular-season and playoff syncs would otherwise collide or fail key extraction.",
+  "files": [
+    "internal/cli/sync.go",
+    "internal/cli/stats_summary_sync.go",
+    "internal/store/store.go",
+    "internal/cli/stats_sort.go",
+    "internal/cli/nhl_pr_review_test.go"
+  ],
+  "markers": [
+    "PATCH(nhl-stats-summary-sync-paging)"
+  ],
+  "validated_outcome": "TestSyncStatsSummaryOffsetPagingTwoPages and TestSyncStatsSummarySeparatesRegularSeasonAndPlayoffs verify multi-page offset sync, distinct regular-season/playoff rows, and rejection of ambiguous cayenneExp queries."
+}
