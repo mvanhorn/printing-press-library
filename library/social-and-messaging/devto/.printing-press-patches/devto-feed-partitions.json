@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "devto-feed-partitions",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014927-2fccc496",
+  "base_printing_press_version": "4.36.2",
+  "summary": "articles get-latest and tags get-supported read and save the articles-latest and tags-supported partitions that sync writes.",
+  "reason": "The generated commands used the articles and tags partitions, so a local read after syncing only the latest feed found nothing or read a different feed.",
+  "files": [
+    "internal/cli/articles_get-latest.go",
+    "internal/cli/tags_get-supported.go"
+  ],
+  "markers": [
+    "PATCH(devto-feed-partitions)"
+  ],
+  "validated_outcome": "TestArticlesGetLatestReadsLatestPartition"
+}
