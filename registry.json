@@ -10478,6 +10478,49 @@
       }
     },
     {
+      "name": "facebook",
+      "category": "social-and-messaging",
+      "api": "Facebook",
+      "description": "Review group rules, posts and visible discussions",
+      "homepage": "https://www.facebook.com",
+      "search_terms": [
+        "facebook",
+        "facebook-pp-cli",
+        "Review group rules, posts and visible discussions",
+        "Digest",
+        "Separate linked posts from cards without a permalink and deduplicate links for follow-up",
+        "Questions",
+        "Separate visible questions from other comments and preserve reply labels",
+        "Restrictions",
+        "Highlight promotion and contact restrictions alongside the full visible rules",
+        "Requests",
+        "Find requests for help and label the matching words",
+        "Audience",
+        "Compare public and private group discovery results and unknown visibility",
+        "Recurring",
+        "Count recurring support topics across distinct linked posts"
+      ],
+      "path": "library/social-and-messaging/facebook",
+      "printer": "fellowship-dev",
+      "printer_name": "fellowship-dev",
+      "creator": {
+        "handle": "fellowship-dev",
+        "name": "fellowship-dev"
+      },
+      "mcp": {
+        "binary": "facebook-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 6,
+        "public_tool_count": 6,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "facebook-marketplace",
       "category": "commerce",
       "api": "Facebook Marketplace",
@@ -24550,7 +24593,7 @@
       "search_terms": [
         "peloton",
         "peloton-pp-cli",
-        "Read-only Peloton workout, class, and structural-provider facts in a private local store.",
+        "Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.",
         "Automatic Peloton login",
         "auth setup",
         "Shows how to supply PELOTON_OAUTH_USERNAME/PELOTON_OAUTH_PASSWORD; the CLI logs in and persists credentials automatically, no external provisioning service involved."
