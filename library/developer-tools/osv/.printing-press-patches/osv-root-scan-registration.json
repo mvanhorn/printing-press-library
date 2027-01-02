@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035932-03f39897",
+  "base_printing_press_version": "4.36.2",
+  "id": "osv-root-scan-registration",
+  "summary": "Registers the hand-authored scan command on the root command.",
+  "reason": "scan is not a generated novel-feature slot, so root.go needs an explicit registration.",
+  "files": [
+    "internal/cli/root.go"
+  ],
+  "validated_outcome": "osv-pp-cli scan --help resolves."
+}

@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "osv-pp-mcp",
+  "display_name": "OSV",
+  "version": "4.36.2",
+  "description": "Audit lockfiles against OSV.dev from the terminal: minimum safe versions, severity gates, and lockfile diffs without running any project tooling.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/osv-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/osv-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
