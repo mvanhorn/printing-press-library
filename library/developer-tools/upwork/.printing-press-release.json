@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "upwork",
+  "cli_name": "upwork-pp-cli",
+  "version": "2027.1.1",
+  "released_at": "2027-01-02T09:52:30Z",
+  "source_commit": "a4d962bfe7446ea7af3feec640fb2ed937a84143",
+  "printing_press_version": "4.36.2",
+  "run_id": "20261229-195500",
+  "changes": [
+    {
+      "title": "feat(upwork): add upwork",
+      "pr": 2749,
+      "url": "https://github.com/mvanhorn/printing-press-library/pull/2749",
+      "commit": "a4d962bfe7446ea7af3feec640fb2ed937a84143"
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2027.1.1 - 2027-01-02
+
+- feat(peloton): add opt-in class scheduling (#2751).
+
 ## 2026.9.15 - 2026-09-22
 
 - docs(peloton): document five upstream field-semantics quirks (#2039).

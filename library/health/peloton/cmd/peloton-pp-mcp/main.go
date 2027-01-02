@@ -24,7 +24,7 @@ const (
 )
 
 // version is the printed MCP server's version, overridable at build time via ldflags.
-var version = "2026.9.15"
+var version = "2027.1.1"
 
 func main() {
 	s := server.NewMCPServer(
