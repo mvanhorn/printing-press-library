@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/lobsters-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-001514-4b426e66",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}
