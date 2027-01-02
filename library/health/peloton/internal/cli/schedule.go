@@ -266,6 +266,11 @@ func explainFarRefusal(err error, farAhead bool) error {
 }
 
 func addToSchedule(ctx context.Context, g *scheduleGateway, rideID string, start time.Time, allowDuplicate bool) (*scheduleAddResult, error) {
+	release, err := lockScheduleAdds(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	from, to := scheduleWindow(start)
 	before, err := g.list(ctx, from, to)
 	if err != nil {

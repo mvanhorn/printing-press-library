@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -25,6 +27,8 @@ var testSlot = time.Date(2030, 1, 7, 11, 0, 0, 0, time.UTC)
 // sees what a caller would: the writes attempted and what is left afterwards.
 type fakeCalendar struct {
 	t                 *testing.T
+	mu                sync.Mutex
+	addDelay          time.Duration
 	items             []map[string]any
 	adds, removes     int
 	lists             int
@@ -61,6 +65,11 @@ func (f *fakeCalendar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		f.t.Errorf("request body: %v", err)
 	}
+	if body.OperationName == "AddClassToSchedule" {
+		time.Sleep(f.addDelay)
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	switch body.OperationName {
 	case "YourScheduleItems":
 		f.lists++
@@ -122,6 +131,9 @@ func startFakeCalendar(t *testing.T, items ...map[string]any) *fakeCalendar {
 	f := &fakeCalendar{t: t, items: items}
 	srv := httptest.NewServer(f)
 	oldGateway, oldNow, oldPause := newScheduleGateway, scheduleNow, scheduleReadBackPause
+	oldLockPath, oldLockWait := scheduleLockPath, scheduleLockWait
+	lock := filepath.Join(t.TempDir(), "state", "add.lock")
+	scheduleLockPath = func() (string, error) { return lock, nil }
 	newScheduleGateway = func(*rootFlags) (*scheduleGateway, error) {
 		return &scheduleGateway{url: srv.URL, token: "test-token", client: srv.Client()}, nil
 	}
@@ -132,6 +144,7 @@ func startFakeCalendar(t *testing.T, items ...map[string]any) *fakeCalendar {
 	t.Cleanup(func() {
 		srv.Close()
 		newScheduleGateway, scheduleNow, scheduleReadBackPause = oldGateway, oldNow, oldPause
+		scheduleLockPath, scheduleLockWait = oldLockPath, oldLockWait
 	})
 	return f
 }
@@ -425,5 +438,50 @@ func TestScheduleAddExplainsOnlyDistantRefusals(t *testing.T) {
 		if ExitCode(err) != 5 {
 			t.Errorf("%s: exit code = %d, want 5", at, ExitCode(err))
 		}
+	}
+}
+
+// A retry that starts while the first add is still in flight must find the
+// first one's class instead of booking a second.
+func TestScheduleSimultaneousAddsBookOnce(t *testing.T) {
+	f := startFakeCalendar(t)
+	f.addDelay = 100 * time.Millisecond
+	statuses := make(chan string, 4)
+	for i := 0; i < cap(statuses); i++ {
+		go func() {
+			g, _ := newScheduleGateway(nil)
+			r, err := addToSchedule(t.Context(), g, testRide, testSlot, false)
+			if err != nil {
+				statuses <- err.Error()
+				return
+			}
+			statuses <- r.Status
+		}()
+	}
+	counts := map[string]int{}
+	for i := 0; i < cap(statuses); i++ {
+		counts[<-statuses]++
+	}
+	if f.adds != 1 || counts["scheduled"] != 1 || counts["already_scheduled"] != 3 {
+		t.Fatalf("adds = %d, statuses = %v", f.adds, counts)
+	}
+}
+
+func TestScheduleAddGivesUpWhenAnotherAddHoldsTheLock(t *testing.T) {
+	f := startFakeCalendar(t)
+	release, err := lockScheduleAdds(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	scheduleLockWait = 10 * time.Millisecond
+	if _, err := runSchedule(t, "add", testRide, "--at", "2030-01-07T11:00:00Z"); err == nil || !strings.Contains(err.Error(), "nothing was added") {
+		t.Fatalf("err = %v", err)
+	}
+	if f.lists+f.adds != 0 {
+		t.Error("Peloton was contacted without the lock")
+	}
+	release()
+	if _, err := runSchedule(t, "add", testRide, "--at", "2030-01-07T11:00:00Z"); err != nil {
+		t.Fatalf("after release: %v", err)
 	}
 }

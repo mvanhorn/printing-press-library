@@ -3,7 +3,7 @@
 schema_version = 2
 name = "peloton-pp-cli"
 display_name = "Peloton"
-description = "Read-only Peloton workout, class, and structural-provider facts in a private local store."
+description = "Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on."
 project_kind = "cli"
 
 [secrets.file]

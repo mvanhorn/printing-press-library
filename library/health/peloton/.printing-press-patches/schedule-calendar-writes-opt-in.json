@@ -4,13 +4,16 @@
   "applied_at": "2027-01-01",
   "base_run_id": "20260714-231159",
   "base_printing_press_version": "4.28.0",
-  "summary": "The class calendar (schedule list/add/remove) is reachable only through Peloton's GraphQL gateway, with the managed bearer token and no session cookie. Writes stay opt-in: refused by the CLI and absent from MCP unless PELOTON_ENABLE_SCHEDULE_WRITES is set. An add checks for an exact duplicate first, is never replayed, and is confirmed by reading the calendar back.",
+  "summary": "The class calendar (schedule list/add/remove) is reachable only through Peloton's GraphQL gateway, with the managed bearer token and no session cookie. Writes stay opt-in: refused by the CLI and absent from MCP unless PELOTON_ENABLE_SCHEDULE_WRITES is set. Adds on one machine take turns. An add checks for an exact duplicate first, is never replayed, and is confirmed by reading the calendar back.",
   "reason": "The REST API this CLI is generated from has no on-demand scheduling, and the CLI is otherwise read-only, so a write surface must not appear unasked. A write that times out may still have been applied; replaying it double-books the user, and reporting it as failed is wrong.",
   "files": [
     "internal/cli/schedule.go",
     "internal/cli/schedule_gateway.go",
     "internal/cli/schedule_test.go",
     "internal/mcp/schedule_tools_test.go",
-    "internal/mcp/tools.go"
+    "internal/mcp/tools.go",
+    "internal/cli/schedule_lock.go",
+    "internal/cli/schedule_lock_unix.go",
+    "internal/cli/schedule_lock_windows.go"
   ]
 }

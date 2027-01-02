@@ -3,7 +3,7 @@
   "name": "peloton-pp-mcp",
   "display_name": "Peloton",
   "version": "0.1.0",
-  "description": "Read-only Peloton workout, class, and structural-provider facts in a private local store.",
+  "description": "Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.",
   "author": {
     "name": "CLI Printing Press"
   },
