@@ -386,3 +386,44 @@ func TestScheduleWritesAreOffByDefaultAndDryRunSendsNothing(t *testing.T) {
 		t.Errorf("list must work with writes off: %v", err)
 	}
 }
+
+// The app shows today plus 13 days. The test clock is 2029-12-31 11:00 UTC, so
+// January 13 is the last visible day and the caller's offset decides the edge.
+func TestScheduleAddNotesStartsTheAppMayNotShow(t *testing.T) {
+	for at, want := range map[string]bool{
+		"2030-01-13T23:30:00Z":      false,
+		"2030-01-14T00:00:00Z":      true,
+		"2030-01-13T23:30:00-05:00": false, // already January 14 in UTC
+		"2030-01-14T00:00:00-05:00": true,
+	} {
+		startFakeCalendar(t)
+		got, err := runSchedule(t, "add", testRide, "--at", at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantField(t, got, "status", "scheduled")
+		notes, _ := json.Marshal(got["notes"])
+		if has := strings.Contains(string(notes), "may not show it yet"); has != want {
+			t.Errorf("%s: note shown = %v, want %v (%s)", at, has, want, notes)
+		}
+	}
+}
+
+func TestScheduleAddExplainsOnlyDistantRefusals(t *testing.T) {
+	for at, want := range map[string]bool{"2030-01-07T11:00:00Z": false, "2030-03-01T11:00:00Z": true} {
+		f := startFakeCalendar(t)
+		f.addReply = func(w http.ResponseWriter, _ func() map[string]any) {
+			f.reply(w, "addClassToSchedule", map[string]any{"__typename": "CannotScheduleClassError", "message": "Cannot schedule an ineligible class type"})
+		}
+		_, err := runSchedule(t, "add", testRide, "--at", at)
+		if err == nil || !strings.Contains(err.Error(), "ineligible class type") {
+			t.Fatalf("%s: err = %v", at, err)
+		}
+		if has := strings.Contains(err.Error(), "too far ahead"); has != want {
+			t.Errorf("%s: explained = %v, want %v: %v", at, has, want, err)
+		}
+		if ExitCode(err) != 5 {
+			t.Errorf("%s: exit code = %d, want 5", at, ExitCode(err))
+		}
+	}
+}

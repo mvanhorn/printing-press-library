@@ -24,6 +24,10 @@ const ScheduleWritesEnvVar = "PELOTON_ENABLE_SCHEDULE_WRITES"
 const (
 	scheduleDefaultDays = 14
 	scheduleMaxDays     = 31
+	// scheduleAppDays is how many days past today Peloton's iOS app was seen to
+	// list. Peloton accepts later starts than that, and other apps may differ, so
+	// this only drives advice and never blocks an add.
+	scheduleAppDays = 13
 )
 
 var (
@@ -155,9 +159,13 @@ func newScheduleAddCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			farAhead := beyondAppDays(start)
 			result, err := addToSchedule(cmd.Context(), g, rideID, start, allowDuplicate)
 			if err != nil {
-				return err
+				return explainFarRefusal(err, farAhead)
+			}
+			if farAhead {
+				result.Notes = append(result.Notes, fmt.Sprintf("This start is more than %d days after today, so the Peloton app may not show it yet. The iOS app lists today plus %d days; other Peloton apps may differ.", scheduleAppDays, scheduleAppDays))
 			}
 			return printSchedule(cmd, flags, result)
 		},
@@ -236,6 +244,25 @@ func parseScheduleTime(flag, value string) (time.Time, error) {
 		return time.Time{}, usageErr(fmt.Errorf("%s must be RFC 3339 with a UTC offset, e.g. 2027-01-15T06:00:00-05:00", flag))
 	}
 	return t.Truncate(time.Second), nil
+}
+
+// beyondAppDays compares calendar days in the offset the caller gave, which is
+// the closest thing to the user's own time zone available here.
+func beyondAppDays(start time.Time) bool {
+	now := scheduleNow().In(start.Location())
+	firstHidden := time.Date(now.Year(), now.Month(), now.Day()+scheduleAppDays+1, 0, 0, 0, 0, start.Location())
+	return !start.Before(firstHidden)
+}
+
+// explainFarRefusal qualifies Peloton's refusal of a distant start. It answers
+// "Cannot schedule an ineligible class type" for a class it accepts on a nearer
+// date, which reads as if the class itself could never be scheduled.
+func explainFarRefusal(err error, farAhead bool) error {
+	var refused *scheduleRejection
+	if !farAhead || !errors.As(err, &refused) {
+		return err
+	}
+	return apiErr(fmt.Errorf("%w. The start time may be too far ahead: Peloton can give this reason for a class it accepts on a nearer date, so try an earlier start before ruling the class out", err))
 }
 
 func addToSchedule(ctx context.Context, g *scheduleGateway, rideID string, start time.Time, allowDuplicate bool) (*scheduleAddResult, error) {
