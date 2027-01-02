@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004141-1bba55bb",
+  "base_printing_press_version": "4.36.2",
+  "id": "chembl-store-keys-rows-on-resource-specific-chembl-ids",
+  "summary": "Every synced ChEMBL resource maps to its own identity field (molecule_chembl_id, activity_id, mec_id, ...; target-relation uses a composite key), so synced rows are stored and readable offline.",
+  "reason": "ChEMBL never returns a generic id field; with an empty resourceIDFieldOverrides map UpsertBatch skipped every molecule, target and assay row.",
+  "files": [
+    "internal/store/store.go",
+    "internal/store/chembl_id_overrides_test.go"
+  ],
+  "validated_outcome": "Live: sync --resources molecule,target --max-pages 1 stored 40 rows; molecule list/get --data-source local return them."
+}

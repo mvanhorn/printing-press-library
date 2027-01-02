@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "chembl-set-endpoints-answer-unknown-ids-with-200-not-found-list",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004141-1bba55bb",
+  "base_printing_press_version": "4.36.2",
+  "summary": "ChEMBL batch set endpoints (and protein_classification lookups) answer unknown IDs with HTTP 200 and a not_found list, so they are read-only and exempt from the invalid-argument error probe; activity set fixtures must use numeric activity IDs.",
+  "reason": "Without the annotation the live matrix expected a non-zero exit for a sentinel ID that ChEMBL treats as a valid empty batch; the generated activity set fixture reused a molecule ID and got 404.",
+  "files": [
+    "internal/cli/activity_set.go",
+    "internal/cli/assay_set.go",
+    "internal/cli/drug_set.go",
+    "internal/cli/molecule_set.go",
+    "internal/cli/target_set.go",
+    "internal/cli/protein-class_get.go"
+  ]
+}
