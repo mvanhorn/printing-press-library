@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-035245-694fd8c7",
+  "base_printing_press_version": "4.36.2",
+  "id": "noaa-tides-datagetter-live-only",
+  "summary": "Datagetter product commands use the live data-source strategy instead of auto so they neither write unkeyable pp:params rows into SQLite nor attempt broken local lookups by ID \"datagetter\".",
+  "reason": "The data resource is declared syncable: false in spec.yaml and shares /api/prod/datagetter across all 18 products without per-row IDs; auto mode saved rows under pp:params hashes that resolveLocal could never reopen by station/product/range/datum/units.",
+  "files": [
+    "internal/cli/data_air-gap.go",
+    "internal/cli/data_air-pressure.go",
+    "internal/cli/data_air-temperature.go",
+    "internal/cli/data_conductivity.go",
+    "internal/cli/data_currents-predictions.go",
+    "internal/cli/data_currents.go",
+    "internal/cli/data_daily-mean.go",
+    "internal/cli/data_high-low.go",
+    "internal/cli/data_hourly-height.go",
+    "internal/cli/data_humidity.go",
+    "internal/cli/data_monthly-mean.go",
+    "internal/cli/data_one-minute-water-level.go",
+    "internal/cli/data_predictions.go",
+    "internal/cli/data_salinity.go",
+    "internal/cli/data_visibility.go",
+    "internal/cli/data_water-level.go",
+    "internal/cli/data_water-temperature.go",
+    "internal/cli/data_wind.go"
+  ],
+  "call_sites": [
+    "resolveReadWithStrategyAndResponsePath(cmd.Context(), c, flags, \"live\", \"data\", false, path, params, nil,"
+  ],
+  "validated_outcome": "data water-level --data-source local fails fast with no local data source, and live reads do not pollute the SQLite data table; TestDataWaterLevelLiveOnly."
+}
