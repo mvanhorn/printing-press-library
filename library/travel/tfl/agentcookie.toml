@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "tfl-pp-cli"
+display_name = "TfL"
+description = "London tube, bus, bike and road status for agents, with station names instead of naptan ids and a local status history."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/tfl-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+TFL_APP_KEY = true

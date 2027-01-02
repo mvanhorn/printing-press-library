@@ -1,0 +1,2141 @@
+{
+  "api_name": "tfl",
+  "base_url": "https://api.tfl.gov.uk",
+  "description": "London tube, bus, bike and road status for agents, with station names instead of naptan ids and a local status history.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "mcp": {
+    "endpoint_tools": "hidden",
+    "orchestration": "code"
+  },
+  "auth": {
+    "type": "api_key",
+    "header": "app_key",
+    "in": "query",
+    "env_vars": [
+      "TFL_APP_KEY"
+    ],
+    "env_var_specs": [
+      {
+        "name": "TFL_APP_KEY",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ],
+    "key_url": "https://api-portal.tfl.gov.uk/"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "accident-stats_get",
+      "description": "Gets all accident details for accidents occuring in the specified year. Required: year. Returns array of TflApiPresentationEntitiesAccidentStatsAccidentDetail.",
+      "method": "GET",
+      "path": "/AccidentStats/{year}",
+      "params": [
+        {
+          "name": "year",
+          "type": "int",
+          "location": "path",
+          "description": "The year for which to filter the accidents on.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "air-quality_get",
+      "description": "Gets air quality data feed. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/AirQuality",
+      "params": []
+    },
+    {
+      "name": "bike-point_get",
+      "description": "Gets the bike point with the given id. Required: id. Returns the TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/BikePoint/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A bike point id (a list of ids can be obtained from the above BikePoint call)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "bike-point_get-all",
+      "description": "Gets all bike point locations. The Place object has an addtionalProperties array which contains the nbBikes, nbDocks and nbSpaces numbers which give the status of the BikePoint. A mismatch in these numbers i.e. nbDocks - (nbBikes + nbSpaces) != 0 indicates broken docks. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/BikePoint",
+      "params": []
+    },
+    {
+      "name": "bike-point_search",
+      "description": "Search for bike stations by their name, a bike point's name often contains information about the name of the street or nearby landmarks, for example. Note that the search result does not contain the PlaceProperties i.e. the status or occupancy of the BikePoint, to get that information you should retrieve the BikePoint by its id on /BikePoint/id. Required: query. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/BikePoint/Search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The search term e.g. 'St. James'",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "cabwise_get",
+      "description": "Gets taxis and minicabs contact information. Required: lat, lon. Optional: optype, wc, radius (plus 5 more). Returns the SystemObject.",
+      "method": "GET",
+      "path": "/Cabwise/search",
+      "params": [
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Latitude",
+          "required": true
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Longitude",
+          "required": true
+        },
+        {
+          "name": "optype",
+          "type": "string",
+          "location": "query",
+          "description": "Operator Type e.g Minicab, Executive, Limousine"
+        },
+        {
+          "name": "wc",
+          "type": "string",
+          "location": "query",
+          "description": "Wheelchair accessible"
+        },
+        {
+          "name": "radius",
+          "type": "float",
+          "location": "query",
+          "description": "The radius of the bounding circle in metres"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "Trading name of operating company"
+        },
+        {
+          "name": "maxResults",
+          "type": "int",
+          "location": "query",
+          "description": "An optional parameter to limit the number of results return. Default and maximum is 20."
+        },
+        {
+          "name": "legacyFormat",
+          "type": "bool",
+          "location": "query",
+          "description": "Legacy Format"
+        },
+        {
+          "name": "forceXml",
+          "type": "bool",
+          "location": "query",
+          "description": "Force Xml"
+        },
+        {
+          "name": "twentyFourSevenOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "Twenty Four Seven Only"
+        }
+      ]
+    },
+    {
+      "name": "journey_meta",
+      "description": "Gets a list of all of the available journey planner modes. Returns array of TflApiPresentationEntitiesMode.",
+      "method": "GET",
+      "path": "/Journey/Meta/Modes",
+      "params": []
+    },
+    {
+      "name": "journey_results",
+      "description": "Perform a Journey Planner search from the parameters specified in simple types. Required: from, to. Optional: via, nationalSearch, date (plus 23 more). Returns the TflApiPresentationEntitiesJourneyPlannerItineraryResult.",
+      "method": "GET",
+      "path": "/Journey/JourneyResults/{from}/to/{to}",
+      "params": [
+        {
+          "name": "from",
+          "type": "string",
+          "location": "path",
+          "description": "Origin of the journey. Can be WGS84 coordinates expressed as 'lat,long', a UK postcode, a Naptan (StopPoint) id, an ICS StopId, or a free-text string (will cause disambiguation unless it exactly matches a point of interest name).",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "path",
+          "description": "Destination of the journey. Can be WGS84 coordinates expressed as 'lat,long', a UK postcode, a Naptan (StopPoint) id, an ICS StopId, or a free-text string (will cause disambiguation unless it exactly matches a point of interest name).",
+          "required": true
+        },
+        {
+          "name": "via",
+          "type": "string",
+          "location": "query",
+          "description": "Travel through point on the journey. Can be WGS84 coordinates expressed as 'lat,long', a UK postcode, a Naptan (StopPoint) id, an ICS StopId, or a free-text string (will cause disambiguation unless it exactly matches a point of interest name)."
+        },
+        {
+          "name": "nationalSearch",
+          "type": "bool",
+          "location": "query",
+          "description": "Does the journey cover stops outside London? eg. 'nationalSearch=true'"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "query",
+          "description": "The date must be in yyyyMMdd format"
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "location": "query",
+          "description": "The time must be in HHmm format"
+        },
+        {
+          "name": "timeIs",
+          "type": "string",
+          "location": "query",
+          "description": "Does the time given relate to arrival or leaving time? Possible options: 'departing' | 'arriving'"
+        },
+        {
+          "name": "journeyPreference",
+          "type": "string",
+          "location": "query",
+          "description": "The journey preference eg possible options: 'leastinterchange' | 'leasttime' | 'leastwalking'"
+        },
+        {
+          "name": "mode",
+          "type": "array",
+          "location": "query",
+          "description": "The mode must be a comma separated list of modes. eg possible options: 'public-bus,overground,train,tube,coach,dlr,cablecar,tram,river,walking,cycle'"
+        },
+        {
+          "name": "accessibilityPreference",
+          "type": "array",
+          "location": "query",
+          "description": "The accessibility preference must be a comma separated list eg. 'noSolidStairs,noEscalators,noElevators,stepFreeToVehicle,stepFreeToPlatform'"
+        },
+        {
+          "name": "fromName",
+          "type": "string",
+          "location": "query",
+          "description": "An optional name to associate with the origin of the journey in the results."
+        },
+        {
+          "name": "toName",
+          "type": "string",
+          "location": "query",
+          "description": "An optional name to associate with the destination of the journey in the results."
+        },
+        {
+          "name": "viaName",
+          "type": "string",
+          "location": "query",
+          "description": "An optional name to associate with the via point of the journey in the results."
+        },
+        {
+          "name": "maxTransferMinutes",
+          "type": "string",
+          "location": "query",
+          "description": "The max walking time in minutes for transfer eg. '120'"
+        },
+        {
+          "name": "maxWalkingMinutes",
+          "type": "string",
+          "location": "query",
+          "description": "The max walking time in minutes for journeys eg. '120'"
+        },
+        {
+          "name": "walkingSpeed",
+          "type": "string",
+          "location": "query",
+          "description": "The walking speed. eg possible options: 'slow' | 'average' | 'fast'."
+        },
+        {
+          "name": "cyclePreference",
+          "type": "string",
+          "location": "query",
+          "description": "The cycle preference. eg possible options: 'allTheWay' | 'leaveAtStation' | 'takeOnTransport' | 'cycleHire'"
+        },
+        {
+          "name": "adjustment",
+          "type": "string",
+          "location": "query",
+          "description": "Time adjustment command. eg possible options: 'TripFirst' | 'TripLast'"
+        },
+        {
+          "name": "bikeProficiency",
+          "type": "array",
+          "location": "query",
+          "description": "A comma separated list of cycling proficiency levels. eg possible options: 'easy,moderate,fast'"
+        },
+        {
+          "name": "alternativeCycle",
+          "type": "bool",
+          "location": "query",
+          "description": "Option to determine whether to return alternative cycling journey"
+        },
+        {
+          "name": "alternativeWalking",
+          "type": "bool",
+          "location": "query",
+          "description": "Option to determine whether to return alternative walking journey"
+        },
+        {
+          "name": "applyHtmlMarkup",
+          "type": "bool",
+          "location": "query",
+          "description": "Flag to determine whether certain text (e.g. walking instructions) should be output with HTML tags or not."
+        },
+        {
+          "name": "useMultiModalCall",
+          "type": "bool",
+          "location": "query",
+          "description": "A boolean to indicate whether or not to return 3 public transport journeys, a bus journey, a cycle hire journey, a personal cycle journey and a walking journey"
+        },
+        {
+          "name": "walkingOptimization",
+          "type": "bool",
+          "location": "query",
+          "description": "A boolean to indicate whether to optimize journeys using walking"
+        },
+        {
+          "name": "taxiOnlyTrip",
+          "type": "bool",
+          "location": "query",
+          "description": "A boolean to indicate whether to return one or more taxi journeys. Note, setting this to true will override 'useMultiModalCall'."
+        },
+        {
+          "name": "routeBetweenEntrances",
+          "type": "bool",
+          "location": "query",
+          "description": "A boolean to indicate whether public transport routes should include directions between platforms and station entrances."
+        },
+        {
+          "name": "useRealTimeLiveArrivals",
+          "type": "bool",
+          "location": "query",
+          "description": "A boolean to indicate if we want to receive real time live arrivals data where available."
+        },
+        {
+          "name": "calcOneDirection",
+          "type": "bool",
+          "location": "query",
+          "description": "A boolean to make Journey Planner calculate journeys in one temporal direction only. In other words, only calculate journeys after the 'depart' time, or before the 'arrive' time. By default, the Journey Planner engine (EFA) calculates journeys in both temporal directions."
+        }
+      ]
+    },
+    {
+      "name": "line_disruption-by-mode",
+      "description": "Get disruptions for all lines of the given modes. Required: modes. Returns array of TflApiPresentationEntitiesDisruption.",
+      "method": "GET",
+      "path": "/Line/Mode/{modes}/Disruption",
+      "params": [
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of modes e.g. tube,dlr",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_get",
+      "description": "Gets lines that match the specified line ids. Required: ids. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/{ids}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20 ids.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_get-by-mode",
+      "description": "Gets lines that serve the given modes. Required: modes. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/Mode/{modes}",
+      "params": [
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of modes e.g. tube,dlr",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_meta-disruption-categories",
+      "description": "Gets a list of valid disruption categories. Returns array of string.",
+      "method": "GET",
+      "path": "/Line/Meta/DisruptionCategories",
+      "params": []
+    },
+    {
+      "name": "line_meta-modes",
+      "description": "Gets a list of valid modes. Returns array of TflApiPresentationEntitiesMode.",
+      "method": "GET",
+      "path": "/Line/Meta/Modes",
+      "params": []
+    },
+    {
+      "name": "line_meta-service-types",
+      "description": "Gets a list of valid ServiceTypes to filter on. Returns array of string.",
+      "method": "GET",
+      "path": "/Line/Meta/ServiceTypes",
+      "params": []
+    },
+    {
+      "name": "line_meta-severity",
+      "description": "Gets a list of valid severity codes. Returns array of TflApiPresentationEntitiesStatusSeverity.",
+      "method": "GET",
+      "path": "/Line/Meta/Severity",
+      "params": []
+    },
+    {
+      "name": "line_route",
+      "description": "Get all valid routes for all lines, including the name and id of the originating and terminating stops for each route. Optional: serviceTypes. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/Route",
+      "params": [
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma seperated list of service types to filter on."
+        }
+      ]
+    },
+    {
+      "name": "line_route-by-mode",
+      "description": "Gets all lines and their valid routes for given modes, including the name and id of the originating and terminating stops for each route. Required: modes. Optional: serviceTypes. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/Mode/{modes}/Route",
+      "params": [
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of modes e.g. tube,dlr",
+          "required": true
+        },
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma seperated list of service types to filter on."
+        }
+      ]
+    },
+    {
+      "name": "line_search",
+      "description": "Search for lines or routes matching the query string. Required: query. Optional: modes, serviceTypes. Returns the TflApiPresentationEntitiesRouteSearchResponse.",
+      "method": "GET",
+      "path": "/Line/Search/{query}",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "Search term e.g victoria",
+          "required": true
+        },
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "query",
+          "description": "Optionally filter by the specified modes"
+        },
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma seperated list of service types to filter on."
+        }
+      ]
+    },
+    {
+      "name": "line_status-by-mode",
+      "description": "Gets the line status of for all lines for the given modes. Required: modes. Optional: detail, severityLevel. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/Mode/{modes}/Status",
+      "params": [
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of modes to filter by. e.g. tube,dlr",
+          "required": true
+        },
+        {
+          "name": "detail",
+          "type": "bool",
+          "location": "query",
+          "description": "Include details of the disruptions that are causing the line status including the affected..."
+        },
+        {
+          "name": "severityLevel",
+          "type": "string",
+          "location": "query",
+          "description": "If specified, ensures that only those line status(es) are returned within the lines that have disruptions with the matching severity level."
+        }
+      ]
+    },
+    {
+      "name": "line_status-by-severity",
+      "description": "Gets the line status for all lines with a given severity A list of valid severity codes can be obtained from a call to Line/Meta/Severity. Required: severity. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/Status/{severity}",
+      "params": [
+        {
+          "name": "severity",
+          "type": "int",
+          "location": "path",
+          "description": "The level of severity (eg: a number from 0 to 14)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_arrivals_line",
+      "description": "Get the list of arrival predictions for given line ids based at the given stop. Required: ids, stopPointId. Optional: direction, destinationStationId. Returns array of TflApiPresentationEntitiesPrediction.",
+      "method": "GET",
+      "path": "/Line/{ids}/Arrivals/{stopPointId}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20 ids.",
+          "required": true
+        },
+        {
+          "name": "stopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "Optional. Id of stop to get arrival predictions for (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "location": "query",
+          "description": "Optional. The direction of travel. Can be inbound or outbound or all. If left blank, and destinationStopId is set, will default to all"
+        },
+        {
+          "name": "destinationStationId",
+          "type": "string",
+          "location": "query",
+          "description": "Optional. Id of destination stop"
+        }
+      ]
+    },
+    {
+      "name": "line_disruption_line",
+      "description": "Get disruptions for the given line ids. Required: ids. Returns array of TflApiPresentationEntitiesDisruption.",
+      "method": "GET",
+      "path": "/Line/{ids}/Disruption",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20 ids.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_route_line-line-by-ids",
+      "description": "Get all valid routes for given line ids, including the name and id of the originating and terminating stops for each route. Required: ids. Optional: serviceTypes. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/{ids}/Route",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20 ids.",
+          "required": true
+        },
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma seperated list of service types to filter on."
+        }
+      ]
+    },
+    {
+      "name": "line_route_line-sequence",
+      "description": "Gets all valid routes for given line id, including the sequence of stops on each route. Required: id, direction (default: inbound). Optional: serviceTypes, excludeCrowding. Returns the TflApiPresentationEntitiesRouteSequence.",
+      "method": "GET",
+      "path": "/Line/{id}/Route/Sequence/{direction}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A single line id e.g. victoria",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "location": "path",
+          "description": "The direction of travel. Can be inbound or outbound.",
+          "required": true
+        },
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma seperated list of service types to filter on."
+        },
+        {
+          "name": "excludeCrowding",
+          "type": "bool",
+          "location": "query",
+          "description": "That excludes crowding from line disruptions. Can be true or false."
+        }
+      ]
+    },
+    {
+      "name": "line_status_line",
+      "description": "Gets the line status for given line ids during the provided dates e.g Minor Delays. Required: ids, startDate, endDate, StartDate, EndDate. Optional: detail. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/{ids}/Status/{StartDate}/to/{EndDate}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20 ids.",
+          "required": true
+        },
+        {
+          "name": "detail",
+          "type": "bool",
+          "location": "query",
+          "description": "Include details of the disruptions that are causing the line status including the affected..."
+        },
+        {
+          "name": "startDate",
+          "type": "string",
+          "location": "query",
+          "description": "Start date",
+          "required": true
+        },
+        {
+          "name": "endDate",
+          "type": "string",
+          "location": "query",
+          "description": "End date",
+          "required": true
+        },
+        {
+          "name": "StartDate",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        },
+        {
+          "name": "EndDate",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_status_line-by-ids",
+      "description": "Gets the line status of for given line ids e.g Minor Delays. Required: ids. Optional: detail. Returns array of TflApiPresentationEntitiesLine.",
+      "method": "GET",
+      "path": "/Line/{ids}/Status",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of line ids e.g. victoria,circle,N133. Max. approx. 20 ids.",
+          "required": true
+        },
+        {
+          "name": "detail",
+          "type": "bool",
+          "location": "query",
+          "description": "Include details of the disruptions that are causing the line status including the affected..."
+        }
+      ]
+    },
+    {
+      "name": "line_stop-points_line",
+      "description": "Gets a list of the stations that serve the given line id. Required: id. Optional: tflOperatedNationalRailStationsOnly. Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/Line/{id}/StopPoints",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A single line id e.g. victoria",
+          "required": true
+        },
+        {
+          "name": "tflOperatedNationalRailStationsOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "If the national-rail line is requested, this flag will filter the national rail stations so that only those operated by TfL are returned"
+        }
+      ]
+    },
+    {
+      "name": "line_timetable_line",
+      "description": "Gets the timetable for a specified station on the give line. Required: fromStopPointId, id. Returns the TflApiPresentationEntitiesTimetableResponse.",
+      "method": "GET",
+      "path": "/Line/{id}/Timetable/{fromStopPointId}",
+      "params": [
+        {
+          "name": "fromStopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "The originating station's stop point id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A single line id e.g. victoria",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "line_timetable_line-to",
+      "description": "Gets the timetable for a specified station on the give line with specified destination. Required: fromStopPointId, id, toStopPointId. Returns the TflApiPresentationEntitiesTimetableResponse.",
+      "method": "GET",
+      "path": "/Line/{id}/Timetable/{fromStopPointId}/to/{toStopPointId}",
+      "params": [
+        {
+          "name": "fromStopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "The originating station's stop point id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A single line id e.g. victoria",
+          "required": true
+        },
+        {
+          "name": "toStopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "The destination stations's Naptan code",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "mode_get-active-service-types",
+      "description": "Returns the service type active for a mode. Currently only supports tube.",
+      "method": "GET",
+      "path": "/Mode/ActiveServiceTypes",
+      "params": []
+    },
+    {
+      "name": "mode_arrivals_mode",
+      "description": "Gets the next arrival predictions for all stops of a given mode. Required: mode. Optional: count. Returns array of TflApiPresentationEntitiesPrediction.",
+      "method": "GET",
+      "path": "/Mode/{mode}/Arrivals",
+      "params": [
+        {
+          "name": "mode",
+          "type": "string",
+          "location": "path",
+          "description": "A mode name e.g. tube, dlr",
+          "required": true
+        },
+        {
+          "name": "count",
+          "type": "int",
+          "location": "query",
+          "description": "A number of arrivals to return for each stop, -1 to return all available."
+        }
+      ]
+    },
+    {
+      "name": "occupancy_get",
+      "description": "Gets the occupancy for a car park with a given id. Required: id. Returns the TflApiPresentationEntitiesCarParkOccupancy.",
+      "method": "GET",
+      "path": "/Occupancy/CarPark/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "occupancy_get-all-charge-connector-status",
+      "description": "Gets the occupancy for all charge connectors. Returns array of TflApiPresentationEntitiesChargeConnectorOccupancy.",
+      "method": "GET",
+      "path": "/Occupancy/ChargeConnector",
+      "params": []
+    },
+    {
+      "name": "occupancy_get-bike-points-occupancies",
+      "description": "Get the occupancy for bike points. Required: ids. Returns array of TflApiPresentationEntitiesBikePointOccupancy.",
+      "method": "GET",
+      "path": "/Occupancy/BikePoints/{ids}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "Ids",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "occupancy_get-charge-connector-status",
+      "description": "Gets the occupancy for a charge connectors with a given id (sourceSystemPlaceId). Required: ids. Returns array of TflApiPresentationEntitiesChargeConnectorOccupancy.",
+      "method": "GET",
+      "path": "/Occupancy/ChargeConnector/{ids}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "Ids",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "occupancy_list",
+      "description": "Gets the occupancy for all car parks that have occupancy data. Returns array of TflApiPresentationEntitiesCarParkOccupancy.",
+      "method": "GET",
+      "path": "/Occupancy/CarPark",
+      "params": []
+    },
+    {
+      "name": "place_get",
+      "description": "Gets the place with the given id. Required: id. Optional: includeChildren. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/Place/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The id of the place, you can use the /Place/Types/{types} endpoint to get a list of places for a given type including their ids",
+          "required": true
+        },
+        {
+          "name": "includeChildren",
+          "type": "bool",
+          "location": "query",
+          "description": "Defaults to false. If true child places e.g. individual charging stations at a charge point while be included, otherwise just the URLs of any child places will be returned"
+        }
+      ]
+    },
+    {
+      "name": "place_get-by-geo",
+      "description": "Gets the places that lie within a geographic region. The geographic region of interest can either be specified by using a lat/lon geo-point and a radius in metres to return places within the locus defined by the lat/lon of its centre or alternatively, by the use of a bounding box defined by the lat/lon of its north-west and south-east corners. Optionally filters on type and can strip properties for a smaller payload. Optional: radius, categories, includeChildren (plus 9 more). Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/Place",
+      "params": [
+        {
+          "name": "radius",
+          "type": "float",
+          "location": "query",
+          "description": "The radius of the bounding circle in metres when only lat/lon are specified."
+        },
+        {
+          "name": "categories",
+          "type": "array",
+          "location": "query",
+          "description": "An optional list of comma separated property categories to return in the Place's property bag. If null or empty, all categories of property are returned. Pass the keyword 'none' to return no properties (a valid list of categories can be obtained from the /Place/Meta/categories endpoint)"
+        },
+        {
+          "name": "includeChildren",
+          "type": "bool",
+          "location": "query",
+          "description": "Defaults to false. If true child places e.g. individual charging stations at a charge point while be included, otherwise just the URLs of any child places will be returned"
+        },
+        {
+          "name": "type",
+          "type": "array",
+          "location": "query",
+          "description": "Place types to filter on, or null to return all types"
+        },
+        {
+          "name": "activeOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "An optional parameter to limit the results to active records only (Currently only the 'VariableMessageSign' place type is supported)"
+        },
+        {
+          "name": "numberOfPlacesToReturn",
+          "type": "int",
+          "location": "query",
+          "description": "If specified, limits the number of returned places equal to the given value"
+        },
+        {
+          "name": "swLat",
+          "type": "float",
+          "location": "query",
+          "description": "Sw lat"
+        },
+        {
+          "name": "swLon",
+          "type": "float",
+          "location": "query",
+          "description": "Sw lon"
+        },
+        {
+          "name": "neLat",
+          "type": "float",
+          "location": "query",
+          "description": "Ne lat"
+        },
+        {
+          "name": "neLon",
+          "type": "float",
+          "location": "query",
+          "description": "Ne lon"
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Lat"
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Lon"
+        }
+      ]
+    },
+    {
+      "name": "place_get-by-type",
+      "description": "Gets all places of a given type. Required: types. Optional: activeOnly. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/Place/Type/{types}",
+      "params": [
+        {
+          "name": "types",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of the types to return. Max. approx 12 types. A valid list of place types can be obtained from the /Place/Meta/placeTypes endpoint.",
+          "required": true
+        },
+        {
+          "name": "activeOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "An optional parameter to limit the results to active records only (Currently only the 'VariableMessageSign' place type is supported)"
+        }
+      ]
+    },
+    {
+      "name": "place_get-streets-by-post-code",
+      "description": "Gets the set of streets associated with a post code. Required: postcode, Postcode. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/Place/Address/Streets/{Postcode}",
+      "params": [
+        {
+          "name": "postcode",
+          "type": "string",
+          "location": "query",
+          "description": "Postcode",
+          "required": true
+        },
+        {
+          "name": "Postcode",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "place_meta-categories",
+      "description": "Gets a list of all of the available place property categories and keys. Returns array of TflApiPresentationEntitiesPlaceCategory.",
+      "method": "GET",
+      "path": "/Place/Meta/Categories",
+      "params": []
+    },
+    {
+      "name": "place_meta-types",
+      "description": "Gets a list of the available types of Place. Returns array of TflApiPresentationEntitiesPlaceCategory.",
+      "method": "GET",
+      "path": "/Place/Meta/PlaceTypes",
+      "params": []
+    },
+    {
+      "name": "place_search",
+      "description": "Gets all places that matches the given query. Required: name. Optional: types. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/Place/Search",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "The name of the place, you can use the /Place/Types/{types} endpoint to get a list of places for a given type including their names.",
+          "required": true
+        },
+        {
+          "name": "types",
+          "type": "array",
+          "location": "query",
+          "description": "A comma-separated list of the types to return. Max. approx 12 types."
+        }
+      ]
+    },
+    {
+      "name": "place_at_place-get",
+      "description": "Gets any places of the given type whose geography intersects the given latitude and longitude. In practice this means the Place must be polygonal e.g. a BoroughBoundary. Required: type, lat, lon, Lat, Lon. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/Place/{type}/At/{Lat}/{Lon}",
+      "params": [
+        {
+          "name": "type",
+          "type": "array",
+          "location": "path",
+          "description": "The place type (a valid list of place types can be obtained from the /Place/Meta/placeTypes endpoint)",
+          "required": true
+        },
+        {
+          "name": "lat",
+          "type": "string",
+          "location": "query",
+          "description": "Lat",
+          "required": true
+        },
+        {
+          "name": "lon",
+          "type": "string",
+          "location": "query",
+          "description": "Lon",
+          "required": true
+        },
+        {
+          "name": "Lat",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        },
+        {
+          "name": "Lon",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "place_overlay_place-get",
+      "description": "Gets the place overlay for a given set of co-ordinates and a given width/height. Required: z, type, width, height, lat, lon, Lat, Lon. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/Place/{type}/overlay/{z}/{Lat}/{Lon}/{width}/{height}",
+      "params": [
+        {
+          "name": "z",
+          "type": "int",
+          "location": "path",
+          "description": "The zoom level",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "array",
+          "location": "path",
+          "description": "The place type (a valid list of place types can be obtained from the /Place/Meta/placeTypes endpoint)",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "int",
+          "location": "path",
+          "description": "The width of the requested overlay.",
+          "required": true
+        },
+        {
+          "name": "height",
+          "type": "int",
+          "location": "path",
+          "description": "The height of the requested overlay.",
+          "required": true
+        },
+        {
+          "name": "lat",
+          "type": "string",
+          "location": "query",
+          "description": "Lat",
+          "required": true
+        },
+        {
+          "name": "lon",
+          "type": "string",
+          "location": "query",
+          "description": "Lon",
+          "required": true
+        },
+        {
+          "name": "Lat",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        },
+        {
+          "name": "Lon",
+          "type": "string",
+          "location": "path",
+          "description": "Automatically added",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "road_disrupted-streets",
+      "description": "Gets a list of disrupted streets. If no date filters are provided, current disruptions are returned. Required: startDate, endDate. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/Road/all/Street/Disruption",
+      "params": [
+        {
+          "name": "startDate",
+          "type": "string",
+          "location": "query",
+          "description": "Optional, the start time to filter on.",
+          "required": true
+        },
+        {
+          "name": "endDate",
+          "type": "string",
+          "location": "query",
+          "description": "Optional, The end time to filter on.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "road_disruption-by-id",
+      "description": "Gets a list of active disruptions filtered by disruption Ids. Required: disruptionIds. Optional: stripContent. Returns the TflApiPresentationEntitiesRoadDisruption.",
+      "method": "GET",
+      "path": "/Road/all/Disruption/{disruptionIds}",
+      "params": [
+        {
+          "name": "disruptionIds",
+          "type": "array",
+          "location": "path",
+          "description": "Comma-separated list of disruption identifiers to filter by.",
+          "required": true
+        },
+        {
+          "name": "stripContent",
+          "type": "bool",
+          "location": "query",
+          "description": "Optional, defaults to false. When true, removes every property/node except for id, point, severity, severityDescription, startDate, endDate, corridor details, location and comments."
+        }
+      ]
+    },
+    {
+      "name": "road_get",
+      "description": "Gets all roads managed by TfL. Returns array of TflApiPresentationEntitiesRoadCorridor.",
+      "method": "GET",
+      "path": "/Road",
+      "params": []
+    },
+    {
+      "name": "road_get-ids",
+      "description": "Gets the road with the specified id (e.g. A1). Required: ids. Returns array of TflApiPresentationEntitiesRoadCorridor.",
+      "method": "GET",
+      "path": "/Road/{ids}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "Comma-separated list of road identifiers e.g. 'A406, A2' (a full list of supported road identifiers can be found at the /Road/ endpoint)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "road_meta-categories",
+      "description": "Gets a list of valid RoadDisruption categories. Returns array of string.",
+      "method": "GET",
+      "path": "/Road/Meta/Categories",
+      "params": []
+    },
+    {
+      "name": "road_meta-severities",
+      "description": "Gets a list of valid RoadDisruption severity codes. Returns array of TflApiPresentationEntitiesStatusSeverity.",
+      "method": "GET",
+      "path": "/Road/Meta/Severities",
+      "params": []
+    },
+    {
+      "name": "road_disruption_road",
+      "description": "Get active disruptions, filtered by road ids. Required: ids. Optional: stripContent, severities, categories (plus 1 more). Returns array of TflApiPresentationEntitiesRoadDisruption.",
+      "method": "GET",
+      "path": "/Road/{ids}/Disruption",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "Comma-separated list of road identifiers e.g. 'A406, A2' use all for all to ignore id filter (a full list of supported road identifiers can be found at the /Road/ endpoint)",
+          "required": true
+        },
+        {
+          "name": "stripContent",
+          "type": "bool",
+          "location": "query",
+          "description": "Optional, defaults to false. When true, removes every property/node except for id, point, severity, severityDescription, startDate, endDate, corridor details, location, comments and streets"
+        },
+        {
+          "name": "severities",
+          "type": "array",
+          "location": "query",
+          "description": "an optional list of Severity names to filter on (a valid list of severities can be obtained from the /Road/Meta/severities endpoint)"
+        },
+        {
+          "name": "categories",
+          "type": "array",
+          "location": "query",
+          "description": "an optional list of category names to filter on (a valid list of categories can be obtained from the /Road/Meta/categories endpoint)"
+        },
+        {
+          "name": "closures",
+          "type": "bool",
+          "location": "query",
+          "description": "Optional, defaults to true. When true, always includes disruptions that have road closures, regardless of the severity filter. When false, the severity filter works as normal."
+        }
+      ]
+    },
+    {
+      "name": "road_status_road",
+      "description": "Gets the specified roads with the status aggregated over the date range specified, or now until the end of today if no dates are passed. Required: ids. Optional: startDate, endDate. Returns array of TflApiPresentationEntitiesRoadCorridor.",
+      "method": "GET",
+      "path": "/Road/{ids}/Status",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "Comma-separated list of road identifiers e.g. 'A406, A2' or use 'all' to ignore id filter (a full list of supported road identifiers can be found at the /Road/ endpoint)",
+          "required": true
+        },
+        {
+          "name": "startDate",
+          "type": "string",
+          "location": "query",
+          "description": "Start date"
+        },
+        {
+          "name": "endDate",
+          "type": "string",
+          "location": "query",
+          "description": "End date"
+        }
+      ]
+    },
+    {
+      "name": "site_search_search-bus-schedules",
+      "description": "Searches the bus schedules folder on S3 for a given bus number. Required: query. Returns the TflApiPresentationEntitiesSearchResponse.",
+      "method": "GET",
+      "path": "/Search/BusSchedules",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The search query",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "site_search_search-get",
+      "description": "Search the site for occurrences of the query string. The maximum number of results returned is equal to the maximum page size of 100. To return subsequent pages, use the paginated overload. Required: query. Returns the TflApiPresentationEntitiesSearchResponse.",
+      "method": "GET",
+      "path": "/Search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The search query",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "site_search_search-meta-categories",
+      "description": "Gets the available search categories. Returns array of string.",
+      "method": "GET",
+      "path": "/Search/Meta/Categories",
+      "params": []
+    },
+    {
+      "name": "site_search_search-meta-search-providers",
+      "description": "Gets the available searchProvider names. Returns array of string.",
+      "method": "GET",
+      "path": "/Search/Meta/SearchProviders",
+      "params": []
+    },
+    {
+      "name": "site_search_search-meta-sorts",
+      "description": "Gets the available sorting options. Returns array of string.",
+      "method": "GET",
+      "path": "/Search/Meta/Sorts",
+      "params": []
+    },
+    {
+      "name": "stop-point_disruption-by-mode",
+      "description": "Gets a distinct list of disrupted stop points for the given modes. Required: modes. Optional: includeRouteBlockedStops. Returns array of TflApiPresentationEntitiesDisruptedPoint.",
+      "method": "GET",
+      "path": "/StopPoint/Mode/{modes}/Disruption",
+      "params": [
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-seperated list of modes e.g. tube,dlr",
+          "required": true
+        },
+        {
+          "name": "includeRouteBlockedStops",
+          "type": "bool",
+          "location": "query",
+          "description": "Include route blocked stops"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get",
+      "description": "Gets a list of StopPoints corresponding to the given list of stop ids. Required: ids. Optional: includeCrowdingData. Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/StopPoint/{ids}",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of stop point ids (station naptan code e.g. 940GZZLUASL). Max. approx. 20 ids. You can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name.",
+          "required": true
+        },
+        {
+          "name": "includeCrowdingData",
+          "type": "bool",
+          "location": "query",
+          "description": "Include the crowding data (static). To Filter further use: /StopPoint/{ids}/Crowding/{line}"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get-by-geo-point",
+      "description": "Gets a list of StopPoints within {radius} by the specified criteria. Required: stopTypes, lat, lon. Optional: radius, useStopPointHierarchy, modes (plus 2 more). Returns the TflApiPresentationEntitiesStopPointsResponse.",
+      "method": "GET",
+      "path": "/StopPoint",
+      "params": [
+        {
+          "name": "stopTypes",
+          "type": "array",
+          "location": "query",
+          "description": "a list of stopTypes that should be returned (a list of valid stop types can be obtained from the StopPoint/meta/stoptypes endpoint)",
+          "required": true
+        },
+        {
+          "name": "radius",
+          "type": "int",
+          "location": "query",
+          "description": "the radius of the bounding circle in metres (default : 200)"
+        },
+        {
+          "name": "useStopPointHierarchy",
+          "type": "bool",
+          "location": "query",
+          "description": "Re-arrange the output into a parent/child hierarchy"
+        },
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "query",
+          "description": "the list of modes to search (comma separated mode names e.g. tube,dlr)"
+        },
+        {
+          "name": "categories",
+          "type": "array",
+          "location": "query",
+          "description": "an optional list of comma separated property categories to return in the StopPoint's property bag. If null or empty, all categories of property are returned. Pass the keyword 'none' to return no properties (a valid list of categories can be obtained from the /StopPoint/Meta/categories endpoint)"
+        },
+        {
+          "name": "returnLines",
+          "type": "bool",
+          "location": "query",
+          "description": "true to return the lines that each stop point serves as a nested resource"
+        },
+        {
+          "name": "lat",
+          "type": "float",
+          "location": "query",
+          "description": "Lat",
+          "required": true
+        },
+        {
+          "name": "lon",
+          "type": "float",
+          "location": "query",
+          "description": "Lon",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get-by-mode",
+      "description": "Gets a list of StopPoints filtered by the modes available at that StopPoint. Required: modes. Optional: page. Returns the TflApiPresentationEntitiesStopPointsResponse.",
+      "method": "GET",
+      "path": "/StopPoint/Mode/{modes}",
+      "params": [
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-seperated list of modes e.g. tube,dlr",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "query",
+          "description": "The data set page to return. Page 1 equates to the first 1000 stop points, page 2 equates to 1001-2000 etc. Must be entered for bus mode as data set is too large."
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get-by-sms",
+      "description": "Gets a StopPoint for a given sms code. Required: id. Optional: output. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/StopPoint/Sms/{id}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A 5-digit Countdown Bus Stop Code e.g. 73241, 50435, 56334.",
+          "required": true
+        },
+        {
+          "name": "output",
+          "type": "string",
+          "location": "query",
+          "description": "If set to 'web', a 302 redirect to relevant website bus stop page is returned. Valid values are : web. All other values are ignored."
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get-by-type",
+      "description": "Gets all stop points of a given type. Required: types. Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/StopPoint/Type/{types}",
+      "params": [
+        {
+          "name": "types",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of the types to return. Max. approx. 12 types. A list of valid stop types can be obtained from the StopPoint/meta/stoptypes endpoint.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get-by-type-with-pagination",
+      "description": "Gets all the stop points of given type(s) with a page number. Required: types, page (default: 1). Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/StopPoint/Type/{types}/page/{page}",
+      "params": [
+        {
+          "name": "types",
+          "type": "array",
+          "location": "path",
+          "description": "Types",
+          "required": true
+        },
+        {
+          "name": "page",
+          "type": "int",
+          "location": "path",
+          "description": "Page",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_get-service-types",
+      "description": "Gets the service types for a given stoppoint. Required: id. Optional: lineIds, modes. Returns array of TflApiPresentationEntitiesLineServiceType.",
+      "method": "GET",
+      "path": "/StopPoint/ServiceTypes",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "The Naptan id of the stop",
+          "required": true
+        },
+        {
+          "name": "lineIds",
+          "type": "array",
+          "location": "query",
+          "description": "The lines which contain the given Naptan id (all lines relevant to the given stoppoint if empty)"
+        },
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "query",
+          "description": "The modes which the lines are relevant to (all if empty)"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_list",
+      "description": "Search StopPoints by their common name, or their 5-digit Countdown Bus Stop Code. Required: query. Optional: modes, faresOnly, maxResults (plus 3 more). Returns the TflApiPresentationEntitiesSearchResponse.",
+      "method": "GET",
+      "path": "/StopPoint/Search",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "The query string, case-insensitive. Leading and trailing wildcards are applied automatically.",
+          "required": true
+        },
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "query",
+          "description": "An optional, parameter separated list of the modes to filter by"
+        },
+        {
+          "name": "faresOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "True to only return stations in that have Fares data available for single fares to another station."
+        },
+        {
+          "name": "maxResults",
+          "type": "int",
+          "location": "query",
+          "description": "An optional result limit, defaulting to and with a maximum of 50. Since children of the stop point heirarchy are returned for matches, it is possible that the flattened result set will contain more than 50 items."
+        },
+        {
+          "name": "lines",
+          "type": "array",
+          "location": "query",
+          "description": "An optional, parameter separated list of the lines to filter by"
+        },
+        {
+          "name": "includeHubs",
+          "type": "bool",
+          "location": "query",
+          "description": "If true, returns results including HUBs."
+        },
+        {
+          "name": "tflOperatedNationalRailStationsOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "If the national-rail mode is included, this flag will filter the national rail stations so that only those operated by TfL are returned"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_meta-categories",
+      "description": "Gets the list of available StopPoint additional information categories. Returns array of TflApiPresentationEntitiesStopPointCategory.",
+      "method": "GET",
+      "path": "/StopPoint/Meta/Categories",
+      "params": []
+    },
+    {
+      "name": "stop-point_meta-modes",
+      "description": "Gets the list of available StopPoint modes. Returns array of TflApiPresentationEntitiesMode.",
+      "method": "GET",
+      "path": "/StopPoint/Meta/Modes",
+      "params": []
+    },
+    {
+      "name": "stop-point_meta-stop-types",
+      "description": "Gets the list of available StopPoint types. Returns array of string.",
+      "method": "GET",
+      "path": "/StopPoint/Meta/StopTypes",
+      "params": []
+    },
+    {
+      "name": "stop-point_search",
+      "description": "Search StopPoints by their common name, or their 5-digit Countdown Bus Stop Code. Required: query. Optional: modes, faresOnly, maxResults (plus 3 more). Returns the TflApiPresentationEntitiesSearchResponse.",
+      "method": "GET",
+      "path": "/StopPoint/Search/{query}",
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "path",
+          "description": "The query string, case-insensitive. Leading and trailing wildcards are applied automatically.",
+          "required": true
+        },
+        {
+          "name": "modes",
+          "type": "array",
+          "location": "query",
+          "description": "An optional, parameter separated list of the modes to filter by"
+        },
+        {
+          "name": "faresOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "True to only return stations in that have Fares data available for single fares to another station."
+        },
+        {
+          "name": "maxResults",
+          "type": "int",
+          "location": "query",
+          "description": "An optional result limit, defaulting to and with a maximum of 50. Since children of the stop point heirarchy are returned for matches, it is possible that the flattened result set will contain more than 50 items."
+        },
+        {
+          "name": "lines",
+          "type": "array",
+          "location": "query",
+          "description": "An optional, parameter separated list of the lines to filter by"
+        },
+        {
+          "name": "includeHubs",
+          "type": "bool",
+          "location": "query",
+          "description": "If true, returns results including HUBs."
+        },
+        {
+          "name": "tflOperatedNationalRailStationsOnly",
+          "type": "bool",
+          "location": "query",
+          "description": "If the national-rail mode is included, this flag will filter the national rail stations so that only those operated by TfL are returned"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_arrival-departures_stop-point",
+      "description": "Gets the list of arrival and departure predictions for the given stop point id (overground, Elizabeth line and thameslink only). Required: id, lineIds. Returns array of TflApiPresentationEntitiesArrivalDeparture.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/ArrivalDepartures",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A StopPoint id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "lineIds",
+          "type": "array",
+          "location": "query",
+          "description": "A comma-separated list of line ids e.g. elizabeth, london-overground, thameslink",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_arrivals_stop-point",
+      "description": "Gets the list of arrival predictions for the given stop point id. Required: id. Returns array of TflApiPresentationEntitiesPrediction.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/Arrivals",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A StopPoint id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_can-reach-on-line_stop-point-reachable-from",
+      "description": "Gets Stopoints that are reachable from a station/line combination. Required: id, lineId. Optional: serviceTypes. Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/CanReachOnLine/{lineId}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name) of the stop point to filter by",
+          "required": true
+        },
+        {
+          "name": "lineId",
+          "type": "string",
+          "location": "path",
+          "description": "Line id of the line to filter by (e.g. victoria)",
+          "required": true
+        },
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma-separated list of service types to filter on. If not specified. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_car-parks_stop-point-get-by-id",
+      "description": "Get car parks corresponding to the given stop point id. Required: stopPointId. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/StopPoint/{stopPointId}/CarParks",
+      "params": [
+        {
+          "name": "stopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "stopPointId is required to get the car parks.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_crowding_stop-point",
+      "description": "Gets all the Crowding data (static) for the StopPointId, plus crowding data for a given line and optionally a particular direction. Required: id, line, direction. Returns array of TflApiPresentationEntitiesStopPoint.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/Crowding/{line}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "The Naptan id of the stop",
+          "required": true
+        },
+        {
+          "name": "line",
+          "type": "string",
+          "location": "path",
+          "description": "A particular line e.g. victoria, circle, northern etc.",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "location": "query",
+          "description": "The direction of travel. Can be inbound or outbound.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_direction-to_stop-point-direction",
+      "description": "Returns the canonical direction, 'inbound' or 'outbound', for a given pair of stop point Ids in the direction from -\u0026gt; to. Required: id, toStopPointId. Optional: lineId.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/DirectionTo/{toStopPointId}",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Originating stop id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "toStopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "Destination stop id (station naptan code e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "lineId",
+          "type": "string",
+          "location": "query",
+          "description": "Optional line id filter e.g. victoria"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_disruption_stop-point",
+      "description": "Gets all disruptions for the specified StopPointId, plus disruptions for any child Naptan records it may have. Required: ids. Optional: getFamily, includeRouteBlockedStops, flattenResponse. Returns array of TflApiPresentationEntitiesDisruptedPoint.",
+      "method": "GET",
+      "path": "/StopPoint/{ids}/Disruption",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-seperated list of stop point ids. Max. approx. 20 ids. You can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name.",
+          "required": true
+        },
+        {
+          "name": "getFamily",
+          "type": "bool",
+          "location": "query",
+          "description": "Specify true to return disruptions for entire family, or false to return disruptions for just this stop point. Defaults to false."
+        },
+        {
+          "name": "includeRouteBlockedStops",
+          "type": "bool",
+          "location": "query",
+          "description": "Include route blocked stops"
+        },
+        {
+          "name": "flattenResponse",
+          "type": "bool",
+          "location": "query",
+          "description": "Specify true to associate all disruptions with parent stop point. (Only applicable when getFamily is true)."
+        }
+      ]
+    },
+    {
+      "name": "stop-point_place-types_get",
+      "description": "Get a list of places corresponding to a given id and place types. Required: id, placeTypes. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/placeTypes",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A naptan id for a stop point (station naptan code e.g. 940GZZLUASL).",
+          "required": true
+        },
+        {
+          "name": "placeTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comcomma-separated value representing the place types.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "stop-point_route_stop-point",
+      "description": "Returns the route sections for all the lines that service the given stop point ids. Required: id. Optional: serviceTypes.",
+      "method": "GET",
+      "path": "/StopPoint/{id}/Route",
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "A stop point id (station naptan codes e.g. 940GZZLUASL, you can use /StopPoint/Search/{query} endpoint to find a stop point id from a station name)",
+          "required": true
+        },
+        {
+          "name": "serviceTypes",
+          "type": "array",
+          "location": "query",
+          "description": "A comma-separated list of service types to filter on. If not specified. Supported values: Regular, Night. Defaulted to 'Regular' if not specified"
+        }
+      ]
+    },
+    {
+      "name": "stop-point_taxi-ranks_stop-point-get-by-ids",
+      "description": "Gets a list of taxi ranks corresponding to the given stop point id. Required: stopPointId. Returns array of TflApiPresentationEntitiesPlace.",
+      "method": "GET",
+      "path": "/StopPoint/{stopPointId}/TaxiRanks",
+      "params": [
+        {
+          "name": "stopPointId",
+          "type": "string",
+          "location": "path",
+          "description": "stopPointId is required to get the taxi ranks.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "travel-times_get-compare-overlay",
+      "description": "Gets the TravelTime overlay. Required: z, pinLat, pinLon, mapCenterLat, mapCenterLon, scenarioTitle, timeOfDayId, modeId, width, height, direction, travelTimeInterval, compareType, compareValue. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/TravelTimes/compareOverlay/{z}/mapcenter/{mapCenterLat}/{mapCenterLon}/pinlocation/{pinLat}/{pinLon}/dimensions/{width}/{height}",
+      "params": [
+        {
+          "name": "z",
+          "type": "int",
+          "location": "path",
+          "description": "The zoom level.",
+          "required": true
+        },
+        {
+          "name": "pinLat",
+          "type": "float",
+          "location": "path",
+          "description": "The latitude of the pin.",
+          "required": true
+        },
+        {
+          "name": "pinLon",
+          "type": "float",
+          "location": "path",
+          "description": "The longitude of the pin.",
+          "required": true
+        },
+        {
+          "name": "mapCenterLat",
+          "type": "float",
+          "location": "path",
+          "description": "The map center latitude.",
+          "required": true
+        },
+        {
+          "name": "mapCenterLon",
+          "type": "float",
+          "location": "path",
+          "description": "The map center longitude.",
+          "required": true
+        },
+        {
+          "name": "scenarioTitle",
+          "type": "string",
+          "location": "query",
+          "description": "The title of the scenario.",
+          "required": true
+        },
+        {
+          "name": "timeOfDayId",
+          "type": "string",
+          "location": "query",
+          "description": "The id for the time of day (AM/INTER/PM)",
+          "required": true
+        },
+        {
+          "name": "modeId",
+          "type": "string",
+          "location": "query",
+          "description": "The id of the mode.",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "int",
+          "location": "path",
+          "description": "The width of the requested overlay.",
+          "required": true
+        },
+        {
+          "name": "height",
+          "type": "int",
+          "location": "path",
+          "description": "The height of the requested overlay.",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "location": "query",
+          "description": "The direction of travel.",
+          "required": true
+        },
+        {
+          "name": "travelTimeInterval",
+          "type": "int",
+          "location": "query",
+          "description": "The total minutes between the travel time bands",
+          "required": true
+        },
+        {
+          "name": "compareType",
+          "type": "string",
+          "location": "query",
+          "description": "Compare type",
+          "required": true
+        },
+        {
+          "name": "compareValue",
+          "type": "string",
+          "location": "query",
+          "description": "Compare value",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "travel-times_get-overlay",
+      "description": "Gets the TravelTime overlay. Required: z, pinLat, pinLon, mapCenterLat, mapCenterLon, scenarioTitle, timeOfDayId, modeId, width, height, direction, travelTimeInterval. Returns the SystemObject.",
+      "method": "GET",
+      "path": "/TravelTimes/overlay/{z}/mapcenter/{mapCenterLat}/{mapCenterLon}/pinlocation/{pinLat}/{pinLon}/dimensions/{width}/{height}",
+      "params": [
+        {
+          "name": "z",
+          "type": "int",
+          "location": "path",
+          "description": "The zoom level.",
+          "required": true
+        },
+        {
+          "name": "pinLat",
+          "type": "float",
+          "location": "path",
+          "description": "The latitude of the pin.",
+          "required": true
+        },
+        {
+          "name": "pinLon",
+          "type": "float",
+          "location": "path",
+          "description": "The longitude of the pin.",
+          "required": true
+        },
+        {
+          "name": "mapCenterLat",
+          "type": "float",
+          "location": "path",
+          "description": "The map center latitude.",
+          "required": true
+        },
+        {
+          "name": "mapCenterLon",
+          "type": "float",
+          "location": "path",
+          "description": "The map center longitude.",
+          "required": true
+        },
+        {
+          "name": "scenarioTitle",
+          "type": "string",
+          "location": "query",
+          "description": "The title of the scenario.",
+          "required": true
+        },
+        {
+          "name": "timeOfDayId",
+          "type": "string",
+          "location": "query",
+          "description": "The id for the time of day (AM/INTER/PM)",
+          "required": true
+        },
+        {
+          "name": "modeId",
+          "type": "string",
+          "location": "query",
+          "description": "The id of the mode.",
+          "required": true
+        },
+        {
+          "name": "width",
+          "type": "int",
+          "location": "path",
+          "description": "The width of the requested overlay.",
+          "required": true
+        },
+        {
+          "name": "height",
+          "type": "int",
+          "location": "path",
+          "description": "The height of the requested overlay.",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "string",
+          "location": "query",
+          "description": "The direction of travel.",
+          "required": true
+        },
+        {
+          "name": "travelTimeInterval",
+          "type": "int",
+          "location": "query",
+          "description": "The total minutes between the travel time bands",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "vehicle_arrivals_vehicle-get",
+      "description": "Gets the predictions for a given list of vehicle Id's. Required: ids. Returns array of TflApiPresentationEntitiesPrediction.",
+      "method": "GET",
+      "path": "/Vehicle/{ids}/Arrivals",
+      "params": [
+        {
+          "name": "ids",
+          "type": "array",
+          "location": "path",
+          "description": "A comma-separated list of vehicle ids e.g. LX58CFV,LX11AZB,LX58CFE. Max approx. 25 ids.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Next departures by name",
+      "command": "next",
+      "description": "Get the next trains or buses at a stop by typing its name, not its naptan id."
+    },
+    {
+      "name": "Cross-mode disruption sweep",
+      "command": "disrupted",
+      "description": "See everything that is not Good Service across tube, DLR, Overground, Elizabeth line and roads, worst first."
+    },
+    {
+      "name": "Bike or dock finder",
+      "command": "bikes near",
+      "description": "Find the nearest Santander Cycles dock with bikes, e-bikes or free spaces."
+    },
+    {
+      "name": "Journey with live status overlay",
+      "command": "commute",
+      "description": "Plan a journey and see which legs run on a line that is currently disrupted."
+    },
+    {
+      "name": "Status change detector",
+      "command": "changed",
+      "description": "Show only lines whose status changed since the last check."
+    },
+    {
+      "name": "Line reliability report",
+      "command": "reliability",
+      "description": "See which lines were disrupted most over the past days from stored snapshots."
+    }
+  ]
+}
