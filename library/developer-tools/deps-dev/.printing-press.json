@@ -1,0 +1,127 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T12:42:03.034974Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "deps-dev",
+  "display_name": "deps.dev",
+  "cli_name": "deps-dev-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:940bf8efc25e1a8504c2a655da4d6aff0e9be99b61984b0f2b155807799e835d",
+  "run_id": "20261205-034757-767044b0",
+  "category": "developer-tools",
+  "description": "Open source package due diligence from the terminal: transitive advisory audits, license rollups, keyless OpenSSF Scorecards and nearest clean versions for npm, PyPI, Go, Maven, Cargo and NuGet packages (transitive graph commands cover npm, PyPI, Maven and Cargo).",
+  "homepage": "https://deps.dev",
+  "mcp_binary": "deps-dev-pp-mcp",
+  "mcp_tool_count": 8,
+  "mcp_public_tool_count": 8,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Transitive advisory audit",
+      "command": "audit",
+      "description": "List every node in a package's resolved dependency graph that carries a security advisory, with path, aliases and CVSS."
+    },
+    {
+      "name": "Keyless scorecard",
+      "command": "scorecard",
+      "description": "Show a project's OpenSSF Scorecard worst-first, from a repo id or a package name."
+    },
+    {
+      "name": "One-shot package verdict",
+      "command": "vet",
+      "description": "One row per package: default version, deprecation, days since release, licenses, direct advisories, provenance, stars and scorecard."
+    },
+    {
+      "name": "Version dependency diff",
+      "command": "compare",
+      "description": "See dependencies added, removed and bumped between two versions, plus advisories introduced or fixed."
+    },
+    {
+      "name": "Nearest clean version",
+      "command": "upgrade",
+      "description": "Find the nearest newer version with no known advisories, in the same major and overall."
+    },
+    {
+      "name": "Graph license inventory",
+      "command": "licenses",
+      "description": "Group every dependency in the resolved graph by license, flag copyleft and unknown licenses, and fail on a deny list."
+    },
+    {
+      "name": "Identify artifact by hash",
+      "command": "identify",
+      "description": "Hash a local file and find which package versions ship it, with licenses and advisories."
+    },
+    {
+      "name": "CVE blast radius over cached graphs",
+      "command": "affected",
+      "description": "Find which packages you already audited contain a given advisory, offline from the local cache (run audit first)."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Transitive advisory audit",
+      "command": "audit",
+      "description": "List every node in a package's resolved dependency graph that carries a security advisory, with path, aliases and CVSS."
+    },
+    {
+      "name": "Keyless scorecard",
+      "command": "scorecard",
+      "description": "Show a project's OpenSSF Scorecard worst-first, from a repo id or a package name."
+    },
+    {
+      "name": "One-shot package verdict",
+      "command": "vet",
+      "description": "One row per package: default version, deprecation, days since release, licenses, direct advisories, provenance, stars and scorecard."
+    },
+    {
+      "name": "Version dependency diff",
+      "command": "compare",
+      "description": "See dependencies added, removed and bumped between two versions, plus advisories introduced or fixed."
+    },
+    {
+      "name": "Nearest clean version",
+      "command": "upgrade",
+      "description": "Find the nearest newer version with no known advisories, in the same major and overall."
+    },
+    {
+      "name": "Graph license inventory",
+      "command": "licenses",
+      "description": "Group every dependency in the resolved graph by license, flag copyleft and unknown licenses, and fail on a deny list."
+    },
+    {
+      "name": "Identify artifact by hash",
+      "command": "identify",
+      "description": "Hash a local file and find which package versions ship it, with licenses and advisories."
+    },
+    {
+      "name": "CVE blast radius over cached graphs",
+      "command": "affected",
+      "description": "Find which packages you already audited contain a given advisory, offline from the local cache (run audit first)."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 41,
+    "total": 41,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 85,
+      "grade": "A",
+      "total": 85
+    }
+  }
+}

@@ -1,0 +1,197 @@
+name: deps-dev
+description: "Open source package metadata, resolved dependency graphs, OSV advisories and OpenSSF Scorecards from deps.dev (Open Source Insights)"
+version: "0.1.0"
+category: developer-tools
+base_url: "https://api.deps.dev"
+health_check_path: "/v3/systems/npm/packages/left-pad"
+auth:
+  type: none
+learn:
+  entity_lookup_seeds:
+    package_system:
+      - canonical: NPM
+        aliases: [npm, node, nodejs, javascript]
+      - canonical: PYPI
+        aliases: [pypi, python, pip]
+      - canonical: GO
+        aliases: [go, golang, go modules]
+      - canonical: MAVEN
+        aliases: [maven, java, jvm]
+      - canonical: CARGO
+        aliases: [cargo, rust, crates]
+      - canonical: NUGET
+        aliases: [nuget, dotnet, .net, csharp]
+      - canonical: RUBYGEMS
+        aliases: [rubygems, ruby, gems]
+  ticker_patterns:
+    - "^(?i)ghsa-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$"
+    - "^(?i)cve-[0-9]{4}-[0-9]{4,}$"
+resources:
+  packages:
+    description: "Packages and their published versions"
+    endpoints:
+      get:
+        method: GET
+        path: "/v3/systems/{system}/packages/{name}"
+        description: "Get a package and every known version, with the default version marked"
+        params:
+          - name: system
+            type: string
+            positional: true
+            required: true
+            description: "Package system: npm, pypi, go, maven, cargo, nuget or rubygems"
+            enum: [npm, pypi, go, maven, cargo, nuget, rubygems]
+            example: npm
+          - name: name
+            type: string
+            positional: true
+            required: true
+            description: "Package name, unescaped (for example @types/node, github.com/gorilla/mux, org.apache.logging.log4j:log4j-core)"
+            example: express
+  versions:
+    description: "Package versions: detail, requirements and resolved dependency graphs"
+    endpoints:
+      get:
+        method: GET
+        path: "/v3/systems/{system}/packages/{name}/versions/{version}"
+        description: "Get one package version: licenses, advisories, links, SLSA provenance and related projects"
+        params:
+          - name: system
+            type: string
+            positional: true
+            required: true
+            description: "Package system: npm, pypi, go, maven, cargo, nuget or rubygems"
+            enum: [npm, pypi, go, maven, cargo, nuget, rubygems]
+            example: npm
+          - name: name
+            type: string
+            positional: true
+            required: true
+            description: "Package name, unescaped"
+            example: express
+          - name: version
+            type: string
+            positional: true
+            required: true
+            description: "Version string"
+            example: "4.18.2"
+      requirements:
+        method: GET
+        path: "/v3/systems/{system}/packages/{name}/versions/{version}:requirements"
+        description: "Get the dependency constraints a version declares, in the system's own format"
+        params:
+          - name: system
+            type: string
+            positional: true
+            required: true
+            description: "Package system: npm, pypi, go, maven, cargo, nuget or rubygems"
+            enum: [npm, pypi, go, maven, cargo, nuget, rubygems]
+            example: npm
+          - name: name
+            type: string
+            positional: true
+            required: true
+            description: "Package name, unescaped"
+            example: express
+          - name: version
+            type: string
+            positional: true
+            required: true
+            description: "Version string"
+            example: "4.18.2"
+      dependencies:
+        method: GET
+        path: "/v3/systems/{system}/packages/{name}/versions/{version}:dependencies"
+        description: "Get the resolved dependency graph (nodes and edges) for a version; npm, pypi, maven and cargo only"
+        params:
+          - name: system
+            type: string
+            positional: true
+            required: true
+            description: "Package system: npm, pypi, maven or cargo"
+            enum: [npm, pypi, maven, cargo]
+            example: npm
+          - name: name
+            type: string
+            positional: true
+            required: true
+            description: "Package name, unescaped"
+            example: express
+          - name: version
+            type: string
+            positional: true
+            required: true
+            description: "Version string"
+            example: "4.18.2"
+  projects:
+    description: "Source repositories on GitHub, GitLab or Bitbucket, with OpenSSF Scorecard"
+    endpoints:
+      get:
+        method: GET
+        path: "/v3/projects/{id}"
+        description: "Get a project's stars, forks, open issues, license and OpenSSF Scorecard"
+        params:
+          - name: id
+            type: string
+            positional: true
+            required: true
+            description: "Project id such as github.com/expressjs/express"
+            example: github.com/expressjs/express
+      package-versions:
+        method: GET
+        path: "/v3/projects/{id}:packageversions"
+        description: "List package versions built from a project (up to 1500, attested mappings first)"
+        params:
+          - name: id
+            type: string
+            positional: true
+            required: true
+            description: "Project id such as github.com/expressjs/express"
+            example: github.com/expressjs/express
+  advisories:
+    description: "OSV security advisories"
+    endpoints:
+      get:
+        method: GET
+        path: "/v3/advisories/{id}"
+        description: "Get an OSV advisory: title, aliases (CVE ids) and CVSS v3 score"
+        params:
+          - name: id
+            type: string
+            positional: true
+            required: true
+            description: "OSV advisory id such as GHSA-2p57-rm9w-gvfp"
+            example: GHSA-2p57-rm9w-gvfp
+  query:
+    description: "Find package versions by name and/or content hash"
+    endpoints:
+      versions:
+        method: GET
+        path: "/v3/query"
+        description: "Find package versions by version key and/or artifact content hash (base64 digest)"
+        params:
+          - name: versionKey.system
+            flag_name: system
+            type: string
+            description: "Package system: npm, pypi, go, maven, cargo, nuget or rubygems"
+            enum: [npm, pypi, go, maven, cargo, nuget, rubygems]
+            example: npm
+          - name: versionKey.name
+            flag_name: name
+            type: string
+            description: "Package name, unescaped"
+            example: react
+          - name: versionKey.version
+            flag_name: pkg-version
+            type: string
+            description: "Version string"
+            example: "18.2.0"
+          - name: hash.type
+            flag_name: hash-type
+            type: string
+            description: "Hash function of --hash-value: MD5, SHA1, SHA256 or SHA512"
+            enum: [MD5, SHA1, SHA256, SHA512]
+          - name: hash.value
+            flag_name: hash-value
+            type: string
+            description: "Base64-encoded artifact digest"

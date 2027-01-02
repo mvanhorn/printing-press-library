@@ -1,0 +1,259 @@
+{
+  "api_name": "deps-dev",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "depsdev",
+      "url": "https://github.com/edoardottt/depsdev",
+      "language": "Go",
+      "install_method": "",
+      "stars": 72,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "pydepsdev",
+      "url": "https://github.com/eclipseo/pydepsdev",
+      "language": "Python",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 8,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T11:51:58Z",
+  "novel_features": [
+    {
+      "name": "Transitive advisory audit",
+      "command": "audit",
+      "description": "List every node in a package's resolved dependency graph that carries a security advisory, with path, aliases and CVSS.",
+      "rationale": "Joins the dependency graph, per-node version detail and advisory records; lockfile scanners cannot do this for a package you have not installed.",
+      "example": "deps-dev-pp-cli audit npm express 4.18.2 --agent",
+      "why_it_matters": "Answer 'does adding this package pull in known vulnerabilities?' in one call before installing anything.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "Keyless scorecard",
+      "command": "scorecard",
+      "description": "Show a project's OpenSSF Scorecard worst-first, from a repo id or a package name.",
+      "rationale": "Resolves package to source repo and reads the scorecard deps.dev already computed, so no GitHub token is needed.",
+      "example": "deps-dev-pp-cli scorecard npm express --agent",
+      "why_it_matters": "Use it to check repo hygiene of a dependency without a GITHUB_TOKEN.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "One-shot package verdict",
+      "command": "vet",
+      "description": "One row per package: default version, deprecation, days since release, licenses, direct advisories, provenance, stars and scorecard.",
+      "rationale": "Joins package, version and project records that otherwise take four or five calls.",
+      "example": "deps-dev-pp-cli vet npm left-pad lodash --agent",
+      "why_it_matters": "A one-row go/no-go summary before adding a dependency.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "Version dependency diff",
+      "command": "compare",
+      "description": "See dependencies added, removed and bumped between two versions, plus advisories introduced or fixed.",
+      "rationale": "Diffs two resolved graphs and checks only the changed nodes for advisories.",
+      "example": "deps-dev-pp-cli compare npm express 4.17.1 4.18.2",
+      "why_it_matters": "Review what a version bump really changes in the tree.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Nearest clean version",
+      "command": "upgrade",
+      "description": "Find the nearest newer version with no known advisories, in the same major and overall.",
+      "rationale": "Probes newer versions in order with bounded concurrency until one is clean.",
+      "example": "deps-dev-pp-cli upgrade maven org.apache.logging.log4j:log4j-core 2.14.1",
+      "why_it_matters": "Turns a CVE alert into a concrete version to bump to.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Graph license inventory",
+      "command": "licenses",
+      "description": "Group every dependency in the resolved graph by license, flag copyleft and unknown licenses, and fail on a deny list.",
+      "rationale": "Fans out over the resolved graph and classifies licenses by SPDX family.",
+      "example": "deps-dev-pp-cli licenses npm express 4.18.2 --deny AGPL-3.0",
+      "why_it_matters": "License compliance for the full tree, not just the top package.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "Identify artifact by hash",
+      "command": "identify",
+      "description": "Hash a local file and find which package versions ship it, with licenses and advisories.",
+      "rationale": "Computes and base64-encodes the digest locally, then queries deps.dev by hash.",
+      "example": "deps-dev-pp-cli identify sha1:5b8a3a7765dfe001261dde915589e782f8c94d1e --agent",
+      "why_it_matters": "Identify an unknown jar or tarball during an incident.",
+      "group": "Incident response"
+    },
+    {
+      "name": "CVE blast radius over cached graphs",
+      "command": "affected",
+      "description": "Find which packages you already audited contain a given advisory, offline from the local cache (run audit first).",
+      "rationale": "Joins dependency graphs and advisories cached by earlier audit runs in the local store.",
+      "example": "deps-dev-pp-cli affected GHSA-jfh8-c2jp-5v3q",
+      "why_it_matters": "When a CVE drops, check everything you already audited without new API calls.",
+      "group": "Incident response"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Transitive advisory audit",
+      "command": "audit",
+      "description": "List every node in a package's resolved dependency graph that carries a security advisory, with path, aliases and CVSS.",
+      "rationale": "Joins the dependency graph, per-node version detail and advisory records; lockfile scanners cannot do this for a package you have not installed.",
+      "example": "deps-dev-pp-cli audit npm express 4.18.2 --agent",
+      "why_it_matters": "Answer 'does adding this package pull in known vulnerabilities?' in one call before installing anything.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "Keyless scorecard",
+      "command": "scorecard",
+      "description": "Show a project's OpenSSF Scorecard worst-first, from a repo id or a package name.",
+      "rationale": "Resolves package to source repo and reads the scorecard deps.dev already computed, so no GitHub token is needed.",
+      "example": "deps-dev-pp-cli scorecard npm express --agent",
+      "why_it_matters": "Use it to check repo hygiene of a dependency without a GITHUB_TOKEN.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "One-shot package verdict",
+      "command": "vet",
+      "description": "One row per package: default version, deprecation, days since release, licenses, direct advisories, provenance, stars and scorecard.",
+      "rationale": "Joins package, version and project records that otherwise take four or five calls.",
+      "example": "deps-dev-pp-cli vet npm left-pad lodash --agent",
+      "why_it_matters": "A one-row go/no-go summary before adding a dependency.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "Version dependency diff",
+      "command": "compare",
+      "description": "See dependencies added, removed and bumped between two versions, plus advisories introduced or fixed.",
+      "rationale": "Diffs two resolved graphs and checks only the changed nodes for advisories.",
+      "example": "deps-dev-pp-cli compare npm express 4.17.1 4.18.2",
+      "why_it_matters": "Review what a version bump really changes in the tree.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Nearest clean version",
+      "command": "upgrade",
+      "description": "Find the nearest newer version with no known advisories, in the same major and overall.",
+      "rationale": "Probes newer versions in order with bounded concurrency until one is clean.",
+      "example": "deps-dev-pp-cli upgrade maven org.apache.logging.log4j:log4j-core 2.14.1",
+      "why_it_matters": "Turns a CVE alert into a concrete version to bump to.",
+      "group": "Upgrade planning"
+    },
+    {
+      "name": "Graph license inventory",
+      "command": "licenses",
+      "description": "Group every dependency in the resolved graph by license, flag copyleft and unknown licenses, and fail on a deny list.",
+      "rationale": "Fans out over the resolved graph and classifies licenses by SPDX family.",
+      "example": "deps-dev-pp-cli licenses npm express 4.18.2 --deny AGPL-3.0",
+      "why_it_matters": "License compliance for the full tree, not just the top package.",
+      "group": "Supply-chain due diligence"
+    },
+    {
+      "name": "Identify artifact by hash",
+      "command": "identify",
+      "description": "Hash a local file and find which package versions ship it, with licenses and advisories.",
+      "rationale": "Computes and base64-encodes the digest locally, then queries deps.dev by hash.",
+      "example": "deps-dev-pp-cli identify sha1:5b8a3a7765dfe001261dde915589e782f8c94d1e --agent",
+      "why_it_matters": "Identify an unknown jar or tarball during an incident.",
+      "group": "Incident response"
+    },
+    {
+      "name": "CVE blast radius over cached graphs",
+      "command": "affected",
+      "description": "Find which packages you already audited contain a given advisory, offline from the local cache (run audit first).",
+      "rationale": "Joins dependency graphs and advisories cached by earlier audit runs in the local store.",
+      "example": "deps-dev-pp-cli affected GHSA-jfh8-c2jp-5v3q",
+      "why_it_matters": "When a CVE drops, check everything you already audited without new API calls.",
+      "group": "Incident response"
+    }
+  ],
+  "narrative": {
+    "display_name": "deps.dev",
+    "headline": "Open source package due diligence from the terminal: transitive advisory audits, license rollups, keyless OpenSSF Scorecards and nearest clean versions for npm, PyPI, Go, Maven, Cargo and NuGet packages (transitive graph commands cover npm, PyPI, Maven and Cargo).",
+    "value_prop": "Every deps.dev v3 endpoint with correct name escaping, plus commands that join them: audit walks the resolved dependency graph for advisories, vet gives a one-row verdict per package, and upgrade finds the nearest version without known advisories. No API key needed.",
+    "auth_narrative": "deps.dev is keyless. No account, token or configuration is required.",
+    "quickstart": [
+      {
+        "command": "deps-dev-pp-cli doctor --dry-run",
+        "comment": "Confirm the CLI is installed; no key needed"
+      },
+      {
+        "command": "deps-dev-pp-cli vet npm express",
+        "comment": "One-row verdict on a package"
+      },
+      {
+        "command": "deps-dev-pp-cli audit npm express 4.18.2",
+        "comment": "Advisories anywhere in the resolved dependency graph"
+      },
+      {
+        "command": "deps-dev-pp-cli scorecard github.com/expressjs/express",
+        "comment": "OpenSSF Scorecard checks, worst first"
+      },
+      {
+        "command": "deps-dev-pp-cli upgrade maven org.apache.logging.log4j:log4j-core 2.14.1",
+        "comment": "Nearest version without known advisories"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "package not found for a scoped npm or Go package",
+        "fix": "Pass the raw name (for example @types/node or github.com/gorilla/mux); the CLI escapes it. Do not pre-encode."
+      },
+      {
+        "symptom": "dependencies returns 404 for a Go or NuGet version",
+        "fix": "Resolved graphs exist only for npm, Cargo, Maven and PyPI; use 'versions requirements' for other systems."
+      },
+      {
+        "symptom": "affected finds nothing",
+        "fix": "It only covers graphs cached by earlier audit runs, and an empty result does not mean nothing is affected; run 'deps-dev-pp-cli audit \u003csystem\u003e \u003cpkg\u003e' first."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent or engineer needs facts about an open source package before adding or upgrading it: versions, licenses, advisories across the dependency graph, provenance, and the source repo's OpenSSF Scorecard. It also identifies artifacts by content hash.",
+    "anti_triggers": [
+      "Scanning a lockfile or SBOM of an existing project (use osv-scanner)",
+      "Publishing or modifying packages on any registry",
+      "Private or internal registries deps.dev does not index"
+    ],
+    "recipes": [
+      {
+        "title": "Gate a new dependency",
+        "command": "deps-dev-pp-cli vet pypi requests --agent",
+        "explanation": "Default version, licenses, advisories and scorecard in one structured row."
+      },
+      {
+        "title": "Narrow a big version detail",
+        "command": "deps-dev-pp-cli versions get npm react 18.2.0 --agent --select licenses,links.url,advisoryKeys.id",
+        "explanation": "Keep only the fields you need from a nested version record."
+      },
+      {
+        "title": "Audit a dependency tree",
+        "command": "deps-dev-pp-cli audit npm express 4.18.2 --fail-on 7",
+        "explanation": "Exits non-zero when any node has an advisory with CVSS 7 or more."
+      },
+      {
+        "title": "Review a bump",
+        "command": "deps-dev-pp-cli compare npm express 4.17.1 4.18.2",
+        "explanation": "Dependencies added, removed and bumped, plus advisories fixed or introduced."
+      }
+    ],
+    "trigger_phrases": [
+      "is this package safe to add",
+      "audit dependencies of express",
+      "what's the OpenSSF scorecard for this repo",
+      "find a version without the CVE",
+      "use deps-dev",
+      "run deps-dev-pp-cli"
+    ]
+  },
+  "homepage": "https://deps.dev"
+}

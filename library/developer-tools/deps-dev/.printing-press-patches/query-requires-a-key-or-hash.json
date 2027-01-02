@@ -1,0 +1,10 @@
+{
+  "schema_version": 2,
+  "id": "query-requires-a-key-or-hash",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-034757-767044b0",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The generated query command rejects a call with neither a hash nor a package name as a usage error (exit 2), and ships a real example plus pp:happy-args.",
+  "reason": "/v3/query with no parameters returns HTTP 400 'invalid query'; the generated example was the bare 'query' call, so dogfood and agents hit an API error instead of a usage hint.",
+  "files": ["internal/cli/promoted_query.go"]
+}
