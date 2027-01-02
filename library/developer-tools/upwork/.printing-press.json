@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-30T18:32:32.954316478Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "upwork",
+  "display_name": "Upwork",
+  "cli_name": "upwork-pp-cli",
+  "creator": {
+    "handle": "fellowship-dev",
+    "name": "fellowship-dev"
+  },
+  "owner": "fellowship-dev",
+  "printer": "fellowship-dev",
+  "printer_name": "fellowship-dev",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_checksum": "sha256:090da5e107e6dd841c3fe7c58075c178db097ec6136d18d115c82c4333906406",
+  "run_id": "20261229-195500",
+  "category": "developer-tools",
+  "description": "Compare new jobs, proposal activity, Connects and invitations",
+  "homepage": "https://www.upwork.com",
+  "mcp_binary": "upwork-pp-mcp",
+  "mcp_tool_count": 4,
+  "mcp_public_tool_count": 4,
+  "mcp_ready": "full",
+  "api_version": "0.2.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying"
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 25,
+    "total": 25,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}

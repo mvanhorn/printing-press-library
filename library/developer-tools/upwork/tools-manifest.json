@@ -1,0 +1,93 @@
+{
+  "api_name": "upwork",
+  "base_url": "https://www.upwork.com",
+  "description": "Compare new jobs, proposal activity, Connects and invitations",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "invitations_feed",
+      "description": "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox.",
+      "method": "GET",
+      "path": "/invitations/feed",
+      "no_auth": true,
+      "params": []
+    },
+    {
+      "name": "listings_detail",
+      "description": "Inspect one job, its buyer, activity and proposal cost. Required: id.",
+      "method": "GET",
+      "path": "/listings/detail",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "id",
+          "type": "string",
+          "location": "query",
+          "description": "Numeric job ID or Upwork job URL",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "listings_find",
+      "description": "Search recent jobs with buyer and proposal details. Required: query.",
+      "method": "GET",
+      "path": "/listings/find",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "location": "query",
+          "description": "Search terms",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "watchlist_list",
+      "description": "List WordPress search titles and links for local indexing.",
+      "method": "GET",
+      "path": "/watchlist/list",
+      "no_auth": true,
+      "params": []
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "api_name": "upwork",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "Upwork website",
+      "url": "https://www.upwork.com",
+      "language": "",
+      "install_method": "",
+      "stars": 0,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [
+    "Search shows proposal ranges on individual cards. Shortlist sorts matches within the limit by ceiling and separates over-limit and unknown or open-ended rows.",
+    "Limitation: each search reads only the job cards rendered on the first results page. There is no pagination, so counts describe that page and not the market.",
+    "Limitation: live results cover one signed-in account, English labels and the query wordpress. Results change between checks. Other languages and account types were not tested.",
+    "Limitation: selectors and labels are undocumented Upwork page details. Job header and terms use section positions, so a layout change could mislabel them without an error.",
+    "Invitation card parsing is covered by fixtures. The live check confirms only that an array was returned. Missing job cost has fixture coverage. Empty search and authentication challenges were not exercised live.",
+    "Limitation: payment, billing and repair reports match words in page text. A repair keyword is a reason to read the job, not proof of its scope."
+  ],
+  "patterns": [
+    "Evidence review, 2027-01-01. [source] describes internal/cli/reader/upwork.mjs, market-browser.mjs and Go callers. [observed] refers to the signed-in checks in proofs/live-command-results.md. [fixture] uses synthetic input. The original research timestamp identifies the initial print.",
+    "Route, search [source]: GET https://www.upwork.com/nx/search/jobs/?q=<query>&sort=recency. Backs listings find, shortlist, verification, contracts, competition and repairs. watchlist uses the same route with q=wordpress. /listings/find is an internal CLI path, not an Upwork endpoint.",
+    "Route, job [source]: GET https://www.upwork.com/jobs/~<12 to 24 digit id>/. Backs listings detail and connects. Job links with a title slug or tracking parameters are reduced to this form. Other hosts and paths such as /apply are rejected.",
+    "Route, invitations [source]: GET https://www.upwork.com/nx/find-work/invites. Backs invitations.",
+    "Transport [source]: these are rendered HTML pages. The reader evaluates a function in the tab over the Chrome DevTools Protocol and reads visible text. It does not call or intercept an Upwork JSON API.",
+    "Search shape [source]: {url, jobs: [{id, url, title, posted, proposals, terms, buyer, summary}]}. Each article supplies one row from its /jobs/ link and the data-test fields job-pubilshed-date (Upwork's spelling), proposals-tier, JobInfo, JobInfoClient and JobDescription. A missing field is null.",
+    "Search result [observed]. The wordpress query returned ten unique IDs with nonempty titles and summaries. Independent reads classified six hourly and four fixed jobs, and nine payment-verified and one unverified buyer label. Each report reads a fresh page.",
+    "Proposal activity [observed]. Competition found eight bounded ranges with a median upper bound of 35. The shortlist at 20 returned four matches, three above the limit and three unknown or open-ended. Results can differ between reads as jobs arrive and proposal labels change.",
+    "Job shape [source]: {url, id, title, summary, header, terms, qualifications, proposals, interviewing, invitesSent, unansweredInvites, lastViewed, requiredConnects, availableConnects, application, buyer}. The reader waits for about-client-container, Description, the 'Activity on this job' section and the section around submit-proposal-button.",
+    "Job result [observed]. Opening the first search result returned the same job ID, nonempty buyer and summary fields, and a cost of 14 Connects. A separate job supplied both numeric inputs to the shortfall calculation.",
+    "Invitation shape [source]: {url, invitations: [{id, url, title, invitation}]}. [observed] The result contained an array. [source] Returning an empty array requires data-test=invites-empty within feed-invites.",
+    "Decision, readiness [source]: require the signed-in profile control, then poll up to 30 times at 400 ms. Search headings can render before card details, so a card with no terms, buyer or summary means wait. If the page never qualifies, return an error.",
+    "Decision, empty results [source]. Search requires explicit no-results text and invitations require the empty marker. Missing cards alone trigger a retry and eventually an error.",
+    "Decision, unknown values [source, fixture]: keep proposal ranges as text. '20 to 50' has a ceiling of 50 and 'Less than 5' has 4. Open-ended or missing labels have no ceiling. Accept 1,234 Connects, but return null for a malformed group such as 1,23. Zero stays distinct from null.",
+    "Decision, descriptions [source, fixture]: join every outermost paragraph and list in order, so later instructions are kept and nested lists are not repeated.",
+    "Decision, invitations [source, fixture]: attach card text only when every job link in the card points to the same job. Otherwise invitation is null, so one buyer's text is never assigned to another job.",
+    "Decision, isolation [source]: open a temporary tab on loopback port 9223, reject a redirect to another origin, and close the tab after success, error or the 55 second timeout. Browser verification and sign-in pages stop the read. The CLI exposes no apply, message or purchase action."
+  ],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-29T19:44:00-03:00",
+  "novel_features": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition",
+      "rationale": "Search cards show proposal ranges. Sort only matches within the limit by upper bound. Keep over-limit rows in page order and report unknown or open-ended ranges separately.",
+      "example": "upwork-pp-cli shortlist --json",
+      "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
+      "group": "Review results"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence",
+      "rationale": "The buyer text on a search card carries a payment label. The report checks 'payment unverified' and 'payment verified' and returns unknown when neither appears.",
+      "example": "upwork-pp-cli verification --query wordpress --json",
+      "why_it_matters": "Separate verified payments, unverified buyers and missing evidence",
+      "group": "Review results"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets",
+      "rationale": "The terms text on a search card starts with the billing type. The report groups on that prefix and returns unknown for anything else.",
+      "example": "upwork-pp-cli contracts --query wordpress --json",
+      "why_it_matters": "Split hourly and fixed price jobs without mixing their budgets",
+      "group": "Review results"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling",
+      "rationale": "Only bounded ranges have a usable ceiling. The median excludes missing and open-ended labels and the report counts them separately.",
+      "example": "upwork-pp-cli competition --query wordpress --json",
+      "why_it_matters": "Compare proposal bands and report the median bounded ceiling",
+      "group": "Review results"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing",
+      "rationale": "Search cards have no maintenance field. The report matches a fixed word list against title and summary and returns the matched words for review.",
+      "example": "upwork-pp-cli repairs --query wordpress --json",
+      "why_it_matters": "Identify maintenance work and show the exact signals in each listing",
+      "group": "Review results"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying",
+      "rationale": "The job page shows the proposal cost and the account balance near the proposal button. If either number is missing, the shortfall is null.",
+      "example": "upwork-pp-cli connects --id ~022138013448138754940 --json",
+      "why_it_matters": "Calculate the Connects shortfall for a job without applying",
+      "group": "Review results"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Shortlist",
+      "command": "shortlist",
+      "description": "Rank jobs by the upper end of their proposal range and separate unknown competition",
+      "rationale": "Search cards show proposal ranges. Sort only matches within the limit by upper bound. Keep over-limit rows in page order and report unknown or open-ended ranges separately.",
+      "example": "upwork-pp-cli shortlist --json",
+      "why_it_matters": "Keep unknowns explicit when deciding which results to inspect.",
+      "group": "Review results"
+    },
+    {
+      "name": "Verification",
+      "command": "verification",
+      "description": "Separate verified payments, unverified buyers and missing evidence",
+      "rationale": "The buyer text on a search card carries a payment label. The report checks 'payment unverified' and 'payment verified' and returns unknown when neither appears.",
+      "example": "upwork-pp-cli verification --query wordpress --json",
+      "why_it_matters": "Separate verified payments, unverified buyers and missing evidence",
+      "group": "Review results"
+    },
+    {
+      "name": "Contracts",
+      "command": "contracts",
+      "description": "Split hourly and fixed price jobs without mixing their budgets",
+      "rationale": "The terms text on a search card starts with the billing type. The report groups on that prefix and returns unknown for anything else.",
+      "example": "upwork-pp-cli contracts --query wordpress --json",
+      "why_it_matters": "Split hourly and fixed price jobs without mixing their budgets",
+      "group": "Review results"
+    },
+    {
+      "name": "Competition",
+      "command": "competition",
+      "description": "Compare proposal bands and report the median bounded ceiling",
+      "rationale": "Only bounded ranges have a usable ceiling. The median excludes missing and open-ended labels and the report counts them separately.",
+      "example": "upwork-pp-cli competition --query wordpress --json",
+      "why_it_matters": "Compare proposal bands and report the median bounded ceiling",
+      "group": "Review results"
+    },
+    {
+      "name": "Repairs",
+      "command": "repairs",
+      "description": "Identify maintenance work and show the exact signals in each listing",
+      "rationale": "Search cards have no maintenance field. The report matches a fixed word list against title and summary and returns the matched words for review.",
+      "example": "upwork-pp-cli repairs --query wordpress --json",
+      "why_it_matters": "Identify maintenance work and show the exact signals in each listing",
+      "group": "Review results"
+    },
+    {
+      "name": "Connects",
+      "command": "connects",
+      "description": "Calculate the Connects shortfall for a job without applying",
+      "rationale": "The job page shows the proposal cost and the account balance near the proposal button. If either number is missing, the shortfall is null.",
+      "example": "upwork-pp-cli connects --id ~022138013448138754940 --json",
+      "why_it_matters": "Calculate the Connects shortfall for a job without applying",
+      "group": "Review results"
+    }
+  ],
+  "narrative": {
+    "display_name": "Upwork",
+    "headline": "Compare new jobs, proposal activity, Connects and invitations",
+    "value_prop": "Rank jobs by the upper end of their proposal range and separate unknown competition",
+    "auth_narrative": "Requires Node.js 24.2+ and a dedicated Chrome signed in to Upwork in English on loopback port 9223. No API token. Stop at verification prompts.",
+    "quickstart": [
+      {
+        "command": "upwork-pp-cli listings find --query wordpress --json",
+        "comment": "Search recent jobs with buyer and proposal details"
+      },
+      {
+        "command": "upwork-pp-cli listings detail --id ~022138013448138754940 --json",
+        "comment": "Inspect one job, its buyer, activity and proposal cost"
+      },
+      {
+        "command": "upwork-pp-cli invitations --json",
+        "comment": "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Page could not be verified",
+        "fix": "Inspect the dedicated browser for a sign-in prompt or changed page labels."
+      }
+    ],
+    "when_to_use": "Compare new jobs, proposal activity, Connects and invitations.",
+    "anti_triggers": [
+      "Sending, posting, joining or spending."
+    ],
+    "recipes": [
+      {
+        "title": "Shortlist",
+        "command": "upwork-pp-cli shortlist --json",
+        "explanation": "Rank jobs by the upper end of their proposal range and separate unknown competition"
+      },
+      {
+        "title": "Verification",
+        "command": "upwork-pp-cli verification --query wordpress --json",
+        "explanation": "Separate verified payments, unverified buyers and missing evidence"
+      },
+      {
+        "title": "Contracts",
+        "command": "upwork-pp-cli contracts --query wordpress --json",
+        "explanation": "Split hourly and fixed price jobs without mixing their budgets"
+      },
+      {
+        "title": "Competition",
+        "command": "upwork-pp-cli competition --query wordpress --json",
+        "explanation": "Compare proposal bands and report the median bounded ceiling"
+      },
+      {
+        "title": "Repairs",
+        "command": "upwork-pp-cli repairs --query wordpress --json",
+        "explanation": "Identify maintenance work and show the exact signals in each listing"
+      },
+      {
+        "title": "Connects",
+        "command": "upwork-pp-cli connects --id ~022138013448138754940 --json",
+        "explanation": "Calculate the Connects shortfall for a job without applying"
+      }
+    ],
+    "trigger_phrases": [
+      "Search recent jobs with buyer and proposal details",
+      "Inspect one job, its buyer, activity and proposal cost",
+      "Read pending job invitations for the signed-in freelancer, including an explicit empty inbox"
+    ]
+  },
+  "homepage": "https://www.upwork.com"
+}

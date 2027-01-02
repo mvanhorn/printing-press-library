@@ -1,0 +1,696 @@
+{
+  "verdict": "PASS",
+  "level": "full",
+  "passed": 98,
+  "failed": 0,
+  "skipped": 38,
+  "unverified": 38,
+  "novel_features_checked": 6,
+  "omitted_write_probes": [
+    "doctor",
+    "local-data purge",
+    "profile use"
+  ],
+  "tests": [
+    {
+      "command": "api",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "error_path",
+      "status": "pass"
+    },
+    {
+      "command": "api",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "competition",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "competition",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "competition",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "competition",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "competition",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "connects",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "connects",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "connects",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "connects",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "connects",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "contracts",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "contracts",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "contracts",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "contracts",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "contracts",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "doctor",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "doctor",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "export",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "export",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "export",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "export",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "export",
+      "kind": "error_path_real",
+      "status": "skip"
+    },
+    {
+      "command": "export",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "feedback",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "feedback",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "feedback",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "feedback",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "feedback",
+      "kind": "error_path_real",
+      "status": "skip"
+    },
+    {
+      "command": "feedback",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "feedback list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "feedback list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "feedback list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "feedback list",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "feedback list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "invitations",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "invitations",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "invitations",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "invitations",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "invitations",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "listings detail",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "listings detail",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "listings detail",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "listings detail",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "listings detail",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "listings find",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "listings find",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "listings find",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "listings find",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "listings find",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "local-data purge",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "local-data purge",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "local-data purge",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "local-data purge",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "local-data purge",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "profile delete",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile delete",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile delete",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile delete",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "profile delete",
+      "kind": "error_path_real",
+      "status": "skip"
+    },
+    {
+      "command": "profile delete",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "profile list",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile list",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile list",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile list",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "profile list",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "profile save",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile save",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile save",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "profile save",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "profile save",
+      "kind": "error_path_real",
+      "status": "skip"
+    },
+    {
+      "command": "profile save",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "profile show",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile show",
+      "kind": "happy_path",
+      "status": "skip"
+    },
+    {
+      "command": "profile show",
+      "kind": "json_fidelity",
+      "status": "skip"
+    },
+    {
+      "command": "profile show",
+      "kind": "error_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile show",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "profile use",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "profile use",
+      "kind": "happy_path",
+      "status": "skip"
+    },
+    {
+      "command": "profile use",
+      "kind": "json_fidelity",
+      "status": "skip"
+    },
+    {
+      "command": "profile use",
+      "kind": "error_path",
+      "status": "pass"
+    },
+    {
+      "command": "profile use",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "repairs",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "repairs",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "repairs",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "repairs",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "repairs",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "error_path",
+      "status": "pass"
+    },
+    {
+      "command": "search",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "shortlist",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "shortlist",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "shortlist",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "shortlist",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "shortlist",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "sync",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "sync",
+      "kind": "error_path_real",
+      "status": "skip"
+    },
+    {
+      "command": "sync",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "verification",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "verification",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "verification",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "verification",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "verification",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "watchlist",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "watchlist",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "watchlist",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "watchlist",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "watchlist",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "error_path",
+      "status": "pass"
+    },
+    {
+      "command": "which",
+      "kind": "dry_run_json",
+      "status": "pass"
+    },
+    {
+      "command": "workflow archive",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "workflow archive",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "workflow archive",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "workflow archive",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "workflow archive",
+      "kind": "error_path_real",
+      "status": "skip"
+    },
+    {
+      "command": "workflow archive",
+      "kind": "dry_run_json",
+      "status": "skip"
+    },
+    {
+      "command": "workflow status",
+      "kind": "help",
+      "status": "pass"
+    },
+    {
+      "command": "workflow status",
+      "kind": "happy_path",
+      "status": "pass"
+    },
+    {
+      "command": "workflow status",
+      "kind": "json_fidelity",
+      "status": "pass"
+    },
+    {
+      "command": "workflow status",
+      "kind": "error_path",
+      "status": "skip"
+    },
+    {
+      "command": "workflow status",
+      "kind": "dry_run_json",
+      "status": "pass"
+    }
+  ]
+}
