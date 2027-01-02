@@ -1,0 +1,7 @@
+actor: khadinakbar/reddit-posts-comments-scraper
+title: [title, post_title]
+url: [url, source_url, post_url]
+body: [body]
+author: [author]
+published_at: [created_at]
+engagement: [score, num_comments, comment_count]

@@ -57,7 +57,7 @@ average per run, and total compute units for the chosen grouping.
 Examples:
   apify-pp-cli cost report --since 30d --group-by actor
   apify-pp-cli cost report --since 7d --json
-  apify-pp-cli cost report --actor apidojo/twitter-scraper --since 90d
+  apify-pp-cli cost report --actor khadinakbar/x-twitter-search-scraper --since 90d
 `, "\n"),
 		Example: strings.Trim(`
   apify-pp-cli cost report --since 30d --group-by actor --json

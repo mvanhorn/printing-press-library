@@ -14,8 +14,8 @@
 //	    input: { searchTerms: ["AI agents", "MCP"], maxItems: 100 }
 //	    wait: true
 //	    only_new: true
-//	  - actor: trudax/reddit-scraper
-//	    input: { subreddits: ["LocalLLaMA","ClaudeAI"], maxItems: 50 }
+//	  - actor: khadinakbar/reddit-posts-comments-scraper
+//	    input: { subredditUrls: ["LocalLLaMA","ClaudeAI"], maxPosts: 50 }
 //	    wait: true
 //	    only_new: true
 package cli
@@ -85,8 +85,8 @@ Workflow YAML shape:
       input: { searchTerms: ["AI agents"], maxItems: 100 }
       wait: true
       only_new: true
-    - actor: trudax/reddit-scraper
-      input: { subreddits: ["LocalLLaMA"], maxItems: 50 }
+    - actor: khadinakbar/reddit-posts-comments-scraper
+      input: { subredditUrls: ["LocalLLaMA"], maxPosts: 50 }
       wait: true
       only_new: true
 

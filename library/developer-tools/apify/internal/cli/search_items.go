@@ -3,7 +3,7 @@
 // resources FTS) keeps working unchanged.
 //
 //	apify-pp-cli search items "model context protocol" --since 7d \
-//	    --actors trudax/reddit-scraper,apidojo/twitter-scraper \
+//	    --actors khadinakbar/reddit-posts-comments-scraper,khadinakbar/x-twitter-search-scraper \
 //	    --json --select url,title,source_actor,published_at
 package cli
 
@@ -39,12 +39,12 @@ item for callers that need original fields.
 
 Examples:
   apify-pp-cli search items "agent"            --since 30d --json
-  apify-pp-cli search items "vision pro"       --actors apidojo/twitter-scraper --limit 50
+  apify-pp-cli search items "vision pro"       --actors khadinakbar/x-twitter-search-scraper --limit 50
   apify-pp-cli search items "new claude model" --since 24h --agent --select url,title,source_actor
 `, "\n"),
 		Example: strings.Trim(`
   apify-pp-cli search items "agent" --since 30d --json
-  apify-pp-cli search items "open source" --actors trudax/reddit-scraper --limit 25 --json
+  apify-pp-cli search items "open source" --actors khadinakbar/reddit-posts-comments-scraper --limit 25 --json
 `, "\n"),
 		Annotations: map[string]string{
 			"mcp:read-only": "true",

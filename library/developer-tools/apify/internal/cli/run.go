@@ -7,7 +7,7 @@
 // Usage shapes:
 //
 //	apify-pp-cli run apidojo/twitter-scraper-lite --input @q.json --only-new --format markdown
-//	apify-pp-cli run trudax/reddit-scraper --max-cost 0.25 --wait
+//	apify-pp-cli run khadinakbar/reddit-posts-comments-scraper --max-cost 0.25 --wait
 //	apify-pp-cli run johnvc/GoogleNewsAPI --memory 4096 --timeout 600 --format json
 package cli
 
@@ -76,12 +76,12 @@ the first run of an Actor, which has no cached history to project from.
 
 Examples:
   apify-pp-cli run apidojo/twitter-scraper-lite --input @q.json --only-new --format markdown
-  apify-pp-cli run trudax/reddit-scraper --max-cost 0.25 --wait
+  apify-pp-cli run khadinakbar/reddit-posts-comments-scraper --max-cost 0.25 --wait
   apify-pp-cli run johnvc/GoogleNewsAPI --memory 4096 --timeout 600 --format json
 `, "\n"),
 		Example: strings.Trim(`
   apify-pp-cli run apidojo/twitter-scraper-lite --input @q.json --only-new
-  apify-pp-cli run trudax/reddit-scraper --max-cost 0.25 --wait --json
+  apify-pp-cli run khadinakbar/reddit-posts-comments-scraper --max-cost 0.25 --wait --json
 `, "\n"),
 		Annotations: map[string]string{
 			// Mutates external state (charges the user's Apify account),

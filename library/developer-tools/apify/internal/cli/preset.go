@@ -51,13 +51,13 @@ func newPresetSaveCmd(flags *rootFlags) *cobra.Command {
 Save Actor input JSON under a name for replay via --preset on the run command.
 
 Examples:
-  apify-pp-cli preset save weekly-ai --actor apidojo/twitter-scraper --input @q.json
-  apify-pp-cli preset save daily-reddit --actor trudax/reddit-scraper --from-run abc123
+  apify-pp-cli preset save weekly-ai --actor khadinakbar/x-twitter-search-scraper --input @q.json
+  apify-pp-cli preset save daily-reddit --actor khadinakbar/reddit-posts-comments-scraper --from-run abc123
   apify-pp-cli preset save quick --actor johnvc/GoogleNewsAPI --input '{"q":"AI"}'
 `, "\n"),
 		Example: strings.Trim(`
-  apify-pp-cli preset save weekly-ai --actor apidojo/twitter-scraper --input @q.json
-  apify-pp-cli preset save daily-reddit --actor trudax/reddit-scraper --from-run abc123
+  apify-pp-cli preset save weekly-ai --actor khadinakbar/x-twitter-search-scraper --input @q.json
+  apify-pp-cli preset save daily-reddit --actor khadinakbar/reddit-posts-comments-scraper --from-run abc123
 `, "\n"),
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -111,7 +111,7 @@ Examples:
 			}, flags)
 		},
 	}
-	cmd.Flags().StringVar(&actor, "actor", "", "Actor (required, e.g. apidojo/twitter-scraper)")
+	cmd.Flags().StringVar(&actor, "actor", "", "Actor (required, e.g. khadinakbar/x-twitter-search-scraper)")
 	cmd.Flags().StringVar(&input, "input", "", "Input JSON (literal or @file)")
 	cmd.Flags().StringVar(&fromRun, "from-run", "", "Capture the input from an existing run ID")
 	return cmd
@@ -124,7 +124,7 @@ func newPresetListCmd(flags *rootFlags) *cobra.Command {
 		Short: "List saved presets",
 		Example: strings.Trim(`
   apify-pp-cli preset list --json
-  apify-pp-cli preset list --actor apidojo/twitter-scraper --json
+  apify-pp-cli preset list --actor khadinakbar/x-twitter-search-scraper --json
 `, "\n"),
 		Annotations: map[string]string{"mcp:read-only": "true"},
 		RunE: func(cmd *cobra.Command, args []string) error {

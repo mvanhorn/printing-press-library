@@ -360,3 +360,88 @@ func TestNormalize_EmbeddedLiveActorProfiles(t *testing.T) {
 		}
 	}
 }
+
+// TestNormalize_ReplacementActorProfiles checks that the Reddit and X Actors
+// named in the CLI examples have embedded profiles and that a row of the shape
+// each Actor returns maps onto the unified Item.
+func TestNormalize_ReplacementActorProfiles(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+
+	r, err := NewRegistry()
+	if err != nil {
+		t.Fatalf("NewRegistry: %v", err)
+	}
+
+	cases := []struct {
+		actor      string
+		row        string
+		title      string
+		url        string
+		body       string
+		author     string
+		published  time.Time
+		engagement int64
+	}{
+		{
+			actor: "khadinakbar/reddit-posts-comments-scraper",
+			row: `{
+				"type": "post",
+				"id": "t3_1xihr8n",
+				"title": "Go puzzler",
+				"body": "Post text",
+				"author": "u/wjholden",
+				"subreddit": "r/golang",
+				"score": 42,
+				"num_comments": 7,
+				"url": "https://www.reddit.com/r/golang/comments/1xihr8n/go_puzzler/",
+				"created_at": "2026-10-29T11:48:19.000Z"
+			}`,
+			title:      "Go puzzler",
+			url:        "https://www.reddit.com/r/golang/comments/1xihr8n/go_puzzler/",
+			body:       "Post text",
+			author:     "u/wjholden",
+			published:  time.Date(2026, 10, 29, 11, 48, 19, 0, time.UTC),
+			engagement: 42,
+		},
+		{
+			actor: "khadinakbar/x-twitter-search-scraper",
+			row: `{
+				"recordType": "tweet",
+				"tweetId": "1983500000000000000",
+				"tweetUrl": "https://x.com/golang/status/1983500000000000000",
+				"text": "Go 1.26 is released",
+				"createdAt": "2026-10-29T11:48:19.000Z",
+				"authorUsername": "golang",
+				"authorName": "Go",
+				"likeCount": 310,
+				"retweetCount": 40
+			}`,
+			title:      "Go 1.26 is released",
+			url:        "https://x.com/golang/status/1983500000000000000",
+			body:       "Go 1.26 is released",
+			author:     "golang",
+			published:  time.Date(2026, 10, 29, 11, 48, 19, 0, time.UTC),
+			engagement: 310,
+		},
+	}
+
+	for _, tc := range cases {
+		if p := r.Lookup(tc.actor); p.Actor != tc.actor {
+			t.Errorf("Lookup(%q) = profile %q, want the embedded %q profile", tc.actor, p.Actor, tc.actor)
+			continue
+		}
+		got, err := r.Normalize(tc.actor, decodeRows(t, "["+tc.row+"]")[0])
+		if err != nil {
+			t.Fatalf("Normalize(%q): %v", tc.actor, err)
+		}
+		if got.Title != tc.title || got.URL != tc.url || got.Body != tc.body || got.Author != tc.author {
+			t.Errorf("%s: title=%q url=%q body=%q author=%q", tc.actor, got.Title, got.URL, got.Body, got.Author)
+		}
+		if !got.PublishedAt.Equal(tc.published) {
+			t.Errorf("%s: published_at = %v, want %v", tc.actor, got.PublishedAt, tc.published)
+		}
+		if got.EngagementScore != tc.engagement {
+			t.Errorf("%s: engagement_score = %d, want %d", tc.actor, got.EngagementScore, tc.engagement)
+		}
+	}
+}
