@@ -1,0 +1,7 @@
+{
+  "descriptions": {
+    "custom-emojis_list": "List the custom emojis available on the configured Mastodon instance (MASTODON_BASE_URL). No parameters, no auth. Returns an array of CustomEmoji with shortcode, image url, static_url, visible_in_picker and category. Use to resolve :shortcode: tokens seen in post or profile text; emoji sets differ per instance.",
+    "instance_privacy-policy": "Fetch the configured Mastodon instance's privacy policy. No parameters, no auth. Returns a PrivacyPolicy object with updated_at and content (the policy as an HTML string). Use instance_terms-of-service for the terms of service and instance_rules for the community rules.",
+    "instance_rules": "List the community rules of the configured Mastodon instance (MASTODON_BASE_URL). No parameters, no auth. Returns an array of Rule with id, text (the rule) and hint (longer explanation). Use when checking what an instance allows before joining or posting; instance compare reports only the rule count across instances."
+  }
+}

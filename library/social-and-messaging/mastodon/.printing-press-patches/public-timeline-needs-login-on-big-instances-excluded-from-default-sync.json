@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014434-469901dd",
+  "base_printing_press_version": "4.36.2",
+  "id": "public-timeline-needs-login-on-big-instances-excluded-from-default-sync",
+  "summary": "Default sync covers only keyless resources (directory, instance, trends); the public timeline is opt-in because many instances require auth for it.",
+  "reason": "mastodon.social and other large instances return 422 for unauthenticated /api/v1/timelines/public, which made a default sync fail.",
+  "files": [
+    "internal/cli/sync.go"
+  ]
+}

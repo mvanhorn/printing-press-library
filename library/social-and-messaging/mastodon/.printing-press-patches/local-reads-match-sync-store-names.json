@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-014434-469901dd",
+  "base_printing_press_version": "4.36.2",
+  "id": "local-reads-match-sync-store-names",
+  "summary": "trends tags/links, instance rules/activity/domain-blocks and timelines public read and write the store names sync uses; instance get/peers/descriptions/policies and timelines tag are live-only.",
+  "reason": "Generated reads shared one resource name per command group, so offline reads returned another endpoint's rows or reported not found after sync.",
+  "files": [
+    "internal/cli/trends_tags.go",
+    "internal/cli/trends_links.go",
+    "internal/cli/instance_get.go",
+    "internal/cli/instance_peers.go",
+    "internal/cli/instance_extended-description.go",
+    "internal/cli/instance_privacy-policy.go",
+    "internal/cli/instance_terms-of-service.go",
+    "internal/cli/instance_translation-languages.go",
+    "internal/cli/instance_rules.go",
+    "internal/cli/instance_activity.go",
+    "internal/cli/instance_domain-blocks.go",
+    "internal/cli/timelines_public.go",
+    "internal/cli/timelines_tag.go"
+  ]
+}
