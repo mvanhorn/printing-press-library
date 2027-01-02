@@ -10501,6 +10501,12 @@
         "Count recurring support topics across distinct linked posts"
       ],
       "path": "library/social-and-messaging/facebook",
+      "release": {
+        "cli_name": "facebook-pp-cli",
+        "version": "2027.1.1",
+        "released_at": "2027-01-02T09:52:30Z",
+        "source_commit": "5206ebc1f16ca0a89f17404e2c9668a19f55248d"
+      },
       "printer": "fellowship-dev",
       "printer_name": "fellowship-dev",
       "creator": {
@@ -24601,9 +24607,9 @@
       "path": "library/health/peloton",
       "release": {
         "cli_name": "peloton-pp-cli",
-        "version": "2026.9.15",
-        "released_at": "2026-09-22T09:06:58Z",
-        "source_commit": "58edea349ce3df8a301d4d8950119487c32604b8"
+        "version": "2027.1.1",
+        "released_at": "2027-01-02T09:52:30Z",
+        "source_commit": "5206ebc1f16ca0a89f17404e2c9668a19f55248d"
       },
       "printer": "itsmefelix-",
       "printer_name": "Felix Banuchi",
@@ -35380,6 +35386,12 @@
         "Calculate the Connects shortfall for a job without applying"
       ],
       "path": "library/developer-tools/upwork",
+      "release": {
+        "cli_name": "upwork-pp-cli",
+        "version": "2027.1.1",
+        "released_at": "2027-01-02T09:52:30Z",
+        "source_commit": "5206ebc1f16ca0a89f17404e2c9668a19f55248d"
+      },
       "printer": "fellowship-dev",
       "printer_name": "fellowship-dev",
       "creator": {
