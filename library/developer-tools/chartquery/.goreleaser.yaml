@@ -1,0 +1,55 @@
+version: 2
+project_name: chartquery-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: chartquery-pp-cli
+    main: ./cmd/chartquery-pp-cli
+    binary: chartquery-pp-cli
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/mvanhorn/printing-press-library/library/developer-tools/chartquery/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: chartquery-pp-mcp
+    main: ./cmd/chartquery-pp-mcp
+    binary: chartquery-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: chartquery-pp-cli
+    repository:
+      owner: josselinlbe
+      name: homebrew-tap
+    homepage: "https://github.com/mvanhorn/printing-press-library"
+    description: "Charts, diagrams, QR codes, barcodes and thermal labels from the terminal, plus CSV-to-chart, incremental diagram builds, free share re-renders and printer-file lint that never pay twice for the same image."
+    install: |
+      bin.install "chartquery-pp-cli"
+      bin.install "chartquery-pp-mcp"

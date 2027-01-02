@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "chartquery-build-and-resume-review-fixes",
+  "applied_at": "2026-12-11",
+  "base_run_id": "20261209-125942-b08b80e5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "chartquery: build refuses to write its render over its own source and fails on unreadable folders; batch resume keeps each duplicate's own output and restores a deleted one from a surviving copy",
+  "reason": "Review on #2670: build flow.svg --engine mermaid --format svg replaced the Mermaid source with the rendered SVG; folder-walk errors were ignored so build could exit 0 with diagrams missing; loadBatchManifest kept one output per request hash, so a rerun reported a deleted duplicate output as resumed from another file.",
+  "files": [
+    "internal/cli/build.go",
+    "internal/cli/batch.go",
+    "internal/cli/chartquery_review_test.go"
+  ],
+  "validated_outcome": "TestBuildRefusesToOverwriteItsSource, TestBuildReportsUnreadableFolders, TestBatchResumeRestoresDeletedDuplicateOutput; go build and go test ./... pass"
+}

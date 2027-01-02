@@ -1,0 +1,3754 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ChartQuery",
+    "description": "ChartQuery renders Chart.js charts, diagrams (mermaid, d2, plantuml, graphviz and more), styled QR codes, barcodes and thermal labels (preview, compile to TSC/ZPL/EPL, parse, validate, convert) as PNG, SVG or PDF, from a config, a source or a plain-English prompt. Authenticate with the x-api-key header (env CHARTQUERY_API_KEY).",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.chartquery.com",
+      "description": "API Server"
+    }
+  ],
+  "paths": {
+    "/v1/stats": {
+      "get": {
+        "summary": "Stats",
+        "description": "Infrastructure health for an engine or endpoint over the last hour. Not scoped to your account or tenant. Enabled per account: HTTP 403 means contact support to activate it.",
+        "operationId": "stats",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "engine",
+            "in": "query",
+            "required": false,
+            "description": "API family to check, for example `chart`. Provide at least `engine` or `path`.",
+            "schema": {
+              "type": "string",
+              "description": "API family to check, for example `chart`. Provide at least `engine` or `path`."
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "description": "Specific endpoint to check, for example `/v1/chart`. If you also pass `engine`, use an endpoint from that API.",
+            "schema": {
+              "type": "string",
+              "description": "Specific endpoint to check, for example `/v1/chart`. If you also pass `engine`, use an endpoint from that API."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "nullable": true
+                    },
+                    "engine": {
+                      "type": "string"
+                    },
+                    "health": {
+                      "type": "string"
+                    },
+                    "window": {
+                      "type": "string"
+                    },
+                    "success_rate": {
+                      "type": "number"
+                    },
+                    "avg_response_time_ms": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "Engine health snapshot": {
+                    "value": {
+                      "path": null,
+                      "engine": "chart",
+                      "health": "operational",
+                      "window": "1h",
+                      "success_rate": 99.412,
+                      "avg_response_time_ms": 840
+                    }
+                  },
+                  "Path health snapshot": {
+                    "value": {
+                      "path": "/v1/chart",
+                      "engine": "chart",
+                      "health": "operational",
+                      "window": "1h",
+                      "success_rate": 99.412,
+                      "avg_response_time_ms": 840
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/label/view/{id}": {
+      "get": {
+        "summary": "Label View",
+        "description": "View a previously saved label as an HTML page. Public, no API key required. Iframe-embeddable with inline SVG rendering.",
+        "operationId": "label-view",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "HTML page (rendered label)": {
+                    "value": "<!DOCTYPE html><html><!-- rendered label preview embedded in a responsive page --></html>"
+                  },
+                  "Not found (410)": {
+                    "value": {
+                      "error": "Label not found or expired."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/label/render/{id}": {
+      "get": {
+        "summary": "Label Render",
+        "description": "Render a previously saved label by ID. Public, no API key required. Supports ?format= override.",
+        "operationId": "label-render",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Override output format.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "svg",
+                "png"
+              ],
+              "default": "svg",
+              "description": "Override output format."
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/label/parse": {
+      "post": {
+        "summary": "Label Parse",
+        "description": "Parse printer commands into structured elements. POST source and language (tsc, zpl, epl, …).\n\n**Credit cost:** 1 credit per call",
+        "operationId": "label-parse",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Raw printer commands to parse. Also send language."
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "tsc",
+                      "zpl",
+                      "epl",
+                      "cpcl",
+                      "dpl",
+                      "sbpl",
+                      "ipl"
+                    ],
+                    "default": "tsc",
+                    "description": "Language of the source commands. Example: tsc or zpl."
+                  }
+                },
+                "required": [
+                  "source",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dpi": {
+                      "type": "integer"
+                    },
+                    "commands": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "cmd": {
+                            "type": "string"
+                          },
+                          "unit": {
+                            "type": "string"
+                          },
+                          "widthMM": {
+                            "type": "integer"
+                          },
+                          "heightMM": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "elements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "integer"
+                          },
+                          "y": {
+                            "type": "integer"
+                          },
+                          "font": {
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "rotation": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "widthDots": {
+                      "type": "integer"
+                    },
+                    "heightDots": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "Parsed TSC result": {
+                    "value": {
+                      "dpi": 203,
+                      "commands": [
+                        {
+                          "cmd": "SIZE",
+                          "unit": "mm",
+                          "widthMM": 40,
+                          "heightMM": 30
+                        },
+                        {
+                          "cmd": "CLS"
+                        },
+                        {
+                          "x": 10,
+                          "y": 10,
+                          "cmd": "TEXT",
+                          "font": "2",
+                          "xMul": 1,
+                          "yMul": 1,
+                          "content": "Hello",
+                          "rotation": 0
+                        },
+                        {
+                          "cmd": "PRINT",
+                          "sets": 1
+                        }
+                      ],
+                      "elements": [
+                        {
+                          "x": 10,
+                          "y": 10,
+                          "font": "2",
+                          "size": 1,
+                          "type": "text",
+                          "content": "Hello",
+                          "rotation": 0
+                        }
+                      ],
+                      "warnings": [],
+                      "widthDots": 320,
+                      "heightDots": 240
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/label/validate": {
+      "post": {
+        "summary": "Label Validate",
+        "description": "Validate printer commands. POST source (the raw commands) and language (tsc, zpl, epl, …).\n\n**Credit cost:** 1 credit per call",
+        "operationId": "label-validate",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Raw printer commands to validate. Also send language."
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "tsc",
+                      "zpl",
+                      "epl",
+                      "cpcl",
+                      "dpl",
+                      "sbpl",
+                      "ipl"
+                    ],
+                    "default": "tsc",
+                    "description": "Language of the source commands. Example: tsc or zpl."
+                  }
+                },
+                "required": [
+                  "source",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "infos": {
+                      "type": "integer"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "integer"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "level": {
+                            "type": "string"
+                          },
+                          "command": {
+                            "type": "string"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "warnings": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "examples": {
+                  "Validation result with errors": {
+                    "value": {
+                      "infos": 0,
+                      "valid": false,
+                      "errors": 1,
+                      "issues": [
+                        {
+                          "level": "error",
+                          "command": "TEXT",
+                          "message": "CLS must appear before label elements"
+                        },
+                        {
+                          "level": "warning",
+                          "message": "No GAP command found"
+                        }
+                      ],
+                      "warnings": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/label/convert": {
+      "post": {
+        "summary": "Label Convert",
+        "description": "Convert printer commands from one language to another. POST source, from, and to. from is the source language (tsc, zpl, epl, …). to is the target (tsc, zpl, escpos, …).\n\n**Credit cost:** 5 credits per call",
+        "operationId": "label-convert",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "description": "Raw printer commands to convert. Also send from and to."
+                  },
+                  "from": {
+                    "type": "string",
+                    "enum": [
+                      "tsc",
+                      "zpl",
+                      "epl",
+                      "cpcl",
+                      "dpl",
+                      "sbpl",
+                      "ipl"
+                    ],
+                    "default": "tsc",
+                    "description": "Source language."
+                  },
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "tsc",
+                      "zpl",
+                      "epl",
+                      "cpcl",
+                      "dpl",
+                      "sbpl",
+                      "escpos",
+                      "starprnt",
+                      "ipl"
+                    ],
+                    "default": "tsc",
+                    "description": "Target language."
+                  },
+                  "dpi": {
+                    "type": "number",
+                    "description": "Override DPI on the converted output."
+                  },
+                  "speed": {
+                    "type": "number",
+                    "description": "Override print speed, 1-18."
+                  },
+                  "density": {
+                    "type": "number",
+                    "description": "Override print darkness, 0-15."
+                  },
+                  "copies": {
+                    "type": "number",
+                    "description": "Override copies. Minimum 1."
+                  }
+                },
+                "required": [
+                  "source",
+                  "from",
+                  "to"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "to": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "type": "string"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "width_dots": {
+                      "type": "integer"
+                    },
+                    "height_dots": {
+                      "type": "integer"
+                    },
+                    "elements_count": {
+                      "type": "integer"
+                    },
+                    "output_encoding": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "TSC → ZPL conversion": {
+                    "value": {
+                      "to": "zpl",
+                      "from": "tsc",
+                      "output": "^XA\n^PW320\n^LL240\n^FO10,10^A0N,20,20^FDHello World^FS\n^PQ1\n^XZ",
+                      "warnings": [],
+                      "width_dots": 320,
+                      "height_dots": 240,
+                      "elements_count": 1,
+                      "output_encoding": "utf-8"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/label/compile": {
+      "post": {
+        "summary": "Label Compile",
+        "description": "Compile a label to printer commands (tsc, zpl, epl, …). POST width, language, and elements. Text uses content and size (1-10), not text or fontSize. No barcode element. Example: {\"width\":40,\"height\":30,\"unit\":\"mm\",\"language\":\"zpl\",\"elements\":[{\"type\":\"text\",\"content\":\"ACME\",\"x\":10,\"y\":10,\"size\":2},{\"type\":\"text\",\"content\":\"SKU: BOX-12\",\"x\":10,\"y\":35,\"size\":2}]}\n\n**Credit cost:** 3 credits per call",
+        "operationId": "label-compile",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "description": "Label width. Required. Default unit is mm. Example: 40. Do not send query instead of width."
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Label height in the same unit. Example: 30. Omit for receipt / continuous mode."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "mm",
+                      "inch",
+                      "dot"
+                    ],
+                    "default": "mm",
+                    "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+                  },
+                  "dpi": {
+                    "type": "number",
+                    "description": "Printer DPI. Default 203."
+                  },
+                  "gap": {
+                    "type": "number",
+                    "description": "Gap between labels in mm. Ignored for receipts."
+                  },
+                  "speed": {
+                    "type": "number",
+                    "description": "Print speed, 1-18."
+                  },
+                  "density": {
+                    "type": "number",
+                    "description": "Print darkness, 0-15."
+                  },
+                  "direction": {
+                    "type": "number",
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "default": 1,
+                    "description": "Print direction. 0 = normal, 1 = reversed."
+                  },
+                  "copies": {
+                    "type": "number",
+                    "description": "Number of copies. Minimum 1."
+                  },
+                  "printer": {
+                    "type": "string",
+                    "description": "Printer profile id (tsc-te210, zebra-zd420, …)."
+                  },
+                  "elements": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Required array. Text items need type=text, content, and size (1-10 magnification). Do not use text, fontSize, or type=barcode. Positions x/y are in dots. Example item: {\"type\":\"text\",\"content\":\"Order: 1042\",\"x\":10,\"y\":10,\"size\":2}.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "box",
+                            "line",
+                            "circle",
+                            "ellipse",
+                            "reverse",
+                            "erase",
+                            "raw"
+                          ],
+                          "description": "text, box, line, circle, ellipse, reverse, erase, or raw. Not barcode."
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "Required for type=text. Use content, not text."
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "font": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "number",
+                          "description": "Text magnification 1-10. Not a pixel fontSize."
+                        },
+                        "rotation": {
+                          "type": "number",
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ]
+                        },
+                        "bold": {
+                          "type": "boolean"
+                        },
+                        "underline": {
+                          "type": "boolean"
+                        },
+                        "reverse": {
+                          "type": "boolean"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "maxWidth": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "thickness": {
+                          "type": "number"
+                        },
+                        "radius": {
+                          "type": "number"
+                        },
+                        "x1": {
+                          "type": "number"
+                        },
+                        "y1": {
+                          "type": "number"
+                        },
+                        "x2": {
+                          "type": "number"
+                        },
+                        "y2": {
+                          "type": "number"
+                        },
+                        "diameter": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "tsc",
+                      "zpl",
+                      "epl",
+                      "cpcl",
+                      "dpl",
+                      "sbpl",
+                      "escpos",
+                      "starprnt",
+                      "ipl"
+                    ],
+                    "default": "tsc",
+                    "description": "Required printer language. Example: zpl or tsc. Do not omit."
+                  }
+                },
+                "required": [
+                  "width",
+                  "elements",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "Compiled TSC commands": {
+                    "value": "SIZE 40 mm, 30 mm\nGAP 3 mm, 0\nSPEED 4\nDENSITY 8\nDIRECTION 1\nCLS\nTEXT 10,10,\"2\",0,1,1,\"ACME Corp\"\nTEXT 10,35,\"1\",0,1,1,\"SKU: PRD-00123\"\nBAR 5,55,305,1\nBOX 5,5,315,235,2\nPRINT 1"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/label": {
+      "post": {
+        "summary": "Label Preview (POST)",
+        "description": "Preview a thermal label. POST a JSON object with width and elements. Do not send query. Text items use content and size (1-10 magnification), not text or fontSize. No barcode element; use /v1/barcode. Example: {\"width\":40,\"height\":30,\"unit\":\"mm\",\"language\":\"tsc\",\"format\":\"png\",\"elements\":[{\"type\":\"text\",\"content\":\"Order: 1042\",\"x\":10,\"y\":10,\"size\":2},{\"type\":\"text\",\"content\":\"SKU: BOX-12\",\"x\":10,\"y\":35,\"size\":2}]}\n\n**Credit cost:** 3 credits per call",
+        "operationId": "label-preview",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "description": "Label width. Required. Default unit is mm. Example: 40. Do not send query instead of width."
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Label height in the same unit. Example: 30. Omit for receipt / continuous mode."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "mm",
+                      "inch",
+                      "dot"
+                    ],
+                    "default": "mm",
+                    "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+                  },
+                  "dpi": {
+                    "type": "number",
+                    "description": "Printer DPI. Default 203."
+                  },
+                  "gap": {
+                    "type": "number",
+                    "description": "Gap between labels in mm. Ignored for receipts."
+                  },
+                  "speed": {
+                    "type": "number",
+                    "description": "Print speed, 1-18."
+                  },
+                  "density": {
+                    "type": "number",
+                    "description": "Print darkness, 0-15."
+                  },
+                  "direction": {
+                    "type": "number",
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "default": 1,
+                    "description": "Print direction. 0 = normal, 1 = reversed."
+                  },
+                  "copies": {
+                    "type": "number",
+                    "description": "Number of copies. Minimum 1."
+                  },
+                  "printer": {
+                    "type": "string",
+                    "description": "Printer profile id (tsc-te210, zebra-zd420, …)."
+                  },
+                  "elements": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Required array. Text items need type=text, content, and size (1-10 magnification). Do not use text, fontSize, or type=barcode. Positions x/y are in dots. Example item: {\"type\":\"text\",\"content\":\"Order: 1042\",\"x\":10,\"y\":10,\"size\":2}.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "box",
+                            "line",
+                            "circle",
+                            "ellipse",
+                            "reverse",
+                            "erase",
+                            "raw"
+                          ],
+                          "description": "text, box, line, circle, ellipse, reverse, erase, or raw. Not barcode."
+                        },
+                        "content": {
+                          "type": "string",
+                          "description": "Required for type=text. Use content, not text."
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "font": {
+                          "type": "string"
+                        },
+                        "size": {
+                          "type": "number",
+                          "description": "Text magnification 1-10. Not a pixel fontSize."
+                        },
+                        "rotation": {
+                          "type": "number",
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ]
+                        },
+                        "bold": {
+                          "type": "boolean"
+                        },
+                        "underline": {
+                          "type": "boolean"
+                        },
+                        "reverse": {
+                          "type": "boolean"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "maxWidth": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "thickness": {
+                          "type": "number"
+                        },
+                        "radius": {
+                          "type": "number"
+                        },
+                        "x1": {
+                          "type": "number"
+                        },
+                        "y1": {
+                          "type": "number"
+                        },
+                        "x2": {
+                          "type": "number"
+                        },
+                        "y2": {
+                          "type": "number"
+                        },
+                        "diameter": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "tsc",
+                      "zpl",
+                      "epl",
+                      "cpcl",
+                      "dpl",
+                      "sbpl",
+                      "escpos",
+                      "starprnt",
+                      "ipl"
+                    ],
+                    "default": "tsc",
+                    "description": "Printer language for preview. Default tsc. Example: tsc or zpl."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "svg",
+                      "png"
+                    ],
+                    "default": "svg",
+                    "description": "svg is for download or infinite scale."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "width",
+                  "elements"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "summary": "Usage",
+        "description": "Return this account's ChartQuery usage and credit balance. No body. Requires an API key.",
+        "operationId": "usage",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "packs": {
+                      "nullable": true
+                    },
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "end": {
+                          "type": "string"
+                        },
+                        "start": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "account": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "api_key": {
+                      "type": "object",
+                      "properties": {
+                        "alias": {
+                          "type": "string"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        },
+                        "quotas": {
+                          "type": "object",
+                          "properties": {
+                            "daily": {
+                              "nullable": true
+                            },
+                            "total": {
+                              "nullable": true
+                            },
+                            "weekly": {
+                              "nullable": true
+                            },
+                            "monthly": {
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "expires": {
+                          "nullable": true
+                        },
+                        "category": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "credits": {
+                      "type": "object",
+                      "properties": {
+                        "given": {
+                          "type": "integer"
+                        },
+                        "consumed": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        },
+                        "percent_used": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "remaining": {
+                      "type": "integer"
+                    },
+                    "rate_limit": {
+                      "type": "object",
+                      "properties": {
+                        "per_minute": {
+                          "nullable": true
+                        },
+                        "per_second": {
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "total_used": {
+                      "type": "integer"
+                    },
+                    "renewal_date": {
+                      "type": "string"
+                    },
+                    "subscription": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        },
+                        "remaining": {
+                          "type": "integer"
+                        },
+                        "percent_used": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "Account usage overview": {
+                    "value": {
+                      "packs": null,
+                      "period": {
+                        "end": "2026-04-25",
+                        "start": "2026-03-25"
+                      },
+                      "account": {
+                        "name": "Microsoft",
+                        "slug": "microsoft"
+                      },
+                      "api_key": {
+                        "alias": "my-api-key",
+                        "active": true,
+                        "quotas": {
+                          "daily": null,
+                          "total": null,
+                          "weekly": null,
+                          "monthly": null
+                        },
+                        "expires": null,
+                        "category": "development"
+                      },
+                      "credits": {
+                        "given": 0,
+                        "consumed": 0,
+                        "remaining": 0,
+                        "percent_used": 0
+                      },
+                      "remaining": 0,
+                      "rate_limit": {
+                        "per_minute": null,
+                        "per_second": null
+                      },
+                      "total_used": 15871,
+                      "renewal_date": "2026-04-25",
+                      "subscription": {
+                        "used": 15871,
+                        "total": 50,
+                        "remaining": 0,
+                        "percent_used": 31742
+                      }
+                    }
+                  },
+                  "Account with one-time packs": {
+                    "value": {
+                      "packs": {
+                        "used": 15200000,
+                        "count": 2,
+                        "items": [
+                          {
+                            "id": "cmhtn…",
+                            "used": 12500000,
+                            "title": "Ultimate",
+                            "total": 12500000,
+                            "exhausted": true,
+                            "remaining": 0,
+                            "percent_used": 100,
+                            "purchased_at": "2025-11-10"
+                          },
+                          {
+                            "id": "cmlc9…",
+                            "used": 2700000,
+                            "title": "Ultimate",
+                            "total": 12500000,
+                            "exhausted": false,
+                            "remaining": 9800000,
+                            "percent_used": 21.6,
+                            "purchased_at": "2026-02-07"
+                          }
+                        ],
+                        "total": 25000000,
+                        "current": {
+                          "id": "cmlc9…",
+                          "used": 2700000,
+                          "title": "Ultimate",
+                          "total": 12500000,
+                          "exhausted": false,
+                          "remaining": 9800000,
+                          "percent_used": 21.6,
+                          "purchased_at": "2026-02-07"
+                        },
+                        "remaining": 9800000,
+                        "percent_used": 60.8,
+                        "all_exhausted": false,
+                        "current_index": 2,
+                        "exhausted_count": 1
+                      },
+                      "period": {
+                        "end": "2026-10-01",
+                        "start": "2026-09-01"
+                      },
+                      "account": {
+                        "name": "Microsoft",
+                        "slug": "microsoft"
+                      },
+                      "api_key": {
+                        "alias": "my-api-key",
+                        "active": true,
+                        "quotas": {
+                          "daily": null,
+                          "total": null,
+                          "weekly": null,
+                          "monthly": null
+                        },
+                        "expires": null,
+                        "category": "development"
+                      },
+                      "credits": {
+                        "given": 0,
+                        "consumed": 0,
+                        "remaining": 0,
+                        "percent_used": 0
+                      },
+                      "remaining": 9800000,
+                      "rate_limit": {
+                        "per_minute": null,
+                        "per_second": null
+                      },
+                      "total_used": 15200000,
+                      "renewal_date": "2026-10-01",
+                      "subscription": {
+                        "used": 15200000,
+                        "total": 25000000,
+                        "remaining": 9800000,
+                        "percent_used": 60.8
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-safe-probe": true
+      }
+    },
+    "/v1/diagram/ai": {
+      "post": {
+        "summary": "Diagram AI (POST)",
+        "description": "Generate a diagram from a prompt. POST prompt (5-1000 chars). Optional diagram_type (mermaid, d2, plantuml, graphviz). Example: {\"prompt\":\"Flowchart: start, review, done\",\"diagram_type\":\"mermaid\",\"output_format\":\"png\"}\n\n**Credit cost:** 10 credits per call",
+        "operationId": "diagram-ai",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "description": "Describe the diagram in plain language (5-1000 chars). Example: Flowchart start, review, done."
+                  },
+                  "diagram_type": {
+                    "type": "string",
+                    "description": "Preferred diagram language. Optional. Example: mermaid, d2, plantuml, graphviz."
+                  },
+                  "output_format": {
+                    "type": "string",
+                    "enum": [
+                      "png",
+                      "svg",
+                      "jpeg",
+                      "pdf"
+                    ],
+                    "default": "png",
+                    "description": "POST field is output_format, not format."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/diagram/view/{id}": {
+      "get": {
+        "summary": "Diagram View",
+        "description": "View a previously saved diagram as an HTML page. Public, no API key required. Iframe-embeddable with inline SVG rendering.",
+        "operationId": "diagram-view",
+        "parameters": [
+          {
+            "name": "share",
+            "in": "query",
+            "required": false,
+            "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry with watermark. Paid plan: 6-month expiry, no branding.",
+            "schema": {
+              "type": "boolean",
+              "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry with watermark. Paid plan: 6-month expiry, no branding.",
+              "default": false
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The diagram ID returned in the X-Diagram-View-URL header when saving a diagram. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+            "schema": {
+              "type": "string",
+              "description": "The diagram ID returned in the X-Diagram-View-URL header when saving a diagram. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "HTML page (rendered diagram)": {
+                    "value": "<!DOCTYPE html><html><!-- rendered diagram image embedded in a responsive page --></html>"
+                  },
+                  "Not found (404)": {
+                    "value": {
+                      "error": "Diagram not found or expired."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/qrcode": {
+      "post": {
+        "summary": "QR Code (POST)",
+        "description": "Generate a QR code. POST data (URL, text, vCard, WiFi). Example: {\"data\":\"https://example.com\",\"format\":\"png\"}\n\n**Credit cost:** 3 credits per call",
+        "operationId": "qrcode",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Content to encode in the QR code: a URL, text, vCard or WiFi string. Required."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "svg",
+                      "png"
+                    ],
+                    "default": "svg",
+                    "description": "svg is for download or infinite scale."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  },
+                  "size": {
+                    "type": "number",
+                    "description": "Output size. Default 200 when unit is px."
+                  },
+                  "ec_level": {
+                    "type": "string",
+                    "enum": [
+                      "L",
+                      "M",
+                      "Q",
+                      "H"
+                    ],
+                    "default": "M",
+                    "description": "Error correction. Use H with a logo."
+                  },
+                  "version": {
+                    "type": "number",
+                    "description": "QR version 1-40. Omit for auto."
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "numeric",
+                      "alphanumeric",
+                      "byte",
+                      "auto"
+                    ],
+                    "default": "auto",
+                    "description": "Encoding mode. Default auto."
+                  },
+                  "mask": {
+                    "type": "number",
+                    "description": "Mask pattern 0-7. Omit for auto."
+                  },
+                  "color": {
+                    "type": "object",
+                    "description": "Module color: hex string or { type, rotation, stops } gradient."
+                  },
+                  "background": {
+                    "type": "object",
+                    "description": "Background color or gradient."
+                  },
+                  "margin": {
+                    "type": "number",
+                    "description": "Quiet zone in modules."
+                  },
+                  "dot_type": {
+                    "type": "string",
+                    "enum": [
+                      "square",
+                      "rounded",
+                      "dots",
+                      "diamond",
+                      "classy",
+                      "classy-rounded",
+                      "extra-rounded",
+                      "vertical-line",
+                      "horizontal-line",
+                      "small-square",
+                      "tiny-square"
+                    ],
+                    "default": "square",
+                    "description": "Module shape. Default square."
+                  },
+                  "dot_size": {
+                    "type": "number",
+                    "description": "Module size ratio, 0.1-1."
+                  },
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "square",
+                      "circle"
+                    ],
+                    "default": "square",
+                    "description": "Overall QR shape. Default square."
+                  },
+                  "corners": {
+                    "type": "object",
+                    "properties": {
+                      "top_left": {
+                        "type": "object"
+                      },
+                      "top_right": {
+                        "type": "object"
+                      },
+                      "bottom_left": {
+                        "type": "object"
+                      }
+                    },
+                    "description": "Corner styles: top_left, top_right, bottom_left."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "px",
+                      "mm",
+                      "in",
+                      "cm"
+                    ],
+                    "default": "px",
+                    "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+                  },
+                  "xml_declaration": {
+                    "type": "boolean",
+                    "description": "Prepend an XML declaration to SVG output.",
+                    "default": false
+                  },
+                  "aria_label": {
+                    "type": "string",
+                    "description": "SVG aria-label."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "SVG title."
+                  },
+                  "desc": {
+                    "type": "string",
+                    "description": "SVG description."
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/barcode": {
+      "post": {
+        "summary": "Barcode (POST)",
+        "description": "Generate a barcode. POST data. Default type is code128. Example: {\"data\":\"ORDER-1042\",\"type\":\"code128\",\"format\":\"png\"}\n\n**Credit cost:** 3 credits per call",
+        "operationId": "barcode",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Value to encode in the barcode, for example ORDER-1042. Required."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "code128",
+                      "code39",
+                      "code39ext",
+                      "code93",
+                      "code93ext",
+                      "ean13",
+                      "ean8",
+                      "ean5",
+                      "ean2",
+                      "upca",
+                      "upce",
+                      "itf",
+                      "itf14",
+                      "codabar",
+                      "msi",
+                      "pharmacode",
+                      "code11",
+                      "gs1-128",
+                      "gs1-databar",
+                      "gs1-databar-limited",
+                      "gs1-databar-expanded",
+                      "identcode",
+                      "leitcode",
+                      "postnet",
+                      "planet",
+                      "plessey"
+                    ],
+                    "default": "code128",
+                    "description": "Barcode format. Default code128. Example: code128 or ean13."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "svg",
+                      "png"
+                    ],
+                    "default": "svg",
+                    "description": "svg is for download or infinite scale."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Label height in the same unit. Example: 30 for 30mm. Omit for receipt / continuous mode."
+                  },
+                  "bar_width": {
+                    "type": "number",
+                    "description": "Module width multiplier."
+                  },
+                  "color": {
+                    "type": "string",
+                    "description": "Bar color."
+                  },
+                  "background": {
+                    "type": "string",
+                    "description": "Background color."
+                  },
+                  "show_text": {
+                    "type": "boolean",
+                    "description": "Show human-readable text.",
+                    "default": false
+                  },
+                  "text_position": {
+                    "type": "string",
+                    "enum": [
+                      "bottom",
+                      "top"
+                    ],
+                    "default": "bottom",
+                    "description": "Text position. Default bottom."
+                  },
+                  "font_size": {
+                    "type": "number",
+                    "description": "Text label font size."
+                  },
+                  "font_family": {
+                    "type": "string",
+                    "description": "Text label font family."
+                  },
+                  "margin": {
+                    "type": "number",
+                    "description": "Uniform margin. Overridden by per-side margins."
+                  },
+                  "margin_top": {
+                    "type": "number",
+                    "description": "Top margin."
+                  },
+                  "margin_bottom": {
+                    "type": "number",
+                    "description": "Bottom margin."
+                  },
+                  "margin_left": {
+                    "type": "number",
+                    "description": "Left margin."
+                  },
+                  "margin_right": {
+                    "type": "number",
+                    "description": "Right margin."
+                  },
+                  "text_align": {
+                    "type": "string",
+                    "enum": [
+                      "center",
+                      "left",
+                      "right"
+                    ],
+                    "default": "center",
+                    "description": "Text alignment. Default center."
+                  },
+                  "rotation": {
+                    "type": "number",
+                    "enum": [
+                      0,
+                      90,
+                      180,
+                      270
+                    ],
+                    "description": "Rotation in degrees."
+                  },
+                  "bearer_bars": {
+                    "type": "boolean",
+                    "description": "Add bearer bars. Required for ITF-14.",
+                    "default": false
+                  },
+                  "bar_gap": {
+                    "type": "number",
+                    "description": "Extra spacing between bars."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "px",
+                      "mm",
+                      "in",
+                      "cm"
+                    ],
+                    "default": "px",
+                    "description": "Measurement unit for width and height. Default mm. Use mm unless you are working in printer dots."
+                  },
+                  "aria_label": {
+                    "type": "string",
+                    "description": "SVG aria-label."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "SVG title."
+                  },
+                  "desc": {
+                    "type": "string",
+                    "description": "SVG description."
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/chart/view/{id}": {
+      "get": {
+        "summary": "Chart View",
+        "description": "View a previously saved chart as an interactive HTML page. Public, no API key required. Iframe-embeddable.",
+        "operationId": "chart-view",
+        "parameters": [
+          {
+            "name": "share",
+            "in": "query",
+            "required": false,
+            "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry with watermark. Paid plan: 6-month expiry, no branding.",
+            "schema": {
+              "type": "boolean",
+              "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry with watermark. Paid plan: 6-month expiry, no branding.",
+              "default": false
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The chart ID returned in the X-Chart-View-URL header when saving a chart. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+            "schema": {
+              "type": "string",
+              "description": "The chart ID returned in the X-Chart-View-URL header when saving a chart. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "HTML page (interactive chart)": {
+                    "value": "<!DOCTYPE html><html><!-- interactive chart canvas, responsive, tooltip-enabled --></html>"
+                  },
+                  "Not found (404)": {
+                    "value": {
+                      "error": "Chart not found or expired."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/diagram/render/{id}": {
+      "get": {
+        "summary": "Diagram Render",
+        "description": "Render a previously saved diagram by ID. Public, no API key required. Supports ?format= and ?query= overrides.",
+        "operationId": "diagram-render",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Override output format.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "svg",
+                "png",
+                "jpeg",
+                "pdf"
+              ],
+              "default": "svg",
+              "description": "Override output format."
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Override the diagram source code (URL-encoded).",
+            "schema": {
+              "type": "string",
+              "description": "Override the diagram source code (URL-encoded)."
+            }
+          },
+          {
+            "name": "share",
+            "in": "query",
+            "required": false,
+            "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry with watermark. Paid plan: 6-month expiry, no branding.",
+            "schema": {
+              "type": "boolean",
+              "description": "Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry with watermark. Paid plan: 6-month expiry, no branding.",
+              "default": false
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The diagram ID returned in the X-Diagram-Render-URL header when saving a diagram. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+            "schema": {
+              "type": "string",
+              "description": "The diagram ID returned in the X-Diagram-Render-URL header when saving a diagram. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/chart/render/{id}": {
+      "get": {
+        "summary": "Chart Render",
+        "description": "Render a previously saved chart by ID. Public, no API key required. Supports URL overrides for templates (?data1=, ?labels=, ?title=…).",
+        "operationId": "chart-render",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "description": "Override the chart title.",
+            "schema": {
+              "type": "string",
+              "description": "Override the chart title."
+            }
+          },
+          {
+            "name": "labels",
+            "in": "query",
+            "required": false,
+            "description": "Override X-axis labels. Comma-separated.",
+            "schema": {
+              "type": "string",
+              "description": "Override X-axis labels. Comma-separated."
+            }
+          },
+          {
+            "name": "data1",
+            "in": "query",
+            "required": false,
+            "description": "Override first dataset values. Comma-separated numbers. Use data2, data3… for additional datasets.",
+            "schema": {
+              "type": "string",
+              "description": "Override first dataset values. Comma-separated numbers. Use data2, data3… for additional datasets."
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "description": "Override output width in pixels (50–4000).",
+            "schema": {
+              "type": "string",
+              "description": "Override output width in pixels (50–4000)."
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "description": "Override output height in pixels (50–4000).",
+            "schema": {
+              "type": "string",
+              "description": "Override output height in pixels (50–4000)."
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Override output format.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg"
+              ],
+              "default": "png",
+              "description": "Override output format."
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The chart ID returned in the X-Chart-Render-URL header when saving a chart. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.",
+            "schema": {
+              "type": "string",
+              "description": "The chart ID returned in the X-Chart-Render-URL header when saving a chart. Format: cq-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/chart/ai": {
+      "post": {
+        "summary": "Chart AI (POST)",
+        "description": "Generate a chart from a prompt. POST prompt (5-1000 chars). Optional raw_data and title. Example: {\"prompt\":\"Bar chart of Q1 revenue: Jan 12, Feb 15, Mar 9\",\"format\":\"png\"}\n\n**Credit cost:** 10 credits per call",
+        "operationId": "chart-ai",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "description": "Describe the chart in plain language (5-1000 chars). Example: Bar chart of Q1 revenue: Jan 12, Feb 15, Mar 9."
+                  },
+                  "labels": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Structured X-axis labels. Used as-is by the model."
+                  },
+                  "datasets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "array"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "fill": {},
+                        "tension": {
+                          "type": "number"
+                        },
+                        "stepped": {},
+                        "borderDash": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "backgroundColor": {},
+                        "borderColor": {},
+                        "borderWidth": {},
+                        "pointRadius": {},
+                        "pointStyle": {
+                          "type": "string"
+                        },
+                        "pointBackgroundColor": {},
+                        "pointBorderColor": {},
+                        "yAxisID": {
+                          "type": "string"
+                        },
+                        "xAxisID": {
+                          "type": "string"
+                        },
+                        "stack": {
+                          "type": "string"
+                        },
+                        "order": {
+                          "type": "number"
+                        },
+                        "hidden": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "description": "Structured Chart.js datasets. Used as-is by the model."
+                  },
+                  "raw_data": {
+                    "type": "object",
+                    "description": "Unstructured data: string (max 10000), array (max 500), or object."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Override the generated title."
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "description": "Override the generated subtitle."
+                  },
+                  "legend": {
+                    "type": "string",
+                    "enum": [
+                      "top",
+                      "bottom",
+                      "left",
+                      "right",
+                      "chartArea",
+                      "false"
+                    ],
+                    "default": "top",
+                    "description": "Legend position, or false to hide."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "png",
+                      "svg"
+                    ],
+                    "default": "png",
+                    "description": "svg is for download or infinite scale."
+                  },
+                  "width": {
+                    "type": "number",
+                    "description": "Output width in pixels, 50-4000."
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Output height in pixels, 50-4000."
+                  },
+                  "background": {
+                    "type": "string",
+                    "description": "Background color."
+                  },
+                  "device_pixel_ratio": {
+                    "type": "number",
+                    "description": "Device pixel ratio, 0.5-4."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/diagram": {
+      "post": {
+        "summary": "Diagram (POST)",
+        "description": "Render a diagram. POST diagram_type and diagram_source. Do not send type, query, or format. Example: {\"diagram_type\":\"mermaid\",\"diagram_source\":\"graph TD; Start-->Review-->Done\",\"output_format\":\"png\"}\n\n**Credit cost:** 5 credits per call",
+        "operationId": "diagram-create",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "diagram_type": {
+                    "type": "string",
+                    "enum": [
+                      "blockdiag",
+                      "bpmn",
+                      "bytefield",
+                      "seqdiag",
+                      "actdiag",
+                      "nwdiag",
+                      "packetdiag",
+                      "rackdiag",
+                      "c4plantuml",
+                      "d2",
+                      "dbml",
+                      "ditaa",
+                      "erd",
+                      "excalidraw",
+                      "graphviz",
+                      "mermaid",
+                      "nomnoml",
+                      "pikchr",
+                      "plantuml",
+                      "structurizr",
+                      "svgbob",
+                      "symbolator",
+                      "tikz",
+                      "umlet",
+                      "vega",
+                      "vegalite",
+                      "wavedrom",
+                      "wireviz"
+                    ],
+                    "default": "blockdiag",
+                    "description": "Diagram language. POST field is diagram_type, not type. Example: mermaid."
+                  },
+                  "diagram_source": {
+                    "type": "string",
+                    "description": "Diagram source code. POST field is diagram_source, not query. Example: graph TD; A-->B"
+                  },
+                  "output_format": {
+                    "type": "string",
+                    "enum": [
+                      "png",
+                      "svg",
+                      "jpeg",
+                      "pdf"
+                    ],
+                    "default": "svg",
+                    "description": "POST field is output_format, not format."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "diagram_type",
+                  "diagram_source"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG /JPEG/PDF). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/chart": {
+      "post": {
+        "summary": "Chart (POST)",
+        "description": "Render a Chart.js image. POST type and data with datasets. Do not wrap the config in query. Example: {\"type\":\"bar\",\"title\":\"Q1 revenue\",\"format\":\"png\",\"data\":{\"labels\":[\"Jan\",\"Feb\",\"Mar\"],\"datasets\":[{\"label\":\"Revenue\",\"data\":[12,15,9]}]}}\n\n**Credit cost:** 5 credits per call",
+        "operationId": "chart-create",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/fields"
+          },
+          {
+            "$ref": "#/components/parameters/is_async"
+          },
+          {
+            "$ref": "#/components/parameters/soft_fail"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "area",
+                      "bar",
+                      "bubble",
+                      "doughnut",
+                      "pie",
+                      "line",
+                      "mixed",
+                      "polarArea",
+                      "radar",
+                      "scatter"
+                    ],
+                    "default": "area",
+                    "description": "Chart.js type. Required. Example: bar, line, pie. This is not a diagram type."
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "datasets"
+                    ],
+                    "properties": {
+                      "labels": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "datasets": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "data"
+                          ],
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "data": {
+                              "type": "array"
+                            },
+                            "type": {
+                              "type": "string"
+                            },
+                            "fill": {},
+                            "tension": {
+                              "type": "number"
+                            },
+                            "stepped": {},
+                            "borderDash": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            },
+                            "backgroundColor": {},
+                            "borderColor": {},
+                            "borderWidth": {},
+                            "pointRadius": {},
+                            "pointStyle": {
+                              "type": "string"
+                            },
+                            "pointBackgroundColor": {},
+                            "pointBorderColor": {},
+                            "yAxisID": {
+                              "type": "string"
+                            },
+                            "xAxisID": {
+                              "type": "string"
+                            },
+                            "stack": {
+                              "type": "string"
+                            },
+                            "order": {
+                              "type": "number"
+                            },
+                            "hidden": {
+                              "type": "boolean"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": "Chart.js data. Required. Must include datasets (array of {label, data}). Optional labels."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Chart title."
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "description": "Chart subtitle."
+                  },
+                  "legend": {
+                    "type": "string",
+                    "enum": [
+                      "top",
+                      "bottom",
+                      "left",
+                      "right",
+                      "chartArea",
+                      "false"
+                    ],
+                    "default": "top",
+                    "description": "Legend position, or false to hide."
+                  },
+                  "scales": {
+                    "type": "object",
+                    "description": "Chart.js scales keyed by axis id (y, y2, x, …)."
+                  },
+                  "options": {
+                    "type": "object",
+                    "description": "Raw Chart.js options. Merged on top of defaults."
+                  },
+                  "width": {
+                    "type": "number",
+                    "description": "Output width in pixels, 50-4000."
+                  },
+                  "height": {
+                    "type": "number",
+                    "description": "Output height in pixels, 50-4000."
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "png",
+                      "svg"
+                    ],
+                    "default": "png",
+                    "description": "svg is for download or infinite scale."
+                  },
+                  "background": {
+                    "type": "string",
+                    "description": "Background color."
+                  },
+                  "device_pixel_ratio": {
+                    "type": "number",
+                    "description": "Device pixel ratio, 0.5-4."
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "Chart.js v4 version pin. Alias on GET: v."
+                  },
+                  "share": {
+                    "type": "boolean",
+                    "description": "If true, persist the result and return share URLs instead of an image. Leave false to get the image.",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "type",
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rendered image (PNG/SVG). With share=true the body is JSON {id, view_url, embed_url, render_url, expires_in}.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-mutation": false
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "summary": "Jobs",
+        "description": "Poll the status, progress (0–100) and result of a job started with `is_async=true`. Polling is free. Poll until `status` is terminal: `CompletedJob`, `Error`, `NotFound` or `BadRequest`.",
+        "operationId": "jobs-id",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The `job_id` returned by an endpoint called with `is_async=true`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job status, with the result once `status` is `CompletedJob`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "Queued",
+                        "Running",
+                        "CompletedJob",
+                        "Error",
+                        "NotFound",
+                        "BadRequest"
+                      ]
+                    },
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "started_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "completed_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "duration_ms": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "args": {
+                      "type": "object"
+                    },
+                    "result": {},
+                    "progress": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request — missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Bad Request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized — the API key is missing, invalid, inactive, or expired, or a rate limit was exceeded (`Rate limit exceeded…` message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidKey": {
+                    "value": {
+                      "error": "Invalid API Key"
+                    }
+                  },
+                  "planRateLimit": {
+                    "value": {
+                      "error": "Rate limit exceeded: You've exceeded the per second rate limit on your subscription"
+                    }
+                  },
+                  "keyQuota": {
+                    "value": {
+                      "error": "Rate limit exceeded for the API key: quota monthly"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required — your subscription or credit balance is insufficient.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Payment required"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found — no job with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Job or content not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error — something went wrong on our side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Internal Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "fields": {
+        "name": "fields",
+        "in": "query",
+        "required": false,
+        "description": "Comma-separated list of response fields to return, with dot notation for nested fields (e.g. `name,location.city`).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "is_async": {
+        "name": "is_async",
+        "in": "query",
+        "required": false,
+        "description": "Run the request as a background job: the API answers `202` with a `job_id` to poll on `GET /v1/jobs/{id}`.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "soft_fail": {
+        "name": "soft_fail",
+        "in": "query",
+        "required": false,
+        "description": "Return HTTP 200 even when the request fails; the error is in the `error` field of the body.",
+        "schema": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Human-readable error message."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Your API key. Include it in the x-api-key header for every request."
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "category": "developer-tools",
+  "x-learn": {
+    "entity_lookup_seeds": {
+      "chart_type": [
+        {
+          "canonical": "bar",
+          "aliases": [
+            "bar chart",
+            "column chart",
+            "histogram"
+          ]
+        },
+        {
+          "canonical": "line",
+          "aliases": [
+            "line chart",
+            "trend",
+            "time series"
+          ]
+        },
+        {
+          "canonical": "pie",
+          "aliases": [
+            "pie chart"
+          ]
+        },
+        {
+          "canonical": "doughnut",
+          "aliases": [
+            "donut",
+            "donut chart",
+            "ring chart"
+          ]
+        },
+        {
+          "canonical": "area",
+          "aliases": [
+            "area chart"
+          ]
+        },
+        {
+          "canonical": "scatter",
+          "aliases": [
+            "scatter plot",
+            "xy plot"
+          ]
+        },
+        {
+          "canonical": "radar",
+          "aliases": [
+            "spider chart"
+          ]
+        },
+        {
+          "canonical": "polarArea",
+          "aliases": [
+            "polar area",
+            "polar chart"
+          ]
+        }
+      ],
+      "diagram_type": [
+        {
+          "canonical": "mermaid",
+          "aliases": [
+            "mmd",
+            "flowchart",
+            "sequence diagram"
+          ]
+        },
+        {
+          "canonical": "d2",
+          "aliases": [
+            "terrastruct"
+          ]
+        },
+        {
+          "canonical": "plantuml",
+          "aliases": [
+            "puml",
+            "uml"
+          ]
+        },
+        {
+          "canonical": "graphviz",
+          "aliases": [
+            "dot",
+            "gv"
+          ]
+        },
+        {
+          "canonical": "dbml",
+          "aliases": [
+            "database diagram",
+            "er diagram"
+          ]
+        }
+      ],
+      "barcode_type": [
+        {
+          "canonical": "code128",
+          "aliases": [
+            "code 128",
+            "c128"
+          ]
+        },
+        {
+          "canonical": "ean13",
+          "aliases": [
+            "ean-13",
+            "ean"
+          ]
+        },
+        {
+          "canonical": "upca",
+          "aliases": [
+            "upc",
+            "upc-a"
+          ]
+        },
+        {
+          "canonical": "itf14",
+          "aliases": [
+            "itf-14",
+            "case code"
+          ]
+        },
+        {
+          "canonical": "gs1-128",
+          "aliases": [
+            "ucc-128",
+            "ean-128"
+          ]
+        }
+      ],
+      "label_language": [
+        {
+          "canonical": "zpl",
+          "aliases": [
+            "zebra",
+            "zpl ii"
+          ]
+        },
+        {
+          "canonical": "tsc",
+          "aliases": [
+            "tspl",
+            "tspl2"
+          ]
+        },
+        {
+          "canonical": "epl",
+          "aliases": [
+            "eltron",
+            "epl2"
+          ]
+        },
+        {
+          "canonical": "escpos",
+          "aliases": [
+            "esc/pos",
+            "receipt printer"
+          ]
+        }
+      ]
+    },
+    "synonyms": {
+      "qr": "qrcode",
+      "qr code": "qrcode",
+      "bar code": "barcode"
+    }
+  }
+}

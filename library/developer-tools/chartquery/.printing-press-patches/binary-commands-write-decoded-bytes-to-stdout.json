@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "id": "binary-commands-write-decoded-bytes-to-stdout",
+  "applied_at": "2026-12-21",
+  "base_run_id": "20261209-125942-b08b80e5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Binary-response commands decode the client's base64 envelope before writing to stdout, so `> chart.png` saves the image; a webhook/spacefast capture buffer still receives the envelope.",
+  "reason": "The client wraps image answers in a JSON envelope; writing it unchanged made redirected PNG/SVG files unopenable even though the error text recommends redirecting stdout.",
+  "files": [
+    "internal/cli/deliver.go",
+    "internal/cli/chart_render.go",
+    "internal/cli/chart_create.go",
+    "internal/cli/chart_ai.go",
+    "internal/cli/promoted_qrcode.go",
+    "internal/cli/promoted_barcode.go",
+    "internal/cli/diagram_create.go",
+    "internal/cli/diagram_ai.go",
+    "internal/cli/diagram_render.go",
+    "internal/cli/label_preview.go",
+    "internal/cli/label_render.go",
+    "internal/cli/binary_stdout_test.go"
+  ],
+  "validated_outcome": "TestBinaryCommandsWriteRawBytesToRedirectedStdout, TestWriteBinaryStdoutKeepsEnvelopeForCapturedSinks"
+}

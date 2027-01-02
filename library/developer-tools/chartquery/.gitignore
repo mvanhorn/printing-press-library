@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/chartquery-pp-cli
+/chartquery-pp-cli.exe
+/chartquery-pp-mcp
+/chartquery-pp-mcp.exe
+/bin/
+/build/
+/dist/
