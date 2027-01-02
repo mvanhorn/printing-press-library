@@ -2572,9 +2572,9 @@
       "path": "library/other/ars-sicilia",
       "release": {
         "cli_name": "ars-sicilia-pp-cli",
-        "version": "2026.12.4",
-        "released_at": "2026-12-31T09:50:53Z",
-        "source_commit": "c5af682770622e2dc10c196b884ce3fb0a72bdc4"
+        "version": "2027.1.1",
+        "released_at": "2027-01-02T09:51:40Z",
+        "source_commit": "e1383a21a6f557505ff51a4122f48b93d556c926"
       },
       "printer": "aborruso",
       "printer_name": "aborruso",
