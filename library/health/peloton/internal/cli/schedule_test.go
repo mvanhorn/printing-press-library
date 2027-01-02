@@ -4,6 +4,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -29,6 +30,7 @@ type fakeCalendar struct {
 	t                 *testing.T
 	mu                sync.Mutex
 	addDelay          time.Duration
+	onAdd             func()
 	items             []map[string]any
 	adds, removes     int
 	lists             int
@@ -66,6 +68,9 @@ func (f *fakeCalendar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.t.Errorf("request body: %v", err)
 	}
 	if body.OperationName == "AddClassToSchedule" {
+		if f.onAdd != nil {
+			f.onAdd()
+		}
 		time.Sleep(f.addDelay)
 	}
 	f.mu.Lock()
@@ -79,6 +84,10 @@ func (f *fakeCalendar) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		items := []map[string]any{}
 		for _, item := range f.items {
+			// Like Peloton, return only what falls inside the requested window.
+			if at, ok := item["scheduledStartTime"].(string); ok && (at < body.Variables["startTime"] || at > body.Variables["endTime"]) {
+				continue
+			}
 			if f.hideAddedFromList && strings.HasPrefix(fmt.Sprint(item["id"]), "bmV3") {
 				continue
 			}
@@ -358,6 +367,7 @@ func TestScheduleRemove(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantField(t, got, "status", "not_scheduled")
+	wantField(t, got, "verified", false)
 	if f.removes != 1 {
 		t.Errorf("removes = %d", f.removes)
 	}
@@ -483,5 +493,49 @@ func TestScheduleAddGivesUpWhenAnotherAddHoldsTheLock(t *testing.T) {
 	release()
 	if _, err := runSchedule(t, "add", testRide, "--at", "2030-01-07T11:00:00Z"); err != nil {
 		t.Fatalf("after release: %v", err)
+	}
+}
+
+func TestScheduleRemoveOnlyClaimsTheDatesItChecked(t *testing.T) {
+	f := startFakeCalendar(t, calendarItem("YQ==", testRide, testSlot.Add(60*24*time.Hour), 30))
+	got, err := runSchedule(t, "remove", "YQ==")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantField(t, got, "status", "not_scheduled")
+	wantField(t, got, "verified", false)
+	if f.removes != 0 || len(f.items) != 1 {
+		t.Fatalf("removes = %d, items = %v", f.removes, f.items)
+	}
+	got, err = runSchedule(t, "remove", "YQ==", "--from", "2030-03-01T00:00:00Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantField(t, got, "status", "removed")
+	wantField(t, got, "verified", true)
+	if len(f.items) != 0 {
+		t.Fatalf("still on the calendar: %v", f.items)
+	}
+}
+
+// A caller that gives up mid-write must not stop the write being confirmed, and
+// one that gives up earlier must not cause a write.
+func TestScheduleAddAfterCancellation(t *testing.T) {
+	f := startFakeCalendar(t)
+	g, _ := newScheduleGateway(nil)
+	ctx, cancel := context.WithCancel(t.Context())
+	f.addDelay, f.onAdd = 50*time.Millisecond, cancel
+	got, err := addToSchedule(ctx, g, testRide, testSlot, false)
+	if err != nil || got.Status != "scheduled" || !got.Verified {
+		t.Fatalf("canceled during the write: %+v, %v", got, err)
+	}
+	if _, err := addToSchedule(ctx, g, otherRide, testSlot, false); err == nil {
+		t.Fatal("a caller that had already canceled got no error")
+	}
+	if _, err := startWrite(ctx); err == nil {
+		t.Fatal("startWrite let a canceled caller write")
+	}
+	if f.adds != 1 {
+		t.Fatalf("adds = %d, want 1", f.adds)
 	}
 }

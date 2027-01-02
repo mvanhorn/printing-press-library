@@ -263,7 +263,7 @@ List, add and remove classes on your Peloton calendar. `list` always works. `add
 
 - **`peloton-pp-cli schedule list`** - List scheduled classes, next 14 days by default. Times are UTC.
 - **`peloton-pp-cli schedule add <ride_id> --at <time>`** - Add an on-demand class at a time with a UTC offset, then confirm it on the calendar. An exact duplicate is reported as `already_scheduled` unless `--allow-duplicate` is passed.
-- **`peloton-pp-cli schedule remove <scheduled_id>`** - Remove a class by its `scheduled_id`, then confirm it is gone.
+- **`peloton-pp-cli schedule remove <scheduled_id>`** - Remove a class by its `scheduled_id`, then confirm it is gone. If a booking is not found, `remove` returns `not_scheduled` with `verified: false`, because it searched only yesterday through 30 days from now. For other dates, pass `--from` with a time shortly before the booking.
 
 Peloton accepts some starts later than its app shows (the iOS app lists today plus 13 days; others may differ), so a later add carries a note. Much later starts are refused, sometimes as an "ineligible class type"; try an earlier start before ruling the class out. Give the time in the user's own UTC offset, because "today" is worked out from it.
 

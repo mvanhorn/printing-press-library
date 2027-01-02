@@ -8,8 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/signal"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/mvanhorn/printing-press-library/library/health/peloton/internal/cliutil"
@@ -160,7 +162,9 @@ func newScheduleAddCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			farAhead := beyondAppDays(start)
-			result, err := addToSchedule(cmd.Context(), g, rideID, start, allowDuplicate)
+			ctx, stop := interruptible(cmd.Context())
+			defer stop()
+			result, err := addToSchedule(ctx, g, rideID, start, allowDuplicate)
 			if err != nil {
 				return explainFarRefusal(err, farAhead)
 			}
@@ -177,10 +181,11 @@ func newScheduleAddCmd(flags *rootFlags) *cobra.Command {
 }
 
 func newScheduleRemoveCmd(flags *rootFlags) *cobra.Command {
-	return &cobra.Command{
+	var from string
+	cmd := &cobra.Command{
 		Use:         "remove <scheduled_id>",
 		Short:       "Remove a class from your Peloton calendar.",
-		Long:        "Remove one class from your Peloton calendar by the scheduled_id that schedule list or schedule add returned, then read the calendar back to confirm it. This changes your Peloton account. If it is not on the calendar, nothing is changed and status is not_scheduled. Needs " + ScheduleWritesEnvVar + "=1.",
+		Long:        "Remove one class from your Peloton calendar by the scheduled_id that schedule list or schedule add returned, then read the calendar back to confirm it. This changes your Peloton account. It looks from yesterday through 30 days from now; for a booking on other dates, pass --from with a time shortly before it to search the 31 days after that. If it is not found in those dates, nothing is changed, status is not_scheduled and verified is false. Needs " + ScheduleWritesEnvVar + "=1.",
 		Example:     "  peloton-pp-cli schedule remove <scheduled_id> --json",
 		Args:        cobra.ExactArgs(1),
 		Annotations: scheduleWriteAnnotations(),
@@ -189,6 +194,13 @@ func newScheduleRemoveCmd(flags *rootFlags) *cobra.Command {
 			if !scheduledIDPattern.MatchString(id) || rideIDPattern.MatchString(id) {
 				return usageErr(errors.New("scheduled_id must be the scheduled_id from schedule list, not a class id"))
 			}
+			windowStart := scheduleNow().Add(-24 * time.Hour)
+			if from != "" {
+				var err error
+				if windowStart, err = parseScheduleTime("--from", from); err != nil {
+					return err
+				}
+			}
 			if preview := schedulePreview(flags, "remove", map[string]any{"scheduled_id": id}); preview != nil {
 				return printSchedule(cmd, flags, preview)
 			}
@@ -196,13 +208,36 @@ func newScheduleRemoveCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			result, err := removeFromSchedule(cmd.Context(), g, id)
+			ctx, stop := interruptible(cmd.Context())
+			defer stop()
+			result, err := removeFromSchedule(ctx, g, id, windowStart)
 			if err != nil {
 				return err
 			}
 			return printSchedule(cmd, flags, result)
 		},
 	}
+	cmd.Flags().StringVar(&from, "from", "", "Start of the 31 days to search, RFC 3339 with a UTC offset (default: yesterday).")
+	return cmd
+}
+
+// interruptible cancels on an interrupt instead of dying, which lets a write
+// that is already on its way be confirmed while the add lock is still held.
+func interruptible(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+}
+
+// startWrite is the point of no return: a caller that has already canceled gets
+// no write, and one that cancels later cannot interrupt it. The HTTP client's
+// own timeout still bounds the request.
+func startWrite(ctx context.Context) (context.Context, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, apiErr(fmt.Errorf("canceled before anything was sent, so the calendar is unchanged: %w", err))
+	}
+	return context.WithoutCancel(ctx), nil
 }
 
 // scheduleWriteAnnotations hides the write commands from the MCP tool list until
@@ -210,7 +245,7 @@ func newScheduleRemoveCmd(flags *rootFlags) *cobra.Command {
 // must be set when the MCP server starts.
 func scheduleWriteAnnotations() map[string]string {
 	if ScheduleWritesEnabled() {
-		return nil
+		return map[string]string{"mcp:finish-on-cancel": "true"}
 	}
 	return map[string]string{"mcp:hidden": "true"}
 }
@@ -284,6 +319,10 @@ func addToSchedule(ctx context.Context, g *scheduleGateway, rideID string, start
 		}
 	}
 
+	ctx, err = startWrite(ctx)
+	if err != nil {
+		return nil, err
+	}
 	id, writeErr := g.add(ctx, rideID, start)
 	var unclear *scheduleUnclear
 	if writeErr != nil && !errors.As(writeErr, &unclear) {
@@ -313,22 +352,27 @@ func addToSchedule(ctx context.Context, g *scheduleGateway, rideID string, start
 	return describeAdd("scheduled", true, *found, after, nil), nil
 }
 
-func removeFromSchedule(ctx context.Context, g *scheduleGateway, id string) (*scheduleRemoveResult, error) {
-	from, to := scheduleWindow(scheduleNow())
+func removeFromSchedule(ctx context.Context, g *scheduleGateway, id string, from time.Time) (*scheduleRemoveResult, error) {
+	to := from.Add(scheduleMaxDays * 24 * time.Hour)
 	before, err := g.list(ctx, from, to)
 	if err != nil {
 		return nil, fmt.Errorf("nothing was removed; the calendar could not be checked first: %w", err)
 	}
-	result := &scheduleRemoveResult{Status: "not_scheduled", Verified: true, ScheduledID: id}
+	result := &scheduleRemoveResult{Status: "not_scheduled", ScheduledID: id}
 	match := func(item wireScheduledClass) bool { return item.ID == id }
 	target := findScheduled(before, match)
 	if target == nil {
-		result.Notes = []string{fmt.Sprintf("No class with this scheduled_id is on the calendar between %s and %s.", gatewayTime(from), gatewayTime(to))}
+		result.Notes = []string{fmt.Sprintf("No class with this scheduled_id is on the calendar between %s and %s. Other dates were not checked; use --from to search them.", gatewayTime(from), gatewayTime(to))}
 		return result, nil
 	}
 	item := scheduleItemFrom(*target)
 	result.Item = &item
 
+	ctx, err = startWrite(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result.Verified = true
 	writeErr := g.remove(ctx, id)
 	var unclear *scheduleUnclear
 	if writeErr != nil && !errors.As(writeErr, &unclear) {

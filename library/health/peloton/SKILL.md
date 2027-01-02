@@ -88,7 +88,7 @@ Do not activate this CLI for requests that require creating, updating, deleting,
 
 - `peloton-pp-cli schedule list` — List scheduled classes (next 14 days by default; `--from`, `--days` up to 31). Times are UTC.
 - `peloton-pp-cli schedule add <ride_id> --at <time>` — Add an on-demand class, then read the calendar back to confirm. The time needs a UTC offset. An exact duplicate returns `already_scheduled` and adds nothing unless `--allow-duplicate` is passed; overlaps are reported, not refused.
-- `peloton-pp-cli schedule remove <scheduled_id>` — Remove a class by the `scheduled_id` from `schedule list` or `schedule add`.
+- `peloton-pp-cli schedule remove <scheduled_id>` — Remove a class by the `scheduled_id` from `schedule list` or `schedule add`. If a booking is not found, `remove` returns `not_scheduled` with `verified: false`, because it searched only yesterday through 30 days from now. For other dates, pass `--from` with a time shortly before the booking.
 
 To move a class, add the new slot, check `verified` is `true`, then remove the old one.
 
