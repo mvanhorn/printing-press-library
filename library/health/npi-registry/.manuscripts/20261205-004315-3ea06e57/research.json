@@ -1,0 +1,220 @@
+{
+  "api_name": "npi-registry",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "ropensci/npi",
+      "url": "https://github.com/ropensci/npi",
+      "language": "R",
+      "install_method": "",
+      "stars": 38,
+      "last_updated": "",
+      "command_count": 4,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "eliotk/npi-registry-mcp-server",
+      "url": "https://github.com/eliotk/npi-registry-mcp-server",
+      "language": "Python",
+      "install_method": "",
+      "stars": 4,
+      "last_updated": "",
+      "command_count": 2,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "adesigns/nppes-api",
+      "url": "https://github.com/adesigns/nppes-api",
+      "language": "Python",
+      "install_method": "",
+      "stars": 8,
+      "last_updated": "",
+      "command_count": 1,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:47:51Z",
+  "novel_features": [
+    {
+      "name": "Roster check",
+      "command": "roster check",
+      "description": "Verify a file of NPIs in one pass: check digits, active status, and whether each still matches the expected name and taxonomy.",
+      "rationale": "Chains an offline Luhn gate, cache-first paced registry lookups, and expected-value matching into one report no single API call gives.",
+      "example": "npi-registry-pp-cli roster check --npis 1003000126,1234567890 --agent",
+      "why_it_matters": "Reach for this when an agent must confirm a list of providers is valid and active before enrollment or claims work.",
+      "group": "Credentialing at scale"
+    },
+    {
+      "name": "Best-match resolver",
+      "command": "providers match",
+      "description": "Turn a provider name plus partial context (state, zip, credential, specialty) into a ranked list with a score and the reasons for it.",
+      "rationale": "Ranks registry candidates locally with a fixed weighted score and signals ties with a dedicated exit code.",
+      "example": "npi-registry-pp-cli providers match --name \"Ardalan Enkeshafi\" --state MD --agent",
+      "why_it_matters": "Use it when you need one confident NPI for a person, not a page of near-duplicates.",
+      "group": "Agent-ready provider resolution"
+    },
+    {
+      "name": "Record drift",
+      "command": "providers diff",
+      "description": "See exactly which fields changed in providers you looked up before: status, names, practice address, phone, taxonomies, licenses.",
+      "rationale": "The registry has no change feed; diffing stored snapshots against fresh lookups is only possible with the local store.",
+      "example": "npi-registry-pp-cli providers diff --older-than 720h --agent",
+      "why_it_matters": "Use it to keep a provider directory current without re-reading every record by hand.",
+      "group": "Credentialing at scale"
+    },
+    {
+      "name": "License audit",
+      "command": "providers licenses",
+      "description": "One row per taxonomy with license, state, and primary flag, plus warnings for missing licenses, out-of-state licenses, and bad primary flags.",
+      "rationale": "Applies cross-field consistency rules across taxonomies and addresses that the raw record leaves to the reader.",
+      "example": "npi-registry-pp-cli providers licenses 1003000126 --agent",
+      "why_it_matters": "Use it before payer enrollment to catch license and taxonomy problems early.",
+      "group": "Credentialing at scale"
+    },
+    {
+      "name": "Authorized-official reverse lookup",
+      "command": "officials find",
+      "description": "Find every organization where a person is the authorized official, with org NPI, AO title, phone, and status.",
+      "rationale": "Builds a person-centric view from the registry's AO name filter, paged and deduped by organization NPI.",
+      "example": "npi-registry-pp-cli officials find --first Aaron --last Parker --state WA --agent",
+      "why_it_matters": "Use it for enrollment, ownership, or fraud checks that start from a person rather than an organization name.",
+      "group": "Agent-ready provider resolution"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Roster check",
+      "command": "roster check",
+      "description": "Verify a file of NPIs in one pass: check digits, active status, and whether each still matches the expected name and taxonomy.",
+      "rationale": "Chains an offline Luhn gate, cache-first paced registry lookups, and expected-value matching into one report no single API call gives.",
+      "example": "npi-registry-pp-cli roster check --npis 1003000126,1234567890 --agent",
+      "why_it_matters": "Reach for this when an agent must confirm a list of providers is valid and active before enrollment or claims work.",
+      "group": "Credentialing at scale"
+    },
+    {
+      "name": "Best-match resolver",
+      "command": "providers match",
+      "description": "Turn a provider name plus partial context (state, zip, credential, specialty) into a ranked list with a score and the reasons for it.",
+      "rationale": "Ranks registry candidates locally with a fixed weighted score and signals ties with a dedicated exit code.",
+      "example": "npi-registry-pp-cli providers match --name \"Ardalan Enkeshafi\" --state MD --agent",
+      "why_it_matters": "Use it when you need one confident NPI for a person, not a page of near-duplicates.",
+      "group": "Agent-ready provider resolution"
+    },
+    {
+      "name": "Record drift",
+      "command": "providers diff",
+      "description": "See exactly which fields changed in providers you looked up before: status, names, practice address, phone, taxonomies, licenses.",
+      "rationale": "The registry has no change feed; diffing stored snapshots against fresh lookups is only possible with the local store.",
+      "example": "npi-registry-pp-cli providers diff --older-than 720h --agent",
+      "why_it_matters": "Use it to keep a provider directory current without re-reading every record by hand.",
+      "group": "Credentialing at scale"
+    },
+    {
+      "name": "License audit",
+      "command": "providers licenses",
+      "description": "One row per taxonomy with license, state, and primary flag, plus warnings for missing licenses, out-of-state licenses, and bad primary flags.",
+      "rationale": "Applies cross-field consistency rules across taxonomies and addresses that the raw record leaves to the reader.",
+      "example": "npi-registry-pp-cli providers licenses 1003000126 --agent",
+      "why_it_matters": "Use it before payer enrollment to catch license and taxonomy problems early.",
+      "group": "Credentialing at scale"
+    },
+    {
+      "name": "Authorized-official reverse lookup",
+      "command": "officials find",
+      "description": "Find every organization where a person is the authorized official, with org NPI, AO title, phone, and status.",
+      "rationale": "Builds a person-centric view from the registry's AO name filter, paged and deduped by organization NPI.",
+      "example": "npi-registry-pp-cli officials find --first Aaron --last Parker --state WA --agent",
+      "why_it_matters": "Use it for enrollment, ownership, or fraud checks that start from a person rather than an organization name.",
+      "group": "Agent-ready provider resolution"
+    }
+  ],
+  "narrative": {
+    "display_name": "NPI Registry",
+    "headline": "Look up any US provider by NPI, name, specialty, or location, then check whole rosters, rank name matches, and catch record drift from a local cache.",
+    "value_prop": "A single binary for the CMS NPPES NPI Registry that turns its 200-with-errors responses into real exit codes. Beyond search and lookup it validates check digits offline, runs paced roster checks (roster check), ranks name matches (providers match), audits licenses (providers licenses), and diffs cached records against the live registry (providers diff).",
+    "auth_narrative": "No account or key is needed: the NPI Registry API is public. NPPES limits queries per hour, so the CLI paces itself and batch commands cap how many lookups they make. For bulk work over millions of records, use the monthly NPPES dissemination file instead.",
+    "quickstart": [
+      {
+        "command": "npi-registry-pp-cli doctor --dry-run",
+        "comment": "Preview the health check without network access; drop --dry-run to check registry reachability."
+      },
+      {
+        "command": "npi-registry-pp-cli providers get 1003000126",
+        "comment": "Look up one NPI record."
+      },
+      {
+        "command": "npi-registry-pp-cli providers search --taxonomy-description Cardiology --city Seattle --state WA --limit 5",
+        "comment": "Find cardiologists in Seattle."
+      },
+      {
+        "command": "npi-registry-pp-cli validate 1003000126 1234567890",
+        "comment": "Check NPI check digits offline before spending API calls."
+      },
+      {
+        "command": "npi-registry-pp-cli providers licenses 1003000126",
+        "comment": "Audit taxonomy licenses and states for one provider."
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "Error: Field state requires additional search criteria",
+        "fix": "Add a name, organization, taxonomy, city, or postal code filter; state and enumeration type cannot be used alone."
+      },
+      {
+        "symptom": "Error: NPI must be 10 digits",
+        "fix": "Pass the full 10-digit NPI; run npi-registry-pp-cli validate \u003cnpi\u003e to check it offline."
+      },
+      {
+        "symptom": "Search stops returning new rows past about 2100 results",
+        "fix": "The registry caps searches; narrow with --city, --postal-code, or --taxonomy-description."
+      },
+      {
+        "symptom": "HTTP 429 or slow responses during batch work",
+        "fix": "Lower the pace with --rate-limit 1, or use the NPPES dissemination file for bulk lookups."
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs authoritative US provider identity: resolving an NPI, finding providers by specialty and place, checking whether a list of NPIs is valid and active, or auditing taxonomy licenses. It is read-only and keyless.",
+    "anti_triggers": [
+      "Do not use it for bulk extraction of millions of NPI records; use the NPPES monthly dissemination file.",
+      "Do not use it to verify state medical licenses with licensing boards; the registry only reports what providers self-attest.",
+      "Do not use it for non-US providers or for insurance eligibility checks."
+    ],
+    "recipes": [
+      {
+        "title": "Narrow a big record to what matters",
+        "command": "npi-registry-pp-cli providers get 1003000126 --agent --select number,basic.first_name,basic.last_name,basic.status,taxonomies.desc,taxonomies.primary",
+        "explanation": "Records carry nested addresses, taxonomies, and licenses; select only the fields an agent needs."
+      },
+      {
+        "title": "Check a list of NPIs",
+        "command": "npi-registry-pp-cli roster check --npis 1003000126,1234567890 --agent",
+        "explanation": "Each NPI comes back as match, active, mismatch-name, mismatch-taxonomy, deactivated, not-found, invalid-checkdigit, skipped-max, or error; pass a CSV file instead of --npis to check expected names and taxonomies."
+      },
+      {
+        "title": "Resolve a name to one NPI",
+        "command": "npi-registry-pp-cli providers match --name \"Ardalan Enkeshafi\" --state MD --agent",
+        "explanation": "Ranked candidates with a score and reasons; ambiguous is true when the top two tie (add --fail-on-ambiguous to exit 3)."
+      },
+      {
+        "title": "Find organizations a person is the authorized official for",
+        "command": "npi-registry-pp-cli officials find --first Aaron --last Parker --state WA --agent",
+        "explanation": "Lists organizations where this person is the authorized official."
+      }
+    ],
+    "trigger_phrases": [
+      "look up NPI 1003000126",
+      "find cardiologists in Seattle",
+      "verify these NPIs are active",
+      "which organizations is this person the authorized official for",
+      "use npi-registry",
+      "run npi-registry-pp-cli"
+    ]
+  },
+  "homepage": "https://npiregistry.cms.hhs.gov/"
+}

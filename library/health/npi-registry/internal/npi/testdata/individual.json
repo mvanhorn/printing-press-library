@@ -1,0 +1,140 @@
+{
+ "result_count": 1,
+ "results": [
+  {
+   "addresses": [
+    {
+     "address_1": "PII_ADDRESS_EXAMPLE_1",
+     "address_purpose": "MAILING",
+     "address_type": "DOM",
+     "city": "YORK",
+     "country_code": "US",
+     "country_name": "United States",
+     "fax_number": "555-555-0117",
+     "postal_code": "174022231",
+     "state": "PA",
+     "telephone_number": "555-555-0116"
+    },
+    {
+     "address_1": "PII_ADDRESS_EXAMPLE_2",
+     "address_purpose": "LOCATION",
+     "address_type": "DOM",
+     "city": "BETHESDA",
+     "country_code": "US",
+     "country_name": "United States",
+     "postal_code": "208171841",
+     "state": "MD",
+     "telephone_number": "555-555-0111"
+    }
+   ],
+   "basic": {
+    "certification_date": "2026-11-17",
+    "credential": "M.D.",
+    "enumeration_date": "2007-08-31",
+    "first_name": "ARDALAN",
+    "last_name": "ENKESHAFI",
+    "last_updated": "2026-11-17",
+    "sex": "M",
+    "sole_proprietor": "NO",
+    "status": "A"
+   },
+   "created_epoch": "1188577587000",
+   "endpoints": [],
+   "enumeration_type": "NPI-1",
+   "identifiers": [],
+   "last_updated_epoch": "1794932947000",
+   "number": "1003000126",
+   "other_names": [],
+   "practiceLocations": [
+    {
+     "address_1": "PII_ADDRESS_EXAMPLE_3",
+     "address_purpose": "LOCATION",
+     "address_type": "DOM",
+     "city": "LEWISBURG",
+     "country_code": "US",
+     "country_name": "United States",
+     "fax_number": "555-555-0115",
+     "postal_code": "178379350",
+     "state": "PA",
+     "telephone_number": "555-555-0114"
+    },
+    {
+     "address_1": "PII_ADDRESS_EXAMPLE_4",
+     "address_purpose": "LOCATION",
+     "address_type": "DOM",
+     "city": "WASHINGTON",
+     "country_code": "US",
+     "country_name": "United States",
+     "postal_code": "200322652",
+     "state": "DC",
+     "telephone_number": "555-555-0118"
+    },
+    {
+     "address_1": "PII_ADDRESS_EXAMPLE_5",
+     "address_purpose": "LOCATION",
+     "address_type": "DOM",
+     "city": "CUMBERLAND",
+     "country_code": "US",
+     "country_name": "United States",
+     "postal_code": "215021854",
+     "state": "MD",
+     "telephone_number": "555-555-0110"
+    },
+    {
+     "address_1": "PII_ADDRESS_EXAMPLE_6",
+     "address_purpose": "LOCATION",
+     "address_type": "DOM",
+     "city": "CHRISTIANSBURG",
+     "country_code": "US",
+     "country_name": "United States",
+     "fax_number": "555-555-0113",
+     "postal_code": "240736344",
+     "state": "VA",
+     "telephone_number": "555-555-0112"
+    }
+   ],
+   "taxonomies": [
+    {
+     "code": "207R00000X",
+     "desc": "Internal Medicine",
+     "license": "0101254037",
+     "primary": false,
+     "state": "VA",
+     "taxonomy_group": ""
+    },
+    {
+     "code": "207R00000X",
+     "desc": "Internal Medicine",
+     "license": "D0000290",
+     "primary": false,
+     "state": "MD",
+     "taxonomy_group": ""
+    },
+    {
+     "code": "207R00000X",
+     "desc": "Internal Medicine",
+     "license": "D0068455",
+     "primary": false,
+     "state": "MD",
+     "taxonomy_group": ""
+    },
+    {
+     "code": "207R00000X",
+     "desc": "Internal Medicine",
+     "license": "MD455607",
+     "primary": false,
+     "state": "PA",
+     "taxonomy_group": ""
+    },
+    {
+     "code": "208M00000X",
+     "desc": "Hospitalist",
+     "license": "MD600003480",
+     "primary": true,
+     "state": "DC",
+     "taxonomy_group": ""
+    }
+   ]
+  }
+ ]
+}
