@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "id": "rubygems-local-read-id-and-collections",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-024630-b8d1fd77",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Local store reads pass stored IDs separately from .json URL paths, key cached versions by name+number+platform (with sha fallback so multi-platform builds never overwrite each other), resolve versions list as a gem-scoped collection with write-through gem-name tagging, resolve profiles by handle or id, align activity feeds with their sync partitions, and mark uncached live-only endpoints as live.",
+  "reason": "RubyGems endpoints end in .json, omit gem names in per-gem version arrays, and emit multiple platform builds per version number, so trailing-segment ID lookup and name+number keying broke cached reads and collapsed platform rows under --data-source local and offline fallback.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/gems_get.go",
+    "internal/cli/versions_list.go",
+    "internal/cli/promoted_profiles.go",
+    "internal/cli/activity_just-updated.go",
+    "internal/cli/activity_latest.go",
+    "internal/cli/versions_timeframe.go",
+    "internal/cli/gems_autocomplete.go",
+    "internal/cli/downloads_total.go",
+    "internal/cli/downloads_version.go",
+    "internal/cli/promoted_attestations.go",
+    "internal/cli/sync.go",
+    "internal/store/store.go"
+  ],
+  "markers": [
+    "resolveReadWithOptions",
+    "tagGemNameOnVersions",
+    "findLocalProfileByHandle",
+    "extractRubyGemsVersionID"
+  ],
+  "validated_outcome": "TestGemsGetCachedLocalAndAutoFallback, TestVersionsListCachedLocalAndCollectionLookup, TestVersionsListPreservesMultiplePlatformBuilds, TestProfilesCachedLocalByHandleAndID, TestActivityFeedsSeparateLocalPartitions, TestLiveOnlyCommandsRejectLocalDataSource."
+}

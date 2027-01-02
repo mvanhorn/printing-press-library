@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "id": "rubygems-help-text-edits",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-024630-b8d1fd77",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Root help, which index and agent context text describe a keyless read-only CLI and the real rate-limit knobs.",
+  "reason": "Generated text referred to credentials, a nonexistent list command and placeholder example args for a no-auth API.",
+  "files": ["internal/cli/root.go", "internal/cli/which.go"],
+  "validated_outcome": "Doc review re-run clean; live dogfood pass."
+}
