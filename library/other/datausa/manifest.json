@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "datausa-pp-mcp",
+  "display_name": "Data USA",
+  "version": "0.23.3",
+  "description": "US population, income, housing and jobs data by place and year, with place-name resolution and cross-cube comparisons the raw API lacks.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/datausa-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/datausa-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

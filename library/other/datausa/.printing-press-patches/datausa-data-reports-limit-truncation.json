@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "datausa-data-reports-limit-truncation",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-023211-e98347b5",
+  "base_printing_press_version": "4.36.2",
+  "summary": "The data command reports meta.total, meta.has_more and meta.next_limit when --limit cuts the result set short, and the table output says how to fetch the next page.",
+  "reason": "Tesseract packs limit and offset into one 'limit' value and returns a page block the generic paginator strips, so has_more was always false.",
+  "files": [
+    "internal/cli/promoted_data.go",
+    "internal/cli/datausa_lib.go"
+  ]
+}

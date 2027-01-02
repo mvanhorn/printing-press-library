@@ -1,0 +1,228 @@
+{
+  "api_name": "datausa",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "DataUSA/datausa-api",
+      "url": "https://github.com/DataUSA/datausa-api",
+      "language": "Python",
+      "install_method": "",
+      "stars": 230,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "DataUSA/datausa-tutorials",
+      "url": "https://github.com/DataUSA/datausa-tutorials",
+      "language": "CSS",
+      "install_method": "",
+      "stars": 10,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T10:37:26Z",
+  "novel_features": [
+    {
+      "name": "Place resolver",
+      "command": "place find",
+      "description": "Turn a place name like Seattle into Data USA geo IDs across Place, County, MSA, State, Congressional District and Nation levels in one call.",
+      "rationale": "Searches every geography level and ranks the matches, where the API needs one members call per guessed level.",
+      "example": "datausa-pp-cli place find Seattle --agent",
+      "why_it_matters": "Reach for this first whenever a question names a city, county or state; every other query needs the geo ID.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Place profile",
+      "command": "place profile",
+      "description": "Headline facts for one place: population, median household income, median property value and wage Gini, latest year.",
+      "rationale": "Merges the latest values from four ACS cubes into one record.",
+      "example": "datausa-pp-cli place profile \"Seattle, WA\" --agent",
+      "why_it_matters": "One call answers 'tell me about this place' without knowing any cube names.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Place compare",
+      "command": "place compare",
+      "description": "Side-by-side table of headline measures for two or more places.",
+      "rationale": "Queries each cube once for all places and joins the rows on geo ID, which the API cannot do across cubes.",
+      "example": "datausa-pp-cli place compare Seattle Portland Denver --agent",
+      "why_it_matters": "Use for any 'how does X compare to Y' question about US places.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Place trend",
+      "command": "place trend",
+      "description": "One place's measure over the last N years with year-over-year change and CAGR.",
+      "rationale": "Picks the cube for the measure and computes growth columns the raw query does not return.",
+      "example": "datausa-pp-cli place trend Spokane --measure population --years 10 --agent",
+      "why_it_matters": "Use when a question asks whether something is rising or falling.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Ranked screen",
+      "command": "rank",
+      "description": "Rank the counties or places inside a state by a headline measure, optionally keeping only rows above a threshold on a second measure.",
+      "rationale": "Builds the cut, sort and limit for you and intersects a second cube on geo ID for the threshold.",
+      "example": "datausa-pp-cli rank --measure population --level county --within Texas --top 10 --agent",
+      "why_it_matters": "Use for 'largest/richest/most expensive counties in a state' screens.",
+      "group": "Screening and discovery"
+    },
+    {
+      "name": "Measure coverage",
+      "command": "measure find",
+      "description": "Find every cube that carries a measure, and which geography levels and dataset it covers.",
+      "rationale": "Indexes the full cube catalog by measure and level, which the API exposes only as one large schema document.",
+      "example": "datausa-pp-cli measure find \"property value\" --level County --agent",
+      "why_it_matters": "Use before writing a custom data query so you pick a cube that actually has the measure at your level.",
+      "group": "Screening and discovery"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Place resolver",
+      "command": "place find",
+      "description": "Turn a place name like Seattle into Data USA geo IDs across Place, County, MSA, State, Congressional District and Nation levels in one call.",
+      "rationale": "Searches every geography level and ranks the matches, where the API needs one members call per guessed level.",
+      "example": "datausa-pp-cli place find Seattle --agent",
+      "why_it_matters": "Reach for this first whenever a question names a city, county or state; every other query needs the geo ID.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Place profile",
+      "command": "place profile",
+      "description": "Headline facts for one place: population, median household income, median property value and wage Gini, latest year.",
+      "rationale": "Merges the latest values from four ACS cubes into one record.",
+      "example": "datausa-pp-cli place profile \"Seattle, WA\" --agent",
+      "why_it_matters": "One call answers 'tell me about this place' without knowing any cube names.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Place compare",
+      "command": "place compare",
+      "description": "Side-by-side table of headline measures for two or more places.",
+      "rationale": "Queries each cube once for all places and joins the rows on geo ID, which the API cannot do across cubes.",
+      "example": "datausa-pp-cli place compare Seattle Portland Denver --agent",
+      "why_it_matters": "Use for any 'how does X compare to Y' question about US places.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Place trend",
+      "command": "place trend",
+      "description": "One place's measure over the last N years with year-over-year change and CAGR.",
+      "rationale": "Picks the cube for the measure and computes growth columns the raw query does not return.",
+      "example": "datausa-pp-cli place trend Spokane --measure population --years 10 --agent",
+      "why_it_matters": "Use when a question asks whether something is rising or falling.",
+      "group": "Answers in one call"
+    },
+    {
+      "name": "Ranked screen",
+      "command": "rank",
+      "description": "Rank the counties or places inside a state by a headline measure, optionally keeping only rows above a threshold on a second measure.",
+      "rationale": "Builds the cut, sort and limit for you and intersects a second cube on geo ID for the threshold.",
+      "example": "datausa-pp-cli rank --measure population --level county --within Texas --top 10 --agent",
+      "why_it_matters": "Use for 'largest/richest/most expensive counties in a state' screens.",
+      "group": "Screening and discovery"
+    },
+    {
+      "name": "Measure coverage",
+      "command": "measure find",
+      "description": "Find every cube that carries a measure, and which geography levels and dataset it covers.",
+      "rationale": "Indexes the full cube catalog by measure and level, which the API exposes only as one large schema document.",
+      "example": "datausa-pp-cli measure find \"property value\" --level County --agent",
+      "why_it_matters": "Use before writing a custom data query so you pick a cube that actually has the measure at your level.",
+      "group": "Screening and discovery"
+    }
+  ],
+  "narrative": {
+    "display_name": "Data USA",
+    "headline": "US population, income, housing and jobs data by place and year, with place-name resolution and cross-cube comparisons the raw API lacks.",
+    "value_prop": "Data USA serves Census ACS, PUMS, BLS and education data through a Tesseract OLAP API with opaque cube names and geo IDs. This CLI resolves place names, picks the right cube, and returns compact rows: place profile, place compare, place trend and rank answer common questions in one call, and every raw Tesseract parameter is still a flag on the data command.",
+    "auth_narrative": "No account or key. The API is public and read-only.",
+    "quickstart": [
+      {
+        "command": "datausa-pp-cli doctor --dry-run",
+        "comment": "Check the CLI is wired up without touching the network"
+      },
+      {
+        "command": "datausa-pp-cli place find Seattle",
+        "comment": "Resolve a place name to Data USA geo IDs"
+      },
+      {
+        "command": "datausa-pp-cli place profile \"Seattle, WA\"",
+        "comment": "Headline facts for one place"
+      },
+      {
+        "command": "datausa-pp-cli place compare Seattle Portland Denver",
+        "comment": "Compare places side by side"
+      },
+      {
+        "command": "datausa-pp-cli data --cube acs_yg_total_population_5 --drilldowns State --measures Population --time Year.latest",
+        "comment": "Run a raw Tesseract query"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "A data query returns an empty data array",
+        "fix": "Run measure find \u003cmeasure\u003e --level \u003cLevel\u003e to confirm the cube has that level; 1-year ACS cubes skip small places, use the _5 cube"
+      },
+      {
+        "symptom": "'Household Income' looks far too large",
+        "fix": "In acs_yg_household_income_5 it is a household count; use place profile or the acs_ygr_median_household_income_race_5 cube for median income"
+      },
+      {
+        "symptom": "A place name matches several places",
+        "fix": "Pass the full caption, e.g. \"Portland, OR\", or the geo ID from place find"
+      }
+    ],
+    "when_to_use": "Use this CLI for US demographic and economic questions about a place: population, median household income, home values, inequality, and how they change over time or compare between places. It also exposes the full Data USA Tesseract query surface for custom cube queries and CSV export.",
+    "anti_triggers": [
+      "Non-US statistics; use a World Bank or OECD tool",
+      "Sub-annual economic indicators like monthly CPI releases; use a BLS-specific tool",
+      "Writing or modifying data; Data USA is read-only"
+    ],
+    "recipes": [
+      {
+        "title": "Median income for three cities",
+        "command": "datausa-pp-cli place compare Seattle Austin Denver --agent --select places.name,places.values.median_household_income",
+        "explanation": "Compare one headline measure across cities and keep only the fields you need."
+      },
+      {
+        "title": "Largest counties in Texas",
+        "command": "datausa-pp-cli rank --measure population --level county --within Texas --top 10 --agent",
+        "explanation": "Rank the counties inside a state by population, latest ACS year."
+      },
+      {
+        "title": "Population trend",
+        "command": "datausa-pp-cli place trend \"Boise City, ID\" --measure population --years 10 --agent",
+        "explanation": "Ten years of population with year-over-year change and CAGR."
+      },
+      {
+        "title": "Find the right cube",
+        "command": "datausa-pp-cli measure find \"property value\" --level County --agent",
+        "explanation": "List cubes carrying a measure at a geography level before writing a custom query."
+      },
+      {
+        "title": "Raw state population export",
+        "command": "datausa-pp-cli data --cube acs_yg_total_population_5 --drilldowns State --measures Population --time Year.latest --csv",
+        "explanation": "Any Tesseract query as CSV."
+      }
+    ],
+    "trigger_phrases": [
+      "population of Seattle",
+      "median household income by state",
+      "compare these cities",
+      "largest counties in Texas",
+      "use datausa",
+      "run datausa-pp-cli"
+    ]
+  },
+  "homepage": "https://datausa.io"
+}
