@@ -1559,6 +1559,15 @@ func toolResultJSON(v any) (*mcplib.CallToolResult, error) {
 	return mcplib.NewToolResultText(text), nil
 }
 
+// registeredToolCount is the number of tools RegisterTools exposes: the two
+// calendar writes exist only when the operator turned them on.
+func registeredToolCount() int {
+	if cli.ScheduleWritesEnabled() {
+		return 33
+	}
+	return 31
+}
+
 func handleContext(_ context.Context, _ mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
 	paths := map[string]string{}
 	if dir, err := cliutil.ConfigDir(); err == nil {
@@ -1575,9 +1584,9 @@ func handleContext(_ context.Context, _ mcplib.CallToolRequest) (*mcplib.CallToo
 	}
 	ctx := map[string]any{
 		"api":         "peloton",
-		"description": "Read-only Peloton workout, class, and structural-provider facts in a private local store.",
+		"description": "Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.",
 		"archetype":   "health_fitness",
-		"tool_count":  30,
+		"tool_count":  registeredToolCount(),
 		"paths":       paths,
 		// tool_surface tells agents which surface a capability lives on.
 		"tool_surface": "MCP exposes typed endpoint tools, framework tools (search/sql/context/sync/offline/workflow), plus a runtime mirror of user-facing CLI commands. Endpoint tools keep typed schemas; command-mirror tools shell out to the companion peloton-pp-cli binary. classes_search/classes_catalog declare duration, super_genre_id, has_workout, and is_favorite_ride (has_workout and is_favorite_ride are tri-state: true/false/omitted are three distinct queries) alongside the original 8 params, matching classes_filters' vocabulary. Every typed endpoint tool declares a select argument (same dotted-path projection semantics as this CLI's --select flag) so a caller can shrink an oversized response itself; classes_catalog/classes_search/classes_show/classes_structure additionally default to stripping stream/playback URLs, join tokens, instructor bio/Q&A/share-image blocks, internal cross-reference identifiers, and a block of is_*/has_* boolean flags (restore with include_stream_urls/include_instructor_bios/include_internal_ids/include_flags; is_favorite is always present regardless of include_flags), plus always strip a set of per-class fields confirmed always-empty/constant or duplicate of a kept sibling field -- these have no restore argument since there is never a reason to want them back. classes_catalog, classes_search, and workouts_list carry an ArrayField hint (\"data\") so an oversized response is always resumable via next_cursor, even unprojected -- their response has a sibling array field (\"instructors\" on the classes tools) that would otherwise defeat the generic single-array-envelope detector and fall back to a dead-end raw preview. Those same three tools also carry a page/show_next fallback so pagination correctly advances the real upstream page once a fetched batch has been fully split into MCP-sized sub-pages, including when a select projection drops the item array down to metadata fields only -- next_cursor's presence is the reliable completion signal (its absence means no more data). count is intentionally left as whatever the upstream response reported (or omitted, if it didn't report one) rather than a synthesized value -- use total for the real collection size. next_cursor can be present with no truncated field at all -- that means this call's own request was fully satisfied (nothing was cut) but more data exists further upstream if the caller wants to keep paging. When truncated:true is present, it can mean either a byte-budget cut (max_bytes/original_bytes present) or the fixed 50-item page size alone (page_size_capped:true instead, well under budget) -- only the former means select/limit would shrink this response. workouts_list also keeps its per-month workout-histogram summary field on the first page of a query only, dropping it from later pages as repeated fixed overhead a caller paging through history doesn't need again. Typed endpoint tools still forward any argument not in their declared schema straight onto the live API as a raw query/body param, unvalidated — this is intentional (it's an escape hatch for real Peloton filters our internal spec doesn't declare), but it also means a misspelled argument name silently no-ops on the provider side instead of erroring; the MCP server logs undeclared forwarded argument names to stderr so an operator can catch a typo, but a calling agent won't see that log. --compact/--csv/--quiet remain CLI-only and have no effect on typed endpoint tools (only on command-mirror tools).",
@@ -1648,6 +1657,7 @@ func handleContext(_ context.Context, _ mcplib.CallToolRequest) (*mcplib.CallToo
 			},
 		},
 		"query_tips": []string{
+			"schedule_list reads the live Peloton calendar; its times are UTC and its scheduled_id is what schedule_remove takes. schedule_add and schedule_remove change the user's Peloton calendar and exist only when PELOTON_ENABLE_SCHEDULE_WRITES=1 is set for this server. schedule_add takes a plain ride_id (the id from classes_search) and a start time with a UTC offset, reads the calendar back, and reports already_scheduled instead of adding an exact duplicate, so retrying after a timeout is safe. To move a class, add the new slot, check verified is true, then remove the old scheduled_id.",
 			"Pagination uses cursor-based paging: pass the cursor value from a previous response back as the cursor argument to fetch the next page.",
 			"Control page size with the limit parameter (default 100).",
 			"Use the sql tool for ad-hoc analysis on synced data. Run sync first to populate the local database.",

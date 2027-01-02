@@ -257,6 +257,16 @@ Inspect locally synced provider facts with no network access.
 - **`peloton-pp-cli offline strength <workout_id>`** - Show stored movement-tracker fields for one workout.
 - **`peloton-pp-cli offline repeat <first_workout_id> <second_workout_id>`** - Compare two recorded workouts, only when their stored class identifiers match.
 
+### schedule
+
+List, add and remove classes on your Peloton calendar. `list` always works. `add` and `remove` change your Peloton account, so they are off, and absent from the MCP tools, unless you set `PELOTON_ENABLE_SCHEDULE_WRITES=1` for the CLI or MCP server.
+
+- **`peloton-pp-cli schedule list`** - List scheduled classes, next 14 days by default. Times are UTC.
+- **`peloton-pp-cli schedule add <ride_id> --at <time>`** - Add an on-demand class at a time with a UTC offset, then confirm it on the calendar. An exact duplicate is reported as `already_scheduled` unless `--allow-duplicate` is passed.
+- **`peloton-pp-cli schedule remove <scheduled_id>`** - Remove a class by its `scheduled_id`, then confirm it is gone.
+
+This uses the same undocumented service as Peloton's web app, so Peloton may change it without notice.
+
 ### strength
 
 Provider-supplied performed movement facts present only in workout detail payloads.
@@ -308,7 +318,7 @@ This CLI is designed for AI agent consumption:
 - **Pipeable** - `--json` output to stdout, errors to stderr
 - **Filterable** - `--select id,name` returns only fields you need
 - **Previewable** - `--dry-run` shows the request without sending
-- **Read-only by default** - this CLI does not create, update, delete, publish, send, or mutate remote resources
+- **Read-only by default** - the only commands that change anything on Peloton are `schedule add` and `schedule remove`, which are off until you set `PELOTON_ENABLE_SCHEDULE_WRITES=1`
 - **Offline-friendly** - sync/search commands can use the local SQLite store when available
 - **Agent-safe by default** - no colors or formatting unless `--human-friendly` is set
 
