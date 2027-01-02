@@ -167,6 +167,7 @@ var cliAuthorByAPIName = map[string]string{
 	"movie-goat":      "Trevin Chow",
 	"nvd":             "Hiten Shah",
 	"open-meteo":      "Trevin Chow",
+	"opendatasoft":    "Matt Van Horn",
 	"pagliacci":       "Trevin Chow",
 	"pokeapi":         "Hiten Shah",
 	"postman-explore": "Trevin Chow",
