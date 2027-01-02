@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-05T11:09:18.11511Z",
+  "cli_dir": "\u003ccli-dir\u003e/kraken-pp-cli",
+  "findings": null,
+  "scorecard_before": {
+    "mcp_description_quality": 7,
+    "captured": "2026-12-05T10:56:43.418526Z"
+  }
+}

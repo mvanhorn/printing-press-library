@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T11:11:35.875794Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "kraken",
+  "display_name": "Kraken",
+  "cli_name": "kraken-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:e580c5ec4f58eed38529b2da50f75eb5671e15300865a8a4ea834ad7634155aa",
+  "run_id": "20261205-022031-6cb35a62",
+  "category": "payments",
+  "description": "Keyless Kraken market data with order-book math, tape summaries, and local candle history.",
+  "homepage": "https://www.kraken.com",
+  "mcp_binary": "kraken-pp-mcp",
+  "mcp_tool_count": 13,
+  "mcp_public_tool_count": 13,
+  "mcp_ready": "full",
+  "api_version": "1.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Order-book depth bands",
+      "command": "book depth",
+      "description": "See spread, mid, and how much liquidity sits within 0.1%, 0.5%, and 1% of mid on each side, plus bid/ask imbalance."
+    },
+    {
+      "name": "Market-impact estimate",
+      "command": "book impact",
+      "description": "Estimate average fill price and slippage for a buy or sell of a given size without placing any order."
+    },
+    {
+      "name": "Trade-tape flow summary",
+      "command": "tape",
+      "description": "Summarize recent trades over a window: buy vs sell volume, market vs limit, VWAP, and the largest prints."
+    },
+    {
+      "name": "Top movers and watchlist rows",
+      "command": "movers",
+      "description": "Rank pairs by 24h change, quote volume, or spread, filtered to a quote currency or your watchlist."
+    },
+    {
+      "name": "Exchange go/no-go gate",
+      "command": "health",
+      "description": "One verdict and exit code covering exchange status, scheduled maintenance, and whether your pairs are trading normally."
+    },
+    {
+      "name": "Candles from the local store",
+      "command": "candles",
+      "description": "Resample locally stored candle history (filled by candles pull) to any interval such as 2h, 4h, or 12h, past Kraken's 720-bar limit."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Order-book depth bands",
+      "command": "book depth",
+      "description": "See spread, mid, and how much liquidity sits within 0.1%, 0.5%, and 1% of mid on each side, plus bid/ask imbalance."
+    },
+    {
+      "name": "Market-impact estimate",
+      "command": "book impact",
+      "description": "Estimate average fill price and slippage for a buy or sell of a given size without placing any order."
+    },
+    {
+      "name": "Trade-tape flow summary",
+      "command": "tape",
+      "description": "Summarize recent trades over a window: buy vs sell volume, market vs limit, VWAP, and the largest prints."
+    },
+    {
+      "name": "Top movers and watchlist rows",
+      "command": "movers",
+      "description": "Rank pairs by 24h change, quote volume, or spread, filtered to a quote currency or your watchlist."
+    },
+    {
+      "name": "Exchange go/no-go gate",
+      "command": "health",
+      "description": "One verdict and exit code covering exchange status, scheduled maintenance, and whether your pairs are trading normally."
+    },
+    {
+      "name": "Candles from the local store",
+      "command": "candles",
+      "description": "Resample locally stored candle history (filled by candles pull) to any interval such as 2h, 4h, or 12h, past Kraken's 720-bar limit."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 31,
+    "total": 31,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 84,
+      "grade": "A",
+      "total": 84
+    }
+  }
+}
