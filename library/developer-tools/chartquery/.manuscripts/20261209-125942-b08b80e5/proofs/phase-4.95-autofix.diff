@@ -1,0 +1,477 @@
+--- a/internal/cli/batch.go
++++ b/internal/cli/batch.go
+@@ -141,6 +141,9 @@
+ 					} else {
+ 						items[i].body["format"] = flagFormat
+ 					}
++				}
++				if items[i].body["share"] == true || items[i].body["is_async"] == true {
++					return usageErr(fmt.Errorf("item %d: batch renders images; share and is_async answers are JSON (use plot --share or the typed command)", items[i].Index))
+ 				}
+ 				items[i].Hash = renderHashFor(path, items[i].body)
+ 			}
+@@ -324,6 +327,7 @@
+ 			it := &items[todo[n]]
+ 			ans, err := postRender(ctx, c, path, it.body)
+ 			if err == nil && ans.JSON != nil {
++				it.Credits = price // a 2xx JSON answer is still billed
+ 				err = fmt.Errorf("%s answered with JSON instead of an image: %s", path, truncate(string(ans.JSON), 200))
+ 			}
+ 			if err != nil {
+@@ -335,12 +339,13 @@
+ 				mu.Unlock()
+ 				return
+ 			}
++			it.Credits = price // billed: the call succeeded even if the write fails
+ 			it.Output = filepath.Join(outDir, fmt.Sprintf("%04d-%s.%s", it.Index, batchSlug(it.Input), ans.Ext))
+ 			if err := writeOutputFile(it.Output, ans.Bytes); err != nil {
+ 				it.Status, it.Error = "failed", err.Error()
+ 				return
+ 			}
+-			it.Status, it.Bytes, it.Credits = "done", len(ans.Bytes), price
++			it.Status, it.Bytes = "done", len(ans.Bytes)
+ 		})
+ 		for _, i := range todo {
+ 			if items[i].Status == "" {
+--- a/internal/cli/build.go
++++ b/internal/cli/build.go
+@@ -115,6 +115,9 @@
+ 			if len(args) == 1 {
+ 				target = args[0]
+ 			}
++			if o.source != "" && len(args) == 1 && target != "-" {
++				return usageErr(fmt.Errorf("use --source or a folder/file argument, not both"))
++			}
+ 			if target == "-" || o.source != "" {
+ 				return runBuildOne(cmd, flags, o, target)
+ 			}
+@@ -170,6 +173,9 @@
+ 	}
+ 	it := buildItem{Source: "-", Output: output, Engine: o.engine, SHA: sha256Hex([]byte(text)), text: text}
+ 	if err := renderDiagram(ctx, c, o.format, &it); err != nil {
++		if it.Credit > 0 {
++			fmt.Fprintf(cmd.ErrOrStderr(), "warning: the render was billed (%d credits) but not saved\n", it.Credit)
++		}
+ 		return cqClassify(err)
+ 	}
+ 	rep.Rendered = append(rep.Rendered, it)
+@@ -200,13 +206,16 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	// The call succeeded, so it was billed even if the answer is unusable
++	// or the output cannot be written; the report must count it.
++	it.Credit = creditsForPath(diagramPath)
+ 	if ans.JSON != nil {
+ 		return fmt.Errorf("/v1/diagram answered with JSON instead of an image: %s", truncate(string(ans.JSON), 200))
+ 	}
+ 	if err := writeOutputFile(it.Output, ans.Bytes); err != nil {
+ 		return err
+ 	}
+-	it.Bytes, it.Credit = len(ans.Bytes), creditsForPath(diagramPath)
++	it.Bytes = len(ans.Bytes)
+ 	return nil
+ }
+ 
+@@ -249,6 +258,7 @@
+ 	}
+ 	prev := loadBuildState(ctx, db, o.format)
+ 	var stale []buildItem
++	outputs := map[string]string{}
+ 	for _, abs := range files {
+ 		rel, _ := filepath.Rel(base, abs)
+ 		engine := firstNonEmpty(o.engine, diagramEngines[strings.ToLower(filepath.Ext(abs))])
+@@ -264,6 +274,19 @@
+ 		} else {
+ 			it.Output = filepath.Join(base, stem)
+ 		}
++		if engine == "" {
++			// Only a single named file can get here: the folder walk keeps
++			// known extensions only.
++			return usageErr(fmt.Errorf("%s: unknown diagram extension; pass --engine (mermaid, d2, plantuml, graphviz, dbml, ...)", target))
++		}
++		if prevSrc, dup := outputs[it.Output]; dup {
++			// a.mmd and a.mermaid both map to a.svg: rendering both would
++			// race on one file and pay twice for one output.
++			it.Error = fmt.Sprintf("output %s is also the output of %s; rename one source", it.Output, prevSrc)
++			rep.Failed = append(rep.Failed, it)
++			continue
++		}
++		outputs[it.Output] = rel
+ 		if strings.TrimSpace(it.text) == "" {
+ 			it.Reason = "empty source"
+ 			rep.Skipped = append(rep.Skipped, it)
+@@ -311,6 +334,7 @@
+ 			if err != nil {
+ 				it.Error = apiErrorText(err)
+ 				rep.Failed = append(rep.Failed, it)
++				rep.Credits += it.Credit
+ 				if isFatalAPIError(err) && fatal == nil {
+ 					fatal = err
+ 				}
+@@ -395,6 +419,11 @@
+ 			out[p] = sha
+ 		}
+ 	}
++	if err := rows.Err(); err != nil {
++		// A partial read would mark unchanged files stale (extra renders),
++		// never the reverse; say so instead of failing the build.
++		fmt.Fprintf(os.Stderr, "warning: reading build state: %v\n", err)
++	}
+ 	_ = rows.Close()
+ 	return out
+ }
+--- a/internal/cli/chartquery_core.go
++++ b/internal/cli/chartquery_core.go
+@@ -252,10 +252,21 @@
+ 	if st, err := os.Stat(p); err == nil && st.Size() == int64(len(body)) {
+ 		return p, nil
+ 	}
+-	tmp := p + ".tmp"
+-	if err := os.WriteFile(tmp, body, 0o600); err != nil {
++	// A unique temp file per writer: parallel batch/build workers can store
++	// the same blob at once, and a shared "<p>.tmp" would race on rename.
++	f, err := os.CreateTemp(dir, sum+".*.tmp")
++	if err != nil {
+ 		return "", fmt.Errorf("writing render store: %w", err)
+ 	}
++	tmp := f.Name()
++	_, werr := f.Write(body)
++	if cerr := f.Close(); werr == nil {
++		werr = cerr
++	}
++	if werr != nil {
++		_ = os.Remove(tmp)
++		return "", fmt.Errorf("writing render store: %w", werr)
++	}
+ 	if err := os.Rename(tmp, p); err != nil {
+ 		_ = os.Remove(tmp)
+ 		return "", fmt.Errorf("writing render store: %w", err)
+--- a/internal/cli/chartquery_util.go
++++ b/internal/cli/chartquery_util.go
+@@ -12,6 +12,7 @@
+ 	"encoding/json"
+ 	"fmt"
+ 	"io"
++	"math"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+@@ -19,6 +20,7 @@
+ 	"strings"
+ 	"sync"
+ 	"time"
++	"unicode/utf8"
+ 
+ 	"github.com/spf13/cobra"
+ 
+@@ -81,8 +83,8 @@
+ 		for i, c := range cols {
+ 			s := cellText(row[c])
+ 			cells[r][i] = s
+-			if len(s) > widths[i] {
+-				widths[i] = min(len(s), 80)
++			if n := utf8.RuneCountInString(s); n > widths[i] {
++				widths[i] = min(n, 80)
+ 			}
+ 		}
+ 	}
+@@ -95,7 +97,7 @@
+ 			v = truncate(v, 80)
+ 			b.WriteString(v)
+ 			if i < len(vals)-1 {
+-				b.WriteString(strings.Repeat(" ", max(0, widths[i]-len([]rune(v)))))
++				b.WriteString(strings.Repeat(" ", max(0, widths[i]-utf8.RuneCountInString(v))))
+ 			}
+ 		}
+ 		fmt.Fprintln(w, terminalText(w, b.String()))
+@@ -421,9 +423,16 @@
+ 		return 0, false
+ 	}
+ 	f, err := strconv.ParseFloat(s, 64)
+-	return f, err == nil
++	return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
+ }
+ 
++// parseFinite parses an inline number and rejects NaN and Inf, which JSON
++// cannot carry.
++func parseFinite(s string) (float64, bool) {
++	f, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
++	return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
++}
++
+ // numericColumn reports whether every non-empty cell of column i is a number
+ // (and at least one is).
+ func numericColumn(t table, i int) bool {
+--- a/internal/cli/label_lint.go
++++ b/internal/cli/label_lint.go
+@@ -46,12 +46,14 @@
+ 	DPI           int            `json:"dpi,omitempty"`
+ 	Credits       int            `json:"credits"`
+ 	Error         string         `json:"error,omitempty"`
++	checked       bool           // validate answered, so Valid is the API's verdict
+ }
+ 
+ type lintReport struct {
+ 	Files   int        `json:"files"`
+ 	Valid   int        `json:"valid"`
+ 	Invalid int        `json:"invalid"`
++	Failed  int        `json:"failed"`
+ 	Credits int        `json:"credits"`
+ 	Results []lintFile `json:"results"`
+ 	Skipped []string   `json:"skipped"`
+@@ -88,7 +90,8 @@
+ the budget is exceeded; skipped files are listed.
+ 
+ Exit codes: 0 every file is valid, 6 at least one file has errors (the
+-report is still printed), 2 bad input.`,
++report is still printed), 5 a file could not be checked (API error), 2 bad
++input.`,
+ 		Example: strings.Trim(`
+   chartquery-pp-cli label lint shipping.zpl --language zpl --json
+   chartquery-pp-cli label lint templates/*.zpl templates/*.tspl --max-credits 40
+@@ -178,9 +181,14 @@
+ 				}
+ 			}
+ 			for _, r := range rep.Results {
+-				if r.Valid {
++				switch {
++				case r.Valid:
+ 					rep.Valid++
+-				} else {
++				case r.Error != "" && !r.checked:
++					// The API call failed: the file was not judged, so it
++					// is not reported as invalid printer code.
++					rep.Failed++
++				default:
+ 					rep.Invalid++
+ 				}
+ 			}
+@@ -191,6 +199,9 @@
+ 			if rep.Invalid > 0 {
+ 				return invalidInputErr(fmt.Errorf("%d of %d printer file(s) have errors", rep.Invalid, rep.Files))
+ 			}
++			if rep.Failed > 0 {
++				return apiErr(fmt.Errorf("%d of %d printer file(s) could not be checked", rep.Failed, rep.Files))
++			}
+ 			return nil
+ 		},
+ 	}
+@@ -214,6 +225,7 @@
+ 		return res, nil
+ 	}
+ 	res.Credits += creditsForPath("/v1/label/validate")
++	res.checked = true
+ 	res.Valid, _ = v["valid"].(bool)
+ 	if n, ok := anyFloat(v["errors"]); ok {
+ 		res.Errors = int(n)
+@@ -272,7 +284,11 @@
+ 	w := cmd.OutOrStdout()
+ 	for _, r := range rep.Results {
+ 		status := "ok"
+-		if !r.Valid {
++		switch {
++		case r.Valid:
++		case r.Error != "" && !r.checked:
++			status = "FAILED"
++		default:
+ 			status = "INVALID"
+ 		}
+ 		types := make([]string, 0, len(r.ElementTypes))
+@@ -287,7 +303,7 @@
+ 			fmt.Fprintf(w, "         %s %s: %s\n", is.Level, is.Command, is.Message)
+ 		}
+ 	}
+-	fmt.Fprintf(w, "%d file(s), %d valid, %d invalid, %d credits\n", rep.Files, rep.Valid, rep.Invalid, rep.Credits)
++	fmt.Fprintf(w, "%d file(s), %d valid, %d invalid, %d failed, %d credits\n", rep.Files, rep.Valid, rep.Invalid, rep.Failed, rep.Credits)
+ 	for _, s := range rep.Skipped {
+ 		fmt.Fprintf(w, "skipped %s (budget or stop)\n", s)
+ 	}
+--- a/internal/cli/plot.go
++++ b/internal/cli/plot.go
+@@ -1,5 +1,5 @@
+ // Copyright 2026 Josselin and contributors. Licensed under Apache-2.0. See LICENSE.
+-// pp:data-source live
++// pp:data-source auto
+ // pp:client-call
+ 
+ package cli
+@@ -77,7 +77,7 @@
+   chartquery-pp-cli plot --labels Jan,Feb,Mar --data 12,15,9 --type line --title "Signups" -o signups.png
+   chartquery-pp-cli plot sales.csv --print-config --json`, "\n"),
+ 		Annotations: map[string]string{
+-			"pp:data-source":      "live",
++			"pp:data-source":      "auto",
+ 			"pp:live-happy-path":  "true",
+ 			"pp:happy-args":       "--labels=Jan,Feb,Mar;--data=12,15,9;--type=bar;--output=plot.png",
+ 			"pp:typed-exit-codes": "0,3",
+@@ -297,8 +297,8 @@
+ 		parts := splitList(d)
+ 		values := make([]any, 0, len(parts))
+ 		for _, p := range parts {
+-			v, err := strconv.ParseFloat(strings.TrimSpace(p), 64)
+-			if err != nil {
++			v, ok := parseFinite(p)
++			if !ok {
+ 				return nil, usageErr(fmt.Errorf("--data %q: %q is not a number", d, p))
+ 			}
+ 			values = append(values, v)
+--- a/internal/cli/refill.go
++++ b/internal/cli/refill.go
+@@ -136,7 +136,7 @@
+ 	if o.data != "" {
+ 		parts := splitList(o.data)
+ 		for _, p := range parts {
+-			if _, err := strconv.ParseFloat(p, 64); err != nil {
++			if _, ok := parseFinite(p); !ok {
+ 				return usageErr(fmt.Errorf("--data %q: %q is not a number", o.data, p))
+ 			}
+ 		}
+@@ -173,7 +173,9 @@
+ 		}
+ 		now := time.Now()
+ 		for i := range shares {
+-			if !shares[i].expired(now) {
++			// Stored ids come from API answers; they end up in the URL and
++			// in the default output file name, so only well-formed ones count.
++			if !shares[i].expired(now) && shareIDPattern.MatchString(shares[i].ID) {
+ 				known = &shares[i]
+ 				break
+ 			}
+@@ -181,7 +183,7 @@
+ 		if known == nil {
+ 			_ = cmd.Usage()
+ 			if len(shares) > 0 {
+-				return usageErr(fmt.Errorf("every recorded chart share has expired (newest: %s); render a new one with 'chartquery-pp-cli plot ... --share'", shares[0].ID))
++				return usageErr(fmt.Errorf("no live chart share recorded (%d expired or unusable); render a new one with 'chartquery-pp-cli plot ... --share'", len(shares)))
+ 			}
+ 			return usageErr(fmt.Errorf("no chart share recorded yet; render one with 'chartquery-pp-cli plot ... --share', or pass a share id"))
+ 		}
+--- a/internal/cli/shares.go
++++ b/internal/cli/shares.go
+@@ -5,6 +5,7 @@
+ 
+ import (
+ 	"fmt"
++	"html"
+ 	"strings"
+ 	"time"
+ 
+@@ -133,7 +134,8 @@
+ 		line = fmt.Sprintf("[![%s](%s)](%s)", alt, img, s.ViewURL)
+ 	}
+ 	if s.EmbedURL != "" {
+-		line += fmt.Sprintf("\n<iframe src=%q width=\"600\" height=\"400\" frameborder=\"0\"></iframe>", s.EmbedURL)
++		// HTML-escape the API's URL: Go's %q quoting is not attribute-safe.
++		line += fmt.Sprintf("\n<iframe src=\"%s\" width=\"600\" height=\"400\" frameborder=\"0\"></iframe>", html.EscapeString(s.EmbedURL))
+ 	}
+ 	return line
+ }
+--- a/internal/cli/chartquery_test.go
++++ b/internal/cli/chartquery_test.go
+@@ -77,6 +77,11 @@
+ 		_, _ = fmt.Fprintf(w, "<svg xmlns=\"http://www.w3.org/2000/svg\"><!-- %s --></svg>", anyString(body["diagram_source"]))
+ 	case r.URL.Path == "/v1/label/validate":
+ 		w.Header().Set("Content-Type", "application/json")
++		if strings.Contains(anyString(body["source"]), "APIERR") {
++			w.WriteHeader(http.StatusBadRequest)
++			_, _ = w.Write([]byte(`{"error":"unsupported language"}`))
++			return
++		}
+ 		if strings.Contains(anyString(body["source"]), "BAD") {
+ 			_, _ = w.Write([]byte(`{"valid":false,"errors":1,"warnings":1,"infos":0,"issues":[{"level":"error","command":"^FO","message":"field origin outside the label"},{"level":"warning","message":"No ^PW command"}]}`))
+ 			return
+@@ -604,4 +609,93 @@
+ 		t.Fatalf("request image: %+v %v", rec, err)
+ 	}
+ 	t.Logf("wait: status=%s; wait NotFound exit %d; request /v1/qrcode wrote %d bytes", job.Status, exitCodeOf(waitErr), rec.Bytes)
++}
++
++func TestReviewFixes(t *testing.T) {
++	m, home := setupCQ(t)
++
++	// Non-finite inline values are usage errors, never a broken JSON body.
++	for _, v := range []string{"1,NaN", "Inf,2"} {
++		_, _, err := runCQ(t, "plot", "--labels", "a,b", "--data", v, "--print-config", "--json")
++		if exitCodeOf(err) != 2 {
++			t.Fatalf("--data %s: exit %d (%v), want 2", v, exitCodeOf(err), err)
++		}
++	}
++	if _, ok := parseNumber("NaN"); ok {
++		t.Fatal("parseNumber accepted NaN")
++	}
++
++	// Two sources that map to one output: one renders, the other fails
++	// without a call; the run exits 5.
++	docs := filepath.Join(home, "dup")
++	_ = os.MkdirAll(docs, 0o755)
++	_ = os.WriteFile(filepath.Join(docs, "a.mmd"), []byte("graph TD; A-->B"), 0o600)
++	_ = os.WriteFile(filepath.Join(docs, "a.mermaid"), []byte("graph TD; C-->D"), 0o600)
++	_ = os.WriteFile(filepath.Join(docs, "notes.txt"), []byte("not a diagram"), 0o600)
++	out, _, err := runCQ(t, "build", docs, "--json")
++	var rep buildReport
++	decodeJSON(t, out, &rep)
++	if exitCodeOf(err) != 5 || len(rep.Rendered) != 1 || len(rep.Failed) != 1 || m.count("/v1/diagram") != 1 || rep.Credits != 5 {
++		t.Fatalf("collision build: exit %d rep %+v calls %d", exitCodeOf(err), rep, m.count("/v1/diagram"))
++	}
++	// One file with an unknown extension and no --engine is a usage error.
++	if _, _, err := runCQ(t, "build", filepath.Join(docs, "notes.txt"), "--json"); exitCodeOf(err) != 2 {
++		t.Fatalf("unknown extension: exit %d (%v)", exitCodeOf(err), err)
++	}
++	if _, _, err := runCQ(t, "build", docs, "--source", "graph TD; A-->B", "--engine", "mermaid"); exitCodeOf(err) != 2 {
++		t.Fatalf("--source with a folder: exit %d (%v)", exitCodeOf(err), err)
++	}
++
++	// batch refuses share/is_async bodies (JSON answers, billed, no image).
++	before := m.count("/v1/qrcode")
++	if _, _, err := runCQ(t, "batch", "qrcode", "https://a.example", "--param", "share=true", "--out-dir", filepath.Join(home, "b")); exitCodeOf(err) != 2 || m.count("/v1/qrcode") != before {
++		t.Fatalf("batch share: exit %d (%v)", exitCodeOf(err), err)
++	}
++
++	// An API error is a failed check (exit 5), not invalid printer code (6).
++	var lr lintReport
++	out, _, err = runCQ(t, "label", "lint", "--source", "^XA APIERR ^XZ", "--language", "zpl", "--json")
++	if exitCodeOf(err) != 5 {
++		t.Fatalf("lint API error: exit %d (%v), want 5", exitCodeOf(err), err)
++	}
++	good := filepath.Join(home, "ok.zpl")
++	broken := filepath.Join(home, "apierr.zpl")
++	_ = os.WriteFile(good, []byte("^XA^FDHello^FS^XZ"), 0o600)
++	_ = os.WriteFile(broken, []byte("^XA APIERR ^XZ"), 0o600)
++	out, _, err = runCQ(t, "label", "lint", good, broken, "--json")
++	decodeJSON(t, out, &lr)
++	if exitCodeOf(err) != 5 || lr.Failed != 1 || lr.Invalid != 0 || lr.Valid != 1 {
++		t.Fatalf("lint good+apierr: exit %d rep %+v", exitCodeOf(err), lr)
++	}
++
++	// refill latest skips a stored share whose id is not well formed.
++	db := cqStore(context.Background())
++	if err := insertShare(context.Background(), db, shareRow{ID: "../../evil", Kind: "chart", RenderURL: "x", CreatedAt: nowTS(), ExpiresAt: tsOf(time.Now().Add(time.Hour))}); err != nil {
++		t.Fatal(err)
++	}
++	if _, _, err := runCQ(t, "refill", "latest", "--data", "1,2"); exitCodeOf(err) != 2 || m.count("/v1/chart/render") != 0 {
++		t.Fatalf("refill malformed stored id: exit %d (%v), calls %d", exitCodeOf(err), err, m.count("/v1/chart/render"))
++	}
+ }
++
++func TestWriteBlobConcurrentSameContent(t *testing.T) {
++	_, _ = setupCQ(t)
++	body := []byte("\x89PNG same bytes")
++	sum := sha256Hex(body)
++	var wg sync.WaitGroup
++	errs := make(chan error, 16)
++	for i := 0; i < 16; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			if _, err := writeBlob(sum, "png", body); err != nil {
++				errs <- err
++			}
++		}()
++	}
++	wg.Wait()
++	close(errs)
++	for err := range errs {
++		t.Fatalf("concurrent writeBlob: %v", err)
++	}
++}

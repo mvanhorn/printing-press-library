@@ -1,0 +1,16 @@
+# agentcookie.toml: secrets-bus adoption manifest v2
+# See docs/spec-agentcookie-secrets-bus-v2-adoption.md
+schema_version = 2
+name = "chartquery-pp-cli"
+display_name = "ChartQuery"
+description = "Charts, diagrams, QR codes, barcodes and thermal labels from the terminal, plus CSV-to-chart, incremental diagram builds, free share re-renders and printer-file lint that never pay twice for the same image."
+project_kind = "cli"
+
+[secrets.file]
+path = "~/.config/chartquery-pp-cli/config.toml"
+
+[sync]
+default = false
+
+[sync.keys]
+CHARTQUERY_API_KEY = true
