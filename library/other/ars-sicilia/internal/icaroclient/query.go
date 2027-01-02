@@ -123,7 +123,7 @@ func andJoinWords(v string) string {
 		return v
 	}
 	for _, f := range fields {
-		if isISISOperator(f) {
+		if IsISISOperator(f) {
 			return v
 		}
 	}
@@ -218,7 +218,7 @@ func adjExpr(v string) (string, []string, []string) {
 	if strings.ToUpper(v) != v {
 		for _, f := range fields {
 			// Operatore scritto in maiuscolo: espressione deliberata, intatta.
-			if isISISOperator(f) && f == strings.ToUpper(f) {
+			if IsISISOperator(f) && f == strings.ToUpper(f) {
 				return v, nil, nil
 			}
 		}
@@ -227,7 +227,7 @@ func adjExpr(v string) (string, []string, []string) {
 	// frase esce com'era, come faceva prima, e l'avviso dice perche'.
 	var collisioni []string
 	for _, f := range fields {
-		if isISISOperator(f) && !congiunzioneCollidente(f) {
+		if IsISISOperator(f) && !congiunzioneCollidente(f) {
 			collisioni = append(collisioni, f)
 		}
 	}
@@ -261,10 +261,10 @@ func adjExpr(v string) (string, []string, []string) {
 	return strings.Join(parti, " "), scartati, nil
 }
 
-// isISISOperator reports whether a token is an ISIS boolean/proximity operator
+// IsISISOperator reports whether a token is an ISIS boolean/proximity operator
 // (any language variant). A trailing digit on proximity operators (NEAR3, ADJ2)
 // is tolerated.
-func isISISOperator(tok string) bool {
+func IsISISOperator(tok string) bool {
 	u := strings.ToUpper(strings.TrimRight(tok, "0123456789"))
 	switch u {
 	case "E", "AND", "ET", "UND",

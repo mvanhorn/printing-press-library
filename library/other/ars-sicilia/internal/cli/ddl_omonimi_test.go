@@ -42,7 +42,7 @@ func TestNotaOmonimiDdl(t *testing.T) {
 		{"stesso titolo scritto diverso", []icaro.Record{museo, rigaDdl("museo  ALESSI.", "16.06.26")}, 0, "versioni"},
 	}
 	for _, tc := range casi {
-		got := notaOmonimiDdl(tc.recs, tc.aperto, 18, 1, 9)
+		got := notaOmonimiDdl(tc.recs, tc.aperto, nil, 18, 1, 9)
 		if (tc.vuole == "") != (got == "") || !strings.Contains(got, tc.vuole) {
 			t.Errorf("%s: %q, atteso %q", tc.nome, got, tc.vuole)
 		}

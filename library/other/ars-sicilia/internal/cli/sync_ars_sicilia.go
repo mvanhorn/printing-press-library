@@ -120,7 +120,7 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			// the page's labeled block (clean names); currentIterState reads the
 			// "Attuale…Storico" status. One extra request per ddl, rate-limited.
 			if deep && arc.Slug == "ddl" && r.DocID > 0 {
-				if doc, derr := c.GetDoc(ctx, arc, r.DocID); derr == nil {
+				if doc, derr := c.GetDoc(ctx, arc, r); derr == nil {
 					if names := firmatariNames(docFirmatari(doc)); names != "" {
 						flat["firmatari"] = names
 					}
@@ -158,7 +158,7 @@ func runSyncAll(cmd *cobra.Command, flags *rootFlags, dbPath string, maxPages in
 			count++
 		}
 		if senzaScheda > 0 {
-			fmt.Fprintf(os.Stderr, "  %s: %d schede non lette, firmatari e iter mancano o restano quelli della sync precedente: ripeti il comando\n", arc.Slug, senzaScheda)
+			fmt.Fprintf(os.Stderr, "  %s: %d schede non lette, firmatari e iter mancano o restano quelli della sync precedente\n", arc.Slug, senzaScheda)
 		}
 
 		if serr := db.SaveSyncState(arc.Slug, "", count); serr != nil {

@@ -15,6 +15,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"sort"
@@ -185,9 +186,9 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int, data s
 		}
 		return emitIter(cmd, flags, report)
 	}
-	doc, aperto, derr := apriDdl(ctx, c, *arc, recs)
+	doc, aperto, nonLette, derr := apriDdl(ctx, c, *arc, recs)
 	rec := recs[aperto]
-	if avviso := notaOmonimiDdl(recs, aperto, legisl, numero, doc.DocNo); avviso != "" {
+	if avviso := uniscoNote(notaOmonimiDdl(recs, aperto, nonLette, legisl, numero, doc.DocNo), nonLetteHint(nonLette, aperto)); avviso != "" {
 		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
 		report.Note = uniscoNote(report.Note, avviso)
 	}
@@ -255,7 +256,7 @@ func runDdlIter(cmd *cobra.Command, flags *rootFlags, legisl, numero int, data s
 	}
 
 	if derr != nil {
-		avviso := fmt.Sprintf("la scheda del ddl non si è aperta (%v): l'iter qui sotto è la sola presentazione, non tutta la storia. Riprova.", derr)
+		avviso := fmt.Sprintf("la scheda del ddl non si è aperta (%v): l'iter qui sotto è la sola presentazione, non tutta la storia.%s", derr, riprova(derr))
 		fmt.Fprintln(cmd.ErrOrStderr(), "hint: "+avviso)
 		report.Note = uniscoNote(report.Note, avviso)
 	}
@@ -1303,6 +1304,15 @@ func uniscoNote(nota, avviso string) string {
 	default:
 		return nota + " " + avviso
 	}
+}
+
+// riprova è il consiglio in coda a un avviso di lettura fallita. Tace sulla scheda
+// che il portale non apre: l'errore torna uguale a ogni tentativo.
+func riprova(err error) string {
+	if errors.As(err, new(*icaro.UnreadableDocError)) {
+		return ""
+	}
+	return " Riprova."
 }
 
 // avvisoStralcioAnteriore spiega la timeline di uno stralcio che comincia prima

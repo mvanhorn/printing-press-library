@@ -26,6 +26,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/cliutil"
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
 	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/store"
 	"github.com/spf13/cobra"
@@ -105,19 +106,24 @@ func runSyncCoverage(cmd *cobra.Command, flags *rootFlags, dbPath string, resour
 	if err != nil {
 		return usageErr(err)
 	}
-	c, err := icaro.New(nil)
-	if err != nil {
-		return err
-	}
-	probe := &sonda{c: c}
 	syncLocale := ultimeSyncLocali(ctx, dbPath)
 
 	oggi := time.Now()
 	entries := make([]coverageEntry, 0, len(archivi))
-	for _, arc := range archivi {
-		e := misuraCopertura(ctx, probe, arc, oggi)
-		e.UltimaSyncLocale = syncLocale[arc.Slug]
+	// Tre alla volta e con una sonda a testa, come `novita`: in fila erano 98
+	// secondi (2027-01-01, con l'anno corrente ancora vuoto ovunque).
+	letti, falliti := cliutil.FanoutRun(ctx, archivi,
+		func(arc icaro.Archive) string { return arc.Slug },
+		func(ctx context.Context, arc icaro.Archive) (coverageEntry, error) {
+			return misuraCopertura(ctx, sondaNuova(), arc, oggi), nil
+		}, cliutil.WithConcurrency(3))
+	for _, r := range letti {
+		e := r.Value
+		e.UltimaSyncLocale = syncLocale[e.Archivio]
 		entries = append(entries, e)
+	}
+	for _, f := range falliti {
+		entries = append(entries, coverageEntry{Archivio: f.Source, Errore: f.Err.Error()})
 	}
 	// In testa gli archivi più indietro, in coda quelli non misurati: un archivio
 	// che non abbiamo saputo leggere non è il più aggiornato di tutti.

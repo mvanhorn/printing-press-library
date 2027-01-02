@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -77,9 +78,9 @@ const DefaultRateLimit = 2.0
 // Client wraps the multi-step Icaro session flow:
 //
 //  1. GET /icaro/default.jsp?icaDB=NNN&icaQuery=<expr> establishes the session
-//     and assigns icaQueryId=1 server-side.
+//     and assigns the next icaQueryId (1, 2, …) server-side.
 //  2. GET /icaro/shortList.jsp[?setPage=N] returns paginated rows.
-//  3. GET /icaro/doc<NNN>-1.jsp?icaQueryId=1&icaDocId=M returns the full doc.
+//  3. GET /icaro/doc<NNN>-1.jsp?icaQueryId=Q&icaDocId=M returns the full doc.
 //
 // Cookies (JSESSIONID) are kept in a jar bound to this Client instance.
 type Client struct {
@@ -92,7 +93,10 @@ type Client struct {
 // Record is one short-list row. Fields are positional + free text — the
 // archive's Columns slice names them in display order.
 type Record struct {
-	DocID   int               `json:"doc_id"`
+	DocID int `json:"doc_id"`
+	// QueryID è il numero della ricerca che ha dato la riga: DocID vale solo
+	// insieme a lui, perché ogni ricerca della sessione riparte da 1.
+	QueryID int               `json:"-"`
 	Fields  map[string]string `json:"fields"`
 	Title   string            `json:"title"`
 	Excerpt string            `json:"excerpt,omitempty"`
@@ -340,6 +344,10 @@ func (c *Client) searchIcaro(ctx context.Context, arc Archive, opts SearchOption
 	if code, failed := DetectQueryError(body); failed {
 		return nil, &QueryFailedError{Archive: arc.Slug, Query: expr, Code: code, Malformata: QueryNonCostruibile(body)}
 	}
+	queryID := 1
+	if m := reQueryID.FindStringSubmatch(body); m != nil {
+		queryID, _ = strconv.Atoi(m[1])
+	}
 	dichiarati, contati := ParseResultCount(body)
 	if opts.Totale != nil && contati {
 		*opts.Totale = dichiarati
@@ -377,6 +385,12 @@ func (c *Client) searchIcaro(ctx context.Context, arc Archive, opts SearchOption
 		}
 		if err != nil {
 			return all, err
+		}
+		for i := range rows {
+			if rows[i].DocID > 0 {
+				rows[i].QueryID = queryID
+				rows[i].URL = docSessionURL(c.BaseURL, arc.ID, queryID, rows[i].DocID)
+			}
 		}
 		all = append(all, rows...)
 		lastPage, lastTotalPages = page, totalPages
@@ -466,10 +480,10 @@ func (c *Client) Count(ctx context.Context, arc Archive, opts SearchOptions) (in
 // GetDoc fetches and parses the document body for a previously-searched item.
 // The session established by Search MUST still be valid when GetDoc runs;
 // callers that just want one record should call Search with a query that
-// narrows to that record, then GetDoc on its DocID.
-func (c *Client) GetDoc(ctx context.Context, arc Archive, docID int) (Doc, error) {
-	docURL := fmt.Sprintf("%s/icaro/doc%s-1.jsp?icaQueryId=1&icaDocId=%d&_=%d",
-		c.BaseURL, arc.ID, docID, time.Now().UnixMilli())
+// narrows to that record, then GetDoc on it.
+func (c *Client) GetDoc(ctx context.Context, arc Archive, rec Record) (Doc, error) {
+	docID := rec.DocID
+	docURL := fmt.Sprintf("%s&_=%d", docSessionURL(c.BaseURL, arc.ID, rec.QueryID, docID), time.Now().UnixMilli())
 	body, err := c.get(ctx, docURL)
 	if err != nil {
 		return Doc{}, fmt.Errorf("fetching document %d (%s): %w", docID, arc.Slug, err)
@@ -479,10 +493,42 @@ func (c *Client) GetDoc(ctx context.Context, arc Archive, docID int) (Doc, error
 		return Doc{}, err
 	}
 	doc.URL = docURL
+	if doc.DocNo == 0 && len(doc.Fields) == 0 && doc.Title == "" && doc.Body == "" {
+		return doc, &UnreadableDocError{Archive: arc.Slug, DocID: docID, Vuota: strings.TrimSpace(body) == ""}
+	}
 	if doc.DocNo > 0 {
 		doc.Permalink = PermalinkURL(c.BaseURL, arc.ID, doc.DocNo)
 	}
 	return doc, nil
+}
+
+// docSessionURL è la scheda nella sessione che l'ha trovata. Scrivere sempre
+// icaQueryId=1 apriva le schede della PRIMA ricerca della sessione: quando un
+// periodo è rifiutato e si spezza (searchSpezzato) la prima è quella rifiutata,
+// e nessuna scheda si apriva (misurato il 2027-01-01 su ddl, 2022-2023).
+func docSessionURL(baseURL, archiveID string, queryID, docID int) string {
+	return fmt.Sprintf("%s/icaro/doc%s-1.jsp?icaQueryId=%d&icaDocId=%d", baseURL, archiveID, max(queryID, 1), docID)
+}
+
+// reQueryID legge il numero che il portale ha dato alla ricerca appena aperta.
+var reQueryID = regexp.MustCompile(`icaQueryId=(\d+)`)
+
+// UnreadableDocError dice che il portale ha risposto 200 ma senza la scheda: una
+// pagina d'errore senza il blocco `message ko` che DetectQueryError cerca
+// (interrogazioni 18/1025 e 18/1060, misurate il 2027-01-01) o un corpo vuoto.
+// Si riconosce da ciò che manca, non dalla frase: nessun `docno`, campo, titolo o testo.
+// GetDoc torna comunque la Doc, con l'URL e Fields vuoto ma scrivibile.
+type UnreadableDocError struct {
+	Archive string
+	DocID   int
+	Vuota   bool // corpo vuoto invece della pagina d'errore
+}
+
+func (e *UnreadableDocError) Error() string {
+	if e.Vuota {
+		return "il portale ha risposto con una pagina vuota al posto della scheda"
+	}
+	return "il portale ha risposto con una pagina d'errore al posto della scheda"
 }
 
 // PermalinkURL costruisce il link stabile a un documento: è la stessa query

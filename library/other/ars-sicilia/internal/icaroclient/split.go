@@ -28,18 +28,18 @@ func chiaveRange(params map[string]string) (chiave, lo, hi string, ok bool) {
 
 // isAAMMGGRange dice se i due estremi sono un range di date valido.
 //
-// L'ordine va giudicato sulle date, non sulle stringhe: dopo che daAAMMGG ha
+// L'ordine va giudicato sulle date, non sulle stringhe: dopo che DaAAMMGG ha
 // smesso di prefissare il secolo a occhio, il confronto lessicografico non
 // concorda piu' con quello cronologico. `990101/001231` e' il 1999-2000, un
 // range legittimo, ma "990101" > "001231" e finiva scartato — e uno scarto qui
 // non e' silenzioso a meta': fa tornare al chiamante il rifiuto del portale
 // invece della risposta a fette, che e' il difetto che questo file chiude.
 func isAAMMGGRange(a, b string) bool {
-	lo, err := daAAMMGG(a)
+	lo, err := DaAAMMGG(a)
 	if err != nil {
 		return false
 	}
-	hi, err := daAAMMGG(b)
+	hi, err := DaAAMMGG(b)
 	return err == nil && lo.Before(hi)
 }
 
@@ -52,7 +52,7 @@ func soloCifre(s string) bool {
 	return true
 }
 
-// daAAMMGG espande la data a sei cifre in una time.Time per farci aritmetica.
+// DaAAMMGG espande la data a sei cifre in una time.Time per farci aritmetica.
 //
 // Il secolo non c'è e va scelto, e la scelta NON può essere quella di
 // `time.Parse("060102", …)`: il layout `06` di Go perna sul 68/69, quindi
@@ -68,7 +68,7 @@ func soloCifre(s string) bool {
 // nulla. Quindi da 47 in su è Novecento, sotto è Duemila. Il prezzo, identico
 // a quello che paga `bd.go`, è che AAMMGG non arriva al 2047: là si scrive la
 // data per esteso, che non è ambigua.
-func daAAMMGG(s string) (time.Time, error) {
+func DaAAMMGG(s string) (time.Time, error) {
 	if len(s) != 6 || !soloCifre(s) {
 		return time.Time{}, fmt.Errorf("data AAMMGG non valida %q", s)
 	}
@@ -93,11 +93,11 @@ func aAAMMGG(t time.Time) string { return t.Format("060102") }
 // Ritorna nil se il range sta dentro un anno solo: lì per tagliare serve
 // spezzaAMeta.
 func spezzaPerAnno(lo, hi string) []string {
-	a, err := daAAMMGG(lo)
+	a, err := DaAAMMGG(lo)
 	if err != nil {
 		return nil
 	}
-	b, err := daAAMMGG(hi)
+	b, err := DaAAMMGG(hi)
 	if err != nil || !a.Before(b) || a.Year() == b.Year() {
 		return nil
 	}
@@ -122,11 +122,11 @@ func spezzaPerAnno(lo, hi string) []string {
 //
 // Ritorna nil sui range di un giorno solo, dove non c'è più niente da tagliare.
 func spezzaAMeta(lo, hi string) []string {
-	a, err := daAAMMGG(lo)
+	a, err := DaAAMMGG(lo)
 	if err != nil {
 		return nil
 	}
-	b, err := daAAMMGG(hi)
+	b, err := DaAAMMGG(hi)
 	if err != nil || !a.Before(b) {
 		return nil
 	}

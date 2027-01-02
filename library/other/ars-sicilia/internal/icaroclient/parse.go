@@ -168,7 +168,7 @@ func parseRow(li *html.Node, arc Archive, baseURL string) Record {
 		}
 	}
 	if rec.DocID > 0 {
-		rec.URL = fmt.Sprintf("%s/icaro/doc%s-1.jsp?icaQueryId=1&icaDocId=%d", baseURL, arc.ID, rec.DocID)
+		rec.URL = docSessionURL(baseURL, arc.ID, 1, rec.DocID)
 	}
 	return rec
 }

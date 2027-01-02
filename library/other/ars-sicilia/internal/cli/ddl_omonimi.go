@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -41,24 +42,39 @@ func soloAlfanumerici(t string) string {
 // iter, e ne torna la posizione. Prendere la prima e basta dava la finanziaria
 // 2027-2029 (ddl 1251) come «Documento n. 1» fermo alla presentazione, mentre
 // il ddl vero, esitato per l'Aula, era la riga sotto. Se nessuna ha un iter
-// vale la prima. Le richieste in più ci sono solo quando la prima è vuota.
-func apriDdl(ctx context.Context, c *icaro.Client, arc icaro.Archive, recs []icaro.Record) (icaro.Doc, int, error) {
-	prima, err := c.GetDoc(ctx, arc, recs[0].DocID)
-	if len(recs) == 1 || (err == nil && len(docIterEvents(prima)) > 0) {
-		return prima, 0, err
-	}
-	for i := 1; i < len(recs); i++ {
-		if doc, derr := c.GetDoc(ctx, arc, recs[i].DocID); derr == nil && len(docIterEvents(doc)) > 0 {
-			return doc, i, nil
+// vale la prima che si legge. Le richieste in più ci sono solo quando la prima è
+// vuota. Il terzo valore sono le posizioni delle schede che non si sono aperte.
+func apriDdl(ctx context.Context, c *icaro.Client, arc icaro.Archive, recs []icaro.Record) (icaro.Doc, int, []int, error) {
+	var ripiego icaro.Doc
+	var errPrima error
+	scelta := -1
+	var nonLette []int
+	for i, r := range recs {
+		doc, err := c.GetDoc(ctx, arc, r)
+		if err != nil {
+			nonLette = append(nonLette, i)
+			if i == 0 {
+				ripiego, errPrima = doc, err
+			}
+			continue
+		}
+		if len(docIterEvents(doc)) > 0 {
+			return doc, i, nonLette, nil
+		}
+		if scelta < 0 {
+			ripiego, scelta = doc, i
 		}
 	}
-	return prima, 0, err
+	if scelta < 0 {
+		return ripiego, 0, nonLette, errPrima
+	}
+	return ripiego, scelta, nonLette, nil
 }
 
 // notaOmonimiDdl dice cos'altro c'è sotto il numero del ddl aperto (posizione
 // aperto): schede vuote, atti distinti o versioni della stessa pratica. Torna ""
 // se la riga è una sola.
-func notaOmonimiDdl(recs []icaro.Record, aperto, legisl, numero, docNo int) string {
+func notaOmonimiDdl(recs []icaro.Record, aperto int, nonLette []int, legisl, numero, docNo int) string {
 	if len(recs) < 2 {
 		return ""
 	}
@@ -71,8 +87,9 @@ func notaOmonimiDdl(recs []icaro.Record, aperto, legisl, numero, docNo int) stri
 	distinti := []string{}
 	dataDistinto := ""
 	for i, r := range recs {
-		// Le righe prima di quella aperta sono state guardate, e non hanno iter.
-		if i == aperto || i < aperto || titoloSegnaposto(r.Title) {
+		// Le righe prima di quella aperta sono state guardate, e non hanno iter:
+		// tranne quelle che non si sono aperte, di cui non si sa nulla.
+		if i == aperto || (i < aperto && !slices.Contains(nonLette, i)) || titoloSegnaposto(r.Title) {
 			continue
 		}
 		altri = append(altri, r)
@@ -94,6 +111,22 @@ func notaOmonimiDdl(recs []icaro.Record, aperto, legisl, numero, docNo int) stri
 		return fmt.Sprintf("il portale ha più di un documento per legisl=%d numero=%d, di norma versioni diverse della stessa pratica: %s è uno, gli altri si vedono con %s.",
 			legisl, numero, questo, elenco)
 	}
+}
+
+// nonLetteHint avvisa che sotto il numero ci sono schede che non si sono aperte:
+// fra quelle può esserci il documento con l'iter, e scegliere l'altra in silenzio
+// la farebbe passare per l'unica. aperto è la posizione della scheda mostrata.
+func nonLetteHint(nonLette []int, aperto int) string {
+	n := 0
+	for _, i := range nonLette {
+		if i != aperto {
+			n++
+		}
+	}
+	if n == 0 {
+		return ""
+	}
+	return fmt.Sprintf("sotto questo numero %s: l'iter può stare lì.", plurale(n, "1 altra scheda non si è aperta", "%d altre schede non si sono aperte"))
 }
 
 // dataPresentazione legge il valore di --data e lo torna in ISO; "" se il flag

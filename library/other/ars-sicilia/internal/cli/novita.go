@@ -28,6 +28,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/cliutil"
 	icaro "github.com/mvanhorn/printing-press-library/library/other/ars-sicilia/internal/icaroclient"
 	"github.com/spf13/cobra"
 )
@@ -137,10 +138,20 @@ func runNovita(cmd *cobra.Command, flags *rootFlags, since, dal string, archivi 
 		A:         oggi.Format("2006-01-02"),
 		GeneratoA: oggi.UTC().Format(time.RFC3339),
 	}
-	for _, arc := range arcs {
-		e := novitaDiArchivio(ctx, arc, da, oggi, limit)
-		report.Totale += e.Conteggio
-		report.Archivi = append(report.Archivi, e)
+	// Tre archivi alla volta, ognuno con le sue sessioni: uno dopo l'altro, a
+	// cavallo di capodanno, erano 108 secondi (misurati il 2027-01-01), perché
+	// ogni archivio si legge per due anni e `leggi` per intero.
+	letti, falliti := cliutil.FanoutRun(ctx, arcs,
+		func(arc icaro.Archive) string { return arc.Slug },
+		func(ctx context.Context, arc icaro.Archive) (novitaArchivio, error) {
+			return novitaDiArchivio(ctx, arc, da, oggi, limit), nil
+		}, cliutil.WithConcurrency(3))
+	for _, r := range letti {
+		report.Totale += r.Value.Conteggio
+		report.Archivi = append(report.Archivi, r.Value)
+	}
+	for _, f := range falliti {
+		report.Archivi = append(report.Archivi, novitaArchivio{Archivio: f.Source, Nuovi: []map[string]string{}, Errore: f.Err.Error()})
 	}
 	// In testa gli archivi che hanno qualcosa da dire; a parità, i più mossi.
 	sort.SliceStable(report.Archivi, func(i, j int) bool {
