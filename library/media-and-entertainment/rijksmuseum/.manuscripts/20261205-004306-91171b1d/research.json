@@ -1,0 +1,223 @@
+{
+  "api_name": "rijksmuseum",
+  "novelty_score": 0,
+  "alternatives": [
+    {
+      "name": "rijksmuseum-mcp",
+      "url": "https://github.com/r-huijts/rijksmuseum-mcp",
+      "language": "TypeScript",
+      "install_method": "",
+      "stars": 72,
+      "last_updated": "",
+      "command_count": 6,
+      "has_json_output": false,
+      "has_auth_support": false
+    },
+    {
+      "name": "rijksmuseum-mcp-plus",
+      "url": "https://github.com/kintopp/rijksmuseum-mcp-plus",
+      "language": "Python",
+      "install_method": "",
+      "stars": 20,
+      "last_updated": "",
+      "command_count": 0,
+      "has_json_output": false,
+      "has_auth_support": false
+    }
+  ],
+  "gaps": [],
+  "patterns": [],
+  "recommendation": "proceed",
+  "researched_at": "2026-12-05T08:49:30Z",
+  "novel_features": [
+    {
+      "name": "Hydrated result rows",
+      "command": "collection rows",
+      "description": "Search the collection with any filter and get readable rows (object number, title, maker, date, image URL, rights) instead of bare IDs.",
+      "rationale": "The search API returns only persistent IDs; this fans out bounded resolver calls and flattens Linked Art records into one row per object.",
+      "example": "rijksmuseum-pp-cli collection rows --creator Rembrandt --type painting --limit 5 --agent",
+      "why_it_matters": "Reach for this whenever an agent needs to read search results, since the raw search only returns IDs.",
+      "group": "Readable collection data"
+    },
+    {
+      "name": "Maker works",
+      "command": "maker works",
+      "description": "List a maker's works in the collection with life dates in the header, sorted by date within the returned page.",
+      "rationale": "Joins the Person record, a creator search, and hydrated object rows in one command.",
+      "example": "rijksmuseum-pp-cli maker works 2103429 --limit 5 --agent",
+      "why_it_matters": "Use it to answer what the Rijksmuseum holds by one artist without paging and resolving IDs by hand.",
+      "group": "Readable collection data"
+    },
+    {
+      "name": "Wallpaper picker",
+      "command": "collection wallpapers",
+      "description": "Find public-domain images that meet a minimum pixel size and orientation, and optionally download them.",
+      "rationale": "Combines search, object resolution, IIIF image metadata, and rights checks that no single API call provides.",
+      "example": "rijksmuseum-pp-cli collection wallpapers --creator Ruisdael --type painting --min-width 3000 --orientation landscape --limit 5 --agent",
+      "why_it_matters": "Use it when the task needs images that are actually big enough and correctly oriented.",
+      "group": "Images"
+    },
+    {
+      "name": "Bucketed counts",
+      "command": "collection histogram",
+      "description": "Count objects per decade, century, or per value of type, material, or technique for any filter.",
+      "rationale": "The API has no facets; this issues one count-only search per bucket and reads the total.",
+      "example": "rijksmuseum-pp-cli collection histogram --creator Rembrandt --by decade --from 1620 --to 1670 --agent",
+      "why_it_matters": "Use it to size or scope a slice of the collection before pulling rows.",
+      "group": "Collection analysis"
+    },
+    {
+      "name": "Citation formatter",
+      "command": "object cite",
+      "description": "Print a Chicago, MLA, or BibTeX citation for any object with maker, title, date, medium, and permalink.",
+      "rationale": "Requires resolving the object and its makers and formatting the Linked Art fields.",
+      "example": "rijksmuseum-pp-cli object cite SK-C-5 --style chicago",
+      "why_it_matters": "Use it when writing about an artwork and a correct reference is needed.",
+      "group": "Readable collection data"
+    },
+    {
+      "name": "Related objects",
+      "command": "object related",
+      "description": "Find objects that share a maker or a curated set with a given object, tagged with why they match.",
+      "rationale": "Walks from one object to its makers and sets and back through search, deduped and hydrated.",
+      "example": "rijksmuseum-pp-cli object related SK-C-5 --by maker --limit 10 --agent",
+      "why_it_matters": "Use it to expand from one seed artwork to its neighbours in the collection.",
+      "group": "Collection analysis"
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Hydrated result rows",
+      "command": "collection rows",
+      "description": "Search the collection with any filter and get readable rows (object number, title, maker, date, image URL, rights) instead of bare IDs.",
+      "rationale": "The search API returns only persistent IDs; this fans out bounded resolver calls and flattens Linked Art records into one row per object.",
+      "example": "rijksmuseum-pp-cli collection rows --creator Rembrandt --type painting --limit 5 --agent",
+      "why_it_matters": "Reach for this whenever an agent needs to read search results, since the raw search only returns IDs.",
+      "group": "Readable collection data"
+    },
+    {
+      "name": "Maker works",
+      "command": "maker works",
+      "description": "List a maker's works in the collection with life dates in the header, sorted by date within the returned page.",
+      "rationale": "Joins the Person record, a creator search, and hydrated object rows in one command.",
+      "example": "rijksmuseum-pp-cli maker works 2103429 --limit 5 --agent",
+      "why_it_matters": "Use it to answer what the Rijksmuseum holds by one artist without paging and resolving IDs by hand.",
+      "group": "Readable collection data"
+    },
+    {
+      "name": "Wallpaper picker",
+      "command": "collection wallpapers",
+      "description": "Find public-domain images that meet a minimum pixel size and orientation, and optionally download them.",
+      "rationale": "Combines search, object resolution, IIIF image metadata, and rights checks that no single API call provides.",
+      "example": "rijksmuseum-pp-cli collection wallpapers --creator Ruisdael --type painting --min-width 3000 --orientation landscape --limit 5 --agent",
+      "why_it_matters": "Use it when the task needs images that are actually big enough and correctly oriented.",
+      "group": "Images"
+    },
+    {
+      "name": "Bucketed counts",
+      "command": "collection histogram",
+      "description": "Count objects per decade, century, or per value of type, material, or technique for any filter.",
+      "rationale": "The API has no facets; this issues one count-only search per bucket and reads the total.",
+      "example": "rijksmuseum-pp-cli collection histogram --creator Rembrandt --by decade --from 1620 --to 1670 --agent",
+      "why_it_matters": "Use it to size or scope a slice of the collection before pulling rows.",
+      "group": "Collection analysis"
+    },
+    {
+      "name": "Citation formatter",
+      "command": "object cite",
+      "description": "Print a Chicago, MLA, or BibTeX citation for any object with maker, title, date, medium, and permalink.",
+      "rationale": "Requires resolving the object and its makers and formatting the Linked Art fields.",
+      "example": "rijksmuseum-pp-cli object cite SK-C-5 --style chicago",
+      "why_it_matters": "Use it when writing about an artwork and a correct reference is needed.",
+      "group": "Readable collection data"
+    },
+    {
+      "name": "Related objects",
+      "command": "object related",
+      "description": "Find objects that share a maker or a curated set with a given object, tagged with why they match.",
+      "rationale": "Walks from one object to its makers and sets and back through search, deduped and hydrated.",
+      "example": "rijksmuseum-pp-cli object related SK-C-5 --by maker --limit 10 --agent",
+      "why_it_matters": "Use it to expand from one seed artwork to its neighbours in the collection.",
+      "group": "Collection analysis"
+    }
+  ],
+  "narrative": {
+    "display_name": "Rijksmuseum",
+    "headline": "Search the Rijksmuseum collection and get readable rows, images, makers, and citations, with no API key.",
+    "value_prop": "The keyless Rijksmuseum data services return bare Linked Data IDs and deeply nested Linked Art JSON-LD. This CLI resolves them into flat rows with collection rows, lists an artist's works with maker works, finds large public-domain images with collection wallpapers, and counts objects by decade with collection histogram.",
+    "auth_narrative": "No authentication. The new Rijksmuseum data services at data.rijksmuseum.nl are open and keyless; the legacy keyed API is not used.",
+    "quickstart": [
+      {
+        "command": "rijksmuseum-pp-cli doctor --dry-run",
+        "comment": "Check configuration without touching the network"
+      },
+      {
+        "command": "rijksmuseum-pp-cli object get SK-C-5",
+        "comment": "Resolve The Night Watch by object number into a flat summary"
+      },
+      {
+        "command": "rijksmuseum-pp-cli collection rows --creator Vermeer --type painting --limit 5",
+        "comment": "Search and hydrate results into readable rows"
+      },
+      {
+        "command": "rijksmuseum-pp-cli object image SK-C-5 --width 1200",
+        "comment": "Get a sized IIIF image URL"
+      },
+      {
+        "command": "rijksmuseum-pp-cli maker works 2103429 --limit 5",
+        "comment": "List works by Rembrandt van Rijn, sorted by date"
+      }
+    ],
+    "troubleshoots": [
+      {
+        "symptom": "A title search returns 0 results",
+        "fix": "Titles are matched as keywords on the actual titles; try the Dutch title or separate words, e.g. --title Nachtwacht instead of nightwatch"
+      },
+      {
+        "symptom": "collection rows is slow for large limits",
+        "fix": "Each row needs one resolver call; lower --limit or raise --concurrency (default 6)"
+      },
+      {
+        "symptom": "No image URL for an object",
+        "fix": "Not every object is digitised; add --image-available true to the search"
+      }
+    ],
+    "when_to_use": "Use this CLI when an agent needs facts about objects in the Rijksmuseum collection: finding artworks by maker, type, material, technique or date, resolving an object number like SK-C-5, getting IIIF image URLs, maker life dates and authority IDs, or citations. It works without credentials.",
+    "anti_triggers": [
+      "Do not use it for other museums' collections",
+      "Do not use it for the Rijksmuseum library or archive records, which the search API does not cover",
+      "Do not use it to buy tickets or plan a visit"
+    ],
+    "recipes": [
+      {
+        "title": "Vermeer paintings as compact JSON",
+        "command": "rijksmuseum-pp-cli collection rows --creator Vermeer --type painting --limit 5 --agent --select items.object_number,items.title,items.date,items.image_url",
+        "explanation": "Hydrates search results and keeps only the fields an agent needs."
+      },
+      {
+        "title": "Rembrandt's output per decade",
+        "command": "rijksmuseum-pp-cli collection histogram --creator Rembrandt --by decade --from 1620 --to 1670",
+        "explanation": "One count-only search per decade, no record downloads."
+      },
+      {
+        "title": "Wallpapers for a 4K frame",
+        "command": "rijksmuseum-pp-cli collection wallpapers --creator Ruisdael --type painting --min-width 3840 --orientation landscape --limit 5 --out ./frame",
+        "explanation": "Filters on real pixel size from IIIF metadata and downloads the matches."
+      },
+      {
+        "title": "Cite The Night Watch",
+        "command": "rijksmuseum-pp-cli object cite SK-C-5 --style bibtex",
+        "explanation": "Formats maker, title, date, medium and permalink."
+      }
+    ],
+    "trigger_phrases": [
+      "search the Rijksmuseum collection",
+      "find Rembrandt paintings in the Rijksmuseum",
+      "get the image of the Night Watch",
+      "cite a Rijksmuseum artwork",
+      "use rijksmuseum",
+      "run rijksmuseum"
+    ]
+  },
+  "homepage": "https://www.rijksmuseum.nl"
+}

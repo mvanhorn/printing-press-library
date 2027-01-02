@@ -1,0 +1,9 @@
+{
+  "dir": "\u003ccli-dir\u003e/rijksmuseum-pp-cli",
+  "research_dir": "\u003ccli-dir\u003e/20261205-004306-91171b1d",
+  "verdict": "pass",
+  "actors": null,
+  "issues": [
+    "no Apify actor references found, skipping"
+  ]
+}

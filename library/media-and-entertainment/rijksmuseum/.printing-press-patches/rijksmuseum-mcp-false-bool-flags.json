@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "rijksmuseum-mcp-false-bool-flags",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-004306-91171b1d",
+  "base_printing_press_version": "4.36.2",
+  "summary": "cliArgsFromMCP now forwards a false MCP boolean as --flag=false instead of dropping it; true stays a bare flag.",
+  "reason": "Dropping false left flags that default to true (collection wallpapers --public-domain) enabled, so MCP callers could not turn them off.",
+  "files": [
+    "internal/mcp/cobratree/shellout.go",
+    "internal/mcp/cobratree/shellout_bool_test.go"
+  ],
+  "validated_outcome": "go test ./... passes, including TestCliArgsFromMCP_FalseBoolOverridesTrueDefault."
+}

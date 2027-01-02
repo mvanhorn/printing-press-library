@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "rijksmuseum-entity-local-read-by-number",
+  "applied_at": "2026-12-28",
+  "base_run_id": "20261205-004306-91171b1d",
+  "base_printing_press_version": "4.36.2",
+  "summary": "entity <number> now finds the record it saved, with --data-source local and in the automatic fallback.",
+  "reason": "Records are stored under their full PID, but the local lookup used the bare number from the path.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/entity_local_test.go"
+  ],
+  "validated_outcome": "TestEntityReadsBackTheRecordItSaved passes."
+}
