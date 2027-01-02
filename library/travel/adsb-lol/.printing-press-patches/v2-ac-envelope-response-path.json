@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "v2-ac-envelope-response-path",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-030638-09c4ce5f",
+  "base_printing_press_version": "4.36.2",
+  "summary": "Unwrap the /v2/* aircraft array from the ac envelope key in export and sync for military, ladd and pia.",
+  "reason": "adsb.lol V2Response_Model wraps aircraft under ac alongside scalar fields (now, msg, ctime, ptime, total); without responsePath \"ac\", export writes the entire envelope as one record (ignoring --limit) and sync cannot recognize empty ac arrays as empty pages.",
+  "files": [
+    "internal/cli/resource_paths.go",
+    "internal/cli/sync.go"
+  ],
+  "validated_outcome": "export_ac_test.go: export military/ladd/pia extracts individual aircraft, honors --limit 1, handles empty ac arrays, and sync stores aircraft by hex and completes cleanly on empty ac."
+}

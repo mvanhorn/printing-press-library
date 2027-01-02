@@ -1,0 +1,2015 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "adsb.lol API",
+    "summary": "Live ADS-B aircraft positions, stored traces and data links from the adsb.lol network.",
+    "description": "adsb.lol is a community-run ADS-B network with live flight tracking, a free API and a daily archive published under ODbL 1.0.\n\n## Usage\nSend a GET request to the endpoint you want; the API answers with JSON.\nSend your key as `x-api-key` when you have one; a key is optional for the keyless tier below.\n\n## Limits\n\nMetered paths are counted against a quota; the free paths are not. Each\noperation carries `x-quota` (`free` or `metered`) so a client can see which is\nwhich without guessing from the path. Free: the `/0/` namespace (the map's own\nhelpers) and `/api/0/{my,routeset}`. Metered: `/v2/`, `/1/trace/`, `/1/aircraft-data-links`, and\n`/api/0/airport/{icao}` despite its `/api/0/` prefix; each operation carries its\nown `x-quota`.\n\n`GET /1/aircraft-data-links` is a WebSocket: send `x-api-key` (or a\nshort-lived key as `?key=`), then read JSON frames.\n\nNo key: **500 requests/day per IP**. A key gives a per-key quota and, on some tiers, extra features:\n\n- anonymous (30 days, no account): 500/day\n- adhoc (free, request form): 1,000/day\n- feeder (free, by feeding the network): 7,200/day, 2 GB/day, and the raw\n  [re-api](https://www.adsb.lol/docs/feeders-only/re-api/)\n- sponsor plans: up to 360,000/day \u2014 full table at https://www.adsb.lol/sponsor\n\nOver quota returns `429` with a `Retry-After` header. There is no weekly or\nmonthly quota; the sub-day windows allow bursts above the daily rate. Unkeyed\ntraffic is limited per IP; the daily window is a fixed 24h bucket, not midnight UTC.\nKeyed traffic is limited per key on the tier's own windows.\n\n## Feeders\nBy sending data to adsb.lol, you also get the\n[direct readsb re-api](https://www.adsb.lol/docs/feeders-only/re-api/).\n\n## License\n\nThe license for the API as well as all data adsb.lol\nmakes public is [ODbL](https://opendatacommons.org/licenses/odbl/summary/).\n\nThis is the same license\n[OpenStreetMap](https://www.openstreetmap.org/copyright) uses.\n",
+    "license": {
+      "name": "Open Data Commons Open Database License (ODbL) v1.0",
+      "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    "contact": {
+      "name": "adsb.lol",
+      "url": "https://www.adsb.lol"
+    },
+    "termsOfService": "https://www.adsb.lol/docs/privacy-license",
+    "version": "0.0.2"
+  },
+  "servers": [
+    {
+      "url": "https://api.adsb.lol"
+    }
+  ],
+  "security": [
+    {},
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "ADSB.lol V1",
+      "description": "Version 1 of the metered API: the live aircraft data link WebSocket and stored aircraft traces."
+    },
+    {
+      "name": "v0",
+      "description": "Free map helpers and discovery endpoints under /0/."
+    },
+    {
+      "name": "v2",
+      "description": "Metered aircraft queries backed by the readsb re-api."
+    }
+  ],
+  "paths": {
+    "/v2/pia": {
+      "get": {
+        "tags": [
+          "pia"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft with PIA addresses (Privacy ICAO Address)",
+        "description": "Returns all aircraft with PIA addresses.",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-pp-resource": "pia"
+      },
+      "x-resource-id": "hex"
+    },
+    "/v2/mil": {
+      "get": {
+        "tags": [
+          "military"
+        ],
+        "x-quota": "metered",
+        "summary": "Military registered aircraft",
+        "description": "Returns all military registered aircraft.",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-pp-resource": "military"
+      },
+      "x-resource-id": "hex"
+    },
+    "/v2/ladd": {
+      "get": {
+        "tags": [
+          "ladd"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft on LADD (Limiting Aircraft Data Displayed)",
+        "description": "Returns all aircraft on LADD filter.",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          }
+        },
+        "x-pp-resource": "ladd"
+      },
+      "x-resource-id": "hex"
+    },
+    "/v2/type/{aircraft_type}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft of specific type (A320, B738)",
+        "description": "Returns aircraft filtered by aircraft type designator code.",
+        "operationId": "type",
+        "parameters": [
+          {
+            "name": "aircraft_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aircraft Type"
+            },
+            "example": "A320"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "aircraft_type=A320"
+      }
+    },
+    "/v2/reg/{registration}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft with specific registration (G-KELS)",
+        "description": "Returns aircraft filtered by aircraft registration code.",
+        "operationId": "reg",
+        "parameters": [
+          {
+            "name": "registration",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registration"
+            },
+            "example": "G-KELS"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "registration=N111ZM"
+      }
+    },
+    "/v2/hex/{icao_hex}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft with specific transponder hex code (4CA87C)",
+        "description": "Returns aircraft filtered by transponder hex code.",
+        "operationId": "hex",
+        "parameters": [
+          {
+            "name": "icao_hex",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Icao Hex"
+            },
+            "example": "4CA87C"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "icao_hex=a03235"
+      }
+    },
+    "/v2/callsign/{callsign}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft with specific callsign (JBU1942)",
+        "description": "Returns aircraft filtered by callsign.",
+        "operationId": "callsign",
+        "parameters": [
+          {
+            "name": "callsign",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Callsign"
+            },
+            "example": "JBU1942"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "callsign=AAL10"
+      }
+    },
+    "/v2/point/{lat}/{lon}/{radius}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft surrounding a point (lat, lon) up to 250nm",
+        "description": "Returns aircraft located in a circle described by the latitude and longitude of its center and its radius.",
+        "operationId": "point",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 50.03
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 8.57
+          },
+          {
+            "name": "radius",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 250
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "lat=50.03;lon=8.57;radius=25"
+      }
+    },
+    "/v2/closest/{lat}/{lon}/{radius}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Single aircraft closest to a point (lat, lon)",
+        "description": "Returns the closest aircraft to a point described by the latitude and longitude within a radius up to 250nm.",
+        "operationId": "closest",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 50.03
+          },
+          {
+            "name": "lon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "example": 8.57
+          },
+          {
+            "name": "radius",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 250
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "lat=50.03;lon=8.57;radius=50"
+      }
+    },
+    "/api/0/airport/{icao}": {
+      "get": {
+        "tags": [
+          "airport"
+        ],
+        "x-quota": "metered",
+        "summary": "Airports by ICAO",
+        "description": "Data by https://github.com/vradarserver/standing-data/",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "icao",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Icao"
+            },
+            "example": "KJFK"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "airport",
+        "x-happy-args": "icao=KJFK"
+      }
+    },
+    "/0/me": {
+      "get": {
+        "tags": [
+          "network"
+        ],
+        "x-quota": "free",
+        "summary": "Information about your receiver and global stats",
+        "operationId": "stats",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "network"
+      }
+    },
+    "/1/trace/full/{icao_hex}": {
+      "get": {
+        "tags": [
+          "trace"
+        ],
+        "x-quota": "metered",
+        "summary": "Full trace for one aircraft",
+        "description": "The complete stored trace for one aircraft, exactly as\nreadsb\nwrites it. Every point the aircraft reported for the day is returned; use\nthis for replay and analysis rather than for live positions. `icao_hex` is\nthe 24-bit ICAO address in 6 hex digits. Responds `404` when no trace was\nrecorded for that address.",
+        "operationId": "full",
+        "parameters": [
+          {
+            "name": "icao_hex",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "title": "Icao Hex"
+            },
+            "example": "4ca87c"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored trace, gzip-compressed JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "404": {
+            "description": "No trace recorded for that address"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "trace",
+        "x-happy-args": "icao_hex=a03235"
+      }
+    },
+    "/1/trace/recent/{icao_hex}": {
+      "get": {
+        "tags": [
+          "trace"
+        ],
+        "x-quota": "metered",
+        "summary": "Recent trace for one aircraft",
+        "description": "The tail of one aircraft's trace: the most recent points only, in\nthe same readsb trace format\nas `/1/trace/full/{icao_hex}`. Cheaper than the full trace when you only\nneed the current flight. `icao_hex` is the 24-bit ICAO address in 6 hex\ndigits. Responds `404` when no trace was recorded for that address.",
+        "operationId": "recent",
+        "parameters": [
+          {
+            "name": "icao_hex",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{6}$",
+              "title": "Icao Hex"
+            },
+            "example": "4ca87c"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recent trace, gzip-compressed JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "404": {
+            "description": "No trace recorded for that address"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "trace",
+        "x-happy-args": "icao_hex=a03235"
+      }
+    },
+    "/v2/sqk/{squawk}": {
+      "get": {
+        "tags": [
+          "aircraft"
+        ],
+        "x-quota": "metered",
+        "summary": "Aircraft with specific squawk (1200, 7700, etc.)",
+        "description": "Returns aircraft filtered by \"squawk\" transponder code.",
+        "operationId": "squawk",
+        "parameters": [
+          {
+            "name": "squawk",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Squawk"
+            },
+            "example": "1200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2Response_Model"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-pp-resource": "aircraft",
+        "x-happy-args": "squawk=7700"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "description": "A request was rejected before it reached the handler: a path or query parameter was missing or malformed (HTTP 422).",
+        "properties": {
+          "detail": {
+            "description": "One entry per rejected field.",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PlaneInstance": {
+        "description": "One aircraft to resolve a route for. `callsign` is what the route lookup uses; `lat`/`lng` disambiguate when a callsign is reused across flights.",
+        "properties": {
+          "callsign": {
+            "description": "Flight callsign to resolve, e.g. `JBU1942`.",
+            "type": "string",
+            "title": "Callsign"
+          },
+          "lat": {
+            "description": "Current latitude in decimal degrees.",
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "description": "Current longitude in decimal degrees.",
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "callsign",
+          "lat",
+          "lng"
+        ],
+        "title": "PlaneInstance"
+      },
+      "PlaneList": {
+        "description": "Request body for `/api/0/routeset`: the aircraft to look up routes for.",
+        "properties": {
+          "planes": {
+            "description": "Aircraft to resolve. An empty or absent list resolves nothing.",
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlaneInstance"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planes"
+          }
+        },
+        "type": "object",
+        "title": "PlaneList"
+      },
+      "V2Response_AcItem": {
+        "description": "One aircraft. Field names follow [readsb's aircraft.json](https://github.com/wiedehopf/readsb/blob/dev/README-json.md#aircraftjson-and---json-port), which is also the format tar1090 consumes. A field is omitted or `null` when the aircraft does not report it, so clients must not assume presence beyond the required keys. Point/radius queries add `dst` and `dir`; any field may be `null` for an aircraft that does not report it.",
+        "properties": {
+          "alert": {
+            "description": "Flight status alert bit.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert"
+          },
+          "alt_baro": {
+            "description": "Barometric altitude in feet, or the string `\"ground\"` when on the surface.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt Baro"
+          },
+          "alt_geom": {
+            "description": "Geometric (GNSS/INS) altitude in feet.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alt Geom"
+          },
+          "baro_rate": {
+            "description": "Rate of change of barometric altitude, feet per minute.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baro Rate"
+          },
+          "category": {
+            "description": "Emitter category, A0-D7.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "emergency": {
+            "description": "ADS-B emergency status, e.g. `none`, `general`, `lifeguard`, `downed`.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency"
+          },
+          "flight": {
+            "description": "Callsign or registration as 8 characters, right-padded with spaces.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flight"
+          },
+          "gs": {
+            "description": "Ground speed in knots.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gs"
+          },
+          "gva": {
+            "description": "Geometric Vertical Accuracy.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gva"
+          },
+          "hex": {
+            "description": "24-bit ICAO address, 6 hex digits. A leading `~` marks a non-ICAO address (e.g. TIS-B).",
+            "type": "string",
+            "title": "Hex"
+          },
+          "lat": {
+            "description": "Latitude in decimal degrees. Absent until a position is known; see `lastPosition` for an older fix.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "description": "Longitude in decimal degrees. Absent until a position is known.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "messages": {
+            "description": "Mode S messages received from this aircraft.",
+            "type": "integer",
+            "title": "Messages"
+          },
+          "mlat": {
+            "description": "Fields derived from MLAT data, when the position was MLAT.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mlat"
+          },
+          "nac_p": {
+            "description": "Navigation Accuracy for Position.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nac P"
+          },
+          "nac_v": {
+            "description": "Navigation Accuracy for Velocity.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nac V"
+          },
+          "nav_altitude_mcp": {
+            "description": "Selected altitude from the Mode Control Panel, feet.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav Altitude Mcp"
+          },
+          "nav_heading": {
+            "description": "Selected heading. Not defined as true or magnetic by DO-260B; usually magnetic.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav Heading"
+          },
+          "nav_qnh": {
+            "description": "Altimeter setting (QNH), hPa.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav Qnh"
+          },
+          "nic": {
+            "description": "Navigation Integrity Category.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nic"
+          },
+          "nic_baro": {
+            "description": "Navigation Integrity Category for barometric altitude.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nic Baro"
+          },
+          "r": {
+            "description": "Registration from the aircraft database, when known.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R"
+          },
+          "rc": {
+            "description": "Radius of containment, metres.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc"
+          },
+          "rssi": {
+            "description": "Recent average signal power in dBFS; always negative.",
+            "type": "number",
+            "title": "Rssi"
+          },
+          "sda": {
+            "description": "System Design Assurance.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sda"
+          },
+          "seen": {
+            "description": "Seconds since the last message from this aircraft.",
+            "type": "number",
+            "title": "Seen"
+          },
+          "seen_pos": {
+            "description": "Seconds since the last position update.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen Pos"
+          },
+          "sil": {
+            "description": "Source Integrity Level.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sil"
+          },
+          "sil_type": {
+            "description": "How `sil` is expressed: `unknown`, `perhour` or `persample`.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sil Type"
+          },
+          "spi": {
+            "description": "Flight status special-position-identification bit.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spi"
+          },
+          "squawk": {
+            "description": "Mode A code, 4 octal digits.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Squawk"
+          },
+          "t": {
+            "description": "ICAO type code from the aircraft database, when known.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T"
+          },
+          "tisb": {
+            "description": "Fields derived from TIS-B data, when the position came over TIS-B.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tisb"
+          },
+          "track": {
+            "description": "True track over ground, degrees (0-359). True heading instead while on the ground.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track"
+          },
+          "type": {
+            "description": "Source of the position / best message type, e.g. `adsb_icao`, `mlat`, `tisb_icao`, `mode_s`.",
+            "type": "string",
+            "title": "Type"
+          },
+          "version": {
+            "description": "ADS-B version reported by the aircraft.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "geom_rate": {
+            "description": "Rate of change of geometric altitude, feet per minute.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geom Rate"
+          },
+          "dbFlags": {
+            "description": "Database bitfield: `1` military, `2` interesting, `4` PIA, `8` LADD.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dbflags"
+          },
+          "nav_modes": {
+            "description": "Engaged automation modes, e.g. `autopilot`, `vnav`, `althold`, `lnav`.",
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav Modes"
+          },
+          "true_heading": {
+            "description": "Heading clockwise from true north.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "True Heading"
+          },
+          "ias": {
+            "description": "Indicated air speed in knots.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ias"
+          },
+          "mach": {
+            "description": "Mach number.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mach"
+          },
+          "mag_heading": {
+            "description": "Heading clockwise from magnetic north.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mag Heading"
+          },
+          "oat": {
+            "description": "Outside air temperature, degrees C. Only calculated above mach 0.395.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oat"
+          },
+          "roll": {
+            "description": "Roll angle in degrees; negative is left.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roll"
+          },
+          "tas": {
+            "description": "True air speed in knots.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tas"
+          },
+          "tat": {
+            "description": "Total air temperature, degrees C.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tat"
+          },
+          "track_rate": {
+            "description": "Rate of change of track, degrees per second.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Rate"
+          },
+          "wd": {
+            "description": "Wind direction in degrees, derived from track and speed.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wd"
+          },
+          "ws": {
+            "description": "Wind speed in knots, derived from track and speed.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ws"
+          },
+          "gpsOkBefore": {
+            "description": "Unix time before which the aircraft's GPS was still good; present for 15 minutes after GPS is lost or degraded.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpsokbefore"
+          },
+          "gpsOkLat": {
+            "description": "Latitude of the last known GPS-good position.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpsoklat"
+          },
+          "gpsOkLon": {
+            "description": "Longitude of the last known GPS-good position.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpsoklon"
+          },
+          "lastPosition": {
+            "description": "Last known position with its age, used when `lat`/`lon` are older than 60 seconds.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2Response_LastPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rr_lat": {
+            "description": "Rough latitude estimated from the receiver position, only when no ADS-B or MLAT position exists.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rr Lat"
+          },
+          "rr_lon": {
+            "description": "Rough longitude estimated from the receiver position.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rr Lon"
+          },
+          "calc_track": {
+            "description": "True track derived rather than transmitted.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Track"
+          },
+          "nav_altitude_fms": {
+            "description": "Selected altitude from the Flight Management System, feet.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nav Altitude Fms"
+          },
+          "dst": {
+            "description": "Distance from the query point in nautical miles. Only present on `/v2/point`, `/v2/lat/{lat}/lon/{lon}/dist/{radius}` and `/v2/closest` responses.",
+            "type": [
+              "number",
+              "null"
+            ],
+            "title": "Dst"
+          },
+          "dir": {
+            "description": "True direction of the aircraft from the query point, degrees. Only present on the point/radius queries, alongside `dst`.",
+            "type": [
+              "number",
+              "null"
+            ],
+            "title": "Dir"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hex",
+          "messages",
+          "mlat",
+          "rssi",
+          "seen",
+          "tisb",
+          "type"
+        ],
+        "title": "V2Response_AcItem"
+      },
+      "V2Response_LastPosition": {
+        "description": "The last known position of an aircraft whose regular `lat`/`lon` are older than 60 seconds, with the age of that fix.",
+        "properties": {
+          "lat": {
+            "description": "Latitude in decimal degrees.",
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "description": "Longitude in decimal degrees.",
+            "type": "number",
+            "title": "Lon"
+          },
+          "nic": {
+            "description": "Navigation Integrity Category of this fix.",
+            "type": "integer",
+            "title": "Nic"
+          },
+          "rc": {
+            "description": "Radius of containment, metres.",
+            "type": "integer",
+            "title": "Rc"
+          },
+          "seen_pos": {
+            "description": "Seconds since this position was received.",
+            "type": "number",
+            "title": "Seen Pos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon",
+          "nic",
+          "rc",
+          "seen_pos"
+        ],
+        "title": "V2Response_LastPosition"
+      },
+      "V2Response_Model": {
+        "description": "Top-level envelope of every `/v2/*` response. `ac` holds the matching aircraft; `total` is its length, so a client can check for truncation without walking the array.",
+        "properties": {
+          "ac": {
+            "description": "One entry per matching aircraft.",
+            "items": {
+              "$ref": "#/components/schemas/V2Response_AcItem"
+            },
+            "type": "array",
+            "title": "Ac"
+          },
+          "ctime": {
+            "description": "Server time the data was cached, in **Unix milliseconds**.",
+            "type": "integer",
+            "title": "Ctime"
+          },
+          "msg": {
+            "description": "Human-readable status; `No error` on success.",
+            "type": "string",
+            "title": "Msg"
+          },
+          "now": {
+            "description": "Time the data was generated, in **Unix milliseconds**.",
+            "type": "integer",
+            "title": "Now"
+          },
+          "ptime": {
+            "description": "Milliseconds spent building the response.",
+            "type": "integer",
+            "title": "Ptime"
+          },
+          "total": {
+            "description": "Number of aircraft in `ac`.",
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ac",
+          "ctime",
+          "msg",
+          "now",
+          "ptime",
+          "total"
+        ],
+        "title": "V2Response_Model",
+        "example": {
+          "ac": [
+            {
+              "hex": "4ca87c",
+              "flight": "BAW123  ",
+              "lat": 51.4706,
+              "lon": -0.4573,
+              "alt_baro": 35000,
+              "gs": 452.3,
+              "track": 83.4,
+              "seen": 1.2,
+              "messages": 1234,
+              "r": "G-KELS",
+              "t": "B738",
+              "type": "adsb_icao",
+              "rssi": -20.5
+            }
+          ],
+          "ctime": 1730000000000,
+          "msg": "No error",
+          "now": 1730000000123,
+          "ptime": 4,
+          "total": 1
+        }
+      },
+      "ValidationError": {
+        "description": "One field-level reason the request was rejected.",
+        "properties": {
+          "loc": {
+            "description": "Path to the offending field; the first element names the source (`path`, `query`, `body`).",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "description": "What is wrong with it.",
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "description": "Machine-readable error kind.",
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "description": "The value that was received.",
+            "title": "Input"
+          },
+          "ctx": {
+            "description": "Extra context, when the check provides any.",
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "TraceResponse": {
+        "description": "One aircraft's stored trace, as [readsb](https://github.com/wiedehopf/readsb/blob/dev/README-json.md#trace-jsons) writes it.",
+        "properties": {
+          "icao": {
+            "type": "string",
+            "title": "Icao",
+            "description": "24-bit ICAO address of the aircraft, 6 lowercase hex digits.",
+            "example": "3c66b0"
+          },
+          "r": {
+            "type": "string",
+            "title": "Registration",
+            "description": "Registration from the aircraft database, when known."
+          },
+          "t": {
+            "type": "string",
+            "title": "Type",
+            "description": "ICAO type code from the aircraft database, when known.",
+            "example": "A320"
+          },
+          "dbFlags": {
+            "type": "integer",
+            "title": "Db Flags",
+            "description": "Database bitfield: `1` military, `2` interesting, `4` PIA, `8` LADD."
+          },
+          "desc": {
+            "type": "string",
+            "title": "Description",
+            "description": "Long type name from the aircraft database, when known."
+          },
+          "ownOp": {
+            "type": "string",
+            "title": "Registered owner or operator",
+            "description": "Registered owner or operator from the aircraft database, when known."
+          },
+          "year": {
+            "type": "string",
+            "title": "Year",
+            "description": "Year of manufacture from the aircraft database, when known."
+          },
+          "version": {
+            "type": "integer",
+            "title": "ADS-B version",
+            "description": "ADS-B version reported by the aircraft."
+          },
+          "timestamp": {
+            "type": "number",
+            "title": "Timestamp",
+            "description": "Unix time of the first point, in seconds. Offsets in `trace` are relative to this."
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TracePoint"
+            },
+            "type": "array",
+            "title": "Trace",
+            "description": "One entry per stored position; see access by index below."
+          }
+        },
+        "type": "object",
+        "required": [
+          "icao",
+          "timestamp",
+          "trace"
+        ],
+        "title": "TraceResponse",
+        "example": {
+          "icao": "3c66b0",
+          "r": "G-ABCD",
+          "t": "A320",
+          "timestamp": 1730000000,
+          "trace": [
+            [
+              0,
+              51.4706,
+              -0.4573,
+              34000,
+              430,
+              83,
+              0,
+              0,
+              null,
+              "adsb_icao",
+              34000,
+              0,
+              null,
+              null
+            ],
+            [
+              30,
+              51.4891,
+              -0.4102,
+              35000,
+              452,
+              82,
+              0,
+              512,
+              null,
+              "adsb_icao",
+              35000,
+              480,
+              null,
+              null
+            ]
+          ]
+        }
+      },
+      "TracePoint": {
+        "description": "One trace position, stored as a positional array rather than an object.\nIndex: `0` seconds after `timestamp`, `1` latitude, `2` longitude,\n`3` altitude in ft (or `\"ground\"`), `4` ground speed in kt,\n`5` track in degrees (true heading when on the ground), `6` flags\nbitfield (`1` position stale, `2` new leg, `4` geometric vertical rate,\n`8` geometric altitude), `7` vertical rate in fpm, `8` extra aircraft\ndetails (or `null`), `9` position source, `10` geometric altitude,\n`11` geometric vertical rate, `12` indicated airspeed, `13` roll angle.\nFields from index `9` exist only in files generated in 2022 and later, so\nthe array length varies. Any of `3`-`13` can be `null`.",
+        "type": "array",
+        "title": "TracePoint",
+        "prefixItems": [
+          {
+            "type": "number",
+            "title": "Seconds after timestamp"
+          },
+          {
+            "type": "number",
+            "title": "Latitude",
+            "description": "Decimal degrees, WGS84."
+          },
+          {
+            "type": "number",
+            "title": "Longitude",
+            "description": "Decimal degrees, WGS84."
+          },
+          {
+            "title": "Altitude",
+            "description": "Barometric altitude in ft, or `\"ground\"`.",
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          {
+            "title": "Ground speed",
+            "description": "Ground speed in kt.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "title": "Track",
+            "description": "True track over ground in degrees. True heading instead when the altitude is `\"ground\"`.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "type": "integer",
+            "title": "Flags",
+            "description": "Bitfield: `1` position stale, `2` new leg, `4` geometric vertical rate, `8` geometric altitude."
+          },
+          {
+            "title": "Vertical rate",
+            "description": "Vertical rate in fpm.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "title": "Extra details",
+            "description": "Aircraft object with extra fields, in the `aircraft.json` shape but without the values already given by position. `null` when absent.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          {
+            "title": "Position source",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          {
+            "title": "Geometric altitude",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "title": "Geometric vertical rate",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "title": "Indicated airspeed",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          {
+            "title": "Roll angle",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        ],
+        "items": {},
+        "minItems": 8,
+        "maxItems": 14
+      },
+      "AircraftDataLinkHello": {
+        "type": "object",
+        "required": [
+          "type",
+          "protocols"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "hello"
+          },
+          "protocols": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "acars",
+                "vdl2",
+                "hfdl"
+              ]
+            }
+          }
+        },
+        "example": {
+          "type": "hello",
+          "protocols": [
+            "acars",
+            "vdl2",
+            "hfdl"
+          ]
+        }
+      },
+      "AircraftDataLinkAircraft": {
+        "type": "object",
+        "properties": {
+          "icao": {
+            "type": "string"
+          },
+          "reg": {
+            "type": "string"
+          },
+          "callsign": {
+            "type": "string"
+          },
+          "airline": {
+            "type": "string"
+          }
+        }
+      },
+      "AircraftDataLinkPosition": {
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lon": {
+            "type": "number",
+            "format": "double"
+          },
+          "alt_ft": {
+            "type": "integer"
+          },
+          "gs_kt": {
+            "type": "number",
+            "format": "double"
+          },
+          "track_deg": {
+            "type": "number",
+            "format": "double"
+          },
+          "vr_fpm": {
+            "type": "number",
+            "format": "double"
+          },
+          "on_ground": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "AircraftDataLinkMessage": {
+        "type": "object",
+        "required": [
+          "type",
+          "protocol",
+          "ts"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "message",
+              "position"
+            ]
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "acars",
+              "vdl2",
+              "hfdl"
+            ]
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "station": {
+            "type": "string"
+          },
+          "freq_hz": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "aircraft": {
+            "$ref": "#/components/schemas/AircraftDataLinkAircraft"
+          },
+          "position": {
+            "$ref": "#/components/schemas/AircraftDataLinkPosition"
+          },
+          "label": {
+            "type": "string"
+          },
+          "msg_type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Optional API key. Requests without a key use the keyless 500 requests/day per IP tier.",
+        "x-auth-optional": true,
+        "x-auth-env-vars": [
+          "ADSB_LOL_API_KEY"
+        ],
+        "x-auth-key-url": "https://www.adsb.lol/docs/open-data/api/"
+      }
+    },
+    "responses": {
+      "QuotaExceeded": {
+        "description": "The caller is over its request quota for this path. The window that tripped is named in the body (30-second, 1-minute, 1-hour or 1-day for unkeyed traffic; the key's tier windows for keyed traffic). Retry after the number of seconds in `Retry-After`.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds until the current window resets.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "content": {
+          "text/plain": {
+            "schema": {
+              "type": "string",
+              "example": "rate limit exceeded"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-category": "travel",
+  "category": "travel",
+  "x-learn": {
+    "synonyms": {
+      "tail number": "registration",
+      "squawking": "squawk"
+    },
+    "stopwords": [
+      "aircraft",
+      "plane",
+      "planes"
+    ]
+  }
+}
