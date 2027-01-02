@@ -35357,6 +35357,49 @@
       }
     },
     {
+      "name": "upwork",
+      "category": "developer-tools",
+      "api": "Upwork",
+      "description": "Compare new jobs, proposal activity, Connects and invitations",
+      "homepage": "https://www.upwork.com",
+      "search_terms": [
+        "upwork",
+        "upwork-pp-cli",
+        "Compare new jobs, proposal activity, Connects and invitations",
+        "Shortlist",
+        "Rank jobs by the upper end of their proposal range and separate unknown competition",
+        "Verification",
+        "Separate verified payments, unverified buyers and missing evidence",
+        "Contracts",
+        "Split hourly and fixed price jobs without mixing their budgets",
+        "Competition",
+        "Compare proposal bands and report the median bounded ceiling",
+        "Repairs",
+        "Identify maintenance work and show the exact signals in each listing",
+        "Connects",
+        "Calculate the Connects shortfall for a job without applying"
+      ],
+      "path": "library/developer-tools/upwork",
+      "printer": "fellowship-dev",
+      "printer_name": "fellowship-dev",
+      "creator": {
+        "handle": "fellowship-dev",
+        "name": "fellowship-dev"
+      },
+      "mcp": {
+        "binary": "upwork-pp-mcp",
+        "transports": [
+          "stdio"
+        ],
+        "tool_count": 4,
+        "public_tool_count": 4,
+        "auth_type": "none",
+        "env_vars": [],
+        "mcp_ready": "full",
+        "spec_format": "internal"
+      }
+    },
+    {
       "name": "us-data",
       "category": "other",
       "api": "US Data",
