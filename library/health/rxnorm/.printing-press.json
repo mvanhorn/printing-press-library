@@ -1,0 +1,119 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-05T09:21:47.312931Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "rxnorm",
+  "display_name": "RxNorm",
+  "cli_name": "rxnorm-pp-cli",
+  "creator": {
+    "handle": "mvanhorn",
+    "name": "Matt Van Horn"
+  },
+  "owner": "mvanhorn",
+  "printer": "mvanhorn",
+  "printer_name": "Matt Van Horn",
+  "spec_path": "spec.yaml",
+  "spec_format": "internal",
+  "spec_source": "internal-yaml",
+  "spec_checksum": "sha256:9ed88f67d171c6bd71ecffe59b7887b029e877500d61cda13d82e7c90f15d2b0",
+  "run_id": "20261205-004302-d0b9cd96",
+  "category": "health",
+  "description": "Turn any drug name, misspelling, or NDC into RxNorm identifiers, with profiles, NDC audits, remaps, and drug classes in one keyless CLI.",
+  "homepage": "https://lhncbc.nlm.nih.gov/RxNav/",
+  "mcp_binary": "rxnorm-pp-mcp",
+  "mcp_tool_count": 49,
+  "mcp_public_tool_count": 49,
+  "mcp_ready": "full",
+  "api_version": "0.1.0",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Resolve cascade",
+      "command": "resolve",
+      "description": "Turn any drug string, misspelling, or NDC into the best RXCUI with match method and confidence."
+    },
+    {
+      "name": "Drug card",
+      "command": "card",
+      "description": "One record with a drug's properties, ingredients, brands, generic, NDC count, and drug classes."
+    },
+    {
+      "name": "NDC audit",
+      "command": "ndc audit",
+      "description": "Normalize a list of NDCs in any format and report status, RXCUI, and labeler for each."
+    },
+    {
+      "name": "RXCUI remap",
+      "command": "remap",
+      "description": "Find retired or remapped RXCUIs in a list and their current active replacements."
+    },
+    {
+      "name": "Class overlap",
+      "command": "class-overlap",
+      "description": "Show drug classes shared by two or more drugs in a medication list."
+    },
+    {
+      "name": "Value set",
+      "command": "valueset",
+      "description": "Expand a drug class into its clinical and branded products, optionally with NDCs."
+    },
+    {
+      "name": "Code crosswalk",
+      "command": "crosswalk",
+      "description": "Map RXCUIs to their source codes such as VUID, MMSL, SNOMED CT, and ATC in one table."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Resolve cascade",
+      "command": "resolve",
+      "description": "Turn any drug string, misspelling, or NDC into the best RXCUI with match method and confidence."
+    },
+    {
+      "name": "Drug card",
+      "command": "card",
+      "description": "One record with a drug's properties, ingredients, brands, generic, NDC count, and drug classes."
+    },
+    {
+      "name": "NDC audit",
+      "command": "ndc audit",
+      "description": "Normalize a list of NDCs in any format and report status, RXCUI, and labeler for each."
+    },
+    {
+      "name": "RXCUI remap",
+      "command": "remap",
+      "description": "Find retired or remapped RXCUIs in a list and their current active replacements."
+    },
+    {
+      "name": "Class overlap",
+      "command": "class-overlap",
+      "description": "Show drug classes shared by two or more drugs in a medication list."
+    },
+    {
+      "name": "Value set",
+      "command": "valueset",
+      "description": "Expand a drug class into its clinical and branded products, optionally with NDCs."
+    },
+    {
+      "name": "Code crosswalk",
+      "command": "crosswalk",
+      "description": "Map RXCUIs to their source codes such as VUID, MMSL, SNOMED CT, and ATC in one table."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 98.27586206896551,
+    "passed": 57,
+    "total": 58,
+    "failed": 1,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 91,
+      "grade": "A",
+      "total": 91
+    }
+  }
+}
