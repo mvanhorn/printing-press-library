@@ -264,13 +264,18 @@ func newAuthStatusCmd(flags *rootFlags) *cobra.Command {
 			}
 
 			w := cmd.OutOrStdout()
-			authed := cfg.AccessToken != ""
+			// Ask for the header the client would send, so API-token, env and
+			// config credentials count and not only a stored OAuth token.
+			// AuthHeader relabels AuthSource, so keep the loaded label.
+			source := cfg.AuthSource
+			authed := cfg.AuthHeader() != ""
+			oauthToken := cfg.AuthSource == "oauth2"
 			// JSON envelope: {authenticated, verified, source, config}.
 			if flags.asJSON {
 				out := map[string]any{
 					"authenticated": authed,
 					"verified":      false,
-					"source":        cfg.AuthSource,
+					"source":        source,
 					"config":        cfg.Path,
 				}
 				return printJSONFiltered(w, out, flags)
@@ -281,7 +286,7 @@ func newAuthStatusCmd(flags *rootFlags) *cobra.Command {
 				return nil
 			}
 
-			if cfg.TokenExpiry.IsZero() {
+			if !oauthToken || cfg.TokenExpiry.IsZero() {
 				fmt.Fprintf(w, "  %s Credentials present (not verified; no expiry info)\n", green("OK"))
 			} else if time.Now().Before(cfg.TokenExpiry) {
 				fmt.Fprintf(w, "  %s Credentials present (not verified; expires %s)\n", green("OK"), cfg.TokenExpiry.Format(time.RFC3339))
@@ -293,8 +298,8 @@ func newAuthStatusCmd(flags *rootFlags) *cobra.Command {
 				}
 			}
 
-			if cfg.AuthSource != "" {
-				fmt.Fprintf(w, "  source: %s\n", cfg.AuthSource)
+			if source != "" {
+				fmt.Fprintf(w, "  source: %s\n", source)
 			}
 			return nil
 		},

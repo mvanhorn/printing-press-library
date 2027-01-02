@@ -1251,6 +1251,12 @@ func parseSinceDuration(s string) (time.Time, error) {
 	}
 }
 
+// defaultSyncResources lists what a plain `sync` fetches. It leaves out list
+// endpoints that cannot answer without a caller-supplied parameter (group-member,
+// user, user-bulk-migration, jira-search-jql) or that Jira Cloud no longer serves
+// or does not serve on every site (jira-search, config). `issue` covers the JQL
+// search and `users` covers the user list. They stay reachable by name through
+// `sync --resources`.
 func defaultSyncResources() []string {
 	return []string{
 		"application-properties",
@@ -1259,7 +1265,6 @@ func defaultSyncResources() []string {
 		"auditing",
 		"classification-levels",
 		"component",
-		"config",
 		"configuration",
 		"dashboard",
 		"dashboard-gadgets",
@@ -1273,7 +1278,6 @@ func defaultSyncResources() []string {
 		"filter-favourite",
 		"forge",
 		"group",
-		"group-member",
 		"groups",
 		"issue",
 		"issuesecurityschemes",
@@ -1284,8 +1288,6 @@ func defaultSyncResources() []string {
 		"issuetypescheme-mapping",
 		"issuetypescreenscheme",
 		"issuetypescreenscheme-mapping",
-		"jira-search",
-		"jira-search-jql",
 		"jira-workflow",
 		"jql",
 		"jql-autocompletedata-suggestions",
@@ -1312,8 +1314,6 @@ func defaultSyncResources() []string {
 		"statuscategory",
 		"statuses",
 		"ui-modifications",
-		"user",
-		"user-bulk-migration",
 		"user-columns",
 		"users",
 		"webhook",
