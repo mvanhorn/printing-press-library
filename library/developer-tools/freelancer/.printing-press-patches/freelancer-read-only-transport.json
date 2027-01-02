@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "id": "freelancer-read-only-transport",
+  "applied_at": "2026-12-26",
+  "base_run_id": "20261226-002000",
+  "base_printing_press_version": "4.36.2",
+  "summary": "A client hook wraps the HTTP transport and refuses every request that is not GET or HEAD, in the CLI and the MCP server.",
+  "reason": "The CLI is read only by design; the generated client keeps write helpers that no command uses.",
+  "files": [
+    "internal/cli/readonly.go",
+    "internal/cli/readonly_test.go"
+  ],
+  "validated_outcome": "TestClientHooksRefuseWrites: POST, PUT, PATCH and DELETE never reach a test server; GET does."
+}

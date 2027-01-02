@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "freelancer-pp-mcp",
+  "display_name": "Freelancer.com",
+  "version": "4.36.2",
+  "description": "Read-only subset of the public Freelancer.com REST API: the endpoints that answer without an OAuth token.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/freelancer-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/freelancer-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

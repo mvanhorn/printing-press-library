@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-26T01:05:38.910897666Z",
+  "printing_press_version": "4.36.2",
+  "api_name": "freelancer",
+  "display_name": "Freelancer.com",
+  "cli_name": "freelancer-pp-cli",
+  "creator": {
+    "handle": "fellowship-dev",
+    "name": "fellowship-dev"
+  },
+  "owner": "fellowship-dev",
+  "printer": "fellowship-dev",
+  "printer_name": "fellowship-dev",
+  "spec_path": "spec.json",
+  "spec_format": "openapi3",
+  "spec_source": "official",
+  "spec_checksum": "sha256:c9669748152e092cde6824982a9d5691772e96d49d9cac519d1690ba3aefdf7c",
+  "run_id": "20261226-002000",
+  "category": "developer-tools",
+  "description": "Read Freelancer.com from the command line: fresh postings, one posting in full, and how its bids arrived. Read only, no account.",
+  "homepage": "https://www.freelancer.com",
+  "mcp_binary": "freelancer-pp-mcp",
+  "mcp_tool_count": 15,
+  "mcp_public_tool_count": 15,
+  "mcp_ready": "full",
+  "api_version": "0.1",
+  "auth_type": "none",
+  "novel_features": [
+    {
+      "name": "Fresh postings with a pass rule",
+      "command": "fresh",
+      "description": "List postings from the last N minutes, newest first, with age, bid count, average bid, budget and employer details, and keep only those that pass a rule: project type, budget range in USD, a share of the average bid, payment verified, bid count."
+    },
+    {
+      "name": "Search open postings",
+      "command": "find",
+      "description": "Search active postings by words, skills, language, type and budget with the same filters and output as fresh, without a time window."
+    },
+    {
+      "name": "One posting in full",
+      "command": "project",
+      "description": "Show one posting with its description, budget, bid count and average, the employer's country, reviews and payment verification, and whether only Preferred Freelancers may bid."
+    },
+    {
+      "name": "Bids on a posting, with timing",
+      "command": "bids",
+      "description": "List the bids on a posting with amount, minutes after posting and the bidder's reviews, plus average, median, lowest, highest, how many bids came in the first ten minutes and how many are sealed."
+    }
+  ],
+  "novel_features_built": [
+    {
+      "name": "Fresh postings with a pass rule",
+      "command": "fresh",
+      "description": "List postings from the last N minutes, newest first, with age, bid count, average bid, budget and employer details, and keep only those that pass a rule: project type, budget range in USD, a share of the average bid, payment verified, bid count."
+    },
+    {
+      "name": "Search open postings",
+      "command": "find",
+      "description": "Search active postings by words, skills, language, type and budget with the same filters and output as fresh, without a time window."
+    },
+    {
+      "name": "One posting in full",
+      "command": "project",
+      "description": "Show one posting with its description, budget, bid count and average, the employer's country, reviews and payment verification, and whether only Preferred Freelancers may bid."
+    },
+    {
+      "name": "Bids on a posting, with timing",
+      "command": "bids",
+      "description": "List the bids on a posting with amount, minutes after posting and the bidder's reviews, plus average, median, lowest, highest, how many bids came in the first ten minutes and how many are sealed."
+    }
+  ],
+  "verify": {
+    "mode": "mock",
+    "pass_rate": 100,
+    "passed": 41,
+    "total": 41,
+    "data_pipeline": true,
+    "verdict": "PASS"
+  },
+  "scorecard": {
+    "steinberger": {
+      "percentage": 96,
+      "grade": "A",
+      "total": 96
+    }
+  }
+}
