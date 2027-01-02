@@ -2,6 +2,10 @@
 
 This file is maintained by printing-press-library release automation. Do not hand-edit release sections in normal PRs.
 
+## 2027.1.1 - 2027-01-02
+
+- fix(ars-sicilia): report unreadable pages, keep signatories on split searches, flag mismatched dates (#2750).
+
 ## 2026.12.4 - 2026-12-31
 
 - fix(ars-sicilia): committee by roman numeral, multimedia filter, plain catalog description (#2746).
