@@ -35,6 +35,11 @@ const (
 	PositionalWriteSinksAnnotation = "mcp:write-positionals"
 )
 
+// FinishOnCancelAnnotation marks a command that changes a remote account and
+// handles an interrupt itself. A canceled MCP request then asks it to stop
+// instead of killing it, so a write already sent can still be confirmed.
+const FinishOnCancelAnnotation = "mcp:finish-on-cancel"
+
 type commandKind int
 
 const (

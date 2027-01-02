@@ -45,7 +45,7 @@ brews:
       owner: itsmefelix-
       name: homebrew-tap
     homepage: "https://github.com/mvanhorn/printing-press-library"
-    description: "Read-only Peloton workout, class, and structural-provider facts in a private local store."
+    description: "Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on."
     install: |
       bin.install "peloton-pp-cli"
       bin.install "peloton-pp-mcp"

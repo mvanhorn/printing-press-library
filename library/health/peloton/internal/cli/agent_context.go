@@ -146,7 +146,7 @@ func buildAgentContext(rootCmd *cobra.Command) agentContext {
 		SchemaVersion: agentContextSchemaVersion,
 		CLI: agentContextCLI{
 			Name:        "peloton-pp-cli",
-			Description: "Read-only Peloton workout, class, and structural-provider facts in a private local store.",
+			Description: "Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.",
 			Version:     rootCmd.Version,
 		},
 		Auth: agentContextAuth{

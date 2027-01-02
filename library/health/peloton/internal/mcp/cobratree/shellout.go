@@ -6,14 +6,17 @@ package cobratree
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 	"github.com/mvanhorn/printing-press-library/library/health/peloton/internal/mcp/bound"
+	"github.com/spf13/cobra"
 )
 
 func boundedToolResultError(message string) *mcplib.CallToolResult {
@@ -48,6 +51,19 @@ func (c *cappedCapture) String() string {
 }
 
 func shellOutToCLI(cliPath func() (string, error), commandPath []string, blockedStructuredArgs map[string]bool, allowedStructuredArgs map[string]bool, positionals []positionalArg, readOnly bool, positionalWriteSinks map[int]bool) server.ToolHandlerFunc {
+	return shellOutWith(RunCLICommand, cliPath, commandPath, blockedStructuredArgs, allowedStructuredArgs, positionals, readOnly, positionalWriteSinks)
+}
+
+type cliRunner func(ctx context.Context, binPath string, args []string) (string, error)
+
+func runnerFor(cmd *cobra.Command) cliRunner {
+	if annotationIsTrue(cmd, FinishOnCancelAnnotation) {
+		return runCLICommandToFinish
+	}
+	return RunCLICommand
+}
+
+func shellOutWith(run cliRunner, cliPath func() (string, error), commandPath []string, blockedStructuredArgs map[string]bool, allowedStructuredArgs map[string]bool, positionals []positionalArg, readOnly bool, positionalWriteSinks map[int]bool) server.ToolHandlerFunc {
 	lookupPath, lookupErr := cliPath()
 	prefixArgs := append([]string{}, commandPath...)
 	return func(ctx context.Context, req mcplib.CallToolRequest) (*mcplib.CallToolResult, error) {
@@ -72,7 +88,7 @@ func shellOutToCLI(cliPath func() (string, error), commandPath []string, blocked
 			}
 			finalArgs = append(finalArgs, rawPositionals...)
 		}
-		out, err := RunCLICommand(ctx, lookupPath, finalArgs)
+		out, err := run(ctx, lookupPath, finalArgs)
 		if err != nil {
 			return boundedToolResultError(err.Error()), nil
 		}
@@ -297,6 +313,24 @@ func SplitShellArgs(s string) []string {
 // but undiagnosable failure.
 func RunCLICommand(ctx context.Context, binPath string, args []string) (string, error) {
 	cmd := exec.CommandContext(ctx, binPath, args...) // #nosec G204 -- trusted companion CLI path, args pre-tokenized.
+	return runCaptured(cmd, binPath)
+}
+
+// finishOnCancelLimit is how long a canceled command may keep running. It is
+// longer than the slowest schedule write, its confirmation and its lock wait.
+const finishOnCancelLimit = 3 * time.Minute
+
+// runCLICommandToFinish interrupts the command on cancellation rather than
+// killing it. Windows cannot deliver that signal to a child, so there the
+// command simply runs on to its own end.
+func runCLICommandToFinish(ctx context.Context, binPath string, args []string) (string, error) {
+	cmd := exec.CommandContext(ctx, binPath, args...) // #nosec G204 -- trusted companion CLI path, args pre-tokenized.
+	cmd.Cancel = func() error { return cmd.Process.Signal(os.Interrupt) }
+	cmd.WaitDelay = finishOnCancelLimit
+	return runCaptured(cmd, binPath)
+}
+
+func runCaptured(cmd *exec.Cmd, binPath string) (string, error) {
 	stdout := newCappedCapture()
 	stderr := newCappedCapture()
 	cmd.Stdout = stdout

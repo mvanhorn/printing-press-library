@@ -1,6 +1,6 @@
 ---
 name: pp-peloton
-description: "Printing Press CLI for Peloton. Read-only Peloton workout, class, and structural-provider facts in a private local store."
+description: "Printing Press CLI for Peloton. Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on."
 author: "Felix Banuchi"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
@@ -37,11 +37,11 @@ go install github.com/mvanhorn/printing-press-library/library/health/peloton/cmd
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-Read-only Peloton workout, class, and structural-provider facts in a private local store.
+Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.
 
 ## When Not to Use This CLI
 
-Do not activate this CLI for requests that require creating, updating, deleting, publishing, commenting, upvoting, inviting, ordering, sending messages, booking, purchasing, or changing remote state. This printed CLI exposes read-only commands for inspection, export, sync, and analysis.
+Do not activate this CLI for requests that require creating, updating, deleting, publishing, commenting, upvoting, inviting, ordering, sending messages, booking, purchasing, or changing remote state, with one exception: `schedule add` and `schedule remove` change the user's own Peloton class calendar, and only when `PELOTON_ENABLE_SCHEDULE_WRITES=1` is set. Every other command is read-only, for inspection, export, sync, and analysis.
 
 ## Command Reference
 
@@ -83,6 +83,16 @@ Do not activate this CLI for requests that require creating, updating, deleting,
 **strength** — Provider-supplied performed movement facts present only in workout detail payloads.
 
 - `peloton-pp-cli strength <workout_id>` — Inspect provider workout detail containing movement_tracker_data when present; no template fallback.
+
+**schedule** — The live Peloton class calendar. Adding and removing are off unless `PELOTON_ENABLE_SCHEDULE_WRITES=1` is set; while off, they are also absent from the MCP tools.
+
+- `peloton-pp-cli schedule list` — List scheduled classes (next 14 days by default; `--from`, `--days` up to 31). Times are UTC.
+- `peloton-pp-cli schedule add <ride_id> --at <time>` — Add an on-demand class, then read the calendar back to confirm. The time needs a UTC offset. An exact duplicate returns `already_scheduled` and adds nothing unless `--allow-duplicate` is passed; overlaps are reported, not refused.
+- `peloton-pp-cli schedule remove <scheduled_id>` — Remove a class by the `scheduled_id` from `schedule list` or `schedule add`. If a booking is not found, `remove` returns `not_scheduled` with `verified: false`, because it searched only yesterday through 30 days from now. For other dates, pass `--from` with a time shortly before the booking.
+
+To move a class, add the new slot, check `verified` is `true`, then remove the old one.
+
+Peloton accepts some starts later than its app shows (the iOS app lists today plus 13 days; others may differ), so a later add carries a note. Much later starts are refused, sometimes as an "ineligible class type"; try an earlier start before ruling the class out. Pass `--at` in the user's own UTC offset, not UTC, because "today" is worked out from it.
 
 **sync** — Sync API data to local SQLite for offline search and analysis.
 
@@ -134,7 +144,7 @@ Add `--agent` to any command. Expands to: `--json --compact --no-input --no-colo
 - **Previewable** — `--dry-run` shows the request without sending
 - **Offline-friendly** — sync/search commands can use the local SQLite store when available
 - **Non-interactive** — never prompts, every input is a flag
-- **Read-only** — do not use this CLI for create, update, delete, publish, comment, upvote, invite, order, send, or other mutating requests
+- **Read-only, except the class calendar** — apart from `schedule add`/`schedule remove` (off by default), do not use this CLI for create, update, delete, publish, comment, upvote, invite, order, send, or other mutating requests
 
 ### Response envelope
 
