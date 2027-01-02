@@ -1,6 +1,6 @@
 # Peloton CLI
 
-Read-only Peloton workout, class, and structural-provider facts in a private local store.
+Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.
 
 Created by [@itsmefelix-](https://github.com/itsmefelix-) (Felix Banuchi).
 Contributors: [@jrmii](https://github.com/jrmii) (Jim Martin), [@tmchow](https://github.com/tmchow) (Trevin Chow).
@@ -265,6 +265,8 @@ List, add and remove classes on your Peloton calendar. `list` always works. `add
 - **`peloton-pp-cli schedule add <ride_id> --at <time>`** - Add an on-demand class at a time with a UTC offset, then confirm it on the calendar. An exact duplicate is reported as `already_scheduled` unless `--allow-duplicate` is passed.
 - **`peloton-pp-cli schedule remove <scheduled_id>`** - Remove a class by its `scheduled_id`, then confirm it is gone.
 
+Peloton accepts some starts later than its app shows (the iOS app lists today plus 13 days; others may differ), so a later add carries a note. Much later starts are refused, sometimes as an "ineligible class type"; try an earlier start before ruling the class out. Give the time in the user's own UTC offset, because "today" is worked out from it.
+
 This uses the same undocumented service as Peloton's web app, so Peloton may change it without notice.
 
 ### strength
@@ -354,6 +356,7 @@ Environment variables:
 | `PELOTON_USER_ID` | endpoint | Yes |  |
 | `PELOTON_OAUTH_USERNAME` | auth_flow_input | No | Your Peloton login email or username, used to log in automatically. Not needed if a session from a prior login is already persisted. |
 | `PELOTON_OAUTH_PASSWORD` | auth_flow_input | No | Your Peloton account password, used to log in automatically. Not needed if a session from a prior login is already persisted. |
+| `PELOTON_ENABLE_SCHEDULE_WRITES` | feature switch | No | Set to `1` to allow `schedule add` and `schedule remove`, and to list them as MCP tools. Read when the MCP server starts. Off by default. |
 
 ### agentcookie (optional)
 

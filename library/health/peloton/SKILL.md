@@ -1,6 +1,6 @@
 ---
 name: pp-peloton
-description: "Printing Press CLI for Peloton. Read-only Peloton workout, class, and structural-provider facts in a private local store."
+description: "Printing Press CLI for Peloton. Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on."
 author: "Felix Banuchi"
 license: "Apache-2.0"
 argument-hint: "<command> [args] | install cli|mcp"
@@ -37,7 +37,7 @@ go install github.com/mvanhorn/printing-press-library/library/health/peloton/cmd
 
 If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
 
-Read-only Peloton workout, class, and structural-provider facts in a private local store.
+Peloton workout, class, and structural-provider facts in a private local store, plus the live class calendar. Read-only unless calendar writes are turned on.
 
 ## When Not to Use This CLI
 
@@ -91,6 +91,8 @@ Do not activate this CLI for requests that require creating, updating, deleting,
 - `peloton-pp-cli schedule remove <scheduled_id>` — Remove a class by the `scheduled_id` from `schedule list` or `schedule add`.
 
 To move a class, add the new slot, check `verified` is `true`, then remove the old one.
+
+Peloton accepts some starts later than its app shows (the iOS app lists today plus 13 days; others may differ), so a later add carries a note. Much later starts are refused, sometimes as an "ineligible class type"; try an earlier start before ruling the class out. Pass `--at` in the user's own UTC offset, not UTC, because "today" is worked out from it.
 
 **sync** — Sync API data to local SQLite for offline search and analysis.
 
