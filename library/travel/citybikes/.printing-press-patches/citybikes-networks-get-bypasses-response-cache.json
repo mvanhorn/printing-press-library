@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "citybikes-networks-get-bypasses-response-cache",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022423-4538d4ee",
+  "base_printing_press_version": "4.36.2",
+  "summary": "networks get must bypass the HTTP response cache so live station bike and dock counts are always fetched fresh, while /v2/networks catalog calls remain cached.",
+  "reason": "CityBikes station availability changes minute by minute; reading /v2/networks/{id} through the 5-minute disk cache returns stale counts while labeling the response source as live.",
+  "files": [
+    "internal/cli/networks_get.go"
+  ],
+  "validated_outcome": "Repeated networks get calls against a fake server hit the API each time and observe updated free_bikes, while networks list reuses the response cache."
+}

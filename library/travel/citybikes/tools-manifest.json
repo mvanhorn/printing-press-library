@@ -1,0 +1,78 @@
+{
+  "api_name": "citybikes",
+  "base_url": "https://api.citybik.es",
+  "description": "Live bike and dock availability for bike-share networks worldwide, with nearest-station ranking, trip checks, and local history.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "networks_get",
+      "description": "Get one network with every station's live free bikes and empty docks. Required: network-id. Optional: fields. Returns the NetworkDetail.",
+      "method": "GET",
+      "path": "/v2/networks/{network_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "network-id",
+          "wire_name": "network_id",
+          "type": "string",
+          "location": "path",
+          "description": "Network id from 'networks list', e.g. velib, citi-bike-nyc, divvy",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated top-level fields to return, e.g. id,name,stations"
+        }
+      ]
+    },
+    {
+      "name": "networks_list",
+      "description": "List every bike-share network with its city, country, coordinates, and operator. Optional: fields. Returns array of Network.",
+      "method": "GET",
+      "path": "/v2/networks",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "fields",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated top-level fields to return, e.g. id,name,location"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Nearest bike or dock",
+      "command": "nearest",
+      "description": "Rank the closest stations with a free bike (or a free dock) to any coordinates, using the network whose centre is closest unless you pass --network."
+    },
+    {
+      "name": "Structured network finder",
+      "command": "networks find",
+      "description": "Find bike-share networks by city, country, operator, GBFS feed, or distance from a point."
+    },
+    {
+      "name": "Network health summary",
+      "command": "summary",
+      "description": "Health totals for a network: bikes, free docks, empty and full stations, e-bikes, share of docks holding a bike, and stale stations."
+    },
+    {
+      "name": "Trip check",
+      "command": "trip",
+      "description": "Pair the closest pickup station with bikes near your origin and the closest dropoff with free docks near your destination."
+    },
+    {
+      "name": "Station history",
+      "command": "history",
+      "description": "See how a station's bikes and docks changed over time, or its typical availability by hour of day, from snapshots this CLI records on each live fetch."
+    }
+  ]
+}

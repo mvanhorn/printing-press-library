@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "citybikes-network-parsing-tolerates-envelope-and-numeric-ids",
+  "applied_at": "2026-12-05",
+  "base_run_id": "20261205-022423-4538d4ee",
+  "base_printing_press_version": "4.36.2",
+  "summary": "CityBikes parsing accepts the {network: ...} envelope or an unwrapped body, string or numeric ids, company as string or list, and normalizes '+00:00Z' timestamps to RFC3339.",
+  "reason": "The live API wraps responses and emits malformed '+00:00Z' timestamps; mock and proxy bodies are unwrapped with numeric ids, and strict parsers reject the raw timestamp.",
+  "files": [
+    "internal/cli/citybikes_core.go"
+  ],
+  "validated_outcome": "verify EXEC passes under mock; unit tests cover numeric ids and timestamp shapes."
+}
