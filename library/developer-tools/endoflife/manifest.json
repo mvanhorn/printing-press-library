@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "endoflife-pp-mcp",
+  "display_name": "endoflife.date",
+  "version": "1.2.1",
+  "description": "End-of-life dates for hundreds of products, plus stack-wide EOL checks, an upcoming-EOL radar and upgrade planning from one full-dataset request.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/endoflife-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/endoflife-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
