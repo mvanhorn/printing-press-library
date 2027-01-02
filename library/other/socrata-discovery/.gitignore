@@ -1,0 +1,8 @@
+# Root-anchored so cmd/<binary>/ source stays tracked.
+/socrata-discovery-pp-cli
+/socrata-discovery-pp-cli.exe
+/socrata-discovery-pp-mcp
+/socrata-discovery-pp-mcp.exe
+/bin/
+/build/
+/dist/

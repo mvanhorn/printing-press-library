@@ -1,0 +1,306 @@
+{
+  "api_name": "socrata-discovery",
+  "base_url": "https://api.us.socrata.com/api/catalog",
+  "description": "Find open data across every Socrata city, state and federal portal, grouped by portal, checked for freshness and ready to join.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "assets_get",
+      "description": "Get full catalog metadata for one or more 4x4 asset ids: columns, owner, license, freshness, views and permalink. Required: ids.",
+      "method": "GET",
+      "path": "/v1",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated 4x4 asset ids, e.g. ijzp-q8t2",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "assets_list",
+      "description": "Search the cross-portal catalog with keyword and metadata filters. Optional: q, domains, search_context (plus 15 more).",
+      "method": "GET",
+      "path": "/v1",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Full-text keyword query over names, descriptions, columns and tags"
+        },
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated portal domains to search, e.g. data.cityofchicago.org,data.ny.gov"
+        },
+        {
+          "name": "search_context",
+          "type": "string",
+          "location": "query",
+          "description": "Portal domain whose custom categories and tags the --categories and --tags filters refer to"
+        },
+        {
+          "name": "categories",
+          "type": "string",
+          "location": "query",
+          "description": "Domain category to match, e.g. Public Safety (pair with --search-context for portal-specific categories)"
+        },
+        {
+          "name": "tags",
+          "type": "string",
+          "location": "query",
+          "description": "Domain tag to match, e.g. police (pair with --search-context for portal-specific tags)"
+        },
+        {
+          "name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated asset types: dataset, map, chart, filter, file, story, href, calendar, visualization, measure, system_dataset"
+        },
+        {
+          "name": "ids",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated 4x4 asset ids, e.g. ijzp-q8t2"
+        },
+        {
+          "name": "names",
+          "type": "string",
+          "location": "query",
+          "description": "Exact asset name to match"
+        },
+        {
+          "name": "attribution",
+          "type": "string",
+          "location": "query",
+          "description": "Publishing organization (attribution) to match, e.g. Chicago Police Department"
+        },
+        {
+          "name": "license",
+          "type": "string",
+          "location": "query",
+          "description": "License name to match, e.g. Public Domain"
+        },
+        {
+          "name": "column_names",
+          "type": "string",
+          "location": "query",
+          "description": "Only assets that contain this column name, e.g. latitude"
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "location": "query",
+          "description": "official (published by the portal owner) or community (user-derived)"
+        },
+        {
+          "name": "parent_ids",
+          "type": "string",
+          "location": "query",
+          "description": "Only views derived from this parent 4x4 id"
+        },
+        {
+          "name": "derived",
+          "type": "string",
+          "location": "query",
+          "description": "true for derived views only, false for source assets only"
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "location": "query",
+          "description": "Sort: relevance, name, createdAt, updatedAt, page_views_last_week, page_views_last_month, page_views_total; append ' DESC' for descending"
+        },
+        {
+          "name": "offset",
+          "type": "int",
+          "location": "query",
+          "description": "Result offset (offset+limit may not exceed 10000; use --all to scroll deeper)"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Results per page (offset+limit may not exceed 10000)"
+        },
+        {
+          "name": "scroll_id",
+          "type": "string",
+          "location": "query",
+          "description": "Deep-scroll cursor: return results after this 4x4 id (results are then ordered by id)"
+        }
+      ]
+    },
+    {
+      "name": "autocomplete_list",
+      "description": "Suggest asset titles that complete a partial query. Required: q. Optional: domains, only, limit.",
+      "method": "GET",
+      "path": "/v1/autocomplete",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Partial title text, e.g. crim",
+          "required": true
+        },
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated portal domains to complete within"
+        },
+        {
+          "name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated asset types, e.g. dataset"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum suggestions"
+        }
+      ]
+    },
+    {
+      "name": "categories_list",
+      "description": "Count catalog assets per domain category, globally or for --domains. Optional: domains, q, only (plus 1 more).",
+      "method": "GET",
+      "path": "/v1/domain_categories",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated portal domains to count within"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Only count assets matching this keyword"
+        },
+        {
+          "name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated asset types to count, e.g. dataset"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum categories to return"
+        }
+      ]
+    },
+    {
+      "name": "facets_get",
+      "description": "Get facet counts (datatypes, categories, tags, custom metadata) for one portal domain. Required: domain. Optional: q, only.",
+      "method": "GET",
+      "path": "/v1/domains/{domain}/facets",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "domain",
+          "type": "string",
+          "location": "path",
+          "description": "Portal domain, e.g. data.cityofchicago.org",
+          "required": true
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Only facet assets matching this keyword"
+        },
+        {
+          "name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated asset types, e.g. dataset"
+        }
+      ]
+    },
+    {
+      "name": "tags_list",
+      "description": "Count catalog assets per domain tag, globally or for --domains. Optional: domains, q, only (plus 1 more).",
+      "method": "GET",
+      "path": "/v1/domain_tags",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "domains",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated portal domains to count within"
+        },
+        {
+          "name": "q",
+          "type": "string",
+          "location": "query",
+          "description": "Only count assets matching this keyword"
+        },
+        {
+          "name": "only",
+          "type": "string",
+          "location": "query",
+          "description": "Comma-separated asset types to count, e.g. dataset"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "location": "query",
+          "description": "Maximum tags to return"
+        }
+      ]
+    }
+  ],
+  "novel_features": [
+    {
+      "name": "Portal grouping",
+      "command": "portals",
+      "description": "See which city, state and federal portals publish a topic, with a count, the most-viewed asset and the latest update for each portal."
+    },
+    {
+      "name": "Column search",
+      "command": "columns",
+      "description": "Find datasets that contain every column you name, with the matching field names and types, grouped by portal."
+    },
+    {
+      "name": "Portal overview",
+      "command": "overview",
+      "description": "One summary per portal: asset types, top categories and tags, most-viewed and most recently updated datasets, and the share of stale datasets."
+    },
+    {
+      "name": "Freshness audit",
+      "command": "stale",
+      "description": "List datasets whose data has not been updated within a cutoff, ranked by how much they are still viewed."
+    },
+    {
+      "name": "Joinability check",
+      "command": "joinable",
+      "description": "Check whether two or more known datasets share column names, and flag shared columns whose types differ."
+    },
+    {
+      "name": "View lineage",
+      "command": "lineage",
+      "description": "Resolve a filtered view or chart to its parent dataset and list the views derived from a dataset."
+    }
+  ]
+}
